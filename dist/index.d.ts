@@ -6,6 +6,8 @@ export { readContext } from "./context.js";
 export * as i18n from "./i18n.js";
 export * as adminViews from "./adminViews.js";
 export type { NavigateRequest, NavigateTarget, OpenAppRequest, Destination, DestinationInfo, DestinationAbout, OpenParams, OpenResult } from "./adminViews.js";
+export { onDataChanged, postDataChanged } from "./dataChanged.js";
+export type { DataChange, DataChangedEvent, DataChangedMessage } from "./dataChanged.js";
 export { widgetStyleVars, widgetStyleControls, readableOn, WIDGET_STYLE_VARS } from "./widgetStyle.js";
 export type { WidgetStyling } from "./widgetStyle.js";
 export type { SmartLinksContext } from "./context.js";

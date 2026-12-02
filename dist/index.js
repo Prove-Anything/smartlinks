@@ -11,6 +11,8 @@ import * as i18n_1 from "./i18n.js";
 export { i18n_1 as i18n };
 import * as adminViews_1 from "./adminViews.js";
 export { adminViews_1 as adminViews };
+// Data changed: the host tells an open screen to read again (docs/data-changed.md)
+export { onDataChanged, postDataChanged } from "./dataChanged.js";
 export { widgetStyleVars, widgetStyleControls, readableOn, WIDGET_STYLE_VARS } from "./widgetStyle.js";
 import * as cache_1 from './cache.js';
 export { cache_1 as cache };

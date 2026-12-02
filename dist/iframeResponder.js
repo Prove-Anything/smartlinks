@@ -5,6 +5,7 @@ import * as cache from './cache.js';
 import { collection } from './api/collection.js';
 import { getBaseURL, hasAuthCredentials } from './http.js';
 import { trackTranslation } from './translationActivity.js';
+import { postDataChanged } from './dataChanged.js';
 /**
  * Parent-side iframe responder for SmartLinks microapp embedding.
  *
@@ -109,6 +110,15 @@ export class IframeResponder {
         catch (_b) {
             return false;
         }
+    }
+    /**
+     * Tell the app that records changed behind its back (an assistant's change applied, a save in another
+     * app): its SDK forgets the reads it kept and its open screen reads again. Leave `changes` out when you
+     * can't say what changed. See docs/data-changed.md.
+     */
+    dataChanged(message = {}) {
+        var _a;
+        postDataChanged((_a = this.iframe) === null || _a === void 0 ? void 0 : _a.contentWindow, message);
     }
     /** True once the app has said it follows `smartlinks:navigate`. */
     get isNavigable() {

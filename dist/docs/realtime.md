@@ -136,3 +136,9 @@ example, `scan`: a tag they just scanned with Sidekick on another device.
 `realtime.getPublicToken()` and `realtime.getAdminToken()` return raw provider tokens for the old
 `collection:{id}:*` and `interaction:{uid}` channels. They still work, but publishing is now limited to
 the collection's admins. Move to `channel` / `onChange` / `onMine`.
+
+## Changes the host already knows about
+
+An app inside Studio does not need its own connection to hear that the assistant or another app changed
+a record: the host passes that into the frame as `smartlinks:data-changed`. Listen with
+`SL.onDataChanged` (`docs/data-changed.md`).
