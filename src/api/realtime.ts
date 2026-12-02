@@ -206,7 +206,11 @@ export function channel(scope: RealtimeScope & { appId: string }, name: string) 
 
 function matches(change: RealtimeChangeEvent, filter: RealtimeChangeFilter): boolean {
   for (const k of ["type", "id", "appId", "recordType", "productId", "proofId", "kind"] as const) {
-    if (filter[k] !== undefined && change[k] !== filter[k]) return false
+    if (filter[k] === undefined || change[k] === filter[k]) continue
+    // A change that names no id is about many things of its type (an import sends one
+    // { type: 'product' } in place of thousands): whoever follows one of them by type and id hears it.
+    if (k === "id" && change.id == null && filter.type !== undefined) continue
+    return false
   }
   return true
 }
@@ -217,6 +221,9 @@ function matches(change: RealtimeChangeEvent, filter: RealtimeChangeFilter): boo
  * Admins of the collection see every change; everyone else sees changes to public things (public app
  * records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' |
  * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`.
+ *
+ * A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter
+ * hears it too, so check `change.id` before assuming it is yours.
  *
  * ```ts
  * const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch())

@@ -31,6 +31,10 @@ off()
   installed, removed or switched), `settings`.
 - **Filter fields:** `type`, `id`, `appId`, `recordType`, `productId`, `proofId`. Every field you give
   must match.
+- **Many at once:** a large import doesn't send thousands of product changes. After the first few it
+  sends one `{ type: 'product' }` with no `id`, meaning "many products changed". A listener that follows
+  one thing, `{ type: 'product', id }`, hears that too (from SDK 2.2.4), since its product may be among
+  them. Read again as usual; `change.id` is empty, so don't rely on it.
 - **Who hears what:**
   - a collection's **admins** hear every change;
   - **everyone else** hears changes to public things (public app records, products).
