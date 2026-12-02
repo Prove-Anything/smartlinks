@@ -23,7 +23,7 @@ This ensures that **page refreshes always fetch fresh data from the server**, wh
 ### How It Works
 
 1. **During browsing (same page load)**:
-   - API requests are cached in memory and sessionStorage
+   - Public API requests are cached in memory and sessionStorage (admin requests never are, see below)
    - Subsequent identical requests serve from cache (fast!)
    - TTL rules determine cache freshness (30s - 1h depending on resource)
 
@@ -99,9 +99,32 @@ configureSdkCache({
 - **Only used as offline fallback**, not for normal requests
 - ~50MB+ quota
 
+## Admin reads are never kept
+
+Since 2.2.2 (and in SDK 3), a GET on an admin path (`/admin/...`) always goes to the network. Its answer is not kept in
+memory and not written to IndexedDB, whatever `configureSdkCache` says.
+
+Why: an admin screen is where records change, and not only through your page. Another app in another
+frame, the assistant, or another person may have saved since you last read. Each frame has its own cache
+and a write only forgets reads of its own address, so a kept admin answer showed old data. Worse, code
+that reads a record, changes part of it and saves the whole wrote the old data back over the newer.
+
+What this means for an admin app:
+
+- `products.get(collectionId, productId, true)`, `proof.get(..., true)`, `appConfiguration.getConfig({ admin: true })`
+  and every other admin read return what the server has now.
+- You no longer need `invalidateCache(...)` before a read that feeds a save or fills an edit form. Calls
+  already in your code are harmless.
+- Identical admin GETs asked at the same moment still share one network call, so several components
+  mounting together do not multiply requests.
+- Your own page state is still yours: a query library's `staleTime`, or a form filled once on load, will
+  show what it loaded until you re-read. Re-read before a save that replaces a whole record.
+
+Public reads (`/public/...`) keep the rules below.
+
 ## TTL Rules
 
-Different API resources have different cache lifetimes:
+Different public API resources have different cache lifetimes:
 
 | Resource | TTL | Reason |
 |----------|-----|--------|
@@ -110,7 +133,10 @@ Different API resources have different cache lifetimes:
 | `/product/*` | 1 hour | Products are relatively stable |
 | `/variant/*` | 1 hour | Variants rarely change |
 | `/collection/*` | 1 hour | Collections are stable |
-| Everything else | 1 minute | Default safety |
+| Everything else | 15 seconds | Default safety |
+
+Never kept, on any path: every `/admin/...` read (above), sign-in and account calls, `/me` calls, bookings,
+user groups, option pickers, tag ranges, realtime tokens and a collection's translation revision.
 
 ## Manual Cache Control
 
