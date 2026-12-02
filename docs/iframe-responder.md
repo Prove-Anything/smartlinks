@@ -430,6 +430,17 @@ The responder handles these message types from the iframe:
 }
 ```
 
+### Data changed
+
+Parent → Iframe, after a change the app did not make itself (an assistant's change applied, a save in
+another app). The app's SDK forgets the reads it kept and its open screen reads again. See
+`docs/data-changed.md`.
+
+```ts
+responder.dataChanged({ collectionId, changes: [{ type: 'product', id }], source: 'assistant' })
+// → { type: 'smartlinks:data-changed', collectionId, changes: [...], source }
+```
+
 ## TypeScript Support
 
 All types are exported for full TypeScript support:

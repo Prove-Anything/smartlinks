@@ -119,6 +119,9 @@ What this means for an admin app:
   mounting together do not multiply requests.
 - Your own page state is still yours: a query library's `staleTime`, or a form filled once on load, will
   show what it loaded until you re-read. Re-read before a save that replaces a whole record.
+- To hear that a record changed behind your page's back (the assistant applied a change, another app
+  saved), use `onDataChanged`: see `docs/data-changed.md`. The SDK forgets the reads it kept for what
+  changed before it tells you.
 
 Public reads (`/public/...`) keep the rules below.
 

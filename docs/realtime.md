@@ -137,3 +137,9 @@ example, `scan`: a tag they just scanned with Sidekick on another device.
 `collection:{id}:*` and `interaction:{uid}` channels) are gone, with their types `RealtimeTokenRequest`
 and `AblyTokenRequest`. Use `channel` / `onChange` in place of `getPublicToken`, and `onMine` in place of
 `getAdminToken`.
+
+## Changes the host already knows about
+
+An app inside Studio does not need its own connection to hear that the assistant or another app changed
+a record: the host passes that into the frame as `smartlinks:data-changed`. Listen with
+`SL.onDataChanged` (`docs/data-changed.md`).
