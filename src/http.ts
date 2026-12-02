@@ -264,6 +264,19 @@ function shouldSkipCache(path: string): boolean {
   return false
 }
 
+/**
+ * Admin reads are never kept: not in memory, not in IndexedDB.
+ *
+ * An admin screen is where records change, and not only through this page: another app in another frame,
+ * the assistant, another person. Each frame has its own cache and a write only forgets reads of its own
+ * address, so a kept answer showed old data, and code that reads a record, changes part of it and saves the
+ * whole wrote the old data back over the newer. Admin calls are few; they always go to the network.
+ * Identical admin GETs asked at the same moment still share one network call.
+ */
+function isAdminPath(path: string): boolean {
+  return /^\/?admin(\/|\?|$)/i.test(path)
+}
+
 /** Evict the oldest (LRU) entry when the cache is at capacity. */
 function evictLruIfNeeded(): void {
   while (httpCache.size >= cacheMaxEntries) {
@@ -326,6 +339,11 @@ function setHttpCacheEntry(cacheKey: string, data: any): void {
   httpCache.delete(cacheKey) // ensure insertion at MRU tail
   evictLruIfNeeded()
   httpCache.set(cacheKey, { data, timestamp: Date.now() })
+}
+
+/** A shared call that is not kept has finished: drop its entry, unless a newer call has taken the key. */
+function forgetInFlight(cacheKey: string, promise: Promise<any>): void {
+  if (httpCache.get(cacheKey)?.promise === promise) httpCache.delete(cacheKey)
 }
 
 /**
@@ -824,9 +842,10 @@ export function hasAuthCredentials(): boolean {
  * Configure the SDK's built-in in-memory GET cache.
  *
  * The cache is transparent — it sits inside the HTTP layer and requires no
- * changes to your existing API calls. All GET requests benefit automatically.
+ * changes to your existing API calls. Public GET requests benefit automatically.
+ * Admin GETs (`/admin/...`) are never kept, whatever is set here: see docs/caching.md.
  *
- * @param options.enabled             - Turn caching on/off entirely (default: `true`)
+ * @param options.enabled            - Turn caching on/off entirely (default: `true`)
  * @param options.ttlMs               - Default time-to-live in milliseconds (default: `60_000`).
  *                                      Per-resource rules (collections/products → 1 h,
  *                                      proofs → 30 s, etc.) override this value.
@@ -1468,23 +1487,27 @@ export async function proxyUploadFormData<T>(
  *   Miss    → fetch from network, store in L1 + L2
  *   Offline → serve stale L2 entry via SmartlinksOfflineError (if persistence enabled)
  *
- * Concurrent identical GETs share one in-flight promise (deduplication).
+ * Admin paths (`/admin/...`) are never kept (see isAdminPath): every call goes to the network.
+ *
+ * Concurrent identical GETs share one in-flight promise (deduplication), admin ones included.
  * Node-safe: IndexedDB calls are no-ops when IDB is unavailable.
  */
 export async function request<T>(path: string): Promise<T> {
   await ensureAuthReady()
   const skipCache = shouldSkipCache(path)
+  // keep = the answer may be served again later; without it (admin) only the in-flight call is shared.
+  const keep = !skipCache && !isAdminPath(path)
   const cacheKey = buildCacheKey(path)
-  const ttl = skipCache ? 0 : getTtlForPath(path)
+  const ttl = keep ? getTtlForPath(path) : 0
 
-  if (skipCache) {
+  if (!keep) {
     httpCacheStats.skips++
-    httpDebug('GET skip-cache', { path })
+    httpDebug(skipCache ? 'GET skip-cache' : 'GET admin (not kept)', { path })
   }
 
   if (!skipCache) {
     // 1. L1 hit — return from memory immediately
-    const l1 = getHttpCacheHit(cacheKey, ttl)
+    const l1 = keep ? getHttpCacheHit(cacheKey, ttl) : null
     if (l1 !== null) {
       httpCacheStats.l1Hits++
       httpDebug('GET L1 hit', { path, ttlMs: ttl })
@@ -1510,7 +1533,7 @@ export async function request<T>(path: string): Promise<T> {
   const fetchPromise: Promise<T> = (async () => {
     // 3a. L2 (IndexedDB) check — warms L1 from persistent storage without a
     //     network round-trip.  First await → in-flight registration runs before this resolves.
-    if (!skipCache && cachePersistence !== 'none') {
+    if (keep && cachePersistence !== 'none') {
       const l2 = await idbGet(cacheKey)
       if (l2 && Date.now() - l2.timestamp <= ttl) {
         httpCacheStats.l2Hits++
@@ -1558,7 +1581,7 @@ export async function request<T>(path: string): Promise<T> {
       }
 
       // Persist to L2 on success (fire-and-forget — never blocks the caller)
-      if (!skipCache && cachePersistence !== 'none') {
+      if (keep && cachePersistence !== 'none') {
         idbSet(cacheKey, { data, timestamp: Date.now(), persistedAt: Date.now() }).catch(() => {})
       }
       return data
@@ -1566,7 +1589,7 @@ export async function request<T>(path: string): Promise<T> {
     } catch (fetchErr) {
       // 3c. Offline fallback: when the network fails, serve stale L2 data if
       //     it's still within the persistence TTL window.
-      if (!skipCache && cachePersistence !== 'none' && cacheServeStaleOnOffline && isNetworkError(fetchErr)) {
+      if (keep && cachePersistence !== 'none' && cacheServeStaleOnOffline && isNetworkError(fetchErr)) {
         const l2 = await idbGet(cacheKey)
         if (l2 && Date.now() - l2.timestamp <= cachePersistenceTtlMs) {
           logDebug('[smartlinks] GET offline fallback (L2)', { path, cachedAt: l2.timestamp })
@@ -1582,12 +1605,13 @@ export async function request<T>(path: string): Promise<T> {
   })()
 
   // Register the in-flight promise so concurrent identical GETs share it.
-  // On resolve → promote to L1; on reject → remove so the next call retries.
+  // On resolve → promote to L1 (or, for an answer that is not kept, forget it); on reject → remove so the
+  // next call retries.
   if (!skipCache) {
     evictLruIfNeeded()
     httpCache.set(cacheKey, { data: null, timestamp: Date.now(), promise: fetchPromise })
     fetchPromise.then(
-      (data) => setHttpCacheEntry(cacheKey, data),
+      (data) => (keep ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
       () => httpCache.delete(cacheKey),
     )
   }
@@ -1799,12 +1823,14 @@ export async function requestWithOptions<T>(
   const method = (options.method || 'GET').toUpperCase()
   const isGet = method === 'GET'
   const skipCache = isGet ? shouldSkipCache(path) : true
+  // As in request(): an admin answer is never kept, only its in-flight call is shared.
+  const keep = !skipCache && !isAdminPath(path)
   const cacheKey = buildCacheKey(path)
-  const ttl = !skipCache ? getTtlForPath(path) : 0
+  const ttl = keep ? getTtlForPath(path) : 0
 
   if (!skipCache) {
     // L1 hit
-    const cached = getHttpCacheHit(cacheKey, ttl)
+    const cached = keep ? getHttpCacheHit(cacheKey, ttl) : null
     if (cached !== null) {
       logDebug('[smartlinks] GET cache hit (requestWithOptions/L1)', { path })
       return cached as T
@@ -1819,7 +1845,7 @@ export async function requestWithOptions<T>(
 
   const fetchPromise: Promise<T> = (async () => {
     // L2 (IndexedDB) check for GETs — first await, so in-flight registration runs before it resolves
-    if (!skipCache && cachePersistence !== 'none') {
+    if (keep && cachePersistence !== 'none') {
       const l2 = await idbGet(cacheKey)
       if (l2 && Date.now() - l2.timestamp <= ttl) {
         logDebug('[smartlinks] GET cache hit (requestWithOptions/L2)', { path })
@@ -1834,7 +1860,7 @@ export async function requestWithOptions<T>(
         const result = await proxyRequest<T>(options.method || "GET", path, options.body, options.headers as Record<string, string>, options)
         if (!isGet) {
           invalidateCacheForPath(path)
-        } else if (!skipCache && cachePersistence !== 'none') {
+        } else if (keep && cachePersistence !== 'none') {
           idbSet(cacheKey, { data: result, timestamp: Date.now(), persistedAt: Date.now() }).catch(() => {})
         }
         return result
@@ -1890,14 +1916,14 @@ export async function requestWithOptions<T>(
       const rwoResult = (await response.json()) as T
       if (!isGet) {
         invalidateCacheForPath(path)
-      } else if (!skipCache && cachePersistence !== 'none') {
+      } else if (keep && cachePersistence !== 'none') {
         idbSet(cacheKey, { data: rwoResult, timestamp: Date.now(), persistedAt: Date.now() }).catch(() => {})
       }
       return rwoResult
 
     } catch (fetchErr) {
       // Offline fallback for GETs
-      if (isGet && !skipCache && cachePersistence !== 'none' && cacheServeStaleOnOffline && isNetworkError(fetchErr)) {
+      if (isGet && keep && cachePersistence !== 'none' && cacheServeStaleOnOffline && isNetworkError(fetchErr)) {
         const l2 = await idbGet(cacheKey)
         if (l2 && Date.now() - l2.timestamp <= cachePersistenceTtlMs) {
           logDebug('[smartlinks] GET offline fallback (requestWithOptions/L2)', { path, cachedAt: l2.timestamp })
@@ -1917,7 +1943,7 @@ export async function requestWithOptions<T>(
     evictLruIfNeeded()
     httpCache.set(cacheKey, { data: null, timestamp: Date.now(), promise: fetchPromise })
     fetchPromise.then(
-      (data) => setHttpCacheEntry(cacheKey, data),
+      (data) => (keep ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
       () => httpCache.delete(cacheKey),
     )
   }
