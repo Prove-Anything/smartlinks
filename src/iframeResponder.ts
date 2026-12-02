@@ -20,6 +20,8 @@ import type {
   UploadChunkMessage,
   UploadEndMessage,
 } from './types/iframeResponder';
+import { postDataChanged } from './dataChanged';
+import type { DataChangedMessage } from './dataChanged';
 
 interface UploadState {
   chunks: Uint8Array[];
@@ -139,6 +141,15 @@ export class IframeResponder {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Tell the app that records changed behind its back (an assistant's change applied, a save in another
+   * app): its SDK forgets the reads it kept and its open screen reads again. Leave `changes` out when you
+   * can't say what changed. See docs/data-changed.md.
+   */
+  dataChanged(message: DataChangedMessage = {}): void {
+    postDataChanged(this.iframe?.contentWindow, message);
   }
 
   /** True once the app has said it follows `smartlinks:navigate`. */

@@ -567,6 +567,7 @@ function normalizeErrorResponse(responseBody: any, statusCode: number): ErrorRes
  * @property {boolean} [options.proxyMode] - (Optional) Tells the API that it is running in an iframe via parent proxy
  */
 import { iframe } from './iframe'
+import { watchDataChanged } from './dataChanged'
 
 export function initializeApi(options: {
   baseURL: string
@@ -635,6 +636,9 @@ export function initializeApi(options: {
    */
   force?: boolean
 }): void {
+  // The host may say records changed behind this page's back (docs/data-changed.md): forget kept reads then.
+  watchDataChanged((pathPart) => invalidateCache(pathPart))
+
   // Normalize baseURL by removing trailing slashes.
   const normalizedBaseURL = options.baseURL.replace(/\/+$/g, "")
 

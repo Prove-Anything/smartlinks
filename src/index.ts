@@ -14,6 +14,9 @@ export * as i18n from "./i18n"
 // Admin views: an app's admin screens by name, host → app navigate, chrome=none (docs/admin-views.md)
 export * as adminViews from "./adminViews"
 export type { NavigateRequest, NavigateTarget, OpenAppRequest, Destination, DestinationInfo, DestinationAbout, OpenParams, OpenResult } from "./adminViews"
+// Data changed: the host tells an open screen to read again (docs/data-changed.md)
+export { onDataChanged, postDataChanged } from "./dataChanged"
+export type { DataChange, DataChangedEvent, DataChangedMessage } from "./dataChanged"
 export { widgetStyleVars, widgetStyleControls, readableOn, WIDGET_STYLE_VARS } from "./widgetStyle"
 export type { WidgetStyling } from "./widgetStyle"
 export type { SmartLinksContext } from "./context"
