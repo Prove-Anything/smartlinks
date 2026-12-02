@@ -88,6 +88,35 @@ describe('realtime', () => {
     off()
   })
 
+  test('onChange: following one thing by type and id also hears "many of that type changed" (no id)', async () => {
+    const one: any[] = []
+    const byIdOnly: any[] = []
+    const off1 = realtime.onChange({ collectionId: 'c1' }, { type: 'product', id: 'bed' }, (c) => one.push(c.id ?? 'many'))
+    const off2 = realtime.onChange({ collectionId: 'c1' }, { id: 'bed' }, (c) => byIdOnly.push(c.type))
+    await wait()
+    const emit = (c: object) => FakeEventSource.last!.emit('sl:c1:public', 'change', { ...c, at: 1 })
+    emit({ type: 'product', id: 'bed' }) // its own product
+    emit({ type: 'product', id: 'chair' }) // someone else's
+    emit({ type: 'product' }) // an import: many products
+    emit({ type: 'settings' }) // no id, another type
+    emit({ type: 'record', appId: 'a' }) // no id, another type
+    assert.deepEqual(one, ['bed', 'many'])
+    // A filter with no type follows an id, whatever it is: a change with no id is not for it.
+    assert.deepEqual(byIdOnly, ['product'])
+    off1()
+    off2()
+  })
+
+  test('onChange: a change with no id still has to match the other fields given', async () => {
+    const got: any[] = []
+    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'record', appId: 'raffle', id: 'r1' }, (c) => got.push(c.appId))
+    await wait()
+    FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'record', appId: 'raffle', at: 1 })
+    FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'record', appId: 'other', at: 1 })
+    assert.deepEqual(got, ['raffle'])
+    off()
+  })
+
   test("onStaffChange: the app's staff feed, asked for with the app, filtered like any change", async () => {
     const got: any[] = []
     const off = realtime.onStaffChange({ collectionId: 'c1', appId: 'accord' }, { type: 'workOrder' }, (c) => got.push(c.id))
