@@ -61,6 +61,15 @@ export var payments;
             return post(`${adm(collectionId)}/connect`, input);
         }
         admin.connect = connect;
+        /**
+         * Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments
+         * until one is connected again); the Stripe account itself stays the business's own, with the
+         * payments already in it. Connecting again makes a new account.
+         */
+        async function disconnect(collectionId) {
+            return post(`${adm(collectionId)}/disconnect`, {});
+        }
+        admin.disconnect = disconnect;
         /** An app's in-page payments on the business's account, newest first (for reconciling). */
         async function intents(collectionId, params) {
             const q = new URLSearchParams();

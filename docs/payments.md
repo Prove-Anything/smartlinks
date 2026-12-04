@@ -75,6 +75,13 @@ location.href = url
 
 `shop.admin.connect` does the same thing: there is one account per business, whichever app connects it.
 
+```typescript
+await payments.admin.disconnect(collectionId)  // → { connected: false, disconnectedAccountId }
+```
+
+Disconnecting stops every app taking payments until an account is connected again. SmartLinks forgets the
+account; the Stripe account stays the business's own, with its payments. Connecting again makes a new one.
+
 ### Reconciling an app's payments
 
 ```typescript

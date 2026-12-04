@@ -43,6 +43,15 @@ export declare namespace payments {
             url: string;
             expiresAt: string;
         }>;
+        /**
+         * Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments
+         * until one is connected again); the Stripe account itself stays the business's own, with the
+         * payments already in it. Connecting again makes a new account.
+         */
+        function disconnect(collectionId: string): Promise<{
+            connected: false;
+            disconnectedAccountId: string | null;
+        }>;
         /** An app's in-page payments on the business's account, newest first (for reconciling). */
         function intents(collectionId: string, params?: PaymentListParams): Promise<PaymentList>;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */

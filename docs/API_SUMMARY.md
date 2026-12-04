@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.8  |  Generated: 2026-12-04T15:01:47.064Z
+Version: 2.2.9  |  Generated: 2026-12-04T20:25:36.456Z
 
 This is a concise summary of all available API functions and types.
 
@@ -16329,6 +16329,9 @@ The business's payments account: connected, can take payments, can pay out. Pass
 
 **connect**(collectionId: string, input: PaymentsConnectInput) → `Promise<`
 Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to `url`. The account is made the first time; every app shares it.
+
+**disconnect**(collectionId: string) → `Promise<`
+Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments until one is connected again); the Stripe account itself stays the business's own, with the payments already in it. Connecting again makes a new account.
 
 **intents**(collectionId: string, params?: PaymentListParams) → `Promise<PaymentList>`
 An app's in-page payments on the business's account, newest first (for reconciling).

@@ -70,6 +70,15 @@ export namespace payments {
       return post(`${adm(collectionId)}/connect`, input)
     }
 
+    /**
+     * Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments
+     * until one is connected again); the Stripe account itself stays the business's own, with the
+     * payments already in it. Connecting again makes a new account.
+     */
+    export async function disconnect(collectionId: string): Promise<{ connected: false; disconnectedAccountId: string | null }> {
+      return post(`${adm(collectionId)}/disconnect`, {})
+    }
+
     /** An app's in-page payments on the business's account, newest first (for reconciling). */
     export async function intents(collectionId: string, params?: PaymentListParams): Promise<PaymentList> {
       const q = new URLSearchParams()
