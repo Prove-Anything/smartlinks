@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.6  |  Generated: 2026-12-04T13:23:55.271Z
+Version: 2.2.7  |  Generated: 2026-12-04T13:30:38.066Z
 
 This is a concise summary of all available API functions and types.
 
@@ -164,6 +164,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **operations** - Functions for operations operations
 - **order** - Functions for order operations
 - **partner** - Functions for partner operations
+- **payments** - Functions for payments operations
 - **places** - Functions for places operations
 - **products** - Functions for products operations
 - **realtime** - Functions for realtime operations
@@ -11542,6 +11543,110 @@ interface CollectionSummaryResponse {
 
 **OrderDirection** = `'sales' | 'purchase'`
 
+### payments
+
+**PaymentsPublicConfig** (interface)
+```typescript
+interface PaymentsPublicConfig {
+  ready: boolean
+  publishableKey: string | null
+  accountId: string | null
+}
+```
+
+**PaymentIntentInput** (interface)
+```typescript
+interface PaymentIntentInput {
+  appId: string
+  amount: number
+  currency: string
+  email?: string
+  description?: string
+  reference?: string
+  metadata?: Record<string, string | number | boolean>
+  cardOnly?: boolean
+  idempotencyKey?: string
+}
+```
+
+**PaymentIntentResult** (interface)
+```typescript
+interface PaymentIntentResult {
+  paymentIntentId: string
+  clientSecret: string
+  publishableKey: string
+  accountId: string
+  amount: number
+  currency: string
+  fee: number
+}
+```
+
+**PaymentsStatus** (interface)
+```typescript
+interface PaymentsStatus {
+  connected: boolean
+  accountId?: string
+  chargesEnabled?: boolean | null
+  detailsSubmitted?: boolean | null
+  payoutsEnabled?: boolean | null
+  platformReady: boolean
+  publishableKeySet: boolean
+  fees: Array<{ appId: string; bps: number; percent: number }>
+}
+```
+
+**PaymentsConnectInput** (interface)
+```typescript
+interface PaymentsConnectInput {
+  returnUrl: string
+  refreshUrl: string
+  country?: string
+}
+```
+
+**PaymentRecord** (interface)
+```typescript
+interface PaymentRecord {
+  id: string
+  amount: number
+  amountReceived: number
+  currency: string
+  status: string
+  created: string
+  email: string | null
+  metadata: Record<string, string>
+}
+```
+
+**PaymentListParams** (interface)
+```typescript
+interface PaymentListParams {
+  appId?: string
+  since?: string
+  limit?: number
+  after?: string
+}
+```
+
+**PaymentList** (interface)
+```typescript
+interface PaymentList {
+  data: PaymentRecord[]
+  hasMore: boolean
+  next: string | null
+}
+```
+
+**PaymentDomainResult** (interface)
+```typescript
+interface PaymentDomainResult {
+  domain: string
+  applePay: string
+  googlePay: string
+}
+```
+
 ### product
 
 **ProductKey** (interface)
@@ -16208,6 +16313,28 @@ Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (
 
 **tagAttempts**(partnerId: string, uid: string) → `Promise<ClientErrorEvent[]>`
 What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them.
+
+### payments
+
+**config**(collectionId: string) → `Promise<PaymentsPublicConfig>`
+Can this business take payments, and what Stripe.js needs. `ready` is false until the business has connected Stripe in Studio → Payments. ```typescript const cfg = await payments.config(collectionId) if (cfg.ready) stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! }) ```
+
+**createIntent**(collectionId: string, input: PaymentIntentInput) → `Promise<PaymentIntentResult>`
+Start an in-page payment on the business's account. Confirm it in the page with Stripe.js, using the returned publishable key AND account id (`loadStripe(publishableKey, { stripeAccount: accountId })`). `amount` is in minor units (500 = £5.00). The app must be installed in the collection. The browser decides the amount, so use this for pay-what-you-want (donations, tips). For a fixed price use a hosted checkout (`shop.checkout`), where the server prices it. ```typescript const pi = await payments.createIntent(collectionId, { appId: 'tap-to-donate', amount: 500, currency: 'GBP', email }) const stripe = await loadStripe(pi.publishableKey, { stripeAccount: pi.accountId }) // <Elements stripe={stripe} options={{ clientSecret: pi.clientSecret }}> … stripe.confirmPayment(…) ```
+
+### payments.admin
+
+**status**(collectionId: string, params?: { appIds?: string[] }) → `Promise<PaymentsStatus>`
+The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see what SmartLinks takes from each.
+
+**connect**(collectionId: string, input: PaymentsConnectInput) → `Promise<`
+Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to `url`. The account is made the first time; every app shares it.
+
+**intents**(collectionId: string, params?: PaymentListParams) → `Promise<PaymentList>`
+An app's in-page payments on the business's account, newest first (for reconciling).
+
+**registerDomain**(collectionId: string, domain: string) → `Promise<PaymentDomainResult>`
+Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
 
 ### places
 

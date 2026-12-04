@@ -36239,6 +36239,180 @@ components:
       enum:
         - sales
         - purchase
+    PaymentsPublicConfig:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        publishableKey:
+          type: string
+        accountId:
+          type: string
+      required:
+        - ready
+        - publishableKey
+        - accountId
+    PaymentIntentInput:
+      type: object
+      properties:
+        appId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        email:
+          type: string
+        description:
+          type: string
+        reference:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        cardOnly:
+          type: boolean
+        idempotencyKey:
+          type: string
+      required:
+        - appId
+        - amount
+        - currency
+    PaymentIntentResult:
+      type: object
+      properties:
+        paymentIntentId:
+          type: string
+        clientSecret:
+          type: string
+        publishableKey:
+          type: string
+        accountId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        fee:
+          type: number
+      required:
+        - paymentIntentId
+        - clientSecret
+        - publishableKey
+        - accountId
+        - amount
+        - currency
+        - fee
+    PaymentsStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        accountId:
+          type: string
+        chargesEnabled:
+          type: boolean
+        detailsSubmitted:
+          type: boolean
+        payoutsEnabled:
+          type: boolean
+        platformReady:
+          type: boolean
+        publishableKeySet:
+          type: boolean
+        fees:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - connected
+        - platformReady
+        - publishableKeySet
+        - fees
+    PaymentsConnectInput:
+      type: object
+      properties:
+        returnUrl:
+          type: string
+        refreshUrl:
+          type: string
+        country:
+          type: string
+      required:
+        - returnUrl
+        - refreshUrl
+    PaymentRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+        amountReceived:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        created:
+          type: string
+        email:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - id
+        - amount
+        - amountReceived
+        - currency
+        - status
+        - created
+        - email
+        - metadata
+    PaymentListParams:
+      type: object
+      properties:
+        appId:
+          type: string
+        since:
+          type: string
+        limit:
+          type: number
+        after:
+          type: string
+    PaymentList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentRecord"
+        hasMore:
+          type: boolean
+        next:
+          type: string
+      required:
+        - data
+        - hasMore
+        - next
+    PaymentDomainResult:
+      type: object
+      properties:
+        domain:
+          type: string
+        applePay:
+          type: string
+        googlePay:
+          type: string
+      required:
+        - domain
+        - applePay
+        - googlePay
     ProductKey:
       type: object
       properties:

@@ -1,0 +1,85 @@
+// src/api/payments.ts
+// Payments — see docs/payments.md. A business connects ONE Stripe account (Studio → Payments) and every app
+// takes money on it: no Stripe keys in apps. Pages use `payments.config` and `payments.createIntent` for
+// in-page payments (Payment Element, Apple Pay, Google Pay); Studio and admin screens use `payments.admin`.
+// Fixed-price sales use a hosted checkout instead: `shop.checkout`, `memberships`.
+import { request, post } from '../http.js';
+const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/payments`;
+const adm = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/payments`;
+export var payments;
+(function (payments) {
+    /**
+     * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
+     * connected Stripe in Studio → Payments.
+     *
+     * @example
+     * ```typescript
+     * const cfg = await payments.config(collectionId)
+     * if (cfg.ready) stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! })
+     * ```
+     */
+    async function config(collectionId) {
+        return request(pub(collectionId));
+    }
+    payments.config = config;
+    /**
+     * Start an in-page payment on the business's account. Confirm it in the page with Stripe.js, using the
+     * returned publishable key AND account id (`loadStripe(publishableKey, { stripeAccount: accountId })`).
+     * `amount` is in minor units (500 = £5.00). The app must be installed in the collection.
+     *
+     * The browser decides the amount, so use this for pay-what-you-want (donations, tips). For a fixed price
+     * use a hosted checkout (`shop.checkout`), where the server prices it.
+     *
+     * @example
+     * ```typescript
+     * const pi = await payments.createIntent(collectionId, { appId: 'tap-to-donate', amount: 500, currency: 'GBP', email })
+     * const stripe = await loadStripe(pi.publishableKey, { stripeAccount: pi.accountId })
+     * // <Elements stripe={stripe} options={{ clientSecret: pi.clientSecret }}> … stripe.confirmPayment(…)
+     * ```
+     */
+    async function createIntent(collectionId, input) {
+        return post(`${pub(collectionId)}/intent`, input);
+    }
+    payments.createIntent = createIntent;
+    let admin;
+    (function (admin) {
+        /**
+         * The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see
+         * what SmartLinks takes from each.
+         */
+        async function status(collectionId, params) {
+            var _a;
+            const q = ((_a = params === null || params === void 0 ? void 0 : params.appIds) === null || _a === void 0 ? void 0 : _a.length) ? `?appIds=${encodeURIComponent(params.appIds.join(','))}` : '';
+            return request(`${adm(collectionId)}${q}`);
+        }
+        admin.status = status;
+        /**
+         * Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to
+         * `url`. The account is made the first time; every app shares it.
+         */
+        async function connect(collectionId, input) {
+            return post(`${adm(collectionId)}/connect`, input);
+        }
+        admin.connect = connect;
+        /** An app's in-page payments on the business's account, newest first (for reconciling). */
+        async function intents(collectionId, params) {
+            const q = new URLSearchParams();
+            if (params === null || params === void 0 ? void 0 : params.appId)
+                q.set('appId', params.appId);
+            if (params === null || params === void 0 ? void 0 : params.since)
+                q.set('since', params.since);
+            if (params === null || params === void 0 ? void 0 : params.limit)
+                q.set('limit', String(params.limit));
+            if (params === null || params === void 0 ? void 0 : params.after)
+                q.set('after', params.after);
+            const s = q.toString();
+            return request(`${adm(collectionId)}/intents${s ? `?${s}` : ''}`);
+        }
+        admin.intents = intents;
+        /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
+        async function registerDomain(collectionId, domain) {
+            return post(`${adm(collectionId)}/domains`, { domain });
+        }
+        admin.registerDomain = registerDomain;
+    })(admin = payments.admin || (payments.admin = {}));
+})(payments || (payments = {}));
