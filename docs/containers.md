@@ -220,7 +220,7 @@ All standard widget props apply:
 | `tag`             | `TagContext`   | ❌       | **Deprecated** — use `itemContext.tag` instead. Kept for one release. |
 | `onNavigate`      | function       | ❌       | Navigation callback (accepts `NavigationRequest` or legacy string) |
 | `size`            | string         | ❌       | `"compact"`, `"standard"`, or `"large"` |
-| `lang`            | string         | ❌       | Language code (e.g., `"en"`)            |
+| `lang`            | string         | ❌       | Language code (e.g., `"en"`). Your own words: `i18n.forApp` (see [i18n.md](i18n.md)), never `i18n.init` or `i18n.t`, which are the host's |
 | `translations`    | object         | ❌       | Translation overrides                   |
 | `className`       | string         | ❌       | CSS class for the wrapper element       |
 

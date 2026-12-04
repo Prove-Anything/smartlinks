@@ -86,3 +86,73 @@ test('the browser language is used only when the site has turned it on', async (
     else delete (globalThis as any).navigator
   }
 })
+
+// ---- An app mounted inside another app's page (a container in Portal) -----------------------------
+
+const portalFr = { nav: { home: 'Accueil' } }
+const appEn = { exhibit: { moreOfKind: 'See more like this', count_one: '{{count}} exhibit', count_other: '{{count}} exhibits' } }
+const appFr = { exhibit: { moreOfKind: "Voir d'autres du même genre", count_one: '{{count}} objet', count_other: '{{count}} objets' } }
+
+/** A pretend web: Portal's page at /p/c1/east, its words at /p/i18n/, the app's bundle on the CDN. */
+function pretendWeb(files: Record<string, unknown>) {
+  const asked: string[] = []
+  ;(globalThis as any).document = { baseURI: 'https://smartlinks.app/p/c1/east' }
+  ;(globalThis as any).fetch = async (url: string) => {
+    asked.push(url)
+    if (url in files) return { ok: true, headers: { get: () => 'application/json' }, json: async () => files[url] }
+    // Portal answers any other path with its own page.
+    if (url.startsWith('https://smartlinks.app/p/')) return { ok: true, headers: { get: () => 'text/html' }, json: async () => { throw new Error('html') } }
+    return { ok: false, headers: { get: () => '' }, json: async () => null }
+  }
+  return asked
+}
+const CDN = 'https://cdn.smartlinks.app/apps/exhibit-view/stable/'
+
+test('forApp: a container reads its own French from its bundle, not the host page', async () => {
+  const asked = pretendWeb({ 'https://smartlinks.app/p/i18n/fr.json': portalFr, [`${CDN}i18n/fr.json`]: appFr })
+  await i18n.init({ language: 'fr', baseUrl: 'https://smartlinks.app/p/i18n/' }) // the host (Portal)
+  const words = i18n.forApp({ catalogs: { en: appEn }, moduleUrl: `${CDN}containers.esm.js` })
+  await words.ready
+  assert.equal(words.t('exhibit.moreOfKind'), "Voir d'autres du même genre")
+  assert.equal(words.t('exhibit.count', { count: 2 }), '2 objets')
+  assert.ok(asked.includes(`${CDN}i18n/fr.json`))
+  // The host's own words are untouched.
+  assert.equal(i18n.t('nav.home'), 'Accueil')
+  assert.equal(i18n.t('exhibit.moreOfKind'), 'exhibit.moreOfKind')
+})
+
+test('forApp: follows the page language; each app loads its catalog before the switch shows', async () => {
+  pretendWeb({ [`${CDN}i18n/fr.json`]: appFr })
+  await i18n.init({ language: 'en', catalogs: { en: {} } })
+  const words = i18n.forApp({ catalogs: { en: appEn }, moduleUrl: `${CDN}containers.esm.js` })
+  await words.ready
+  assert.equal(words.t('exhibit.moreOfKind'), 'See more like this')
+  let heard = 0
+  const stop = words.subscribe(() => { heard++ })
+  await i18n.setLanguage('fr')
+  stop()
+  assert.ok(heard > 0)
+  assert.equal(words.language(), 'fr')
+  assert.equal(words.t('exhibit.moreOfKind'), "Voir d'autres du même genre")
+})
+
+test("forApp: a page chunk in assets/ looks one folder up; nothing found shows the app's English", async () => {
+  const asked = pretendWeb({})
+  await i18n.init({ language: 'de', catalogs: { en: {} } })
+  const words = i18n.forApp({ catalogs: { en: appEn }, moduleUrl: `${CDN}assets/index-abc123.js` })
+  await words.ready
+  assert.ok(asked.includes(`${CDN}i18n/de.json`))
+  assert.ok(!asked.some((u) => u.includes('/assets/i18n/')))
+  assert.equal(words.t('exhibit.moreOfKind'), 'See more like this')
+  assert.equal(words.has('exhibit.moreOfKind'), false)
+})
+
+test('forApp: two apps on one page keep their own words for the same key', async () => {
+  pretendWeb({})
+  await i18n.init({ language: 'en', catalogs: { en: {} } })
+  const a = i18n.forApp({ catalogs: { en: { save: 'Save exhibit' } }, baseUrl: 'https://a.example/i18n' })
+  const b = i18n.forApp({ catalogs: { en: { save: 'Save booking' } }, baseUrl: 'https://b.example/i18n' })
+  await Promise.all([a.ready, b.ready])
+  assert.equal(a.t('save'), 'Save exhibit')
+  assert.equal(b.t('save'), 'Save booking')
+})
