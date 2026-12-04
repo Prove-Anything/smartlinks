@@ -28,9 +28,37 @@ export declare function bookingsMemoryImpl(mem: BookingsMemory, caller?: {
         };
     }>;
     update(bookingId: string, fields?: any): Promise<any>;
-    confirm(bookingId: string): Promise<any>;
+    confirm(bookingId: string, opts?: any): Promise<any>;
     cancel(bookingId: string, opts?: any): Promise<any>;
     move(bookingId: string, input?: any): Promise<any>;
+    /**
+     * Paid bookings, in memory: prices from the slot's `data.prices` (ticket `lines`) or `input.prices`
+     * (pass the app's price list for appointments). No Stripe: `checkoutUrl` is pretend; call
+     * `payWith(bookingId)` to act as the payment arriving.
+     */
+    checkout(input?: any): Promise<{
+        booking: any;
+        replayed: any;
+        checkoutUrl: null;
+        expiresAt: null;
+        total: number;
+        currency: null;
+    } | {
+        request?: boolean | undefined;
+        booking: any;
+        replayed: any;
+        checkoutUrl: string | null;
+        expiresAt: string | null;
+        total: number;
+        currency: string;
+    }>;
+    /** In memory only: the payment for a booking arrives (as Stripe's webhook would). */
+    payWith(bookingId: string): Promise<any>;
+    refund(bookingId: string, opts?: any): Promise<{
+        booking: any;
+        refunded: number;
+        pending: boolean;
+    }>;
     extendHold(bookingId: string, holdMinutes: number): Promise<any>;
     /** Counts who would be messaged (no sends in memory); inject `sl.bookings.message` to assert sends. */
     message(input?: any): Promise<{

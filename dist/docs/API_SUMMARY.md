@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.9  |  Generated: 2026-12-04T20:25:36.456Z
+Version: 2.2.10  |  Generated: 2026-12-04T20:33:01.362Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2797,8 +2797,10 @@ interface ServerFunctionBookings {
   query(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
   mine(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
   update(bookingId: string, fields: UpdateBookingInput): Promise<Booking>;
-  confirm(bookingId: string): Promise<Booking>;
-  cancel(bookingId: string, opts?: { reason?: string }): Promise<Booking>;
+  confirm(bookingId: string, opts?: { payment?: 'waive' }): Promise<Booking>;
+  cancel(bookingId: string, opts?: { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>;
+  checkout(input: BookingCheckoutInput): Promise<Omit<BookingCheckoutResult, 'editToken'> & { replayed?: boolean }>;
+  refund(bookingId: string, opts?: { amount?: number; reason?: string }): Promise<{ booking: Booking; refunded: number; pending: boolean }>;
   move(bookingId: string, input: MoveBookingInput): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
@@ -5600,6 +5602,7 @@ interface Booking {
   admin?: Record<string, any>
   allocations: BookingAllocation[]
   editToken?: string
+  payment?: BookingPayment
 }
 ```
 
@@ -5874,6 +5877,87 @@ interface StandardSchedule {
 }
 ```
 
+**BookingPaymentLine** (interface)
+```typescript
+interface BookingPaymentLine {
+  priceId: string
+  label: string
+  unitAmount: number
+  quantity: number
+}
+```
+
+**BookingPayment** (interface)
+```typescript
+interface BookingPayment {
+  status: 'awaiting' | 'paid' | 'partially_refunded' | 'refunded' | 'waived'
+  total: number
+  currency: string
+  refunded: number
+  lines: BookingPaymentLine[]
+  paidAt?: string
+  payBy?: string
+  requested?: boolean
+  link?: string
+}
+```
+
+**BookingPrice** (interface)
+```typescript
+interface BookingPrice {
+  id: string
+  label: string
+  amount: number
+  durationMinutes?: number
+  resourceIds?: string[]
+}
+```
+
+**BookingPaymentsConfig** (interface)
+```typescript
+interface BookingPaymentsConfig {
+  required?: boolean
+  currency?: string
+  prices?: BookingPrice[]
+  sessionMinutes?: number
+  ownerCancelRefund?: 'full' | 'none'
+  payWithinHours?: number
+  successUrl?: string
+  cancelUrl?: string
+  allowedHosts?: string[]
+}
+```
+
+**BookingPriceLine** (interface)
+```typescript
+interface BookingPriceLine {
+  priceId: string
+  quantity?: number
+}
+```
+
+**BookingCheckoutResult** (interface)
+```typescript
+interface BookingCheckoutResult {
+  booking: Booking
+  editToken?: string
+  checkoutUrl: string | null
+  expiresAt: string | null
+  total: number
+  currency: string | null
+  request?: boolean
+}
+```
+
+**BookingPayLinkResult** (interface)
+```typescript
+interface BookingPayLinkResult {
+  checkoutUrl?: string
+  done?: 'paid' | 'closed'
+  url?: string | null
+}
+```
+
 **BookingStatus** = ``
 
 **BookingVisibility** = `'public' | 'owner' | 'admin'`
@@ -5896,6 +5980,8 @@ type BookingResourceRef = { type: string; id: string }
 **BookingErrorCode** = ``
 
 **ScheduleDay** = `'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'`
+
+**BookingRefundResult** = `Booking & { refunded: number`
 
 ### broadcasts
 
@@ -14945,11 +15031,23 @@ Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }
 **update**(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput, admin: boolean = true) → `Promise<Booking>`
 Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
 
-**confirm**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
-held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. POST /bookings/:bookingId/confirm
+**confirm**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<Booking>`
+held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. Paid bookings: a booking waiting for its payment is confirmed by the payment (PAYMENT_REQUIRED otherwise). Admin confirming a REQUEST that has a price turns it into a hold with a pay link for the booker (`payment.link`, emailed through `booking.payment_requested`); `{ payment: 'waive' }` confirms without payment (paid in cash, a free place). POST /bookings/:bookingId/confirm
 
-**cancel**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string }) → `Promise<Booking>`
-Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). POST /bookings/:bookingId/cancel
+**cancel**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<Booking>`
+Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund` (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units. POST /bookings/:bookingId/cancel
+
+**checkout**(collectionId: string, appId: string, input: BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
+Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide: - pay now (the rules book as held / confirmed): the booking is held while the person pays on Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it. - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it sends the booker a pay link. - free (no prices): booked the normal way, `checkoutUrl: null`. Name prices by id (`lines` for ticket types on a slot, `priceId` for an appointment's service); the server sets every amount. POST /bookings/checkout
+
+**bySession**(collectionId: string, appId: string, sessionId: string) → `Promise<Booking &`
+The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address). `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and read again in a moment. GET /bookings/by-session/:sessionId
+
+**pay**(collectionId: string, appId: string, bookingId: string, token: string) → `Promise<BookingPayLinkResult>`
+An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`. POST /bookings/:bookingId/pay
+
+**refund**(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
+Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
 
 **move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move

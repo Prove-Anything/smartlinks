@@ -5,7 +5,7 @@ import type { PaginatedResponse } from './appObjects'
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
 import type {
-  Booking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput,
+  Booking, BookingSlot, BookingAllocation, CreateBookingInput, BookingCheckoutInput, BookingCheckoutResult, UpdateBookingInput, MoveBookingInput,
   BookingListQueryParams, CreateSlotInput, UpdateSlotInput, SlotListQueryParams, CreateBlockInput,
   BlockListQueryParams, FreeBusyQuery, FreeBusyResponse, MessageBookersInput, MessageBookersResult,
 } from './bookings'
@@ -503,10 +503,20 @@ export interface ServerFunctionBookings {
   /** The signed-in caller's own bookings (empty when anonymous). */
   mine(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
   update(bookingId: string, fields: UpdateBookingInput): Promise<Booking>;
-  /** held / pending / waitlisted → confirmed (idempotent). */
-  confirm(bookingId: string): Promise<Booking>;
-  /** Cancel and give the places back (idempotent). */
-  cancel(bookingId: string, opts?: { reason?: string }): Promise<Booking>;
+  /**
+   * held / pending / waitlisted → confirmed (idempotent). A booking waiting for its payment: a request
+   * becomes a hold with a pay link; `{ payment: 'waive' }` confirms without payment.
+   */
+  confirm(bookingId: string, opts?: { payment?: 'waive' }): Promise<Booking>;
+  /** Cancel and give the places back (idempotent). A paid booking is refunded: 'full' (default) | 'none' | an amount. */
+  cancel(bookingId: string, opts?: { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>;
+  /**
+   * Book and pay (docs/bookings.md, "Paid bookings"): held while the person pays on Stripe
+   * (`status: 'held'`, the default), or a priced request (`status: 'pending'`). → `checkoutUrl` to send them to.
+   */
+  checkout(input: BookingCheckoutInput): Promise<Omit<BookingCheckoutResult, 'editToken'> & { replayed?: boolean }>;
+  /** Refund a paid booking without cancelling it: all that's left, or `amount` (minor units). */
+  refund(bookingId: string, opts?: { amount?: number; reason?: string }): Promise<{ booking: Booking; refunded: number; pending: boolean }>;
   /** All-or-nothing move to new claims. */
   move(bookingId: string, input: MoveBookingInput): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;

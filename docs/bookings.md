@@ -2,7 +2,8 @@
 
 Generic booking objects for **any** booking app: event tickets, classes, tours, table reservations,
 one-to-one appointments, room and equipment hire. The platform gives you the objects and the
-guarantees. Your app owns the rest: schedule, policy, pricing, payment and UI.
+guarantees. Your app owns the rest: schedule, policy and UI. Payment can be the platform's too: see
+[Paid bookings](#paid-bookings).
 
 ```ts
 import { bookings, utils } from '@proveanything/smartlinks'
@@ -16,7 +17,7 @@ import { bookings, utils } from '@proveanything/smartlinks'
 |---|---|
 | **No double-booking** of a person / room / table, however many requests arrive at once | The schedule (opening hours) and its UI |
 | **No overselling** a slot's capacity | Booking policy: notice, durations, who may book |
-| **Atomic** writes: a booking with several parts (a stylist *and* a chair) succeeds whole or not at all | Pricing, ticket types, payment or credits, refunds |
+| **Atomic** writes: a booking with several parts (a stylist *and* a chair) succeeds whole or not at all | Prices and ticket types (the platform can take the payment and refund: [Paid bookings](#paid-bookings)) |
 | **Idempotent** creates (`idempotencyKey`): a retried request never books twice | Queues, waiting rooms, throttling for high-demand sales |
 | **Holds** that expire and give the place back | Confirmation / reminder content (flows on booking events) |
 | Who may book publicly, by **per-app rules** (like records / cases) | |
@@ -228,8 +229,8 @@ admin zone, buffers, `customId` or `sourceSystem`.
 
 Default: nothing. `cutoffMinutes` = not within that time of the start (`CUTOFF_PASSED`). `move`
 re-checks the create rules for the new time. `confirm` turns the booker's own **held** booking into
-`confirmed` — only for apps that take no payment; `pending` and `waitlisted` are the business's to
-confirm.
+`confirmed` — only for apps that take no payment (a hold waiting for its payment answers
+`PAYMENT_REQUIRED`); `pending` and `waitlisted` are the business's to confirm.
 
 ```ts
 // Signed-in booker
@@ -269,15 +270,104 @@ export async function book(ctx, req) {
 ```
 
 `create`, `get`, `query`, `mine` (the caller's own), `update`, `confirm`, `cancel`, `move`,
-`extendHold`, `complete`, `noShow`, `freebusy`, `slots.*`, `blocks.*`. Errors carry `code`,
+`extendHold`, `complete`, `noShow`, `freebusy`, `checkout`, `refund`, `slots.*`, `blocks.*`. Errors carry `code`,
 `status` and `details` exactly as over HTTP. The local test harness
 (`@proveanything/smartlinks/testing`) runs bookings in memory with the same rules.
 
 ---
 
-## Payments and high-demand sales
+## Paid bookings
 
-The platform takes no payments. It gives you what a payment or credits flow needs:
+The platform can take the payment for you: on the business's own Stripe account (connected once in
+Studio → Payments), with our fee for your app, and refunds when bookings are cancelled. Your app
+names prices; it never handles card details, Stripe keys or webhooks.
+
+**1. Prices, set by admins only.** On a slot, ticket types in `data.prices`; for appointments, the
+app's price list in its config, `bookingPayments.prices`. Amounts are minor units (pence).
+
+```ts
+await bookings.slots.create(collectionId, appId, {
+  startsAt, endsAt, capacity: 40,
+  data: { title: 'Santa\'s grotto', prices: [{ id: 'adult', label: 'Adult', amount: 1200 }, { id: 'child', label: 'Child', amount: 600 }] },
+})
+```
+
+```json
+{
+  "bookingPayments": {
+    "required": true,
+    "prices": [{ "id": "cut", "label": "Haircut", "amount": 2500, "durationMinutes": 30, "resourceIds": ["staff-1"] }],
+    "ownerCancelRefund": "full",
+    "successUrl": "https://example.com/booked",
+    "cancelUrl": "https://example.com/book"
+  }
+}
+```
+
+- `required: true` closes the free way in: a plain `bookings.create` of a priced booking fails with
+  `PAYMENT_REQUIRED`, so nobody skips the payment by calling the API.
+- An appointment price is tied to what's booked: the booked length must be its `durationMinutes`, the
+  resource one of its `resourceIds` (`PRICE_MISMATCH` otherwise), and the booking's `data.service`
+  is set from the price.
+- `sessionMinutes` (30–120, default 30): time on Stripe's page; the place is held 10 minutes longer.
+  `payWithinHours` (1–168, default 48): for requests, see below. `allowedHosts`: other hosts a page may
+  pass as `successUrl` / `cancelUrl` (the business's own hosts only).
+
+**2. Book and pay.**
+
+```ts
+const r = await bookings.checkout(collectionId, appId, {
+  slotId, lines: [{ priceId: 'adult', quantity: 2 }, { priceId: 'child', quantity: 1 }], // 3 places
+  email, customer: { name, email },
+})
+if (r.checkoutUrl) location.href = r.checkoutUrl          // pay on Stripe's page
+else if (r.request) showRequestSent()                      // approval first: a pay link follows
+else showBooked(r.booking)                                 // free
+// Appointments: { resourceType, resourceId, startsAt, endsAt, priceId: 'cut' }
+```
+
+The booking is **held** while the person pays; Stripe's webhook confirms it (`booking.paid`, then
+`booking.confirmed` as usual, so your confirmation emails don't change). Not paid in time: cancelled
+(`payment_not_completed`) and the places go back at once. On the success page:
+
+```ts
+const b = await bookings.bySession(collectionId, appId, new URLSearchParams(location.search).get('session_id')!)
+if (b.confirming) setTimeout(reload, 2000) // the webhook is a moment behind
+```
+
+Every booking response carries a read-only `payment`: `{ status: 'awaiting' | 'paid' |
+'partially_refunded' | 'refunded' | 'waived', total, currency, refunded, lines }`, and emails get it
+formatted as `{{ booking.payment.totalText }}`, `{{ booking.payment.lines }}`.
+
+**3. Bookings that need approval** (the rules book as `pending`): nobody pays for a booking they don't
+have yet. `checkout` keeps the place and fixes the price, `checkoutUrl: null, request: true`. When
+staff confirm it (`bookings.confirm(…, true)`), it becomes a hold until the pay-by time and
+`booking.payment_requested` fires: put `{{ booking.payment.link }}` and `{{ booking.payment.payByText }}`
+in that flow's email. The link goes straight to Stripe; an app with its own pay page calls
+`bookings.pay(collectionId, appId, bookingId, token)`. Unpaid by then, the place goes back. Staff can
+confirm without payment with `{ payment: 'waive' }` (paid in cash).
+
+**4. Cancelling and refunds.** The booker cancelling (per `ownerActions.bookings.cancel`) is refunded
+by `bookingPayments.ownerCancelRefund` (`'full'`, default, or `'none'`). Staff choose:
+`bookings.cancel(…, true, { refund: 'full' | 'none' | 500 })`. A refund without cancelling:
+`bookings.refund(collectionId, appId, bookingId, { amount })`. A refund Stripe can't take right away is
+retried by the platform; the booking is flagged `refund_failed` after three tries. A paid booking
+moves only to a place at the same price.
+
+Events: `booking.paid`, `booking.refunded`, `booking.payment_requested`, `booking.payment_refunded` (paid
+after the place had gone: refunded in full and flagged `refunded_no_place`). Flags on the booking:
+`paid_late`, `payment_mismatch`, `refunded_no_place`, `refund_failed`.
+
+In a server function, `ctx.sl.bookings.checkout({ …, status: 'held' | 'pending' })` does the same
+without the public rules; `ctx.sl.bookings.refund(id, { amount })`. In the local test harness there is
+no Stripe: `checkoutUrl` is pretend and `ctx.sl.bookings.payWith(bookingId)` stands in for the payment.
+
+**Your own payments instead.** Nothing here is required: an app that takes payment its own way (its own
+Stripe keys, credits, vouchers) uses holds and confirm as below.
+
+## Payments your app takes itself, and high-demand sales
+
+The platform gives you what your own payment or credits flow needs:
 
 1. Create the booking **`held`** (claims the place; `holdMinutes`).
 2. Take payment. Slow step? `bookings.extendHold(…, minutes)` (admin; capped at 24h from creation).
@@ -311,6 +401,11 @@ Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
 | `TOO_SOON` / `TOO_FAR_AHEAD` / `IN_THE_PAST` / `DURATION_NOT_ALLOWED` | Public time rules |
 | `OUTSIDE_SCHEDULE` / `NO_SCHEDULE` / `SCHEDULE_INVALID` | Public schedule check |
 | `CUTOFF_PASSED` | Owner action inside its cutoff |
+| `PAYMENT_REQUIRED` | A priced booking made without `checkout`, or confirming one that isn't paid |
+| `PAYMENTS_NOT_READY` | The business hasn't connected Stripe yet (Studio → Payments) |
+| `PRICE_MISMATCH` | The price doesn't fit what's booked (length, staff), or a paid move to another price |
+| `NOT_PAID` | Refunding a booking with no payment |
+| `PRICE_NOT_FOUND` (400) | Unknown `priceId`, or several ticket types and no `lines` |
 
 `403 FORBIDDEN` when the app's rules don't allow the call; `404` for unknown ids.
 
@@ -321,7 +416,9 @@ Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
 Recorded after each write commits, for flows and app functions (`trigger: { type: 'event', eventTypes: [...] }`):
 
 `booking.created`, `booking.confirmed`, `booking.cancelled`, `booking.moved`, `booking.completed`,
-`booking.no_show`, `booking.hold_expired`, `slot.full`, `slot.place_freed` (for waitlist promotion).
+`booking.no_show`, `booking.hold_expired`, `slot.full`, `slot.place_freed` (for waitlist promotion);
+paid bookings add `booking.paid`, `booking.refunded`, `booking.payment_requested`,
+`booking.payment_refunded`.
 Context: `{ appId, status, slotIds }` (bookings) / `{ appId, remaining }` (slots).
 
 Reminders before a booking (`booking.starts_in`) are coming; until then, send a reminder template to

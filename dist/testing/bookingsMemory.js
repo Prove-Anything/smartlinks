@@ -5,6 +5,17 @@
 // creates, holds that expire, all-or-nothing writes. Each operation checks and writes without an
 // `await` in between, so concurrent calls in one test behave like the database: of ten requests for
 // the last seat, exactly one wins. Errors carry the platform's `code` / `status` / `details`.
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 export function createBookingsMemory() {
     return { slots: [], bookings: [], allocations: [] };
 }
@@ -193,12 +204,29 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             b.updatedAt = iso(now());
             return copy(withAllocations(b));
         },
-        async confirm(bookingId) {
+        async confirm(bookingId, opts = {}) {
             const b = find(bookingId);
             if (b.status === 'confirmed')
                 return copy(withAllocations(b));
             if (!['held', 'pending', 'waitlisted'].includes(b.status))
                 fail('INVALID_STATE', `A ${b.status} booking can't be confirmed`, 409, { status: b.status });
+            // Paid bookings: confirmed by the payment, or waived. In memory there is no Stripe: a request
+            // becomes a hold with a pretend pay link, and `payWith(bookingId)` below stands in for the webhook.
+            const pay = b.admin && b.admin.payment;
+            if (pay && pay.status === 'awaiting') {
+                if (opts.payment === 'waive') {
+                    pay.status = 'waived';
+                }
+                else if (b.status === 'pending') {
+                    b.status = 'held';
+                    b.holdExpiresAt = iso(now() + 48 * 3600000);
+                    pay.payBy = b.holdExpiresAt;
+                    pay.link = `https://pay.test/${b.id}`;
+                    return copy(withAllocations(b));
+                }
+                else
+                    fail('PAYMENT_REQUIRED', 'This booking is confirmed when it is paid for');
+            }
             if (holdLapsed(b))
                 fail('HOLD_EXPIRED', 'The hold on this booking has run out');
             if (b.status === 'waitlisted') {
@@ -231,6 +259,11 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             b.cancelReason = opts.reason || 'admin';
             b.cancelledAt = iso(now());
             b.holdExpiresAt = null;
+            // A paid booking is refunded: 'full' (default) | 'none' | an amount.
+            const pay = b.admin && b.admin.payment;
+            if (pay && ['paid', 'partially_refunded'].includes(pay.status) && opts.refund !== 'none') {
+                await this.refund(bookingId, { amount: opts.refund === 'full' || opts.refund == null ? undefined : Number(opts.refund), reason: 'cancelled' });
+            }
             return copy(withAllocations(b));
         },
         async move(bookingId, input = {}) {
@@ -270,6 +303,61 @@ export function bookingsMemoryImpl(mem, caller = {}) {
                 throw e;
             }
             return copy(withAllocations(b));
+        },
+        /**
+         * Paid bookings, in memory: prices from the slot's `data.prices` (ticket `lines`) or `input.prices`
+         * (pass the app's price list for appointments). No Stripe: `checkoutUrl` is pretend; call
+         * `payWith(bookingId)` to act as the payment arriving.
+         */
+        async checkout(input = {}) {
+            const { lines, priceId, email, successUrl, cancelUrl, prices: priceList } = input, create = __rest(input, ["lines", "priceId", "email", "successUrl", "cancelUrl", "prices"]);
+            const slot = create.slotId ? mem.slots.find((x) => x.id === create.slotId) : null;
+            const prices = (slot ? (slot.data && slot.data.prices) : priceList) || [];
+            const wanted = Array.isArray(lines) && lines.length ? lines : priceId ? [{ priceId, quantity: 1 }] : prices.length === 1 ? [{ priceId: prices[0].id, quantity: create.quantity || 1 }] : [];
+            const priced = wanted.map((w) => {
+                const p = prices.find((x) => x.id === w.priceId);
+                if (!p)
+                    fail('PRICE_NOT_FOUND', `There is no price "${w.priceId}"`, 400);
+                return { priceId: p.id, label: p.label, unitAmount: Number(p.amount), quantity: Number(w.quantity || 1) };
+            });
+            const total = priced.reduce((a, l) => a + l.unitAmount * l.quantity, 0);
+            if (!total) {
+                const booking = await this.create(create);
+                return { booking, replayed: booking.replayed, checkoutUrl: null, expiresAt: null, total: 0, currency: null };
+            }
+            const status = create.status === 'pending' ? 'pending' : 'held';
+            const quantity = slot ? priced.reduce((a, l) => a + l.quantity, 0) : 1;
+            const payment = { status: 'awaiting', total, currency: 'GBP', refunded: 0, lines: priced, email: email || null, refunds: [] };
+            const booking = await this.create(Object.assign(Object.assign({}, create), { quantity, status, holdMinutes: 40, admin: Object.assign(Object.assign({}, (create.admin || {})), { payment }) }));
+            const checkoutUrl = status === 'held' ? `https://checkout.test/${booking.id}` : null;
+            return Object.assign({ booking, replayed: booking.replayed, checkoutUrl, expiresAt: checkoutUrl ? iso(now() + 30 * 60000) : null, total, currency: 'GBP' }, (status === 'pending' ? { request: true } : {}));
+        },
+        /** In memory only: the payment for a booking arrives (as Stripe's webhook would). */
+        async payWith(bookingId) {
+            const b = find(bookingId);
+            const pay = b.admin && b.admin.payment;
+            if (!pay)
+                fail('NOT_PAID', 'This booking has no payment');
+            pay.status = 'paid';
+            pay.paidAt = iso(now());
+            b.status = 'confirmed';
+            b.holdExpiresAt = null;
+            b.updatedAt = iso(now());
+            return copy(withAllocations(b));
+        },
+        async refund(bookingId, opts = {}) {
+            const b = find(bookingId);
+            const pay = b.admin && b.admin.payment;
+            if (!pay || !['paid', 'partially_refunded'].includes(pay.status))
+                fail('NOT_PAID', 'This booking has no payment to refund');
+            const left = pay.total - (pay.refunded || 0);
+            const amount = opts.amount == null ? left : Number(opts.amount);
+            if (!Number.isInteger(amount) || amount < 1 || amount > left)
+                fail('BAD_REQUEST', `amount must be from 1 to ${left}`, 400);
+            pay.refunded = (pay.refunded || 0) + amount;
+            pay.refunds = [...(pay.refunds || []), { id: id('re'), amount, reason: opts.reason || 'refund' }];
+            pay.status = pay.refunded >= pay.total ? 'refunded' : 'partially_refunded';
+            return { booking: copy(withAllocations(b)), refunded: amount, pending: false };
         },
         async extendHold(bookingId, holdMinutes) {
             const b = find(bookingId);

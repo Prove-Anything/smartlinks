@@ -58,6 +58,8 @@ export interface Booking {
      * Returned ONCE — store it to let the guest view / cancel / move / confirm their booking.
      */
     editToken?: string;
+    /** A paid booking's payment (read-only; absent when the booking has none). See "Paid bookings". */
+    payment?: BookingPayment;
 }
 export interface BookingSlot {
     id: string;
@@ -307,7 +309,7 @@ export type BookingList = PaginatedResponse<Booking>;
 export type SlotList = PaginatedResponse<BookingSlot>;
 export type BlockList = PaginatedResponse<BookingAllocation>;
 /** Error codes a booking call can fail with (HTTP 409 unless noted). */
-export type BookingErrorCode = 'SLOT_FULL' | 'SLOT_CLOSED' | 'RESOURCE_TAKEN' | 'PER_CONTACT_LIMIT' | 'QUANTITY_LIMIT' | 'HOLD_EXPIRED' | 'INVALID_STATE' | 'SLOT_OVERBOOKED' | 'SLOT_HAS_BOOKINGS' | 'TOO_SOON' | 'TOO_FAR_AHEAD' | 'IN_THE_PAST' | 'DURATION_NOT_ALLOWED' | 'OUTSIDE_SCHEDULE' | 'NO_SCHEDULE' | 'SCHEDULE_INVALID' | 'CUTOFF_PASSED' | 'FORBIDDEN' | 'NOT_FOUND' | 'BAD_REQUEST';
+export type BookingErrorCode = 'SLOT_FULL' | 'SLOT_CLOSED' | 'RESOURCE_TAKEN' | 'PER_CONTACT_LIMIT' | 'QUANTITY_LIMIT' | 'HOLD_EXPIRED' | 'INVALID_STATE' | 'SLOT_OVERBOOKED' | 'SLOT_HAS_BOOKINGS' | 'TOO_SOON' | 'TOO_FAR_AHEAD' | 'IN_THE_PAST' | 'DURATION_NOT_ALLOWED' | 'OUTSIDE_SCHEDULE' | 'NO_SCHEDULE' | 'SCHEDULE_INVALID' | 'CUTOFF_PASSED' | 'FORBIDDEN' | 'NOT_FOUND' | 'BAD_REQUEST' | 'PAYMENT_REQUIRED' | 'PAYMENTS_NOT_READY' | 'PRICE_MISMATCH' | 'NOT_PAID' | 'PRICE_NOT_FOUND' | 'PAYMENT_REFUSED' | 'PAYMENTS_NOT_CONFIGURED';
 export interface ScheduleHours {
     /** 'HH:MM' (24h) */
     start: string;
@@ -332,3 +334,99 @@ export interface StandardSchedule {
     /** Dated exceptions; the last matching one wins over `weekly`. */
     overrides?: ScheduleOverride[];
 }
+/** One priced line of a paid booking. Amounts are minor units (pence, cents). */
+export interface BookingPaymentLine {
+    priceId: string;
+    label: string;
+    unitAmount: number;
+    quantity: number;
+}
+/** A booking's payment, as every booking response shows it (built from the server's own record). */
+export interface BookingPayment {
+    status: 'awaiting' | 'paid' | 'partially_refunded' | 'refunded' | 'waived';
+    total: number;
+    currency: string;
+    refunded: number;
+    lines: BookingPaymentLine[];
+    paidAt?: string;
+    /** An approved request: pay by then, or the place goes back. */
+    payBy?: string;
+    /** An approved request waiting for its payment. */
+    requested?: boolean;
+    /** The pay link of an approved request (the booker and staff only). */
+    link?: string;
+}
+/** A price, in a slot's `data.prices` (ticket types) or the app's `bookingPayments.prices` (services). */
+export interface BookingPrice {
+    id: string;
+    label: string;
+    /** Minor units (pence). 0 = free. */
+    amount: number;
+    /** Appointments: the booked length must be this. */
+    durationMinutes?: number;
+    /** Appointments: only these resources (staff, rooms) offer it; empty = all. */
+    resourceIds?: string[];
+}
+/** The app's `bookingPayments` config (sites/{collectionId}/apps/{appId}), written by admins only. */
+export interface BookingPaymentsConfig {
+    /** Close the free way in: a plain create of a priced booking fails with PAYMENT_REQUIRED. */
+    required?: boolean;
+    currency?: string;
+    /** Appointments' price list (slots carry their own `data.prices`). */
+    prices?: BookingPrice[];
+    /** How long the person has on Stripe's page, 30–120 (default 30). The place is held 10 minutes longer. */
+    sessionMinutes?: number;
+    /** The booker cancelling a paid booking: 'full' refund (default) or 'none'. */
+    ownerCancelRefund?: 'full' | 'none';
+    /** Requests: hours to pay once approved, 1–168 (default 48). */
+    payWithinHours?: number;
+    /** Where Stripe sends the person back; `{CHECKOUT_SESSION_ID}` (or `session_id` added) for bySession. */
+    successUrl?: string;
+    cancelUrl?: string;
+    /** Other hosts a page may pass as successUrl / cancelUrl. */
+    allowedHosts?: string[];
+}
+export interface BookingPriceLine {
+    priceId: string;
+    quantity?: number;
+}
+export interface BookingCheckoutInput extends CreateBookingInput {
+    /** Ticket types on a slot: the quantities add up to the places taken. */
+    lines?: BookingPriceLine[];
+    /** An appointment's service (from the price list), or a slot's only ticket type. */
+    priceId?: string;
+    /** For Stripe's receipt. */
+    email?: string;
+    /** Default: the app's bookingPayments.successUrl / cancelUrl. Must be on the business's own hosts. */
+    successUrl?: string;
+    cancelUrl?: string;
+    /** A guest's details (as for create): gives them a contact for the confirmation email. */
+    customer?: {
+        email?: string;
+        phone?: string;
+        name?: string;
+        [k: string]: any;
+    };
+}
+export interface BookingCheckoutResult {
+    booking: Booking;
+    /** Anonymous guests, once (as for create). */
+    editToken?: string;
+    /** Go here to pay. null for a free booking, or a request (pay link once approved). */
+    checkoutUrl: string | null;
+    expiresAt: string | null;
+    /** Minor units; 0 when free. */
+    total: number;
+    currency: string | null;
+    /** A request waiting for approval: "we'll email you a link to pay once it's confirmed". */
+    request?: boolean;
+}
+export interface BookingPayLinkResult {
+    checkoutUrl?: string;
+    done?: 'paid' | 'closed';
+    url?: string | null;
+}
+export type BookingRefundResult = Booking & {
+    refunded: number;
+    refundPending: boolean;
+};

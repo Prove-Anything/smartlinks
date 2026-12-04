@@ -11163,6 +11163,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CreateBlockInput"
+  /checkout:
+    post:
+      tags:
+        - bookings
+      summary: Book and pay.
+      operationId: bookings_checkout
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingCheckoutResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingCheckoutInput"
   /freebusy:
     get:
       tags:
@@ -15650,6 +15676,65 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /{bookingId}/pay:
+    post:
+      tags:
+        - bookings
+      summary: "An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe)."
+      operationId: bookings_pay
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingPayLinkResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{bookingId}/refund:
+    post:
+      tags:
+        - bookings
+      summary: "Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units)."
+      operationId: bookings_refund
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingRefundResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{conditionId}:
     get:
       tags:
@@ -26533,6 +26618,8 @@ components:
             $ref: "#/components/schemas/BookingAllocation"
         editToken:
           type: string
+        payment:
+          $ref: "#/components/schemas/BookingPayment"
       required:
         - id
         - collectionId
@@ -27052,6 +27139,166 @@ components:
             $ref: "#/components/schemas/ScheduleOverride"
       required:
         - timezone
+    BookingPaymentLine:
+      type: object
+      properties:
+        priceId:
+          type: string
+        label:
+          type: string
+        unitAmount:
+          type: number
+        quantity:
+          type: number
+      required:
+        - priceId
+        - label
+        - unitAmount
+        - quantity
+    BookingPayment:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - awaiting
+            - paid
+            - partially_refunded
+            - refunded
+            - waived
+        total:
+          type: number
+        currency:
+          type: string
+        refunded:
+          type: number
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPaymentLine"
+        paidAt:
+          type: string
+        payBy:
+          type: string
+        requested:
+          type: boolean
+        link:
+          type: string
+      required:
+        - status
+        - total
+        - currency
+        - refunded
+        - lines
+    BookingPrice:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        amount:
+          type: number
+        durationMinutes:
+          type: number
+        resourceIds:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - label
+        - amount
+    BookingPaymentsConfig:
+      type: object
+      properties:
+        required:
+          type: boolean
+        currency:
+          type: string
+        prices:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPrice"
+        sessionMinutes:
+          type: number
+        ownerCancelRefund:
+          type: string
+          enum:
+            - full
+            - none
+        payWithinHours:
+          type: number
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        allowedHosts:
+          type: array
+          items:
+            type: string
+    BookingPriceLine:
+      type: object
+      properties:
+        priceId:
+          type: string
+        quantity:
+          type: number
+      required:
+        - priceId
+    BookingCheckoutInput:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPriceLine"
+        priceId:
+          type: string
+        email:
+          type: string
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        customer:
+          type: object
+          additionalProperties: true
+    BookingCheckoutResult:
+      type: object
+      properties:
+        booking:
+          $ref: "#/components/schemas/Booking"
+        editToken:
+          type: string
+        checkoutUrl:
+          type: string
+        expiresAt:
+          type: string
+        total:
+          type: number
+        currency:
+          type: string
+        request:
+          type: boolean
+      required:
+        - booking
+        - checkoutUrl
+        - expiresAt
+        - total
+        - currency
+    BookingPayLinkResult:
+      type: object
+      properties:
+        checkoutUrl:
+          type: string
+        done:
+          type: string
+          enum:
+            - paid
+            - closed
+        url:
+          type: string
     BookingResourceRef:
       type: object
       properties:
@@ -27114,6 +27361,8 @@ components:
         - fri
         - sat
         - sun
+    BookingRefundResult:
+      $ref: "#/components/schemas/Booking"
     ListBroadcastsQuery:
       type: object
       properties:

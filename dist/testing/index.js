@@ -427,9 +427,12 @@ export function createFunctionTestContext(opts) {
     const bkFn = (obj, name) => (obj && typeof obj[name] === 'function' ? obj[name].bind(obj) : undefined);
     const BOOKING_READS = new Set(['get', 'query', 'mine', 'freebusy']);
     sl.bookings = {};
-    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'freebusy', 'message']) {
+    for (const m of ['create', 'get', 'query', 'mine', 'update', 'confirm', 'cancel', 'move', 'extendHold', 'complete', 'noShow', 'freebusy', 'message', 'checkout', 'refund']) {
         sl.bookings[m] = gated('bookings', BOOKING_READS.has(m) ? 'read' : 'write', bkFn(bk, m), `bookings.${m}`);
     }
+    // In memory only (no Stripe): the payment for a checkout arrives, as Stripe's webhook would make it.
+    if (!impl.bookings)
+        sl.bookings.payWith = bkFn(bk, 'payWith');
     sl.bookings.slots = {};
     for (const m of ['create', 'createMany', 'get', 'query', 'update', 'delete']) {
         sl.bookings.slots[m] = gated('bookings', m === 'get' || m === 'query' ? 'read' : 'write', bkFn(bk.slots, m), `bookings.slots.${m}`);
