@@ -26,6 +26,10 @@ import type {
   BookingResourceRef,
   MessageBookersInput,
   MessageBookersResult,
+  BookingCheckoutInput,
+  BookingCheckoutResult,
+  BookingPayLinkResult,
+  BookingRefundResult,
 } from '../types/bookings'
 import type { ListResult } from '../types/list'
 import { listQuery } from '../list'
@@ -120,19 +124,75 @@ export namespace bookings {
   /**
    * held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails
    * with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows.
+   *
+   * Paid bookings: a booking waiting for its payment is confirmed by the payment (PAYMENT_REQUIRED
+   * otherwise). Admin confirming a REQUEST that has a price turns it into a hold with a pay link for the
+   * booker (`payment.link`, emailed through `booking.payment_requested`); `{ payment: 'waive' }` confirms
+   * without payment (paid in cash, a free place).
    * POST /bookings/:bookingId/confirm
    */
-  export async function confirm(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions): Promise<Booking> {
-    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, {}, tokenHeaders(opts))
+  export async function confirm(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, opts?.payment ? { payment: opts.payment } : {}, tokenHeaders(opts))
   }
 
   /**
    * Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its
    * cutoff. `reason` is admin-only (public cancels record 'owner').
+   *
+   * Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund`
+   * (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units.
    * POST /bookings/:bookingId/cancel
    */
-  export async function cancel(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string }): Promise<Booking> {
-    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/cancel`, opts?.reason ? { reason: opts.reason } : {}, tokenHeaders(opts))
+  export async function cancel(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+    const body: Record<string, any> = {}
+    if (opts?.reason) body.reason = opts.reason
+    if (opts?.refund !== undefined) body.refund = opts.refund
+    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/cancel`, body, tokenHeaders(opts))
+  }
+
+  // ==================== PAID BOOKINGS (docs/bookings.md, "Paid bookings") ====================
+
+  /**
+   * Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide:
+   *   - pay now (the rules book as held / confirmed): the booking is held while the person pays on
+   *     Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it.
+   *   - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it
+   *     sends the booker a pay link.
+   *   - free (no prices): booked the normal way, `checkoutUrl: null`.
+   * Name prices by id (`lines` for ticket types on a slot, `priceId` for an appointment's service); the
+   * server sets every amount.
+   * POST /bookings/checkout
+   */
+  export async function checkout(collectionId: string, appId: string, input: BookingCheckoutInput): Promise<BookingCheckoutResult> {
+    return post<BookingCheckoutResult>(`${basePath(collectionId, appId, false)}/checkout`, input)
+  }
+
+  /**
+   * The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address).
+   * `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and
+   * read again in a moment.
+   * GET /bookings/by-session/:sessionId
+   */
+  export async function bySession(collectionId: string, appId: string, sessionId: string): Promise<Booking & { confirming: boolean }> {
+    return request<Booking & { confirming: boolean }>(`${basePath(collectionId, appId, false)}/by-session/${encodeURIComponent(sessionId)}`)
+  }
+
+  /**
+   * An approved request's pay link, for an app with its own pay page (the link in the email goes straight
+   * to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`.
+   * POST /bookings/:bookingId/pay
+   */
+  export async function pay(collectionId: string, appId: string, bookingId: string, token: string): Promise<BookingPayLinkResult> {
+    return post<BookingPayLinkResult>(`${basePath(collectionId, appId, false)}/${encodeURIComponent(bookingId)}/pay`, { token })
+  }
+
+  /**
+   * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
+   * refund Stripe can't take now is retried by the platform (`refundPending: true`).
+   * POST /bookings/:bookingId/refund
+   */
+  export async function refund(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }): Promise<BookingRefundResult> {
+    return post<BookingRefundResult>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/refund`, opts || {})
   }
 
   /**

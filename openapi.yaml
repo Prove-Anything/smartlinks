@@ -6112,7 +6112,7 @@ paths:
     post:
       tags:
         - order
-      summary: Get comprehensive scan analytics for all tags in an order.
+      summary: order.getAnalytics
       operationId: order_getAnalytics
       security:
         - bearerAuth: []
@@ -7411,7 +7411,7 @@ paths:
     post:
       tags:
         - proof
-      summary: "The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs in one call, and follow a proof to its `product` and its `owner` (the owner's contact)."
+      summary: proof.query
       operationId: proof_query
       security:
         - bearerAuth: []
@@ -8913,7 +8913,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
+      summary: authKit.linkedInLogin
       operationId: authKit_linkedInLogin
       security: []
       parameters:
@@ -9894,6 +9894,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CreateBlockInput"
+  /checkout:
+    post:
+      tags:
+        - bookings
+      summary: Book and pay.
+      operationId: bookings_checkout
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingCheckoutResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingCheckoutInput"
   /freebusy:
     get:
       tags:
@@ -13946,6 +13972,65 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /{bookingId}/pay:
+    post:
+      tags:
+        - bookings
+      summary: "An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe)."
+      operationId: bookings_pay
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingPayLinkResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{bookingId}/refund:
+    post:
+      tags:
+        - bookings
+      summary: "Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units)."
+      operationId: bookings_refund
+      security: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingRefundResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{conditionId}:
     get:
       tags:
@@ -24474,6 +24559,8 @@ components:
             $ref: "#/components/schemas/BookingAllocation"
         editToken:
           type: string
+        payment:
+          $ref: "#/components/schemas/BookingPayment"
       required:
         - id
         - collectionId
@@ -25024,6 +25111,166 @@ components:
             $ref: "#/components/schemas/ScheduleOverride"
       required:
         - timezone
+    BookingPaymentLine:
+      type: object
+      properties:
+        priceId:
+          type: string
+        label:
+          type: string
+        unitAmount:
+          type: number
+        quantity:
+          type: number
+      required:
+        - priceId
+        - label
+        - unitAmount
+        - quantity
+    BookingPayment:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - awaiting
+            - paid
+            - partially_refunded
+            - refunded
+            - waived
+        total:
+          type: number
+        currency:
+          type: string
+        refunded:
+          type: number
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPaymentLine"
+        paidAt:
+          type: string
+        payBy:
+          type: string
+        requested:
+          type: boolean
+        link:
+          type: string
+      required:
+        - status
+        - total
+        - currency
+        - refunded
+        - lines
+    BookingPrice:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        amount:
+          type: number
+        durationMinutes:
+          type: number
+        resourceIds:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - label
+        - amount
+    BookingPaymentsConfig:
+      type: object
+      properties:
+        required:
+          type: boolean
+        currency:
+          type: string
+        prices:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPrice"
+        sessionMinutes:
+          type: number
+        ownerCancelRefund:
+          type: string
+          enum:
+            - full
+            - none
+        payWithinHours:
+          type: number
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        allowedHosts:
+          type: array
+          items:
+            type: string
+    BookingPriceLine:
+      type: object
+      properties:
+        priceId:
+          type: string
+        quantity:
+          type: number
+      required:
+        - priceId
+    BookingCheckoutInput:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingPriceLine"
+        priceId:
+          type: string
+        email:
+          type: string
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+        customer:
+          type: object
+          additionalProperties: true
+    BookingCheckoutResult:
+      type: object
+      properties:
+        booking:
+          $ref: "#/components/schemas/Booking"
+        editToken:
+          type: string
+        checkoutUrl:
+          type: string
+        expiresAt:
+          type: string
+        total:
+          type: number
+        currency:
+          type: string
+        request:
+          type: boolean
+      required:
+        - booking
+        - checkoutUrl
+        - expiresAt
+        - total
+        - currency
+    BookingPayLinkResult:
+      type: object
+      properties:
+        checkoutUrl:
+          type: string
+        done:
+          type: string
+          enum:
+            - paid
+            - closed
+        url:
+          type: string
     BookingResourceRef:
       type: object
       properties:
@@ -25086,6 +25333,8 @@ components:
         - fri
         - sat
         - sun
+    BookingRefundResult:
+      $ref: "#/components/schemas/Booking"
     ListBroadcastsQuery:
       type: object
       properties:
@@ -33621,6 +33870,180 @@ components:
       enum:
         - sales
         - purchase
+    PaymentsPublicConfig:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        publishableKey:
+          type: string
+        accountId:
+          type: string
+      required:
+        - ready
+        - publishableKey
+        - accountId
+    PaymentIntentInput:
+      type: object
+      properties:
+        appId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        email:
+          type: string
+        description:
+          type: string
+        reference:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        cardOnly:
+          type: boolean
+        idempotencyKey:
+          type: string
+      required:
+        - appId
+        - amount
+        - currency
+    PaymentIntentResult:
+      type: object
+      properties:
+        paymentIntentId:
+          type: string
+        clientSecret:
+          type: string
+        publishableKey:
+          type: string
+        accountId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        fee:
+          type: number
+      required:
+        - paymentIntentId
+        - clientSecret
+        - publishableKey
+        - accountId
+        - amount
+        - currency
+        - fee
+    PaymentsStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        accountId:
+          type: string
+        chargesEnabled:
+          type: boolean
+        detailsSubmitted:
+          type: boolean
+        payoutsEnabled:
+          type: boolean
+        platformReady:
+          type: boolean
+        publishableKeySet:
+          type: boolean
+        fees:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - connected
+        - platformReady
+        - publishableKeySet
+        - fees
+    PaymentsConnectInput:
+      type: object
+      properties:
+        returnUrl:
+          type: string
+        refreshUrl:
+          type: string
+        country:
+          type: string
+      required:
+        - returnUrl
+        - refreshUrl
+    PaymentRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+        amountReceived:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        created:
+          type: string
+        email:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - id
+        - amount
+        - amountReceived
+        - currency
+        - status
+        - created
+        - email
+        - metadata
+    PaymentListParams:
+      type: object
+      properties:
+        appId:
+          type: string
+        since:
+          type: string
+        limit:
+          type: number
+        after:
+          type: string
+    PaymentList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentRecord"
+        hasMore:
+          type: boolean
+        next:
+          type: string
+      required:
+        - data
+        - hasMore
+        - next
+    PaymentDomainResult:
+      type: object
+      properties:
+        domain:
+          type: string
+        applePay:
+          type: string
+        googlePay:
+          type: string
+      required:
+        - domain
+        - applePay
+        - googlePay
     ProductKey:
       type: object
       properties:

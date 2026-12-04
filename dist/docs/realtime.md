@@ -31,6 +31,10 @@ off()
   installed, removed or switched), `settings`.
 - **Filter fields:** `type`, `id`, `appId`, `recordType`, `productId`, `proofId`. Every field you give
   must match.
+- **Many at once:** a large import doesn't send thousands of product changes. After the first few it
+  sends one `{ type: 'product' }` with no `id`, meaning "many products changed". A listener that follows
+  one thing, `{ type: 'product', id }`, hears that too (from SDK 2.2.4), since its product may be among
+  them. Read again as usual; `change.id` is empty, so don't rely on it.
 - **Who hears what:**
   - a collection's **admins** hear every change;
   - **everyone else** hears changes to public things (public app records, products).
@@ -137,3 +141,9 @@ example, `scan`: a tag they just scanned with Sidekick on another device.
 `collection:{id}:*` and `interaction:{uid}` channels) are gone, with their types `RealtimeTokenRequest`
 and `AblyTokenRequest`. Use `channel` / `onChange` in place of `getPublicToken`, and `onMine` in place of
 `getAdminToken`.
+
+## Changes the host already knows about
+
+An app inside Studio does not need its own connection to hear that the assistant or another app changed
+a record: the host passes that into the frame as `smartlinks:data-changed`. Listen with
+`SL.onDataChanged` (`docs/data-changed.md`).

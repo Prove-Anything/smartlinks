@@ -1,4 +1,5 @@
 import type { IframeResponderOptions, CachedData } from './types/iframeResponder.js';
+import type { DataChangedMessage } from './dataChanged.js';
 /**
  * Parent-side iframe responder for SmartLinks microapp embedding.
  *
@@ -63,6 +64,12 @@ export declare class IframeResponder {
         params?: Record<string, string>;
         highlight?: string;
     }): boolean;
+    /**
+     * Tell the app that records changed behind its back (an assistant's change applied, a save in another
+     * app): its SDK forgets the reads it kept and its open screen reads again. Leave `changes` out when you
+     * can't say what changed. See docs/data-changed.md.
+     */
+    dataChanged(message?: DataChangedMessage): void;
     /** True once the app has said it follows `smartlinks:navigate`. */
     get isNavigable(): boolean;
     /**

@@ -66,3 +66,25 @@ test('idempotent creates, per-person limits, holds, confirm, cancel, move', asyn
   await new Promise((r) => setTimeout(r, 5))
   await assert.rejects(ctx.sl.bookings.confirm(held.id), { code: 'HOLD_EXPIRED' })
 })
+
+test('paid bookings in memory: checkout holds, the payment confirms, cancel refunds', async () => {
+  const ctx = createFunctionTestContext({ def }) as any
+  const slot = await ctx.sl.bookings.slots.create({ startsAt: t(19), endsAt: t(21), capacity: 5, data: { prices: [{ id: 'adult', label: 'Adult', amount: 1200 }, { id: 'child', label: 'Child', amount: 600 }] } })
+  const r = await ctx.sl.bookings.checkout({ slotId: slot.id, lines: [{ priceId: 'adult', quantity: 2 }, { priceId: 'child', quantity: 1 }] })
+  assert.equal(r.total, 3000)
+  assert.match(r.checkoutUrl, /^https:\/\/checkout\.test\//)
+  assert.equal(r.booking.status, 'held')
+  assert.equal(r.booking.quantity, 3)
+  await assert.rejects(ctx.sl.bookings.confirm(r.booking.id), { code: 'PAYMENT_REQUIRED' })
+  assert.equal((await ctx.sl.bookings.payWith(r.booking.id)).status, 'confirmed')
+  const cancelled = await ctx.sl.bookings.cancel(r.booking.id)
+  assert.equal(cancelled.status, 'cancelled')
+  assert.equal((await ctx.sl.bookings.get(r.booking.id)).admin.payment.status, 'refunded')
+
+  const req = await ctx.sl.bookings.checkout({ slotId: slot.id, lines: [{ priceId: 'child' }], status: 'pending' })
+  assert.equal(req.checkoutUrl, null)
+  assert.equal(req.request, true)
+  const approved = await ctx.sl.bookings.confirm(req.booking.id)
+  assert.equal(approved.status, 'held')
+  assert.ok(approved.admin.payment.link)
+})

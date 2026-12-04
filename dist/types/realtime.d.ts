@@ -33,6 +33,7 @@ export interface RealtimeChangeEvent {
      * and, on an app's staff feed (`onStaffChange`): 'workOrder' | 'container' | 'stock'.
      */
     type: string;
+    /** The thing that changed. Absent when many of this type changed at once (an import): read them all again. */
     id?: string;
     appId?: string;
     recordType?: string;
@@ -44,7 +45,10 @@ export interface RealtimeChangeEvent {
     kind?: string;
     at: number;
 }
-/** Which changes to hear about — every field given must match. */
+/**
+ * Which changes to hear about — every field given must match. One exception: with `type` and `id`
+ * given, a change of that type that names no id ("many changed") is heard too.
+ */
 export interface RealtimeChangeFilter {
     type?: string;
     id?: string;

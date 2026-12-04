@@ -25,6 +25,9 @@ export declare function channel(scope: RealtimeScope & {
  * records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' |
  * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`.
  *
+ * A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter
+ * hears it too, so check `change.id` before assuming it is yours.
+ *
  * ```ts
  * const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch())
  * ```

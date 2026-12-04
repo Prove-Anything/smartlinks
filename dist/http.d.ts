@@ -191,9 +191,10 @@ export declare function hasAuthCredentials(): boolean;
  * Configure the SDK's built-in in-memory GET cache.
  *
  * The cache is transparent — it sits inside the HTTP layer and requires no
- * changes to your existing API calls. All GET requests benefit automatically.
+ * changes to your existing API calls. Public GET requests benefit automatically.
+ * Admin GETs (`/admin/...`) are never kept, whatever is set here: see docs/caching.md.
  *
- * @param options.enabled             - Turn caching on/off entirely (default: `true`)
+ * @param options.enabled            - Turn caching on/off entirely (default: `true`)
  * @param options.ttlMs               - Default time-to-live in milliseconds (default: `60_000`).
  *                                      Per-resource rules (collections/products → 1 h,
  *                                      proofs → 30 s, etc.) override this value.
@@ -276,7 +277,9 @@ export declare function proxyUploadFormData<T>(path: string, formData: FormData,
  *   Miss    → fetch from network, store in L1 + L2
  *   Offline → serve stale L2 entry via SmartlinksOfflineError (if persistence enabled)
  *
- * Concurrent identical GETs share one in-flight promise (deduplication).
+ * Admin paths (`/admin/...`) are never kept (see isAdminPath): every call goes to the network.
+ *
+ * Concurrent identical GETs share one in-flight promise (deduplication), admin ones included.
  * Node-safe: IndexedDB calls are no-ops when IDB is unavailable.
  */
 export declare function request<T>(path: string): Promise<T>;

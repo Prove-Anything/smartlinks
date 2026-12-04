@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.3  |  Generated: 2026-11-25T12:34:03.945Z
+Version: 3.0.0-alpha.3  |  Generated: 2026-12-04T20:38:29.321Z
 
 This is a concise summary of all available API functions and types.
 
@@ -163,6 +163,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **operations** - Functions for operations operations
 - **order** - Functions for order operations
 - **partner** - Functions for partner operations
+- **payments** - Functions for payments operations
 - **places** - Functions for places operations
 - **products** - Functions for products operations
 - **realtime** - Functions for realtime operations
@@ -259,7 +260,7 @@ Returns true if the SDK currently has any auth credential set (bearer token or A
   serveStaleOnOffline?: boolean
   clearOnPageLoad?: boolean
 }) → `void`
-Configure the SDK's built-in in-memory GET cache. The cache is transparent — it sits inside the HTTP layer and requires no changes to your existing API calls. All GET requests benefit automatically. Per-resource rules (collections/products → 1 h, proofs → 30 s, etc.) override this value. in-memory only (`'none'`, default). Ignored in Node.js. fallback, from the original fetch time (default: 7 days). `SmartlinksOfflineError` with stale data instead of propagating the network error. caches on page load/refresh. IndexedDB persists for offline. ```ts // Enable IndexedDB persistence for offline support configureSdkCache({ persistence: 'indexeddb' }) // Disable cache entirely in test environments configureSdkCache({ enabled: false }) // Keep caches across page refreshes (not recommended for production) configureSdkCache({ clearOnPageLoad: false }) ```
+Configure the SDK's built-in in-memory GET cache. The cache is transparent — it sits inside the HTTP layer and requires no changes to your existing API calls. Public GET requests benefit automatically. Admin GETs (`/admin/...`) are never kept, whatever is set here: see docs/caching.md. Per-resource rules (collections/products → 1 h, proofs → 30 s, etc.) override this value. in-memory only (`'none'`, default). Ignored in Node.js. fallback, from the original fetch time (default: 7 days). `SmartlinksOfflineError` with stale data instead of propagating the network error. caches on page load/refresh. IndexedDB persists for offline. ```ts // Enable IndexedDB persistence for offline support configureSdkCache({ persistence: 'indexeddb' }) // Disable cache entirely in test environments configureSdkCache({ enabled: false }) // Keep caches across page refreshes (not recommended for production) configureSdkCache({ clearOnPageLoad: false }) ```
 
 **invalidateCache**(urlPattern?: string, options?: InvalidateCacheOptions) → `void`
 Manually invalidate entries in the SDK's GET cache. Note: the GET cache is **in-memory, per page load** (with an optional L2 IndexedDB layer when persistence is enabled) — it does not persist across reloads unless you opt into persistence, so it rarely needs disabling "for correctness". *contains* this string is removed). With `{ exact: true }`, matches the path precisely. Omit to wipe the entire cache. ```ts invalidateCache()                                  // clear everything invalidateCache('/collection/abc123')              // that collection AND everything under it invalidateCache('/collection/abc123', { exact: true }) // ONLY that collection entry invalidateCache('/products/')                      // all canonical plural product responses ```
@@ -270,7 +271,7 @@ Manually invalidate entries in the SDK's GET cache. Note: the GET cache is **in-
 Upload a FormData payload via proxy with progress events using chunked postMessage. Parent is expected to implement the counterpart protocol.
 
 **request**(path: string) → `Promise<T>`
-Internal helper that performs a GET request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present. Cache pipeline (when caching is not skipped): L1 hit  → return from memory (no I/O) L2 hit  → return from IndexedDB, promote to L1 (no network) Miss    → fetch from network, store in L1 + L2 Offline → serve stale L2 entry via SmartlinksOfflineError (if persistence enabled) Concurrent identical GETs share one in-flight promise (deduplication). Node-safe: IndexedDB calls are no-ops when IDB is unavailable.
+Internal helper that performs a GET request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present. Cache pipeline (when caching is not skipped): L1 hit  → return from memory (no I/O) L2 hit  → return from IndexedDB, promote to L1 (no network) Miss    → fetch from network, store in L1 + L2 Offline → serve stale L2 entry via SmartlinksOfflineError (if persistence enabled) Admin paths (`/admin/...`) are never kept (see isAdminPath): every call goes to the network. Concurrent identical GETs share one in-flight promise (deduplication), admin ones included. Node-safe: IndexedDB calls are no-ops when IDB is unavailable.
 
 **post**(path: string,
   body: any,
@@ -2760,8 +2761,10 @@ interface ServerFunctionBookings {
   query(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
   mine(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
   update(bookingId: string, fields: UpdateBookingInput): Promise<Booking>;
-  confirm(bookingId: string): Promise<Booking>;
-  cancel(bookingId: string, opts?: { reason?: string }): Promise<Booking>;
+  confirm(bookingId: string, opts?: { payment?: 'waive' }): Promise<Booking>;
+  cancel(bookingId: string, opts?: { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>;
+  checkout(input: BookingCheckoutInput): Promise<Omit<BookingCheckoutResult, 'editToken'> & { replayed?: boolean }>;
+  refund(bookingId: string, opts?: { amount?: number; reason?: string }): Promise<{ booking: Booking; refunded: number; pending: boolean }>;
   move(bookingId: string, input: MoveBookingInput): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
@@ -5435,6 +5438,7 @@ interface Booking {
   admin?: Record<string, any>
   allocations: BookingAllocation[]
   editToken?: string
+  payment?: BookingPayment
 }
 ```
 
@@ -5709,6 +5713,87 @@ interface StandardSchedule {
 }
 ```
 
+**BookingPaymentLine** (interface)
+```typescript
+interface BookingPaymentLine {
+  priceId: string
+  label: string
+  unitAmount: number
+  quantity: number
+}
+```
+
+**BookingPayment** (interface)
+```typescript
+interface BookingPayment {
+  status: 'awaiting' | 'paid' | 'partially_refunded' | 'refunded' | 'waived'
+  total: number
+  currency: string
+  refunded: number
+  lines: BookingPaymentLine[]
+  paidAt?: string
+  payBy?: string
+  requested?: boolean
+  link?: string
+}
+```
+
+**BookingPrice** (interface)
+```typescript
+interface BookingPrice {
+  id: string
+  label: string
+  amount: number
+  durationMinutes?: number
+  resourceIds?: string[]
+}
+```
+
+**BookingPaymentsConfig** (interface)
+```typescript
+interface BookingPaymentsConfig {
+  required?: boolean
+  currency?: string
+  prices?: BookingPrice[]
+  sessionMinutes?: number
+  ownerCancelRefund?: 'full' | 'none'
+  payWithinHours?: number
+  successUrl?: string
+  cancelUrl?: string
+  allowedHosts?: string[]
+}
+```
+
+**BookingPriceLine** (interface)
+```typescript
+interface BookingPriceLine {
+  priceId: string
+  quantity?: number
+}
+```
+
+**BookingCheckoutResult** (interface)
+```typescript
+interface BookingCheckoutResult {
+  booking: Booking
+  editToken?: string
+  checkoutUrl: string | null
+  expiresAt: string | null
+  total: number
+  currency: string | null
+  request?: boolean
+}
+```
+
+**BookingPayLinkResult** (interface)
+```typescript
+interface BookingPayLinkResult {
+  checkoutUrl?: string
+  done?: 'paid' | 'closed'
+  url?: string | null
+}
+```
+
 **BookingStatus** = ``
 
 **BookingVisibility** = `'public' | 'owner' | 'admin'`
@@ -5731,6 +5816,8 @@ type BookingResourceRef = { type: string; id: string }
 **BookingErrorCode** = ``
 
 **ScheduleDay** = `'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'`
+
+**BookingRefundResult** = `Booking & { refunded: number`
 
 ### broadcasts
 
@@ -10694,6 +10781,110 @@ interface CollectionSummaryResponse {
 
 **OrderDirection** = `'sales' | 'purchase'`
 
+### payments
+
+**PaymentsPublicConfig** (interface)
+```typescript
+interface PaymentsPublicConfig {
+  ready: boolean
+  publishableKey: string | null
+  accountId: string | null
+}
+```
+
+**PaymentIntentInput** (interface)
+```typescript
+interface PaymentIntentInput {
+  appId: string
+  amount: number
+  currency: string
+  email?: string
+  description?: string
+  reference?: string
+  metadata?: Record<string, string | number | boolean>
+  cardOnly?: boolean
+  idempotencyKey?: string
+}
+```
+
+**PaymentIntentResult** (interface)
+```typescript
+interface PaymentIntentResult {
+  paymentIntentId: string
+  clientSecret: string
+  publishableKey: string
+  accountId: string
+  amount: number
+  currency: string
+  fee: number
+}
+```
+
+**PaymentsStatus** (interface)
+```typescript
+interface PaymentsStatus {
+  connected: boolean
+  accountId?: string
+  chargesEnabled?: boolean | null
+  detailsSubmitted?: boolean | null
+  payoutsEnabled?: boolean | null
+  platformReady: boolean
+  publishableKeySet: boolean
+  fees: Array<{ appId: string; bps: number; percent: number }>
+}
+```
+
+**PaymentsConnectInput** (interface)
+```typescript
+interface PaymentsConnectInput {
+  returnUrl: string
+  refreshUrl: string
+  country?: string
+}
+```
+
+**PaymentRecord** (interface)
+```typescript
+interface PaymentRecord {
+  id: string
+  amount: number
+  amountReceived: number
+  currency: string
+  status: string
+  created: string
+  email: string | null
+  metadata: Record<string, string>
+}
+```
+
+**PaymentListParams** (interface)
+```typescript
+interface PaymentListParams {
+  appId?: string
+  since?: string
+  limit?: number
+  after?: string
+}
+```
+
+**PaymentList** (interface)
+```typescript
+interface PaymentList {
+  data: PaymentRecord[]
+  hasMore: boolean
+  next: string | null
+}
+```
+
+**PaymentDomainResult** (interface)
+```typescript
+interface PaymentDomainResult {
+  domain: string
+  applePay: string
+  googlePay: string
+}
+```
+
 ### product
 
 **ProductKey** (interface)
@@ -13762,11 +13953,23 @@ Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }
 **update**(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput, admin: boolean = true) → `Promise<Booking>`
 Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
 
-**confirm**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
-held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. POST /bookings/:bookingId/confirm
+**confirm**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<Booking>`
+held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. Paid bookings: a booking waiting for its payment is confirmed by the payment (PAYMENT_REQUIRED otherwise). Admin confirming a REQUEST that has a price turns it into a hold with a pay link for the booker (`payment.link`, emailed through `booking.payment_requested`); `{ payment: 'waive' }` confirms without payment (paid in cash, a free place). POST /bookings/:bookingId/confirm
 
-**cancel**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string }) → `Promise<Booking>`
-Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). POST /bookings/:bookingId/cancel
+**cancel**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<Booking>`
+Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund` (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units. POST /bookings/:bookingId/cancel
+
+**checkout**(collectionId: string, appId: string, input: BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
+Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide: - pay now (the rules book as held / confirmed): the booking is held while the person pays on Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it. - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it sends the booker a pay link. - free (no prices): booked the normal way, `checkoutUrl: null`. Name prices by id (`lines` for ticket types on a slot, `priceId` for an appointment's service); the server sets every amount. POST /bookings/checkout
+
+**bySession**(collectionId: string, appId: string, sessionId: string) → `Promise<Booking &`
+The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address). `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and read again in a moment. GET /bookings/by-session/:sessionId
+
+**pay**(collectionId: string, appId: string, bookingId: string, token: string) → `Promise<BookingPayLinkResult>`
+An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`. POST /bookings/:bookingId/pay
+
+**refund**(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
+Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
 
 **move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
@@ -15152,6 +15355,31 @@ Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (
 **tagAttempts**(partnerId: string, uid: string, options: ListOptions = {}) → `Promise<ListResult<ClientErrorEvent>>`
 What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them. Returns `{ items, nextCursor }`: the latest reports are in `items` (ten unless `limit` says otherwise); `cursor` is the previous page's `nextCursor`. ```typescript const { items: attempts } = await partner.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 }) ```
 
+### payments
+
+**config**(collectionId: string) → `Promise<PaymentsPublicConfig>`
+Can this business take payments, and what Stripe.js needs. `ready` is false until the business has connected Stripe in Studio → Payments. ```typescript const cfg = await payments.config(collectionId) if (cfg.ready) stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! }) ```
+
+**createIntent**(collectionId: string, input: PaymentIntentInput) → `Promise<PaymentIntentResult>`
+Start an in-page payment on the business's account. Confirm it in the page with Stripe.js, using the returned publishable key AND account id (`loadStripe(publishableKey, { stripeAccount: accountId })`). `amount` is in minor units (500 = £5.00). The app must be installed in the collection. The browser decides the amount, so use this for pay-what-you-want (donations, tips). For a fixed price use a hosted checkout (`shop.checkout`), where the server prices it. ```typescript const pi = await payments.createIntent(collectionId, { appId: 'tap-to-donate', amount: 500, currency: 'GBP', email }) const stripe = await loadStripe(pi.publishableKey, { stripeAccount: pi.accountId }) // <Elements stripe={stripe} options={{ clientSecret: pi.clientSecret }}> … stripe.confirmPayment(…) ```
+
+### payments.admin
+
+**status**(collectionId: string, params?: { appIds?: string[] }) → `Promise<PaymentsStatus>`
+The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see what SmartLinks takes from each.
+
+**connect**(collectionId: string, input: PaymentsConnectInput) → `Promise<`
+Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to `url`. The account is made the first time; every app shares it.
+
+**disconnect**(collectionId: string) → `Promise<`
+Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments until one is connected again); the Stripe account itself stays the business's own, with the payments already in it. Connecting again makes a new account.
+
+**intents**(collectionId: string, params?: PaymentListParams) → `Promise<PaymentList>`
+An app's in-page payments on the business's account, newest first (for reconciling).
+
+**registerDomain**(collectionId: string, domain: string) → `Promise<PaymentDomainResult>`
+Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
+
 ### places
 
 **move**(collectionId: string, params: { to: string | null; items: PlaceMoveItem[]; note?: string }) → `Promise<PlaceMoveResult>`
@@ -15430,7 +15658,7 @@ Reset rate limit for a user
 One of your app's declared channels (manifest `realtime.channels`). ```ts const draw = realtime.channel({ collectionId, appId }, "draw") const off = draw.subscribe("status", (m) => setStatus(m.data)) await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish ```
 
 **onChange**(scope: RealtimeScope, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) → `void`
-Something changed: refetch it. IDs only — never data. Admins of the collection see every change; everyone else sees changes to public things (public app records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' | 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`. ```ts const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch()) ```
+Something changed: refetch it. IDs only — never data. Admins of the collection see every change; everyone else sees changes to public things (public app records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' | 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`. A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter hears it too, so check `change.id` before assuming it is yours. ```ts const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch()) ```
 
 **onStaffChange**(scope: RealtimeScope & { appId: string }, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) → `void`
 Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records. For the people who use the app, admins or not: someone hears these when they are in one of the app's user groups (the ones its server functions are limited to, or `realtime.staff` in its manifest), and so does a collection admin. IDs only — refetch through your own API. Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` = the container, `productId`), 'record' (`id`, `recordType`). Filter as with `onChange`; an empty filter hears them all. ```ts // A production app's screens refetch when anything on the floor changes. useEffect(() => realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries()), [collectionId, appId]) ```
