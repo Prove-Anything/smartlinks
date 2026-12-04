@@ -50,7 +50,7 @@ const pi = await payments.createIntent(collectionId, {
 | `APP_NOT_INSTALLED` (404) | The app isn't switched on in this collection. |
 | `INVALID_INPUT` (400) | Amount not a whole number of minor units (30 to 5,000,000), or currency not a 3-letter code. |
 | `PAYMENT_REFUSED` (400) | Stripe refused it; `errorText` is Stripe's own words (for example below its minimum). |
-| `SHOP_NOT_CONFIGURED` (503) | This server has no Stripe platform keys yet. |
+| `PAYMENTS_NOT_CONFIGURED` (503) | This server has no Stripe platform keys yet. |
 
 ### Apple Pay and Google Pay on your own domain
 
