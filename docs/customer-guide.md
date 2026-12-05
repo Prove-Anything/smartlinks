@@ -49,6 +49,10 @@ Register your pages there and the guide can open them by name.
 - The guide's `read_screen` tool asks the app on screen what it shows (below). Pass `readScreen` to answer
   it yourself.
 - Limits per visitor and per business are set in Studio; a refusal comes back as `GUIDE_LIMIT` (429).
+- Conversations run on the business's AI credits. With none left the guide doesn't start: `GUIDE_PAUSED`
+  (402), with a plain message to show. Each reply's usage is passed back to SmartLinks for charging
+  automatically (`ai.guide.start` does this; a custom client built on `startLive` should set
+  `endpoints.usage`).
 
 ## For an app: say what your screen shows
 

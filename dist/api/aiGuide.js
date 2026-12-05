@@ -75,6 +75,11 @@ export var guide;
                 },
                 tool: (name, args, sessionId) => post(`${base(collectionId)}/tool`, { name, args, sessionId }),
                 event: (event) => { void post(`${base(collectionId)}/event`, event).catch(() => undefined); },
+                // What each reply used: the business is charged for it. One retry; a repeat is counted once.
+                usage: (report) => {
+                    const send = () => post(`${base(collectionId)}/usage`, report);
+                    void send().catch(() => new Promise((r) => setTimeout(r, 3000)).then(send)).catch(() => undefined);
+                },
             },
             onToolReply: async (_name, reply) => {
                 var _a, _b;
