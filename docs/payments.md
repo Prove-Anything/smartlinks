@@ -82,6 +82,23 @@ await payments.admin.disconnect(collectionId)  // → { connected: false, discon
 Disconnecting stops every app taking payments until an account is connected again. SmartLinks forgets the
 account; the Stripe account stays the business's own, with its payments. Connecting again makes a new one.
 
+### Asking someone else to set it up
+
+Often the person with the business's Stripe login isn't the one in Studio: the finance team, or the client
+a business was built for. Email them a link instead of giving them a login:
+
+```typescript
+await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam', note: 'For the donations page' })
+// status(…).setupRequest → { email, status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported', stripeAccountName, … }
+await payments.admin.cancelSetupRequest(collectionId)   // the link stops working
+```
+
+SmartLinks sends the email. Its link opens a SmartLinks page that only starts Stripe's set-up for this
+business, with no login. It works for 7 days, and a new request replaces it. It can't be used once payments
+are set up, and `requestSetup` is refused then (409 `ALREADY_CONNECTED`): disconnect first. The admin who
+sent it is emailed when it's done, naming the Stripe account now taking the money, or if the person says
+they weren't expecting it (which cancels it).
+
 ### Reconciling an app's payments
 
 ```typescript
