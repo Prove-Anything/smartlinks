@@ -305,7 +305,9 @@ await bookings.slots.create(collectionId, appId, {
 ```
 
 - `required: true` closes the free way in: a plain `bookings.create` of a priced booking fails with
-  `PAYMENT_REQUIRED`, so nobody skips the payment by calling the API.
+  `PAYMENT_REQUIRED`, so nobody skips the payment by calling the API. `required: false` (set
+  explicitly) is payment switched off: `checkout` books for free and the prices stay for later. Unset,
+  a priced booking through `checkout` is charged.
 - An appointment price is tied to what's booked: the booked length must be its `durationMinutes`, the
   resource one of its `resourceIds` (`PRICE_MISMATCH` otherwise), and the booking's `data.service`
   is set from the price.

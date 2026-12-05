@@ -433,7 +433,10 @@ export interface BookingPrice {
 
 /** The app's `bookingPayments` config (sites/{collectionId}/apps/{appId}), written by admins only. */
 export interface BookingPaymentsConfig {
-  /** Close the free way in: a plain create of a priced booking fails with PAYMENT_REQUIRED. */
+  /**
+   * true: close the free way in (a plain create of a priced booking fails with PAYMENT_REQUIRED).
+   * false, set explicitly: payment switched off; checkout books for free. Unset: checkout charges priced bookings.
+   */
   required?: boolean
   currency?: string
   /** Appointments' price list (slots carry their own `data.prices`). */
