@@ -36649,6 +36649,70 @@ components:
         - data
         - hasMore
         - next
+    PaymentSyncInput:
+      type: object
+      properties:
+        appId:
+          type: string
+        since:
+          type: string
+        after:
+          type: string
+    PaymentSyncResult:
+      type: object
+      properties:
+        checked:
+          type: number
+        saved:
+          type: number
+        hasMore:
+          type: boolean
+        next:
+          type: string
+      required:
+        - checked
+        - saved
+        - hasMore
+        - next
+    AppPaymentRecordData:
+      type: object
+      properties:
+        paymentIntentId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        amountRefunded:
+          type: number
+        fee:
+          type: number
+        email:
+          type: string
+        reference:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        paidAt:
+          type: string
+        refundedAt:
+          type: string
+        dispute:
+          type: object
+          additionalProperties: true
+      required:
+        - paymentIntentId
+        - amount
+        - currency
+        - amountRefunded
+        - fee
+        - email
+        - reference
+        - metadata
+        - paidAt
+        - refundedAt
     PaymentDomainResult:
       type: object
       properties:
@@ -36662,6 +36726,14 @@ components:
         - domain
         - applePay
         - googlePay
+    AppPaymentStatus:
+      type: string
+      enum:
+        - paid
+        - partially_refunded
+        - refunded
+        - disputed
+        - dispute_lost
     ProductKey:
       type: object
       properties:

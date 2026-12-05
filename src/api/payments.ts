@@ -12,6 +12,8 @@ import type {
   PaymentsConnectInput,
   PaymentListParams,
   PaymentList,
+  PaymentSyncInput,
+  PaymentSyncResult,
   PaymentDomainResult,
 } from '../types/payments'
 
@@ -88,6 +90,15 @@ export namespace payments {
       if (params?.after) q.set('after', params.after)
       const s = q.toString()
       return request<PaymentList>(`${adm(collectionId)}/intents${s ? `?${s}` : ''}`)
+    }
+
+    /**
+     * Bring the app's payment records up to date from Stripe (payments made before payment records
+     * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
+     * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+     */
+    export async function sync(collectionId: string, input: PaymentSyncInput = {}): Promise<PaymentSyncResult> {
+      return post(`${adm(collectionId)}/sync`, input)
     }
 
     /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */

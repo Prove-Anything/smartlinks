@@ -93,6 +93,49 @@ export interface PaymentList {
     hasMore: boolean;
     next: string | null;
 }
+export interface PaymentSyncInput {
+    /** Only this app's payments. */
+    appId?: string;
+    /** Only payments made on or after this date (ISO). */
+    since?: string;
+    /** Where to carry on: the `next` of the last call. */
+    after?: string;
+}
+export interface PaymentSyncResult {
+    /** The app payments found on this page. */
+    checked: number;
+    /** Payment records written (new or brought up to date). */
+    saved: number;
+    hasMore: boolean;
+    next: string | null;
+}
+/** A payment record's status (`record.status`), kept by SmartLinks from Stripe. */
+export type AppPaymentStatus = 'paid' | 'partially_refunded' | 'refunded' | 'disputed' | 'dispute_lost';
+/**
+ * `data` of a payment record: an app record of type `payment` (visibility admin, customId = the Stripe
+ * payment id), one per in-page payment, written by SmartLinks from Stripe — never by the payer's browser.
+ * Amounts are in minor units (pence).
+ */
+export interface AppPaymentRecordData {
+    paymentIntentId: string;
+    amount: number;
+    currency: string;
+    amountRefunded: number;
+    /** What SmartLinks took (the app's fee), minor units. */
+    fee: number;
+    email: string | null;
+    reference: string | null;
+    /** The app's own metadata from `createIntent`. */
+    metadata: Record<string, string>;
+    paidAt: string;
+    refundedAt: string | null;
+    dispute?: {
+        status: string;
+        reason: string | null;
+        amount: number | null;
+        at: string;
+    };
+}
 export interface PaymentDomainResult {
     domain: string;
     /** Stripe's status for Apple Pay on the domain: 'active', 'inactive', … */

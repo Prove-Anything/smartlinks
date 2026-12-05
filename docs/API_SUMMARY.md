@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.10  |  Generated: 2026-12-04T20:33:01.362Z
+Version: 2.2.11  |  Generated: 2026-12-05T10:44:44.226Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11724,6 +11724,42 @@ interface PaymentList {
 }
 ```
 
+**PaymentSyncInput** (interface)
+```typescript
+interface PaymentSyncInput {
+  appId?: string
+  since?: string
+  after?: string
+}
+```
+
+**PaymentSyncResult** (interface)
+```typescript
+interface PaymentSyncResult {
+  checked: number
+  saved: number
+  hasMore: boolean
+  next: string | null
+}
+```
+
+**AppPaymentRecordData** (interface)
+```typescript
+interface AppPaymentRecordData {
+  paymentIntentId: string
+  amount: number
+  currency: string
+  amountRefunded: number
+  fee: number
+  email: string | null
+  reference: string | null
+  metadata: Record<string, string>
+  paidAt: string
+  refundedAt: string | null
+  dispute?: { status: string; reason: string | null; amount: number | null; at: string }
+}
+```
+
 **PaymentDomainResult** (interface)
 ```typescript
 interface PaymentDomainResult {
@@ -11732,6 +11768,8 @@ interface PaymentDomainResult {
   googlePay: string
 }
 ```
+
+**AppPaymentStatus** = `'paid' | 'partially_refunded' | 'refunded' | 'disputed' | 'dispute_lost'`
 
 ### product
 
@@ -16433,6 +16471,9 @@ Stop using the business's Stripe account. SmartLinks forgets it (apps can no lon
 
 **intents**(collectionId: string, params?: PaymentListParams) → `Promise<PaymentList>`
 An app's in-page payments on the business's account, newest first (for reconciling).
+
+**sync**(collectionId: string, input: PaymentSyncInput = {}) → `Promise<PaymentSyncResult>`
+Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived). One Stripe page per call; call again with `next` while `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
 
 **registerDomain**(collectionId: string, domain: string) → `Promise<PaymentDomainResult>`
 Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).

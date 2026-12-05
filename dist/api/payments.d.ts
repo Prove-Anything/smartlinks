@@ -1,4 +1,4 @@
-import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentList, PaymentDomainResult } from '../types/payments.js';
+import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentList, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult } from '../types/payments.js';
 export declare namespace payments {
     /**
      * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
@@ -54,6 +54,12 @@ export declare namespace payments {
         }>;
         /** An app's in-page payments on the business's account, newest first (for reconciling). */
         function intents(collectionId: string, params?: PaymentListParams): Promise<PaymentList>;
+        /**
+         * Bring the app's payment records up to date from Stripe (payments made before payment records
+         * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
+         * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+         */
+        function sync(collectionId: string, input?: PaymentSyncInput): Promise<PaymentSyncResult>;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
         function registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult>;
     }

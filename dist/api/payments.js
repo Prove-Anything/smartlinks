@@ -85,6 +85,15 @@ export var payments;
             return request(`${adm(collectionId)}/intents${s ? `?${s}` : ''}`);
         }
         admin.intents = intents;
+        /**
+         * Bring the app's payment records up to date from Stripe (payments made before payment records
+         * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
+         * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+         */
+        async function sync(collectionId, input = {}) {
+            return post(`${adm(collectionId)}/sync`, input);
+        }
+        admin.sync = sync;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
         async function registerDomain(collectionId, domain) {
             return post(`${adm(collectionId)}/domains`, { domain });

@@ -90,5 +90,36 @@ let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', 
 while (page.hasMore) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', after: page.next! })
 ```
 
-Recording a payment is still the app's job (for example an app record after `confirmPayment` succeeds);
-reconciling finds the ones a closed browser never recorded.
+### Payment records: what Stripe says happened
+
+SmartLinks keeps every in-page payment's true state for you, from Stripe's own events, never from the
+payer's browser: one **app record of type `payment`** per payment, in your app (visibility admin,
+`customId` = the Stripe payment id). Its `status` follows the money:
+
+| status | meaning |
+|---|---|
+| `paid` | taken |
+| `partially_refunded` / `refunded` | refunded in part / in full (from Stripe's dashboard or anywhere else) |
+| `disputed` / `dispute_lost` | the payer's bank is disputing it / the dispute was lost (a won dispute goes back to `paid`) |
+
+```typescript
+import { app, type AppPaymentRecordData } from '@proveanything/smartlinks'
+
+const page = await app.records.list(collectionId, 'tap-to-donate', { recordType: 'payment' }, true)
+for (const r of page.data) {
+  const p = r.data as AppPaymentRecordData   // amounts in pence: p.amount, p.amountRefunded, p.fee
+  console.log(r.status, p.paymentIntentId, p.amount - p.amountRefunded, p.metadata.campaignId)
+}
+// one payment: { recordType: 'payment', customId: paymentIntentId }
+```
+
+Keep `paymentIntentId` (from `createIntent`) on your own record (a donation, a ticket) and read its status
+from the payment record. A payment with no record of yours (the page closed before you saved it) still has
+its payment record: show it, so nothing is missed. Totals should use `amount - amountRefunded`.
+
+Payments made before payment records existed, or whose events never arrived, are brought in with:
+
+```typescript
+let r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate' })   // → { checked, saved, hasMore, next }
+while (r.hasMore) r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate', after: r.next! })
+```
