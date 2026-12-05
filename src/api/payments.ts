@@ -3,7 +3,7 @@
 // takes money on it: no Stripe keys in apps. Pages use `payments.config` and `payments.createIntent` for
 // in-page payments (Payment Element, Apple Pay, Google Pay); Studio and admin screens use `payments.admin`.
 // Fixed-price sales use a hosted checkout instead: `shop.checkout`, `memberships`.
-import { request, post } from '../http'
+import { request, post, del } from '../http'
 import type {
   PaymentsPublicConfig,
   PaymentIntentInput,
@@ -15,6 +15,8 @@ import type {
   PaymentSyncInput,
   PaymentSyncResult,
   PaymentDomainResult,
+  PaymentSetupRequest,
+  PaymentSetupRequestInput,
 } from '../types/payments'
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/payments`
@@ -79,6 +81,27 @@ export namespace payments {
      */
     export async function disconnect(collectionId: string): Promise<{ connected: false; disconnectedAccountId: string | null }> {
       return post(`${adm(collectionId)}/disconnect`, {})
+    }
+
+    /**
+     * Ask someone outside Studio (the finance team, the client a business was built for) to connect the
+     * business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no
+     * SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The
+     * admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't
+     * expecting it. Refused (409 ALREADY_CONNECTED) once payments are set up: disconnect first.
+     *
+     * @example
+     * ```typescript
+     * await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' })
+     * ```
+     */
+    export async function requestSetup(collectionId: string, input: PaymentSetupRequestInput): Promise<PaymentSetupRequest> {
+      return post<PaymentSetupRequest>(`${adm(collectionId)}/setup-request`, input)
+    }
+
+    /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
+    export async function cancelSetupRequest(collectionId: string): Promise<PaymentSetupRequest | null> {
+      return del<PaymentSetupRequest | null>(`${adm(collectionId)}/setup-request`)
     }
 
     /** An app's in-page payments on the business's account, newest first (for reconciling). */

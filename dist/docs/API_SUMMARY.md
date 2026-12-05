@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.11  |  Generated: 2026-12-05T10:44:44.226Z
+Version: 2.2.12  |  Generated: 2026-12-05T13:56:50.994Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11673,12 +11673,41 @@ interface PaymentIntentResult {
 interface PaymentsStatus {
   connected: boolean
   accountId?: string
+  name?: string | null
   chargesEnabled?: boolean | null
   detailsSubmitted?: boolean | null
   payoutsEnabled?: boolean | null
   platformReady: boolean
   publishableKeySet: boolean
   fees: Array<{ appId: string; bps: number; percent: number }>
+  setupRequest?: PaymentSetupRequest | null
+}
+```
+
+**PaymentSetupRequest** (interface)
+```typescript
+interface PaymentSetupRequest {
+  id: string
+  email: string
+  name: string | null
+  note: string | null
+  sentByEmail: string | null
+  sentByName: string | null
+  sentAt: string
+  expiresAt: string
+  status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported'
+  startedAt: string | null
+  finishedAt: string | null
+  stripeAccountName: string | null
+}
+```
+
+**PaymentSetupRequestInput** (interface)
+```typescript
+interface PaymentSetupRequestInput {
+  email: string
+  name?: string
+  note?: string
 }
 ```
 
@@ -16468,6 +16497,12 @@ Stripe's page to connect (or finish connecting) the business's Stripe account. S
 
 **disconnect**(collectionId: string) → `Promise<`
 Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments until one is connected again); the Stripe account itself stays the business's own, with the payments already in it. Connecting again makes a new account.
+
+**requestSetup**(collectionId: string, input: PaymentSetupRequestInput) → `Promise<PaymentSetupRequest>`
+Ask someone outside Studio (the finance team, the client a business was built for) to connect the business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't expecting it. Refused (409 ALREADY_CONNECTED) once payments are set up: disconnect first. ```typescript await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' }) ```
+
+**cancelSetupRequest**(collectionId: string) → `Promise<PaymentSetupRequest | null>`
+Cancel the waiting set-up request: its link stops working. → the request, or null when there was none.
 
 **intents**(collectionId: string, params?: PaymentListParams) → `Promise<PaymentList>`
 An app's in-page payments on the business's account, newest first (for reconciling).

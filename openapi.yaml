@@ -36561,6 +36561,8 @@ components:
           type: boolean
         accountId:
           type: string
+        name:
+          type: string
         chargesEnabled:
           type: boolean
         detailsSubmitted:
@@ -36576,11 +36578,70 @@ components:
           items:
             type: object
             additionalProperties: true
+        setupRequest:
+          $ref: "#/components/schemas/PaymentSetupRequest"
       required:
         - connected
         - platformReady
         - publishableKeySet
         - fees
+    PaymentSetupRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+        sentByEmail:
+          type: string
+        sentByName:
+          type: string
+        sentAt:
+          type: string
+        expiresAt:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - expired
+            - done
+            - cancelled
+            - reported
+        startedAt:
+          type: string
+        finishedAt:
+          type: string
+        stripeAccountName:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - note
+        - sentByEmail
+        - sentByName
+        - sentAt
+        - expiresAt
+        - status
+        - startedAt
+        - finishedAt
+        - stripeAccountName
+    PaymentSetupRequestInput:
+      type: object
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+      required:
+        - email
     PaymentsConnectInput:
       type: object
       properties:

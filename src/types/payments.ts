@@ -50,6 +50,8 @@ export interface PaymentIntentResult {
 export interface PaymentsStatus {
   connected: boolean
   accountId?: string
+  /** The connected Stripe account's business name, when Stripe has one. */
+  name?: string | null
   /** Stripe can take payments for this business. Null when this server can't ask Stripe. */
   chargesEnabled?: boolean | null
   /** The business has given Stripe all it asked for. */
@@ -62,6 +64,41 @@ export interface PaymentsStatus {
   publishableKeySet: boolean
   /** What SmartLinks takes from each app asked about (`appIds`). */
   fees: Array<{ appId: string; bps: number; percent: number }>
+  /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
+  setupRequest?: PaymentSetupRequest | null
+}
+
+/**
+ * A request for someone outside Studio (the finance team, the client) to connect the business's Stripe
+ * account. They get an email from SmartLinks with a link that works for 7 days and needs no login.
+ *
+ * status: `pending` (waiting), `expired`, `done` (connected; `stripeAccountName` is the account they chose),
+ * `cancelled` (by an admin, a newer request, or payments set up another way), `reported` (the person said
+ * they weren't expecting it).
+ */
+export interface PaymentSetupRequest {
+  id: string
+  email: string
+  name: string | null
+  note: string | null
+  sentByEmail: string | null
+  sentByName: string | null
+  sentAt: string
+  expiresAt: string
+  status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported'
+  /** When they first went on to Stripe. */
+  startedAt: string | null
+  finishedAt: string | null
+  stripeAccountName: string | null
+}
+
+export interface PaymentSetupRequestInput {
+  /** Who will set up payments. */
+  email: string
+  /** Their name, for the email's greeting. */
+  name?: string
+  /** A short note shown in the email and on the set-up page (up to 500 characters). */
+  note?: string
 }
 
 export interface PaymentsConnectInput {
