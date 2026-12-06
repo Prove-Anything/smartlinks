@@ -45,7 +45,8 @@ paid once.
 |---|---|---|
 | `trialing` | free trial | yes |
 | `active` | paid up | yes |
-| `past_due` | a payment failed; Stripe is retrying | yes, until Stripe gives up |
+| `past_due` | a payment failed; Stripe is retrying | yes, for up to 30 days |
+| `unpaid` | the payment failed for good, or for more than 30 days | no; paying the open invoice (billing page) brings it back |
 | `cancelling` | ends at the end of the paid period | yes, until then |
 | `ended` | over | no |
 
@@ -138,7 +139,7 @@ await subscriptions.admin.end(collectionId, membershipId)   // a paid one is sto
 
 ## Events
 
-`subscription.started`, `.renewed`, `.changed`, `.payment_failed`, `.cancelling`, `.ended` go to the
+`subscription.started`, `.renewed`, `.changed`, `.payment_failed`, `.lapsed`, `.cancelling`, `.ended` go to the
 business's flows (app `memberships`): the welcome email, a renewal reminder, "we're sorry to see you
 go", a staff alert. `subscription.renewed` carries the plan's `includes`, for whatever sends the
 quarterly case.
