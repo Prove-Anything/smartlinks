@@ -25,6 +25,8 @@ import type {
   BookingAccessOptions,
   BookingResourceRef,
   MessageBookersInput,
+  CancelSlotInput,
+  CancelSlotResult,
   MessageBookersResult,
   BookingCheckoutInput,
   BookingCheckoutResult,
@@ -239,10 +241,19 @@ export namespace bookings {
 
     /**
      * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
-     * change once anything is booked (SLOT_HAS_BOOKINGS).
+     * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
      */
     export async function update(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput): Promise<BookingSlot> {
       return patch<BookingSlot>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input)
+    }
+
+    /**
+     * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
+     * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
+     * Safe to call again. POST /bookings/slots/:slotId/cancel
+     */
+    export async function cancel(collectionId: string, appId: string, slotId: string, input: CancelSlotInput = {}): Promise<CancelSlotResult> {
+      return post<CancelSlotResult>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}/cancel`, input)
     }
 
     /** Delete a slot (admin; refused while places are booked). */

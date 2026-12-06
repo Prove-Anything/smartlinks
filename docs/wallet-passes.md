@@ -30,6 +30,11 @@ const { pass } = await wallet.addLinks(collectionId, { type: 'booking', id: book
 - Show the official "Add to Apple Wallet" and "Add to Google Wallet" badges, and only the one that suits the
   device. A wallet that isn't set up yet is left out of `links`.
 - `wallet.mine(collectionId)` lists the person's passes.
+- A guest who booked without signing in: pass the booking's edit token,
+  `wallet.addLinks(collectionId, { type: 'booking', id }, { editToken })`. In emails, `{{ booking.walletLink }}` is a
+  signed "Add to Wallet" page for the booking that needs no sign-in at all. A booking pass shows the event's or
+  class's title, place and dates (from the slot's `title` / `location` / `teacher` / `sessions`) and updates itself
+  when the booking moves or is cancelled.
 
 ## In a server function: issue, change, void, message
 

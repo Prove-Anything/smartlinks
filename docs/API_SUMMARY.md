@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.13  |  Generated: 2026-12-05T15:49:54.845Z
+Version: 2.2.14  |  Generated: 2026-12-06T13:31:53.311Z
 
 This is a concise summary of all available API functions and types.
 
@@ -5747,6 +5747,24 @@ interface CreateSlotInput {
 }
 ```
 
+**CancelSlotInput** (interface)
+```typescript
+interface CancelSlotInput {
+  refund?: 'full' | 'none' | number
+  reason?: string
+}
+```
+
+**CancelSlotResult** (interface)
+```typescript
+interface CancelSlotResult {
+  slot: BookingSlot
+  cancelled: number
+  refunded: number
+  failed: Array<{ bookingId: string; error: string }>
+}
+```
+
 **SlotListQueryParams** (interface)
 ```typescript
 interface SlotListQueryParams {
@@ -5819,7 +5837,8 @@ interface FreeBusyResponse {
 **MessageBookersInput** (interface)
 ```typescript
 interface MessageBookersInput {
-  templateId: string
+  templateId?: string
+  message?: { subject: string; body: string; sms?: string }
   channel?: 'email' | 'sms' | 'whatsapp' | 'push' | 'preferred'
   props?: Record<string, any>
   slotId?: string
@@ -5910,6 +5929,8 @@ interface BookingPrice {
   amount: number
   durationMinutes?: number
   resourceIds?: string[]
+  members?: boolean
+  levels?: string[]
 }
 ```
 
@@ -5925,6 +5946,23 @@ interface BookingPaymentsConfig {
   successUrl?: string
   cancelUrl?: string
   allowedHosts?: string[]
+  offerHours?: number
+}
+```
+
+**BookingRemindersConfig** (interface)
+```typescript
+interface BookingRemindersConfig {
+  hoursBefore?: number[]
+  followUp?: boolean
+  off?: boolean
+}
+```
+
+**BookingInteractionsConfig** (interface)
+```typescript
+interface BookingInteractionsConfig {
+  interactionId: string
 }
 ```
 
@@ -5946,6 +5984,7 @@ interface BookingCheckoutResult {
   total: number
   currency: string | null
   request?: boolean
+  waitlisted?: boolean
 }
 ```
 
@@ -5964,7 +6003,7 @@ interface BookingPayLinkResult {
 
 **BookingClaimInput** = ``
 
-**UpdateSlotInput** = `Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>>`
+**UpdateSlotInput** = `Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {`
 
 **BookingResourceRef** (type)
 ```typescript
@@ -15157,7 +15196,10 @@ List slots. Public: open, public slots only, each with `remaining`. GET /booking
 GET /bookings/slots/:slotId
 
 **update**(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput) → `Promise<BookingSlot>`
-Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't change once anything is booked (SLOT_HAS_BOOKINGS).
+Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
+
+**cancel**(collectionId: string, appId: string, slotId: string, input: CancelSlotInput = {}) → `Promise<CancelSlotResult>`
+Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once. Safe to call again. POST /bookings/slots/:slotId/cancel
 
 **remove**(collectionId: string, appId: string, slotId: string) → `Promise<`
 Delete a slot (admin; refused while places are booked).
@@ -17410,8 +17452,8 @@ Speak text
 
 ### wallet
 
-**addLinks**(collectionId: string, ref: WalletPassRef) → `Promise<`
-"Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card). ```typescript const { pass } = await wallet.addLinks('coll_123', { type: 'booking', id: booking.id }) if (pass.links.apple) appleButton.href = pass.links.apple if (pass.links.google) googleButton.href = pass.links.google ```
+**addLinks**(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }) → `Promise<`
+"Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card). ```typescript const { pass } = await wallet.addLinks('coll_123', { type: 'booking', id: booking.id }) if (pass.links.apple) appleButton.href = pass.links.apple if (pass.links.google) googleButton.href = pass.links.google ``` A guest who booked without signing in passes the booking's edit token instead (`opts.editToken`, returned when they booked). The booking's own emails can also carry `{{ booking.walletLink }}`: a link to an "Add to Wallet" page for that booking that needs no sign-in.
 
 **mine**(collectionId: string) → `Promise<`
 The signed-in person's active passes on this site, with their links.

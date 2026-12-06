@@ -15445,6 +15445,38 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateSlotInput"
+  /slots/{slotId}/cancel:
+    post:
+      tags:
+        - slots
+      summary: "Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once."
+      operationId: slots_cancel
+      security: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelSlotResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelSlotInput"
   /{bookingId}:
     get:
       tags:
@@ -26921,6 +26953,35 @@ components:
         - startsAt
         - endsAt
         - capacity
+    CancelSlotInput:
+      type: object
+      properties:
+        refund:
+          type: string
+          enum:
+            - full
+            - none
+        reason:
+          type: string
+    CancelSlotResult:
+      type: object
+      properties:
+        slot:
+          $ref: "#/components/schemas/BookingSlot"
+        cancelled:
+          type: number
+        refunded:
+          type: number
+        failed:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - slot
+        - cancelled
+        - refunded
+        - failed
     SlotListQueryParams:
       type: object
       properties:
@@ -27040,6 +27101,9 @@ components:
       properties:
         templateId:
           type: string
+        message:
+          type: object
+          additionalProperties: true
         channel:
           type: string
           enum:
@@ -27074,8 +27138,6 @@ components:
           items:
             type: object
             additionalProperties: true
-      required:
-        - templateId
     MessageBookersResult:
       type: object
       properties:
@@ -27205,6 +27267,12 @@ components:
           type: array
           items:
             type: string
+        members:
+          type: boolean
+        levels:
+          type: array
+          items:
+            type: string
       required:
         - id
         - label
@@ -27237,6 +27305,26 @@ components:
           type: array
           items:
             type: string
+        offerHours:
+          type: number
+    BookingRemindersConfig:
+      type: object
+      properties:
+        hoursBefore:
+          type: array
+          items:
+            type: number
+        followUp:
+          type: boolean
+        off:
+          type: boolean
+    BookingInteractionsConfig:
+      type: object
+      properties:
+        interactionId:
+          type: string
+      required:
+        - interactionId
     BookingPriceLine:
       type: object
       properties:
@@ -27280,6 +27368,8 @@ components:
         currency:
           type: string
         request:
+          type: boolean
+        waitlisted:
           type: boolean
       required:
         - booking

@@ -26,10 +26,14 @@ export namespace wallet {
    * if (pass.links.apple) appleButton.href = pass.links.apple
    * if (pass.links.google) googleButton.href = pass.links.google
    * ```
-   * @throws `SIGN_IN_REQUIRED`, `NOT_FOUND` (not theirs, or nothing issued yet), `WALLET_OFF`
+   * A guest who booked without signing in passes the booking's edit token instead (`opts.editToken`, returned when
+   * they booked). The booking's own emails can also carry `{{ booking.walletLink }}`: a link to an "Add to Wallet"
+   * page for that booking that needs no sign-in.
+   *
+   * @throws `SIGN_IN_REQUIRED`, `NOT_FOUND` (not theirs, or nothing issued yet), `BOOKING_NOT_ACTIVE`, `WALLET_OFF`
    */
-  export async function addLinks(collectionId: string, ref: WalletPassRef): Promise<{ ok: true; pass: WalletPassSummary }> {
-    return post(`${pub(collectionId)}/links`, { ref })
+  export async function addLinks(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }> {
+    return post(`${pub(collectionId)}/links`, { ref, ...(opts?.editToken ? { editToken: opts.editToken } : {}) })
   }
 
   /** The signed-in person's active passes on this site, with their links. */
