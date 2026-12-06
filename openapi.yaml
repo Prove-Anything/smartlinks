@@ -39287,6 +39287,7 @@ components:
         - trialing
         - active
         - past_due
+        - unpaid
         - cancelling
         - ended
     SubscriptionSource:

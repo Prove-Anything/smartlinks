@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.14  |  Generated: 2026-12-06T13:31:53.311Z
+Version: 2.2.15  |  Generated: 2026-12-06T14:13:07.072Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13084,7 +13084,7 @@ interface MembershipStatus {
 
 **PlanUpdate** = `Partial<PlanInput>`
 
-**SubscriptionStatus** = `'trialing' | 'active' | 'past_due' | 'cancelling' | 'ended'`
+**SubscriptionStatus** = `'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended'`
 
 **SubscriptionSource** = `'stripe' | 'manual'`
 
