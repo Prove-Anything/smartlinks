@@ -36,6 +36,14 @@ location.href = checkoutUrl
 
 The basket is yours to keep: in the page's state or local storage. `shop.checkout` only needs the lines.
 
+**Return pages** (`successUrl`, `cancelUrl`) must be on one of the business's own addresses: smartlinks.app, its
+name on smartlinks.host, or a domain it connected in Studio (its own site, `shop.brand.com`), or a host listed in
+the shop's checkout settings. Anything else is refused with `INVALID_INPUT`. Stripe can't be shown inside a frame:
+send the whole window (`window.top.location.href = checkoutUrl` from an embedded page).
+
+**Payments:** the seller connects Stripe once, in Studio → Payments, and every app that takes money shares that
+account (`docs/payments.md`). The site never holds Stripe keys.
+
 **Before paying, show** (UK consumer law, and it's what `config` is for):
 - the seller's name, address and email
 - the returns policy (`config.policies.returns`)
@@ -77,7 +85,7 @@ const { items } = await shop.myOrders(collectionId)       // signed in: their or
 | `SHIPPING_REQUIRED` | Choose a shipping rate |
 | `SIGN_IN_REQUIRED` | A proof or access item needs a signed-in buyer |
 | `DIGITAL_CONSENT_REQUIRED` | Digital items need `acceptances.digitalImmediate` |
-| `INVALID_INPUT` | For example, a return page on another site |
+| `INVALID_INPUT` | For example, a return page that isn't one of the business's own addresses |
 | `PAYMENT_UNAVAILABLE` | Stripe couldn't be reached; try again |
 
 ## The seller's side (`shop.admin`)
