@@ -87,7 +87,7 @@ const mine = await subscriptions.mine(collectionId)          // newest first; ch
 await subscriptions.cancel(collectionId, id)                 // ends at the period end; access kept until then
 await subscriptions.resume(collectionId, id)                 // undo, before the period ends
 await subscriptions.change(collectionId, id, otherPriceId)   // up: at once (the difference charged); down: at renewal
-const { url } = await subscriptions.billingLink(collectionId, id, location.href)  // Stripe's page: card, invoices
+const { url } = await subscriptions.billingLink(collectionId, id, location.href)  // Stripe's page: card, invoices, cancel at period end
 location.href = url
 ```
 
@@ -138,10 +138,20 @@ await subscriptions.admin.end(collectionId, membershipId)   // a paid one is sto
 
 ## Events
 
-`subscription.started`, `.renewed`, `.changed`, `.payment_failed`, `.lapsed`, `.cancelling`, `.ended` go to the
-business's flows (app `memberships`): the welcome email, a renewal reminder, "we're sorry to see you
-go", a staff alert. `subscription.renewed` carries the plan's `includes`, for whatever sends the
-quarterly case.
+`subscription.started`, `.renewed`, `.changed`, `.payment_failed`, `.lapsed`, `.cancelling`, `.ended`,
+`.renewing_soon` go to the business's flows (app `memberships`): the welcome email, a renewal reminder,
+"we're sorry to see you go", a staff alert. `subscription.renewed` carries the plan's `includes`, for
+whatever sends the quarterly case.
+
+`subscription.renewing_soon` comes 7 days before a paid membership renews, or its free trial turns
+paid, once per renewal (never for one that is cancelling, failing or granted by staff). It is what the
+renewal reminder email runs on: `{{ membership.renewalPrice.display }}` ("£15.00 a month", the price
+the renewal will charge), `{{ membership.currentPeriodEnd }}` (when), `{{ membership.trial }}` (a trial
+turning paid). Link the member to their account page, where `billingLink` lets them cancel.
+
+The billing page needs no set-up by the business: the platform makes its settings on their Stripe
+account. Members change their card, see invoices and cancel there; plan changes go through
+`subscriptions.change`.
 
 ## Rules
 
