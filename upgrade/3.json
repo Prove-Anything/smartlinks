@@ -2726,6 +2726,11 @@
       "kind": "behaviour",
       "name": "one word for search, sort, dates and related data",
       "note": "Search text is `q` (was `search`, `query`, `query.search`). Sorting is `orderBy: [{ field: 'asc' | 'desc' }]` (was `sort`, `order`, `sortBy` + `sortOrder`). A date field takes a range, `createdAt: { gte, lte }` (was `createdFrom`/`createdTo`, `recordedAfter`/`recordedBefore`, `query.createdAfter`/`Before`, or a `'gte:…'` string). Related things are `expand: ['items']` (was `includeItems`, `expandFacets`, `includes`, `include`). The time window of a log or schedule stays `from` / `to`. The API refuses the old spellings with the word to use, and refuses a sort field or related thing the list does not have. A bare sort field used to mean descending on app records, cases, threads and bookings: say the direction."
+    },
+    {
+      "kind": "behaviour",
+      "name": "attestations.latest",
+      "note": "`attestations.latest`, `publicLatest` and `publicContainerLatest` answer `latest` as the list their type has always described, `[{ attestationType, latest }]`. Before SDK 3 the server sent a map keyed by attestation type, so working code reads it through `any` (`latest.temperature`, `Object.values(latest)`). Read the list instead: `latest.find(e => e.attestationType === 'temperature')?.latest`. The tree forms (`treeLatest`, `publicTreeLatest`, `publicContainerTreeLatest`) answer the same list."
     }
   ]
 }

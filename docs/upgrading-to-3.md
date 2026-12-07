@@ -377,6 +377,11 @@ Search for these by hand (or let the Forge step do it):
 - A list that used to return everything, read as if it still does (`const { items } = await x.list(…)`
   with no `limit`, `cursor` or `all`). It compiles. The upgrade report marks each one.
 - An options object passed to both the admin and the public form of a list.
+- `attestations.latest`, `publicLatest` and `publicContainerLatest` read as a map. The type has always
+  said `latest` is a list, `[{ attestationType, latest }]`, but before SDK 3 the server sent a map
+  keyed by type, so working code reads it through `any`: `latest.temperature`, `Object.values(latest)`.
+  With SDK 3 the answer is the list: `latest.find(e => e.attestationType === 'temperature')?.latest`.
+  The tree forms (`treeLatest`, `publicTreeLatest`, `publicContainerTreeLatest`) answer the same list.
 - `window.SL` used directly in a v8 build.
 
 ## What hasn't changed
