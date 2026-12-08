@@ -609,21 +609,32 @@ Status types:
   - `isAuthentic` is true for both a fresh tap and a rescan. Use `isRescan` (authentic but `status === 'rescan'`) to suppress "first scan" celebration UX without treating the tag as fake
 
 #### Version Conditions
-For A/B testing or versioned content:
+Show different things for different links to the same product: for example one QR code that shows the marketing page and one that doesn't.
+
+A collection defines its **versions** (`collection.versions`, a `title` and a `code` each). A link or QR code made for a version carries the code as `?v=<code>`; a link with no `v` is the **default version**. A version rule passes or fails by the version on the link the visitor arrived on.
 
 ```typescript
+// On …/product/123?v=trade this passes; on a plain link it does not.
 await utils.validateCondition({
   condition: {
     type: 'and',
     conditions: [{
       type: 'version',
-      versions: ['v2', 'v3'],
-      contains: true
+      versions: ['trade'],
+      contains: true        // true = "is one of"; false = "is not one of"
     }]
-  },
-  stats: { version: 'v2' }
+  }
 })
 ```
+
+You don't pass the version in: when `stats.version` is left out, the check reads it from the address (`utils.linkVersion()`). Pass `stats: { version }` only to override it (`null` means the default version), which is how you test a rule or check one on a server.
+
+- An entry in `versions` is a code, or `{ value, title }` as the conditions editor saves it; both read the same.
+- The default version is listed as `null` or `''`: `versions: [null]` with `contains: true` means "only on a link with no version".
+- `utils.linkVersion()` returns the code on the link, or `null`. It reads the query string and the query part of a `#/…?…` route, so it works in an app shown directly in the Portal (which keeps `v` on its address) and in a framed app (which is handed `v` with its other parameters).
+- `utils.versionRulePasses(rule, version)` is the same test on its own, for a host that checks its own rules.
+
+The version is in the link, so anyone can change or remove it. Use it to choose what to show, never to guard something private.
 
 #### Value Comparison Conditions
 Compare custom field values:
