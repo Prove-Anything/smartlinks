@@ -16,6 +16,12 @@ It builds on what's already there:
 The contract in members.md still holds: **whoever manages membership writes the member's `level`**. A
 plan does that for you, from Stripe's own confirmation, never from the browser.
 
+**Which word where.** A person becomes a member and holds a subscription. The feature is `memberships`:
+the SDK namespace, `ctx.sl.memberships`, the `sl:memberships:*` permissions and the API routes. One
+person on one plan is a subscription: `subscriptionId`, `PlanSubscription`, the `subscription.*` events.
+(Until SDK 2.2.19 the namespace was `subscriptions`. A business's own plan with SmartLinks is something
+else: `billing`.)
+
 ---
 
 ## The pieces
@@ -39,7 +45,7 @@ plan does that for you, from Stripe's own confirmation, never from the browser.
 `year` (every `intervalCount` of them) and can start with `trialDays`. A fixed plan has one price,
 paid once.
 
-**A membership** (`Membership`, the API calls it a subscription) is one person on one plan:
+**A subscription** (`PlanSubscription`) is one person on one plan. It is what makes them a member:
 
 | `status` | Meaning | Access |
 |---|---|---|
@@ -57,16 +63,16 @@ paid once.
 ## A join page
 
 ```typescript
-import { subscriptions } from '@proveanything/smartlinks'
+import { memberships } from '@proveanything/smartlinks'
 
-const { items: plans } = await subscriptions.plans(collectionId)
+const { items: plans } = await memberships.plans(collectionId)
 // plans: [{ id, name, description, level, prices: [{ id, amount, currency, interval, intervalCount, trialDays }] }]
 
-plans.forEach((plan) => plan.prices.forEach((p) => console.log(plan.name, subscriptions.describePrice(p))))
+plans.forEach((plan) => plan.prices.forEach((p) => console.log(plan.name, memberships.describePrice(p))))
 // "Gold £15 a month", "Gold £150 a year"
 
 // Signed in only: a membership belongs to an account.
-const { checkoutUrl } = await subscriptions.start(collectionId, {
+const { checkoutUrl } = await memberships.start(collectionId, {
   priceId,
   successUrl: `${location.origin}/welcome`,
   cancelUrl: `${location.origin}/join`,
@@ -75,7 +81,7 @@ location.href = checkoutUrl
 ```
 
 The membership exists once Stripe confirms the payment (a few seconds). The welcome page can poll
-`subscriptions.mine()` until it shows `live: true`.
+`memberships.mine()` until it shows `live: true`.
 
 Errors: `SIGN_IN_REQUIRED`, `ALREADY_MEMBER`, `NOT_FOUND` (closed plan), `PAYMENTS_NOT_READY` (the
 business hasn't connected Stripe), `INVALID_INPUT` (return pages must be https on your site).
@@ -83,11 +89,11 @@ business hasn't connected Stripe), `INVALID_INPUT` (return pages must be https o
 ## "My membership"
 
 ```typescript
-const { items: mine } = await subscriptions.mine(collectionId)   // newest first; check `live`
-await subscriptions.cancel(collectionId, id)                 // ends at the period end; access kept until then
-await subscriptions.resume(collectionId, id)                 // undo, before the period ends
-await subscriptions.change(collectionId, id, otherPriceId)   // up: at once (the difference charged); down: at renewal
-const { url } = await subscriptions.billingLink(collectionId, id, location.href)  // Stripe's page: card, invoices, cancel at period end
+const { items: mine } = await memberships.mine(collectionId)   // newest first; check `live`
+await memberships.cancel(collectionId, id)                 // ends at the period end; access kept until then
+await memberships.resume(collectionId, id)                 // undo, before the period ends
+await memberships.change(collectionId, id, otherPriceId)   // up: at once (the difference charged); down: at renewal
+const { url } = await memberships.billingLink(collectionId, id, location.href)  // Stripe's page: card, invoices, cancel at period end
 location.href = url
 ```
 
@@ -96,9 +102,9 @@ location.href = url
 Check in a **server function**, never in the browser. Either read the level (members.md), or ask:
 
 ```javascript
-// capabilities: ["sl:subscriptions:read"], authority: "caller"
+// capabilities: ["sl:memberships:read"], authority: "caller"
 export default async function (event, ctx) {
-  const { member, level } = await ctx.sl.subscriptions.memberOf()   // the signed-in caller
+  const { member, level } = await ctx.sl.memberships.memberOf()   // the signed-in caller
   if (!member) return { status: 403, body: { error: 'MEMBERS_ONLY' } }
   return { body: await loadContentFor(level) }
 }
@@ -106,29 +112,29 @@ export default async function (event, ctx) {
 
 A members-only screen can instead be gated by the plan's user group (`userGroups` on the function).
 
-## Server functions: `ctx.sl.subscriptions`
+## Server functions: `ctx.sl.memberships`
 
 | Call | Capability |
 |---|---|
-| `plans()`, `list(params)`, `get(id)`, `mine()`, `memberOf({ contactId \| userId }?)` | `sl:subscriptions:read` |
-| `grant({ planId, contactId?, userId?, endsAt?, note? })`, `end(id)`, `cancel(id, { atPeriodEnd })`, `reapply({ contactId \| userId })` | `sl:subscriptions:write` |
+| `plans()`, `list(params)`, `get(id)`, `mine()`, `memberOf({ contactId \| userId }?)` | `sl:memberships:read` |
+| `grant({ planId, contactId?, userId?, endsAt?, note? })`, `end(id)`, `cancel(id, { atPeriodEnd })`, `reapply({ contactId \| userId })` | `sl:memberships:write` |
 
-Joining with a payment is always the member's own Stripe checkout (`subscriptions.start` in the
+Joining with a payment is always the member's own Stripe checkout (`memberships.start` in the
 browser), never a server function.
 
-## The business's side: `subscriptions.admin`
+## The business's side: `memberships.admin`
 
 For the Memberships app and Studio (collection admins):
 
 ```typescript
-const gold = await subscriptions.admin.createPlan(collectionId, { name: 'Gold', grants: { level: 'gold', groups: ['ug_cellar'], rank: 2 } })
-await subscriptions.admin.setPrice(collectionId, gold.id, { amount: 1500, interval: 'month', trialDays: 14 })
-await subscriptions.admin.setPrice(collectionId, gold.id, { amount: 15000, interval: 'year' })
+const gold = await memberships.admin.createPlan(collectionId, { name: 'Gold', grants: { level: 'gold', groups: ['ug_cellar'], rank: 2 } })
+await memberships.admin.setPrice(collectionId, gold.id, { amount: 1500, interval: 'month', trialDays: 14 })
+await memberships.admin.setPrice(collectionId, gold.id, { amount: 15000, interval: 'year' })
 
-const { items, nextCursor, count } = await subscriptions.admin.list(collectionId, { live: true, planId: gold.id })
-// next page: subscriptions.admin.list(collectionId, { live: true, planId: gold.id, cursor: nextCursor })
-await subscriptions.admin.grant(collectionId, { planId: gold.id, contactId, note: 'Founding member' })
-await subscriptions.admin.end(collectionId, membershipId)   // a paid one is stopped in Stripe at once
+const { items, nextCursor, count } = await memberships.admin.list(collectionId, { live: true, planId: gold.id })
+// next page: memberships.admin.list(collectionId, { live: true, planId: gold.id, cursor: nextCursor })
+await memberships.admin.grant(collectionId, { planId: gold.id, contactId, note: 'Founding member' })
+await memberships.admin.end(collectionId, subscriptionId)  // a paid one is stopped in Stripe at once
 ```
 
 - A plan's term can't change once it has prices; make a new plan instead.
@@ -152,7 +158,7 @@ turning paid). Link the member to their account page, where `billingLink` lets t
 
 The billing page needs no set-up by the business: the platform makes its settings on their Stripe
 account. Members change their card, see invoices and cancel there; plan changes go through
-`subscriptions.change`.
+`memberships.change`.
 
 ## Rules
 

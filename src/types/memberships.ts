@@ -1,4 +1,4 @@
-// src/types/subscriptions.ts
+// src/types/memberships.ts
 // Memberships: plans, their prices, and subscriptions — see docs/memberships.md.
 //
 // A PLAN is what members pay for (never a product). A SUBSCRIPTION is one person's membership of a plan,
@@ -126,7 +126,7 @@ export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' |
 /** `stripe`: paid. `manual`: granted by staff (free, honorary, paid another way). */
 export type SubscriptionSource = 'stripe' | 'manual'
 
-export interface Membership {
+export interface PlanSubscription {
   id: string
   collectionId: string
   contactId: string | null
@@ -152,7 +152,7 @@ export interface Membership {
   plan?: { id: string; name: string; grants: PlanGrants; term: PlanTerm }
 }
 
-/** A member's own membership, as `subscriptions.mine` returns it. */
+/** A member's own subscription, as `memberships.mine` returns it. */
 export interface MySubscription {
   id: string
   planId: string
@@ -178,7 +178,7 @@ export interface SubscriptionStartResult {
   sessionId: string
 }
 
-/** `subscriptions.admin.list` options: the filters, plus `limit` and `cursor`. */
+/** `memberships.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface SubscriptionListOptions extends ListOptions {
   status?: SubscriptionStatus
   /** Only live ones (trialing, active, past_due, cancelling). */
@@ -189,8 +189,8 @@ export interface SubscriptionListOptions extends ListOptions {
 }
 
 /**
- * What `ctx.sl.subscriptions.list` takes in a server function (it pages by `limit` and `offset`). In the
- * browser, `subscriptions.admin.list` takes `SubscriptionListOptions`.
+ * What `ctx.sl.memberships.list` takes in a server function (it pages by `limit` and `offset`). In the
+ * browser, `memberships.admin.list` takes `SubscriptionListOptions`.
  */
 export interface SubscriptionListParams {
   status?: SubscriptionStatus
@@ -214,8 +214,8 @@ export interface SubscriptionGrantInput {
 }
 
 /**
- * What `ctx.sl.subscriptions.list` returns in a server function. In the browser, `subscriptions.admin.list`
- * and `subscriptions.admin.listPlans` return `ListResult<T>`.
+ * What `ctx.sl.memberships.list` returns in a server function. In the browser, `memberships.admin.list`
+ * and `memberships.admin.listPlans` return `ListResult<T>`.
  */
 export interface SubscriptionPage<T> {
   items: T[]
@@ -224,9 +224,9 @@ export interface SubscriptionPage<T> {
   offset: number
 }
 
-/** Someone's live memberships and the level they give (server functions: `ctx.sl.subscriptions.memberOf`). */
+/** Someone's live memberships and the level they give (server functions: `ctx.sl.memberships.memberOf`). */
 export interface MembershipStatus {
   member: boolean
   level: string | null
-  subscriptions: Membership[]
+  subscriptions: PlanSubscription[]
 }

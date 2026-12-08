@@ -435,6 +435,182 @@
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
+      "kind": "renamed",
+      "name": "subscriptions.plans",
+      "to": "memberships.plans",
+      "mechanical": true,
+      "note": "The `subscriptions` namespace is `memberships` (from SDK 2.2.20 too): it names the feature, as its routes do. The row is still a subscription (`subscriptionId`, `subscription.*` events)."
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.start",
+      "to": "memberships.start",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.mine",
+      "to": "memberships.mine",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.cancel",
+      "to": "memberships.cancel",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.resume",
+      "to": "memberships.resume",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.change",
+      "to": "memberships.change",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.billingLink",
+      "to": "memberships.billingLink",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.describePrice",
+      "to": "memberships.describePrice",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.listPlans",
+      "to": "memberships.admin.listPlans",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.getPlan",
+      "to": "memberships.admin.getPlan",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.createPlan",
+      "to": "memberships.admin.createPlan",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.updatePlan",
+      "to": "memberships.admin.updatePlan",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.removePlan",
+      "to": "memberships.admin.removePlan",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.setPrice",
+      "to": "memberships.admin.setPrice",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.updatePrice",
+      "to": "memberships.admin.updatePrice",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.removePrice",
+      "to": "memberships.admin.removePrice",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.list",
+      "to": "memberships.admin.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.get",
+      "to": "memberships.admin.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.grant",
+      "to": "memberships.admin.grant",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.cancel",
+      "to": "memberships.admin.cancel",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.resume",
+      "to": "memberships.admin.resume",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.change",
+      "to": "memberships.admin.change",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.end",
+      "to": "memberships.admin.end",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "subscriptions.admin.reapply",
+      "to": "memberships.admin.reapply",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "Membership",
+      "to": "PlanSubscription",
+      "mechanical": true,
+      "what": "type",
+      "note": "The row is a subscription to a plan. `MembershipStatus` (is this person a member, and at what level) keeps its name."
+    },
+    {
       "kind": "removed",
       "name": "AblyTokenRequest",
       "to": null,
@@ -3079,9 +3255,9 @@
     },
     {
       "kind": "list",
-      "name": "subscriptions.admin.list",
+      "name": "memberships.admin.list",
       "before": "{ items, total, limit, offset }",
-      "after": "ListResult<Membership>",
+      "after": "ListResult<PlanSubscription>",
       "paged": true,
       "optionsRemoved": [
         "offset"
@@ -3093,7 +3269,7 @@
     },
     {
       "kind": "list",
-      "name": "subscriptions.admin.listPlans",
+      "name": "memberships.admin.listPlans",
       "before": "{ items, total, limit, offset }",
       "after": "ListResult<PlanWithPrices>",
       "paged": true,
@@ -3107,7 +3283,7 @@
     },
     {
       "kind": "list",
-      "name": "subscriptions.mine",
+      "name": "memberships.mine",
       "before": "MySubscription[]",
       "after": "ListResult<MySubscription>",
       "paged": true,
@@ -3121,7 +3297,7 @@
     },
     {
       "kind": "list",
-      "name": "subscriptions.plans",
+      "name": "memberships.plans",
       "before": "PublicPlan[]",
       "after": "ListResult<PublicPlan>",
       "paged": true,
@@ -3455,6 +3631,11 @@
       "note": "`attestations.latest`, `publicLatest` and `publicContainerLatest` answer `latest` as the list their type has always described, `[{ attestationType, latest }]`. Before SDK 3 the server sent a map keyed by attestation type, so working code reads it through `any` (`latest.temperature`, `Object.values(latest)`). Read the list instead: `latest.find(e => e.attestationType === 'temperature')?.latest`. The tree forms (`treeLatest`, `publicTreeLatest`, `publicContainerTreeLatest`) answer the same list."
     },
     {
+      "kind": "behaviour",
+      "name": "memberships in server functions",
+      "note": "`ctx.sl.subscriptions` is `ctx.sl.memberships`, and its permissions are `sl:memberships:read` and `sl:memberships:write` (were `sl:subscriptions:*`). This is the API, whichever SDK the app uses: change the function code and the `capabilities` in the manifest together."
+    },
+    {
       "kind": "removed",
       "name": "claimSet.makeClaim",
       "to": null,
@@ -3740,13 +3921,13 @@
     },
     {
       "kind": "delete",
-      "name": "subscriptions.admin.removePlan",
+      "name": "memberships.admin.removePlan",
       "before": "{ ok: true }",
       "after": "Deleted"
     },
     {
       "kind": "delete",
-      "name": "subscriptions.admin.removePrice",
+      "name": "memberships.admin.removePrice",
       "before": "{ ok: true }",
       "after": "Deleted"
     },
