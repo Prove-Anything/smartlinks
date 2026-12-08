@@ -1,5 +1,6 @@
 import type { AdminInteractionsCountsByOutcomeRequest, AdminInteractionsQueryRequest, AdminInteractionsAggregateRequest, AdminInteractionsAggregateResponse, AppendInteractionBody, UpdateInteractionBody, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeRequest, PublicInteractionsByUserRequest, SubmitInteractionResponse, SubmitInteractionError, CreateInteractionTypeBody, EnsureInteractionTypeInput, UpdateInteractionTypeBody, ListInteractionTypesQuery, InteractionTypeRecord } from "../types/interaction.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace interactions {
     /**
      * POST /admin/collection/:collectionId/interactions/query
@@ -83,7 +84,7 @@ export declare namespace interactions {
     function ensureType(collectionId: string, input: EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
     function get(collectionId: string, id: string): Promise<InteractionTypeRecord>;
     function update(collectionId: string, id: string, patchBody: UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
-    function remove(collectionId: string, id: string): Promise<void>;
+    function remove(collectionId: string, id: string): Promise<Deleted>;
     function publicCountsByOutcome(collectionId: string, body: PublicInteractionsCountsByOutcomeRequest, authToken?: string): Promise<OutcomeCount[]>;
     /**
      * The signed-in person's own interaction events (where the type allows it), a page at a time

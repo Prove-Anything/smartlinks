@@ -240,7 +240,7 @@ DELETE /asset/:assetId?graceDays=30
 Sets `deletedAt` and schedules CDN purge after `graceDays` (default 30). Recoverable until purge.
 
 ```typescript
-await Api.asset.deleteAdmin({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
+await Api.asset.removeAdmin({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
 ```
 
 ---

@@ -9,16 +9,16 @@ export var template;
      *
      * @example
      * ```typescript
-     * let page = await template.getAll('coll_123', { limit: 100 })
+     * let page = await template.list('coll_123', { limit: 100 })
      * page.items // Template[]
-     * while (page.nextCursor) page = await template.getAll('coll_123', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function getAll(collectionId, options = {}) {
+    async function list(collectionId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/template${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    template.getAll = getAll;
+    template.list = list;
     async function get(collectionId, templateId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`;
         return request(path);
@@ -34,12 +34,12 @@ export var template;
         return put(path, data);
     }
     template.update = update;
-    // Delete returns the (soft-deleted) Template per spec
-    async function del(collectionId, templateId) {
+    // Answers { id, deleted: true }; the template is only marked deleted.
+    async function remove(collectionId, templateId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`;
         return httpDel(path);
     }
-    template.del = del;
+    template.remove = remove;
     async function uploadAsset(collectionId, templateId, file) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}/addFile`;
         const form = new FormData();
@@ -55,20 +55,20 @@ export var template;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await template.getAllowed('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 })
      * items // TemplatePublic[]
      * ```
      */
-    async function getAllowed(collectionId, options = {}) {
+    async function listAllowed(collectionId, options = {}) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/template/getAllowed${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    template.getAllowed = getAllowed;
-    async function getPublic(collectionId, templateId) {
+    template.listAllowed = listAllowed;
+    async function publicGet(collectionId, templateId) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`;
         return request(path);
     }
-    template.getPublic = getPublic;
+    template.publicGet = publicGet;
     async function getGlobal(templateId) {
         const path = `/public/template/${encodeURIComponent(templateId)}`;
         return request(path);
@@ -80,15 +80,15 @@ export var template;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await template.getAllowedGlobal('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 })
      * items // TemplatePublic[]
      * ```
      */
-    async function getAllowedGlobal(collectionId, options = {}) {
+    async function listAllowedGlobal(collectionId, options = {}) {
         const path = `/public/template/getAllowed/${encodeURIComponent(collectionId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    template.getAllowedGlobal = getAllowedGlobal;
+    template.listAllowedGlobal = listAllowedGlobal;
     // Render a template by ID (admin)
     async function render(collectionId, templateId, body) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}/render`;

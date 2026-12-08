@@ -29,7 +29,7 @@ export declare namespace location {
      * Public: Fetch a global location by ID
      * GET /public/location/:locationId
      */
-    function getPublic(locationId: string): Promise<Location>;
+    function publicGet(locationId: string): Promise<Location>;
     /**
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId

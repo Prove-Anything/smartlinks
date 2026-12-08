@@ -1,5 +1,6 @@
 import type { ListResult, ListOptions } from "../types/list.js";
 import { Asset, AssetResponse, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle } from "../types/asset.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace asset {
     /**
      * Error type for asset uploads
@@ -101,7 +102,7 @@ export declare namespace asset {
     /**
      * Remove an asset by id within a scope (admin)
      */
-    function remove(options: RemoveAssetOptions): Promise<void>;
+    function remove(options: RemoveAssetOptions): Promise<Deleted>;
     /**
      * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
      * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
@@ -136,9 +137,7 @@ export declare namespace asset {
      * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
      * Recoverable via `restoreAdmin` until purge runs.
      */
-    function deleteAdmin(options: DeleteAssetOptions): Promise<{
-        deleted: true;
-    }>;
+    function removeAdmin(options: DeleteAssetOptions): Promise<Deleted>;
     /**
      * Restore a soft-deleted asset (clears `deletedAt`).
      */

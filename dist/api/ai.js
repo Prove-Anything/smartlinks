@@ -2,6 +2,7 @@
 // AI endpoints: public and admin helpers
 import { post, request, del, requestStream } from "../http.js";
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
+import { listQuery } from "../list.js";
 function encodeQueryParams(params) {
     if (!params)
         return '';
@@ -190,12 +191,9 @@ var aiInternal;
             return post(path, body);
         }
         sessions.create = create;
-        /** List sessions, most-recently-active first (optionally filtered by app). */
-        async function list(collectionId, params) {
-            const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${encodeQueryParams({
-                appId: params === null || params === void 0 ? void 0 : params.appId,
-                limit: (params === null || params === void 0 ? void 0 : params.limit) != null ? String(params.limit) : undefined,
-            })}`;
+        /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
+        async function list(collectionId, params = {}) {
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`;
             return request(path);
         }
         sessions.list = list;
@@ -212,11 +210,11 @@ var aiInternal;
         }
         sessions.append = append;
         /** Archive (soft-delete) a session. */
-        async function clear(collectionId, id) {
+        async function remove(collectionId, id) {
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
             return del(path);
         }
-        sessions.clear = clear;
+        sessions.remove = remove;
     })(sessions = aiInternal.sessions || (aiInternal.sessions = {}));
     /**
      * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
@@ -329,12 +327,9 @@ var aiInternal;
                 return post(path, body);
             }
             sessions.create = create;
-            /** List the signed-in consumer's own ('owner') sessions — requires an authKit bearer. */
-            async function list(collectionId, params) {
-                const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${encodeQueryParams({
-                    appId: params === null || params === void 0 ? void 0 : params.appId,
-                    limit: (params === null || params === void 0 ? void 0 : params.limit) != null ? String(params.limit) : undefined,
-                })}`;
+            /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
+            async function list(collectionId, params = {}) {
+                const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`;
                 return request(path);
             }
             sessions.list = list;
@@ -348,11 +343,12 @@ var aiInternal;
                 return post(path, { items, usage: opts === null || opts === void 0 ? void 0 : opts.usage });
             }
             sessions.append = append;
-            async function clear(collectionId, id) {
+            /** Archive (soft-delete) a session. */
+            async function remove(collectionId, id) {
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
                 return del(path);
             }
-            sessions.clear = clear;
+            sessions.remove = remove;
         })(sessions = publicClient.sessions || (publicClient.sessions = {}));
         /**
          * Check rate limit status
@@ -523,8 +519,14 @@ export const ai = {
         list: aiInternal.models.list,
         get: aiInternal.models.get,
     },
+    /** Saved assistant conversations (admin): create one, then pass its id as `session_id` to `ai.chat.responses.create`. */
     sessions: {
         stats: aiInternal.sessions.stats,
+        create: aiInternal.sessions.create,
+        list: aiInternal.sessions.list,
+        get: aiInternal.sessions.get,
+        append: aiInternal.sessions.append,
+        remove: aiInternal.sessions.remove,
     },
     rateLimit: {
         reset: aiInternal.rateLimit.reset,
@@ -541,6 +543,14 @@ export const ai = {
         getSession: aiInternal.publicClient.getSession,
         clearSession: aiInternal.publicClient.clearSession,
         getRateLimit: aiInternal.publicClient.getRateLimit,
+        /** Saved conversations for a visitor: `scope: 'owner'` belongs to the signed-in person, `'public'` to whoever holds the id. */
+        sessions: {
+            create: aiInternal.publicClient.sessions.create,
+            list: aiInternal.publicClient.sessions.list,
+            get: aiInternal.publicClient.sessions.get,
+            append: aiInternal.publicClient.sessions.append,
+            remove: aiInternal.publicClient.sessions.remove,
+        },
     },
     voice: {
         isSupported: aiInternal.voice.isSupported,

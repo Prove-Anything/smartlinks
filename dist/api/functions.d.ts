@@ -1,3 +1,4 @@
+import type { ListResult } from "../types/list.js";
 /** A server function's returned value — shape is app-defined, so untyped by default. */
 export type FunctionCallResult = any;
 export interface FunctionListEntry {
@@ -5,9 +6,8 @@ export interface FunctionListEntry {
     visibility?: string;
     trigger?: string;
 }
-export interface FunctionListResponse {
-    functions: FunctionListEntry[];
-}
+/** What `functions.list` returns: the functions are in `items`. A fixed set, so `nextCursor` is always `null`. */
+export type FunctionListResponse = ListResult<FunctionListEntry>;
 /**
  * Options for a function call.
  * - `appId` scopes resolution to one app (recommended; falls back to the SDK app context).
@@ -79,6 +79,7 @@ export declare namespace functions {
     /**
      * List the public functions available for a collection (discovery). Scoped to one app when an
      * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
+     * Always whole: it takes no `limit` or `cursor`.
      */
     function list(collectionId: string, opts?: FunctionCallOptions): Promise<FunctionListResponse>;
 }

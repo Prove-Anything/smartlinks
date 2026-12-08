@@ -12,13 +12,13 @@ export var config;
      *
      * @example
      * ```typescript
-     * const { items: fields } = await config.getFields()
+     * const { items: fields } = await config.listFields()
      * ```
      */
-    async function getFields() {
+    async function listFields() {
         return request("/public/config/fields");
     }
-    config.getFields = getFields;
+    config.listFields = listFields;
     /**
      * Returns all proof type definitions.
      * Proof types are templates that specify which fields to show, which apps are
@@ -29,11 +29,11 @@ export var config;
      *
      * @example
      * ```typescript
-     * const { items: proofTypes } = await config.getProofTypes()
+     * const { items: proofTypes } = await config.listProofTypes()
      * ```
      */
-    async function getProofTypes() {
+    async function listProofTypes() {
         return request("/public/config/proofTypes");
     }
-    config.getProofTypes = getProofTypes;
+    config.listProofTypes = listProofTypes;
 })(config || (config = {}));

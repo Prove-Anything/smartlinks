@@ -2,6 +2,7 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import { JsonValue, ProductClaimCreateRequestBody, ProductCreateRequest, ProductQueryMeta, ProductQueryRequest, ProductResponse, ProductUpdateRequest } from "../types/product.js";
 import type { AssetResponse } from "../types/asset.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace products {
     function get(collectionId: string, productId: string, admin?: boolean): Promise<ProductResponse>;
     /**
@@ -29,7 +30,7 @@ export declare namespace products {
     }): Promise<ListResult<ProductResponse>>;
     function create(collectionId: string, data: ProductCreateRequest): Promise<ProductResponse>;
     function update(collectionId: string, productId: string, data: ProductUpdateRequest): Promise<ProductResponse>;
-    function remove(collectionId: string, productId: string): Promise<void>;
+    function remove(collectionId: string, productId: string): Promise<Deleted>;
     /**
      * Query products in a collection with search, filtering, sorting, and paging.
      *
@@ -108,8 +109,8 @@ export declare namespace products {
     function createClaimWindow(collectionId: string, productId: string, body: Record<string, JsonValue>): Promise<unknown>;
     function updateClaimWindow(collectionId: string, productId: string, claimId: string, body: Record<string, JsonValue>): Promise<unknown>;
     function refresh(collectionId: string, productId: string): Promise<ProductResponse>;
-    function getSN(collectionId: string, productId: string, startIndex?: number, count?: number): Promise<unknown>;
-    function lookupSN(collectionId: string, productId: string, codeId: string): Promise<unknown>;
+    function getSN(collectionId: string, productId: string, startIndex?: number, count?: number): Promise<string[]>;
+    function lookupSN(collectionId: string, productId: string, codeId: string): Promise<number | null>;
     function publicLookupClaim(collectionId: string, productId: string, claimId: string): Promise<unknown>;
     function publicCreateClaim(collectionId: string, productId: string, body: ProductClaimCreateRequestBody): Promise<unknown>;
 }

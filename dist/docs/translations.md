@@ -349,7 +349,7 @@ const updated = await translations.update('collection-123', 'translation-id', {
 
 ```ts
 await translations.summary(collectionId)            // { languages: [{ language, total, edited }] }
-await translations.places(collectionId, 'de')       // { places: [{ contextKey, total, edited }] }
+await translations.places(collectionId, 'de')       // { items: [{ contextKey, total, edited }], nextCursor, count }: 50 a page
 await translations.update(collectionId, id, { translatedText: 'Zum Warenkorb' }) // a person's edit: kept, never overwritten
 await translations.reset(collectionId, id)          // put a fresh machine translation back
 ```

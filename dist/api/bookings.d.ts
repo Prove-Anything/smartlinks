@@ -1,5 +1,6 @@
-import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
+import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
 import type { ListResult } from '../types/list.js';
+import type { Deleted } from "../types/common.js";
 export declare namespace bookings {
     /**
      * Book. All claims succeed together or nothing is written; a clash fails with 409
@@ -157,13 +158,17 @@ export declare namespace bookings {
         function get(collectionId: string, appId: string, slotId: string, admin?: boolean): Promise<BookingSlot>;
         /**
          * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
-         * change once anything is booked (SLOT_HAS_BOOKINGS).
+         * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
          */
         function update(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput): Promise<BookingSlot>;
+        /**
+         * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
+         * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
+         * Safe to call again. POST /bookings/slots/:slotId/cancel
+         */
+        function cancel(collectionId: string, appId: string, slotId: string, input?: CancelSlotInput): Promise<CancelSlotResult>;
         /** Delete a slot (admin; refused while places are booked). */
-        function remove(collectionId: string, appId: string, slotId: string): Promise<{
-            success: boolean;
-        }>;
+        function remove(collectionId: string, appId: string, slotId: string): Promise<Deleted>;
     }
     /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
     namespace blocks {
@@ -180,8 +185,6 @@ export declare namespace bookings {
          * ```
          */
         function list(collectionId: string, appId: string, params?: BlockListOptions): Promise<ListResult<BookingAllocation>>;
-        function remove(collectionId: string, appId: string, blockId: string): Promise<{
-            success: boolean;
-        }>;
+        function remove(collectionId: string, appId: string, blockId: string): Promise<Deleted>;
     }
 }

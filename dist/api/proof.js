@@ -186,15 +186,15 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.getByUser(collectionId, userId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.getByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proof.listByUser(collectionId, userId, { limit: 50 })
+     * while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function getByUser(collectionId, userId, options = {}) {
+    async function listByUser(collectionId, userId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.getByUser = getByUser;
+    proof.listByUser = listByUser;
     /**
      * Get proofs for a product (admin only), a page at a time.
      * GET /admin/collection/:collectionId/product/:productId/proof
@@ -203,15 +203,15 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.getByProduct(collectionId, productId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.getByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proof.listByProduct(collectionId, productId, { limit: 50 })
+     * while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function getByProduct(collectionId, productId, options = {}) {
+    async function listByProduct(collectionId, productId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.getByProduct = getByProduct;
+    proof.listByProduct = listByProduct;
     /**
      * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
      * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
@@ -237,17 +237,17 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.getByBatch(collectionId, productId, batchId, { limit: 50 })
+     * let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 })
      * while (page.nextCursor) {
-     *   page = await proof.getByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+     *   page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function getByBatch(collectionId, productId, batchId, options = {}) {
+    async function listByBatch(collectionId, productId, batchId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.getByBatch = getByBatch;
+    proof.listByBatch = listByBatch;
     /**
      * Migrate a proof to a different product within the same collection (admin only).
      *

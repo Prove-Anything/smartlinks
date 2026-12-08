@@ -3,7 +3,9 @@ import { listQuery } from "../list.js";
 export var form;
 (function (form) {
     /**
-     * Get a single form by ID for a collection.
+     * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
+     * and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your
+     * form holds for typed fields: `form.get<MyForm>(…)`.
      * @param collectionId – The collection identifier
      * @param formId – The form identifier
      * @param admin – If true, use admin endpoint; otherwise, use public
@@ -37,7 +39,8 @@ export var form;
     /**
      * Create a new form for a collection (admin only).
      * @param collectionId – The collection identifier
-     * @param data – The form data
+     * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
+     *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
      */
     async function create(collectionId, data) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
@@ -48,7 +51,8 @@ export var form;
      * Update a form for a collection (admin only).
      * @param collectionId – The collection identifier
      * @param formId – The form identifier
-     * @param data – The form data
+     * @param data – The keys to change: each one replaces what is stored under it (a nested object is
+     *   replaced whole). An id that does not exist yet makes a new form with that id.
      */
     async function update(collectionId, formId, data) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;

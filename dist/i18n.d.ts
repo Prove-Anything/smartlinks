@@ -63,5 +63,52 @@ export declare const format: {
     /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
     money: (minor: number, currency: string) => string;
 };
+export interface AppWordsOptions {
+    /** This app's English (and any other languages it bundles), keyed by language. */
+    catalogs?: Record<string, Catalog>;
+    /**
+     * The URL of the app's own code: pass `import.meta.url`. Its catalogs are fetched from `i18n/` beside
+     * the bundle (a page chunk under `assets/` looks one folder up), so a container mounted in Portal reads
+     * its own `fr.json`, not Portal's. In a dev server, where the code isn't in a bundle, the page's own
+     * `i18n/` folder is tried next.
+     */
+    moduleUrl?: string;
+    /** Where the catalogs are, when you know exactly (overrides moduleUrl). */
+    baseUrl?: string;
+    /** The app's source language. Default 'en'. */
+    sourceLanguage?: string;
+}
+export interface AppWords {
+    /** Loads this app's words for the language in use. Await it (or wait on `snapshot`) before first render. */
+    ready: Promise<void>;
+    /** Translate with this app's words, in the page's language. Same rules as `i18n.t`. */
+    t: typeof t;
+    /** Is there a translation for `key` in the language in use (not just the English fallback)? */
+    has: (key: string) => boolean;
+    /** The page's language (shared by every app on the page). */
+    language: () => string;
+    /** Language or catalog changes. For useSyncExternalStore. */
+    subscribe: (fn: () => void) => () => void;
+    /** Changes on every language or catalog change. */
+    snapshot: () => number;
+}
+/**
+ * One app's own words, kept apart from the page's. Use it in any code that may run inside another app's
+ * page: a container or widget mounted by Portal or Hub, a panel in Studio. There the SDK is the host's, so
+ * `i18n.t` reads the host's words and `i18n.init` would fetch from beside the host's page.
+ *
+ *   // src/i18n.ts
+ *   import en from '../public/i18n/en.json'
+ *   export const words = i18n.forApp({ catalogs: { en }, moduleUrl: import.meta.url })
+ *   export function useT() {
+ *     useSyncExternalStore(words.subscribe, words.snapshot)
+ *     return words.t
+ *   }
+ *
+ * The language stays the page's: the host sets it (`i18n.setLanguage`, or its `smartlinks:language`
+ * message), and every app's words follow, each loading its own catalog first. Never throws: with nothing
+ * found, `t` returns the app's English, then the key.
+ */
+export declare function forApp(options?: AppWordsOptions): AppWords;
 /** Forget loaded catalogs and listeners (tests). */
 export declare function _reset(): void;

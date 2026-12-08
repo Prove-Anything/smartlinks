@@ -1,5 +1,6 @@
 import { Lot, LotCreateInput, LotUpdateInput, ListLotsParams, ResolveLotResponse, LotProductSummary } from "../types/lots.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Lots — collection-scoped production groupings that span one or more products.
  * Writes and admin reads hit `/admin/collection/:cid/lots`; the `public*` reads hit
@@ -36,9 +37,7 @@ export declare namespace lots {
      * Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from
      * {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
      */
-    function remove(collectionId: string, lotId: string): Promise<{
-        success: boolean;
-    }>;
+    function remove(collectionId: string, lotId: string): Promise<Deleted>;
     /** Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete. */
     function archive(collectionId: string, lotId: string): Promise<{
         success: boolean;

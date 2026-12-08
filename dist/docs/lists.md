@@ -58,7 +58,9 @@ const everyTag = await all((cursor) => tags.list('coll_123', { cursor }))
 const variants = await all((cursor) => variant.list('coll_123', 'prod_1', { limit: 200, cursor }))
 ```
 
-A bigger `limit` means fewer round trips when you want everything.
+A bigger `limit` means fewer round trips when you want everything. Each list has a most it gives in
+a page (200 on many, 1,000 at the top): ask for more and you get that many, with a `nextCursor` for the
+rest. So it is `nextCursor` that says there is more, never how many items came back.
 
 `all` stops at 10,000 items so a mistake can't fetch a whole database. Raise it on purpose when you mean
 to: `all(page, { max: 50000 })`.

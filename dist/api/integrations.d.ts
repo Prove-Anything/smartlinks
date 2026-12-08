@@ -1,5 +1,6 @@
 import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace integrations {
     /**
      * List flows in a collection, a page at a time (`limit` and `cursor`; 50 unless you say otherwise).
@@ -34,9 +35,7 @@ export declare namespace integrations {
     /** Update whitelisted fields. PUT /integrations/flows/:id */
     function updateFlow(collectionId: string, id: string, input: UpdateFlowInput): Promise<IntegrationFlow>;
     /** Soft-delete a flow. DELETE /integrations/flows/:id */
-    function deleteFlow(collectionId: string, id: string): Promise<{
-        deleted: boolean;
-    }>;
+    function removeFlow(collectionId: string, id: string): Promise<Deleted>;
     /**
      * Run a flow now. POST /integrations/flows/:id/run
      *   - inline (default): resolves and returns the run summary.
@@ -119,7 +118,10 @@ export declare namespace integrations {
     function retryFailed(collectionId: string, flowId: string, ids?: string[]): Promise<{
         retrying: number;
     }>;
-    /** Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health */
+    /**
+     * Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health
+     * The flows are in `items` (always whole: no `limit` or `cursor`), with `summary` beside them.
+     */
     function getHealth(collectionId: string): Promise<IntegrationHealth>;
     /** One flow's health. GET /integrations/flows/:id/health */
     function getFlowHealth(collectionId: string, flowId: string): Promise<FlowHealth>;

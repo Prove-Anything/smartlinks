@@ -23,6 +23,11 @@
 //   }
 //   const t = useT();  t('contacts.add')  t('contacts.count', { count: 3 })
 //
+// An app mounted INSIDE another app's page (a container or widget in Portal, a panel in Studio) shares
+// that page's SDK, so `i18n.t` there reads the HOST's words, fetched from beside the host's page. Such an
+// app keeps its own words with `i18n.forApp` instead: its own catalogs, fetched from its own bundle,
+// following the page's language. See forApp below.
+//
 // Catalog format (the same shape i18next uses, so files move between tools):
 //   { "contacts": { "add": "Add contact", "count_one": "{{count}} contact", "count_other": "{{count}} contacts" } }
 //   Nested keys are read with dots. `{{name}}` is replaced from the values. With `count`, the plural
@@ -194,7 +199,11 @@ export async function init(options = {}) {
         }
     current = normalizeLanguage(options.language) || detectLanguage(options.languages);
     listen();
-    await Promise.all([fetchCatalog(source), current === source ? null : fetchCatalog(current)]);
+    await Promise.all([
+        fetchCatalog(source),
+        current === source ? null : fetchCatalog(current),
+        ...Array.from(appSets, (set) => fetchAppCatalog(set, current)),
+    ]);
     setPageLanguage(current);
     emit();
 }
@@ -203,7 +212,8 @@ export async function setLanguage(lang) {
     const next = normalizeLanguage(lang);
     if (!next || next === current)
         return;
-    await fetchCatalog(next);
+    // The page's words and every app's own (forApp), so the whole page switches in one step.
+    await Promise.all([fetchCatalog(next), ...Array.from(appSets, (set) => fetchAppCatalog(set, next))]);
     current = next;
     setPageLanguage(current);
     emit();
@@ -313,6 +323,138 @@ export const format = {
     /** Minor units as money in the current language: `money(129950, 'EUR')` → "1.299,50 €" in German. */
     money: (minor, currency) => formatMinor(minor, currency, current),
 };
+const appSets = new Set();
+const withSlash = (u) => (u.endsWith('/') ? u : `${u}/`);
+/** Where an app's catalogs may be, in order: an exact base, else beside its bundle, else beside the page. */
+function appBases(options) {
+    if (options.baseUrl)
+        return [withSlash(options.baseUrl)];
+    const out = [];
+    if (options.moduleUrl) {
+        try {
+            const folder = new URL('.', options.moduleUrl);
+            // Vite puts a page's chunks in assets/; the catalogs are beside the page, one folder up.
+            const home = /\/assets\/$/.test(folder.pathname) ? new URL('..', folder) : folder;
+            out.push(new URL('i18n/', home).toString());
+        }
+        catch ( /* not a URL */_a) { /* not a URL */ }
+    }
+    try {
+        out.push(new URL('i18n/', document.baseURI).toString());
+    }
+    catch (_b) {
+        if (!out.length)
+            out.push('i18n/');
+    }
+    return Array.from(new Set(out));
+}
+async function fetchAppCatalog(set, lang) {
+    const known = (name) => set.supplied.has(name) || set.loaded.has(name);
+    if (candidates(lang).some(known))
+        return;
+    const pending = set.fetching.get(lang);
+    if (pending)
+        return pending;
+    const job = (async () => {
+        for (const name of candidates(lang)) {
+            for (const at of set.bases) {
+                try {
+                    const res = await fetch(`${at}${name}.json`, { cache: 'default' });
+                    if (!res.ok)
+                        continue;
+                    const type = res.headers.get('content-type') || '';
+                    if (type && !type.includes('json'))
+                        continue; // a host's index page isn't a catalog
+                    const data = (await res.json());
+                    if (data && typeof data === 'object') {
+                        set.loaded.set(name, data);
+                        return;
+                    }
+                }
+                catch ( /* not there, or offline: try the next place */_a) { /* not there, or offline: try the next place */ }
+            }
+        }
+    })().finally(() => { set.fetching.delete(lang); });
+    set.fetching.set(lang, job);
+    return job;
+}
+function appCatalogFor(set, lang) {
+    for (const name of candidates(lang)) {
+        const cat = set.supplied.get(name) || set.loaded.get(name);
+        if (cat)
+            return cat;
+    }
+    return undefined;
+}
+function appFind(set, lang, key, count) {
+    var _a;
+    const cat = appCatalogFor(set, lang);
+    if (typeof count === 'number') {
+        const form = (_a = lookup(cat, `${key}_${pluralCategory(lang, count)}`)) !== null && _a !== void 0 ? _a : lookup(cat, `${key}_other`);
+        if (form !== undefined)
+            return form;
+    }
+    return lookup(cat, key);
+}
+function fill(text, values) {
+    if (!values)
+        return text;
+    return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name) => {
+        const v = values[name];
+        if (v === undefined || v === null)
+            return m;
+        return typeof v === 'number' ? v.toLocaleString(current) : String(v);
+    });
+}
+/**
+ * One app's own words, kept apart from the page's. Use it in any code that may run inside another app's
+ * page: a container or widget mounted by Portal or Hub, a panel in Studio. There the SDK is the host's, so
+ * `i18n.t` reads the host's words and `i18n.init` would fetch from beside the host's page.
+ *
+ *   // src/i18n.ts
+ *   import en from '../public/i18n/en.json'
+ *   export const words = i18n.forApp({ catalogs: { en }, moduleUrl: import.meta.url })
+ *   export function useT() {
+ *     useSyncExternalStore(words.subscribe, words.snapshot)
+ *     return words.t
+ *   }
+ *
+ * The language stays the page's: the host sets it (`i18n.setLanguage`, or its `smartlinks:language`
+ * message), and every app's words follow, each loading its own catalog first. Never throws: with nothing
+ * found, `t` returns the app's English, then the key.
+ */
+export function forApp(options = {}) {
+    const set = {
+        bases: appBases(options),
+        source: normalizeLanguage(options.sourceLanguage) || 'en',
+        supplied: new Map(),
+        loaded: new Map(),
+        fetching: new Map(),
+    };
+    if (options.catalogs)
+        for (const [lang, cat] of Object.entries(options.catalogs)) {
+            set.supplied.set(normalizeLanguage(lang) || lang, cat);
+        }
+    appSets.add(set);
+    listen();
+    const ready = Promise.all([fetchAppCatalog(set, set.source), fetchAppCatalog(set, current)])
+        .then(() => { emit(); })
+        .catch(() => undefined);
+    const appT = (key, values) => {
+        var _a, _b, _c;
+        const count = values && typeof values.count === 'number' ? values.count : undefined;
+        const text = (_c = (_b = (_a = appFind(set, current, key, count)) !== null && _a !== void 0 ? _a : (current === set.source ? undefined : appFind(set, set.source, key, count))) !== null && _b !== void 0 ? _b : values === null || values === void 0 ? void 0 : values.defaultValue) !== null && _c !== void 0 ? _c : key;
+        return fill(text, values);
+    };
+    return {
+        ready,
+        t: appT,
+        has: (key) => appFind(set, current, key) !== undefined,
+        language,
+        subscribe,
+        snapshot,
+    };
+}
 /** Forget loaded catalogs and listeners (tests). */
 export function _reset() {
     source = 'en';
@@ -321,5 +463,6 @@ export function _reset() {
     loaded.clear();
     supplied.clear();
     listeners.clear();
+    appSets.clear();
     version = 0;
 }

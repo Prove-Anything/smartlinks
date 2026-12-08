@@ -1,3 +1,4 @@
+import type { ListOptions } from './list.js';
 /** What a page needs before it shows a payment form. */
 export interface PaymentsPublicConfig {
     /** True when the business has connected Stripe and this server can take payments. */
@@ -42,6 +43,8 @@ export interface PaymentIntentResult {
 export interface PaymentsStatus {
     connected: boolean;
     accountId?: string;
+    /** The connected Stripe account's business name, when Stripe has one. */
+    name?: string | null;
     /** Stripe can take payments for this business. Null when this server can't ask Stripe. */
     chargesEnabled?: boolean | null;
     /** The business has given Stripe all it asked for. */
@@ -58,6 +61,39 @@ export interface PaymentsStatus {
         bps: number;
         percent: number;
     }>;
+    /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
+    setupRequest?: PaymentSetupRequest | null;
+}
+/**
+ * A request for someone outside Studio (the finance team, the client) to connect the business's Stripe
+ * account. They get an email from SmartLinks with a link that works for 7 days and needs no login.
+ *
+ * status: `pending` (waiting), `expired`, `done` (connected; `stripeAccountName` is the account they chose),
+ * `cancelled` (by an admin, a newer request, or payments set up another way), `reported` (the person said
+ * they weren't expecting it).
+ */
+export interface PaymentSetupRequest {
+    id: string;
+    email: string;
+    name: string | null;
+    note: string | null;
+    sentByEmail: string | null;
+    sentByName: string | null;
+    sentAt: string;
+    expiresAt: string;
+    status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported';
+    /** When they first went on to Stripe. */
+    startedAt: string | null;
+    finishedAt: string | null;
+    stripeAccountName: string | null;
+}
+export interface PaymentSetupRequestInput {
+    /** Who will set up payments. */
+    email: string;
+    /** Their name, for the email's greeting. */
+    name?: string;
+    /** A short note shown in the email and on the set-up page (up to 500 characters). */
+    note?: string;
 }
 export interface PaymentsConnectInput {
     /** Where Stripe sends the person back when they finish (or stop): check `payments.admin.status`. */
@@ -79,19 +115,54 @@ export interface PaymentRecord {
     email: string | null;
     metadata: Record<string, string>;
 }
-export interface PaymentListParams {
+/** `payments.admin.intents` options: the filters, plus `limit` (100 unless you say, at most 500) and `cursor`. */
+export interface PaymentListParams extends ListOptions {
     appId?: string;
-    /** ISO date: only payments made since. */
+    /** Only payments made on or after this date. */
+    from?: string | Date;
+}
+export interface PaymentSyncInput {
+    /** Only this app's payments. */
+    appId?: string;
+    /** Only payments made on or after this date (ISO). */
     since?: string;
-    /** Up to 500 (100 unless you say). */
-    limit?: number;
-    /** The `next` of the previous page. */
+    /** Where to carry on: the `next` of the last call. */
     after?: string;
 }
-export interface PaymentList {
-    data: PaymentRecord[];
+export interface PaymentSyncResult {
+    /** The app payments found on this page. */
+    checked: number;
+    /** Payment records written (new or brought up to date). */
+    saved: number;
     hasMore: boolean;
     next: string | null;
+}
+/** A payment record's status (`record.status`), kept by SmartLinks from Stripe. */
+export type AppPaymentStatus = 'paid' | 'partially_refunded' | 'refunded' | 'disputed' | 'dispute_lost';
+/**
+ * `data` of a payment record: an app record of type `payment` (visibility admin, customId = the Stripe
+ * payment id), one per in-page payment, written by SmartLinks from Stripe — never by the payer's browser.
+ * Amounts are in minor units (pence).
+ */
+export interface AppPaymentRecordData {
+    paymentIntentId: string;
+    amount: number;
+    currency: string;
+    amountRefunded: number;
+    /** What SmartLinks took (the app's fee), minor units. */
+    fee: number;
+    email: string | null;
+    reference: string | null;
+    /** The app's own metadata from `createIntent`. */
+    metadata: Record<string, string>;
+    paidAt: string;
+    refundedAt: string | null;
+    dispute?: {
+        status: string;
+        reason: string | null;
+        amount: number | null;
+        at: string;
+    };
 }
 export interface PaymentDomainResult {
     domain: string;

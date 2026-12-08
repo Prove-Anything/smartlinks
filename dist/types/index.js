@@ -10,6 +10,7 @@ export * from "./asset.js";
 export * from "./batch.js";
 export * from "./variant.js";
 export * from "./claimSet.js";
+export * from "./form.js";
 export * from "./auth.js";
 export * from "./comms.js";
 export * from "./nfc.js";

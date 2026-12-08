@@ -1,6 +1,7 @@
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
 import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AIModel, AIModelListParams, AIModelListResponse, AgentRunRequest, AgentRunResult, AgentToolsQuery, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunRequest, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResponse, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionRequest, VoiceSessionResponse, EphemeralTokenRequest, EphemeralTokenResponse, TranscriptionResponse, TTSRequest, GeneratePodcastRequest, PodcastScript, GeneratePodcastResponse, PodcastStatus, AIGenerateContentRequest, AIGenerateContentCandidate, AIGenerateContentResponse, AIGenerateImageRequest, AIGenerateImageResponse, AIGeneratedImage, AISearchPhotosRequest, AISearchPhotosPhoto, AISearchPhotosResponse, AIUploadedFile, AICacheRef } from "../types/ai.js";
-import type { ListResult } from "../types/list.js";
+import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AIModel, AIModelListParams, AIModelListResponse, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionRequest, VoiceSessionResponse, EphemeralTokenRequest, EphemeralTokenResponse, TranscriptionResponse, TTSRequest, GeneratePodcastRequest, PodcastScript, GeneratePodcastResponse, PodcastStatus, AIGenerateContentRequest, AIGenerateContentCandidate, AIGenerateContentResponse, AIGenerateImageRequest, AIGenerateImageResponse, AIGeneratedImage, AISearchPhotosRequest, AISearchPhotosPhoto, AISearchPhotosResponse, AIUploadedFile, AICacheRef, };
 declare namespace aiInternal {
     namespace chat {
@@ -99,13 +100,10 @@ declare namespace aiInternal {
          * turns into the input and persists the new turn automatically (works with `server_tools`).
          */
         function create(collectionId: string, body?: AiSessionCreate): Promise<AiSession>;
-        /** List sessions, most-recently-active first (optionally filtered by app). */
+        /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
         function list(collectionId: string, params?: {
             appId?: string;
-            limit?: number;
-        }): Promise<{
-            sessions: AiSession[];
-        }>;
+        } & ListOptions): Promise<ListResult<AiSession>>;
         /** Get one session, including its full transcript. */
         function get(collectionId: string, id: string): Promise<AiSession>;
         /** Append Responses items (input/output/tool) to a session — the manual-persistence path. */
@@ -113,10 +111,7 @@ declare namespace aiInternal {
             usage?: Record<string, any>;
         }): Promise<AiSession>;
         /** Archive (soft-delete) a session. */
-        function clear(collectionId: string, id: string): Promise<{
-            ok: boolean;
-            id: string;
-        }>;
+        function remove(collectionId: string, id: string): Promise<Deleted>;
     }
     /**
      * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
@@ -168,9 +163,7 @@ declare namespace aiInternal {
         /**
          * Clear session history
          */
-        function clearSession(collectionId: string, sessionId: string): Promise<{
-            success: boolean;
-        }>;
+        function clearSession(collectionId: string, sessionId: string): Promise<Deleted>;
         /**
          * Persisted consumer AI sessions (durable — the replacement for getSession/clearSession above).
          * `scope: 'owner'` keys the history to the signed-in consumer (send the authKit bearer, and
@@ -181,21 +174,16 @@ declare namespace aiInternal {
             function create(collectionId: string, body?: AiSessionCreate & {
                 scope?: 'owner' | 'public';
             }): Promise<AiSession>;
-            /** List the signed-in consumer's own ('owner') sessions — requires an authKit bearer. */
+            /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
             function list(collectionId: string, params?: {
                 appId?: string;
-                limit?: number;
-            }): Promise<{
-                sessions: AiSession[];
-            }>;
+            } & ListOptions): Promise<ListResult<AiSession>>;
             function get(collectionId: string, id: string): Promise<AiSession>;
             function append(collectionId: string, id: string, items: ResponseInputItem[], opts?: {
                 usage?: Record<string, any>;
             }): Promise<AiSession>;
-            function clear(collectionId: string, id: string): Promise<{
-                ok: boolean;
-                id: string;
-            }>;
+            /** Archive (soft-delete) a session. */
+            function remove(collectionId: string, id: string): Promise<Deleted>;
         }
         /**
          * Check rate limit status
@@ -266,8 +254,14 @@ export declare const ai: {
         list: typeof aiInternal.models.list;
         get: typeof aiInternal.models.get;
     };
+    /** Saved assistant conversations (admin): create one, then pass its id as `session_id` to `ai.chat.responses.create`. */
     sessions: {
         stats: typeof aiInternal.sessions.stats;
+        create: typeof aiInternal.sessions.create;
+        list: typeof aiInternal.sessions.list;
+        get: typeof aiInternal.sessions.get;
+        append: typeof aiInternal.sessions.append;
+        remove: typeof aiInternal.sessions.remove;
     };
     rateLimit: {
         reset: typeof aiInternal.rateLimit.reset;
@@ -284,6 +278,14 @@ export declare const ai: {
         getSession: typeof aiInternal.publicClient.getSession;
         clearSession: typeof aiInternal.publicClient.clearSession;
         getRateLimit: typeof aiInternal.publicClient.getRateLimit;
+        /** Saved conversations for a visitor: `scope: 'owner'` belongs to the signed-in person, `'public'` to whoever holds the id. */
+        sessions: {
+            create: typeof aiInternal.publicClient.sessions.create;
+            list: typeof aiInternal.publicClient.sessions.list;
+            get: typeof aiInternal.publicClient.sessions.get;
+            append: typeof aiInternal.publicClient.sessions.append;
+            remove: typeof aiInternal.publicClient.sessions.remove;
+        };
     };
     voice: {
         isSupported: typeof aiInternal.voice.isSupported;

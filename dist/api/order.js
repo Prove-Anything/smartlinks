@@ -100,7 +100,7 @@ export var order;
      *
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
-     * @returns Promise resolving to a DeleteOrderResponse object
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -161,19 +161,19 @@ export var order;
      * @example
      * ```typescript
      * // Get first page of items
-     * const page1 = await order.getItems('coll_123', 'order_abc123', { limit: 100 })
+     * const page1 = await order.listItems('coll_123', 'order_abc123', { limit: 100 })
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await order.getItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+     *   const page2 = await order.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
      * }
      * ```
      */
-    async function getItems(collectionId, orderId, params) {
+    async function listItems(collectionId, orderId, params) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items${listQuery(params)}`;
         return request(path);
     }
-    order.getItems = getItems;
+    order.listItems = listItems;
     /**
      * Add additional items to an existing order.
      *
@@ -426,28 +426,28 @@ export var order;
      * @example
      * ```typescript
      * // The first page of scan events
-     * let timeline = await order.getTimeline('coll_123', 'order_abc123')
+     * let timeline = await order.listTimeline('coll_123', 'order_abc123')
      *
      * timeline.items.forEach(event => {
      *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
      * })
      *
      * // The next page
-     * if (timeline.nextCursor) timeline = await order.getTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+     * if (timeline.nextCursor) timeline = await order.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
      *
      * // Get admin scans only from last week
-     * const adminScans = await order.getTimeline('coll_123', 'order_abc123', {
+     * const adminScans = await order.listTimeline('coll_123', 'order_abc123', {
      *   isAdmin: true,
      *   from: '2026-02-01T00:00:00Z',
      *   limit: 500
      * })
      * ```
      */
-    async function getTimeline(collectionId, orderId, params) {
+    async function listTimeline(collectionId, orderId, params) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/timeline`;
         return post(path, params || {});
     }
-    order.getTimeline = getTimeline;
+    order.listTimeline = listTimeline;
     /**
      * Get location-based scan history for an order's tags.
      * Shows where the order's tags have been scanned.
@@ -461,7 +461,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * let locations = await order.getLocationHistory('coll_123', 'order_abc123', {
+     * let locations = await order.listLocationHistory('coll_123', 'order_abc123', {
      *   limit: 100
      * })
      *
@@ -471,15 +471,15 @@ export var order;
      *
      * // The next page
      * if (locations.nextCursor) {
-     *   locations = await order.getLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+     *   locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
      * }
      * ```
      */
-    async function getLocationHistory(collectionId, orderId, params) {
+    async function listLocationHistory(collectionId, orderId, params) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/locations`;
         return post(path, params || {});
     }
-    order.getLocationHistory = getLocationHistory;
+    order.listLocationHistory = listLocationHistory;
     /**
      * Get analytics summary for multiple orders at once.
      * Efficient way to retrieve scan data for many orders.

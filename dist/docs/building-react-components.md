@@ -254,7 +254,7 @@ export default defineConfig({
 
 **Cause:** Your widget/container JavaScript or CSS is served from a different origin without CORS headers.
 
-**Fix:** Configure CORS headers on your hosting, or use inline bundle source via the SDK's `getWidgets()` API.
+**Fix:** Configure CORS headers on your hosting, or use inline bundle source via the SDK's `listWidgets()` API.
 
 ---
 

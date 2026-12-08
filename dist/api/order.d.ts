@@ -1,5 +1,6 @@
-import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, DeleteOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, QueryOrdersRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
+import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, QueryOrdersRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Order Management API
  *
@@ -82,7 +83,7 @@ export declare namespace order {
      *
      * @param collectionId - Identifier of the parent collection
      * @param orderId - Order ID
-     * @returns Promise resolving to a DeleteOrderResponse object
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -90,7 +91,7 @@ export declare namespace order {
      * await order.remove('coll_123', 'order_abc123')
      * ```
      */
-    function remove(collectionId: string, orderId: string): Promise<DeleteOrderResponse>;
+    function remove(collectionId: string, orderId: string): Promise<Deleted>;
     /**
      * List orders for a collection with optional filters, a page at a time (default 100).
      * Orders are returned in descending order by createdAt (newest first).
@@ -135,15 +136,15 @@ export declare namespace order {
      * @example
      * ```typescript
      * // Get first page of items
-     * const page1 = await order.getItems('coll_123', 'order_abc123', { limit: 100 })
+     * const page1 = await order.listItems('coll_123', 'order_abc123', { limit: 100 })
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await order.getItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+     *   const page2 = await order.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
      * }
      * ```
      */
-    function getItems(collectionId: string, orderId: string, params?: GetOrderItemsParams): Promise<ListResult<OrderItem>>;
+    function listItems(collectionId: string, orderId: string, params?: GetOrderItemsParams): Promise<ListResult<OrderItem>>;
     /**
      * Add additional items to an existing order.
      *
@@ -332,24 +333,24 @@ export declare namespace order {
      * @example
      * ```typescript
      * // The first page of scan events
-     * let timeline = await order.getTimeline('coll_123', 'order_abc123')
+     * let timeline = await order.listTimeline('coll_123', 'order_abc123')
      *
      * timeline.items.forEach(event => {
      *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
      * })
      *
      * // The next page
-     * if (timeline.nextCursor) timeline = await order.getTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+     * if (timeline.nextCursor) timeline = await order.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
      *
      * // Get admin scans only from last week
-     * const adminScans = await order.getTimeline('coll_123', 'order_abc123', {
+     * const adminScans = await order.listTimeline('coll_123', 'order_abc123', {
      *   isAdmin: true,
      *   from: '2026-02-01T00:00:00Z',
      *   limit: 500
      * })
      * ```
      */
-    function getTimeline(collectionId: string, orderId: string, params?: TimelineRequest): Promise<ListResult<TagScanEvent> & {
+    function listTimeline(collectionId: string, orderId: string, params?: TimelineRequest): Promise<ListResult<TagScanEvent> & {
         orderRef: string;
         orderId: string;
     }>;
@@ -366,7 +367,7 @@ export declare namespace order {
      *
      * @example
      * ```typescript
-     * let locations = await order.getLocationHistory('coll_123', 'order_abc123', {
+     * let locations = await order.listLocationHistory('coll_123', 'order_abc123', {
      *   limit: 100
      * })
      *
@@ -376,11 +377,11 @@ export declare namespace order {
      *
      * // The next page
      * if (locations.nextCursor) {
-     *   locations = await order.getLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+     *   locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
      * }
      * ```
      */
-    function getLocationHistory(collectionId: string, orderId: string, params?: LocationRequest): Promise<ListResult<LocationScan> & {
+    function listLocationHistory(collectionId: string, orderId: string, params?: LocationRequest): Promise<ListResult<LocationScan> & {
         orderRef: string;
         orderId: string;
     }>;

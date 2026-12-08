@@ -1,5 +1,6 @@
 import type { ConditionSet } from "../utils/conditions.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /** A saved condition: a named rule set pages, Hub blocks and apps refer to by id. */
 export interface SavedCondition extends ConditionSet {
     id: string;
@@ -58,5 +59,5 @@ export declare namespace conditions {
     /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
     function update(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>): Promise<SavedCondition>;
     /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-    function remove(collectionId: string, conditionId: string): Promise<SavedCondition>;
+    function remove(collectionId: string, conditionId: string): Promise<Deleted>;
 }

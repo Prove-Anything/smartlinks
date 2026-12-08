@@ -1,6 +1,6 @@
 {
   "name": "@proveanything/smartlinks",
-  "version": "3.0.0-alpha.3",
+  "version": "3.0.0-alpha.4",
   "description": "Official JavaScript/TypeScript SDK for the Smartlinks API",
   "type": "module",
   "main": "dist/index.js",
@@ -57,6 +57,7 @@
     "docs:openapi:check": "node generate-openapi.cjs && npx --yes @redocly/cli@latest lint openapi.yaml",
     "build:docs": "tsc build-docs.ts --outDir dist && node dist/build-docs.js",
     "prepublishOnly": "npm run build",
+    "prepack": "node scripts/bin-line-endings.mjs",
     "docs:upgrade": "node scripts/upgrade-table.mjs"
   },
   "keywords": [

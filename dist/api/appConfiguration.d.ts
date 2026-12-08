@@ -2,6 +2,7 @@ import { CollectionWidgetsResponse, GetCollectionWidgetsOptions } from "../types
 import type { AppsConfigResponse } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { GetWidgetInstanceOptions, WidgetInstance, WidgetInstanceSummary, SystemBlock } from "../types/appConfiguration.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Options for collection/product-scoped app configuration.
  * This data is set by admins and applies to all users within the scope.
@@ -17,7 +18,7 @@ export type AppConfigOptions = {
     variantId?: string;
     /** Batch ID (optional - for batch-scoped config) */
     batchId?: string;
-    /** Item ID - required for getDataItem/deleteDataItem */
+    /** Item ID - required for getDataItem/removeDataItem */
     itemId?: string;
     /**
      * Use admin endpoints instead of public.
@@ -71,7 +72,7 @@ export declare namespace userAppData {
      * // Returns: { allergies: ['peanuts'], notifications: true }
      * ```
      */
-    function getConfig(appId: string): Promise<any>;
+    function getConfig<T = any>(appId: string): Promise<T>;
     /**
      * Set user's config blob for an app.
      *
@@ -86,7 +87,7 @@ export declare namespace userAppData {
      * });
      * ```
      */
-    function setConfig(appId: string, config: any): Promise<any>;
+    function setConfig<T = any>(appId: string, config: any): Promise<T>;
     /**
      * Delete user's config blob for an app.
      *
@@ -94,10 +95,10 @@ export declare namespace userAppData {
      *
      * @example
      * ```typescript
-     * await userAppData.deleteConfig('allergy-tracker');
+     * await userAppData.removeConfig('allergy-tracker');
      * ```
      */
-    function deleteConfig(appId: string): Promise<void>;
+    function removeConfig(appId: string): Promise<void>;
     /**
      * List the user's data items for an app, a page at a time.
      *
@@ -127,7 +128,7 @@ export declare namespace userAppData {
      * // Returns: { id: 'bed-1', name: 'Vegetable Bed', plants: [...] }
      * ```
      */
-    function get(appId: string, itemId: string): Promise<any>;
+    function get<T = any>(appId: string, itemId: string): Promise<T>;
     /**
      * Create or update a user data item.
      * The item object must include an `id` field.
@@ -146,7 +147,7 @@ export declare namespace userAppData {
      * });
      * ```
      */
-    function set(appId: string, item: any): Promise<any>;
+    function set<T = any>(appId: string, item: any): Promise<T>;
     /**
      * Delete a user data item by ID.
      *
@@ -158,7 +159,7 @@ export declare namespace userAppData {
      * await userAppData.remove('garden-planner', 'bed-1');
      * ```
      */
-    function remove(appId: string, itemId: string): Promise<void>;
+    function remove(appId: string, itemId: string): Promise<Deleted>;
 }
 /**
  * Collection/Product-scoped app configuration.
@@ -184,7 +185,7 @@ export declare namespace userAppData {
  * });
  *
  * // List product-level data items
- * const { items } = await appConfiguration.getData({
+ * const { items } = await appConfiguration.listData({
  *   appId: 'product-docs',
  *   collectionId: 'my-collection',
  *   productId: 'product-123'
@@ -209,7 +210,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function getConfig(opts: AppConfigOptions): Promise<any>;
+    function getConfig<T = any>(opts: AppConfigOptions): Promise<T>;
     /**
      * Resolve a configured widget instance by ID from an app's stored config.
      * This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`.
@@ -262,7 +263,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function setConfig(opts: AppConfigOptions): Promise<any>;
+    function setConfig<T = any>(opts: AppConfigOptions): Promise<T>;
     /**
      * Delete app configuration for a collection/product scope.
      * Requires admin authentication.
@@ -271,14 +272,14 @@ export declare namespace appConfiguration {
      *
      * @example
      * ```typescript
-     * await appConfiguration.deleteConfig({
+     * await appConfiguration.removeConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
      *   admin: true
      * });
      * ```
      */
-    function deleteConfig(opts: AppConfigOptions): Promise<void>;
+    function removeConfig(opts: AppConfigOptions): Promise<Deleted>;
     /**
       * Get all keyed data items for an app within a scope.
       * Best for a small set of standalone documents such as FAQs, menus, lookup tables,
@@ -297,13 +298,13 @@ export declare namespace appConfiguration {
      * @example
      * ```typescript
      * const scope = { appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123' }
-     * let page = await appConfiguration.getData({ ...scope, limit: 100 });
+     * let page = await appConfiguration.listData({ ...scope, limit: 100 });
      * while (page.nextCursor) {
-     *   page = await appConfiguration.getData({ ...scope, limit: 100, cursor: page.nextCursor });
+     *   page = await appConfiguration.listData({ ...scope, limit: 100, cursor: page.nextCursor });
      * }
      * ```
      */
-    function getData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>;
+    function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>;
     /**
       * Get a single keyed data item by ID within a scope.
       * This is ideal when you already know the exact ID of a simple scoped document.
@@ -324,7 +325,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function getDataItem(opts: AppConfigOptions): Promise<any>;
+    function getDataItem<T = any>(opts: AppConfigOptions): Promise<T>;
     /**
       * Set/create a keyed data item within a scope.
      * Requires admin authentication.
@@ -350,7 +351,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function setDataItem(opts: AppConfigOptions): Promise<any>;
+    function setDataItem<T = any>(opts: AppConfigOptions): Promise<T>;
     /**
       * Delete a keyed data item by ID within a scope.
      * Requires admin authentication.
@@ -359,7 +360,7 @@ export declare namespace appConfiguration {
      *
      * @example
      * ```typescript
-     * await appConfiguration.deleteDataItem({
+     * await appConfiguration.removeDataItem({
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
@@ -368,7 +369,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function deleteDataItem(opts: AppConfigOptions): Promise<void>;
+    function removeDataItem(opts: AppConfigOptions): Promise<Deleted>;
     /**
      * Fetches ALL widget data (manifests + bundle files) for a collection in one call.
      * Returns everything needed to render widgets with zero additional requests.
@@ -386,7 +387,7 @@ export declare namespace appConfiguration {
      * @example
      * ```typescript
      * // Fetch all widget data for a collection
-     * const { items: apps } = await Api.AppConfiguration.getWidgets(collectionId);
+     * const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId);
      * // apps: [{ appId, manifest, widget, container, admin }, ...]
      * //   widget / container: { js: { umd?, esm? }, css?, source?, styles? }
      * //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise.
@@ -399,10 +400,10 @@ export declare namespace appConfiguration {
      * //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md)
      *
      * // Force refresh all widgets
-     * const { items: fresh } = await Api.AppConfiguration.getWidgets(collectionId, { force: true });
+     * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
      * ```
      */
-    function getWidgets(collectionId: string, options?: GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>;
+    function listWidgets(collectionId: string, options?: GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>;
     /**
      * Resolve whether a feature flag is on, applying the `accountType` default:
      * `enterprise` accounts default every flag to **on** unless `features[flag]`

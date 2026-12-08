@@ -299,9 +299,9 @@ export var translations;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`);
     }
     translations.summary = summary;
-    /** Admin: where translated text appears for one language (context keys), with counts. */
-    async function places(collectionId, targetLanguage) {
-        return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places?targetLanguage=${encodeURIComponent(targetLanguage)}`);
+    /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
+    async function places(collectionId, targetLanguage, options = {}) {
+        return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`);
     }
     translations.places = places;
     /** Admin: undo a person's edit with a fresh machine translation. */

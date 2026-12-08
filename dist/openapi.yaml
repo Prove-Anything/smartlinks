@@ -116,6 +116,8 @@ tags:
     description: Realtime channels and subscriptions.
   - name: research
     description: Product research service.
+  - name: secrets
+    description: secrets API
   - name: segments
     description: Contact segmentation rules.
   - name: tags
@@ -283,6 +285,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateAssetOptions"
+    delete:
+      tags:
+        - asset
+      summary: Soft-delete an asset.
+      operationId: asset_removeAdmin
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: graceDays
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/asset/replace:
     post:
       tags:
@@ -388,8 +416,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -474,8 +501,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -654,8 +680,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -1001,6 +1026,33 @@ paths:
             schema:
               $ref: "#/components/schemas/AISearchPhotosRequest"
   /admin/collection/{collectionId}/ai/sessions:
+    get:
+      tags:
+        - sessions
+      summary: "List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200."
+      operationId: sessions_list
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
     post:
       tags:
         - sessions
@@ -1086,6 +1138,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiSession"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    delete:
+      tags:
+        - sessions
+      summary: Archive (soft-delete) a session.
+      operationId: sessions_remove
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -1444,13 +1527,21 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: object
+                additionalProperties: true
         400:
           description: Bad request
         401:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SerialAssignment"
   /admin/collection/{collectionId}/async/jobs:
     post:
       tags:
@@ -2053,8 +2144,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -2213,6 +2303,43 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/authKit/{authKitId}/secrets/{name}:
+    delete:
+      tags:
+        - authKit
+      summary: "Remove a secret (that provider then uses SmartLinks' own app)."
+      operationId: authKit_removeSecret
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: authKitId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/authKit/{authKitId}/secrets/{name}/link:
     post:
       tags:
@@ -2363,8 +2490,8 @@ paths:
     get:
       tags:
         - batch
-      summary: batch.getBatchTags
-      operationId: batch_getBatchTags
+      summary: batch.listTags
+      operationId: batch_listTags
       security:
         - bearerAuth: []
       parameters:
@@ -2626,8 +2753,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -3429,8 +3555,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -3712,6 +3837,37 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateContainerInput"
+    delete:
+      tags:
+        - containers
+      summary: Soft-delete a container (admin).
+      operationId: containers_remove
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: containerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/containers/{containerId}/items:
     get:
       tags:
@@ -3945,7 +4101,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DeleteCrateResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -3971,7 +4127,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: "#/components/schemas/DomainStatus"
         400:
           description: Bad request
         401:
@@ -3996,7 +4153,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: "#/components/schemas/RegisterDomainResponse"
         400:
           description: Bad request
         401:
@@ -4252,8 +4410,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -4413,100 +4570,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/FacetValueWriteInput"
-    delete:
-      tags:
-        - facets
-      summary: facets.removeValue
-      operationId: facets_removeValue
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: facetKey
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: valueKey
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/form:
-    post:
-      tags:
-        - form
-      summary: Create a new form for a collection (admin only).
-      operationId: form_create
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /admin/collection/{collectionId}/form/{formId}:
-    put:
-      tags:
-        - form
-      summary: Update a form for a collection (admin only).
-      operationId: form_update
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: formId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     delete:
       tags:
         - form
@@ -4531,8 +4595,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -4543,7 +4606,7 @@ paths:
     get:
       tags:
         - collection
-      summary: Get serial numbers for a collection (admin only).
+      summary: Hand out new serial codes for a collection (admin only).
       operationId: collection_getSN
       security:
         - bearerAuth: []
@@ -4558,7 +4621,10 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: array
+                items:
+                  type: string
         400:
           description: Bad request
         401:
@@ -4938,8 +5004,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -5317,8 +5382,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -5444,7 +5508,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: number
         400:
           description: Bad request
         401:
@@ -5552,6 +5617,37 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LotUpdateInput"
+    delete:
+      tags:
+        - lots
+      summary: "Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse."
+      operationId: lots_remove
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: lotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/lots/{lotId}/resolve:
     post:
       tags:
@@ -5742,7 +5838,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyScheme"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -5895,7 +5991,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyEarningRule"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -6359,7 +6455,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DeleteOrderResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -6371,7 +6467,7 @@ paths:
       tags:
         - order
       summary: Get items from an order with pagination support.
-      operationId: order_getItems
+      operationId: order_listItems
       security:
         - bearerAuth: []
       parameters:
@@ -6568,7 +6664,10 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: array
+                items:
+                  type: string
         400:
           description: Bad request
         401:
@@ -6609,7 +6708,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: number
         400:
           description: Bad request
         401:
@@ -6621,7 +6721,7 @@ paths:
       tags:
         - proof
       summary: Get proofs for a batch (admin only), a page at a time.
-      operationId: proof_getByBatch
+      operationId: proof_listByBatch
       security:
         - bearerAuth: []
       parameters:
@@ -6659,7 +6759,7 @@ paths:
       tags:
         - proof
       summary: Get proofs for a product (admin only), a page at a time.
-      operationId: proof_getByProduct
+      operationId: proof_listByProduct
       security:
         - bearerAuth: []
       parameters:
@@ -6835,8 +6935,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -6872,7 +6971,10 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: array
+                items:
+                  type: string
         400:
           description: Bad request
         401:
@@ -6913,7 +7015,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: number
         400:
           description: Bad request
         401:
@@ -7074,8 +7177,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -7229,7 +7331,10 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: array
+                items:
+                  type: string
         400:
           description: Bad request
         401:
@@ -7265,7 +7370,8 @@ paths:
           description: Success
           content:
             application/json:
-              schema: {}
+              schema:
+                type: number
         400:
           description: Bad request
         401:
@@ -7353,7 +7459,7 @@ paths:
       tags:
         - proof
       summary: Get proofs for a user in a collection (admin only), a page at a time.
-      operationId: proof_getByUser
+      operationId: proof_listByUser
       security:
         - bearerAuth: []
       parameters:
@@ -7666,8 +7772,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -7742,37 +7847,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SegmentRecipientsResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/settings/{settingGroup}:
-    post:
-      tags:
-        - collection
-      summary: Update a specific settings group for a collection (admin endpoint).
-      operationId: collection_updateSettings
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: settingGroup
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
         400:
           description: Bad request
         401:
@@ -8033,7 +8107,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DeleteTagResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -8045,7 +8119,7 @@ paths:
       tags:
         - template
       summary: "The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_getAll
+      operationId: template_list
       security:
         - bearerAuth: []
       parameters:
@@ -8664,11 +8738,11 @@ paths:
         404:
           description: Not found
   /authkit/{clientId}/account/delete:
-    post:
+    get:
       tags:
         - authKit
-      summary: authKit.deleteAccount
-      operationId: authKit_deleteAccount
+      summary: "Delete the signed-in person's own account, for good."
+      operationId: authKit_removeAccount
       security: []
       parameters:
         - name: clientId
@@ -8682,7 +8756,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -9830,7 +9904,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -9861,7 +9935,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -9894,6 +9968,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CreateBlockInput"
+  /blocks/{blockId}:
+    delete:
+      tags:
+        - blocks
+      summary: blocks.remove
+      operationId: blocks_remove
+      security: []
+      parameters:
+        - name: blockId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /checkout:
     post:
       tags:
@@ -10014,61 +10114,11 @@ paths:
         404:
           description: Not found
   /public/auth/app/{appId}:
-    get:
-      tags:
-        - userAppData
-      summary: "Get user's config blob for an app."
-      operationId: userAppData_getConfig
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - userAppData
-      summary: "Set user's config blob for an app."
-      operationId: userAppData_setConfig
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     delete:
       tags:
         - userAppData
       summary: "Delete user's config blob for an app."
-      operationId: userAppData_deleteConfig
+      operationId: userAppData_removeConfig
       security:
         - bearerAuth: []
       parameters:
@@ -10119,62 +10169,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    post:
-      tags:
-        - userAppData
-      summary: Create or update a user data item.
-      operationId: userAppData_set
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /public/auth/app/{appId}/data/{itemId}:
-    get:
-      tags:
-        - userAppData
-      summary: Get a specific user data item by ID.
-      operationId: userAppData_get
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: itemId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema: {}
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     delete:
       tags:
         - userAppData
@@ -10199,8 +10194,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -10421,7 +10415,7 @@ paths:
       tags:
         - batch
       summary: Get a single batch by ID for a collection and product (public endpoint).
-      operationId: batch_getPublic
+      operationId: batch_publicGet
       security: []
       parameters:
         - name: batchId
@@ -10447,7 +10441,7 @@ paths:
       tags:
         - variant
       summary: Get a single variant by ID for a collection and product (public endpoint).
-      operationId: variant_getPublic
+      operationId: variant_publicGet
       security: []
       parameters:
         - name: variantId
@@ -10562,7 +10556,63 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+    delete:
+      tags:
+        - publicClient
+      summary: Clear session history
+      operationId: publicClient_clearSession
+      security: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /public/collection/{collectionId}/ai/sessions:
+    get:
+      tags:
+        - sessions
+      summary: "List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer."
+      operationId: sessions_list
+      security: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
     post:
       tags:
         - sessions
@@ -10619,6 +10669,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AiSession"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    delete:
+      tags:
+        - sessions
+      summary: Archive (soft-delete) a session.
+      operationId: sessions_remove
+      security: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -12852,8 +12932,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -13301,7 +13380,7 @@ paths:
       tags:
         - template
       summary: "The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_getAllowed
+      operationId: template_listAllowed
       security: []
       parameters:
         - name: collectionId
@@ -13327,8 +13406,8 @@ paths:
     get:
       tags:
         - template
-      summary: template.getPublic
-      operationId: template_getPublic
+      summary: template.publicGet
+      operationId: template_publicGet
       security: []
       parameters:
         - name: collectionId
@@ -13448,7 +13527,7 @@ paths:
       tags:
         - location
       summary: "Public: Fetch a global location by ID GET /public/location/:locationId"
-      operationId: location_getPublic
+      operationId: location_publicGet
       security: []
       parameters:
         - name: locationId
@@ -13610,7 +13689,7 @@ paths:
       tags:
         - template
       summary: "The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_getAllowedGlobal
+      operationId: template_listAllowedGlobal
       security: []
       parameters:
         - name: collectionId
@@ -13741,6 +13820,63 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateSlotInput"
+    delete:
+      tags:
+        - slots
+      summary: Delete a slot (admin; refused while places are booked).
+      operationId: slots_remove
+      security: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /slots/{slotId}/cancel:
+    post:
+      tags:
+        - slots
+      summary: "Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once."
+      operationId: slots_cancel
+      security: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelSlotResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelSlotInput"
   /{bookingId}:
     get:
       tags:
@@ -14089,6 +14225,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AddClaimSetRangeMemberRequest"
+  /{name}:
+    delete:
+      tags:
+        - secrets
+      summary: "Delete this app's secret `name`."
+      operationId: secrets_removeOwn
+      security: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{rangeId}:
     get:
       tags:
@@ -14611,6 +14773,46 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateCaseInput"
+    delete:
+      tags:
+        - cases
+      summary: "Soft delete a case DELETE /cases/:caseId"
+      operationId: cases_remove
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{zone}/collection/{collectionId}/app/{appId}/cases/{caseId}/history:
     post:
       tags:
@@ -14662,7 +14864,7 @@ paths:
     get:
       tags:
         - cases
-      summary: "Get related threads and records for a case (admin only) GET /cases/:caseId/related"
+      summary: Get related threads and records for a case (admin only), both whole in one answer.
       operationId: cases_related
       security: []
       parameters:
@@ -15237,6 +15439,46 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateRecordInput"
+    delete:
+      tags:
+        - records
+      summary: "Soft delete a record DELETE /records/:recordId"
+      operationId: records_remove
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{zone}/collection/{collectionId}/app/{appId}/records/{recordId}/restore:
     post:
       tags:
@@ -15485,6 +15727,46 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateThreadInput"
+    delete:
+      tags:
+        - threads
+      summary: "Soft delete a thread DELETE /threads/:threadId"
+      operationId: threads_remove
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}/reply:
     post:
       tags:
@@ -15537,7 +15819,7 @@ paths:
       tags:
         - threads
       summary: Delete a single reply from a thread by its reply id (moderation).
-      operationId: threads_deleteReply
+      operationId: threads_removeReply
       security: []
       parameters:
         - name: zone
@@ -24876,6 +25158,35 @@ components:
         - startsAt
         - endsAt
         - capacity
+    CancelSlotInput:
+      type: object
+      properties:
+        refund:
+          type: string
+          enum:
+            - full
+            - none
+        reason:
+          type: string
+    CancelSlotResult:
+      type: object
+      properties:
+        slot:
+          $ref: "#/components/schemas/BookingSlot"
+        cancelled:
+          type: number
+        refunded:
+          type: number
+        failed:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - slot
+        - cancelled
+        - refunded
+        - failed
     SlotListQueryParams:
       type: object
       properties:
@@ -25012,6 +25323,9 @@ components:
       properties:
         templateId:
           type: string
+        message:
+          type: object
+          additionalProperties: true
         channel:
           type: string
           enum:
@@ -25046,8 +25360,6 @@ components:
           items:
             type: object
             additionalProperties: true
-      required:
-        - templateId
     MessageBookersResult:
       type: object
       properties:
@@ -25177,6 +25489,12 @@ components:
           type: array
           items:
             type: string
+        members:
+          type: boolean
+        levels:
+          type: array
+          items:
+            type: string
       required:
         - id
         - label
@@ -25209,6 +25527,26 @@ components:
           type: array
           items:
             type: string
+        offerHours:
+          type: number
+    BookingRemindersConfig:
+      type: object
+      properties:
+        hoursBefore:
+          type: array
+          items:
+            type: number
+        followUp:
+          type: boolean
+        off:
+          type: boolean
+    BookingInteractionsConfig:
+      type: object
+      properties:
+        interactionId:
+          type: string
+      required:
+        - interactionId
     BookingPriceLine:
       type: object
       properties:
@@ -25252,6 +25590,8 @@ components:
         currency:
           type: string
         request:
+          type: boolean
+        waitlisted:
           type: boolean
       required:
         - booking
@@ -25612,6 +25952,10 @@ components:
           type: string
         batchId:
           type: string
+        proofId:
+          type: string
+        clearClaim:
+          type: boolean
         start:
           type: number
         end:
@@ -25623,8 +25967,6 @@ components:
           additionalProperties: true
       required:
         - id
-        - collectionId
-        - productId
     CreateClaimSetTagRequest:
       type: object
       properties:
@@ -25652,10 +25994,162 @@ components:
           type: string
         allocationMode:
           type: string
+        codes:
+          type: array
+          items:
+            type: string
+        codeMap:
+          type: object
+          additionalProperties:
+            type: string
+        qrCode:
+          type: boolean
       required:
         - name
         - claimMode
         - allocationMode
+    UpdateClaimSetRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        claimMode:
+          type: string
+        allocationMode:
+          type: string
+        codes:
+          type: array
+          items:
+            type: string
+        codeMap:
+          type: object
+          additionalProperties:
+            type: string
+        qrCode:
+          type: boolean
+    ClaimSet:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        claimMode:
+          type: string
+        allocationMode:
+          type: string
+        collectionId:
+          type: string
+        userId:
+          type: string
+        global:
+          type: boolean
+        secure:
+          type: boolean
+        qrCode:
+          type: boolean
+        tagType:
+          $ref: "#/components/schemas/ClaimSetTagType"
+        tapDomain:
+          type: string
+        owner:
+          type: object
+          additionalProperties: true
+        written:
+          type: number
+        nextCodeIndex:
+          type: number
+        createdAt:
+          type: string
+        deleted:
+          type: boolean
+        deletedAt:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - name
+        - claimMode
+        - allocationMode
+    ClaimSetCode:
+      type: object
+      properties:
+        id:
+          type: string
+        index:
+          type: number
+        tagId:
+          type: string
+        key:
+          type: string
+        count:
+          type: number
+        collectionId:
+          type: string
+        productId:
+          type: string
+        batchId:
+          type: string
+        proofId:
+          type: string
+        rangeId:
+          type: string
+        groupId:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+        claimSetId:
+          type: string
+      required:
+        - id
+    ClaimSetSummary:
+      type: object
+      properties:
+        collectionId:
+          type: string
+        count:
+          type: number
+        batchIds:
+          type: object
+          additionalProperties:
+            type: number
+        productIds:
+          type: object
+          additionalProperties:
+            type: number
+        data:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: number
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClaimSetCode"
+      required:
+        - collectionId
+        - count
+    ClaimSetTagSummary:
+      type: object
+      properties:
+        claimSets:
+          type: object
+          additionalProperties: true
+        assignmentData:
+          type: object
+          additionalProperties: true
+        summaries:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ClaimSetSummary"
+      required:
+        - claimSets
+        - assignmentData
+        - summaries
     ImportClaimSetTagItem:
       type: object
       properties:
@@ -26253,6 +26747,18 @@ components:
           additionalProperties: true
       required:
         - productId
+    ClaimSetReport:
+      type: object
+      additionalProperties:
+        type: number
+    AssignClaimsResponse:
+      type: array
+      items:
+        $ref: "#/components/schemas/ClaimSetCode"
+    UpdateClaimDataResponse:
+      type: array
+      items:
+        $ref: "#/components/schemas/ClaimSetCode"
     ClaimSetTagType:
       type: string
       enum:
@@ -26615,6 +27121,75 @@ components:
       required:
         - ready
         - items
+    CustomHostnameStatus:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+            - cloudflare
+        id:
+          type: string
+        hostname:
+          type: string
+        status:
+          type: string
+        sslStatus:
+          type: string
+        state:
+          type: string
+          enum:
+            - ACTIVE
+            - PROVISIONING
+            - FAILED
+        managed:
+          type: object
+          additionalProperties: true
+        errors:
+          type: array
+          items:
+            type: string
+      required:
+        - provider
+        - id
+        - hostname
+        - status
+        - sslStatus
+        - state
+        - managed
+        - errors
+    DomainOtherHalf:
+      type: object
+      properties:
+        domain:
+          type: string
+        connected:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - DOMAIN_TAKEN
+            - DOMAIN_IN_USE
+            - ERROR
+      required:
+        - domain
+        - connected
+    GoogleManagedCertificate:
+      type: object
+      properties:
+        name:
+          type: string
+        managed:
+          type: object
+          additionalProperties: true
+        domains:
+          type: array
+          items:
+            type: string
+        state:
+          type: string
+      required:
+        - name
     CollectionResponse:
       $ref: "#/components/schemas/Collection"
     CollectionCreateRequest:
@@ -26633,6 +27208,29 @@ components:
         - Reporter
         - User
         - None
+    RegisterDomainResponse:
+      $ref: "#/components/schemas/CustomHostnameStatus"
+    DomainStatus:
+      anyOf:
+        - $ref: "#/components/schemas/CustomHostnameStatus"
+        - $ref: "#/components/schemas/GoogleManagedCertificate"
+    SettingsGroup:
+      type: object
+      additionalProperties: true
+    SerialAssignment:
+      type: object
+      additionalProperties: true
+    Deleted:
+      type: object
+      properties:
+        id:
+          type: string
+        deleted:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - deleted
     IdField:
       type: string
       enum:
@@ -28246,13 +28844,6 @@ components:
     UpdateCrateResponse:
       type: object
       properties: {}
-    DeleteCrateResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-      required:
-        - success
     DppRegistry:
       type: object
       properties:
@@ -29142,6 +29733,29 @@ components:
     FileExtractVariant:
       type: object
       additionalProperties: true
+    FormEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+        collectionId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        deleted:
+          type: object
+          additionalProperties: true
+        deletedAt:
+          type: string
+      required:
+        - id
+        - collectionId
+        - createdAt
+        - updatedAt
+    Form:
+      $ref: "#/components/schemas/FormEnvelope"
     AppDataField:
       type: object
       properties:
@@ -29994,15 +30608,10 @@ components:
     IntegrationHealth:
       type: object
       properties:
-        flows:
-          type: array
-          items:
-            $ref: "#/components/schemas/FlowHealth"
         summary:
           type: object
           additionalProperties: true
       required:
-        - flows
         - summary
     ProductLineage:
       type: object
@@ -33377,13 +33986,6 @@ components:
     UpdateOrderResponse:
       type: object
       properties: {}
-    DeleteOrderResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-      required:
-        - success
     ListOrdersRequest:
       type: object
       properties:
@@ -33943,6 +34545,8 @@ components:
           type: boolean
         accountId:
           type: string
+        name:
+          type: string
         chargesEnabled:
           type: boolean
         detailsSubmitted:
@@ -33958,11 +34562,70 @@ components:
           items:
             type: object
             additionalProperties: true
+        setupRequest:
+          $ref: "#/components/schemas/PaymentSetupRequest"
       required:
         - connected
         - platformReady
         - publishableKeySet
         - fees
+    PaymentSetupRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+        sentByEmail:
+          type: string
+        sentByName:
+          type: string
+        sentAt:
+          type: string
+        expiresAt:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - expired
+            - done
+            - cancelled
+            - reported
+        startedAt:
+          type: string
+        finishedAt:
+          type: string
+        stripeAccountName:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - note
+        - sentByEmail
+        - sentByName
+        - sentAt
+        - expiresAt
+        - status
+        - startedAt
+        - finishedAt
+        - stripeAccountName
+    PaymentSetupRequestInput:
+      type: object
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+      required:
+        - email
     PaymentsConnectInput:
       type: object
       properties:
@@ -34010,27 +34673,73 @@ components:
       properties:
         appId:
           type: string
-        since:
-          type: string
-        limit:
-          type: number
-        after:
-          type: string
-    PaymentList:
+        from:
+          type: object
+          additionalProperties: true
+    PaymentSyncInput:
       type: object
       properties:
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/PaymentRecord"
+        appId:
+          type: string
+        since:
+          type: string
+        after:
+          type: string
+    PaymentSyncResult:
+      type: object
+      properties:
+        checked:
+          type: number
+        saved:
+          type: number
         hasMore:
           type: boolean
         next:
           type: string
       required:
-        - data
+        - checked
+        - saved
         - hasMore
         - next
+    AppPaymentRecordData:
+      type: object
+      properties:
+        paymentIntentId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        amountRefunded:
+          type: number
+        fee:
+          type: number
+        email:
+          type: string
+        reference:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        paidAt:
+          type: string
+        refundedAt:
+          type: string
+        dispute:
+          type: object
+          additionalProperties: true
+      required:
+        - paymentIntentId
+        - amount
+        - currency
+        - amountRefunded
+        - fee
+        - email
+        - reference
+        - metadata
+        - paidAt
+        - refundedAt
     PaymentDomainResult:
       type: object
       properties:
@@ -34044,6 +34753,14 @@ components:
         - domain
         - applePay
         - googlePay
+    AppPaymentStatus:
+      type: string
+      enum:
+        - paid
+        - partially_refunded
+        - refunded
+        - disputed
+        - dispute_lost
     ProductKey:
       type: object
       properties:
@@ -36331,6 +37048,7 @@ components:
         - trialing
         - active
         - past_due
+        - unpaid
         - cancelling
         - ended
     SubscriptionSource:
@@ -36519,13 +37237,6 @@ components:
     UpdateTagResponse:
       type: object
       properties: {}
-    DeleteTagResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-      required:
-        - success
     GetTagResponse:
       type: object
       properties: {}
@@ -36826,13 +37537,8 @@ components:
           type: string
         mode:
           $ref: "#/components/schemas/TranslationLookupMode"
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/TranslationLookupItem"
       required:
         - targetLanguage
-        - items
     ResolvedTranslationItem:
       type: object
       properties:
@@ -37650,15 +38356,6 @@ components:
           additionalProperties: true
       required:
         - name
-    FunctionListResponse:
-      type: object
-      properties:
-        functions:
-          type: array
-          items:
-            $ref: "#/components/schemas/FunctionListEntry"
-      required:
-        - functions
     FunctionCallOptions:
       type: object
       properties:
@@ -37678,6 +38375,8 @@ components:
             type: string
         host:
           type: string
+    FunctionListResponse:
+      $ref: "#/components/schemas/ListResult"
     AppSecretOptions:
       type: object
       properties:

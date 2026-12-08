@@ -1,5 +1,6 @@
 import type { LoyaltyScheme, LoyaltyMember, LoyaltyTransaction, LoyaltyEarningRule, LoyaltySchemeWithMembership, LoyaltyTransactionResult, CreateLoyaltySchemeBody, UpdateLoyaltySchemeBody, CreateLoyaltyEarningRuleBody, UpdateLoyaltyEarningRuleBody, RecordLoyaltyTransactionBody } from "../types/loyalty.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace loyalty {
     /**
      * The collection's loyalty schemes (admin), a page at a time. Page with `limit` (50 unless you
@@ -17,7 +18,7 @@ export declare namespace loyalty {
     function get(collectionId: string, schemeId: string): Promise<LoyaltyScheme>;
     function create(collectionId: string, body: CreateLoyaltySchemeBody): Promise<LoyaltyScheme>;
     function update(collectionId: string, schemeId: string, body: UpdateLoyaltySchemeBody): Promise<LoyaltyScheme>;
-    function remove(collectionId: string, schemeId: string): Promise<LoyaltyScheme>;
+    function remove(collectionId: string, schemeId: string): Promise<Deleted>;
     /**
      * A scheme's earning rules (admin), a page at a time. Page with `limit` (50 unless you say) and
      * `cursor`.
@@ -32,7 +33,7 @@ export declare namespace loyalty {
     function getEarningRule(collectionId: string, schemeId: string, ruleId: string): Promise<LoyaltyEarningRule>;
     function createEarningRule(collectionId: string, schemeId: string, body: CreateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>;
     function updateEarningRule(collectionId: string, schemeId: string, ruleId: string, body: UpdateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>;
-    function removeEarningRule(collectionId: string, schemeId: string, ruleId: string): Promise<LoyaltyEarningRule>;
+    function removeEarningRule(collectionId: string, schemeId: string, ruleId: string): Promise<Deleted>;
     /**
      * A scheme's members (admin), a page at a time (default 50, at most 200).
      *
@@ -61,10 +62,10 @@ export declare namespace loyalty {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await loyalty.getMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
+     * const { items, nextCursor } = await loyalty.listMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
      * ```
      */
-    function getMemberHistory(collectionId: string, schemeId: string, contactId: string, params?: ListOptions): Promise<ListResult<LoyaltyTransaction>>;
+    function listMemberHistory(collectionId: string, schemeId: string, contactId: string, params?: ListOptions): Promise<ListResult<LoyaltyTransaction>>;
     /**
      * List active schemes for a collection, a page at a time. No authentication required. Page with
      * `limit` (50 unless you say) and `cursor`.
@@ -107,12 +108,12 @@ export declare namespace loyalty {
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicGetMe('coll_123')
+     * let page = await loyalty.publicListMine('coll_123')
      * for (const scheme of page.items) console.log(scheme.name, scheme.member?.balance ?? 0)
-     * while (page.nextCursor) page = await loyalty.publicGetMe('coll_123', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await loyalty.publicListMine('coll_123', { cursor: page.nextCursor })
      * ```
      */
-    function publicGetMe(collectionId: string, options?: ListOptions): Promise<ListResult<LoyaltySchemeWithMembership>>;
+    function publicListMine(collectionId: string, options?: ListOptions): Promise<ListResult<LoyaltySchemeWithMembership>>;
     /**
      * Get the authenticated caller's membership (balance + lifetimePoints)
      * on a specific scheme. Requires authentication.
@@ -124,9 +125,9 @@ export declare namespace loyalty {
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20 })
-     * while (page.nextCursor) page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
+     * let page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20 })
+     * while (page.nextCursor) page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
      * ```
      */
-    function publicGetMineHistory(collectionId: string, schemeId: string, params?: ListOptions): Promise<ListResult<LoyaltyTransaction>>;
+    function publicListMineHistory(collectionId: string, schemeId: string, params?: ListOptions): Promise<ListResult<LoyaltyTransaction>>;
 }

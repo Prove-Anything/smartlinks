@@ -82,13 +82,61 @@ await payments.admin.disconnect(collectionId)  // → { connected: false, discon
 Disconnecting stops every app taking payments until an account is connected again. SmartLinks forgets the
 account; the Stripe account stays the business's own, with its payments. Connecting again makes a new one.
 
+### Asking someone else to set it up
+
+Often the person with the business's Stripe login isn't the one in Studio: the finance team, or the client
+a business was built for. Email them a link instead of giving them a login:
+
+```typescript
+await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam', note: 'For the donations page' })
+// status(…).setupRequest → { email, status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported', stripeAccountName, … }
+await payments.admin.cancelSetupRequest(collectionId)   // the link stops working
+```
+
+SmartLinks sends the email. Its link opens a SmartLinks page that only starts Stripe's set-up for this
+business, with no login. It works for 7 days, and a new request replaces it. It can't be used once payments
+are set up, and `requestSetup` is refused then (409 `ALREADY_CONNECTED`): disconnect first. The admin who
+sent it is emailed when it's done, naming the Stripe account now taking the money, or if the person says
+they weren't expecting it (which cancels it).
+
 ### Reconciling an app's payments
 
 ```typescript
-let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', since: '2026-12-01' })
-// page.data: [{ id, amount, status: 'succeeded', created, email, metadata }]
-while (page.hasMore) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', after: page.next! })
+let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01' })
+// page.items: [{ id, amount, status: 'succeeded', created, email, metadata }]  (100 a page unless you give limit, at most 500)
+while (page.nextCursor) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01', cursor: page.nextCursor })
 ```
 
-Recording a payment is still the app's job (for example an app record after `confirmPayment` succeeds);
-reconciling finds the ones a closed browser never recorded.
+### Payment records: what Stripe says happened
+
+SmartLinks keeps every in-page payment's true state for you, from Stripe's own events, never from the
+payer's browser: one **app record of type `payment`** per payment, in your app (visibility admin,
+`customId` = the Stripe payment id). Its `status` follows the money:
+
+| status | meaning |
+|---|---|
+| `paid` | taken |
+| `partially_refunded` / `refunded` | refunded in part / in full (from Stripe's dashboard or anywhere else) |
+| `disputed` / `dispute_lost` | the payer's bank is disputing it / the dispute was lost (a won dispute goes back to `paid`) |
+
+```typescript
+import { app, type AppPaymentRecordData } from '@proveanything/smartlinks'
+
+const page = await app.records.list(collectionId, 'tap-to-donate', { recordType: 'payment' }, true)
+for (const r of page.data) {
+  const p = r.data as AppPaymentRecordData   // amounts in pence: p.amount, p.amountRefunded, p.fee
+  console.log(r.status, p.paymentIntentId, p.amount - p.amountRefunded, p.metadata.campaignId)
+}
+// one payment: { recordType: 'payment', customId: paymentIntentId }
+```
+
+Keep `paymentIntentId` (from `createIntent`) on your own record (a donation, a ticket) and read its status
+from the payment record. A payment with no record of yours (the page closed before you saved it) still has
+its payment record: show it, so nothing is missed. Totals should use `amount - amountRefunded`.
+
+Payments made before payment records existed, or whose events never arrived, are brought in with:
+
+```typescript
+let r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate' })   // → { checked, saved, hasMore, next }
+while (r.hasMore) r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate', after: r.next! })
+```

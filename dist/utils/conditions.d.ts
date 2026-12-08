@@ -30,12 +30,24 @@ export interface CountryCondition extends BaseCondition {
     contains: boolean;
 }
 /**
- * Version-based condition
+ * Version-based condition.
+ *
+ * A collection can define versions (a title and a code each). A link made for one carries
+ * its code as `?v=<code>`; a link with no `v` is the default version. This rule passes or
+ * fails by the version on the link the visitor arrived on (see `linkVersion`).
  */
 export interface VersionCondition extends BaseCondition {
     type: 'version';
-    versions: string[];
-    contains: boolean;
+    /**
+     * The versions the rule lists. Each entry is a code, or `{ value, title }` as the
+     * conditions editor saves it. The default version (a link with no `v`) is `null` or `''`.
+     */
+    versions: Array<string | null | {
+        value?: string | null;
+        title?: string;
+    }>;
+    /** true = "is one of", anything else = "is not one of" */
+    contains?: boolean;
 }
 /**
  * Device/platform condition
@@ -224,6 +236,10 @@ export interface PlatformInfo {
  * Statistics/tracking information
  */
 export interface StatsInfo {
+    /**
+     * The version on the visitor's link. Leave it out and a version rule reads it from the
+     * address itself (`linkVersion()`); pass `null` to say "the default version" outright.
+     */
     version?: string | null;
     platform?: PlatformInfo;
     mobile?: boolean;
@@ -322,7 +338,7 @@ export interface ConditionDebugOptions {
  *
  * Supports multiple condition types:
  * - **country** - Geographic restrictions (countries or regions like EU, EEA)
- * - **version** - Version-based display (e.g., A/B testing)
+ * - **version** - The version on the visitor's link (`?v=code`), e.g. one of two QR codes for a product
  * - **device** - Platform/device targeting (iOS, Android, desktop, mobile)
  * - **user** - User authentication status (logged in, owner, admin)
  * - **product** - Product-specific conditions
@@ -385,6 +401,50 @@ export interface ConditionDebugOptions {
  * ```
  */
 export declare function validateCondition(params: ConditionParams): Promise<boolean>;
+/** The query parameter a link carries its version in: `?v=<code>`. */
+export declare const LINK_VERSION_PARAM = "v";
+/**
+ * The version on the visitor's link: the `v` in the address, or `null` for the default
+ * version (no `v`, or an empty one).
+ *
+ * A collection can define versions (a title and a code each); a QR code or link made for
+ * one carries `?v=<code>`. Read from this window's own address, in the query string or in
+ * the query part of a `#/…?…` route. An app shown directly inside the Portal shares the
+ * Portal's address, which keeps `v` as the visitor moves around; a framed app is handed `v`
+ * among its own parameters. On a server there is no address, so the answer is `null`
+ * unless one is passed in.
+ *
+ * The version is in the link, so anyone can change or remove it: fine for choosing what
+ * to show, never for guarding something private.
+ *
+ * @param location - An address to read instead of the window's (`{ search, hash }`)
+ *
+ * @example
+ * ```typescript
+ * utils.linkVersion()                          // 'trade' on …/product/123?v=trade
+ * utils.linkVersion({ search: '?v=trade' })    // 'trade'
+ * utils.linkVersion({ search: '' })            // null (the default version)
+ * ```
+ */
+export declare function linkVersion(location?: {
+    search?: string | null;
+    hash?: string | null;
+} | null): string | null;
+/**
+ * Whether a version rule passes for a version code (`null` = the default version).
+ * The same reading `validateCondition` uses; for hosts that check their own rules.
+ *
+ * `contains: true` is "is one of"; anything else is "is not one of".
+ *
+ * @example
+ * ```typescript
+ * utils.versionRulePasses({ versions: ['trade'], contains: true }, utils.linkVersion())
+ * ```
+ */
+export declare function versionRulePasses(rule: {
+    versions?: VersionCondition['versions'] | null;
+    contains?: boolean | null;
+}, version: string | null | undefined): boolean;
 /**
  * Clear the condition cache
  */

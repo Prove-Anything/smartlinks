@@ -1,5 +1,6 @@
 import type { SecretMeta, SetSecretInput, SetSecretResult, ListSecretsQuery } from "../types/integrations.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export interface AppSecretOptions {
     /** The app whose secret this is. Defaults to the SDK's app context (`initializeApi({ appId })`). */
     appId?: string;
@@ -25,9 +26,7 @@ export declare namespace secrets {
      */
     function listOwn(collectionId: string, opts?: AppSecretOptions): Promise<ListResult<SecretMeta>>;
     /** Delete this app's secret `name`. DELETE /app/:appId/secrets/:name */
-    function removeOwn(collectionId: string, name: string, opts?: AppSecretOptions): Promise<{
-        deleted: boolean;
-    }>;
+    function removeOwn(collectionId: string, name: string, opts?: AppSecretOptions): Promise<Deleted>;
     /**
      * List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the
      * secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`.
@@ -49,7 +48,5 @@ export declare namespace secrets {
     /** Rotate/update a secret's value (and optionally name/purpose). PUT /secrets/:ref → { ref, hint } */
     function rotate(collectionId: string, ref: string, input: SetSecretInput): Promise<SetSecretResult>;
     /** Soft-delete a secret. DELETE /secrets/:ref */
-    function remove(collectionId: string, ref: string): Promise<{
-        deleted: boolean;
-    }>;
+    function remove(collectionId: string, ref: string): Promise<Deleted>;
 }

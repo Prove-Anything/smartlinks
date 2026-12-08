@@ -104,13 +104,13 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await loyalty.getMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
+     * const { items, nextCursor } = await loyalty.listMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
      * ```
      */
-    async function getMemberHistory(collectionId, schemeId, contactId, params = {}) {
+    async function listMemberHistory(collectionId, schemeId, contactId, params = {}) {
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/${encodeURIComponent(contactId)}/history${listQuery(params)}`);
     }
-    loyalty.getMemberHistory = getMemberHistory;
+    loyalty.listMemberHistory = listMemberHistory;
     // ── Public ────────────────────────────────────────────────────────────────────
     /**
      * List active schemes for a collection, a page at a time. No authentication required. Page with
@@ -163,15 +163,15 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicGetMe('coll_123')
+     * let page = await loyalty.publicListMine('coll_123')
      * for (const scheme of page.items) console.log(scheme.name, scheme.member?.balance ?? 0)
-     * while (page.nextCursor) page = await loyalty.publicGetMe('coll_123', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await loyalty.publicListMine('coll_123', { cursor: page.nextCursor })
      * ```
      */
-    async function publicGetMe(collectionId, options = {}) {
+    async function publicListMine(collectionId, options = {}) {
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/me${listQuery(options)}`);
     }
-    loyalty.publicGetMe = publicGetMe;
+    loyalty.publicListMine = publicListMine;
     /**
      * Get the authenticated caller's membership (balance + lifetimePoints)
      * on a specific scheme. Requires authentication.
@@ -186,12 +186,12 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20 })
-     * while (page.nextCursor) page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
+     * let page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20 })
+     * while (page.nextCursor) page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
      * ```
      */
-    async function publicGetMineHistory(collectionId, schemeId, params = {}) {
+    async function publicListMineHistory(collectionId, schemeId, params = {}) {
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/me/history${listQuery(params)}`);
     }
-    loyalty.publicGetMineHistory = publicGetMineHistory;
+    loyalty.publicListMineHistory = publicListMineHistory;
 })(loyalty || (loyalty = {}));

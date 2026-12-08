@@ -1,5 +1,6 @@
 import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, Membership, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants } from '../types/subscriptions.js';
 import type { ListResult, ListOptions } from '../types/list.js';
+import type { Deleted } from "../types/common.js";
 export declare namespace subscriptions {
     /**
      * Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page
@@ -93,16 +94,12 @@ export declare namespace subscriptions {
          */
         function updatePlan(collectionId: string, planId: string, changes: PlanUpdate): Promise<Plan>;
         /** Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS` */
-        function removePlan(collectionId: string, planId: string): Promise<{
-            ok: true;
-        }>;
+        function removePlan(collectionId: string, planId: string): Promise<Deleted>;
         /** Set a plan's price for a currency and billing period (one each): replaces it if there is one. */
         function setPrice(collectionId: string, planId: string, input: PlanPriceInput): Promise<PlanPrice>;
         function updatePrice(collectionId: string, priceId: string, changes: Partial<PlanPriceInput>): Promise<PlanPrice>;
         /** A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE` */
-        function removePrice(collectionId: string, priceId: string): Promise<{
-            ok: true;
-        }>;
+        function removePrice(collectionId: string, priceId: string): Promise<Deleted>;
         /**
          * Memberships, newest first, with each one's plan, a page at a time. `count` is how many match in all.
          *

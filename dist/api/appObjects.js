@@ -148,7 +148,8 @@ export var app;
         }
         cases.appendHistory = appendHistory;
         /**
-         * Get related threads and records for a case (admin only)
+         * Get related threads and records for a case (admin only), both whole in one answer.
+         * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
          * GET /cases/:caseId/related
          */
         async function related(collectionId, appId, caseId) {
@@ -249,11 +250,11 @@ export var app;
          * DELETE /threads/:threadId/reply/:replyId
          * Authorised for the reply's author, the proof owner, or a collection admin.
          */
-        async function deleteReply(collectionId, appId, threadId, replyId, admin = false) {
+        async function removeReply(collectionId, appId, threadId, replyId, admin = false) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`;
             return del(path);
         }
-        threads.deleteReply = deleteReply;
+        threads.removeReply = removeReply;
         /**
          * Get aggregate statistics for threads
          * POST /threads/aggregate

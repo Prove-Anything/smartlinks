@@ -248,12 +248,21 @@ export var bookings;
         slots_1.get = get;
         /**
          * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
-         * change once anything is booked (SLOT_HAS_BOOKINGS).
+         * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
          */
         async function update(collectionId, appId, slotId, input) {
             return patch(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input);
         }
         slots_1.update = update;
+        /**
+         * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
+         * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
+         * Safe to call again. POST /bookings/slots/:slotId/cancel
+         */
+        async function cancel(collectionId, appId, slotId, input = {}) {
+            return post(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}/cancel`, input);
+        }
+        slots_1.cancel = cancel;
         /** Delete a slot (admin; refused while places are booked). */
         async function remove(collectionId, appId, slotId) {
             return del(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`);

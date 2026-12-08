@@ -1,5 +1,6 @@
 import { VariantResponse, VariantCreateRequest, VariantUpdateRequest } from "../types/variant.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace variant {
     /**
      * Get a single variant by ID for a collection and product (admin only).
@@ -52,10 +53,10 @@ export declare namespace variant {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @returns Promise resolving to void
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
-    function remove(collectionId: string, productId: string, variantId: string): Promise<void>;
+    function remove(collectionId: string, productId: string, variantId: string): Promise<Deleted>;
     /**
      * Get a single variant by ID for a collection and product (public endpoint).
      * @param collectionId - Identifier of the parent collection
@@ -64,26 +65,27 @@ export declare namespace variant {
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    function getPublic(collectionId: string, productId: string, variantId: string): Promise<VariantResponse>;
+    function publicGet(collectionId: string, productId: string, variantId: string): Promise<VariantResponse>;
     /**
      * Get serial numbers for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @param startIndex - Starting index for pagination (default: 0)
-     * @param count - Number of serial numbers to retrieve (default: 10)
-     * @returns Promise resolving to serial number data
+     * @param startIndex - Not used: the codes always carry on from the variant's own counter
+     * @param count - Number of serial codes to hand out (default: 10)
+     * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    function getSN(collectionId: string, productId: string, variantId: string, startIndex?: number, count?: number): Promise<any>;
+    function getSN(collectionId: string, productId: string, variantId: string, startIndex?: number, count?: number): Promise<string[]>;
     /**
      * Look up a serial number by code for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
      * @param codeId - The serial number code to look up
-     * @returns Promise resolving to serial number lookup data
+     * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+     *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
-    function lookupSN(collectionId: string, productId: string, variantId: string, codeId: string): Promise<any>;
+    function lookupSN(collectionId: string, productId: string, variantId: string, codeId: string): Promise<number | null>;
 }

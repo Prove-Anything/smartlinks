@@ -3,7 +3,8 @@
 // takes money on it: no Stripe keys in apps. Pages use `payments.config` and `payments.createIntent` for
 // in-page payments (Payment Element, Apple Pay, Google Pay); Studio and admin screens use `payments.admin`.
 // Fixed-price sales use a hosted checkout instead: `shop.checkout`, `memberships`.
-import { request, post } from '../http.js';
+import { request, post, del } from '../http.js';
+import { listQuery } from '../list.js';
 const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/payments`;
 const adm = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/payments`;
 export var payments;
@@ -70,21 +71,44 @@ export var payments;
             return post(`${adm(collectionId)}/disconnect`, {});
         }
         admin.disconnect = disconnect;
-        /** An app's in-page payments on the business's account, newest first (for reconciling). */
-        async function intents(collectionId, params) {
-            const q = new URLSearchParams();
-            if (params === null || params === void 0 ? void 0 : params.appId)
-                q.set('appId', params.appId);
-            if (params === null || params === void 0 ? void 0 : params.since)
-                q.set('since', params.since);
-            if (params === null || params === void 0 ? void 0 : params.limit)
-                q.set('limit', String(params.limit));
-            if (params === null || params === void 0 ? void 0 : params.after)
-                q.set('after', params.after);
-            const s = q.toString();
-            return request(`${adm(collectionId)}/intents${s ? `?${s}` : ''}`);
+        /**
+         * Ask someone outside Studio (the finance team, the client a business was built for) to connect the
+         * business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no
+         * SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The
+         * admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't
+         * expecting it. Refused (409 ALREADY_CONNECTED) once payments are set up: disconnect first.
+         *
+         * @example
+         * ```typescript
+         * await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' })
+         * ```
+         */
+        async function requestSetup(collectionId, input) {
+            return post(`${adm(collectionId)}/setup-request`, input);
+        }
+        admin.requestSetup = requestSetup;
+        /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
+        async function cancelSetupRequest(collectionId) {
+            return del(`${adm(collectionId)}/setup-request`);
+        }
+        admin.cancelSetupRequest = cancelSetupRequest;
+        /**
+         * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
+         * unless you say, at most 500. Follow `nextCursor` for the rest.
+         */
+        async function intents(collectionId, params = {}) {
+            return request(`${adm(collectionId)}/intents${listQuery({ appId: params.appId, from: params.from, limit: params.limit, cursor: params.cursor })}`);
         }
         admin.intents = intents;
+        /**
+         * Bring the app's payment records up to date from Stripe (payments made before payment records
+         * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
+         * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+         */
+        async function sync(collectionId, input = {}) {
+            return post(`${adm(collectionId)}/sync`, input);
+        }
+        admin.sync = sync;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
         async function registerDomain(collectionId, domain) {
             return post(`${adm(collectionId)}/domains`, { domain });

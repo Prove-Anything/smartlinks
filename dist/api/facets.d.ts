@@ -1,5 +1,6 @@
 import type { FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetQueryRequest, FacetQueryResponse, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams } from "../types/facets.js";
 import type { ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Facet management and aggregation endpoints.
  *
@@ -22,7 +23,7 @@ export declare namespace facets {
     function create(collectionId: string, data: FacetDefinitionWriteInput): Promise<FacetDefinition>;
     function get(collectionId: string, facetKey: string, params?: FacetGetParams): Promise<FacetDefinition>;
     function update(collectionId: string, facetKey: string, data: FacetDefinitionWriteInput): Promise<FacetDefinition>;
-    function remove(collectionId: string, facetKey: string): Promise<void>;
+    function remove(collectionId: string, facetKey: string): Promise<Deleted>;
     /**
      * One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back
      * as `cursor` for the next page (null means that was the last one).
@@ -43,7 +44,9 @@ export declare namespace facets {
     function createValue(collectionId: string, facetKey: string, data: FacetValueWriteInput): Promise<FacetValueResponse>;
     function getValue(collectionId: string, facetKey: string, valueKey: string, params?: FacetValueGetParams): Promise<FacetValueResponse>;
     function updateValue(collectionId: string, facetKey: string, valueKey: string, data: FacetValueWriteInput): Promise<FacetValueResponse>;
-    function removeValue(collectionId: string, facetKey: string, valueKey: string): Promise<void>;
+    function removeValue(collectionId: string, facetKey: string, valueKey: string): Promise<Deleted & {
+        facetKey: string;
+    }>;
     /**
      * Facet counts for a set of products (admin): each facet with its values in `items`, and the
      * count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or

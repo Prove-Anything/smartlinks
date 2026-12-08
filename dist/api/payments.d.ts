@@ -1,4 +1,5 @@
-import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentList, PaymentDomainResult } from '../types/payments.js';
+import type { ListResult } from '../types/list.js';
+import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentRecord, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentSetupRequest, PaymentSetupRequestInput } from '../types/payments.js';
 export declare namespace payments {
     /**
      * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
@@ -52,8 +53,32 @@ export declare namespace payments {
             connected: false;
             disconnectedAccountId: string | null;
         }>;
-        /** An app's in-page payments on the business's account, newest first (for reconciling). */
-        function intents(collectionId: string, params?: PaymentListParams): Promise<PaymentList>;
+        /**
+         * Ask someone outside Studio (the finance team, the client a business was built for) to connect the
+         * business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no
+         * SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The
+         * admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't
+         * expecting it. Refused (409 ALREADY_CONNECTED) once payments are set up: disconnect first.
+         *
+         * @example
+         * ```typescript
+         * await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' })
+         * ```
+         */
+        function requestSetup(collectionId: string, input: PaymentSetupRequestInput): Promise<PaymentSetupRequest>;
+        /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
+        function cancelSetupRequest(collectionId: string): Promise<PaymentSetupRequest | null>;
+        /**
+         * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
+         * unless you say, at most 500. Follow `nextCursor` for the rest.
+         */
+        function intents(collectionId: string, params?: PaymentListParams): Promise<ListResult<PaymentRecord>>;
+        /**
+         * Bring the app's payment records up to date from Stripe (payments made before payment records
+         * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
+         * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+         */
+        function sync(collectionId: string, input?: PaymentSyncInput): Promise<PaymentSyncResult>;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
         function registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult>;
     }

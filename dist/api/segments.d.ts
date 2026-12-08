@@ -1,5 +1,6 @@
 import type { SegmentRecord, ListSegmentsQuery, SegmentCalculateResult, SegmentRecipientsResponse } from "../types/segments.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace segments {
     function create(collectionId: string, body: Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>): Promise<SegmentRecord>;
     /**
@@ -16,7 +17,7 @@ export declare namespace segments {
     function list(collectionId: string, query?: ListSegmentsQuery): Promise<ListResult<SegmentRecord>>;
     function get(collectionId: string, id: string): Promise<SegmentRecord>;
     function update(collectionId: string, id: string, body: Partial<Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>>): Promise<SegmentRecord>;
-    function remove(collectionId: string, id: string): Promise<void>;
+    function remove(collectionId: string, id: string): Promise<Deleted>;
     function calculate(collectionId: string, id: string): Promise<SegmentCalculateResult>;
     /**
      * The contacts in a segment, a page at a time. `count` is how many there are in all.

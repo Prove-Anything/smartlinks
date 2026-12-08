@@ -1,5 +1,6 @@
-import { Crate, GetCrateResponse, CreateCrateRequest, CreateCrateResponse, UpdateCrateRequest, UpdateCrateResponse, DeleteCrateResponse, ListCratesRequest } from "../types/crate.js";
+import { Crate, GetCrateResponse, CreateCrateRequest, CreateCrateResponse, UpdateCrateRequest, UpdateCrateResponse, ListCratesRequest } from "../types/crate.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Crate Management API
  *
@@ -100,7 +101,7 @@ export declare namespace crate {
      *
      * @param collectionId - Identifier of the parent collection
      * @param crateId - Crate ID
-     * @returns Promise resolving to a DeleteCrateResponse object
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      *
      * @example
@@ -108,5 +109,5 @@ export declare namespace crate {
      * await crate.remove('coll_123', 'crate_abc123')
      * ```
      */
-    function remove(collectionId: string, crateId: string): Promise<DeleteCrateResponse>;
+    function remove(collectionId: string, crateId: string): Promise<Deleted>;
 }

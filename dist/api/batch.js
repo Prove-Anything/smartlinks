@@ -71,7 +71,7 @@ export var batch;
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @returns Promise resolving to void
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
     async function remove(collectionId, productId, batchId) {
@@ -88,19 +88,19 @@ export var batch;
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function getPublic(collectionId, productId, batchId) {
+    async function publicGet(collectionId, productId, batchId) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}`;
         return request(path);
     }
-    batch.getPublic = getPublic;
+    batch.publicGet = publicGet;
     /**
      * Get serial numbers for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @param startIndex - Starting index for pagination (default: 0)
-     * @param count - Number of serial numbers to retrieve (default: 10)
-     * @returns Promise resolving to serial number data
+     * @param startIndex - Not used: the codes always carry on from the batch's own counter
+     * @param count - Number of serial codes to hand out (default: 10)
+     * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
     async function getSN(collectionId, productId, batchId, startIndex = 0, count = 10) {
@@ -118,7 +118,8 @@ export var batch;
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
      * @param codeId - The serial number code to look up
-     * @returns Promise resolving to serial number lookup data
+     * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+     *   null when it is not one of this batch's codes
      * @throws ErrorResponse if the request fails
      */
     async function lookupSN(collectionId, productId, batchId, codeId) {
@@ -213,23 +214,23 @@ export var batch;
      * @example
      * ```typescript
      * // The tags assigned to a batch, 200 at a time
-     * let page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+     * let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
      * console.log(`Batch has ${page.count} tags assigned`)
      * page.items.forEach(tag => {
      *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
      * })
      * while (page.nextCursor) {
-     *   page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+     *   page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
      * }
      *
      * // Get tags from a specific claim set
-     * const claimSetTags = await batch.getBatchTags('coll_123', 'BATCH-2024-001', '000001')
+     * const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001')
      * ```
      */
-    async function getBatchTags(collectionId, batchId, claimSetId, options = {}) {
+    async function listTags(collectionId, batchId, claimSetId, options = {}) {
         const query = listQuery({ claimSetId, limit: options.limit, cursor: options.cursor });
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}/tags${query}`;
         return request(path);
     }
-    batch.getBatchTags = getBatchTags;
+    batch.listTags = listTags;
 })(batch || (batch = {}));

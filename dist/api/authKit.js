@@ -390,13 +390,17 @@ export var authKit;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/update-phone`, { phoneNumber, verificationCode });
     }
     authKit.updatePhone = updatePhone;
-    async function deleteAccount(clientId, password, confirmText) {
-        // DELETE with body using requestWithOptions since del() doesn't send body
+    /**
+     * Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as
+     * `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
+     */
+    async function removeAccount(clientId, password, confirmText) {
+        // The route is a DELETE that reads a body, which del() doesn't send. (SDK 2 sent a POST here, which
+        // the API has no route for: the call could not succeed.)
         const path = `/authkit/${encodeURIComponent(clientId)}/account/delete`;
-        const res = await post(path, { password, confirmText }); // If backend truly requires DELETE, switch to requestWithOptions
-        return res;
+        return requestWithOptions(path, { method: 'DELETE', body: JSON.stringify({ password, confirmText }) });
     }
-    authKit.deleteAccount = deleteAccount;
+    authKit.removeAccount = removeAccount;
     /* ===================================
      * Step-up MFA — completing a challenged login (public)
      *

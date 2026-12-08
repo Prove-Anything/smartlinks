@@ -1,5 +1,6 @@
 import { BatchResponse, BatchCreateRequest, BatchUpdateRequest, SearchBatchesRequest, BatchTag } from "../types/batch.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace batch {
     /**
      * Get a single batch by ID for a collection and product (admin only).
@@ -52,10 +53,10 @@ export declare namespace batch {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @returns Promise resolving to void
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
-    function remove(collectionId: string, productId: string, batchId: string): Promise<void>;
+    function remove(collectionId: string, productId: string, batchId: string): Promise<Deleted>;
     /**
      * Get a single batch by ID for a collection and product (public endpoint).
      * @param collectionId - Identifier of the parent collection
@@ -64,28 +65,29 @@ export declare namespace batch {
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    function getPublic(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>;
+    function publicGet(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>;
     /**
      * Get serial numbers for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @param startIndex - Starting index for pagination (default: 0)
-     * @param count - Number of serial numbers to retrieve (default: 10)
-     * @returns Promise resolving to serial number data
+     * @param startIndex - Not used: the codes always carry on from the batch's own counter
+     * @param count - Number of serial codes to hand out (default: 10)
+     * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    function getSN(collectionId: string, productId: string, batchId: string, startIndex?: number, count?: number): Promise<any>;
+    function getSN(collectionId: string, productId: string, batchId: string, startIndex?: number, count?: number): Promise<string[]>;
     /**
      * Look up a serial number by code for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
      * @param codeId - The serial number code to look up
-     * @returns Promise resolving to serial number lookup data
+     * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+     *   null when it is not one of this batch's codes
      * @throws ErrorResponse if the request fails
      */
-    function lookupSN(collectionId: string, productId: string, batchId: string, codeId: string): Promise<any>;
+    function lookupSN(collectionId: string, productId: string, batchId: string, codeId: string): Promise<number | null>;
     /**
      * Search for batches across all products in a collection.
      * Allows searching by batch ID or name (`q`), with optional product filtering.
@@ -159,18 +161,18 @@ export declare namespace batch {
      * @example
      * ```typescript
      * // The tags assigned to a batch, 200 at a time
-     * let page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+     * let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
      * console.log(`Batch has ${page.count} tags assigned`)
      * page.items.forEach(tag => {
      *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
      * })
      * while (page.nextCursor) {
-     *   page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+     *   page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
      * }
      *
      * // Get tags from a specific claim set
-     * const claimSetTags = await batch.getBatchTags('coll_123', 'BATCH-2024-001', '000001')
+     * const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001')
      * ```
      */
-    function getBatchTags(collectionId: string, batchId: string, claimSetId?: string, options?: ListOptions): Promise<ListResult<BatchTag>>;
+    function listTags(collectionId: string, batchId: string, claimSetId?: string, options?: ListOptions): Promise<ListResult<BatchTag>>;
 }

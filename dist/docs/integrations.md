@@ -28,7 +28,7 @@ waits in `integrations.listFailed` for `integrations.retryFailed`. A destination
 recovery, and it resumes on its own (or with `integrations.resumeFlow`).
 
 **Observability.** `integrations.getHealth` shows every flow at a glance (paused?, running?, last 24h,
-backlog); `getFlowHealth` one flow; `getProductLineage` where a product's data came from and where it
+backlog): the flows are in `items`, with a `summary` beside them; `getFlowHealth` one flow; `getProductLineage` where a product's data came from and where it
 went. Every run and every record is kept in BigQuery (`analytics.integration_runs`,
 `analytics.integration_run_items`); the API's run history is a 7-day window. Outbound sends carry
 `X-SmartLinks-Run` (the run) and an `Idempotency-Key` (same record, same content → same key).
@@ -313,7 +313,7 @@ admin API fires the flow automatically — no manual run needed.
 | `integrations.createFlow(collectionId, input)` | `POST /integrations/flows` |
 | `integrations.getFlow(collectionId, id)` | `GET /integrations/flows/:id` |
 | `integrations.updateFlow(collectionId, id, input)` | `PUT /integrations/flows/:id` |
-| `integrations.deleteFlow(collectionId, id)` | `DELETE /integrations/flows/:id` |
+| `integrations.removeFlow(collectionId, id)` | `DELETE /integrations/flows/:id` |
 | `integrations.runFlow(collectionId, id, opts?)` | `POST /integrations/flows/:id/run` |
 | `secrets.list(collectionId, query?)` | `GET /secrets` |
 | `secrets.set(collectionId, input)` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.put`, see server-functions.md) |

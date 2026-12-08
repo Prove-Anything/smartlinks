@@ -11,10 +11,10 @@ export declare namespace config {
      *
      * @example
      * ```typescript
-     * const { items: fields } = await config.getFields()
+     * const { items: fields } = await config.listFields()
      * ```
      */
-    function getFields(): Promise<ListResult<FieldDefinition>>;
+    function listFields(): Promise<ListResult<FieldDefinition>>;
     /**
      * Returns all proof type definitions.
      * Proof types are templates that specify which fields to show, which apps are
@@ -25,8 +25,8 @@ export declare namespace config {
      *
      * @example
      * ```typescript
-     * const { items: proofTypes } = await config.getProofTypes()
+     * const { items: proofTypes } = await config.listProofTypes()
      * ```
      */
-    function getProofTypes(): Promise<ListResult<ProofTypeDefinition>>;
+    function listProofTypes(): Promise<ListResult<ProofTypeDefinition>>;
 }

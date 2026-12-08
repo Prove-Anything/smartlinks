@@ -418,7 +418,7 @@ export var asset;
      * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
      * Recoverable via `restoreAdmin` until purge runs.
      */
-    async function deleteAdmin(options) {
+    async function removeAdmin(options) {
         const params = new URLSearchParams();
         if (typeof options.graceDays === 'number')
             params.set('graceDays', String(options.graceDays));
@@ -426,7 +426,7 @@ export var asset;
         const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`;
         return del(path);
     }
-    asset.deleteAdmin = deleteAdmin;
+    asset.removeAdmin = removeAdmin;
     /**
      * Restore a soft-deleted asset (clears `deletedAt`).
      */

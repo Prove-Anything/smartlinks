@@ -116,14 +116,14 @@ export var userAppData;
      *
      * @example
      * ```typescript
-     * await userAppData.deleteConfig('allergy-tracker');
+     * await userAppData.removeConfig('allergy-tracker');
      * ```
      */
-    async function deleteConfig(appId) {
+    async function removeConfig(appId) {
         const path = `/public/auth/app/${encodeURIComponent(appId)}`;
         return del(path);
     }
-    userAppData.deleteConfig = deleteConfig;
+    userAppData.removeConfig = removeConfig;
     /**
      * List the user's data items for an app, a page at a time.
      *
@@ -226,7 +226,7 @@ export var userAppData;
  * });
  *
  * // List product-level data items
- * const { items } = await appConfiguration.getData({
+ * const { items } = await appConfiguration.listData({
  *   appId: 'product-docs',
  *   collectionId: 'my-collection',
  *   productId: 'product-123'
@@ -350,18 +350,18 @@ export var appConfiguration;
      *
      * @example
      * ```typescript
-     * await appConfiguration.deleteConfig({
+     * await appConfiguration.removeConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
      *   admin: true
      * });
      * ```
      */
-    async function deleteConfig(opts) {
+    async function removeConfig(opts) {
         const path = buildAppPath(opts, "config");
         return del(path);
     }
-    appConfiguration.deleteConfig = deleteConfig;
+    appConfiguration.removeConfig = removeConfig;
     /**
       * Get all keyed data items for an app within a scope.
       * Best for a small set of standalone documents such as FAQs, menus, lookup tables,
@@ -380,17 +380,17 @@ export var appConfiguration;
      * @example
      * ```typescript
      * const scope = { appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123' }
-     * let page = await appConfiguration.getData({ ...scope, limit: 100 });
+     * let page = await appConfiguration.listData({ ...scope, limit: 100 });
      * while (page.nextCursor) {
-     *   page = await appConfiguration.getData({ ...scope, limit: 100, cursor: page.nextCursor });
+     *   page = await appConfiguration.listData({ ...scope, limit: 100, cursor: page.nextCursor });
      * }
      * ```
      */
-    async function getData(opts) {
+    async function listData(opts) {
         const path = buildAppPath(opts, "data");
         return request(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`);
     }
-    appConfiguration.getData = getData;
+    appConfiguration.listData = listData;
     /**
       * Get a single keyed data item by ID within a scope.
       * This is ideal when you already know the exact ID of a simple scoped document.
@@ -456,7 +456,7 @@ export var appConfiguration;
      *
      * @example
      * ```typescript
-     * await appConfiguration.deleteDataItem({
+     * await appConfiguration.removeDataItem({
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
@@ -465,13 +465,13 @@ export var appConfiguration;
      * });
      * ```
      */
-    async function deleteDataItem(opts) {
+    async function removeDataItem(opts) {
         if (!opts.itemId)
-            throw new Error("itemId is required for deleteDataItem");
+            throw new Error("itemId is required for removeDataItem");
         const path = buildAppPath(opts, "dataItem");
         return del(path);
     }
-    appConfiguration.deleteDataItem = deleteDataItem;
+    appConfiguration.removeDataItem = removeDataItem;
     /**
      * Fetches ALL widget data (manifests + bundle files) for a collection in one call.
      * Returns everything needed to render widgets with zero additional requests.
@@ -489,7 +489,7 @@ export var appConfiguration;
      * @example
      * ```typescript
      * // Fetch all widget data for a collection
-     * const { items: apps } = await Api.AppConfiguration.getWidgets(collectionId);
+     * const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId);
      * // apps: [{ appId, manifest, widget, container, admin }, ...]
      * //   widget / container: { js: { umd?, esm? }, css?, source?, styles? }
      * //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise.
@@ -502,17 +502,17 @@ export var appConfiguration;
      * //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md)
      *
      * // Force refresh all widgets
-     * const { items: fresh } = await Api.AppConfiguration.getWidgets(collectionId, { force: true });
+     * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
      * ```
      */
-    async function getWidgets(collectionId, options) {
+    async function listWidgets(collectionId, options) {
         let path = `/public/collection/${encodeURIComponent(collectionId)}/app/widgets`;
         if (options === null || options === void 0 ? void 0 : options.force) {
             path += '?force=true';
         }
         return request(path);
     }
-    appConfiguration.getWidgets = getWidgets;
+    appConfiguration.listWidgets = listWidgets;
     const APP_CONFIG_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
     function appConfigCacheKey(collectionId) {
         // Same key IframeResponder uses for this endpoint — sharing the cache

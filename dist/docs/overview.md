@@ -233,7 +233,7 @@ Public reads omit the `admin` block. Admin reads include it.
 | Storage Type | Function | Use Case |
 |-------------|---------|---------|
 | **Config** (`getConfig`/`setConfig`) | Single JSON document | App settings, feature flags, global options |
-| **Data** (`getData`/`setDataItem`) | Array of documents with IDs | Lists of items, records, entries |
+| **Data** (`listData`/`setDataItem`) | Array of documents with IDs | Lists of items, records, entries |
 | **App Objects** (`app.records` / `app.cases` / `app.threads`) | Queryable domain objects | Real app entities, workflows, conversations, richer access control |
 
 Both can be scoped to **collection level** or **product level** by including `productId`.

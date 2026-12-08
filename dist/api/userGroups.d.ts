@@ -1,5 +1,6 @@
 import type { UserGroup, CreateUserGroupRequest, UpdateUserGroupRequest, UserGroupMember, AddUserGroupMemberRequest, UserGroupRef, MyUserGroups, UserGroupChange, UserGroupHistoryParams } from "../types/userGroups.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * User groups: named lists of people in a collection, used to say who may do what.
  *
@@ -56,7 +57,7 @@ export declare namespace userGroups {
      */
     function update(collectionId: string, userGroupId: string, data: UpdateUserGroupRequest): Promise<UserGroup>;
     /** Delete a user group (admin). Its members lose whatever it allowed. */
-    function remove(collectionId: string, userGroupId: string): Promise<UserGroup>;
+    function remove(collectionId: string, userGroupId: string): Promise<Deleted>;
     /**
      * The people in a user group, with name and email (admin), a page at a time. Page with `limit`
      * (50 unless you say) and `cursor`.

@@ -1,5 +1,6 @@
 import type { AttestationResponse, AttestationCreateRequest, AttestationUpdateRequest } from "../types/attestation.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * @deprecated Legacy Firestore-backed attestation API.
  *
@@ -50,5 +51,5 @@ export declare namespace attestation {
      * @deprecated The new attestation system is append-only; deletions are not supported.
      * Use `attestations.create()` to append a corrective/superseding record instead.
      */
-    function remove(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<void>;
+    function remove(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<Deleted>;
 }

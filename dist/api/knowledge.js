@@ -57,10 +57,10 @@ export var knowledge;
     }
     knowledge.updateSet = updateSet;
     /** Delete a set with its sources and passages (admin). */
-    async function deleteSet(collectionId, set) {
+    async function removeSet(collectionId, set) {
         return del(`${adm(collectionId)}/sets/${enc(set)}`);
     }
-    knowledge.deleteSet = deleteSet;
+    knowledge.removeSet = removeSet;
     /**
      * A set's sources, with their status (admin). A page at a time (`limit` and `cursor`; 50 unless you
      * say otherwise).
@@ -84,10 +84,10 @@ export var knowledge;
         return patch(`${adm(collectionId)}/sources/${enc(sourceId)}`, body);
     }
     knowledge.updateSource = updateSource;
-    async function deleteSource(collectionId, sourceId) {
+    async function removeSource(collectionId, sourceId) {
         return del(`${adm(collectionId)}/sources/${enc(sourceId)}`);
     }
-    knowledge.deleteSource = deleteSource;
+    knowledge.removeSource = removeSource;
     /** Read a source again now (`force` re-splits even if it hasn't changed) (admin). */
     async function reindex(collectionId, sourceId, opts = {}) {
         return post(`${adm(collectionId)}/sources/${enc(sourceId)}/reindex`, opts);

@@ -1,4 +1,4 @@
-import type { ListOptions } from './list.js';
+import type { ListOptions, ListResult } from './list.js';
 export type TranslationLookupMode = 'cache-fill' | 'cache-only';
 export type TranslationContentType = 'text/plain' | 'text/html' | 'text/x-liquid' | (string & {});
 export type TranslationQuality = 'machine' | 'human' | 'passthrough' | (string & {});
@@ -39,11 +39,11 @@ export interface TranslationLookupItem {
     createdAt?: string;
     updatedAt?: string;
 }
-export interface TranslationLookupResponse {
+/** One item per text sent, in `items`. Always whole, so `nextCursor` is always `null`. */
+export interface TranslationLookupResponse extends ListResult<TranslationLookupItem> {
     targetLanguage: string;
     sourceLanguage?: string;
     mode?: TranslationLookupMode;
-    items: TranslationLookupItem[];
 }
 export interface ResolvedTranslationItem extends TranslationLookupItem {
     cacheSource?: 'local' | 'remote';

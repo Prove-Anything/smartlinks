@@ -99,11 +99,13 @@ export interface PublicPlan {
 /**
  * - `trialing`    in a free trial
  * - `active`      paid up
- * - `past_due`    a payment failed and Stripe is retrying; access is kept meanwhile
+ * - `past_due`    a payment failed and Stripe is retrying; access is kept meanwhile, for up to 30 days
+ * - `unpaid`      the payment failed for good, or for longer than 30 days: no access; paying the open
+ *                 invoice (the billing page) makes it active again
  * - `cancelling`  ends at the end of the paid period; access is kept until then
  * - `ended`
  */
-export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'cancelling' | 'ended';
+export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended';
 /** `stripe`: paid. `manual`: granted by staff (free, honorary, paid another way). */
 export type SubscriptionSource = 'stripe' | 'manual';
 export interface Membership {

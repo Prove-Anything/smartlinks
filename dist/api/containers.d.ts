@@ -1,5 +1,6 @@
 import type { Container, ContainerItem, CreateContainerInput, UpdateContainerInput, AddContainerItemsInput, RemoveContainerItemsInput, ListContainersParams, PublicListContainersParams, GetContainerParams, ListContainerItemsParams, AddContainerItemsResponse, RemoveContainerItemsResponse, FindContainersForItemParams, FindContainersForItemResponse } from "../types/containers.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Container Tracking API.
  *
@@ -142,9 +143,7 @@ export declare namespace containers {
      * @param containerId - Container UUID
      * @returns `{ success: true }`
      */
-    function remove(collectionId: string, containerId: string): Promise<{
-        success: true;
-    }>;
+    function remove(collectionId: string, containerId: string): Promise<Deleted>;
     /**
      * List items currently (or historically) inside a container (admin).
      *

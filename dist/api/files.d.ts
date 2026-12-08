@@ -1,5 +1,6 @@
 import type { FileRecord, PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery, ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse } from "../types/files.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Files: temporary or kept files, web pages and documents fetched by address, and what's extracted from them
  * (text, Markdown, OCR, typed fields). Files are assets, but private until kept and left out of asset lists, so
@@ -69,10 +70,11 @@ export declare namespace files {
         ok: true;
         file: FileRecord;
     }>;
-    /** Remove a file (a kept file is deleted like any asset, and can be restored). */
-    function remove(collectionId: string, fileId: string): Promise<{
-        ok: true;
-        removed: boolean;
-        softDeleted?: boolean;
+    /**
+     * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer
+     * then says `softDeleted: true`. A file that is not there rejects with a 404.
+     */
+    function remove(collectionId: string, fileId: string): Promise<Deleted & {
+        softDeleted?: true;
     }>;
 }

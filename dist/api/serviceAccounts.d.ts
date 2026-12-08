@@ -1,5 +1,6 @@
 import type { ServiceAccount, ServiceAccountList, CreateServiceAccountInput, CreateServiceAccountResult, UpdateServiceAccountInput, ServiceAccountKeyResult, AddServiceAccountToCollectionInput } from "../types/serviceAccounts.js";
 import type { ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace serviceAccounts {
     /**
      * The service accounts that work on this collection — its own (`home: true`, with `alsoOn`) and other
@@ -39,7 +40,5 @@ export declare namespace serviceAccounts {
      * On its home collection: delete it — its key stops working and its access is removed everywhere. On another
      * collection it works on: remove it from that collection only. DELETE /service-accounts/:id
      */
-    function remove(collectionId: string, id: string): Promise<{
-        ok: true;
-    }>;
+    function remove(collectionId: string, id: string): Promise<Deleted>;
 }

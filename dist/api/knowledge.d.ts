@@ -1,5 +1,6 @@
 import type { KnowledgeSet, SaveKnowledgeSetRequest, UpdateKnowledgeSetRequest, KnowledgeSource, AddKnowledgeSourceRequest, UpdateKnowledgeSourceRequest, KnowledgeDocument, KnowledgeSearchRequest, KnowledgeSearchResponse, KnowledgeSearchResult } from "../types/knowledge.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Knowledge search: make a collection's content searchable by meaning and keywords, for people and for AI.
  *
@@ -41,9 +42,7 @@ export declare namespace knowledge {
     function getSet(collectionId: string, set: string): Promise<KnowledgeSet>;
     function updateSet(collectionId: string, set: string, body: UpdateKnowledgeSetRequest): Promise<KnowledgeSet>;
     /** Delete a set with its sources and passages (admin). */
-    function deleteSet(collectionId: string, set: string): Promise<{
-        deleted: boolean;
-    }>;
+    function removeSet(collectionId: string, set: string): Promise<Deleted>;
     /**
      * A set's sources, with their status (admin). A page at a time (`limit` and `cursor`; 50 unless you
      * say otherwise).
@@ -58,9 +57,7 @@ export declare namespace knowledge {
     /** Add a source; feeds and pages are read in the background (admin). */
     function addSource(collectionId: string, set: string, body: AddKnowledgeSourceRequest): Promise<KnowledgeSource>;
     function updateSource(collectionId: string, sourceId: string, body: UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>;
-    function deleteSource(collectionId: string, sourceId: string): Promise<{
-        deleted: boolean;
-    }>;
+    function removeSource(collectionId: string, sourceId: string): Promise<Deleted>;
     /** Read a source again now (`force` re-splits even if it hasn't changed) (admin). */
     function reindex(collectionId: string, sourceId: string, opts?: {
         force?: boolean;

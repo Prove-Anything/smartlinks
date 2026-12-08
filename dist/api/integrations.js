@@ -71,10 +71,10 @@ export var integrations;
     }
     integrations.updateFlow = updateFlow;
     /** Soft-delete a flow. DELETE /integrations/flows/:id */
-    async function deleteFlow(collectionId, id) {
+    async function removeFlow(collectionId, id) {
         return del(`${base(collectionId)}/${enc(id)}`);
     }
-    integrations.deleteFlow = deleteFlow;
+    integrations.removeFlow = removeFlow;
     /**
      * Run a flow now. POST /integrations/flows/:id/run
      *   - inline (default): resolves and returns the run summary.
@@ -192,7 +192,10 @@ export var integrations;
     }
     integrations.retryFailed = retryFailed;
     // --- Health + lineage ---------------------------------------------------------
-    /** Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health */
+    /**
+     * Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health
+     * The flows are in `items` (always whole: no `limit` or `cursor`), with `summary` beside them.
+     */
     async function getHealth(collectionId) {
         return request(`/admin/collection/${enc(collectionId)}/integrations/health`);
     }

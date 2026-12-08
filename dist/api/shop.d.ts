@@ -1,5 +1,6 @@
 import type { ShopPublicConfig, ShopProduct, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput } from '../types/shop.js';
 import type { ListResult, ListOptions } from '../types/list.js';
+import type { Deleted } from "../types/common.js";
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -103,9 +104,7 @@ export declare namespace shop {
         function setPrice(collectionId: string, input: ShopPriceInput): Promise<ShopPrice>;
         function updatePrice(collectionId: string, priceId: string, changes: ShopPriceUpdate): Promise<ShopPrice>;
         /** Take it off sale for good (or set `active: false` to pause). */
-        function removePrice(collectionId: string, priceId: string): Promise<{
-            deleted: true;
-        }>;
+        function removePrice(collectionId: string, priceId: string): Promise<Deleted>;
         /**
          * Shop orders, newest first, a page at a time. Unpaid and expired checkouts are left out unless asked
          * for. `count` is how many match in all.

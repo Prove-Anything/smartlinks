@@ -71,7 +71,7 @@ export var variant;
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @returns Promise resolving to void
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
     async function remove(collectionId, productId, variantId) {
@@ -88,19 +88,19 @@ export var variant;
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function getPublic(collectionId, productId, variantId) {
+    async function publicGet(collectionId, productId, variantId) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return request(path);
     }
-    variant.getPublic = getPublic;
+    variant.publicGet = publicGet;
     /**
      * Get serial numbers for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @param startIndex - Starting index for pagination (default: 0)
-     * @param count - Number of serial numbers to retrieve (default: 10)
-     * @returns Promise resolving to serial number data
+     * @param startIndex - Not used: the codes always carry on from the variant's own counter
+     * @param count - Number of serial codes to hand out (default: 10)
+     * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
     async function getSN(collectionId, productId, variantId, startIndex = 0, count = 10) {
@@ -118,7 +118,8 @@ export var variant;
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
      * @param codeId - The serial number code to look up
-     * @returns Promise resolving to serial number lookup data
+     * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+     *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
     async function lookupSN(collectionId, productId, variantId, codeId) {

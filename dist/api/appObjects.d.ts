@@ -1,6 +1,7 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { AppCase, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse } from '../types/appObjects.js';
+import type { Deleted } from "../types/common.js";
 export declare namespace app {
     /**
      * Pickers: the small, cached list behind "pick a machine" or "pick a hold reason".
@@ -83,9 +84,7 @@ export declare namespace app {
          * Soft delete a case
          * DELETE /cases/:caseId
          */
-        function remove(collectionId: string, appId: string, caseId: string, admin?: boolean): Promise<{
-            success: boolean;
-        }>;
+        function remove(collectionId: string, appId: string, caseId: string, admin?: boolean): Promise<Deleted>;
         /**
          * Get aggregate statistics for cases
          * POST /cases/aggregate
@@ -102,7 +101,8 @@ export declare namespace app {
          */
         function appendHistory(collectionId: string, appId: string, caseId: string, input: AppendHistoryInput): Promise<AppCase>;
         /**
-         * Get related threads and records for a case (admin only)
+         * Get related threads and records for a case (admin only), both whole in one answer.
+         * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
          * GET /cases/:caseId/related
          */
         function related(collectionId: string, appId: string, caseId: string): Promise<RelatedResponse>;
@@ -154,9 +154,7 @@ export declare namespace app {
          * Soft delete a thread
          * DELETE /threads/:threadId
          */
-        function remove(collectionId: string, appId: string, threadId: string, admin?: boolean): Promise<{
-            success: boolean;
-        }>;
+        function remove(collectionId: string, appId: string, threadId: string, admin?: boolean): Promise<Deleted>;
         /**
          * Add a reply to a thread
          * POST /threads/:threadId/reply
@@ -168,7 +166,7 @@ export declare namespace app {
          * DELETE /threads/:threadId/reply/:replyId
          * Authorised for the reply's author, the proof owner, or a collection admin.
          */
-        function deleteReply(collectionId: string, appId: string, threadId: string, replyId: string, admin?: boolean): Promise<AppThread>;
+        function removeReply(collectionId: string, appId: string, threadId: string, replyId: string, admin?: boolean): Promise<AppThread>;
         /**
          * Get aggregate statistics for threads
          * POST /threads/aggregate
@@ -307,9 +305,7 @@ export declare namespace app {
          * Soft delete a record
          * DELETE /records/:recordId
          */
-        function remove(collectionId: string, appId: string, recordId: string, admin?: boolean): Promise<{
-            success: boolean;
-        }>;
+        function remove(collectionId: string, appId: string, recordId: string, admin?: boolean): Promise<Deleted>;
         /**
          * Get aggregate statistics for records
          * POST /records/aggregate

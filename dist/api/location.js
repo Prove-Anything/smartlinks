@@ -44,11 +44,11 @@ export var location;
      * Public: Fetch a global location by ID
      * GET /public/location/:locationId
      */
-    async function getPublic(locationId) {
+    async function publicGet(locationId) {
         const path = `/public/location/${encodeURIComponent(locationId)}`;
         return request(path);
     }
-    location.getPublic = getPublic;
+    location.publicGet = publicGet;
     /**
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId

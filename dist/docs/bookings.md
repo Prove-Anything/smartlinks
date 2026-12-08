@@ -227,7 +227,9 @@ admin zone, buffers, `customId` or `sourceSystem`.
 }
 ```
 
-Default: nothing. `cutoffMinutes` = not within that time of the start (`CUTOFF_PASSED`). `move`
+Default: nothing. `cutoffMinutes` = not within that time of the start (`CUTOFF_PASSED`). A late cancel
+the business allows: `"cancel": { "allow": true, "cutoffMinutes": 1440, "late": "no_refund" }`: after the
+cutoff the booker may still cancel, the place frees up, nothing is refunded (the answer says `late: true`). `move`
 re-checks the create rules for the new time. `confirm` turns the booker's own **held** booking into
 `confirmed` — only for apps that take no payment (a hold waiting for its payment answers
 `PAYMENT_REQUIRED`); `pending` and `waitlisted` are the business's to confirm.
@@ -305,7 +307,9 @@ await bookings.slots.create(collectionId, appId, {
 ```
 
 - `required: true` closes the free way in: a plain `bookings.create` of a priced booking fails with
-  `PAYMENT_REQUIRED`, so nobody skips the payment by calling the API.
+  `PAYMENT_REQUIRED`, so nobody skips the payment by calling the API. `required: false` (set
+  explicitly) is payment switched off: `checkout` books for free and the prices stay for later. Unset,
+  a priced booking through `checkout` is charged.
 - An appointment price is tied to what's booked: the booked length must be its `durationMinutes`, the
   resource one of its `resourceIds` (`PRICE_MISMATCH` otherwise), and the booking's `data.service`
   is set from the price.
@@ -416,13 +420,56 @@ Booking calls fail with HTTP 409 and an `errorCode` you can show or act on:
 Recorded after each write commits, for flows and app functions (`trigger: { type: 'event', eventTypes: [...] }`):
 
 `booking.created`, `booking.confirmed`, `booking.cancelled`, `booking.moved`, `booking.completed`,
-`booking.no_show`, `booking.hold_expired`, `slot.full`, `slot.place_freed` (for waitlist promotion);
-paid bookings add `booking.paid`, `booking.refunded`, `booking.payment_requested`,
-`booking.payment_refunded`.
+`booking.no_show`, `booking.hold_expired`, `booking.waitlisted`, `booking.offered`, `booking.starts_in`,
+`booking.ended`, `slot.full`, `slot.place_freed`, `slot.cancelled`; paid bookings add `booking.paid`,
+`booking.refunded`, `booking.payment_requested`, `booking.payment_refunded`.
 Context: `{ appId, status, slotIds }` (bookings) / `{ appId, remaining }` (slots).
 
-Reminders before a booking (`booking.starts_in`) are coming; until then, send a reminder template to
-tomorrow's bookers with `bookings.message` (below) from a cron function.
+### Reminders and follow-ups — `booking.starts_in`, `booking.ended`
+
+The platform says `booking.starts_in` once per lead time before **each date** a confirmed booking covers
+(every session of a course), and `booking.ended` once after its last date. So a reminder is a flow like
+any other email: no cron function. Lead times are the app's `bookingReminders`:
+
+```json
+{ "bookingReminders": { "hoursBefore": [24, 2], "followUp": true } }
+```
+
+Default `[24]`, at most three, 1–168 hours each; `{ "off": true }` says neither, `followUp: false` no
+`booking.ended`. A booking made inside a lead time isn't reminded for it. In the template,
+`{{ booking.next.when.dateTime }}` is the date the reminder is about.
+
+### The waiting list
+
+When a session is full and the app keeps a waiting list (`publicCreate.bookings.<who>.rules.waitlist: true`,
+or `ctx.sl.bookings.checkout({ …, waitlist: true })` in a function), the booking joins it as `waitlisted`
+(`booking.waitlisted`), its price fixed; `checkout` answers `waitlisted: true`. When places free up the
+platform offers them in the order people joined, within a minute:
+
+- **free:** the next person is booked in (`booking.confirmed`, flag `from_waitlist`): your confirmation
+  email goes as usual.
+- **paid:** the place is held for them for `bookingPayments.offerHours` (24 by default, never past the
+  start) with a pay link (`booking.offered`; `{{ booking.payment.link }}` in the email). If they don't
+  pay, the place goes to the next person.
+
+### Members
+
+A member is a signed-in person whose contact has a live `level` (customFields `level`, `memberUntil` not
+passed), as the memberships core keeps it. On a slot:
+
+- a price option for members: `{ "id": "member", "label": "Members", "amount": 0, "members": true }` (or
+  `"levels": ["Gold"]`). A member who doesn't choose a price gets the lowest they qualify for; anyone else
+  choosing it gets `MEMBERS_ONLY` (403).
+- members only: `data.membersOnly: true` (or `["Gold"]`): only signed-in members of those levels can book.
+
+A guest's email never makes them a member.
+
+### Bookings in the person's history
+
+Make one interaction type in your admin with `interactions.ensureType` and keep its id in your app config
+as `bookingInteractions: { interactionId }`. The platform then logs each booker's bookings in the CRM
+(outcomes `booked`, `attended`, `no_show`, `cancelled`, `waitlisted`), including paid bookings Stripe's
+webhook confirms. Don't log them from your app as well.
 
 ---
 
@@ -509,10 +556,39 @@ await SL.bookings.message(collectionId, appId, { templateId, slotId, attach: ['c
 `attach` takes the same files as `comms.sendTransactional` (comms.md, "Attachments"); `'calendar'` is
 each person's own booking.
 
+A message typed by staff instead of a template: `message: { subject, body, sms? }` (Liquid allowed, so
+`{{ booking.title }}` and `{{ contact.firstName }}` work).
+
+```ts
+await SL.bookings.message(collectionId, appId, { slotId, message: { subject: 'Car park closed', body: 'Please park on Mill Lane, {{ contact.firstName }}.' } })
+```
+
 Statuses default to held, pending and confirmed; at most 500 recipients per call (narrow the window
 for more). One message per contact on a slot, one per booking in a window. Also
-`ctx.sl.bookings.message(input)` in a server function (`sl:bookings:write`) — a cron function that
-messages tomorrow's bookers is a reminder system in five lines.
+`ctx.sl.bookings.message(input)` in a server function (`sl:bookings:write`).
+
+### What `{{ booking }}` knows
+
+Besides the booking's own fields and `when` (formatted in the slot's time zone: a booking takes its
+slot's `timezone`, so always set one on slots): `title`, `location`, `host` (from the booking's `data`,
+else its slot's: `title`, `location`, `teacher`), `sessions` (a course's dates, each with `when`), `next`
+(the next date), and for the booker `walletLink`: an "Add to Wallet" page for this booking that needs no
+sign-in.
+
+### Calling off and moving a session
+
+```ts
+// Called off: every booking cancelled and refunded in full; slot.cancelled once, booking.cancelled each
+// (cancelReason 'slot_cancelled', so your email can say "we've had to cancel").
+const { cancelled, refunded, failed } = await SL.bookings.slots.cancel(collectionId, appId, slotId)
+// Put back a week: the bookings move with it (booking.moved each: the email goes, passes update).
+await SL.bookings.slots.update(collectionId, appId, slotId, { startsAt, endsAt, moveBookings: true })
+```
+
+### After paying, back to the business's site
+
+`successUrl` / `cancelUrl` may be any of the business's own site addresses (its site on
+smartlinks.host, a domain it connected), so send the page the person booked on.
 
 ---
 
@@ -531,9 +607,9 @@ All take `(collectionId, appId, …)`; `admin` is the last parameter where both 
 | `bookings.extendHold / complete / noShow` | ✓ | — |
 | `bookings.freebusy(q, admin?)` | ✓ | if `publicRead.bookings.freebusy` |
 | `bookings.message(input)` | ✓ | — |
-| `bookings.slots.create / createMany / update / remove` | ✓ | — |
+| `bookings.slots.create / createMany / update / remove / cancel` | ✓ | — |
 | `bookings.slots.list / get(…, admin?)` | ✓ | open, public slots |
 | `bookings.blocks.create / list / remove` | ✓ | — |
 | `utils.freeTimes / withinSchedule / openIntervals / subtractIntervals / validateSchedule` | pure helpers | |
 
-REST: `/{admin|public}/collection/:cId/app/:appId/bookings[/slots|/blocks|/freebusy|/mine|/:id[/confirm|/cancel|/move|/extend-hold|/complete|/no-show]]`.
+REST: `/{admin|public}/collection/:cId/app/:appId/bookings[/slots|/blocks|/slots/:id/cancel|/freebusy|/mine|/:id[/confirm|/cancel|/move|/extend-hold|/complete|/no-show]]`.

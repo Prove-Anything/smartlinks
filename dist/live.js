@@ -124,12 +124,12 @@ export async function startLive(opts) {
         send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(output !== null && output !== void 0 ? output : {}) } });
     }
     dc.onmessage = (e) => {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
         let ev;
         try {
             ev = JSON.parse(String(e.data));
         }
-        catch (_l) {
+        catch (_o) {
             return;
         }
         const type = String((_a = ev['type']) !== null && _a !== void 0 ? _a : '');
@@ -161,7 +161,14 @@ export async function startLive(opts) {
                 log({ kind: 'reply', detail: caption.trim().slice(0, 300) });
             }
             const response = ((_e = ev['response']) !== null && _e !== void 0 ? _e : {});
-            const calls = ((_f = response.output) !== null && _f !== void 0 ? _f : []).filter((o) => o['type'] === 'function_call');
+            // Every reply (finished or cut short) is charged from what the provider says it used.
+            if (sessionId && typeof response.id === 'string' && response.usage && typeof response.usage === 'object') {
+                try {
+                    (_g = (_f = opts.endpoints).usage) === null || _g === void 0 ? void 0 : _g.call(_f, { sessionId, responseId: response.id, usage: response.usage });
+                }
+                catch ( /* never stops the conversation */_p) { /* never stops the conversation */ }
+            }
+            const calls = ((_h = response.output) !== null && _h !== void 0 ? _h : []).filter((o) => o['type'] === 'function_call');
             if (calls.length) {
                 setState('thinking');
                 void Promise.all(calls.map((c) => { var _a, _b, _c; return runTool({ name: String((_a = c['name']) !== null && _a !== void 0 ? _a : ''), call_id: String((_b = c['call_id']) !== null && _b !== void 0 ? _b : ''), arguments: String((_c = c['arguments']) !== null && _c !== void 0 ? _c : '') }); }))
@@ -174,13 +181,13 @@ export async function startLive(opts) {
                 setState('listening');
         }
         else if (type === 'error') {
-            const err = ((_g = ev['error']) !== null && _g !== void 0 ? _g : {});
-            const message = String((_h = err['message']) !== null && _h !== void 0 ? _h : 'The assistant hit a problem');
+            const err = ((_j = ev['error']) !== null && _j !== void 0 ? _j : {});
+            const message = String((_k = err['message']) !== null && _k !== void 0 ? _k : 'The assistant hit a problem');
             // "Nothing to cancel" (a pause or a stop between replies) is not a problem: say nothing.
-            if (HARMLESS.test(String((_j = err['code']) !== null && _j !== void 0 ? _j : '')) || HARMLESS.test(message))
+            if (HARMLESS.test(String((_l = err['code']) !== null && _l !== void 0 ? _l : '')) || HARMLESS.test(message))
                 return;
             log({ kind: 'error', error: message, detail: 'realtime service' });
-            (_k = opts.onError) === null || _k === void 0 ? void 0 : _k.call(opts, message);
+            (_m = opts.onError) === null || _m === void 0 ? void 0 : _m.call(opts, message);
         }
     };
     pc.onconnectionstatechange = () => {

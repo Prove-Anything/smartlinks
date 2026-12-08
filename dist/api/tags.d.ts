@@ -1,5 +1,6 @@
-import type { Tag, TagIndexEntry, CreateTagRequest, CreateTagResponse, BatchCreateTagRequest, BatchCreateResult, UpdateTagRequest, UpdateTagResponse, DeleteTagResponse, GetTagResponse, ListTagsRequest, LookupTagsRequest, LookupTagsQueryRequest, TagLookupResponse, PublicGetTagResponse, ByRefRequest, ByRefResponse, ReverseTagLookupParams } from "../types/tags.js";
+import type { Tag, TagIndexEntry, CreateTagRequest, CreateTagResponse, BatchCreateTagRequest, BatchCreateResult, UpdateTagRequest, UpdateTagResponse, GetTagResponse, ListTagsRequest, LookupTagsRequest, LookupTagsQueryRequest, TagLookupResponse, PublicGetTagResponse, ByRefRequest, ByRefResponse, ReverseTagLookupParams } from "../types/tags.js";
 import type { ListResult } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Tag Management API
  *
@@ -109,7 +110,7 @@ export declare namespace tags {
      * @param tagId - Physical tag identifier
      * @returns `{ success: true }`
      */
-    function remove(collectionId: string, tagId: string): Promise<DeleteTagResponse>;
+    function remove(collectionId: string, tagId: string): Promise<Deleted>;
     /**
      * List tags with optional filters, a page at a time (admin).
      *

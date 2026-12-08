@@ -136,6 +136,7 @@ export var functions;
     /**
      * List the public functions available for a collection (discovery). Scoped to one app when an
      * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
+     * Always whole: it takes no `limit` or `cursor`.
      */
     async function list(collectionId, opts = {}) {
         var _a;

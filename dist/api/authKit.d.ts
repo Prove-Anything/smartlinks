@@ -1,5 +1,6 @@
 import type { AuthLoginResponse, AppleLoginOptions, MicrosoftLoginOptions, RefreshResponse, LogoutResponse, PhoneSendCodeResponse, PhoneVerifyResponse, PasswordResetRequestResponse, VerifyResetTokenResponse, PasswordResetCompleteResponse, EmailVerificationActionResponse, EmailVerifyTokenResponse, AuthKitConfig, AuthKitConfigInput, AuthKitSetIdentityResponse, AuthKitInviteRequest, AuthKitInviteResponse, AuthKitSchema, AuthKitSettingsResponse, AuthKitRedirectDomainsResponse, AuthKitSetupRequest, AuthKitSetupResponse, AuthKitEmailKind, AuthKitEmailPreview, AuthKitSecretLink, MagicLinkSendResponse, MagicLinkVerifyResponse, UserProfile, UpdateProfileResponse, ProfileUpdateData, SuccessResponse, SendWhatsAppRequest, SendWhatsAppResponse, ExchangeWhatsAppSessionResponse, VerifyWhatsAppResponse, WhatsAppStatusResponse, SendSmsVerifyRequest, SendSmsVerifyResponse, VerifySmsResponse, UpsertContactRequest, UpsertContactResponse, MfaChallengeSendResponse, MfaFinalizeResponse, MfaEnrollSendResponse, MfaTotpEnrollResponse, MfaEnrolledResponse, MfaFactor, MfaFactorsResponse, TrustedDevice } from "../types/authKit.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 /**
  * Namespace containing helper functions for the new AuthKit API.
  * Legacy collection-based authKit helpers retained (marked as *Legacy*).
@@ -224,7 +225,11 @@ export declare namespace authKit {
     function changeEmail(clientId: string, newEmail: string, password: string, redirectUrl: string): Promise<SuccessResponse>;
     function verifyEmailChange(clientId: string, token: string): Promise<SuccessResponse>;
     function updatePhone(clientId: string, phoneNumber: string, verificationCode: string): Promise<SuccessResponse>;
-    function deleteAccount(clientId: string, password: string, confirmText: string): Promise<SuccessResponse>;
+    /**
+     * Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as
+     * `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
+     */
+    function removeAccount(clientId: string, password: string, confirmText: string): Promise<Deleted>;
     /**
      * Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent —
      * it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
@@ -271,7 +276,7 @@ export declare namespace authKit {
         recoveryCodes: string[];
     }>;
     /** Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body. */
-    function removeMfaFactor(clientId: string, factor: MfaFactor, password: string): Promise<SuccessResponse>;
+    function removeMfaFactor(clientId: string, factor: MfaFactor, password: string): Promise<Deleted>;
     /**
      * List devices trusted to skip MFA challenges for the current user (authenticated), a page at a
      * time. Returns `{ items, nextCursor }`: the devices are in `items`. Page with `limit` (50 unless
@@ -286,7 +291,7 @@ export declare namespace authKit {
      */
     function listTrustedDevices(clientId: string, options?: ListOptions): Promise<ListResult<TrustedDevice>>;
     /** Revoke a single trusted device by id (authenticated). */
-    function revokeTrustedDevice(clientId: string, id: string): Promise<SuccessResponse>;
+    function revokeTrustedDevice(clientId: string, id: string): Promise<Deleted>;
     /**
      * Load the **public** AuthKit config for a client (no auth). Returns branding +
      * the public security subset (`security.passwordPolicy` + `security.session`);
@@ -377,14 +382,11 @@ export declare namespace authKit {
         setAt: string;
     }>;
     /** Remove a secret (that provider then uses SmartLinks' own app). */
-    function removeSecret(collectionId: string, authKitId: string, name: string): Promise<{
-        name: string;
-        removed: true;
-    }>;
+    function removeSecret(collectionId: string, authKitId: string, name: string): Promise<Deleted>;
     /**
      * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
      * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
      */
     function previewEmail(collectionId: string, authKitId: string, kind: AuthKitEmailKind, draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'>): Promise<AuthKitEmailPreview>;
-    function remove(collectionId: string, authKitId: string): Promise<void>;
+    function remove(collectionId: string, authKitId: string): Promise<Deleted>;
 }

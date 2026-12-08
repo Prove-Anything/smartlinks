@@ -1,6 +1,6 @@
 import type { TranslationActivity } from '../translationActivity.js';
 import type { ResolvedTranslationResponse, TranslationHashOptions, TranslationListParams, TranslationLookupRequest, TranslationLookupResponse, TranslationRecord, TranslationResolveOptions, TranslationRules, TranslationUpdateRequest } from '../types/translations.js';
-import type { ListResult } from '../types/list.js';
+import type { ListResult, ListOptions } from '../types/list.js';
 /** @internal tests only */
 export declare function _resetRevisionChecks(): void;
 export declare namespace translations {
@@ -49,14 +49,12 @@ export declare namespace translations {
             issues?: number;
         }>;
     }>;
-    /** Admin: where translated text appears for one language (context keys), with counts. */
-    function places(collectionId: string, targetLanguage: string): Promise<{
-        places: Array<{
-            contextKey: string;
-            total: number;
-            edited: number;
-        }>;
-    }>;
+    /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
+    function places(collectionId: string, targetLanguage: string, options?: ListOptions): Promise<ListResult<{
+        contextKey: string;
+        total: number;
+        edited: number;
+    }>>;
     /** Admin: undo a person's edit with a fresh machine translation. */
     function reset(collectionId: string, translationId: string): Promise<TranslationRecord>;
     /** Admin: the site's translation rules (brief, notes per language, required terms). */

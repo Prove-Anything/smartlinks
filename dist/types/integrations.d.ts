@@ -39,7 +39,7 @@ export interface FlowConnectorRef {
     settings?: Record<string, unknown>;
 }
 import type { ConnectorInstallation } from './appManifest.js';
-import type { ListOptions } from './list.js';
+import type { ListOptions, ListResult } from './list.js';
 /** What about a person an event-sourced flow lets leave. Default 'hashed'. */
 export type IdentityPolicy = 'externalIds' | 'hashed' | 'raw';
 /**
@@ -204,8 +204,7 @@ export interface FlowHealth {
     };
 }
 /** Every flow in the collection (GET /integrations/health). */
-export interface IntegrationHealth {
-    flows: FlowHealth[];
+export interface IntegrationHealth extends ListResult<FlowHealth> {
     summary: {
         flows: number;
         active: number;

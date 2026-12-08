@@ -599,7 +599,7 @@ What the host does for you:
 own publisher's apps (`acme--raffle` from `acme--events`). The host enforces this; anything else renders
 `fallback`, with a console warning. An app can't embed itself, and nesting stops two levels deep.
 
-**Don't build your own loader** (getWidgets → evaluate the bundle → shared globals → require shim). Every
+**Don't build your own loader** (listWidgets → evaluate the bundle → shared globals → require shim). Every
 copy drifts and breaks; `EmbeddedWidget` is absent outside a host, so render nothing there.
 
 **Finding out what's available:** in Forge, `forge-widgets catalog` lists the widgets you can embed

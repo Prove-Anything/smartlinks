@@ -123,12 +123,6 @@ export interface UpdateOrderRequest {
 export interface UpdateOrderResponse extends Order {
 }
 /**
- * Response from deleting an order.
- */
-export interface DeleteOrderResponse {
-    success: boolean;
-}
-/**
  * Request parameters for listing orders. `limit` (default 100) and `cursor` page the list.
  * `expand: ['items']` brings each order's items along.
  */

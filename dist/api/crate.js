@@ -122,7 +122,7 @@ export var crate;
      *
      * @param collectionId - Identifier of the parent collection
      * @param crateId - Crate ID
-     * @returns Promise resolving to a DeleteCrateResponse object
+     * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      *
      * @example

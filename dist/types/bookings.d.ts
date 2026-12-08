@@ -223,7 +223,29 @@ export interface CreateSlotInput {
     owner?: Record<string, any>;
     admin?: Record<string, any>;
 }
-export type UpdateSlotInput = Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>>;
+export type UpdateSlotInput = Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {
+    /**
+     * Changing a booked slot's time: true moves its bookings with it (an event put back a week). Each says
+     * `booking.moved`, so its email goes and its wallet pass takes the new time. Without it: SLOT_HAS_BOOKINGS.
+     */
+    moveBookings?: boolean;
+};
+/** `bookings.slots.cancel`: call a slot off. */
+export interface CancelSlotInput {
+    /** What each paid booking gets back: 'full' (default), 'none', or an amount each (minor units). */
+    refund?: 'full' | 'none' | number;
+    /** Kept as each booking's cancelReason (default 'slot_cancelled'). */
+    reason?: string;
+}
+export interface CancelSlotResult {
+    slot: BookingSlot;
+    cancelled: number;
+    refunded: number;
+    failed: Array<{
+        bookingId: string;
+        error: string;
+    }>;
+}
 /** `ctx.sl.bookings.slots.query` in a server function (`limit` + `offset`). The SDK's `bookings.slots.list` takes {@link SlotListOptions}. */
 export interface SlotListQueryParams {
     status?: string;
@@ -288,10 +310,16 @@ export interface FreeBusyResponse {
         busy: FreeBusyInterval[];
     }>;
 }
-/** `bookings.message`: a template to everyone booked on a slot, or in a date range. */
+/** `bookings.message`: a template (or a typed message) to everyone booked on a slot, or in a date range. */
 export interface MessageBookersInput {
-    /** A comms template of the collection (edited in Studio). */
-    templateId: string;
+    /** A comms template of the collection (edited in Studio) … */
+    templateId?: string;
+    /** … or a message typed by staff ("The car park is closed tomorrow"). Liquid allowed: {{ booking.title }}. */
+    message?: {
+        subject: string;
+        body: string;
+        sms?: string;
+    };
     channel?: 'email' | 'sms' | 'whatsapp' | 'push' | 'preferred';
     /** Extra Liquid variables, on top of {{ booking }}, {{ contact }} and {{ appConfig }}. */
     props?: Record<string, any>;
@@ -389,10 +417,21 @@ export interface BookingPrice {
     durationMinutes?: number;
     /** Appointments: only these resources (staff, rooms) offer it; empty = all. */
     resourceIds?: string[];
+    /**
+     * For members only: true (any member) … A member is a signed-in person whose contact has a live `level`
+     * (customFields.level, memberUntil not passed). A member who doesn't choose gets the lowest price they qualify
+     * for; anyone else choosing it gets MEMBERS_ONLY (403).
+     */
+    members?: boolean;
+    /** … or only these levels. */
+    levels?: string[];
 }
 /** The app's `bookingPayments` config (sites/{collectionId}/apps/{appId}), written by admins only. */
 export interface BookingPaymentsConfig {
-    /** Close the free way in: a plain create of a priced booking fails with PAYMENT_REQUIRED. */
+    /**
+     * true: close the free way in (a plain create of a priced booking fails with PAYMENT_REQUIRED).
+     * false, set explicitly: payment switched off; checkout books for free. Unset: checkout charges priced bookings.
+     */
     required?: boolean;
     currency?: string;
     /** Appointments' price list (slots carry their own `data.prices`). */
@@ -406,8 +445,26 @@ export interface BookingPaymentsConfig {
     /** Where Stripe sends the person back; `{CHECKOUT_SESSION_ID}` (or `session_id` added) for bySession. */
     successUrl?: string;
     cancelUrl?: string;
-    /** Other hosts a page may pass as successUrl / cancelUrl. */
+    /** Other hosts a page may pass as successUrl / cancelUrl (the business's own site addresses are always allowed). */
     allowedHosts?: string[];
+    /** Waiting list: hours a freed place offered to the next person is held for them to pay, 1–168 (default 24). */
+    offerHours?: number;
+}
+/** The app's `bookingReminders` config: when `booking.starts_in` is said (and `booking.ended` after). */
+export interface BookingRemindersConfig {
+    /** Hours before each date a booking covers (a course's sessions each get theirs). Default [24]; at most three. */
+    hoursBefore?: number[];
+    /** false: no `booking.ended` follow-up. */
+    followUp?: boolean;
+    /** true: neither. */
+    off?: boolean;
+}
+/**
+ * The app's `bookingInteractions` config: the interaction type (made once with interactions.ensureType) the platform
+ * logs each booker's bookings under, for the CRM history: outcomes booked, attended, no_show, cancelled, waitlisted.
+ */
+export interface BookingInteractionsConfig {
+    interactionId: string;
 }
 export interface BookingPriceLine {
     priceId: string;
@@ -443,6 +500,11 @@ export interface BookingCheckoutResult {
     currency: string | null;
     /** A request waiting for approval: "we'll email you a link to pay once it's confirmed". */
     request?: boolean;
+    /**
+     * Full, and the app keeps a waiting list (publicCreate rules.waitlist): they're on it, the price fixed. When a
+     * place frees up it's theirs (free) or held for them with a pay link (booking.offered).
+     */
+    waitlisted?: boolean;
 }
 export interface BookingPayLinkResult {
     checkoutUrl?: string;

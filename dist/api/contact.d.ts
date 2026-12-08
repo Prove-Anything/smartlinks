@@ -1,6 +1,7 @@
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
+import type { Deleted } from "../types/common.js";
 export declare namespace contact {
     /**
      * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
@@ -61,7 +62,7 @@ export declare namespace contact {
         includeDeleted?: boolean;
     }): Promise<ContactResponse>;
     function update(collectionId: string, contactId: string, data: ContactUpdateRequest): Promise<ContactResponse>;
-    function remove(collectionId: string, contactId: string): Promise<void>;
+    function remove(collectionId: string, contactId: string): Promise<Deleted>;
     function lookup(collectionId: string, params: {
         email?: string;
         phone?: string;

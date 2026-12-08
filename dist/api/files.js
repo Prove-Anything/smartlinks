@@ -84,7 +84,10 @@ export var files;
         return post(`${one(collectionId, fileId)}/keep`, {});
     }
     files.keep = keep;
-    /** Remove a file (a kept file is deleted like any asset, and can be restored). */
+    /**
+     * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer
+     * then says `softDeleted: true`. A file that is not there rejects with a 404.
+     */
     async function remove(collectionId, fileId) {
         return del(one(collectionId, fileId));
     }
