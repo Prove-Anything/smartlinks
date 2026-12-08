@@ -52,6 +52,21 @@ export interface LiveEndpoints {
   tool: (name: string, args: Record<string, unknown>, sessionId: string | null) => Promise<LiveToolReply>
   /** Log what happened here, into SmartLinks' logs. Fire and forget. */
   event?: (event: LiveEvent) => void
+  /**
+   * What one reply used, as the provider reported it at the end of the reply (`response.usage`).
+   * SmartLinks charges live conversations from these reports, so every client should pass them on.
+   * Fire and forget; a repeated report of the same reply is counted once.
+   */
+  usage?: (report: LiveUsageReport) => void
+}
+
+/** One reply's usage, passed on for charging. */
+export interface LiveUsageReport {
+  sessionId: string
+  /** The provider's id for the reply: each is counted once. */
+  responseId: string
+  /** The provider's usage numbers for the reply, as given. */
+  usage: Record<string, unknown>
 }
 
 export interface LiveOptions {
@@ -219,7 +234,11 @@ export async function startLive(opts: LiveOptions): Promise<LiveHandle> {
         opts.onReply?.(caption.trim())
         log({ kind: 'reply', detail: caption.trim().slice(0, 300) })
       }
-      const response = (ev['response'] ?? {}) as { output?: Array<Record<string, unknown>> }
+      const response = (ev['response'] ?? {}) as { id?: unknown; usage?: unknown; output?: Array<Record<string, unknown>> }
+      // Every reply (finished or cut short) is charged from what the provider says it used.
+      if (sessionId && typeof response.id === 'string' && response.usage && typeof response.usage === 'object') {
+        try { opts.endpoints.usage?.({ sessionId, responseId: response.id, usage: response.usage as Record<string, unknown> }) } catch { /* never stops the conversation */ }
+      }
       const calls = (response.output ?? []).filter((o) => o['type'] === 'function_call')
       if (calls.length) {
         setState('thinking')

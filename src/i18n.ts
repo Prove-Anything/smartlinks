@@ -23,6 +23,11 @@
 //   }
 //   const t = useT();  t('contacts.add')  t('contacts.count', { count: 3 })
 //
+// An app mounted INSIDE another app's page (a container or widget in Portal, a panel in Studio) shares
+// that page's SDK, so `i18n.t` there reads the HOST's words, fetched from beside the host's page. Such an
+// app keeps its own words with `i18n.forApp` instead: its own catalogs, fetched from its own bundle,
+// following the page's language. See forApp below.
+//
 // Catalog format (the same shape i18next uses, so files move between tools):
 //   { "contacts": { "add": "Add contact", "count_one": "{{count}} contact", "count_other": "{{count}} contacts" } }
 //   Nested keys are read with dots. `{{name}}` is replaced from the values. With `count`, the plural
@@ -202,7 +207,11 @@ export async function init(options: I18nInitOptions = {}): Promise<void> {
   }
   current = normalizeLanguage(options.language) || detectLanguage(options.languages)
   listen()
-  await Promise.all([fetchCatalog(source), current === source ? null : fetchCatalog(current)])
+  await Promise.all([
+    fetchCatalog(source),
+    current === source ? null : fetchCatalog(current),
+    ...Array.from(appSets, (set) => fetchAppCatalog(set, current)),
+  ])
   setPageLanguage(current)
   emit()
 }
@@ -211,7 +220,8 @@ export async function init(options: I18nInitOptions = {}): Promise<void> {
 export async function setLanguage(lang: string): Promise<void> {
   const next = normalizeLanguage(lang)
   if (!next || next === current) return
-  await fetchCatalog(next)
+  // The page's words and every app's own (forApp), so the whole page switches in one step.
+  await Promise.all([fetchCatalog(next), ...Array.from(appSets, (set) => fetchAppCatalog(set, next))])
   current = next
   setPageLanguage(current)
   emit()
@@ -306,6 +316,176 @@ export const format = {
   money: (minor: number, currency: string): string => formatMinor(minor, currency, current),
 }
 
+// ---------------------------------------------------------------------------------------------------
+// One app's own words, when it shares a page with other apps.
+
+export interface AppWordsOptions {
+  /** This app's English (and any other languages it bundles), keyed by language. */
+  catalogs?: Record<string, Catalog>
+  /**
+   * The URL of the app's own code: pass `import.meta.url`. Its catalogs are fetched from `i18n/` beside
+   * the bundle (a page chunk under `assets/` looks one folder up), so a container mounted in Portal reads
+   * its own `fr.json`, not Portal's. In a dev server, where the code isn't in a bundle, the page's own
+   * `i18n/` folder is tried next.
+   */
+  moduleUrl?: string
+  /** Where the catalogs are, when you know exactly (overrides moduleUrl). */
+  baseUrl?: string
+  /** The app's source language. Default 'en'. */
+  sourceLanguage?: string
+}
+
+export interface AppWords {
+  /** Loads this app's words for the language in use. Await it (or wait on `snapshot`) before first render. */
+  ready: Promise<void>
+  /** Translate with this app's words, in the page's language. Same rules as `i18n.t`. */
+  t: typeof t
+  /** Is there a translation for `key` in the language in use (not just the English fallback)? */
+  has: (key: string) => boolean
+  /** The page's language (shared by every app on the page). */
+  language: () => string
+  /** Language or catalog changes. For useSyncExternalStore. */
+  subscribe: (fn: () => void) => () => void
+  /** Changes on every language or catalog change. */
+  snapshot: () => number
+}
+
+interface AppSet {
+  bases: string[]
+  source: string
+  supplied: Map<string, Catalog>
+  loaded: Map<string, Catalog>
+  fetching: Map<string, Promise<void>>
+}
+const appSets = new Set<AppSet>()
+
+const withSlash = (u: string): string => (u.endsWith('/') ? u : `${u}/`)
+
+/** Where an app's catalogs may be, in order: an exact base, else beside its bundle, else beside the page. */
+function appBases(options: AppWordsOptions): string[] {
+  if (options.baseUrl) return [withSlash(options.baseUrl)]
+  const out: string[] = []
+  if (options.moduleUrl) {
+    try {
+      const folder = new URL('.', options.moduleUrl)
+      // Vite puts a page's chunks in assets/; the catalogs are beside the page, one folder up.
+      const home = /\/assets\/$/.test(folder.pathname) ? new URL('..', folder) : folder
+      out.push(new URL('i18n/', home).toString())
+    } catch { /* not a URL */ }
+  }
+  try {
+    out.push(new URL('i18n/', document.baseURI).toString())
+  } catch {
+    if (!out.length) out.push('i18n/')
+  }
+  return Array.from(new Set(out))
+}
+
+async function fetchAppCatalog(set: AppSet, lang: string): Promise<void> {
+  const known = (name: string) => set.supplied.has(name) || set.loaded.has(name)
+  if (candidates(lang).some(known)) return
+  const pending = set.fetching.get(lang)
+  if (pending) return pending
+  const job = (async () => {
+    for (const name of candidates(lang)) {
+      for (const at of set.bases) {
+        try {
+          const res = await fetch(`${at}${name}.json`, { cache: 'default' })
+          if (!res.ok) continue
+          const type = res.headers.get('content-type') || ''
+          if (type && !type.includes('json')) continue // a host's index page isn't a catalog
+          const data = (await res.json()) as Catalog
+          if (data && typeof data === 'object') {
+            set.loaded.set(name, data)
+            return
+          }
+        } catch { /* not there, or offline: try the next place */ }
+      }
+    }
+  })().finally(() => { set.fetching.delete(lang) })
+  set.fetching.set(lang, job)
+  return job
+}
+
+function appCatalogFor(set: AppSet, lang: string): Catalog | undefined {
+  for (const name of candidates(lang)) {
+    const cat = set.supplied.get(name) || set.loaded.get(name)
+    if (cat) return cat
+  }
+  return undefined
+}
+
+function appFind(set: AppSet, lang: string, key: string, count?: number): string | undefined {
+  const cat = appCatalogFor(set, lang)
+  if (typeof count === 'number') {
+    const form = lookup(cat, `${key}_${pluralCategory(lang, count)}`) ?? lookup(cat, `${key}_other`)
+    if (form !== undefined) return form
+  }
+  return lookup(cat, key)
+}
+
+function fill(text: string, values?: Record<string, unknown>): string {
+  if (!values) return text
+  return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name: string) => {
+    const v = values[name]
+    if (v === undefined || v === null) return m
+    return typeof v === 'number' ? v.toLocaleString(current) : String(v)
+  })
+}
+
+/**
+ * One app's own words, kept apart from the page's. Use it in any code that may run inside another app's
+ * page: a container or widget mounted by Portal or Hub, a panel in Studio. There the SDK is the host's, so
+ * `i18n.t` reads the host's words and `i18n.init` would fetch from beside the host's page.
+ *
+ *   // src/i18n.ts
+ *   import en from '../public/i18n/en.json'
+ *   export const words = i18n.forApp({ catalogs: { en }, moduleUrl: import.meta.url })
+ *   export function useT() {
+ *     useSyncExternalStore(words.subscribe, words.snapshot)
+ *     return words.t
+ *   }
+ *
+ * The language stays the page's: the host sets it (`i18n.setLanguage`, or its `smartlinks:language`
+ * message), and every app's words follow, each loading its own catalog first. Never throws: with nothing
+ * found, `t` returns the app's English, then the key.
+ */
+export function forApp(options: AppWordsOptions = {}): AppWords {
+  const set: AppSet = {
+    bases: appBases(options),
+    source: normalizeLanguage(options.sourceLanguage) || 'en',
+    supplied: new Map(),
+    loaded: new Map(),
+    fetching: new Map(),
+  }
+  if (options.catalogs) for (const [lang, cat] of Object.entries(options.catalogs)) {
+    set.supplied.set(normalizeLanguage(lang) || lang, cat)
+  }
+  appSets.add(set)
+  listen()
+  const ready = Promise.all([fetchAppCatalog(set, set.source), fetchAppCatalog(set, current)])
+    .then(() => { emit() })
+    .catch(() => undefined)
+
+  const appT: typeof t = (key, values) => {
+    const count = values && typeof values.count === 'number' ? values.count : undefined
+    const text = appFind(set, current, key, count)
+      ?? (current === set.source ? undefined : appFind(set, set.source, key, count))
+      ?? values?.defaultValue
+      ?? key
+    return fill(text, values)
+  }
+
+  return {
+    ready,
+    t: appT,
+    has: (key) => appFind(set, current, key) !== undefined,
+    language,
+    subscribe,
+    snapshot,
+  }
+}
+
 /** Forget loaded catalogs and listeners (tests). */
 export function _reset(): void {
   source = 'en'
@@ -314,5 +494,6 @@ export function _reset(): void {
   loaded.clear()
   supplied.clear()
   listeners.clear()
+  appSets.clear()
   version = 0
 }

@@ -52,7 +52,7 @@ export type { SharedDependency, HostSharedDependencies } from './shared-dependen
 // Built-in AI tool catalog (design-time discovery of the core agentic toolset)
 // The customer guide, what's on screen for AI, and the live client (ai.guide / ai.content / ai.live).
 export type { GuideSurface, GuideInfo, ScreenContent, GuideWhere, GuideNavigate, GuideCard, GuideStartOptions } from './api/aiGuide'
-export type { LiveState, LiveHandle, LiveOptions, LiveEndpoints, LiveEvent, LiveMintReply, LiveToolReply, LiveToolHandler } from './live'
+export type { LiveState, LiveHandle, LiveOptions, LiveEndpoints, LiveEvent, LiveMintReply, LiveToolReply, LiveToolHandler, LiveUsageReport } from './live'
 // API versions: the contract this SDK release is built for, and the headers that carry it (docs/api-versions.md)
 // Walking lists: every list returns { items, nextCursor, count? } (docs/lists.md)
 export { each, all } from './list'
