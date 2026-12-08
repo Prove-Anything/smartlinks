@@ -1,5 +1,5 @@
-import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, Membership, SubscriptionListParams, SubscriptionGrantInput, SubscriptionPage, PlanGrants } from '../types/subscriptions.js';
-export declare namespace subscriptions {
+import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListParams, SubscriptionGrantInput, SubscriptionPage, PlanGrants } from '../types/memberships.js';
+export declare namespace memberships {
     /** Plans open to new members, each with its prices (monthly, yearly, one-off). */
     function plans(collectionId: string): Promise<PublicPlan[]>;
     /**
@@ -8,9 +8,9 @@ export declare namespace subscriptions {
      *
      * @example
      * ```typescript
-     * const plans = await subscriptions.plans(collectionId)
+     * const plans = await memberships.plans(collectionId)
      * const yearly = plans[0].prices.find((p) => p.interval === 'year')
-     * const { checkoutUrl } = await subscriptions.start(collectionId, {
+     * const { checkoutUrl } = await memberships.start(collectionId, {
      *   priceId: yearly.id,
      *   successUrl: `${location.origin}/welcome`,
      *   cancelUrl: `${location.origin}/join`,
@@ -75,19 +75,19 @@ export declare namespace subscriptions {
         function removePrice(collectionId: string, priceId: string): Promise<{
             ok: true;
         }>;
-        /** Memberships, newest first, with each one's plan. */
-        function list(collectionId: string, params?: SubscriptionListParams): Promise<SubscriptionPage<Membership>>;
-        function get(collectionId: string, subscriptionId: string): Promise<Membership>;
+        /** Subscriptions (who is on which plan), newest first, with each one's plan. */
+        function list(collectionId: string, params?: SubscriptionListParams): Promise<SubscriptionPage<PlanSubscription>>;
+        function get(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
         /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */
-        function grant(collectionId: string, input: SubscriptionGrantInput): Promise<Membership>;
+        function grant(collectionId: string, input: SubscriptionGrantInput): Promise<PlanSubscription>;
         /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
         function cancel(collectionId: string, subscriptionId: string, opts?: {
             atPeriodEnd?: boolean;
-        }): Promise<Membership>;
-        function resume(collectionId: string, subscriptionId: string): Promise<Membership>;
-        function change(collectionId: string, subscriptionId: string, priceId: string): Promise<Membership>;
+        }): Promise<PlanSubscription>;
+        function resume(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
+        function change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription>;
         /** End now. A paid one is stopped in Stripe at once (no refund is made here). */
-        function end(collectionId: string, subscriptionId: string): Promise<Membership>;
+        function end(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
         /** Re-apply what the plan grants now (after the plan's grants were changed). */
         function reapply(collectionId: string, subscriptionId: string): Promise<{
             level?: string | null;

@@ -738,29 +738,29 @@ export interface ServerFunctionSl {
         send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult>;
     };
     /**
-     * Memberships (`sl:subscriptions:read` / `sl:subscriptions:write`): plans, and who holds which. Check a
+     * Memberships (`sl:memberships:read` / `sl:memberships:write`): plans, and who holds which. Check a
      * members-only page with `memberOf()` (the caller, or `{ contactId | userId }`). Write: grant a plan by hand
      * (free, honorary, paid another way), end or cancel one. Joining with a payment is always the member's own
-     * Stripe checkout (`subscriptions.start` in the browser), never here. docs/memberships.md.
+     * Stripe checkout (`memberships.start` in the browser), never here. docs/memberships.md.
      */
-    subscriptions: {
-        plans(): Promise<Array<import('./subscriptions.js').Plan & {
-            prices: import('./subscriptions.js').PlanPrice[];
+    memberships: {
+        plans(): Promise<Array<import('./memberships.js').Plan & {
+            prices: import('./memberships.js').PlanPrice[];
         }>>;
-        list(params?: import('./subscriptions.js').SubscriptionListParams): Promise<import('./subscriptions.js').SubscriptionPage<import('./subscriptions.js').Membership>>;
-        get(subscriptionId: string): Promise<import('./subscriptions.js').Membership | null>;
-        mine(): Promise<import('./subscriptions.js').Membership[]>;
+        list(params?: import('./memberships.js').SubscriptionListParams): Promise<import('./memberships.js').SubscriptionPage<import('./memberships.js').PlanSubscription>>;
+        get(subscriptionId: string): Promise<import('./memberships.js').PlanSubscription | null>;
+        mine(): Promise<import('./memberships.js').PlanSubscription[]>;
         memberOf(who?: {
             contactId?: string;
             userId?: string;
-        }): Promise<import('./subscriptions.js').MembershipStatus>;
-        grant(input: import('./subscriptions.js').SubscriptionGrantInput): Promise<import('./subscriptions.js').Membership>;
+        }): Promise<import('./memberships.js').MembershipStatus>;
+        grant(input: import('./memberships.js').SubscriptionGrantInput): Promise<import('./memberships.js').PlanSubscription>;
         end(subscriptionId: string, opts?: {
             reason?: string;
-        }): Promise<import('./subscriptions.js').Membership>;
+        }): Promise<import('./memberships.js').PlanSubscription>;
         cancel(subscriptionId: string, opts?: {
             atPeriodEnd?: boolean;
-        }): Promise<import('./subscriptions.js').Membership>;
+        }): Promise<import('./memberships.js').PlanSubscription>;
         reapply(who: {
             contactId?: string;
             userId?: string;

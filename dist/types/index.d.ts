@@ -46,7 +46,7 @@ export * from "./appObjects.js";
 export * from "./bookings.js";
 export * from "./shop.js";
 export * from "./payments.js";
-export * from "./subscriptions.js";
+export * from "./memberships.js";
 export * from "./loyalty.js";
 export * from "./translations.js";
 export * from "./integrations.js";

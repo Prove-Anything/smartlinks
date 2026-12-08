@@ -1,6 +1,6 @@
-// src/api/subscriptions.ts
+// src/api/memberships.ts
 // Memberships — see docs/memberships.md. A site's join page and "my membership" use the public calls (signed in
-// to join or manage); the Memberships app and Studio use `subscriptions.admin`. Prices and "paid" are never
+// to join or manage); the Memberships app and Studio use `memberships.admin`. Prices and "paid" are never
 // taken from the browser: Stripe's webhook makes the membership, and the platform applies what it grants
 // (the member's `level` and user groups).
 import { request, post, put, patch, del } from '../http.js';
@@ -18,22 +18,22 @@ function qs(params) {
     }
     return parts.length ? `?${parts.join('&')}` : '';
 }
-export var subscriptions;
-(function (subscriptions) {
+export var memberships;
+(function (memberships) {
     /** Plans open to new members, each with its prices (monthly, yearly, one-off). */
     async function plans(collectionId) {
         return request(`${pub(collectionId)}/plans`);
     }
-    subscriptions.plans = plans;
+    memberships.plans = plans;
     /**
      * Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a
      * membership belongs to an account). The membership exists once Stripe confirms the payment.
      *
      * @example
      * ```typescript
-     * const plans = await subscriptions.plans(collectionId)
+     * const plans = await memberships.plans(collectionId)
      * const yearly = plans[0].prices.find((p) => p.interval === 'year')
-     * const { checkoutUrl } = await subscriptions.start(collectionId, {
+     * const { checkoutUrl } = await memberships.start(collectionId, {
      *   priceId: yearly.id,
      *   successUrl: `${location.origin}/welcome`,
      *   cancelUrl: `${location.origin}/join`,
@@ -45,12 +45,12 @@ export var subscriptions;
     async function start(collectionId, input) {
         return post(`${pub(collectionId)}/start`, input);
     }
-    subscriptions.start = start;
+    memberships.start = start;
     /** The signed-in member's memberships, newest first (ended ones too: check `live`). */
     async function mine(collectionId) {
         return request(`${pub(collectionId)}/mine`);
     }
-    subscriptions.mine = mine;
+    memberships.mine = mine;
     /**
      * Cancel: it ends at the end of the paid period, and access stays until then. A one-off plan or a staff
      * grant ends now. Undo with `resume` before the period ends.
@@ -58,12 +58,12 @@ export var subscriptions;
     async function cancel(collectionId, subscriptionId) {
         return post(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/cancel`, {});
     }
-    subscriptions.cancel = cancel;
+    memberships.cancel = cancel;
     /** Undo a cancel before the period ends. @throws `NOT_CANCELLING` */
     async function resume(collectionId, subscriptionId) {
         return post(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/resume`, {});
     }
-    subscriptions.resume = resume;
+    memberships.resume = resume;
     /**
      * Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference.
      * Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
@@ -71,12 +71,12 @@ export var subscriptions;
     async function change(collectionId, subscriptionId, priceId) {
         return post(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/change`, { priceId });
     }
-    subscriptions.change = change;
+    memberships.change = change;
     /** Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING` */
     async function billingLink(collectionId, subscriptionId, returnUrl) {
         return post(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/billing`, { returnUrl });
     }
-    subscriptions.billingLink = billingLink;
+    memberships.billingLink = billingLink;
     /**
      * Format a plan price for people, in the page's language unless `locale` says otherwise:
      * "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
@@ -84,7 +84,7 @@ export var subscriptions;
     function describePrice(p, locale) {
         return describeRecurring(p, locale);
     }
-    subscriptions.describePrice = describePrice;
+    memberships.describePrice = describePrice;
     /** The business's side: plans, prices and members (collection admins). Payments use the shop's Stripe set-up. */
     let admin;
     (function (admin) {
@@ -129,7 +129,7 @@ export var subscriptions;
             return del(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`);
         }
         admin.removePrice = removePrice;
-        /** Memberships, newest first, with each one's plan. */
+        /** Subscriptions (who is on which plan), newest first, with each one's plan. */
         async function list(collectionId, params) {
             return request(`${adm(collectionId)}/subscriptions${qs(params)}`);
         }
@@ -166,5 +166,5 @@ export var subscriptions;
             return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/reapply`, {});
         }
         admin.reapply = reapply;
-    })(admin = subscriptions.admin || (subscriptions.admin = {}));
-})(subscriptions || (subscriptions = {}));
+    })(admin = memberships.admin || (memberships.admin = {}));
+})(memberships || (memberships = {}));

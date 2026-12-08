@@ -1,4 +1,4 @@
-// src/types/subscriptions.ts
+// src/types/memberships.ts
 // Memberships: plans, their prices, and subscriptions — see docs/memberships.md.
 //
 // A PLAN is what members pay for (never a product). A SUBSCRIPTION is one person's membership of a plan,

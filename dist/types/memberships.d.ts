@@ -107,7 +107,7 @@ export interface PublicPlan {
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended';
 /** `stripe`: paid. `manual`: granted by staff (free, honorary, paid another way). */
 export type SubscriptionSource = 'stripe' | 'manual';
-export interface Membership {
+export interface PlanSubscription {
     id: string;
     collectionId: string;
     contactId: string | null;
@@ -137,7 +137,7 @@ export interface Membership {
         term: PlanTerm;
     };
 }
-/** A member's own membership, as `subscriptions.mine` returns it. */
+/** A member's own subscription, as `memberships.mine` returns it. */
 export interface MySubscription {
     id: string;
     planId: string;
@@ -189,9 +189,9 @@ export interface SubscriptionPage<T> {
     limit: number;
     offset: number;
 }
-/** Someone's live memberships and the level they give (server functions: `ctx.sl.subscriptions.memberOf`). */
+/** Someone's live memberships and the level they give (server functions: `ctx.sl.memberships.memberOf`). */
 export interface MembershipStatus {
     member: boolean;
     level: string | null;
-    subscriptions: Membership[];
+    subscriptions: PlanSubscription[];
 }
