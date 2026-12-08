@@ -313,7 +313,7 @@ admin API fires the flow automatically — no manual run needed.
 | `integrations.createFlow(collectionId, input)` | `POST /integrations/flows` |
 | `integrations.getFlow(collectionId, id)` | `GET /integrations/flows/:id` |
 | `integrations.updateFlow(collectionId, id, input)` | `PUT /integrations/flows/:id` |
-| `integrations.deleteFlow(collectionId, id)` | `DELETE /integrations/flows/:id` |
+| `integrations.removeFlow(collectionId, id)` | `DELETE /integrations/flows/:id` |
 | `integrations.runFlow(collectionId, id, opts?)` | `POST /integrations/flows/:id/run` |
 | `secrets.list(collectionId, query?)` | `GET /secrets` |
 | `secrets.set(collectionId, input)` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.put`, see server-functions.md) |

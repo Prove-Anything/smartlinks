@@ -71,6 +71,7 @@ import type {
 } from "../types/ai"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 // Re-export types for backwards compatibility
 export type {
@@ -359,9 +360,9 @@ namespace aiInternal {
     }
 
     /** Archive (soft-delete) a session. */
-    export async function clear(collectionId: string, id: string): Promise<{ ok: boolean; id: string }> {
+    export async function remove(collectionId: string, id: string): Promise<Deleted> {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
-      return del<{ ok: boolean; id: string }>(path)
+      return del<Deleted>(path)
     }
   }
 
@@ -470,9 +471,9 @@ namespace aiInternal {
     /**
      * Clear session history
      */
-    export async function clearSession(collectionId: string, sessionId: string): Promise<{ success: boolean }> {
+    export async function clearSession(collectionId: string, sessionId: string): Promise<Deleted> {
       const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/session/${encodeURIComponent(sessionId)}`
-      return del<{ success: boolean }>(path)
+      return del<Deleted>(path)
     }
 
     /**
@@ -514,9 +515,10 @@ namespace aiInternal {
         return post<AiSession>(path, { items, usage: opts?.usage })
       }
 
-      export async function clear(collectionId: string, id: string): Promise<{ ok: boolean; id: string }> {
+      /** Archive (soft-delete) a session. */
+      export async function remove(collectionId: string, id: string): Promise<Deleted> {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
-        return del<{ ok: boolean; id: string }>(path)
+        return del<Deleted>(path)
       }
     }
 
@@ -706,8 +708,14 @@ export const ai = {
     list: aiInternal.models.list,
     get: aiInternal.models.get,
   },
+  /** Saved assistant conversations (admin): create one, then pass its id as `session_id` to `ai.chat.responses.create`. */
   sessions: {
     stats: aiInternal.sessions.stats,
+    create: aiInternal.sessions.create,
+    list: aiInternal.sessions.list,
+    get: aiInternal.sessions.get,
+    append: aiInternal.sessions.append,
+    remove: aiInternal.sessions.remove,
   },
   rateLimit: {
     reset: aiInternal.rateLimit.reset,
@@ -724,6 +732,14 @@ export const ai = {
     getSession: aiInternal.publicClient.getSession,
     clearSession: aiInternal.publicClient.clearSession,
     getRateLimit: aiInternal.publicClient.getRateLimit,
+    /** Saved conversations for a visitor: `scope: 'owner'` belongs to the signed-in person, `'public'` to whoever holds the id. */
+    sessions: {
+      create: aiInternal.publicClient.sessions.create,
+      list: aiInternal.publicClient.sessions.list,
+      get: aiInternal.publicClient.sessions.get,
+      append: aiInternal.publicClient.sessions.append,
+      remove: aiInternal.publicClient.sessions.remove,
+    },
   },
   voice: {
     isSupported: aiInternal.voice.isSupported,

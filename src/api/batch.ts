@@ -9,6 +9,7 @@ import {
 } from "../types/batch"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace batch {
   // Admin CRUD operations
@@ -108,20 +109,20 @@ export namespace batch {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param batchId - Identifier of the batch
-   * @returns Promise resolving to void
+   * @returns Promise resolving to `{ id, deleted: true }`
    * @throws ErrorResponse if the request fails
    */
   export async function remove(
     collectionId: string,
     productId: string,
     batchId: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
       productId
     )}/batch/${encodeURIComponent(batchId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   // Public read-only operation
@@ -133,7 +134,7 @@ export namespace batch {
    * @returns Promise resolving to a BatchResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function getPublic(
+  export async function publicGet(
     collectionId: string,
     productId: string,
     batchId: string
@@ -151,9 +152,9 @@ export namespace batch {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param batchId - Identifier of the batch
-   * @param startIndex - Starting index for pagination (default: 0)
-   * @param count - Number of serial numbers to retrieve (default: 10)
-   * @returns Promise resolving to serial number data
+   * @param startIndex - Not used: the codes always carry on from the batch's own counter
+   * @param count - Number of serial codes to hand out (default: 10)
+   * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
    * @throws ErrorResponse if the request fails
    */
   export async function getSN(
@@ -162,13 +163,13 @@ export namespace batch {
     batchId: string,
     startIndex: number = 0,
     count: number = 10
-  ): Promise<any> {
+  ): Promise<string[]> {
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString()
     })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/getSN?${queryParams}`
-    return request<any>(path)
+    return request<string[]>(path)
   }
 
   /**
@@ -177,7 +178,8 @@ export namespace batch {
    * @param productId - Identifier of the parent product
    * @param batchId - Identifier of the batch
    * @param codeId - The serial number code to look up
-   * @returns Promise resolving to serial number lookup data
+   * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+   *   null when it is not one of this batch's codes
    * @throws ErrorResponse if the request fails
    */
   export async function lookupSN(
@@ -185,9 +187,9 @@ export namespace batch {
     productId: string,
     batchId: string,
     codeId: string
-  ): Promise<any> {
+  ): Promise<number | null> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/lookupSN/${encodeURIComponent(codeId)}`
-    return request<any>(path)
+    return request<number | null>(path)
   }
 
   /**
@@ -283,20 +285,20 @@ export namespace batch {
    * @example
    * ```typescript
    * // The tags assigned to a batch, 200 at a time
-   * let page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+   * let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
    * console.log(`Batch has ${page.count} tags assigned`)
    * page.items.forEach(tag => {
    *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
    * })
    * while (page.nextCursor) {
-   *   page = await batch.getBatchTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+   *   page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
    * }
    *
    * // Get tags from a specific claim set
-   * const claimSetTags = await batch.getBatchTags('coll_123', 'BATCH-2024-001', '000001')
+   * const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001')
    * ```
    */
-  export async function getBatchTags(
+  export async function listTags(
     collectionId: string,
     batchId: string,
     claimSetId?: string,

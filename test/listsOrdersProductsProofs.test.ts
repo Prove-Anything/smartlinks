@@ -173,7 +173,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme?includeDeleted=true'])
     assert.deepEqual(await loyalty.publicList('c1'), schemes)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme'])
-    assert.deepEqual(await loyalty.publicGetMe('c1'), schemes)
+    assert.deepEqual(await loyalty.publicListMine('c1'), schemes)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme/me'])
 
     await loyalty.listEarningRules('c1', 'sch1')
@@ -184,9 +184,9 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     const members = answer({ items: [{ id: 'm1', balance: 40 }], nextCursor: 'next-1' })
     assert.deepEqual(await loyalty.listMembers('c1', 'sch1', { limit: 100 }), members)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme/sch1/member?limit=100'])
-    await loyalty.getMemberHistory('c1', 'sch1', 'ct1', { limit: 20, cursor: 'next-1' })
+    await loyalty.listMemberHistory('c1', 'sch1', 'ct1', { limit: 20, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme/sch1/member/ct1/history?limit=20&cursor=next-1'])
-    await loyalty.publicGetMineHistory('c1', 'sch1', { cursor: 'next-2' })
+    await loyalty.publicListMineHistory('c1', 'sch1', { cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme/sch1/member/me/history?cursor=next-2'])
   })
 
@@ -197,7 +197,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     await order.list('c1', { cursor: 'next-1', expand: ['items'] })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders?cursor=next-1&expand=items'])
 
-    await order.getItems('c1', 'o1', { limit: 100, cursor: 'next-2' })
+    await order.listItems('c1', 'o1', { limit: 100, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
     assert.deepEqual(await order.query('c1', { query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
@@ -205,12 +205,12 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 
     const scans = answer({ items: [{ codeId: 'TAG1', timestamp: '2026-11-01T10:00:00Z' }], nextCursor: null, orderRef: 'ORD-1', orderId: 'o1' })
-    const timeline = await order.getTimeline('c1', 'o1', { isAdmin: true, limit: 500 })
+    const timeline = await order.listTimeline('c1', 'o1', { isAdmin: true, limit: 500 })
     assert.deepEqual(timeline, scans)
     assert.equal(timeline.orderRef, 'ORD-1')
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/timeline'])
     assert.deepEqual(last().body, { isAdmin: true, limit: 500 })
-    assert.deepEqual(await order.getLocationHistory('c1', 'o1', { limit: 100 }), scans)
+    assert.deepEqual(await order.listLocationHistory('c1', 'o1', { limit: 100 }), scans)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/locations'])
   })
 
@@ -242,11 +242,11 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     const all = answer({ items: [{ id: 'pr1', productId: 'p1' }], nextCursor: null })
     assert.deepEqual(await proof.list('c1', { expand: ['product'] }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/proof?expand=product'])
-    assert.deepEqual(await proof.getByUser('c1', 'u1'), all)
+    assert.deepEqual(await proof.listByUser('c1', 'u1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/proof/findByUser/u1'])
-    assert.deepEqual(await proof.getByProduct('c1', 'p1'), all)
+    assert.deepEqual(await proof.listByProduct('c1', 'p1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/proof'])
-    assert.deepEqual(await proof.getByBatch('c1', 'p1', 'b1'), all)
+    assert.deepEqual(await proof.listByBatch('c1', 'p1', 'b1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/batch/b1/proof'])
 
     assert.deepEqual(await proof.findByProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)

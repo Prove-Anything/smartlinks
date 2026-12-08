@@ -1,18 +1,22 @@
 import { request, post, put, del } from "../http";
 import type { ListResult, ListOptions } from "../types/list";
+import type { Form } from "../types/form";
 import { listQuery } from "../list";
+import type { Deleted } from "../types/common";
 
 export namespace form {
   /**
-   * Get a single form by ID for a collection.
+   * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
+   * and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your
+   * form holds for typed fields: `form.get<MyForm>(…)`.
    * @param collectionId – The collection identifier
    * @param formId – The form identifier
    * @param admin – If true, use admin endpoint; otherwise, use public
    */
-  export async function get(collectionId: string, formId: string, admin?: boolean): Promise<any> {
+  export async function get<T = any>(collectionId: string, formId: string, admin?: boolean): Promise<Form<T>> {
     const base = admin ? '/admin' : '/public';
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-    return request<any>(path);
+    return request<Form<T>>(path);
   }
 
   /**
@@ -38,22 +42,24 @@ export namespace form {
   /**
    * Create a new form for a collection (admin only).
    * @param collectionId – The collection identifier
-   * @param data – The form data
+   * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
+   *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
    */
-  export async function create(collectionId: string, data: any): Promise<any> {
+  export async function create<T = any>(collectionId: string, data: T): Promise<Form<T>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
-    return post<any>(path, data);
+    return post<Form<T>>(path, data);
   }
 
   /**
    * Update a form for a collection (admin only).
    * @param collectionId – The collection identifier
    * @param formId – The form identifier
-   * @param data – The form data
+   * @param data – The keys to change: each one replaces what is stored under it (a nested object is
+   *   replaced whole). An id that does not exist yet makes a new form with that id.
    */
-  export async function update(collectionId: string, formId: string, data: any): Promise<any> {
+  export async function update<T = any>(collectionId: string, formId: string, data: Partial<T>): Promise<Form<T>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-    return put<any>(path, data);
+    return put<Form<T>>(path, data);
   }
 
   /**
@@ -61,8 +67,8 @@ export namespace form {
    * @param collectionId – The collection identifier
    * @param formId – The form identifier
    */
-  export async function remove(collectionId: string, formId: string): Promise<void> {
+  export async function remove(collectionId: string, formId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-    return del<void>(path);
+    return del<Deleted>(path);
   }
 }

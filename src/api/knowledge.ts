@@ -6,6 +6,7 @@ import type {
 } from "../types/knowledge"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * Knowledge search: make a collection's content searchable by meaning and keywords, for people and for AI.
@@ -64,8 +65,8 @@ export namespace knowledge {
   }
 
   /** Delete a set with its sources and passages (admin). */
-  export async function deleteSet(collectionId: string, set: string): Promise<{ deleted: boolean }> {
-    return del(`${adm(collectionId)}/sets/${enc(set)}`)
+  export async function removeSet(collectionId: string, set: string): Promise<Deleted> {
+    return del<Deleted>(`${adm(collectionId)}/sets/${enc(set)}`)
   }
 
   /**
@@ -91,8 +92,8 @@ export namespace knowledge {
     return patch(`${adm(collectionId)}/sources/${enc(sourceId)}`, body)
   }
 
-  export async function deleteSource(collectionId: string, sourceId: string): Promise<{ deleted: boolean }> {
-    return del(`${adm(collectionId)}/sources/${enc(sourceId)}`)
+  export async function removeSource(collectionId: string, sourceId: string): Promise<Deleted> {
+    return del<Deleted>(`${adm(collectionId)}/sources/${enc(sourceId)}`)
   }
 
   /** Read a source again now (`force` re-splits even if it hasn't changed) (admin). */

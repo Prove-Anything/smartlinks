@@ -15,10 +15,10 @@ export namespace config {
    *
    * @example
    * ```typescript
-   * const { items: fields } = await config.getFields()
+   * const { items: fields } = await config.listFields()
    * ```
    */
-  export async function getFields(): Promise<ListResult<FieldDefinition>> {
+  export async function listFields(): Promise<ListResult<FieldDefinition>> {
     return request<ListResult<FieldDefinition>>("/public/config/fields")
   }
 
@@ -32,10 +32,10 @@ export namespace config {
    *
    * @example
    * ```typescript
-   * const { items: proofTypes } = await config.getProofTypes()
+   * const { items: proofTypes } = await config.listProofTypes()
    * ```
    */
-  export async function getProofTypes(): Promise<ListResult<ProofTypeDefinition>> {
+  export async function listProofTypes(): Promise<ListResult<ProofTypeDefinition>> {
     return request<ListResult<ProofTypeDefinition>>("/public/config/proofTypes")
   }
 

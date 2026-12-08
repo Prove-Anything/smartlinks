@@ -69,10 +69,3 @@ export interface UpdateCrateRequest {
  * Response from updating a crate.
  */
 export interface UpdateCrateResponse extends Crate {}
-
-/**
- * Response from deleting a crate.
- */
-export interface DeleteCrateResponse {
-  success: boolean
-}

@@ -6,11 +6,11 @@ import {
   CreateCrateResponse,
   UpdateCrateRequest,
   UpdateCrateResponse,
-  DeleteCrateResponse,
   ListCratesRequest
 } from "../types/crate"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * Crate Management API
@@ -146,7 +146,7 @@ export namespace crate {
    * 
    * @param collectionId - Identifier of the parent collection
    * @param crateId - Crate ID
-   * @returns Promise resolving to a DeleteCrateResponse object
+   * @returns Promise resolving to `{ id, deleted: true }`
    * @throws ErrorResponse if the request fails
    * 
    * @example
@@ -157,8 +157,8 @@ export namespace crate {
   export async function remove(
     collectionId: string,
     crateId: string
-  ): Promise<DeleteCrateResponse> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
-    return del<DeleteCrateResponse>(path)
+    return del<Deleted>(path)
   }
 }

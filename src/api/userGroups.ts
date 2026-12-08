@@ -12,6 +12,7 @@ import type {
 } from "../types/userGroups"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * User groups: named lists of people in a collection, used to say who may do what.
@@ -86,8 +87,8 @@ export namespace userGroups {
   }
 
   /** Delete a user group (admin). Its members lose whatever it allowed. */
-  export async function remove(collectionId: string, userGroupId: string): Promise<UserGroup> {
-    return del<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`)
+  export async function remove(collectionId: string, userGroupId: string): Promise<Deleted> {
+    return del<Deleted>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`)
   }
 
   /**

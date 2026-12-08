@@ -63,6 +63,14 @@ function lists() {
   return out
 }
 
+function deletes() {
+  const all = rows('delete')
+  const out = [`${all.length} functions. \`Deleted\` is \`{ id: string, deleted: true }\`.`, '',
+    '| Function | SDK 2 returned | SDK 3 returns | Note |', '|---|---|---|---|']
+  for (const c of all) out.push(`| ${code(c.name)} | ${code(c.before)} | ${code(c.after)} | ${cell(c.note)} |`)
+  return out
+}
+
 function fill(text, name, lines) {
   const start = `<!-- upgrade-table:${name}:start -->`
   const end = `<!-- upgrade-table:${name}:end -->`
@@ -76,11 +84,12 @@ let after = before
 after = fill(after, 'names', names())
 after = fill(after, 'options', options())
 after = fill(after, 'lists', lists())
+after = fill(after, 'deletes', deletes())
 
 if (check) {
   if (after !== before) { console.error(`docs/upgrading-to-${major}.md is out of date: run "node scripts/upgrade-table.mjs"`); process.exit(1) }
   console.log(`docs/upgrading-to-${major}.md matches upgrade/${major}.json`)
 } else {
   fs.writeFileSync(guidePath, after)
-  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists`)
+  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists, ${rows('delete').length} deletes`)
 }

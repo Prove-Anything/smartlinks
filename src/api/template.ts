@@ -11,6 +11,7 @@ import type {
 } from "../types"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace template {
   // Admin APIs
@@ -20,12 +21,12 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * let page = await template.getAll('coll_123', { limit: 100 })
+   * let page = await template.list('coll_123', { limit: 100 })
    * page.items // Template[]
-   * while (page.nextCursor) page = await template.getAll('coll_123', { limit: 100, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function getAll(collectionId: string, options: ListOptions = {}): Promise<ListResult<Template>> {
+  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<Template>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/template${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<Template>>(path)
   }
@@ -49,10 +50,10 @@ export namespace template {
     return put<Template>(path, data)
   }
 
-  // Delete returns the (soft-deleted) Template per spec
-  export async function del(collectionId: string, templateId: string): Promise<Template> {
+  // Answers { id, deleted: true }; the template is only marked deleted.
+  export async function remove(collectionId: string, templateId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`
-    return httpDel<Template>(path)
+    return httpDel<Deleted>(path)
   }
 
   export async function uploadAsset(
@@ -74,16 +75,16 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await template.getAllowed('coll_123', { limit: 100 })
+   * const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 })
    * items // TemplatePublic[]
    * ```
    */
-  export async function getAllowed(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>> {
+  export async function listAllowed(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/template/getAllowed${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<TemplatePublic>>(path)
   }
 
-  export async function getPublic(collectionId: string, templateId: string): Promise<TemplatePublic> {
+  export async function publicGet(collectionId: string, templateId: string): Promise<TemplatePublic> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/template/${encodeURIComponent(templateId)}`
     return request<TemplatePublic>(path)
   }
@@ -99,11 +100,11 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await template.getAllowedGlobal('coll_123', { limit: 100 })
+   * const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 })
    * items // TemplatePublic[]
    * ```
    */
-  export async function getAllowedGlobal(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>> {
+  export async function listAllowedGlobal(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>> {
     const path = `/public/template/getAllowed/${encodeURIComponent(collectionId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<TemplatePublic>>(path)
   }

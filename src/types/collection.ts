@@ -195,7 +195,7 @@ export interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps
  */
 export type CollectionAccessLevel = 'Owner' | 'Admin' | 'Assigner' | 'Reporter' | 'User' | 'None'
 
-/** A user who has access to a collection (as returned by {@link collection.getUsers}). */
+/** A user who has access to a collection (as returned by {@link collection.listUsers}). */
 export interface CollectionUser {
   /** The user's id (auth uid). */
   uid: string
@@ -241,3 +241,73 @@ export interface CollectionReadiness {
   ready: boolean
   items: ReadinessItem[]
 }
+
+// ── Domains, settings groups and serial codes (collection.registerDomain, getSettings, getSN…) ──────────
+
+/** A site subdomain's state at Cloudflare (its certificate and whether it is live). */
+export interface CustomHostnameStatus {
+  provider: 'cloudflare'
+  /** Cloudflare's id for the custom hostname */
+  id: string
+  hostname: string
+  /** Cloudflare's hostname status, e.g. "pending", "active", "blocked", "moved", "deleted" */
+  status: string
+  /** Cloudflare's certificate status, e.g. "pending_validation", "active"; null when not known */
+  sslStatus: string | null
+  /** The one to show: live, still being set up, or given up */
+  state: 'ACTIVE' | 'PROVISIONING' | 'FAILED'
+  /** The same state in the shape of a Google certificate, for code that reads `managed.state` */
+  managed: { domains: string[]; state: 'ACTIVE' | 'PROVISIONING' | 'FAILED' }
+  /** Validation and verification messages from Cloudflare; empty when there are none */
+  errors: string[]
+}
+
+/** The other half of a site domain (www.x.com and x.com), connected alongside it. */
+export interface DomainOtherHalf {
+  domain: string
+  connected: boolean
+  /** Why not, when connected is false */
+  reason?: 'DOMAIN_TAKEN' | 'DOMAIN_IN_USE' | 'ERROR'
+}
+
+/**
+ * `collection.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
+ * there is one. A site subdomain: its CustomHostnameStatus, with `other` when its other half exists.
+ */
+export type RegisterDomainResponse = Partial<CustomHostnameStatus> & { other?: DomainOtherHalf }
+
+/**
+ * A Google-managed certificate, as Google's Certificate Manager describes it. Passed through from Google:
+ * only the fields relied on are named.
+ */
+export interface GoogleManagedCertificate {
+  /** projects/…/locations/global/certificates/cert-<domain with dashes> */
+  name: string
+  managed?: {
+    domains?: string[]
+    /** "PROVISIONING" | "ACTIVE" | "FAILED" (Google may add others) */
+    state?: string
+    [key: string]: any
+  }
+  [key: string]: any
+}
+
+/**
+ * `collection.getDomainStatus`. A site subdomain answers CustomHostnameStatus (`provider: 'cloudflare'`);
+ * a links domain or a bare site domain answers Google's certificate. Both carry `managed.state`.
+ */
+export type DomainStatus = CustomHostnameStatus | GoogleManagedCertificate
+
+/**
+ * One settings group of a collection. Each feature shapes its own group, so say what yours holds:
+ * `collection.getSettings<MyGroup>(…)`. `id` (the group's name) is always there. Top-level strings whose
+ * key starts with "secret" come back masked; the public read leaves out the top-level `admin`, `owner` and
+ * `systemPrivate` blocks.
+ */
+export type SettingsGroup<T = any> = T & {
+  /** The group's name, as in the address */
+  id: string
+}
+
+/** What a serial code points at: a product (its id), or one item of a product. */
+export type SerialAssignment = string | { productId: string; proofId?: string }

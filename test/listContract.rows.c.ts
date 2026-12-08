@@ -14,6 +14,8 @@ export const ROWS_C: Row[] = [
   // ── ai.ts ──────────────────────────────────────────────────────────────────────────────────────
   { name: 'ai.agent.listTools', whole: true, call: () => SL.ai.agent.listTools(C, { allowCapabilities: 'read', only: 'knowledge.search' }) },
   { name: 'ai.skills.list', whole: true, call: () => SL.ai.skills.list(C) },
+  { name: 'ai.sessions.list', call: (o) => SL.ai.sessions.list(C, { appId: 'a1', ...o }) },
+  { name: 'ai.public.sessions.list', call: (o) => SL.ai.public.sessions.list(C, { appId: 'a1', ...o }) },
 
   // ── dpp.ts ─────────────────────────────────────────────────────────────────────────────────────
   { name: 'dpp.groups', whole: true, call: () => SL.dpp.groups(C) },

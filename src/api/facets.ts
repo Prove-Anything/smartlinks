@@ -17,6 +17,7 @@ import type {
 } from "../types/facets"
 import type { ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 function appendSearchParam(searchParams: URLSearchParams, key: string, value: unknown): void {
   if (value === undefined || value === null) return
@@ -91,9 +92,9 @@ export namespace facets {
   export async function remove(
     collectionId: string,
     facetKey: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -154,9 +155,9 @@ export namespace facets {
     collectionId: string,
     facetKey: string,
     valueKey: string
-  ): Promise<void> {
+  ): Promise<Deleted & { facetKey: string }> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`
-    return del<void>(path)
+    return del<Deleted & { facetKey: string }>(path)
   }
 
   /**

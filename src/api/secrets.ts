@@ -22,6 +22,7 @@ import type {
   ListSecretsQuery,
 } from "../types/integrations"
 import type { ListResult } from "../types/list"
+import type { Deleted } from "../types/common"
 
 function enc(v: string) { return encodeURIComponent(v) }
 function encodeQuery(params: Record<string, any> = {}): string {
@@ -73,8 +74,8 @@ export namespace secrets {
   }
 
   /** Delete this app's secret `name`. DELETE /app/:appId/secrets/:name */
-  export async function removeOwn(collectionId: string, name: string, opts: AppSecretOptions = {}): Promise<{ deleted: boolean }> {
-    return del<{ deleted: boolean }>(`${appBase(collectionId, opts)}/${enc(name)}`)
+  export async function removeOwn(collectionId: string, name: string, opts: AppSecretOptions = {}): Promise<Deleted> {
+    return del<Deleted>(`${appBase(collectionId, opts)}/${enc(name)}`)
   }
 
   /**
@@ -110,7 +111,7 @@ export namespace secrets {
   }
 
   /** Soft-delete a secret. DELETE /secrets/:ref */
-  export async function remove(collectionId: string, ref: string): Promise<{ deleted: boolean }> {
-    return del<{ deleted: boolean }>(`${base(collectionId)}/${enc(ref)}`)
+  export async function remove(collectionId: string, ref: string): Promise<Deleted> {
+    return del<Deleted>(`${base(collectionId)}/${enc(ref)}`)
   }
 }

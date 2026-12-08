@@ -22,6 +22,7 @@ import {
   ResumableStartOptions,
   ResumableUploadHandle,
 } from "../types/asset"
+import type { Deleted } from "../types/common"
 
 export namespace asset {
   function resolveApiUrl(path: string): string {
@@ -338,7 +339,7 @@ export namespace asset {
   /**
    * Remove an asset by id within a scope (admin)
    */
-  export async function remove(options: RemoveAssetOptions): Promise<void> {
+  export async function remove(options: RemoveAssetOptions): Promise<Deleted> {
     const scope = options.scope
     let path: string
     if (scope.type === 'collection') {
@@ -348,7 +349,7 @@ export namespace asset {
     } else {
       path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/product/${encodeURIComponent(scope.productId)}/proof/${encodeURIComponent(scope.proofId)}/asset/${encodeURIComponent(options.assetId)}`
     }
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   // ---------------------------------------------------------------------------
@@ -447,12 +448,12 @@ export namespace asset {
    * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
    * Recoverable via `restoreAdmin` until purge runs.
    */
-  export async function deleteAdmin(options: DeleteAssetOptions): Promise<{ deleted: true }> {
+  export async function removeAdmin(options: DeleteAssetOptions): Promise<Deleted> {
     const params = new URLSearchParams()
     if (typeof options.graceDays === 'number') params.set('graceDays', String(options.graceDays))
     const qs = params.toString()
     const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`
-    return del<{ deleted: true }>(path)
+    return del<Deleted>(path)
   }
 
   /**

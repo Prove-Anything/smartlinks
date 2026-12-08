@@ -271,7 +271,7 @@ if (meta.respectsHostTheme) {
 
 // ---- showing another app's widget: use the host's EmbeddedWidget, for widgets it allows -----------
 // Hosts (Portal, Hub) pass every app an `EmbeddedWidget` prop (docs/widgets.md → "Using another app's
-// widget"). A hand-rolled loader (getWidgets → evaluate the bundle) drifts and breaks; and the host only
+// widget"). A hand-rolled loader (listWidgets → evaluate the bundle) drifts and breaks; and the host only
 // renders first-party widgets and the same publisher's apps, so anything else silently shows nothing.
 // Static scan of the source; WARN-only.
 {
@@ -294,7 +294,7 @@ if (meta.respectsHostTheme) {
   let embeds = 0;
   for (const f of files) {
     const text = readFileSync(f, 'utf8');
-    if (/\bgetWidgets\s*\(/.test(text) && /(new\s+Blob\s*\(|new\s+Function\s*\(|createRequireShim|import\s*\(\s*\/\*\s*@vite-ignore)/.test(text)) handRolled.push(rel(f));
+    if (/\b(?:getWidgets|listWidgets)\s*\(/.test(text) &&/(new\s+Blob\s*\(|new\s+Function\s*\(|createRequireShim|import\s*\(\s*\/\*\s*@vite-ignore)/.test(text)) handRolled.push(rel(f));
     for (const m of text.matchAll(/<EmbeddedWidget\b[^>]*?\bappId\s*=\s*\{?\s*["'`]([A-Za-z0-9._-]+)["'`]/g)) {
       embeds++;
       const id = m[1];
@@ -304,7 +304,7 @@ if (meta.respectsHostTheme) {
   }
   if (handRolled.length) {
     console.log(`${YELLOW}⚠${RESET} embedded widgets — a hand-rolled widget loader in ${handRolled.slice(0, 3).join(', ')}`);
-    warnings.push(`${handRolled.join(', ')} load${handRolled.length === 1 ? 's' : ''} another app's widget bundle by hand (getWidgets + evaluating it). Use the host's EmbeddedWidget prop instead: <EmbeddedWidget appId="…" /> (docs/widgets.md → "Using another app's widget").`);
+    warnings.push(`${handRolled.join(', ')} load${handRolled.length === 1 ? 's' : ''} another app's widget bundle by hand (listWidgets + evaluating it). Use the host's EmbeddedWidget prop instead: <EmbeddedWidget appId="…" /> (docs/widgets.md → "Using another app's widget").`);
   }
   if (blocked.size) {
     console.log(`${YELLOW}⚠${RESET} embedded widgets — the host won't show: ${[...blocked].join(', ')}`);

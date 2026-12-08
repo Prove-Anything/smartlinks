@@ -4,6 +4,7 @@ import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSea
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace contact {
   /**
@@ -114,9 +115,9 @@ export namespace contact {
     return patch<ContactResponse>(path, data)
   }
 
-  export async function remove(collectionId: string, contactId: string): Promise<void> {
+  export async function remove(collectionId: string, contactId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   export async function lookup(

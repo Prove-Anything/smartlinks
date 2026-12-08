@@ -162,7 +162,7 @@ invalidateCache('/product/');
 
 ### Don't force-refresh from a container-hosted app
 
-`getWidgets(collectionId, { force: true })` (and `getAppConfig(..., { force: true })`)
+`listWidgets(collectionId, { force: true })` (and `getAppConfig(..., { force: true })`)
 bypass the cache and re-fetch. Inside a **container/iframe app**, the host has usually
 already fetched that data and shares its own cache — forcing a refetch duplicates the
 request the host just made. `force: true` was a **polling-era workaround** for not being

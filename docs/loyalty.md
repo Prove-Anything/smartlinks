@@ -29,7 +29,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 │         ↓                                                           │
 │ Rule matches → contact awarded 50 points automatically              │
 │         ↓                                                           │
-│ loyalty.publicGetMe(collectionId) → balance: 50                     │
+│ loyalty.publicListMine(collectionId) → balance: 50                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -76,10 +76,10 @@ await SL.loyalty.remove(collectionId, schemeId); // soft-delete
 
 ### The one-call pattern
 
-`publicGetMe` is the primary entry point for any loyalty UI. It returns all active schemes with the caller's membership embedded — one request, everything you need.
+`publicListMine` is the primary entry point for any loyalty UI. It returns all active schemes with the caller's membership embedded — one request, everything you need.
 
 ```typescript
-const { items: schemes } = await SL.loyalty.publicGetMe(collectionId);
+const { items: schemes } = await SL.loyalty.publicListMine(collectionId);
 
 // schemes[0] looks like:
 // {
@@ -108,9 +108,9 @@ Unauthenticated callers get `member: null` on every scheme — useful for previe
 const member = await SL.loyalty.publicGetMine(collectionId, schemeId);
 
 // Transaction history (newest first, a page at a time)
-const { items, nextCursor } = await SL.loyalty.publicGetMineHistory(collectionId, schemeId, { limit: 20 });
+const { items, nextCursor } = await SL.loyalty.publicListMineHistory(collectionId, schemeId, { limit: 20 });
 // The next page: pass the cursor back (nextCursor is null on the last page)
-if (nextCursor) await SL.loyalty.publicGetMineHistory(collectionId, schemeId, { limit: 20, cursor: nextCursor });
+if (nextCursor) await SL.loyalty.publicListMineHistory(collectionId, schemeId, { limit: 20, cursor: nextCursor });
 ```
 
 ---
@@ -256,7 +256,7 @@ const { items } = await SL.loyalty.listMembers(collectionId, schemeId, { limit: 
 const member = await SL.loyalty.getMember(collectionId, schemeId, contactId);
 
 // Full transaction history for a member
-const { items, nextCursor } = await SL.loyalty.getMemberHistory(collectionId, schemeId, contactId, { limit: 100 });
+const { items, nextCursor } = await SL.loyalty.listMemberHistory(collectionId, schemeId, contactId, { limit: 100 });
 ```
 
 ---
@@ -323,7 +323,7 @@ import type {
   LoyaltyMember,                   // Contact's enrolment + balance
   LoyaltyTransaction,              // Single ledger entry
   LoyaltyEarningRule,              // Interaction → points mapping
-  LoyaltySchemeWithMembership,     // publicGetMe() response shape
+  LoyaltySchemeWithMembership,     // publicListMine() response shape
   LoyaltyTransactionResult,        // recordTransaction() response
   ListResult,                      // { items, nextCursor, count? } — what every list returns
   ListOptions,                     // { limit?, cursor? } — the paging options every list takes
@@ -339,7 +339,7 @@ import type {
 
 ## Best Practices
 
-- Use `publicGetMe` as your single loyalty widget data source — one call, all schemes, membership embedded
+- Use `publicListMine` as your single loyalty widget data source — one call, all schemes, membership embedded
 - Always supply `idempotencyKey` on manual transactions that could be retried
 - Use `maxPerContact: 1` on one-time actions (product registration, sign-up bonus)
 - Use `cooldownHours` on repeating actions to prevent gaming (daily check-ins, votes)

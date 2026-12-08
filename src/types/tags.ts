@@ -143,7 +143,6 @@ export interface BatchCreateResult {
 }
 
 export interface UpdateTagResponse extends Tag {}
-export interface DeleteTagResponse { success: boolean }
 export interface GetTagResponse extends Tag {}
 
 // ─── List / filter ────────────────────────────────────────────────────────────

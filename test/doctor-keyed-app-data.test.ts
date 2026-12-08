@@ -11,7 +11,10 @@ const load = importESM(pathToFileURL(resolve(__dirname, '../scripts/lib/keyed-ap
 test('finds keyed app data calls in the browser SDK and in server code', async () => {
   const { keyedAppDataCalls } = await load
   assert.deepEqual(keyedAppDataCalls('await SL.appConfiguration.setDataItem({ appId, collectionId, data })'), ['setDataItem'])
+  assert.deepEqual(keyedAppDataCalls('const all = await SL.appConfiguration.listData({ appId, collectionId })'), ['appConfiguration.listData'])
+  // The names before SDK 3 are still found: the doctor also runs on an app that has not moved yet.
   assert.deepEqual(keyedAppDataCalls('const all = await SL.appConfiguration.getData({ appId, collectionId })'), ['appConfiguration.getData'])
+  assert.deepEqual(keyedAppDataCalls('await SL.appConfiguration.deleteDataItem(o); await SL.appConfiguration.removeDataItem(o)'), ['deleteDataItem', 'removeDataItem'])
   assert.deepEqual(keyedAppDataCalls('await ctx.sl.appData.setData({ id, kind: "machine" }); const rows = await ctx.sl.appData.collection.getData()'), ['appData.getData', 'appData.setData'])
   assert.deepEqual(keyedAppDataCalls('ctx.sl.appData.delete({ dataId: id })'), ['appData.delete'])
 })

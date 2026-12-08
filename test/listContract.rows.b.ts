@@ -22,7 +22,7 @@ export const ROWS_B: Row[] = [
   { name: 'broadcasts.recipients', call: (o) => SL.broadcasts.recipients(C, 'b1', o) },
 
   // ── collection.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'collection.getUsers', call: (o) => SL.collection.getUsers(C, o) },
+  { name: 'collection.listUsers', call: (o) => SL.collection.listUsers(C, o) },
   { name: 'collection.list', call: (o) => SL.collection.list(o) },
 
   // ── comms.ts ───────────────────────────────────────────────────────────────────────────────────
@@ -52,19 +52,19 @@ export const ROWS_B: Row[] = [
   { name: 'journeysAnalytics.recipients', call: (o) => SL.journeysAnalytics.recipients(C, 'j1', 's1', { status: 'entered', ...o }), opts: { from: DAY, to: END } },
 
   // ── loyalty.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'loyalty.getMemberHistory', call: (o) => SL.loyalty.getMemberHistory(C, 'sch1', 'ct1', o) },
+  { name: 'loyalty.listMemberHistory', call: (o) => SL.loyalty.listMemberHistory(C, 'sch1', 'ct1', o) },
   { name: 'loyalty.list', call: (o) => SL.loyalty.list(C, { includeDeleted: true, ...o }) },
   { name: 'loyalty.listEarningRules', call: (o) => SL.loyalty.listEarningRules(C, 'sch1', o) },
   { name: 'loyalty.listMembers', call: (o) => SL.loyalty.listMembers(C, 'sch1', o) },
-  { name: 'loyalty.publicGetMe', call: (o) => SL.loyalty.publicGetMe(C, o) },
-  { name: 'loyalty.publicGetMineHistory', call: (o) => SL.loyalty.publicGetMineHistory(C, 'sch1', o) },
+  { name: 'loyalty.publicListMine', call: (o) => SL.loyalty.publicListMine(C, o) },
+  { name: 'loyalty.publicListMineHistory', call: (o) => SL.loyalty.publicListMineHistory(C, 'sch1', o) },
   { name: 'loyalty.publicList', call: (o) => SL.loyalty.publicList(C, o) },
   { name: 'loyalty.publicListEarningRules', call: (o) => SL.loyalty.publicListEarningRules(C, 'sch1', o) },
 
   // ── order.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'order.getItems', call: (o) => SL.order.getItems(C, 'o1', o) },
-  { name: 'order.getLocationHistory', call: (o) => SL.order.getLocationHistory(C, 'o1', o) },
-  { name: 'order.getTimeline', call: (o) => SL.order.getTimeline(C, 'o1', { isAdmin: true, ...o }), opts: { from: DAY, to: END } },
+  { name: 'order.listItems', call: (o) => SL.order.listItems(C, 'o1', o) },
+  { name: 'order.listLocationHistory', call: (o) => SL.order.listLocationHistory(C, 'o1', o) },
+  { name: 'order.listTimeline', call: (o) => SL.order.listTimeline(C, 'o1', { isAdmin: true, ...o }), opts: { from: DAY, to: END } },
   { name: 'order.list', call: (o) => SL.order.list(C, { status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
   {
     name: 'order.query',

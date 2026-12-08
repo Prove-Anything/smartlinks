@@ -204,7 +204,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n') }, { write: false })
     const { passesOf, leftToDo, formatReport } = await load
     const left = (r: any, write = false) => Object.fromEntries(passesOf(r, { write }).map((p: any) => [p.id, p.left.length]))
-    assert.deepEqual(left(before.result), { automatic: 1, replace: 1, lists: 1, pages: 2, errors: 1 })
+    assert.deepEqual(left(before.result), { automatic: 1, replace: 1, lists: 1, pages: 2, errors: 1, deletes: 0 })
     assert.match(before.report, /\| 4 \| \*\*One page, or all of them\*\* \(`pages`\) \| 2 to decide \|/)
     // One pass on its own: only its places.
     const only = formatReport(before.result, { only: 'pages' }) as string
@@ -221,9 +221,36 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
       '',
     ].join('\n') }, { write: false })
-    assert.deepEqual(left(after.result), { automatic: 0, replace: 0, lists: 0, pages: 0, errors: 0 })
+    assert.deepEqual(left(after.result), { automatic: 0, replace: 0, lists: 0, pages: 0, errors: 0, deletes: 0 })
     assert.equal(leftToDo(after.result), 0)
     assert.match(after.report, /\| 4 \| \*\*One page, or all of them\*\* \(`pages`\) \| 0 to decide, 2 decided \|/)
+  })
+
+  test('a delete is listed only where its answer is read, and a renamed delete is found under its new name', async () => {
+    const { result, report } = await run({ 'src/d.ts': [
+      "import { form, lots, userGroups, knowledge, template, segments } from '@proveanything/smartlinks'",
+      'export const a = async (c: string, id: string) => { await form.remove(c, id) }',
+      'export const b = async (c: string, id: string) => { const res = await lots.remove(c, id); return res.success }',
+      'export const d = async (c: string, id: string) => { const group = await userGroups.remove(c, id); return group.name }',
+      'export const e = (c: string, id: string) => knowledge.deleteSet(c, id).then((r) => r.deleted)',
+      'export const f = (c: string, id: string) => template.remove(c, id)',
+      'export const g = (c: string, id: string) => segments.remove(c, id).catch(() => null)',
+      '// sl-upgrade: ok only checks that it came back',
+      'export const h = async (c: string, id: string) => { const done = await lots.remove(c, id); return !!done }',
+      'export const i = (c: string, g: string, u: string) => userGroups.removeMember(c, g, u)',
+      '',
+    ].join('\n') }, { write: true })
+    const { passesOf } = await load
+    const deletes = passesOf(result, { write: true }).find((p: any) => p.id === 'deletes')
+    assert.deepEqual(deletes.all.map((w: any) => [w.line, w.name, w.read]), [
+      [2, 'form.remove', false], [3, 'lots.remove', true], [4, 'userGroups.remove', true], [5, 'knowledge.removeSet', true],
+      [6, 'template.remove', false], [7, 'segments.remove', false], [9, 'lots.remove', true],
+    ])
+    assert.deepEqual(deletes.left.map((w: any) => w.line), [3, 4, 5])
+    assert.match(read('src/d.ts'), /knowledge\.removeSet\(c, id\)/)
+    assert.match(report, /\| 6 \| \*\*Deletes: one answer\*\* \(`deletes`\) \| 3 to change, of 7 deletes \|/)
+    assert.match(report, /`src\/d\.ts:4` `userGroups\.remove`: was `UserGroup`, now `Deleted`\. It no longer answers the record/)
+    assert.match(report, /`src\/d\.ts:5` `knowledge\.removeSet`: .*rejects with a 404/)
   })
 
   test('a list call hidden from the type-check by `any` is not finished until the `any` goes or a person notes it', async () => {

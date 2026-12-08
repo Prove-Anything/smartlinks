@@ -35,6 +35,7 @@ import type {
 } from '../types/bookings'
 import type { ListResult } from '../types/list'
 import { listQuery } from '../list'
+import type { Deleted } from "../types/common"
 
 function basePath(collectionId: string, appId: string, admin: boolean): string {
   const zone = admin ? 'admin' : 'public'
@@ -292,8 +293,8 @@ export namespace bookings {
     }
 
     /** Delete a slot (admin; refused while places are booked). */
-    export async function remove(collectionId: string, appId: string, slotId: string): Promise<{ success: boolean }> {
-      return del<{ success: boolean }>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`)
+    export async function remove(collectionId: string, appId: string, slotId: string): Promise<Deleted> {
+      return del<Deleted>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`)
     }
   }
 
@@ -320,8 +321,8 @@ export namespace bookings {
       return request<ListResult<BookingAllocation>>(`${basePath(collectionId, appId, true)}/blocks${listQuery(params)}`)
     }
 
-    export async function remove(collectionId: string, appId: string, blockId: string): Promise<{ success: boolean }> {
-      return del<{ success: boolean }>(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`)
+    export async function remove(collectionId: string, appId: string, blockId: string): Promise<Deleted> {
+      return del<Deleted>(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`)
     }
   }
 }

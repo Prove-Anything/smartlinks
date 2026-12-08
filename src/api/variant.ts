@@ -3,6 +3,7 @@ import { request, post, put, del } from "../http"
 import { VariantResponse, VariantCreateRequest, VariantUpdateRequest } from "../types/variant"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace variant {
   // Admin CRUD operations
@@ -102,20 +103,20 @@ export namespace variant {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param variantId - Identifier of the variant
-   * @returns Promise resolving to void
+   * @returns Promise resolving to `{ id, deleted: true }`
    * @throws ErrorResponse if the request fails
    */
   export async function remove(
     collectionId: string,
     productId: string,
     variantId: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
       productId
     )}/variant/${encodeURIComponent(variantId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   // Public read-only operation
@@ -127,7 +128,7 @@ export namespace variant {
    * @returns Promise resolving to a VariantResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function getPublic(
+  export async function publicGet(
     collectionId: string,
     productId: string,
     variantId: string
@@ -145,9 +146,9 @@ export namespace variant {
    * @param collectionId - Identifier of the parent collection
    * @param productId - Identifier of the parent product
    * @param variantId - Identifier of the variant
-   * @param startIndex - Starting index for pagination (default: 0)
-   * @param count - Number of serial numbers to retrieve (default: 10)
-   * @returns Promise resolving to serial number data
+   * @param startIndex - Not used: the codes always carry on from the variant's own counter
+   * @param count - Number of serial codes to hand out (default: 10)
+   * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
    * @throws ErrorResponse if the request fails
    */
   export async function getSN(
@@ -156,13 +157,13 @@ export namespace variant {
     variantId: string,
     startIndex: number = 0,
     count: number = 10
-  ): Promise<any> {
+  ): Promise<string[]> {
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString()
     })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}/getSN?${queryParams}`
-    return request<any>(path)
+    return request<string[]>(path)
   }
 
   /**
@@ -171,7 +172,8 @@ export namespace variant {
    * @param productId - Identifier of the parent product
    * @param variantId - Identifier of the variant
    * @param codeId - The serial number code to look up
-   * @returns Promise resolving to serial number lookup data
+   * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+   *   null when it is not one of this variant's codes
    * @throws ErrorResponse if the request fails
    */
   export async function lookupSN(
@@ -179,8 +181,8 @@ export namespace variant {
     productId: string,
     variantId: string,
     codeId: string
-  ): Promise<any> {
+  ): Promise<number | null> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}/lookupSN/${encodeURIComponent(codeId)}`
-    return request<any>(path)
+    return request<number | null>(path)
   }
 }

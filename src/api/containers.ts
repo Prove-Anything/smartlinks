@@ -18,6 +18,7 @@ import type {
 } from "../types/containers"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 // ─── Internal helper ──────────────────────────────────────────────────────────
 
@@ -224,9 +225,9 @@ export namespace containers {
   export async function remove(
     collectionId: string,
     containerId: string
-  ): Promise<{ success: true }> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}`
-    return del<{ success: true }>(path)
+    return del<Deleted>(path)
   }
 
   // ==========================================================================

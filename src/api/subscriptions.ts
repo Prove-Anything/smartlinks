@@ -23,6 +23,7 @@ import type {
 } from '../types/subscriptions'
 import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
+import type { Deleted } from "../types/common"
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/memberships`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/memberships`
@@ -147,8 +148,8 @@ export namespace subscriptions {
     }
 
     /** Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS` */
-    export async function removePlan(collectionId: string, planId: string): Promise<{ ok: true }> {
-      return del(`${adm(collectionId)}/plans/${encodeURIComponent(planId)}`)
+    export async function removePlan(collectionId: string, planId: string): Promise<Deleted> {
+      return del<Deleted>(`${adm(collectionId)}/plans/${encodeURIComponent(planId)}`)
     }
 
     /** Set a plan's price for a currency and billing period (one each): replaces it if there is one. */
@@ -161,8 +162,8 @@ export namespace subscriptions {
     }
 
     /** A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE` */
-    export async function removePrice(collectionId: string, priceId: string): Promise<{ ok: true }> {
-      return del(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`)
+    export async function removePrice(collectionId: string, priceId: string): Promise<Deleted> {
+      return del<Deleted>(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`)
     }
 
     /**

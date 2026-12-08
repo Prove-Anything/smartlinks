@@ -8,6 +8,7 @@ import type {
 } from "../types/journeys"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace journeys {
   // Create
@@ -60,8 +61,8 @@ export namespace journeys {
   export async function remove(
     collectionId: string,
     id: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys/${encodeURIComponent(id)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 }

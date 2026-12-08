@@ -2,6 +2,7 @@ import { request, post, put, del } from "../http"
 import type { AttestationResponse, AttestationCreateRequest, AttestationUpdateRequest } from "../types/attestation"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * @deprecated Legacy Firestore-backed attestation API.
@@ -95,8 +96,8 @@ export namespace attestation {
     productId: string,
     proofId: string,
     attestationId: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/attestation/${encodeURIComponent(attestationId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 }

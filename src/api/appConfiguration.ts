@@ -15,6 +15,7 @@ import type {
   WidgetInstanceSummary,
   SystemBlock,
 } from "../types/appConfiguration"
+import type { Deleted } from "../types/common"
 
 /**
  * Options for collection/product-scoped app configuration.
@@ -33,7 +34,7 @@ export type AppConfigOptions = {
   /** Batch ID (optional - for batch-scoped config) */
   batchId?: string
   
-  /** Item ID - required for getDataItem/deleteDataItem */
+  /** Item ID - required for getDataItem/removeDataItem */
   itemId?: string
   
   /**
@@ -125,9 +126,9 @@ export namespace userAppData {
    * // Returns: { allergies: ['peanuts'], notifications: true }
    * ```
    */
-  export async function getConfig(appId: string): Promise<any> {
+  export async function getConfig<T = any>(appId: string): Promise<T> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}`
-    return request<any>(path)
+    return request<T>(path)
   }
 
   /**
@@ -144,9 +145,9 @@ export namespace userAppData {
    * });
    * ```
    */
-  export async function setConfig(appId: string, config: any): Promise<any> {
+  export async function setConfig<T = any>(appId: string, config: any): Promise<T> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}`
-    return post<any>(path, config)
+    return post<T>(path, config)
   }
 
   /**
@@ -156,10 +157,10 @@ export namespace userAppData {
    * 
    * @example
    * ```typescript
-   * await userAppData.deleteConfig('allergy-tracker');
+   * await userAppData.removeConfig('allergy-tracker');
    * ```
    */
-  export async function deleteConfig(appId: string): Promise<void> {
+  export async function removeConfig(appId: string): Promise<void> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}`
     return del<void>(path)
   }
@@ -197,9 +198,9 @@ export namespace userAppData {
    * // Returns: { id: 'bed-1', name: 'Vegetable Bed', plants: [...] }
    * ```
    */
-  export async function get(appId: string, itemId: string): Promise<any> {
+  export async function get<T = any>(appId: string, itemId: string): Promise<T> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`
-    return request<any>(path)
+    return request<T>(path)
   }
 
   /**
@@ -220,9 +221,9 @@ export namespace userAppData {
    * });
    * ```
    */
-  export async function set(appId: string, item: any): Promise<any> {
+  export async function set<T = any>(appId: string, item: any): Promise<T> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data`
-    return post<any>(path, item)
+    return post<T>(path, item)
   }
 
   /**
@@ -236,9 +237,9 @@ export namespace userAppData {
    * await userAppData.remove('garden-planner', 'bed-1');
    * ```
    */
-  export async function remove(appId: string, itemId: string): Promise<void> {
+  export async function remove(appId: string, itemId: string): Promise<Deleted> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 }
 
@@ -266,7 +267,7 @@ export namespace userAppData {
  * });
  * 
  * // List product-level data items
- * const { items } = await appConfiguration.getData({
+ * const { items } = await appConfiguration.listData({
  *   appId: 'product-docs',
  *   collectionId: 'my-collection',
  *   productId: 'product-123'
@@ -291,9 +292,9 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function getConfig(opts: AppConfigOptions): Promise<any> {
+  export async function getConfig<T = any>(opts: AppConfigOptions): Promise<T> {
     const path = buildAppPath(opts, "config")
-    return request<any>(path)
+    return request<T>(path)
   }
 
   /**
@@ -388,9 +389,9 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function setConfig(opts: AppConfigOptions): Promise<any> {
+  export async function setConfig<T = any>(opts: AppConfigOptions): Promise<T> {
     const path = buildAppPath(opts, "config")
-    return post<any>(path, opts.config)
+    return post<T>(path, opts.config)
   }
 
   /**
@@ -401,16 +402,16 @@ export namespace appConfiguration {
    * 
    * @example
    * ```typescript
-   * await appConfiguration.deleteConfig({
+   * await appConfiguration.removeConfig({
    *   appId: 'warranty-portal',
    *   collectionId: 'my-collection',
    *   admin: true
    * });
    * ```
    */
-  export async function deleteConfig(opts: AppConfigOptions): Promise<void> {
+  export async function removeConfig(opts: AppConfigOptions): Promise<Deleted> {
     const path = buildAppPath(opts, "config")
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -431,13 +432,13 @@ export namespace appConfiguration {
    * @example
    * ```typescript
    * const scope = { appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123' }
-   * let page = await appConfiguration.getData({ ...scope, limit: 100 });
+   * let page = await appConfiguration.listData({ ...scope, limit: 100 });
    * while (page.nextCursor) {
-   *   page = await appConfiguration.getData({ ...scope, limit: 100, cursor: page.nextCursor });
+   *   page = await appConfiguration.listData({ ...scope, limit: 100, cursor: page.nextCursor });
    * }
    * ```
    */
-  export async function getData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>> {
+  export async function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>> {
     const path = buildAppPath(opts, "data")
     return request<ListResult<any>>(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`)
   }
@@ -462,10 +463,10 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function getDataItem(opts: AppConfigOptions): Promise<any> {
+  export async function getDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
     if (!opts.itemId) throw new Error("itemId is required for getDataItem")
     const path = buildAppPath(opts, "dataItem")
-    return request<any>(path)
+    return request<T>(path)
   }
 
   /**
@@ -493,9 +494,9 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function setDataItem(opts: AppConfigOptions): Promise<any> {
+  export async function setDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
     const path = buildAppPath(opts, "data")
-    return post<any>(path, opts.data)
+    return post<T>(path, opts.data)
   }
 
   /**
@@ -506,7 +507,7 @@ export namespace appConfiguration {
    * 
    * @example
    * ```typescript
-   * await appConfiguration.deleteDataItem({
+   * await appConfiguration.removeDataItem({
    *   appId: 'product-docs',
    *   collectionId: 'my-collection',
    *   productId: 'product-123',
@@ -515,10 +516,10 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function deleteDataItem(opts: AppConfigOptions): Promise<void> {
-    if (!opts.itemId) throw new Error("itemId is required for deleteDataItem")
+  export async function removeDataItem(opts: AppConfigOptions): Promise<Deleted> {
+    if (!opts.itemId) throw new Error("itemId is required for removeDataItem")
     const path = buildAppPath(opts, "dataItem")
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -538,7 +539,7 @@ export namespace appConfiguration {
    * @example
    * ```typescript
    * // Fetch all widget data for a collection
-   * const { items: apps } = await Api.AppConfiguration.getWidgets(collectionId);
+   * const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId);
    * // apps: [{ appId, manifest, widget, container, admin }, ...]
    * //   widget / container: { js: { umd?, esm? }, css?, source?, styles? }
    * //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise.
@@ -551,10 +552,10 @@ export namespace appConfiguration {
    * //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md)
    *
    * // Force refresh all widgets
-   * const { items: fresh } = await Api.AppConfiguration.getWidgets(collectionId, { force: true });
+   * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
    * ```
    */
-  export async function getWidgets(
+  export async function listWidgets(
     collectionId: string,
     options?: GetCollectionWidgetsOptions
   ): Promise<CollectionWidgetsResponse> {

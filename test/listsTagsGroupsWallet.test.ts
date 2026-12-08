@@ -84,11 +84,11 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('templates: all, allowed, and allowed global ones are lists', async () => {
     const all = answer({ items: [{ id: 't1', name: 'Welcome' }], nextCursor: null })
-    assert.deepEqual(await template.getAll('c1'), all)
+    assert.deepEqual(await template.list('c1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/template'])
-    assert.deepEqual(await template.getAllowed('c1'), all)
+    assert.deepEqual(await template.listAllowed('c1'), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/template/getAllowed'])
-    assert.deepEqual(await template.getAllowedGlobal('c1'), all)
+    assert.deepEqual(await template.listAllowedGlobal('c1'), all)
     assert.deepEqual(call(), ['GET', '/public/template/getAllowed/c1'])
   })
 

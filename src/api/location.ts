@@ -53,7 +53,7 @@ export namespace location {
    * Public: Fetch a global location by ID
    * GET /public/location/:locationId
    */
-  export async function getPublic(locationId: string): Promise<Location> {
+  export async function publicGet(locationId: string): Promise<Location> {
     const path = `/public/location/${encodeURIComponent(locationId)}`
     return request<Location>(path)
   }

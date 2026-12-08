@@ -93,6 +93,7 @@ name taken from one of those). A variable of your own called `product` is never 
 | The argument that went from `collection.list` and `authKit.list` | Every call to a list that used to return everything, until it is decided |
 | `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
 | | Old `attestation` writes, to leave alone |
+| | Every delete whose answer is read where it is made |
 
 Where the new name is already a variable in a file (`const products = await product.list(…)` is
 common), it imports the SDK's under another name: `products as productsApi`. Running it twice changes
@@ -238,32 +239,121 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `async.getAsyncJobStatus` | `jobs.status` |  |
 | `jobs.listJobs` | `jobs.list` | Then treat it as a list: `jobs.list` returns ListResult<Job>. |
 | `jobs.getJob` | `jobs.get` |  |
+| `collection.getUsers` | `collection.listUsers` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByUser` | `proof.listByUser` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByProduct` | `proof.listByProduct` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByBatch` | `proof.listByBatch` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `appConfiguration.deleteConfig` | `appConfiguration.removeConfig` | Deleting is `remove` in every namespace. |
+| `appConfiguration.getData` | `appConfiguration.listData` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `appConfiguration.deleteDataItem` | `appConfiguration.removeDataItem` | Deleting is `remove` in every namespace. |
+| `appConfiguration.getWidgets` | `appConfiguration.listWidgets` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `userAppData.deleteConfig` | `userAppData.removeConfig` | Deleting is `remove` in every namespace. |
+| `asset.deleteAdmin` | `asset.removeAdmin` | Deleting is `remove` in every namespace. |
+| `authKit.deleteAccount` | `authKit.removeAccount` | Deleting is `remove` in every namespace. |
+| `claimSet.getAll` | `claimSet.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAllTags` | `claimSet.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAssignedTags` | `claimSet.listAssignedTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `batch.getPublic` | `batch.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `batch.getBatchTags` | `batch.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `variant.getPublic` | `variant.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `knowledge.deleteSet` | `knowledge.removeSet` | Deleting is `remove` in every namespace. |
+| `knowledge.deleteSource` | `knowledge.removeSource` | Deleting is `remove` in every namespace. |
+| `template.getAll` | `template.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.del` | `template.remove` | Deleting is `remove` in every namespace. |
+| `template.getAllowed` | `template.listAllowed` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.getPublic` | `template.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `template.getAllowedGlobal` | `template.listAllowedGlobal` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `location.getPublic` | `location.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `order.getItems` | `order.listItems` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getTimeline` | `order.listTimeline` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getLocationHistory` | `order.listLocationHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `app.threads.deleteReply` | `app.threads.removeReply` | Deleting is `remove` in every namespace. |
+| `loyalty.getMemberHistory` | `loyalty.listMemberHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `loyalty.publicGetMe` | `loyalty.publicListMine` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `loyalty.publicGetMineHistory` | `loyalty.publicListMineHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `integrations.deleteFlow` | `integrations.removeFlow` | Deleting is `remove` in every namespace. |
+| `config.getFields` | `config.listFields` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `config.getProofTypes` | `config.listProofTypes` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 
 **Removed** (no like-for-like call):
 
 | SDK 2 | Do this instead |
 |---|---|
+| `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
+| `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `asset.listAdmin` returns: the list is `items`. |
+| `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.listTools` returns: the list is `items`. |
 | `ai.generateContent` | Use `ai.chat.completions.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.create(collectionId, { messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
 | `asset.uploadAsset` | Use `asset.upload`. Takes one options object: `asset.upload({ file, scope, … })` (type UploadAssetOptions). |
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
+| `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.list` returns: the list is `items`. |
+| `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSet.ranges.tags` returns: the list is `items`. |
 | `comms.queryRecipientsWithAction` | Use `comms.queryRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
 | `comms.queryRecipientsWithoutAction` | Use `comms.queryRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
 | `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionQuery`. `actionId` is `interactionId`. |
 | `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionQuery`. `actionId` is `interactionId`. |
+| `ContactListResponse` | Use `ListResult<Contact>`. What `contact.list` returns: the list is `items`. |
+| `ContactSearchResponse` | Use `ListResult<Contact>`. What `contact.search` returns: the list is `items`. |
+| `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.listItems` and `containers.publicListItems` return: the list is `items`. |
 | `evaluateCondition` | Use `evaluateConditions`. Takes the field's whole condition list: `evaluateConditions(property.conditions, property.showWhen, values)`. |
+| `FailedRecordList` | Use `ListResult<FailedRecord> & { direction: FlowDirection; }`. What `integrations.listFailed` returns: the list is `items`. |
+| `FindItemsByAttributeParams` | Went with `order.findItemsByProduct`: see `order.query`. |
+| `FindItemsByAttributeResponse` | Went with `order.findItemsByProduct`: see `order.query`. |
+| `FindOrdersByAttributeParams` | Went with `order.findOrdersByProduct`: see `order.query`. |
+| `FindOrdersByAttributeResponse` | Went with `order.findOrdersByProduct`: see `order.query`. |
 | `FirebaseTimestamp` | Dates are ISO 8601 strings or a Date: `BatchCreateRequest.expiryDate` and `BatchUpdateRequest.expiryDate` are `string \| Date`. |
+| `FlowList` | Use `ListResult<IntegrationFlow>`. What `integrations.listFlows` returns: the list is `items`. |
+| `GetOrderIdsParams` | Went with `order.getOrderIdsByAttribute`: see `order.query`. |
+| `GetOrderIdsResponse` | Went with `order.getOrderIdsByAttribute`: see `order.query`. |
+| `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `order.listItems` returns: the list is `items`. |
+| `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.list` and `interactions.publicList` return: the list is `items`. |
+| `JobsPage` | Use `ListResult<Job>`. What `jobs.list` returns: the list is `items`. |
+| `JourneyList` | Use `ListResult<JourneyRecord>`. What `journeys.list` returns: the list is `items`. |
+| `JourneyStepRecipientsResponse` | Use `ListResult<string>`. What `journeysAnalytics.recipients` returns: the list is `items`. |
+| `ListContainersResponse` | Use `ListResult<Container>`. What `containers.list` returns: the list is `items`. |
+| `ListCratesResponse` | Use `ListResult<Crate>`. What `crate.list` returns: the list is `items`. |
+| `ListLotProductsResponse` | Use `ListResult<LotProductSummary>`. What `lots.listProducts` and `lots.publicListProducts` return: the list is `items`. |
+| `ListLotsResponse` | Use `ListResult<Lot>`. What `lots.list` and `lots.publicList` return: the lots are `items`. |
+| `ListOrdersResponse` | Use `ListResult<Order>`. What `order.list` returns: the list is `items`. |
+| `ListTagsResponse` | Use `ListResult<Tag>`. What `tags.list` returns: the list is `items`. |
+| `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `order.listLocationHistory` returns: the list is `items`. |
+| `LocationSearchResponse` | Use `ListResult<Location>`. What `location.search` returns: the list is `items`. |
+| `LookupByProductParams` | Went with `order.findByProduct`: see `order.query`. |
+| `LookupByProductResponse` | Went with `order.findByProduct`: see `order.query`. |
+| `LookupOrdersRequest` | Went with `order.lookup`: see `order.query`. |
+| `LookupOrdersResponse` | Went with `order.lookup`: see `order.query`. |
+| `LoyaltyPaginatedResult` | Use `ListResult<T>`. `loyalty.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.publicListMineHistory` returns `ListResult<LoyaltyTransaction>`. |
+| `LoyaltyPaginationParams` | Use `ListOptions`. `limit` and `cursor`; there is no `offset`. |
 | `order.findByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`. |
 | `order.findItemsByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
 | `order.findOrdersByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`. |
 | `order.getOrderIdsByAttribute` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
 | `order.lookup` | Use `order.query`. The API never had this address, so the call could only fail. Find the orders that hold items with `order.query(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
+| `PaymentList` | Use `ListResult<PaymentRecord>`. What `payments.admin.intents` returns: the list is `items`. |
 | `product.find` | Use `products.query`. A different body (type ProductQueryRequest). Returns a list and pages with `limit` + `cursor`. |
 | `product.publicFind` | Use `products.get` when you know the id, `products.query` to search. The server retired this route some time ago. |
+| `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductQueryMeta; }`. What `products.query` returns: the list is `items`. |
+| `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.publicList` returns: the list is `items`. |
+| `QueryOrdersResponse` | Use `ListResult<Order>`. What `order.query` returns: the list is `items`. |
 | `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine(scope, onMessage)`. |
 | `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(scope, name)` or `realtime.onChange(scope, filter, onChange)`. |
+| `RealtimeTokenRequest` | Went with `realtime.getPublicToken`. |
+| `RecordTypesResponse` | Use `ListResult<RecordTypeInfo>`. What `integrations.listRecordTypes` returns: the list is `items`. |
+| `ReverseTagLookupResponse` | Use `ListResult<Tag>`. What `tags.byRef` returns: the list is `items`. |
+| `RunItemList` | Use `ListResult<FlowRunItem>`. What `integrations.listRunItems` returns: the list is `items`. |
+| `RunList` | Use `ListResult<FlowRun>`. What `integrations.listRuns` and `integrations.listEntityRuns` return: the list is `items`. |
+| `SecretList` | Use `ListResult<SecretMeta>`. What `secrets.listOwn` and `secrets.list` return: the list is `items`. |
+| `SegmentList` | Use `ListResult<SegmentRecord>`. What `segments.list` returns: the list is `items`. |
+| `ShopPage` | Use `ListResult<T>`. `shop.myOrders` returns `ListResult<ShopBuyerOrder>`; `shop.admin.listPrices` returns `ListResult<ShopPrice>`; `shop.admin.listOrders` returns `ListResult<ShopAdminOrder>`. |
 | `site.ready` | Sites are server-rendered and nothing waits for the signal. Delete the call. |
+| `SkillsListResponse` | Use `ListResult<SkillDescriptor>`. What `ai.skills.list` returns: the list is `items`. |
+| `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `order.listTimeline` returns: the list is `items`. |
+| `TranslationListResponse` | Use `ListResult<TranslationRecord>`. What `translations.list` returns: the list is `items`. |
 | `VariantCreateRequest.id` | The server generates the variant id. Don't send one. |
+| `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSet.assignClaims`, or attach one to a thing with `tagCodes.attach`. |
+| `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
+| `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
+| `DeleteTagResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -299,6 +389,35 @@ longer have them.
 | `attestations.publicContainerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 <!-- upgrade-table:options:end -->
+
+## Deletes
+
+Every function that deletes a thing returns the same answer:
+
+```ts
+const { id, deleted } = await form.remove(collectionId, formId)   // { id: 'f1', deleted: true }
+```
+
+In SDK 2 a delete answered whatever its route did: the record as it was, `{ success: true }`,
+`{ ok: true }`, `{ deleted: true }`, or nothing. Most code never read it, and needs no change. Code that
+did (`if (res.success)`, `const group = await userGroups.remove(…)`) reads something that is gone: a
+delete that comes back has worked, and one that fails throws. `smartlinks-upgrade` lists each place
+that reads a delete's answer (pass 6, `deletes`).
+
+- A few say more beside it: `files.remove` says `softDeleted: true` for a kept file (it can be
+  restored), `facets.removeValue` says which facet (`facetKey`).
+- Deleting what is not there rejects with a 404 where the API can tell. `files.remove`,
+  `knowledge.removeSet` and `knowledge.removeSource` used to answer `{ removed: false }` or
+  `{ deleted: false }`; they reject now. App data, app config, an auth kit's secret and an MFA factor
+  still answer `{ id, deleted: true }` whether or not there was anything there.
+- Functions that take one thing out of another still answer the other: `userGroups.removeMember` and
+  `claimSet.ranges.removeMember` the group, `order.removeItems` the order, `app.threads.removeReply`
+  the thread. Releases, cancels and revokes (`collection.releaseDomain`,
+  `integrations.cancelLogging`, `payments.admin.cancelSetupRequest`, `proof.revokeGrant`,
+  `serviceAccounts.removeFrom`, `containers.removeItems`) keep their own answers too.
+- `authKit.removeAccount` works now: SDK 2 sent it as a POST, which the API has no route for.
+
+The functions that changed are in [Every delete that changed](#every-delete-that-changed).
 
 ## Errors
 
@@ -382,6 +501,8 @@ Search for these by hand (or let the Forge step do it):
   keyed by type, so working code reads it through `any`: `latest.temperature`, `Object.values(latest)`.
   With SDK 3 the answer is the list: `latest.find(e => e.attestationType === 'temperature')?.latest`.
   The tree forms (`treeLatest`, `publicTreeLatest`, `publicContainerTreeLatest`) answer the same list.
+- A delete's answer read in JavaScript, or through `any`: `res.success`, `res.ok`, or the record that
+  was deleted. The upgrade report lists each place that reads one.
 - `window.SL` used directly in a v8 build.
 
 ## What hasn't changed
@@ -393,7 +514,7 @@ Search for these by hand (or let the Forge step do it):
   SDK, and keeps the shapes it has.
 - **The standard query** (`proof.query`, `contact.query`, `products.standardQuery`, `app.records.query`)
   already returned `{ items, nextCursor, count? }`.
-- **Everything that isn't a list**: get, create, update, delete, actions.
+- **Everything that isn't a list or a delete**: get, create, update, actions.
 
 ## Every list that changed
 
@@ -412,8 +533,8 @@ Search for these by hand (or let the Forge step do it):
 | `app.records.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
 | `app.records.resolveAll` | `{ records, total, context, truncated }` | `ListResult<ResolveAllEntry> & { context, truncated }` | now `cursor`, `limit` |
 | `app.threads.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppThread>` | no `offset`, `sort`; now `cursor`, `orderBy` |
-| `appConfiguration.getData` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
-| `appConfiguration.getWidgets` | `{ apps }` | `ListResult<CollectionAppWidget>` | always whole |
+| `appConfiguration.listData` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `appConfiguration.listWidgets` | `{ apps }` | `ListResult<CollectionAppWidget>` | always whole |
 | `asset.list` | `Asset[]` | `ListResult<Asset>` | no `offset`; now `cursor`, `limit`; **one page now** |
 | `asset.listAdmin` | `AdminListAssetsResponse { data, total, limit, offset }` | `ListResult<Asset>` | no `offset`, `sort`, `order`; now `cursor`, `orderBy` |
 | `asset.listForCollection` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
@@ -425,8 +546,8 @@ Search for these by hand (or let the Forge step do it):
 | `attestations.publicList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
 | `authKit.list` | `AuthKitConfig[]` | `ListResult<AuthKitConfig>` | now `limit`, `cursor`; **one page now** |
 | `authKit.listTrustedDevices` | `{ devices: TrustedDevice[] }` | `ListResult<TrustedDevice>` | now `limit`, `cursor`; **one page now** |
-| `batch.getBatchTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
 | `batch.list` | `BatchResponse[]` | `ListResult<BatchResponse>` | now `limit`, `cursor`; **one page now** |
+| `batch.listTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
 | `batch.searchInCollection` | `BatchResponse[]` | `ListResult<BatchResponse>` | no `search`; now `q`, `cursor`, `limit` |
 | `bookings.blocks.list` | `PaginatedResponse<BookingAllocation>` | `ListResult<BookingAllocation> (with count)` | no `offset`; now `cursor` |
 | `bookings.list` | `PaginatedResponse<Booking> = { data, pagination: { total, limit, offset, hasMore } }` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
@@ -434,19 +555,19 @@ Search for these by hand (or let the Forge step do it):
 | `bookings.slots.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `broadcasts.list` | `BroadcastList = { items, limit, offset }` | `ListResult<BroadcastRecord>` | no `offset`; now `cursor` |
 | `broadcasts.recipients` | `{ items, total, limit, offset, note? }` | `ListResult<Recipient> & { note?: string } (with count)` | no `offset`; now `cursor` |
-| `claimSet.getAll` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
-| `claimSet.getAllTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
-| `claimSet.getAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
+| `claimSet.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `claimSet.listAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
+| `claimSet.listTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
 | `claimSet.ranges.list` | `ClaimSetRange[]` | `ListResult<ClaimSetRange>` | now `limit`, `cursor`; **one page now** |
 | `claimSet.ranges.tags` | `ClaimSetRangeTagsPage { tags, next }` | `ListResult<ClaimSetRangeTag>` | no `from`; now `cursor` |
-| `collection.getUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
 | `collection.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
+| `collection.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
 | `comms.listMethods` | `{ ok: true, methods: CommMethod[] }` | `ListResult<CommMethod>` | always whole |
 | `comms.queryByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
 | `comms.queryRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
 | `conditions.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
-| `config.getFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
-| `config.getProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
+| `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
+| `config.listProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
 | `contact.findDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
 | `contact.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
 | `contact.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
@@ -497,19 +618,19 @@ Search for these by hand (or let the Forge step do it):
 | `lots.listProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
 | `lots.publicList` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
 | `lots.publicListProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
-| `loyalty.getMemberHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
 | `loyalty.list` | `LoyaltyScheme[]` | `ListResult<LoyaltyScheme>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.listEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.listMemberHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
 | `loyalty.listMembers` | `{ items, limit, offset }` | `ListResult<LoyaltyMember>` | no `offset`; now `cursor` |
-| `loyalty.publicGetMe` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
-| `loyalty.publicGetMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
 | `loyalty.publicList` | `LoyaltyScheme[]` | `ListResult<LoyaltyScheme>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.publicListEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.publicListMine` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.publicListMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
 | `nfc.lookupTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
-| `order.getItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
-| `order.getLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `order.getTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
 | `order.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
+| `order.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
+| `order.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
+| `order.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
 | `order.query` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `partner.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
 | `partner.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
@@ -520,10 +641,10 @@ Search for these by hand (or let the Forge step do it):
 | `products.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `proof.findByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
-| `proof.getByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proof.getByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proof.getByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
 | `proof.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
+| `proof.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proof.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proof.listByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
 | `proof.listGrants` | `ProofGrant[]` | `ListResult<ProofGrant>` | now `limit`, `cursor`; **one page now** |
 | `secrets.list` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
 | `secrets.listOwn` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
@@ -544,9 +665,9 @@ Search for these by hand (or let the Forge step do it):
 | `tags.lookupTagsQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
 | `tags.publicByRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `tags.publicByRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
-| `template.getAll` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
-| `template.getAllowed` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
-| `template.getAllowedGlobal` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
+| `template.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
+| `template.listAllowed` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
+| `template.listAllowedGlobal` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
 | `translations.list` | `{ items, total?, limit?, offset? }` | `ListResult<TranslationRecord>` | no `offset`; now `cursor` |
 | `translations.lookup` | `TranslationLookupResponse { targetLanguage, sourceLanguage?, mode?, items }` | `ListResult<TranslationLookupItem> & { targetLanguage, sourceLanguage?, mode? }` | always whole |
 | `translations.places` | `{ places }` | `ListResult<{ contextKey, total, edited }>` | now `limit`, `cursor`; **one page now** |
@@ -559,3 +680,65 @@ Search for these by hand (or let the Forge step do it):
 | `wallet.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
 | `wallet.mine` | `{ ok: true, passes }` | `ListResult<WalletPassSummary>` | now `limit`, `cursor`; **one page now** |
 <!-- upgrade-table:lists:end -->
+
+## Every delete that changed
+
+Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
+
+<!-- upgrade-table:deletes:start -->
+51 functions. `Deleted` is `{ id: string, deleted: true }`.
+
+| Function | SDK 2 returned | SDK 3 returns | Note |
+|---|---|---|---|
+| `ai.public.clearSession` | `{ success: boolean }` | `Deleted` |  |
+| `app.cases.remove` | `{ success: boolean }` | `Deleted` |  |
+| `app.records.remove` | `{ success: boolean }` | `Deleted` |  |
+| `app.threads.remove` | `{ success: boolean }` | `Deleted` |  |
+| `appConfiguration.removeConfig` | `void` | `Deleted` |  |
+| `appConfiguration.removeDataItem` | `void` | `Deleted` |  |
+| `asset.remove` | `void` | `Deleted` |  |
+| `asset.removeAdmin` | `{ deleted: true }` | `Deleted` |  |
+| `attestation.remove` | `void` | `Deleted` | The types said nothing came back; the record did. Now `{ id, deleted: true }`. |
+| `authKit.remove` | `void` | `Deleted` |  |
+| `authKit.removeAccount` | `SuccessResponse` | `Deleted` | SDK 2 sent this as a POST, which the API has no route for, so the call could not succeed. It is a DELETE now and works. `id` is the account's user id. |
+| `authKit.removeMfaFactor` | `SuccessResponse` | `Deleted` | `id` is the factor (it was `factor`). |
+| `authKit.removeSecret` | `{ name: string; removed: true }` | `Deleted` | `id` is the secret's name (it was `name`). |
+| `authKit.revokeTrustedDevice` | `SuccessResponse` | `Deleted` |  |
+| `batch.remove` | `void` | `Deleted` |  |
+| `bookings.blocks.remove` | `{ success: boolean }` | `Deleted` |  |
+| `bookings.slots.remove` | `{ success: boolean }` | `Deleted` |  |
+| `broadcasts.remove` | `void` | `Deleted` |  |
+| `claimSet.remove` | `any (the claim set)` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `collection.remove` | `void` | `Deleted` |  |
+| `conditions.remove` | `SavedCondition` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `contact.remove` | `void` | `Deleted` |  |
+| `containers.remove` | `{ success: true }` | `Deleted` |  |
+| `crate.remove` | `{ success: boolean }` | `Deleted` |  |
+| `facets.remove` | `void` | `Deleted` |  |
+| `facets.removeValue` | `void` | `Deleted & { facetKey }` | `id` is the value's key; its facet is beside it as `facetKey`. |
+| `files.remove` | `{ ok: true; removed: boolean; softDeleted?: boolean }` | `Deleted & { softDeleted? }` | A file that is not there rejects with a 404 (it was `{ removed: false }`). `softDeleted` is still beside the answer for a kept file. |
+| `form.remove` | `void` | `Deleted` |  |
+| `integrations.removeFlow` | `{ deleted: boolean }` | `Deleted` |  |
+| `interactions.remove` | `void` | `Deleted` |  |
+| `journeys.remove` | `void` | `Deleted` |  |
+| `knowledge.removeSet` | `{ deleted: boolean }` | `Deleted` | A set that is not there rejects with a 404 (it was `{ deleted: false }`). |
+| `knowledge.removeSource` | `{ deleted: boolean }` | `Deleted` | A source that is not there rejects with a 404 (it was `{ deleted: false }`). |
+| `lots.remove` | `{ success: boolean }` | `Deleted` |  |
+| `loyalty.remove` | `LoyaltyScheme` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `loyalty.removeEarningRule` | `LoyaltyEarningRule` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `order.remove` | `{ success: boolean }` | `Deleted` |  |
+| `products.remove` | `void` | `Deleted` |  |
+| `proof.remove` | `void` | `Deleted` |  |
+| `secrets.remove` | `{ deleted: boolean }` | `Deleted` |  |
+| `secrets.removeOwn` | `{ deleted: boolean }` | `Deleted` |  |
+| `segments.remove` | `void` | `Deleted` |  |
+| `serviceAccounts.remove` | `{ ok: true }` | `Deleted` |  |
+| `shop.admin.removePrice` | `{ deleted: true }` | `Deleted` |  |
+| `subscriptions.admin.removePlan` | `{ ok: true }` | `Deleted` |  |
+| `subscriptions.admin.removePrice` | `{ ok: true }` | `Deleted` |  |
+| `tags.remove` | `{ success: boolean }` | `Deleted` |  |
+| `template.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `userAppData.remove` | `void` | `Deleted` |  |
+| `userGroups.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `variant.remove` | `void` | `Deleted` |  |
+<!-- upgrade-table:deletes:end -->

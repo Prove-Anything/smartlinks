@@ -10,6 +10,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
+import type { Deleted } from "../types/common"
 
 export namespace proof {
   /**
@@ -222,9 +223,9 @@ export namespace proof {
     collectionId: string,
     productId: string,
     proofId: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -235,11 +236,11 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.getByUser(collectionId, userId, { limit: 50 })
-   * while (page.nextCursor) page = await proof.getByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proof.listByUser(collectionId, userId, { limit: 50 })
+   * while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function getByUser(
+  export async function listByUser(
     collectionId: string,
     userId: string,
     options: ListOptions = {}
@@ -256,11 +257,11 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.getByProduct(collectionId, productId, { limit: 50 })
-   * while (page.nextCursor) page = await proof.getByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proof.listByProduct(collectionId, productId, { limit: 50 })
+   * while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function getByProduct(
+  export async function listByProduct(
     collectionId: string,
     productId: string,
     options: ListOptions = {}
@@ -298,13 +299,13 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.getByBatch(collectionId, productId, batchId, { limit: 50 })
+   * let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 })
    * while (page.nextCursor) {
-   *   page = await proof.getByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+   *   page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function getByBatch(
+  export async function listByBatch(
     collectionId: string,
     productId: string,
     batchId: string,

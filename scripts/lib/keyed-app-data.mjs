@@ -7,7 +7,9 @@ const PATTERNS = [
   ['getDataItem', /\bgetDataItem\s*\(/],
   ['setDataItem', /\bsetDataItem\s*\(/],
   ['deleteDataItem', /\bdeleteDataItem\s*\(/],
+  ['removeDataItem', /\bremoveDataItem\s*\(/], // its name from SDK 3
   ['appConfiguration.getData', /\bappConfiguration\s*\.\s*getData\s*\(/],
+  ['appConfiguration.listData', /\bappConfiguration\s*\.\s*listData\s*\(/], // its name from SDK 3
   ['appData.getData', /\bappData(?:\s*\.\s*(?:collection|global))?\s*\.\s*getData\s*\(/],
   ['appData.setData', /\bappData(?:\s*\.\s*(?:collection|global))?\s*\.\s*setData\s*\(/],
   ['appData.delete', /\bappData(?:\s*\.\s*(?:collection|global))?\s*\.\s*delete\s*\(\s*\{\s*dataId\b/],

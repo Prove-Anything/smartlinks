@@ -124,12 +124,12 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('app data items, widgets and dashboard cards are in items', async () => {
     answer = { items: [{ id: 'manual-1' }], nextCursor: null }
-    const data = await appConfiguration.getData({ appId: 'docs', collectionId: 'c1', productId: 'p1' })
+    const data = await appConfiguration.listData({ appId: 'docs', collectionId: 'c1', productId: 'p1' })
     assert.equal(path(), '/public/collection/c1/product/p1/app/docs/data')
     assert.equal(data.items[0].id, 'manual-1')
 
     answer = { items: [{ appId: 'raffle' }], nextCursor: null }
-    const widgets = await appConfiguration.getWidgets('c1', { force: true })
+    const widgets = await appConfiguration.listWidgets('c1', { force: true })
     assert.equal(path(), '/public/collection/c1/app/widgets?force=true')
     assert.equal(widgets.items[0].appId, 'raffle')
 

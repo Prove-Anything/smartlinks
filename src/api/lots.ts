@@ -7,6 +7,7 @@ import {
 } from "../types/lots"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * Lots — collection-scoped production groupings that span one or more products.
@@ -79,8 +80,8 @@ export namespace lots {
    * Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from
    * {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
    */
-  export async function remove(collectionId: string, lotId: string): Promise<{ success: boolean }> {
-    return del<{ success: boolean }>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`)
+  export async function remove(collectionId: string, lotId: string): Promise<Deleted> {
+    return del<Deleted>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`)
   }
 
   /** Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete. */

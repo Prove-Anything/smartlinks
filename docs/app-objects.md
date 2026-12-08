@@ -399,7 +399,7 @@ Replies carry a stable `id`. Remove a single one — authorised for the reply's 
 the proof owner, or a collection admin:
 
 ```typescript
-await app.threads.deleteReply(collectionId, appId, threadId, replyId);
+await app.threads.removeReply(collectionId, appId, threadId, replyId);
 ```
 
 ### Grant-tier access (private, shareable comments)

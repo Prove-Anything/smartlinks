@@ -37,6 +37,7 @@ import type {
   AggregateResponse,
   RelatedResponse
 } from '../types/appObjects'
+import type { Deleted } from "../types/common"
 
 // ==================== APP NAMESPACE ====================
 
@@ -191,9 +192,9 @@ export namespace cases {
     appId: string,
     caseId: string,
     admin: boolean = false
-  ): Promise<{ success: boolean }> {
+  ): Promise<Deleted> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
-    return del<{ success: boolean }>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -351,9 +352,9 @@ export namespace threads {
     appId: string,
     threadId: string,
     admin: boolean = false
-  ): Promise<{ success: boolean }> {
+  ): Promise<Deleted> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
-    return del<{ success: boolean }>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -377,7 +378,7 @@ export namespace threads {
    * DELETE /threads/:threadId/reply/:replyId
    * Authorised for the reply's author, the proof owner, or a collection admin.
    */
-  export async function deleteReply(
+  export async function removeReply(
     collectionId: string,
     appId: string,
     threadId: string,
@@ -607,9 +608,9 @@ export namespace records {
     appId: string,
     recordId: string,
     admin: boolean = false
-  ): Promise<{ success: boolean }> {
+  ): Promise<Deleted> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
-    return del<{ success: boolean }>(path)
+    return del<Deleted>(path)
   }
 
   /**

@@ -5,7 +5,7 @@
 export interface ClaimCodeRef {
   /** Identifier of the code (e.g., tag or QR code) */
   codeId: string
-  /** Identifier of the claim within the claim set */
+  /** The claim set the code belongs to (the claim set's id) */
   claimId: string
 }
 
@@ -26,12 +26,16 @@ export interface UpdateClaimDataRequest {
 export interface AssignClaimsRequest {
   /** The claim set ID (required) */
   id: string
-  /** The collection ID (required) */
-  collectionId: string
-  /** The product ID (required) */
-  productId: string
+  /** Not read: the collection is the one in the call */
+  collectionId?: string
+  /** The product to assign the codes to */
+  productId?: string
   /** Optional batch identifier */
   batchId?: string
+  /** One code only: the item (proof) to bind it to */
+  proofId?: string
+  /** Unassign instead of assigning (a code bound to a proof is never cleared) */
+  clearClaim?: boolean
   /** Optional start index for bulk assignment */
   start?: number
   /** Optional end index for bulk assignment */
@@ -72,7 +76,134 @@ export interface CreateClaimSetRequest {
   claimMode: string
   /** How tags are allocated (e.g. "specific", "random") */
   allocationMode: string
+  /** Code ids to write into the set */
+  codes?: string[]
+  /** Code id to key, for a secure set; writes the codes */
+  codeMap?: Record<string, string>
+  /** A QR set: number the codes from 1 as they are written */
+  qrCode?: boolean
+  /** Any other key is saved on the set as it is */
+  [key: string]: any
 }
+
+/**
+ * What to change on a claim set. Every key is saved on the set as it is, apart from the ones the server
+ * owns (collectionId, owner, userId, global). Send `written` back unchanged when you are not adding
+ * codes: the server works the new count out from the one you send.
+ */
+export interface UpdateClaimSetRequest {
+  name?: string
+  claimMode?: string
+  allocationMode?: string
+  /** Code ids to add to the set */
+  codes?: string[]
+  /** Code id to key, for a secure set; adds the codes */
+  codeMap?: Record<string, string>
+  /** Number the codes written by this call from 1 */
+  qrCode?: boolean
+  /** Any other key is saved on the set as it is */
+  [key: string]: any
+}
+
+/**
+ * A claim set as stored. The fields named here are the ones the server writes or reads; anything else
+ * saved on the set comes back too.
+ */
+export interface ClaimSet {
+  /** Base-36 set id, without leading zeros (the printed code pads it to 3) */
+  id: string
+  name: string
+  claimMode: string
+  allocationMode: string
+  /** The collection that owns the set. Absent on your own (user) set. */
+  collectionId?: string | null
+  /** The user that owns the set (your own sets) */
+  userId?: string
+  /** Not tied to one collection: each code carries its own collectionId */
+  global?: boolean
+  /** NTAG 424 set: every code has a key */
+  secure?: boolean
+  /** QR set: codes are numbered from 1 when written */
+  qrCode?: boolean
+  tagType?: ClaimSetTagType
+  tapDomain?: string
+  owner?: { type: 'platform' | 'partner' | 'collection' | 'user'; id: string | null }
+  /** How many codes have been written into the set */
+  written?: number
+  nextCodeIndex?: number
+  /** ISO 8601 */
+  createdAt?: string
+  /** A removed set is still returned by `get`, marked like this */
+  deleted?: boolean
+  /** When it was removed: an ISO 8601 string, or a `{ _seconds, _nanoseconds }` timestamp on older sets */
+  deletedAt?: string | { _seconds: number; _nanoseconds: number }
+  [key: string]: any
+}
+
+/** One code (tag) of a claim set as stored. For a secure set this includes the tag's key. */
+export interface ClaimSetCode {
+  /** The code in the tag's address */
+  id: string
+  /** Its number in the set */
+  index?: number
+  /** The chip's UID */
+  tagId?: string
+  /** The chip's key. Secure sets only. */
+  key?: string
+  /** How many times it has been tapped */
+  count?: number
+  /** null after the assignment was cleared */
+  collectionId?: string | null
+  productId?: string | null
+  batchId?: string | null
+  proofId?: string | null
+  rangeId?: string
+  groupId?: string
+  /** Values saved on the tag by whoever assigned it; null after a clear */
+  data?: Record<string, any> | null
+  /** ISO 8601; only on codes made with createTag */
+  createdAt?: string
+  /** The set it belongs to. Absent on codes read as a run of indexes. */
+  claimSetId?: string
+  [key: string]: any
+}
+
+/** `claimSet.getReport`: code id to the number of taps counted on it. Codes never tapped are left out. */
+export type ClaimSetReport = Record<string, number>
+
+/** How many of a claim set's codes are assigned to the collection, and to what. */
+export interface ClaimSetSummary {
+  collectionId: string
+  /** Codes of the set assigned to this collection */
+  count: number
+  /** Batch id to the number of codes assigned to it. Absent when no code has a batch. */
+  batchIds?: Record<string, number>
+  /** Product id to the number of codes assigned to it. Absent when no code has a product. */
+  productIds?: Record<string, number>
+  /** For each key saved on the codes' data: each value seen, and how many codes carry it */
+  data?: Record<string, Record<string, number>>
+  /** Only from `tagQuery`: the set's codes assigned to the product asked for */
+  tags?: ClaimSetCode[]
+}
+
+/** `claimSet.getTagSummary` and `claimSet.tagQuery`. */
+export interface ClaimSetTagSummary {
+  /** The collection's "claimSets" settings group (which sets it uses), or null when it has none */
+  claimSets: { id: 'claimSets'; claimSets: Array<{ id: string; [key: string]: any }>; [key: string]: any } | null
+  /** The collection's "assignmentData" settings group (what is asked when assigning), or null */
+  assignmentData: { id: 'assignmentData'; [key: string]: any } | null
+  /** Claim set id to its summary; null when none of the set's codes are assigned here */
+  summaries: Record<string, ClaimSetSummary | null>
+}
+
+/**
+ * `claimSet.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
+ * One code: a single item, null when there is no such code.
+ */
+export type AssignClaimsResponse = Array<ClaimSetCode | null>
+
+/** `claimSet.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
+export type UpdateClaimDataResponse = Array<ClaimSetCode | null>
 
 /**
  * A single tag entry within an importTags request.

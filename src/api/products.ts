@@ -12,6 +12,7 @@ import {
 import type { AssetResponse } from "../types/asset"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace products {
   export async function get(
@@ -75,9 +76,9 @@ export namespace products {
   export async function remove(
     collectionId: string,
     productId: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
@@ -223,22 +224,22 @@ export namespace products {
     productId: string,
     startIndex: number = 0,
     count: number = 10
-  ): Promise<unknown> {
+  ): Promise<string[]> {
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString(),
     })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/getSN?${queryParams}`
-    return request<unknown>(path)
+    return request<string[]>(path)
   }
 
   export async function lookupSN(
     collectionId: string,
     productId: string,
     codeId: string
-  ): Promise<unknown> {
+  ): Promise<number | null> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupSN/${encodeURIComponent(codeId)}`
-    return request<unknown>(path)
+    return request<number | null>(path)
   }
 
   export async function publicLookupClaim(

@@ -30,6 +30,7 @@ import type {
 } from "../types/serviceAccounts"
 import type { ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 function enc(v: string) { return encodeURIComponent(v) }
 
@@ -92,7 +93,7 @@ export namespace serviceAccounts {
    * On its home collection: delete it — its key stops working and its access is removed everywhere. On another
    * collection it works on: remove it from that collection only. DELETE /service-accounts/:id
    */
-  export async function remove(collectionId: string, id: string): Promise<{ ok: true }> {
-    return del<{ ok: true }>(`${base(collectionId)}/${enc(id)}`)
+  export async function remove(collectionId: string, id: string): Promise<Deleted> {
+    return del<Deleted>(`${base(collectionId)}/${enc(id)}`)
   }
 }

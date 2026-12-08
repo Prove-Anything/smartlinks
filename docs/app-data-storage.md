@@ -19,7 +19,7 @@ There are now two different families of flexible app data in SmartLinks, and the
 ### Rule of Thumb
 
 - Use `appConfiguration` settings (`getConfig` / `setConfig`) when the thing you are storing is basically config.
-- Use a declared set-up type or value list when it's a list the admin keeps. **Keyed data items (`getData` / `setDataItem`) are being retired:** don't use them in new apps, and `smartlinks-doctor` warns on them.
+- Use a declared set-up type or value list when it's a list the admin keeps. **Keyed data items (`listData` / `setDataItem`) are being retired:** don't use them in new apps, and `smartlinks-doctor` warns on them.
 - Use `app.records` when the thing you are storing is a real object in your app.
 - Use `app.cases` when the object represents work to resolve.
 - Use `app.threads` when the object is conversational.
@@ -67,7 +67,7 @@ await userAppData.setConfig('allergy-tracker', {
 });
 
 // Delete user's config
-await userAppData.deleteConfig('allergy-tracker');
+await userAppData.removeConfig('allergy-tracker');
 ```
 
 #### Multiple Keyed Data Items (Recommended)
@@ -192,7 +192,7 @@ await appConfiguration.setConfig({
 });
 
 // Get product-level data items
-const { items } = await appConfiguration.getData({ 
+const { items } = await appConfiguration.listData({ 
   appId: 'product-docs', 
   collectionId: 'my-collection',
   productId: 'product-123'
@@ -258,7 +258,7 @@ If the object starts needing richer semantics, migrate that use case to `app.rec
 |----------|-----------|-------------|
 | `getConfig` | `(appId: string) => Promise<any>` | Get user's config blob |
 | `setConfig` | `(appId: string, config: any) => Promise<any>` | Set user's config blob |
-| `deleteConfig` | `(appId: string) => Promise<void>` | Delete user's config blob |
+| `removeConfig` | `(appId: string) => Promise<void>` | Delete user's config blob |
 | `list` | `(appId: string) => Promise<any[]>` | List all user's data items |
 | `get` | `(appId: string, itemId: string) => Promise<any>` | Get specific data item |
 | `set` | `(appId: string, item: any) => Promise<any>` | Create/update data item |
@@ -270,8 +270,8 @@ If the object starts needing richer semantics, migrate that use case to `app.rec
 |----------|-----------|-------------|
 | `getConfig` | `(opts: AppConfigOptions) => Promise<any>` | Get config for scope |
 | `setConfig` | `(opts: AppConfigOptions) => Promise<any>` | Set config for scope |
-| `deleteConfig` | `(opts: AppConfigOptions) => Promise<void>` | Delete config for scope |
-| `getData` | `(opts: AppConfigOptions) => Promise<any[]>` | List data items in scope |
+| `removeConfig` | `(opts: AppConfigOptions) => Promise<void>` | Delete config for scope |
+| `listData` | `(opts: AppConfigOptions) => Promise<ListResult<any>>` | List data items in scope |
 | `getDataItem` | `(opts: AppConfigOptions) => Promise<any>` | Get specific data item |
 | `setDataItem` | `(opts: AppConfigOptions) => Promise<any>` | Create/update data item |
-| `deleteDataItem` | `(opts: AppConfigOptions) => Promise<void>` | Delete data item |
+| `removeDataItem` | `(opts: AppConfigOptions) => Promise<void>` | Delete data item |

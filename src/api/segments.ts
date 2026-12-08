@@ -8,6 +8,7 @@ import type {
 } from "../types/segments"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace segments {
   // Create
@@ -61,9 +62,9 @@ export namespace segments {
   export async function remove(
     collectionId: string,
     id: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/segments/${encodeURIComponent(id)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   // Stub: calculate

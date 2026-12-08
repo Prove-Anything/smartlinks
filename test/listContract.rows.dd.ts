@@ -10,12 +10,12 @@ const RANGES = { createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: 
 
 export const ROWS_D: Row[] = [
   // ── claimSet.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'claimSet.getAll', call: (o) => SL.claimSet.getAll(C, o) },
-  { name: 'claimSet.getAll (own)', call: (o) => SL.claimSet.getAll(undefined, o) },
-  { name: 'claimSet.getAllTags', call: (o) => SL.claimSet.getAllTags('12', C, o) },
-  { name: 'claimSet.getAllTags (own)', call: (o) => SL.claimSet.getAllTags('12', undefined, o) },
-  { name: 'claimSet.getAssignedTags', call: (o) => SL.claimSet.getAssignedTags('12', C, o) },
-  { name: 'claimSet.getAssignedTags (own)', call: (o) => SL.claimSet.getAssignedTags('12', undefined, o) },
+  { name: 'claimSet.list', call: (o) => SL.claimSet.list(C, o) },
+  { name: 'claimSet.list (own)', call: (o) => SL.claimSet.list(undefined, o) },
+  { name: 'claimSet.listTags', call: (o) => SL.claimSet.listTags('12', C, o) },
+  { name: 'claimSet.listTags (own)', call: (o) => SL.claimSet.listTags('12', undefined, o) },
+  { name: 'claimSet.listAssignedTags', call: (o) => SL.claimSet.listAssignedTags('12', C, o) },
+  { name: 'claimSet.listAssignedTags (own)', call: (o) => SL.claimSet.listAssignedTags('12', undefined, o) },
   { name: 'claimSet.ranges.list', call: (o) => SL.claimSet.ranges.list({ collectionId: C }, '12', o) },
   { name: 'claimSet.ranges.list (partner)', call: (o) => SL.claimSet.ranges.list({ partnerId: 'p1' }, '12', o) },
   { name: 'claimSet.ranges.tags', call: (o) => SL.claimSet.ranges.tags({ collectionId: C }, '12', 'r1', { keys: true, ...o }) },
@@ -72,9 +72,9 @@ export const ROWS_D: Row[] = [
     call: (o) => SL.proof.findByProduct(C, 'p1', { filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
     opts: { expand: ['assets'] },
   },
-  { name: 'proof.getByBatch', call: (o) => SL.proof.getByBatch(C, 'p1', 'b1', o) },
-  { name: 'proof.getByProduct', call: (o) => SL.proof.getByProduct(C, 'p1', o) },
-  { name: 'proof.getByUser', call: (o) => SL.proof.getByUser(C, 'u1', o) },
+  { name: 'proof.listByBatch', call: (o) => SL.proof.listByBatch(C, 'p1', 'b1', o) },
+  { name: 'proof.listByProduct', call: (o) => SL.proof.listByProduct(C, 'p1', o) },
+  { name: 'proof.listByUser', call: (o) => SL.proof.listByUser(C, 'u1', o) },
   { name: 'proof.list', call: (o) => SL.proof.list(C, o), opts: { expand: ['product'] } },
   { name: 'proof.listGrants', call: (o) => SL.proof.listGrants(C, 'p1', 'pr1', o) },
 

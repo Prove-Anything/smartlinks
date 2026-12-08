@@ -667,7 +667,7 @@ await authKit.changePassword(clientId, 'currentPass', 'newPass');
 await authKit.changeEmail(clientId, 'newemail@example.com', 'password', redirectUrl);
 
 // Delete account
-await authKit.deleteAccount(clientId, 'password', 'DELETE');
+await authKit.removeAccount(clientId, 'password', 'DELETE');
 ```
 
 `updateProfile` now returns a fresh bearer token together with the updated profile fields. The SDK replaces the in-memory bearer token automatically so token-backed identity reads stay current without an extra refresh step.

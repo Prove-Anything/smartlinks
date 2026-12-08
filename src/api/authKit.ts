@@ -52,6 +52,7 @@ import type {
 } from "../types/authKit"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * Namespace containing helper functions for the new AuthKit API.
@@ -408,11 +409,15 @@ export namespace authKit {
     return post<SuccessResponse>(`/authkit/${encodeURIComponent(clientId)}/account/update-phone`, { phoneNumber, verificationCode })
   }
 
-  export async function deleteAccount(clientId: string, password: string, confirmText: string): Promise<SuccessResponse> {
-    // DELETE with body using requestWithOptions since del() doesn't send body
+  /**
+   * Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as
+   * `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
+   */
+  export async function removeAccount(clientId: string, password: string, confirmText: string): Promise<Deleted> {
+    // The route is a DELETE that reads a body, which del() doesn't send. (SDK 2 sent a POST here, which
+    // the API has no route for: the call could not succeed.)
     const path = `/authkit/${encodeURIComponent(clientId)}/account/delete`
-    const res = await post<SuccessResponse>(path, { password, confirmText }) // If backend truly requires DELETE, switch to requestWithOptions
-    return res
+    return requestWithOptions<Deleted>(path, { method: 'DELETE', body: JSON.stringify({ password, confirmText }) })
   }
 
   /* ===================================
@@ -509,9 +514,9 @@ export namespace authKit {
   }
 
   /** Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body. */
-  export async function removeMfaFactor(clientId: string, factor: MfaFactor, password: string): Promise<SuccessResponse> {
+  export async function removeMfaFactor(clientId: string, factor: MfaFactor, password: string): Promise<Deleted> {
     const path = `/authkit/${encodeURIComponent(clientId)}/mfa/factors/${factor}`
-    return requestWithOptions<SuccessResponse>(path, { method: 'DELETE', body: JSON.stringify({ password }) })
+    return requestWithOptions<Deleted>(path, { method: 'DELETE', body: JSON.stringify({ password }) })
   }
 
   /**
@@ -531,8 +536,8 @@ export namespace authKit {
   }
 
   /** Revoke a single trusted device by id (authenticated). */
-  export async function revokeTrustedDevice(clientId: string, id: string): Promise<SuccessResponse> {
-    return del<SuccessResponse>(`/authkit/${encodeURIComponent(clientId)}/mfa/trusted-devices/${encodeURIComponent(id)}`)
+  export async function revokeTrustedDevice(clientId: string, id: string): Promise<Deleted> {
+    return del<Deleted>(`/authkit/${encodeURIComponent(clientId)}/mfa/trusted-devices/${encodeURIComponent(id)}`)
   }
 
 
@@ -673,8 +678,8 @@ export namespace authKit {
   }
 
   /** Remove a secret (that provider then uses SmartLinks' own app). */
-  export async function removeSecret(collectionId: string, authKitId: string, name: string): Promise<{ name: string; removed: true }> {
-    return del<{ name: string; removed: true }>(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`)
+  export async function removeSecret(collectionId: string, authKitId: string, name: string): Promise<Deleted> {
+    return del<Deleted>(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`)
   }
 
   /**
@@ -685,9 +690,9 @@ export namespace authKit {
     return post<AuthKitEmailPreview>(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/emails/${encodeURIComponent(kind)}/preview`, draft)
   }
 
-  export async function remove(collectionId: string, authKitId: string): Promise<void> {
+  export async function remove(collectionId: string, authKitId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 }
 

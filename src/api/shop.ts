@@ -24,6 +24,7 @@ import type {
 } from '../types/shop'
 import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
+import type { Deleted } from "../types/common"
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/shop`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/shop`
@@ -161,8 +162,8 @@ export namespace shop {
     }
 
     /** Take it off sale for good (or set `active: false` to pause). */
-    export async function removePrice(collectionId: string, priceId: string): Promise<{ deleted: true }> {
-      return del(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`)
+    export async function removePrice(collectionId: string, priceId: string): Promise<Deleted> {
+      return del<Deleted>(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`)
     }
 
     /**

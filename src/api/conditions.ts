@@ -2,6 +2,7 @@ import { request, post, put, del } from "../http"
 import type { ConditionSet } from "../utils/conditions"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /** A saved condition: a named rule set pages, Hub blocks and apps refer to by id. */
 export interface SavedCondition extends ConditionSet {
@@ -78,7 +79,7 @@ export namespace conditions {
   }
 
   /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-  export async function remove(collectionId: string, conditionId: string): Promise<SavedCondition> {
-    return del<SavedCondition>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
+  export async function remove(collectionId: string, conditionId: string): Promise<Deleted> {
+    return del<Deleted>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
   }
 }

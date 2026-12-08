@@ -10,10 +10,15 @@ import {
   CollectionUser,
   CollectionAccessLevel,
   InviteUserInput,
-  CollectionReadiness
+  CollectionReadiness,
+  RegisterDomainResponse,
+  DomainStatus,
+  SettingsGroup,
+  SerialAssignment
 } from "../types/collection"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace collection {
   /**
@@ -138,12 +143,13 @@ export namespace collection {
    * @param domain – The fully-qualified domain (e.g. "id.acme.com", "hub.acme.com")
    * @param target – `"links"` (default) for a links domain (GS1 Digital Links, short links, portal),
    *   or `"site"` for the collection's Hub domain.
-   * @returns Promise resolving when registration has been initiated
+   * @returns Promise resolving when registration has been initiated: a site subdomain's status, and
+   *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
    * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
    */
-  export async function registerDomain(collectionId: string, domain: string, target: DomainTarget = "links"): Promise<any> {
+  export async function registerDomain(collectionId: string, domain: string, target: DomainTarget = "links"): Promise<RegisterDomainResponse> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain`
-    return post<any>(path, { domain, target })
+    return post<RegisterDomainResponse>(path, { domain, target })
   }
 
   /**
@@ -151,13 +157,14 @@ export namespace collection {
    * @param collectionId – Identifier of the collection
    * @param target – Which domain to check: `"links"` (default, its `redirectUrl`)
    *   or `"site"` (its Hub domain, `hubCustomDomain`)
-   * @returns Promise resolving to the certificate / custom hostname details
+   * @returns Promise resolving to the certificate / custom hostname details. Read `managed.state`
+   *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
    * @throws ErrorResponse (404) if the relevant domain is not set
    */
-  export async function getDomainStatus(collectionId: string, target: DomainTarget = "links"): Promise<any> {
+  export async function getDomainStatus(collectionId: string, target: DomainTarget = "links"): Promise<DomainStatus> {
     const queryParams = new URLSearchParams({ target })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain?${queryParams}`
-    return request<any>(path)
+    return request<DomainStatus>(path)
   }
 
   /**
@@ -182,12 +189,14 @@ export namespace collection {
    * @param collectionId – Identifier of the collection
    * @param settingGroup – The settings group name
    * @param admin – If true, use the admin endpoint and include the admin-only settings block
-   * @returns Promise resolving to the settings object
+   * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
+   *   holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects
+   *   (the server answers nothing for it), so catch that where the group may be missing.
    */
-  export async function getSettings(collectionId: string, settingGroup: string, admin?: boolean): Promise<any> {
+  export async function getSettings<T = any>(collectionId: string, settingGroup: string, admin?: boolean): Promise<SettingsGroup<T>> {
     const base = admin ? '/admin/collection' : '/public/collection'
     const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
-    return request<any>(path)
+    return request<SettingsGroup<T>>(path)
   }
 
   /**
@@ -212,12 +221,13 @@ export namespace collection {
    * returned on admin reads.
    * @param collectionId – Identifier of the collection
    * @param settingGroup – The settings group name
-   * @param settings – The settings payload to persist
-   * @returns Promise resolving to the updated settings
+   * @param settings – The settings to save: an object, merged into what is stored (objects merge, lists
+   *   and plain values replace)
+   * @returns Promise resolving to the whole group after the merge
    */
-  export async function updateSettings(collectionId: string, settingGroup: string, settings: any): Promise<any> {
+  export async function updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<SettingsGroup<T>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
-    return post<any>(path, settings)
+    return post<SettingsGroup<T>>(path, settings)
   }
 
   /**
@@ -246,65 +256,67 @@ export namespace collection {
   /**
    * Delete a collection (admin only).
    * @param collectionId – Identifier of the collection
-   * @returns Promise resolving to void
+   * @returns Promise resolving to `{ id, deleted: true }`
    * @throws ErrorResponse if the request fails
    */
-  export async function remove(collectionId: string): Promise<void> {
+  export async function remove(collectionId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}`;
-    return del<void>(path);
+    return del<Deleted>(path);
   }
 
   /**
-   * Get serial numbers for a collection (admin only).
+   * Hand out new serial codes for a collection (admin only). Every call gives codes never given
+   * before, carrying on from the collection's own counter: it is not a list to read twice.
    * @param collectionId - Identifier of the collection
-   * @param startIndex - Starting index for pagination (default: 0)
-   * @param count - Number of serial numbers to retrieve (default: 10)
-   * @returns Promise resolving to serial number data
+   * @param startIndex - Not used: the codes always carry on from the collection's own counter
+   * @param count - Number of serial codes to hand out (default: 10)
+   * @returns Promise resolving to the new codes, in order
    * @throws ErrorResponse if the request fails
    */
   export async function getSN(
     collectionId: string,
     startIndex: number = 0,
     count: number = 10
-  ): Promise<any> {
+  ): Promise<string[]> {
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString()
     })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/getSN?${queryParams}`
-    return request<any>(path)
+    return request<string[]>(path)
   }
 
   /**
    * Look up a serial number by code for a collection (admin only).
    * @param collectionId - Identifier of the collection
    * @param codeId - The serial number code to look up
-   * @returns Promise resolving to serial number lookup data
+   * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+   *   null when it is not one of this collection's codes
    * @throws ErrorResponse if the request fails
    */
   export async function lookupSN(
     collectionId: string,
     codeId: string
-  ): Promise<any> {
+  ): Promise<number | null> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/lookupSN/${encodeURIComponent(codeId)}`
-    return request<any>(path)
+    return request<number | null>(path)
   }
 
   /**
    * Assign a value to a serial number for a collection (admin only).
    * @param collectionId - Identifier of the collection
    * @param codeId - The serial number code to assign
-   * @param value - The value to assign to the serial number
-   * @returns Promise resolving to assignment result
+   * @param value - What the code points at: a product id, or `{ productId, proofId? }` for one item
+   * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
    * @throws ErrorResponse if the request fails
    */
   export async function assignSN(
     collectionId: string,
     codeId: string,
-    value: any
-  ): Promise<any> {
+    value: SerialAssignment
+  ): Promise<true | null> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/assignSN/${encodeURIComponent(codeId)}`
-    return post<any>(path, { value })
+    return post<true | null>(path, { value })
   }
 
   /**
@@ -318,12 +330,12 @@ export namespace collection {
    *
    * @example
    * ```typescript
-   * let page = await collection.getUsers('coll_123', { limit: 50 })
+   * let page = await collection.listUsers('coll_123', { limit: 50 })
    * page.items.forEach(u => console.log(u.email, u.access))
-   * while (page.nextCursor) page = await collection.getUsers('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await collection.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function getUsers(collectionId: string, options: ListOptions = {}): Promise<ListResult<CollectionUser>> {
+  export async function listUsers(collectionId: string, options: ListOptions = {}): Promise<ListResult<CollectionUser>> {
     return request<ListResult<CollectionUser>>(`/admin/collection/${encodeURIComponent(collectionId)}/getUsers${listQuery(options)}`)
   }
 

@@ -18,6 +18,7 @@ import type {
 import type { AppendResult, AppendBulkResult } from "../types/comms"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace broadcasts {
   // CRUD: Create broadcast
@@ -70,9 +71,9 @@ export namespace broadcasts {
   export async function remove(
     collectionId: string,
     id: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/broadcasts/${encodeURIComponent(id)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**

@@ -15,6 +15,7 @@ import type {
 } from "../types/loyalty"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace loyalty {
 
@@ -72,8 +73,8 @@ export namespace loyalty {
   export async function remove(
     collectionId: string,
     schemeId: string
-  ): Promise<LoyaltyScheme> {
-    return del<LoyaltyScheme>(
+  ): Promise<Deleted> {
+    return del<Deleted>(
       `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`
     )
   }
@@ -137,8 +138,8 @@ export namespace loyalty {
     collectionId: string,
     schemeId: string,
     ruleId: string
-  ): Promise<LoyaltyEarningRule> {
-    return del<LoyaltyEarningRule>(
+  ): Promise<Deleted> {
+    return del<Deleted>(
       `/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`
     )
   }
@@ -204,10 +205,10 @@ export namespace loyalty {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await loyalty.getMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
+   * const { items, nextCursor } = await loyalty.listMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
    * ```
    */
-  export async function getMemberHistory(
+  export async function listMemberHistory(
     collectionId: string,
     schemeId: string,
     contactId: string,
@@ -284,12 +285,12 @@ export namespace loyalty {
    *
    * @example
    * ```typescript
-   * let page = await loyalty.publicGetMe('coll_123')
+   * let page = await loyalty.publicListMine('coll_123')
    * for (const scheme of page.items) console.log(scheme.name, scheme.member?.balance ?? 0)
-   * while (page.nextCursor) page = await loyalty.publicGetMe('coll_123', { cursor: page.nextCursor })
+   * while (page.nextCursor) page = await loyalty.publicListMine('coll_123', { cursor: page.nextCursor })
    * ```
    */
-  export async function publicGetMe(
+  export async function publicListMine(
     collectionId: string,
     options: ListOptions = {}
   ): Promise<ListResult<LoyaltySchemeWithMembership>> {
@@ -317,11 +318,11 @@ export namespace loyalty {
    *
    * @example
    * ```typescript
-   * let page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20 })
-   * while (page.nextCursor) page = await loyalty.publicGetMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
+   * let page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20 })
+   * while (page.nextCursor) page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
    * ```
    */
-  export async function publicGetMineHistory(
+  export async function publicListMineHistory(
     collectionId: string,
     schemeId: string,
     params: ListOptions = {}

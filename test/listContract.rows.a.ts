@@ -19,16 +19,16 @@ const BOOKINGS = { orderBy: [{ startsAt: 'desc' }], from: DAY, to: END }
 export const ROWS_A: Row[] = [
   // ── appConfiguration.ts ────────────────────────────────────────────────────────────────────────
   // getData: one route per scope (collection, product, variant, batch, or no collection), public and admin.
-  { name: 'appConfiguration.getData', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, ...o }) },
-  { name: 'appConfiguration.getData (product)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', ...o }) },
-  { name: 'appConfiguration.getData (variant)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', variantId: 'v1', ...o }) },
-  { name: 'appConfiguration.getData (batch)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', batchId: 'b1', ...o }) },
-  { name: 'appConfiguration.getData (no collection)', call: (o) => SL.appConfiguration.getData({ appId: A, ...o }) },
-  { name: 'appConfiguration.getData (admin)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, admin: true, ...o }) },
-  { name: 'appConfiguration.getData (admin, product)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', admin: true, ...o }) },
-  { name: 'appConfiguration.getData (admin, variant)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', variantId: 'v1', admin: true, ...o }) },
-  { name: 'appConfiguration.getData (admin, batch)', call: (o) => SL.appConfiguration.getData({ appId: A, collectionId: C, productId: 'p1', batchId: 'b1', admin: true, ...o }) },
-  { name: 'appConfiguration.getWidgets', whole: true, call: () => SL.appConfiguration.getWidgets(C, { force: true }) },
+  { name: 'appConfiguration.listData', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, ...o }) },
+  { name: 'appConfiguration.listData (product)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', ...o }) },
+  { name: 'appConfiguration.listData (variant)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', variantId: 'v1', ...o }) },
+  { name: 'appConfiguration.listData (batch)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', batchId: 'b1', ...o }) },
+  { name: 'appConfiguration.listData (no collection)', call: (o) => SL.appConfiguration.listData({ appId: A, ...o }) },
+  { name: 'appConfiguration.listData (admin)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, admin: true, ...o }) },
+  { name: 'appConfiguration.listData (admin, product)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', admin: true, ...o }) },
+  { name: 'appConfiguration.listData (admin, variant)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', variantId: 'v1', admin: true, ...o }) },
+  { name: 'appConfiguration.listData (admin, batch)', call: (o) => SL.appConfiguration.listData({ appId: A, collectionId: C, productId: 'p1', batchId: 'b1', admin: true, ...o }) },
+  { name: 'appConfiguration.listWidgets', whole: true, call: () => SL.appConfiguration.listWidgets(C, { force: true }) },
 
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'app.cases.list', call: (o) => SL.app.cases.list(C, A, o), opts: CASES },
@@ -63,7 +63,7 @@ export const ROWS_A: Row[] = [
   { name: 'attestations.publicList', call: (o) => SL.attestations.publicList(C, { subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
 
   // ── batch.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'batch.getBatchTags', call: (o) => SL.batch.getBatchTags(C, 'b1', '000001', o) },
+  { name: 'batch.listTags', call: (o) => SL.batch.listTags(C, 'b1', '000001', o) },
   { name: 'batch.list', call: (o) => SL.batch.list(C, 'p1', o) },
   { name: 'batch.searchInCollection', call: (o) => SL.batch.searchInCollection(C, { productId: 'p1', ...o }), opts: { q: 'B-2026' } },
 
@@ -75,17 +75,17 @@ export const ROWS_A: Row[] = [
   { name: 'bookings.slots.list (admin)', call: (o) => SL.bookings.slots.list(C, A, { available: true, ...o }, true), opts: BOOKINGS },
 
   // ── config.ts ──────────────────────────────────────────────────────────────────────────────────
-  { name: 'config.getFields', whole: true, call: () => SL.config.getFields() },
-  { name: 'config.getProofTypes', whole: true, call: () => SL.config.getProofTypes() },
+  { name: 'config.listFields', whole: true, call: () => SL.config.listFields() },
+  { name: 'config.listProofTypes', whole: true, call: () => SL.config.listProofTypes() },
 
   // ── form.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'form.list', call: (o) => SL.form.list(C, false, o) },
   { name: 'form.list (admin)', call: (o) => SL.form.list(C, true, o) },
 
   // ── template.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'template.getAll', call: (o) => SL.template.getAll(C, o) },
-  { name: 'template.getAllowed', call: (o) => SL.template.getAllowed(C, o) },
-  { name: 'template.getAllowedGlobal', call: (o) => SL.template.getAllowedGlobal(C, o) },
+  { name: 'template.list', call: (o) => SL.template.list(C, o) },
+  { name: 'template.listAllowed', call: (o) => SL.template.listAllowed(C, o) },
+  { name: 'template.listAllowedGlobal', call: (o) => SL.template.listAllowedGlobal(C, o) },
 
   // ── variant.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'variant.list', call: (o) => SL.variant.list(C, 'p1', o) },

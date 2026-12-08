@@ -9,7 +9,6 @@ import type {
   BatchCreateResult,
   UpdateTagRequest,
   UpdateTagResponse,
-  DeleteTagResponse,
   GetTagResponse,
   ListTagsRequest,
   LookupTagsRequest,
@@ -22,6 +21,7 @@ import type {
 } from "../types/tags"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 /**
  * Tag Management API
@@ -169,9 +169,9 @@ export namespace tags {
   export async function remove(
     collectionId: string,
     tagId: string
-  ): Promise<DeleteTagResponse> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
-    return del<DeleteTagResponse>(path)
+    return del<Deleted>(path)
   }
 
   /**

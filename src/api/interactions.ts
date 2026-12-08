@@ -24,6 +24,7 @@ import type {
 } from "../types/interaction"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 export namespace interactions {
   /**
@@ -215,9 +216,9 @@ export namespace interactions {
   export async function remove(
     collectionId: string,
     id: string
-  ): Promise<void> {
+  ): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   // Public endpoints (permission-aware)

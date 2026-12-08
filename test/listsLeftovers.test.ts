@@ -39,19 +39,19 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('claim sets: your own and a collection\'s come back as items', async () => {
     const mine = answer({ items: [{ id: '12', name: 'Coins' }], nextCursor: null })
-    assert.deepEqual(await claimSet.getAll(), mine)
+    assert.deepEqual(await claimSet.list(), mine)
     assert.deepEqual(call(), ['GET', '/admin/claimSet'])
-    assert.deepEqual(await claimSet.getAll('c1'), mine)
+    assert.deepEqual(await claimSet.list('c1'), mine)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet'])
   })
 
   test('claim sets: assigned tags are items, with the claim set\'s own fields beside them', async () => {
     const set = answer({ items: [{ id: 'a1', collectionId: 'c1' }], nextCursor: null, id: '12', name: 'Coins' })
-    const own = await claimSet.getAssignedTags('12')
+    const own = await claimSet.listAssignedTags('12')
     assert.deepEqual(call(), ['GET', '/admin/claimSet/12/assignedTags'])
     assert.deepEqual(own, set)
     assert.equal(own.name, 'Coins')
-    assert.deepEqual((await claimSet.getAssignedTags('12', 'c1')).items, [{ id: 'a1', collectionId: 'c1' }])
+    assert.deepEqual((await claimSet.listAssignedTags('12', 'c1')).items, [{ id: 'a1', collectionId: 'c1' }])
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/assignedTags'])
   })
 

@@ -19,11 +19,18 @@ import {
   CreateClaimSetTagRequest,
   CreateClaimSetTagResponse,
   CreateClaimSetRequest,
+  UpdateClaimSetRequest,
+  ClaimSet,
+  ClaimSetReport,
+  ClaimSetTagSummary,
+  AssignClaimsResponse,
+  UpdateClaimDataResponse,
   ImportClaimSetTagsRequest,
   ImportClaimSetTagsResponse,
 } from "../types";
 import type { ListResult, ListOptions } from "../types/list";
 import { listQuery } from "../list";
+import type { Deleted } from "../types/common";
 
 /**
  * Returns the base path for claim set endpoints.
@@ -55,24 +62,24 @@ export namespace claimSet {
    *
    * @example
    * ```typescript
-   * let page = await claimSet.getAll('coll_123', { limit: 50 })
-   * while (page.nextCursor) page = await claimSet.getAll('coll_123', { limit: 50, cursor: page.nextCursor })
+   * let page = await claimSet.list('coll_123', { limit: 50 })
+   * while (page.nextCursor) page = await claimSet.list('coll_123', { limit: 50, cursor: page.nextCursor })
    *
    * // Your own claim sets (no collection)
-   * const { items } = await claimSet.getAll(undefined, { limit: 50 })
+   * const { items } = await claimSet.list(undefined, { limit: 50 })
    * ```
    */
-  export async function getAll(collectionId?: string, options: ListOptions = {}): Promise<ListResult<any>> {
+  export async function list(collectionId?: string, options: ListOptions = {}): Promise<ListResult<any>> {
     return request<ListResult<any>>(`${base(collectionId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`);
   }
 
   /**
-   * Get a specific claim set by ID.
+   * Get a specific claim set by ID. A removed set is still returned, with `deleted: true`.
    * @param claimSetId – The claim set identifier
    * @param collectionId – Optional collection identifier; omit for user-scoped access
    */
-  export async function get(claimSetId: string, collectionId?: string): Promise<any> {
-    return request<any>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
+  export async function get(claimSetId: string, collectionId?: string): Promise<ClaimSet> {
+    return request<ClaimSet>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
   }
 
   /**
@@ -82,18 +89,19 @@ export namespace claimSet {
    * @param params – Claim set creation parameters
    * @param collectionId – Optional collection identifier
    */
-  export async function create(params: CreateClaimSetRequest, collectionId?: string): Promise<any> {
-    return post<any>(base(collectionId), params);
+  export async function create(params: CreateClaimSetRequest, collectionId?: string): Promise<ClaimSet> {
+    return post<ClaimSet>(base(collectionId), params);
   }
 
   /**
-   * Update a claim set.
+   * Update a claim set. Send `written` back unchanged when you are not adding codes: the server works
+   * the new count out from the one you send.
    * @param claimSetId – The claim set identifier
    * @param params – Fields to update
    * @param collectionId – Optional collection identifier; omit for user-scoped access
    */
-  export async function update(claimSetId: string, params: any, collectionId?: string): Promise<any> {
-    return put<any>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`, params);
+  export async function update(claimSetId: string, params: UpdateClaimSetRequest, collectionId?: string): Promise<ClaimSet> {
+    return put<ClaimSet>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`, params);
   }
 
   /**
@@ -101,8 +109,8 @@ export namespace claimSet {
    * @param claimSetId – The claim set identifier
    * @param collectionId – Optional collection identifier; omit for user-scoped access
    */
-  export async function remove(claimSetId: string, collectionId?: string): Promise<any> {
-    return del<any>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
+  export async function remove(claimSetId: string, collectionId?: string): Promise<Deleted> {
+    return del<Deleted>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
   }
 
   /**
@@ -114,7 +122,7 @@ export namespace claimSet {
    * @param collectionId – Optional collection identifier; omit for user-scoped access
    * @param options – `limit` and `cursor`
    */
-  export async function getAllTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>> {
+  export async function listTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>> {
     return request<ListResult<any> & Record<string, any>>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/tags${listQuery({ limit: options.limit, cursor: options.cursor })}`);
   }
 
@@ -129,14 +137,14 @@ export namespace claimSet {
    *
    * @example
    * ```typescript
-   * let page = await claimSet.getAssignedTags('12', 'coll_123', { limit: 50 })
+   * let page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50 })
    * console.log(`Assigned tags of ${page.name}:`, page.items)
    * while (page.nextCursor) {
-   *   page = await claimSet.getAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
+   *   page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function getAssignedTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>> {
+  export async function listAssignedTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>> {
     return request<ListResult<any> & Record<string, any>>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/assignedTags${listQuery({ limit: options.limit, cursor: options.cursor })}`);
   }
 
@@ -177,56 +185,52 @@ export namespace claimSet {
   // ─── Collection-scoped-only operations ──────────────────────────────────────
 
   /**
-   * Get a report for a claim set (collection-scoped).
+   * How many times each code of a claim set has been tapped (collection-scoped): code id to its count.
+   * Codes never tapped are left out.
    * @param collectionId – The collection identifier
    * @param claimSetId – The claim set identifier
    */
-  export async function getReport(collectionId: string, claimSetId: string): Promise<any> {
-    return request<any>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/report`);
+  export async function getReport(collectionId: string, claimSetId: string): Promise<ClaimSetReport> {
+    return request<ClaimSetReport>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/report`);
   }
 
   /**
-   * Get tag summary for a collection.
+   * The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
    * @param collectionId – The collection identifier
    */
-  export async function getTagSummary(collectionId: string): Promise<any> {
-    return request<any>(`${base(collectionId)}/tagSummary`);
+  export async function getTagSummary(collectionId: string): Promise<ClaimSetTagSummary> {
+    return request<ClaimSetTagSummary>(`${base(collectionId)}/tagSummary`);
   }
 
   /**
-   * Perform a tag query for a collection.
+   * The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each
+   * set that has some. For a secure set those codes include each tag's key.
    * @param collectionId – The collection identifier
-   * @param data – The query data
+   * @param data – The product to look for
    */
-  export async function tagQuery(collectionId: string, data: any): Promise<any> {
-    return post<any>(`${base(collectionId)}/tagQuery`, data);
+  export async function tagQuery(collectionId: string, data: { productId: string }): Promise<ClaimSetTagSummary> {
+    return post<ClaimSetTagSummary>(`${base(collectionId)}/tagQuery`, data);
   }
 
   /**
-   * Make a claim against a claim set (collection-scoped).
-   * @param collectionId – The collection identifier
-   * @param params – Claim parameters (must include id)
-   */
-  export async function makeClaim(collectionId: string, params: any): Promise<any> {
-    return post<any>(`${base(collectionId)}/${encodeURIComponent(params.id)}/makeClaim`, params);
-  }
-
-  /**
-   * Assign claims to codes or ranges within a collection.
+   * Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a
+   * run of them (`start` to `end`). Answers the codes as they are afterwards; for one code, a single
+   * item, which is null when there is no such code.
    * @param collectionId – The collection identifier
    * @param data – Claims assignment data
    */
-  export async function assignClaims(collectionId: string, data: AssignClaimsRequest): Promise<any> {
-    return post<any>(`${base(collectionId)}/${encodeURIComponent(data.id)}/assignClaims`, data);
+  export async function assignClaims(collectionId: string, data: AssignClaimsRequest): Promise<AssignClaimsResponse> {
+    return post<AssignClaimsResponse>(`${base(collectionId)}/${encodeURIComponent(data.id)}/assignClaims`, data);
   }
 
   /**
-   * Update claim data for a claim set (collection-scoped).
+   * Save values on codes (collection-scoped). Answers one item per code asked for, in the same order;
+   * null where there is no such code.
    * @param collectionId – The collection identifier
    * @param data – Claim data to update
    */
-  export async function updateClaimData(collectionId: string, data: UpdateClaimDataRequest): Promise<any> {
-    return post<any>(`${base(collectionId)}/updateClaimData`, data);
+  export async function updateClaimData(collectionId: string, data: UpdateClaimDataRequest): Promise<UpdateClaimDataResponse> {
+    return post<UpdateClaimDataResponse>(`${base(collectionId)}/updateClaimData`, data);
   }
 
   // ─── Ranges: mint, print, receive, assign ──────────────────────────────────────────────────────

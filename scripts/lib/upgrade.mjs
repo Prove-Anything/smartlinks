@@ -60,6 +60,7 @@ function indexTable(table) {
   const removed = new Map() // name → entry (also renames a script must not do)
   const lists = new Map()
   const options = new Map() // name → [entries]
+  const deletes = new Map() // name → entry: a delete whose answer is { id, deleted: true } now
   const fields = [] // entries about a field of a type: only a person or a type-check finds these
   for (const c of table.changes) {
     if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
@@ -67,11 +68,12 @@ function indexTable(table) {
       if (c.what === 'field') fields.push(c)
       else removed.set(c.name, c)
     } else if (c.kind === 'list') lists.set(c.name, c)
+    else if (c.kind === 'delete') deletes.set(c.name, c)
     else if (c.kind === 'option') options.set(c.name, [...(options.get(c.name) || []), c])
   }
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
-  return { renames, removed, lists, options, fields, hold, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  return { renames, removed, lists, options, deletes, fields, hold, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -97,6 +99,30 @@ function analyseFile(ts, checker, sf, idx, rel) {
       if ((name === 'all' || name === 'each') && n.arguments.some((a) => a.pos <= node.pos && node.end <= a.end)) return true
     }
     return false
+  }
+
+  /**
+   * Is a call's answer read where it is made? Not when the call stands on its own, is returned or is an
+   * arrow's whole body (whoever gets it then is elsewhere, and the type-check sees them), or is one of a
+   * list handed to Promise.all.
+   */
+  const answerRead = (call) => {
+    let n = call
+    while (n.parent && (ts.isAwaitExpression(n.parent) || ts.isParenthesizedExpression(n.parent) || ts.isNonNullExpression(n.parent) || ts.isAsExpression(n.parent))) n = n.parent
+    const p = n.parent
+    if (!p) return false
+    if (ts.isExpressionStatement(p) || ts.isReturnStatement(p) || ts.isVoidExpression(p) || ts.isArrayLiteralExpression(p)) return false
+    if (ts.isArrowFunction(p) && p.body === n) return false
+    if (ts.isPropertyAccessExpression(p) && p.expression === n) {
+      const method = p.name.text
+      if (method === 'catch' || method === 'finally') return false
+      if (method === 'then') {
+        const then = p.parent
+        const first = ts.isCallExpression(then) ? then.arguments[0] : null
+        return !!(first && (ts.isArrowFunction(first) || ts.isFunctionExpression(first)) && first.parameters.length)
+      }
+    }
+    return true
   }
 
   // 1. What the SDK's names are bound to in this file.
@@ -280,6 +306,11 @@ function analyseFile(ts, checker, sf, idx, rel) {
             // `any` hides the call from the type-check: it has to be gone through by hand, or the `any` removed.
             const untyped = hiddenFromTypes(node) && !markedAt(line)
             push('list', node, name, { before: list.before, after: list.after, paged: !!list.paged, firstPageOnly: !!list.firstPageOnly, decided, untyped, passes, called: !!call, note: list.note || '' })
+          }
+          // A delete: its answer is { id, deleted: true } now. Only a place that reads the answer matters.
+          const del = idx.deletes.get(name)
+          if (del && call) {
+            push('delete', node, name, { before: del.before, after: del.after, read: answerRead(call), marked: markedAt(lineOf(node)), note: del.note || '' })
           }
           for (const opt of idx.options.get(name) || []) {
             if (typeof opt.argument === 'number') {
@@ -555,6 +586,13 @@ export function passesOf(result, { write = false } = {}) {
       left: checks.filter((w) => !w.ok),
       how: 'Found by search, so read each one. Where the code is right as it is, put `// sl-upgrade: ok <why>` on the line above.',
     },
+    {
+      id: 'deletes', title: 'Deletes: one answer', judge: 'script',
+      // Only a place that reads the answer has anything to change.
+      left: of('delete').filter((w) => w.read && !w.marked),
+      all: of('delete'),
+      how: 'Every function that deletes a thing answers `{ id, deleted: true }` now, where it answered the record, `{ success: true }`, `{ ok: true }` or nothing. Each place below reads the answer: change what it reads (a delete that comes back has worked; one that fails throws). Where the place is right as it is, put `// sl-upgrade: ok <why>` on the line above.',
+    },
   ]
 }
 
@@ -589,6 +627,7 @@ export function formatReport(result, { write = false, only = null } = {}) {
       const hidden = p.id === 'lists' ? p.left.filter((w) => w.untyped).length : 0
       const left = p.id === 'lists' ? `${plural(p.all.length, 'call')} to go through${gone ? `, ${gone} passing an option that is gone` : ''}${hidden ? `, ${hidden} the type-check can't see` : ''}`
         : p.id === 'pages' ? `${p.left.length} to decide${p.decided.length ? `, ${p.decided.length} decided` : ''}`
+        : p.id === 'deletes' ? `${p.left.length} to change, of ${plural(p.all.length, 'delete')}`
         : p.id === 'automatic' ? (write ? 'done' : plural(p.total, 'edit')) : String(p.left.length)
       out.push(`| ${i + 1} | **${p.title}** (\`${p.id}\`) | ${left} | ${done[p.judge]} |`)
     })
@@ -687,6 +726,18 @@ export function formatReport(result, { write = false, only = null } = {}) {
     else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} ${w.note}`); out.push('') }
   }
 
+  if (show('deletes')) {
+    const p = pass('deletes')
+    out.push(`## 6. ${p.title} (${p.left.length} to change, of ${plural(p.all.length, 'delete')})`, '')
+    if (!p.all.length) out.push('This app deletes nothing through the SDK.', '')
+    else if (!p.left.length) out.push('No delete here reads its answer where it is made: nothing to change.', '')
+    else {
+      out.push(p.how, '')
+      for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`: was \`${w.before}\`, now \`${w.after}\`.${w.note ? ' ' + w.note : ''}`)
+      out.push('')
+    }
+  }
+
   if (!only) {
     out.push('## What no script can see', '')
     for (const b of result.behaviour) out.push(`- **${b.name}.** ${b.note}`)
@@ -703,6 +754,6 @@ export function summary(result, { write = false } = {}) {
   const left = (id) => passes.find((p) => p.id === id).left.length
   return `${plural(result.files.reduce((a, f) => a + f.edits, 0), 'mechanical edit')} in ${plural(result.files.length, 'file')}; `
     + `left to do: ${plural(left('replace'), 'call or option', 'calls or options')} to replace, ${plural(n('list'), 'list call')} to go through, `
-    + `${plural(left('pages'), 'list')} to decide (one page or all), ${plural(left('errors'), 'check')}`
+    + `${plural(left('pages'), 'list')} to decide (one page or all), ${plural(left('errors'), 'check')}, ${plural(left('deletes'), 'delete answer')} to change`
     + (n('hold') ? `; ${plural(n('hold'), 'call')} to leave alone` : '')
 }

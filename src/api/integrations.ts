@@ -35,6 +35,7 @@ import type {
 } from "../types/integrations"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import type { Deleted } from "../types/common"
 
 function enc(v: string) { return encodeURIComponent(v) }
 
@@ -90,8 +91,8 @@ export namespace integrations {
   }
 
   /** Soft-delete a flow. DELETE /integrations/flows/:id */
-  export async function deleteFlow(collectionId: string, id: string): Promise<{ deleted: boolean }> {
-    return del<{ deleted: boolean }>(`${base(collectionId)}/${enc(id)}`)
+  export async function removeFlow(collectionId: string, id: string): Promise<Deleted> {
+    return del<Deleted>(`${base(collectionId)}/${enc(id)}`)
   }
 
   /**

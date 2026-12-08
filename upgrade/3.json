@@ -28,7 +28,7 @@
     "The old `attestation` namespace (deprecated, kept until its data is moved).",
     "`ctx.sl.*` inside an app's server functions: it runs on the server and keeps its shapes.",
     "The standard query functions (proof.query, contact.query, products.standardQuery, app.records.query).",
-    "Every function that is not a list and was not deprecated."
+    "Every function that is not a list or a delete and was not deprecated."
   ],
   "changes": [
     {
@@ -190,6 +190,275 @@
       "note": ""
     },
     {
+      "kind": "renamed",
+      "name": "collection.getUsers",
+      "to": "collection.listUsers",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.getByUser",
+      "to": "proof.listByUser",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.getByProduct",
+      "to": "proof.listByProduct",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.getByBatch",
+      "to": "proof.listByBatch",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "appConfiguration.deleteConfig",
+      "to": "appConfiguration.removeConfig",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "appConfiguration.getData",
+      "to": "appConfiguration.listData",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "appConfiguration.deleteDataItem",
+      "to": "appConfiguration.removeDataItem",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "appConfiguration.getWidgets",
+      "to": "appConfiguration.listWidgets",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "userAppData.deleteConfig",
+      "to": "userAppData.removeConfig",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.deleteAdmin",
+      "to": "asset.removeAdmin",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "authKit.deleteAccount",
+      "to": "authKit.removeAccount",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.getAll",
+      "to": "claimSet.list",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.getAllTags",
+      "to": "claimSet.listTags",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.getAssignedTags",
+      "to": "claimSet.listAssignedTags",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.getPublic",
+      "to": "batch.publicGet",
+      "mechanical": true,
+      "note": "A public call starts with `public`, as the other 45 do."
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.getBatchTags",
+      "to": "batch.listTags",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.getPublic",
+      "to": "variant.publicGet",
+      "mechanical": true,
+      "note": "A public call starts with `public`, as the other 45 do."
+    },
+    {
+      "kind": "renamed",
+      "name": "knowledge.deleteSet",
+      "to": "knowledge.removeSet",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "knowledge.deleteSource",
+      "to": "knowledge.removeSource",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.getAll",
+      "to": "template.list",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.del",
+      "to": "template.remove",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.getAllowed",
+      "to": "template.listAllowed",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.getPublic",
+      "to": "template.publicGet",
+      "mechanical": true,
+      "note": "A public call starts with `public`, as the other 45 do."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.getAllowedGlobal",
+      "to": "template.listAllowedGlobal",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "location.getPublic",
+      "to": "location.publicGet",
+      "mechanical": true,
+      "note": "A public call starts with `public`, as the other 45 do."
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getItems",
+      "to": "order.listItems",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getTimeline",
+      "to": "order.listTimeline",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getLocationHistory",
+      "to": "order.listLocationHistory",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "app.threads.deleteReply",
+      "to": "app.threads.removeReply",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "loyalty.getMemberHistory",
+      "to": "loyalty.listMemberHistory",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "loyalty.publicGetMe",
+      "to": "loyalty.publicListMine",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "loyalty.publicGetMineHistory",
+      "to": "loyalty.publicListMineHistory",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "integrations.deleteFlow",
+      "to": "integrations.removeFlow",
+      "mechanical": true,
+      "note": "Deleting is `remove` in every namespace."
+    },
+    {
+      "kind": "renamed",
+      "name": "config.getFields",
+      "to": "config.listFields",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "config.getProofTypes",
+      "to": "config.listProofTypes",
+      "mechanical": true,
+      "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
+    },
+    {
+      "kind": "removed",
+      "name": "AblyTokenRequest",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`."
+    },
+    {
+      "kind": "removed",
+      "name": "AdminListAssetsResponse",
+      "to": "ListResult<Asset>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `asset.listAdmin` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "AgentToolsResponse",
+      "to": "ListResult<AgentToolDefinition>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `ai.agent.listTools` returns: the list is `items`."
+    },
+    {
       "kind": "removed",
       "name": "ai.generateContent",
       "to": "ai.chat.completions.create",
@@ -218,6 +487,22 @@
       "mechanical": false,
       "what": "field",
       "note": "The server generates the batch id. Don't send one."
+    },
+    {
+      "kind": "removed",
+      "name": "BroadcastList",
+      "to": "ListResult<BroadcastRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `broadcasts.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ClaimSetRangeTagsPage",
+      "to": "ListResult<ClaimSetRangeTag>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `claimSet.ranges.tags` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -251,6 +536,30 @@
     },
     {
       "kind": "removed",
+      "name": "ContactListResponse",
+      "to": "ListResult<Contact>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `contact.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ContactSearchResponse",
+      "to": "ListResult<Contact>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `contact.search` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ContainerItemsResponse",
+      "to": "ListResult<ContainerItem>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `containers.listItems` and `containers.publicListItems` return: the list is `items`."
+    },
+    {
+      "kind": "removed",
       "name": "evaluateCondition",
       "to": "evaluateConditions",
       "mechanical": false,
@@ -259,11 +568,227 @@
     },
     {
       "kind": "removed",
+      "name": "FailedRecordList",
+      "to": "ListResult<FailedRecord> & { direction: FlowDirection; }",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `integrations.listFailed` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "FindItemsByAttributeParams",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findItemsByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "FindItemsByAttributeResponse",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findItemsByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "FindOrdersByAttributeParams",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findOrdersByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "FindOrdersByAttributeResponse",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findOrdersByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
       "name": "FirebaseTimestamp",
       "to": null,
       "mechanical": false,
       "what": "type",
       "note": "Dates are ISO 8601 strings or a Date: `BatchCreateRequest.expiryDate` and `BatchUpdateRequest.expiryDate` are `string | Date`."
+    },
+    {
+      "kind": "removed",
+      "name": "FlowList",
+      "to": "ListResult<IntegrationFlow>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `integrations.listFlows` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "GetOrderIdsParams",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.getOrderIdsByAttribute`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "GetOrderIdsResponse",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.getOrderIdsByAttribute`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "GetOrderItemsResponse",
+      "to": "ListResult<OrderItem>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `order.listItems` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "InteractionTypeList",
+      "to": "ListResult<InteractionTypeRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `interactions.list` and `interactions.publicList` return: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "JobsPage",
+      "to": "ListResult<Job>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `jobs.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "JourneyList",
+      "to": "ListResult<JourneyRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `journeys.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "JourneyStepRecipientsResponse",
+      "to": "ListResult<string>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `journeysAnalytics.recipients` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListContainersResponse",
+      "to": "ListResult<Container>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `containers.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListCratesResponse",
+      "to": "ListResult<Crate>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `crate.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListLotProductsResponse",
+      "to": "ListResult<LotProductSummary>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `lots.listProducts` and `lots.publicListProducts` return: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListLotsResponse",
+      "to": "ListResult<Lot>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `lots.list` and `lots.publicList` return: the lots are `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListOrdersResponse",
+      "to": "ListResult<Order>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `order.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ListTagsResponse",
+      "to": "ListResult<Tag>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `tags.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "LocationResponse",
+      "to": "ListResult<LocationScan> & { orderRef: string; orderId: string; }",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `order.listLocationHistory` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "LocationSearchResponse",
+      "to": "ListResult<Location>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `location.search` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "LookupByProductParams",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "LookupByProductResponse",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.findByProduct`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "LookupOrdersRequest",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.lookup`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "LookupOrdersResponse",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `order.lookup`: see `order.query`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyPaginatedResult",
+      "to": "ListResult<T>",
+      "mechanical": false,
+      "what": "type",
+      "note": "`loyalty.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.publicListMineHistory` returns `ListResult<LoyaltyTransaction>`."
+    },
+    {
+      "kind": "removed",
+      "name": "LoyaltyPaginationParams",
+      "to": "ListOptions",
+      "mechanical": false,
+      "what": "type",
+      "note": "`limit` and `cursor`; there is no `offset`."
     },
     {
       "kind": "removed",
@@ -302,6 +827,14 @@
     },
     {
       "kind": "removed",
+      "name": "PaymentList",
+      "to": "ListResult<PaymentRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `payments.admin.intents` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
       "name": "product.find",
       "to": "products.query",
       "mechanical": false,
@@ -313,6 +846,30 @@
       "to": null,
       "mechanical": false,
       "note": "Use `products.get` when you know the id, `products.query` to search. The server retired this route some time ago."
+    },
+    {
+      "kind": "removed",
+      "name": "ProductQueryResponse",
+      "to": "ListResult<Product> & { meta?: ProductQueryMeta; }",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `products.query` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicListContainersResponse",
+      "to": "ListResult<Container>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `containers.publicList` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "QueryOrdersResponse",
+      "to": "ListResult<Order>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `order.query` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -330,10 +887,98 @@
     },
     {
       "kind": "removed",
+      "name": "RealtimeTokenRequest",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "Went with `realtime.getPublicToken`."
+    },
+    {
+      "kind": "removed",
+      "name": "RecordTypesResponse",
+      "to": "ListResult<RecordTypeInfo>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `integrations.listRecordTypes` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ReverseTagLookupResponse",
+      "to": "ListResult<Tag>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `tags.byRef` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "RunItemList",
+      "to": "ListResult<FlowRunItem>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `integrations.listRunItems` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "RunList",
+      "to": "ListResult<FlowRun>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `integrations.listRuns` and `integrations.listEntityRuns` return: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "SecretList",
+      "to": "ListResult<SecretMeta>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `secrets.listOwn` and `secrets.list` return: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "SegmentList",
+      "to": "ListResult<SegmentRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `segments.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "ShopPage",
+      "to": "ListResult<T>",
+      "mechanical": false,
+      "what": "type",
+      "note": "`shop.myOrders` returns `ListResult<ShopBuyerOrder>`; `shop.admin.listPrices` returns `ListResult<ShopPrice>`; `shop.admin.listOrders` returns `ListResult<ShopAdminOrder>`."
+    },
+    {
+      "kind": "removed",
       "name": "site.ready",
       "to": null,
       "mechanical": false,
       "note": "Sites are server-rendered and nothing waits for the signal. Delete the call."
+    },
+    {
+      "kind": "removed",
+      "name": "SkillsListResponse",
+      "to": "ListResult<SkillDescriptor>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `ai.skills.list` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "TimelineResponse",
+      "to": "ListResult<TagScanEvent> & { orderRef: string; orderId: string; }",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `order.listTimeline` returns: the list is `items`."
+    },
+    {
+      "kind": "removed",
+      "name": "TranslationListResponse",
+      "to": "ListResult<TranslationRecord>",
+      "mechanical": false,
+      "what": "type",
+      "note": "What `translations.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -642,7 +1287,7 @@
     },
     {
       "kind": "list",
-      "name": "appConfiguration.getData",
+      "name": "appConfiguration.listData",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -656,7 +1301,7 @@
     },
     {
       "kind": "list",
-      "name": "appConfiguration.getWidgets",
+      "name": "appConfiguration.listWidgets",
       "before": "{ apps }",
       "after": "ListResult<CollectionAppWidget>",
       "paged": false,
@@ -834,20 +1479,6 @@
     },
     {
       "kind": "list",
-      "name": "batch.getBatchTags",
-      "before": "BatchTag[]",
-      "after": "ListResult<BatchTag>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "The options come after the optional `claimSetId`: `getBatchTags(collectionId, batchId, claimSetId?, { limit, cursor })`. Now paged: 50 tags unless you give `limit` (at most 1000). A batch with more than 50 tags needs `nextCursor` followed to get them all.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
       "name": "batch.list",
       "before": "BatchResponse[]",
       "after": "ListResult<BatchResponse>",
@@ -858,6 +1489,20 @@
         "cursor"
       ],
       "note": "Now paged: 50 batches unless you give `limit` (at most 1000). A product with more than 50 batches needs `nextCursor` followed to get them all.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "batch.listTags",
+      "before": "BatchTag[]",
+      "after": "ListResult<BatchTag>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "The options come after the optional `claimSetId`: `getBatchTags(collectionId, batchId, claimSetId?, { limit, cursor })`. Now paged: 50 tags unless you give `limit` (at most 1000). A batch with more than 50 tags needs `nextCursor` followed to get them all.",
       "firstPageOnly": true
     },
     {
@@ -971,7 +1616,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.getAll",
+      "name": "claimSet.list",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -985,21 +1630,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.getAllTags",
-      "before": "{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)",
-      "after": "ListResult<any> & { ...claimSet }",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "The tags are in `items`, with the claim set's own fields beside them, for both forms. For a collection's set each item is `{ code }` (it was a bare id in `codes`), and `{ code, key }` for a secure set (it was `codeMap[code]`). A third argument takes `limit` and `cursor`. The list is now paged: 50 items unless you give `limit` (at most 1000). An app that needs every item must follow `nextCursor` or ask for a larger `limit`.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
-      "name": "claimSet.getAssignedTags",
+      "name": "claimSet.listAssignedTags",
       "before": "any (the claim set with its tags in `tags`)",
       "after": "ListResult<any> & Record<string, any>",
       "paged": true,
@@ -1009,6 +1640,20 @@
         "cursor"
       ],
       "note": "The tags are in `items`; the claim set's own fields (id, name, …) stay beside them. getAssignedTags(claimSetId, collectionId?, options?). Now paged (50 at a time): follow nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "claimSet.listTags",
+      "before": "{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)",
+      "after": "ListResult<any> & { ...claimSet }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "The tags are in `items`, with the claim set's own fields beside them, for both forms. For a collection's set each item is `{ code }` (it was a bare id in `codes`), and `{ code, key }` for a secure set (it was `codeMap[code]`). A third argument takes `limit` and `cursor`. The list is now paged: 50 items unless you give `limit` (at most 1000). An app that needs every item must follow `nextCursor` or ask for a larger `limit`.",
       "firstPageOnly": true
     },
     {
@@ -1041,20 +1686,6 @@
     },
     {
       "kind": "list",
-      "name": "collection.getUsers",
-      "before": "CollectionUser[]",
-      "after": "ListResult<CollectionUser>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "Now paged (50 at a time): follow nextCursor to get every user.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
       "name": "collection.list",
       "before": "CollectionResponse[]",
       "after": "ListResult<CollectionResponse>",
@@ -1065,6 +1696,20 @@
         "cursor"
       ],
       "note": "Now paged (50 at a time): an account with more than 50 collections must follow nextCursor. The options object is the function's only parameter: collection.list({ limit, cursor }).",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "collection.listUsers",
+      "before": "CollectionUser[]",
+      "after": "ListResult<CollectionUser>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "Now paged (50 at a time): follow nextCursor to get every user.",
       "firstPageOnly": true
     },
     {
@@ -1119,7 +1764,7 @@
     },
     {
       "kind": "list",
-      "name": "config.getFields",
+      "name": "config.listFields",
       "before": "FieldDefinition[]",
       "after": "ListResult<FieldDefinition>",
       "paged": false,
@@ -1129,7 +1774,7 @@
     },
     {
       "kind": "list",
-      "name": "config.getProofTypes",
+      "name": "config.listProofTypes",
       "before": "ProofTypeDefinition[]",
       "after": "ListResult<ProofTypeDefinition>",
       "paged": false,
@@ -1869,20 +2514,6 @@
     },
     {
       "kind": "list",
-      "name": "loyalty.getMemberHistory",
-      "before": "{ items, limit, offset }",
-      "after": "ListResult<LoyaltyTransaction>",
-      "paged": true,
-      "optionsRemoved": [
-        "offset"
-      ],
-      "optionsAdded": [
-        "cursor"
-      ],
-      "note": ""
-    },
-    {
-      "kind": "list",
       "name": "loyalty.list",
       "before": "LoyaltyScheme[]",
       "after": "ListResult<LoyaltyScheme>",
@@ -1911,6 +2542,20 @@
     },
     {
       "kind": "list",
+      "name": "loyalty.listMemberHistory",
+      "before": "{ items, limit, offset }",
+      "after": "ListResult<LoyaltyTransaction>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset"
+      ],
+      "optionsAdded": [
+        "cursor"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "list",
       "name": "loyalty.listMembers",
       "before": "{ items, limit, offset }",
       "after": "ListResult<LoyaltyMember>",
@@ -1924,34 +2569,6 @@
       "typesRemoved": [
         "LoyaltyPaginationParams",
         "LoyaltyPaginatedResult"
-      ],
-      "note": ""
-    },
-    {
-      "kind": "list",
-      "name": "loyalty.publicGetMe",
-      "before": "LoyaltySchemeWithMembership[]",
-      "after": "ListResult<LoyaltySchemeWithMembership>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "Now paged (50 at a time): a collection with more than 50 schemes must follow nextCursor.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
-      "name": "loyalty.publicGetMineHistory",
-      "before": "{ items, limit, offset }",
-      "after": "ListResult<LoyaltyTransaction>",
-      "paged": true,
-      "optionsRemoved": [
-        "offset"
-      ],
-      "optionsAdded": [
-        "cursor"
       ],
       "note": ""
     },
@@ -1985,19 +2602,23 @@
     },
     {
       "kind": "list",
-      "name": "nfc.lookupTag",
-      "before": "NfcTagInfo[]",
-      "after": "ListResult<NfcTagInfo>",
-      "paged": false,
+      "name": "loyalty.publicListMine",
+      "before": "LoyaltySchemeWithMembership[]",
+      "after": "ListResult<LoyaltySchemeWithMembership>",
+      "paged": true,
       "optionsRemoved": [],
-      "optionsAdded": [],
-      "note": "A look-up by ids is never paged: everything found comes back in the one answer, so the function takes no `limit` or `cursor`."
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "Now paged (50 at a time): a collection with more than 50 schemes must follow nextCursor.",
+      "firstPageOnly": true
     },
     {
       "kind": "list",
-      "name": "order.getItems",
+      "name": "loyalty.publicListMineHistory",
       "before": "{ items, limit, offset }",
-      "after": "ListResult<OrderItem>",
+      "after": "ListResult<LoyaltyTransaction>",
       "paged": true,
       "optionsRemoved": [
         "offset"
@@ -2005,42 +2626,17 @@
       "optionsAdded": [
         "cursor"
       ],
-      "typesRemoved": [
-        "GetOrderItemsResponse"
-      ],
       "note": ""
     },
     {
       "kind": "list",
-      "name": "order.getLocationHistory",
-      "before": "{ orderRef, orderId, locations, count }",
-      "after": "ListResult<LocationScan> & { orderRef: string; orderId: string }",
-      "paged": true,
+      "name": "nfc.lookupTag",
+      "before": "NfcTagInfo[]",
+      "after": "ListResult<NfcTagInfo>",
+      "paged": false,
       "optionsRemoved": [],
-      "optionsAdded": [
-        "cursor",
-        "limit"
-      ],
-      "typesRemoved": [
-        "LocationResponse"
-      ],
-      "note": "The old `count` was the number of rows returned; it is gone. Now paged: `limit` (default 1000) is the page size. Follow nextCursor for the rest."
-    },
-    {
-      "kind": "list",
-      "name": "order.getTimeline",
-      "before": "{ orderRef, orderId, timeline, count }",
-      "after": "ListResult<TagScanEvent> & { orderRef: string; orderId: string }",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "cursor",
-        "limit"
-      ],
-      "typesRemoved": [
-        "TimelineResponse"
-      ],
-      "note": "The old `count` was the number of rows returned; it is gone. Now paged: `limit` (default 1000) is the page size. Follow nextCursor for the rest. from, to and isAdmin are unchanged."
+      "optionsAdded": [],
+      "note": "A look-up by ids is never paged: everything found comes back in the one answer, so the function takes no `limit` or `cursor`."
     },
     {
       "kind": "list",
@@ -2060,6 +2656,55 @@
         "ListOrdersResponse"
       ],
       "note": "Now sends `direction` and `partyId`, which SDK 2 accepted and silently dropped. includeItems: true becomes expand: ['items']. (order.get still takes includeItems: it is not a list.) `direction` here is still the sales / purchase filter, not a sort."
+    },
+    {
+      "kind": "list",
+      "name": "order.listItems",
+      "before": "{ items, limit, offset }",
+      "after": "ListResult<OrderItem>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset"
+      ],
+      "optionsAdded": [
+        "cursor"
+      ],
+      "typesRemoved": [
+        "GetOrderItemsResponse"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "list",
+      "name": "order.listLocationHistory",
+      "before": "{ orderRef, orderId, locations, count }",
+      "after": "ListResult<LocationScan> & { orderRef: string; orderId: string }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "cursor",
+        "limit"
+      ],
+      "typesRemoved": [
+        "LocationResponse"
+      ],
+      "note": "The old `count` was the number of rows returned; it is gone. Now paged: `limit` (default 1000) is the page size. Follow nextCursor for the rest."
+    },
+    {
+      "kind": "list",
+      "name": "order.listTimeline",
+      "before": "{ orderRef, orderId, timeline, count }",
+      "after": "ListResult<TagScanEvent> & { orderRef: string; orderId: string }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "cursor",
+        "limit"
+      ],
+      "typesRemoved": [
+        "TimelineResponse"
+      ],
+      "note": "The old `count` was the number of rows returned; it is gone. Now paged: `limit` (default 1000) is the page size. Follow nextCursor for the rest. from, to and isAdmin are unchanged."
     },
     {
       "kind": "list",
@@ -2240,48 +2885,6 @@
     },
     {
       "kind": "list",
-      "name": "proof.getByBatch",
-      "before": "ProofResponse[]",
-      "after": "ListResult<ProofResponse>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "getByBatch(collectionId, productId, batchId, options?). Now paged (50 at a time): follow nextCursor.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
-      "name": "proof.getByProduct",
-      "before": "ProofResponse[]",
-      "after": "ListResult<ProofResponse>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "getByProduct(collectionId, productId, options?). Now paged (50 at a time): follow nextCursor.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
-      "name": "proof.getByUser",
-      "before": "ProofResponse[]",
-      "after": "ListResult<ProofResponse>",
-      "paged": true,
-      "optionsRemoved": [],
-      "optionsAdded": [
-        "limit",
-        "cursor"
-      ],
-      "note": "getByUser(collectionId, userId, options?). Now paged (50 at a time): follow nextCursor.",
-      "firstPageOnly": true
-    },
-    {
-      "kind": "list",
       "name": "proof.list",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
@@ -2295,6 +2898,48 @@
         "expand"
       ],
       "note": "The second argument changed from a positional `include?: string[]` to an options object: proof.list(c, ['product']) becomes proof.list(c, { expand: ['product'] }). An array passed the old way is a type error; in plain JavaScript it would be ignored silently. `expand` takes only 'product' (the one name the table gives). Now paged (50 at a time): follow nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "proof.listByBatch",
+      "before": "ProofResponse[]",
+      "after": "ListResult<ProofResponse>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "getByBatch(collectionId, productId, batchId, options?). Now paged (50 at a time): follow nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "proof.listByProduct",
+      "before": "ProofResponse[]",
+      "after": "ListResult<ProofResponse>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "getByProduct(collectionId, productId, options?). Now paged (50 at a time): follow nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "proof.listByUser",
+      "before": "ProofResponse[]",
+      "after": "ListResult<ProofResponse>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "getByUser(collectionId, userId, options?). Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
@@ -2572,7 +3217,7 @@
     },
     {
       "kind": "list",
-      "name": "template.getAll",
+      "name": "template.list",
       "before": "Template[]",
       "after": "ListResult<Template>",
       "paged": true,
@@ -2586,7 +3231,7 @@
     },
     {
       "kind": "list",
-      "name": "template.getAllowed",
+      "name": "template.listAllowed",
       "before": "TemplatePublic[]",
       "after": "ListResult<TemplatePublic>",
       "paged": true,
@@ -2600,7 +3245,7 @@
     },
     {
       "kind": "list",
-      "name": "template.getAllowedGlobal",
+      "name": "template.listAllowedGlobal",
       "before": "TemplatePublic[]",
       "after": "ListResult<TemplatePublic>",
       "paged": true,
@@ -2808,6 +3453,358 @@
       "kind": "behaviour",
       "name": "attestations.latest",
       "note": "`attestations.latest`, `publicLatest` and `publicContainerLatest` answer `latest` as the list their type has always described, `[{ attestationType, latest }]`. Before SDK 3 the server sent a map keyed by attestation type, so working code reads it through `any` (`latest.temperature`, `Object.values(latest)`). Read the list instead: `latest.find(e => e.attestationType === 'temperature')?.latest`. The tree forms (`treeLatest`, `publicTreeLatest`, `publicContainerTreeLatest`) answer the same list."
+    },
+    {
+      "kind": "removed",
+      "name": "claimSet.makeClaim",
+      "to": null,
+      "mechanical": false,
+      "what": "function",
+      "note": "The API has no such route (every call was a 404). Assign a tag with `claimSet.assignClaims`, or attach one to a thing with `tagCodes.attach`."
+    },
+    {
+      "kind": "delete",
+      "name": "ai.public.clearSession",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "app.cases.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "app.records.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "app.threads.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "appConfiguration.removeConfig",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "appConfiguration.removeDataItem",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "asset.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "asset.removeAdmin",
+      "before": "{ deleted: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "attestation.remove",
+      "before": "void",
+      "after": "Deleted",
+      "note": "The types said nothing came back; the record did. Now `{ id, deleted: true }`."
+    },
+    {
+      "kind": "delete",
+      "name": "authKit.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "authKit.removeAccount",
+      "before": "SuccessResponse",
+      "after": "Deleted",
+      "note": "SDK 2 sent this as a POST, which the API has no route for, so the call could not succeed. It is a DELETE now and works. `id` is the account's user id."
+    },
+    {
+      "kind": "delete",
+      "name": "authKit.removeMfaFactor",
+      "before": "SuccessResponse",
+      "after": "Deleted",
+      "note": "`id` is the factor (it was `factor`)."
+    },
+    {
+      "kind": "delete",
+      "name": "authKit.removeSecret",
+      "before": "{ name: string; removed: true }",
+      "after": "Deleted",
+      "note": "`id` is the secret's name (it was `name`)."
+    },
+    {
+      "kind": "delete",
+      "name": "authKit.revokeTrustedDevice",
+      "before": "SuccessResponse",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "batch.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "bookings.blocks.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "bookings.slots.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "broadcasts.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "claimSet.remove",
+      "before": "any (the claim set)",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "collection.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "conditions.remove",
+      "before": "SavedCondition",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "contact.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "containers.remove",
+      "before": "{ success: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "crate.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "facets.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "facets.removeValue",
+      "before": "void",
+      "after": "Deleted & { facetKey }",
+      "note": "`id` is the value's key; its facet is beside it as `facetKey`."
+    },
+    {
+      "kind": "delete",
+      "name": "files.remove",
+      "before": "{ ok: true; removed: boolean; softDeleted?: boolean }",
+      "after": "Deleted & { softDeleted? }",
+      "note": "A file that is not there rejects with a 404 (it was `{ removed: false }`). `softDeleted` is still beside the answer for a kept file."
+    },
+    {
+      "kind": "delete",
+      "name": "form.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "integrations.removeFlow",
+      "before": "{ deleted: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "interactions.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "journeys.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "knowledge.removeSet",
+      "before": "{ deleted: boolean }",
+      "after": "Deleted",
+      "note": "A set that is not there rejects with a 404 (it was `{ deleted: false }`)."
+    },
+    {
+      "kind": "delete",
+      "name": "knowledge.removeSource",
+      "before": "{ deleted: boolean }",
+      "after": "Deleted",
+      "note": "A source that is not there rejects with a 404 (it was `{ deleted: false }`)."
+    },
+    {
+      "kind": "delete",
+      "name": "lots.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "loyalty.remove",
+      "before": "LoyaltyScheme",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "loyalty.removeEarningRule",
+      "before": "LoyaltyEarningRule",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "order.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "products.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "proof.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "secrets.remove",
+      "before": "{ deleted: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "secrets.removeOwn",
+      "before": "{ deleted: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "segments.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "serviceAccounts.remove",
+      "before": "{ ok: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "shop.admin.removePrice",
+      "before": "{ deleted: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "subscriptions.admin.removePlan",
+      "before": "{ ok: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "subscriptions.admin.removePrice",
+      "before": "{ ok: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "tags.remove",
+      "before": "{ success: boolean }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "template.remove",
+      "before": "Template",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "userAppData.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "delete",
+      "name": "userGroups.remove",
+      "before": "UserGroup",
+      "after": "Deleted",
+      "note": "It no longer answers the record: read it before deleting if you need it."
+    },
+    {
+      "kind": "delete",
+      "name": "variant.remove",
+      "before": "void",
+      "after": "Deleted"
+    },
+    {
+      "kind": "removed",
+      "name": "DeleteCrateResponse",
+      "to": "Deleted",
+      "mechanical": false,
+      "what": "type",
+      "note": "Every delete answers `Deleted`: `{ id, deleted: true }`."
+    },
+    {
+      "kind": "removed",
+      "name": "DeleteOrderResponse",
+      "to": "Deleted",
+      "mechanical": false,
+      "what": "type",
+      "note": "Every delete answers `Deleted`: `{ id, deleted: true }`."
+    },
+    {
+      "kind": "removed",
+      "name": "DeleteTagResponse",
+      "to": "Deleted",
+      "mechanical": false,
+      "what": "type",
+      "note": "Every delete answers `Deleted`: `{ id, deleted: true }`."
     }
   ]
 }
