@@ -47,12 +47,21 @@ export interface CountryCondition extends BaseCondition {
 }
 
 /**
- * Version-based condition
+ * Version-based condition.
+ *
+ * A collection can define versions (a title and a code each). A link made for one carries
+ * its code as `?v=<code>`; a link with no `v` is the default version. This rule passes or
+ * fails by the version on the link the visitor arrived on (see `linkVersion`).
  */
 export interface VersionCondition extends BaseCondition {
   type: 'version'
-  versions: string[]
-  contains: boolean
+  /**
+   * The versions the rule lists. Each entry is a code, or `{ value, title }` as the
+   * conditions editor saves it. The default version (a link with no `v`) is `null` or `''`.
+   */
+  versions: Array<string | null | { value?: string | null; title?: string }>
+  /** true = "is one of", anything else = "is not one of" */
+  contains?: boolean
 }
 
 /**
@@ -278,6 +287,10 @@ export interface PlatformInfo {
  * Statistics/tracking information
  */
 export interface StatsInfo {
+  /**
+   * The version on the visitor's link. Leave it out and a version rule reads it from the
+   * address itself (`linkVersion()`); pass `null` to say "the default version" outright.
+   */
   version?: string | null
   platform?: PlatformInfo
   mobile?: boolean
@@ -566,7 +579,7 @@ async function evaluateConditionEntry(condition: Condition, params: InternalCond
  * 
  * Supports multiple condition types:
  * - **country** - Geographic restrictions (countries or regions like EU, EEA)
- * - **version** - Version-based display (e.g., A/B testing)
+ * - **version** - The version on the visitor's link (`?v=code`), e.g. one of two QR codes for a product
  * - **device** - Platform/device targeting (iOS, Android, desktop, mobile)
  * - **user** - User authentication status (logged in, owner, admin)
  * - **product** - Product-specific conditions
@@ -794,15 +807,87 @@ async function validateCountry(condition: CountryCondition, params: ConditionPar
   }
 }
 
+/** The query parameter a link carries its version in: `?v=<code>`. */
+export const LINK_VERSION_PARAM = 'v'
+
+/**
+ * The version on the visitor's link: the `v` in the address, or `null` for the default
+ * version (no `v`, or an empty one).
+ *
+ * A collection can define versions (a title and a code each); a QR code or link made for
+ * one carries `?v=<code>`. Read from this window's own address, in the query string or in
+ * the query part of a `#/…?…` route. An app shown directly inside the Portal shares the
+ * Portal's address, which keeps `v` as the visitor moves around; a framed app is handed `v`
+ * among its own parameters. On a server there is no address, so the answer is `null`
+ * unless one is passed in.
+ *
+ * The version is in the link, so anyone can change or remove it: fine for choosing what
+ * to show, never for guarding something private.
+ *
+ * @param location - An address to read instead of the window's (`{ search, hash }`)
+ *
+ * @example
+ * ```typescript
+ * utils.linkVersion()                          // 'trade' on …/product/123?v=trade
+ * utils.linkVersion({ search: '?v=trade' })    // 'trade'
+ * utils.linkVersion({ search: '' })            // null (the default version)
+ * ```
+ */
+export function linkVersion(location?: { search?: string | null; hash?: string | null } | null): string | null {
+  const where = location ?? (typeof window !== 'undefined' ? window.location : undefined)
+  if (!where) return null
+  try {
+    const fromSearch = new URLSearchParams(where.search || '').get(LINK_VERSION_PARAM)
+    if (fromSearch) return fromSearch
+    const hash = where.hash || ''
+    const q = hash.indexOf('?')
+    if (q >= 0) {
+      const fromHash = new URLSearchParams(hash.slice(q + 1)).get(LINK_VERSION_PARAM)
+      if (fromHash) return fromHash
+    }
+  } catch {
+    // an address that can't be read is the default version
+  }
+  return null
+}
+
+/** One listed version as a code: `'trade'` and `{ value: 'trade' }` are the same; `''` and `null` are the default. */
+function versionCode(entry: unknown): string | null {
+  const code = entry && typeof entry === 'object' ? (entry as { value?: unknown }).value : entry
+  return typeof code === 'string' && code !== '' ? code : null
+}
+
+/**
+ * Whether a version rule passes for a version code (`null` = the default version).
+ * The same reading `validateCondition` uses; for hosts that check their own rules.
+ *
+ * `contains: true` is "is one of"; anything else is "is not one of".
+ *
+ * @example
+ * ```typescript
+ * utils.versionRulePasses({ versions: ['trade'], contains: true }, utils.linkVersion())
+ * ```
+ */
+export function versionRulePasses(
+  rule: { versions?: VersionCondition['versions'] | null; contains?: boolean | null },
+  version: string | null | undefined,
+): boolean {
+  const inList = (rule.versions || []).map(versionCode).includes(version || null)
+  return rule.contains ? inList : !inList
+}
+
 /**
  * Validate version-based condition
  */
 async function validateVersion(condition: VersionCondition, params: ConditionParams): Promise<ConditionCheckResult> {
-  const version = params.stats?.version ?? null
-  const inList = condition.versions.includes(version as string)
+  // The caller's version when it gives one (null = the default); otherwise the one on the link.
+  const given = params.stats?.version
+  const version = (given === undefined ? linkVersion() : given) || null
+  const passed = versionRulePasses(condition, version)
+  const inList = condition.contains ? passed : !passed
 
   return {
-    passed: condition.contains ? inList : !inList,
+    passed,
     detail: `Version ${version ?? 'null'} ${inList ? 'matched' : 'did not match'} the configured list.`,
     context: {
       version,

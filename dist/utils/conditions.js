@@ -174,7 +174,7 @@ async function evaluateConditionEntry(condition, params) {
  *
  * Supports multiple condition types:
  * - **country** - Geographic restrictions (countries or regions like EU, EEA)
- * - **version** - Version-based display (e.g., A/B testing)
+ * - **version** - The version on the visitor's link (`?v=code`), e.g. one of two QR codes for a product
  * - **device** - Platform/device targeting (iOS, Android, desktop, mobile)
  * - **user** - User authentication status (logged in, owner, admin)
  * - **product** - Product-specific conditions
@@ -374,15 +374,84 @@ async function validateCountry(condition, params) {
         },
     };
 }
+/** The query parameter a link carries its version in: `?v=<code>`. */
+export const LINK_VERSION_PARAM = 'v';
+/**
+ * The version on the visitor's link: the `v` in the address, or `null` for the default
+ * version (no `v`, or an empty one).
+ *
+ * A collection can define versions (a title and a code each); a QR code or link made for
+ * one carries `?v=<code>`. Read from this window's own address, in the query string or in
+ * the query part of a `#/…?…` route. An app shown directly inside the Portal shares the
+ * Portal's address, which keeps `v` as the visitor moves around; a framed app is handed `v`
+ * among its own parameters. On a server there is no address, so the answer is `null`
+ * unless one is passed in.
+ *
+ * The version is in the link, so anyone can change or remove it: fine for choosing what
+ * to show, never for guarding something private.
+ *
+ * @param location - An address to read instead of the window's (`{ search, hash }`)
+ *
+ * @example
+ * ```typescript
+ * utils.linkVersion()                          // 'trade' on …/product/123?v=trade
+ * utils.linkVersion({ search: '?v=trade' })    // 'trade'
+ * utils.linkVersion({ search: '' })            // null (the default version)
+ * ```
+ */
+export function linkVersion(location) {
+    const where = location !== null && location !== void 0 ? location : (typeof window !== 'undefined' ? window.location : undefined);
+    if (!where)
+        return null;
+    try {
+        const fromSearch = new URLSearchParams(where.search || '').get(LINK_VERSION_PARAM);
+        if (fromSearch)
+            return fromSearch;
+        const hash = where.hash || '';
+        const q = hash.indexOf('?');
+        if (q >= 0) {
+            const fromHash = new URLSearchParams(hash.slice(q + 1)).get(LINK_VERSION_PARAM);
+            if (fromHash)
+                return fromHash;
+        }
+    }
+    catch (_a) {
+        // an address that can't be read is the default version
+    }
+    return null;
+}
+/** One listed version as a code: `'trade'` and `{ value: 'trade' }` are the same; `''` and `null` are the default. */
+function versionCode(entry) {
+    const code = entry && typeof entry === 'object' ? entry.value : entry;
+    return typeof code === 'string' && code !== '' ? code : null;
+}
+/**
+ * Whether a version rule passes for a version code (`null` = the default version).
+ * The same reading `validateCondition` uses; for hosts that check their own rules.
+ *
+ * `contains: true` is "is one of"; anything else is "is not one of".
+ *
+ * @example
+ * ```typescript
+ * utils.versionRulePasses({ versions: ['trade'], contains: true }, utils.linkVersion())
+ * ```
+ */
+export function versionRulePasses(rule, version) {
+    const inList = (rule.versions || []).map(versionCode).includes(version || null);
+    return rule.contains ? inList : !inList;
+}
 /**
  * Validate version-based condition
  */
 async function validateVersion(condition, params) {
-    var _a, _b;
-    const version = (_b = (_a = params.stats) === null || _a === void 0 ? void 0 : _a.version) !== null && _b !== void 0 ? _b : null;
-    const inList = condition.versions.includes(version);
+    var _a;
+    // The caller's version when it gives one (null = the default); otherwise the one on the link.
+    const given = (_a = params.stats) === null || _a === void 0 ? void 0 : _a.version;
+    const version = (given === undefined ? linkVersion() : given) || null;
+    const passed = versionRulePasses(condition, version);
+    const inList = condition.contains ? passed : !passed;
     return {
-        passed: condition.contains ? inList : !inList,
+        passed,
         detail: `Version ${version !== null && version !== void 0 ? version : 'null'} ${inList ? 'matched' : 'did not match'} the configured list.`,
         context: {
             version,
