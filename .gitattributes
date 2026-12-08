@@ -1,0 +1,4 @@
+# Every text file is LF, on every machine. npm packs files as they are on disk, and a CRLF shebang line
+# breaks the package's bin commands on Linux ("/usr/bin/env: 'node\r'") for installers other than npm
+# (bun, pnpm, yarn). scripts/bin-line-endings.mjs (prepack) makes sure of the bins whatever the checkout.
+* text=auto eol=lf
