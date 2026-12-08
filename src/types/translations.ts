@@ -1,4 +1,4 @@
-import type { ListOptions } from './list'
+import type { ListOptions, ListResult } from './list'
 
 export type TranslationLookupMode = 'cache-fill' | 'cache-only'
 
@@ -51,11 +51,11 @@ export interface TranslationLookupItem {
   updatedAt?: string
 }
 
-export interface TranslationLookupResponse {
+/** One item per text sent, in `items`. Always whole, so `nextCursor` is always `null`. */
+export interface TranslationLookupResponse extends ListResult<TranslationLookupItem> {
   targetLanguage: string
   sourceLanguage?: string
   mode?: TranslationLookupMode
-  items: TranslationLookupItem[]
 }
 
 export interface ResolvedTranslationItem extends TranslationLookupItem {

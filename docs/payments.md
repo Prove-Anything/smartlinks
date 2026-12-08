@@ -102,9 +102,9 @@ they weren't expecting it (which cancels it).
 ### Reconciling an app's payments
 
 ```typescript
-let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', since: '2026-12-01' })
-// page.data: [{ id, amount, status: 'succeeded', created, email, metadata }]
-while (page.hasMore) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', after: page.next! })
+let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01' })
+// page.items: [{ id, amount, status: 'succeeded', created, email, metadata }]  (100 a page unless you give limit, at most 500)
+while (page.nextCursor) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01', cursor: page.nextCursor })
 ```
 
 ### Payment records: what Stripe says happened

@@ -90,6 +90,8 @@ export const ROWS_B: Row[] = [
 
   // ── translations.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'translations.list', call: (o) => SL.translations.list(C, { targetLanguage: 'de', ...o }), opts: { q: 'welcome' } },
+  { name: 'translations.lookup', whole: true, call: () => SL.translations.lookup(C, { targetLanguage: 'de', texts: ['Hello'] }) },
+  { name: 'translations.places', call: (o) => SL.translations.places(C, 'de', o) },
 
   // ── userGroups.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'userGroups.history', call: (o) => SL.userGroups.history(C, { userId: 'u1', ...o }), opts: { from: DAY, to: END } },

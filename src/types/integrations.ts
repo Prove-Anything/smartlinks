@@ -56,7 +56,7 @@ export interface FlowConnectorRef {
 }
 
 import type { ConnectorInstallation } from './appManifest'
-import type { ListOptions } from './list'
+import type { ListOptions, ListResult } from './list'
 
 /** What about a person an event-sourced flow lets leave. Default 'hashed'. */
 export type IdentityPolicy = 'externalIds' | 'hashed' | 'raw'
@@ -200,8 +200,7 @@ export interface FlowHealth {
 }
 
 /** Every flow in the collection (GET /integrations/health). */
-export interface IntegrationHealth {
-  flows: FlowHealth[]
+export interface IntegrationHealth extends ListResult<FlowHealth> {
   summary: { flows: number; active: number; paused: number; running: number; failedLast24h: number; gaveUp: number }
 }
 

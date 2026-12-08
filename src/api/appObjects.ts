@@ -238,7 +238,8 @@ export namespace cases {
   }
 
   /**
-   * Get related threads and records for a case (admin only)
+   * Get related threads and records for a case (admin only), both whole in one answer.
+   * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
    * GET /cases/:caseId/related
    */
   export async function related(

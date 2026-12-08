@@ -12,6 +12,8 @@ export const ROWS_D: Row[] = [
   // ── claimSet.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'claimSet.getAll', call: (o) => SL.claimSet.getAll(C, o) },
   { name: 'claimSet.getAll (own)', call: (o) => SL.claimSet.getAll(undefined, o) },
+  { name: 'claimSet.getAllTags', call: (o) => SL.claimSet.getAllTags('12', C, o) },
+  { name: 'claimSet.getAllTags (own)', call: (o) => SL.claimSet.getAllTags('12', undefined, o) },
   { name: 'claimSet.getAssignedTags', call: (o) => SL.claimSet.getAssignedTags('12', C, o) },
   { name: 'claimSet.getAssignedTags (own)', call: (o) => SL.claimSet.getAssignedTags('12', undefined, o) },
   { name: 'claimSet.ranges.list', call: (o) => SL.claimSet.ranges.list({ collectionId: C }, '12', o) },

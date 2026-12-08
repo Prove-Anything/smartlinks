@@ -106,14 +106,16 @@ export namespace claimSet {
   }
 
   /**
-   * Get all tags for a claim set (including data). This is not one of the SDK 3 lists: the answer is the
-   * claim set itself with its tags inside. Without a collectionId (your own claim set) they are in `tags`;
-   * with one they are in `codes` (the tag ids), or in `codeMap` (id → key) for a secure set.
+   * A claim set's tags: the tags are in `items`, with the claim set's own fields beside them. 50 a page
+   * unless you say (at most 1000); follow `nextCursor`, or use `all()`, for the rest.
+   * Without a collectionId (your own claim set) each item is the tag's record; with one, each item is
+   * `{ code }`, with the tag's `key` too for a secure set.
    * @param claimSetId – The claim set identifier
    * @param collectionId – Optional collection identifier; omit for user-scoped access
+   * @param options – `limit` and `cursor`
    */
-  export async function getAllTags(claimSetId: string, collectionId?: string): Promise<any> {
-    return request<any>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/tags`);
+  export async function getAllTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>> {
+    return request<ListResult<any> & Record<string, any>>(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/tags${listQuery({ limit: options.limit, cursor: options.cursor })}`);
   }
 
   /**

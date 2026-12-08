@@ -985,6 +985,20 @@
     },
     {
       "kind": "list",
+      "name": "claimSet.getAllTags",
+      "before": "{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)",
+      "after": "ListResult<any> & { ...claimSet }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "The tags are in `items`, with the claim set's own fields beside them, for both forms. For a collection's set each item is `{ code }` (it was a bare id in `codes`), and `{ code, key }` for a secure set (it was `codeMap[code]`). A third argument takes `limit` and `cursor`. The list is now paged: 50 items unless you give `limit` (at most 1000). An app that needs every item must follow `nextCursor` or ask for a larger `limit`.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
       "name": "claimSet.getAssignedTags",
       "before": "any (the claim set with its tags in `tags`)",
       "after": "ListResult<any> & Record<string, any>",
@@ -1469,6 +1483,26 @@
       ],
       "note": "The options come after `admin`: `form.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
       "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "functions.list",
+      "before": "FunctionListResponse { functions }",
+      "after": "ListResult<FunctionListEntry>",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "note": "`functions` is `items`. `FunctionListResponse` is now that list type. A fixed set: always returned whole, with no `limit` or `cursor`."
+    },
+    {
+      "kind": "list",
+      "name": "integrations.getHealth",
+      "before": "IntegrationHealth { flows, summary }",
+      "after": "ListResult<FlowHealth> & { summary }",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "note": "`flows` is `items`; `summary` stays beside it. A fixed set: always returned whole, with no `limit` or `cursor`."
     },
     {
       "kind": "list",
@@ -2108,6 +2142,25 @@
     },
     {
       "kind": "list",
+      "name": "payments.admin.intents",
+      "before": "PaymentList { data, hasMore, next }",
+      "after": "ListResult<PaymentRecord>",
+      "paged": true,
+      "optionsRemoved": [
+        "since",
+        "after"
+      ],
+      "optionsAdded": [
+        "from",
+        "cursor"
+      ],
+      "note": "`data` is `items`; `hasMore` and `next` are gone: there is more while `nextCursor` is not null, and it is what you pass back as `cursor` (was `after`). `since` is `from` (a date, or a Date). `limit` is unchanged (100 unless you say, at most 500).",
+      "typesRemoved": [
+        "PaymentList"
+      ]
+    },
+    {
+      "kind": "list",
       "name": "products.list",
       "before": "ProductResponse[]",
       "after": "ListResult<ProductResponse>",
@@ -2575,6 +2628,30 @@
         "TranslationListResponse"
       ],
       "note": "`total` is `count`."
+    },
+    {
+      "kind": "list",
+      "name": "translations.lookup",
+      "before": "TranslationLookupResponse { targetLanguage, sourceLanguage?, mode?, items }",
+      "after": "ListResult<TranslationLookupItem> & { targetLanguage, sourceLanguage?, mode? }",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "note": "`items` is where it was: one per text sent. The answer now also carries `nextCursor: null` and `count`. A fixed set: always returned whole, with no `limit` or `cursor`."
+    },
+    {
+      "kind": "list",
+      "name": "translations.places",
+      "before": "{ places }",
+      "after": "ListResult<{ contextKey, total, edited }>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "`places` is `items`. A third argument takes `limit` and `cursor`. The list is now paged: 50 items unless you give `limit` (at most 1000). An app that needs every item must follow `nextCursor` or ask for a larger `limit`.",
+      "firstPageOnly": true
     },
     {
       "kind": "list",

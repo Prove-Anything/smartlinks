@@ -4,6 +4,8 @@
 // in-page payments (Payment Element, Apple Pay, Google Pay); Studio and admin screens use `payments.admin`.
 // Fixed-price sales use a hosted checkout instead: `shop.checkout`, `memberships`.
 import { request, post, del } from '../http'
+import { listQuery } from '../list'
+import type { ListResult } from '../types/list'
 import type {
   PaymentsPublicConfig,
   PaymentIntentInput,
@@ -11,7 +13,7 @@ import type {
   PaymentsStatus,
   PaymentsConnectInput,
   PaymentListParams,
-  PaymentList,
+  PaymentRecord,
   PaymentSyncInput,
   PaymentSyncResult,
   PaymentDomainResult,
@@ -104,15 +106,12 @@ export namespace payments {
       return del<PaymentSetupRequest | null>(`${adm(collectionId)}/setup-request`)
     }
 
-    /** An app's in-page payments on the business's account, newest first (for reconciling). */
-    export async function intents(collectionId: string, params?: PaymentListParams): Promise<PaymentList> {
-      const q = new URLSearchParams()
-      if (params?.appId) q.set('appId', params.appId)
-      if (params?.since) q.set('since', params.since)
-      if (params?.limit) q.set('limit', String(params.limit))
-      if (params?.after) q.set('after', params.after)
-      const s = q.toString()
-      return request<PaymentList>(`${adm(collectionId)}/intents${s ? `?${s}` : ''}`)
+    /**
+     * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
+     * unless you say, at most 500. Follow `nextCursor` for the rest.
+     */
+    export async function intents(collectionId: string, params: PaymentListParams = {}): Promise<ListResult<PaymentRecord>> {
+      return request<ListResult<PaymentRecord>>(`${adm(collectionId)}/intents${listQuery({ appId: params.appId, from: params.from, limit: params.limit, cursor: params.cursor })}`)
     }
 
     /**

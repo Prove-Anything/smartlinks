@@ -28,7 +28,7 @@ waits in `integrations.listFailed` for `integrations.retryFailed`. A destination
 recovery, and it resumes on its own (or with `integrations.resumeFlow`).
 
 **Observability.** `integrations.getHealth` shows every flow at a glance (paused?, running?, last 24h,
-backlog); `getFlowHealth` one flow; `getProductLineage` where a product's data came from and where it
+backlog): the flows are in `items`, with a `summary` beside them; `getFlowHealth` one flow; `getProductLineage` where a product's data came from and where it
 went. Every run and every record is kept in BigQuery (`analytics.integration_runs`,
 `analytics.integration_run_items`); the API's run history is a 7-day window. Outbound sends carry
 `X-SmartLinks-Run` (the run) and an `Idempotency-Key` (same record, same content → same key).

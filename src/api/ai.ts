@@ -69,7 +69,8 @@ import type {
   AIUploadedFile,
   AICacheRef,
 } from "../types/ai"
-import type { ListResult } from "../types/list"
+import type { ListResult, ListOptions } from "../types/list"
+import { listQuery } from "../list"
 
 // Re-export types for backwards compatibility
 export type {
@@ -334,13 +335,10 @@ namespace aiInternal {
       return post<AiSession>(path, body)
     }
 
-    /** List sessions, most-recently-active first (optionally filtered by app). */
-    export async function list(collectionId: string, params?: { appId?: string; limit?: number }): Promise<{ sessions: AiSession[] }> {
-      const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${encodeQueryParams({
-        appId: params?.appId,
-        limit: params?.limit != null ? String(params.limit) : undefined,
-      })}`
-      return request<{ sessions: AiSession[] }>(path)
+    /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
+    export async function list(collectionId: string, params: { appId?: string } & ListOptions = {}): Promise<ListResult<AiSession>> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`
+      return request<ListResult<AiSession>>(path)
     }
 
     /** Get one session, including its full transcript. */
@@ -492,16 +490,13 @@ namespace aiInternal {
         return post<AiSession>(path, body)
       }
 
-      /** List the signed-in consumer's own ('owner') sessions — requires an authKit bearer. */
+      /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
       export async function list(
         collectionId: string,
-        params?: { appId?: string; limit?: number }
-      ): Promise<{ sessions: AiSession[] }> {
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${encodeQueryParams({
-          appId: params?.appId,
-          limit: params?.limit != null ? String(params.limit) : undefined,
-        })}`
-        return request<{ sessions: AiSession[] }>(path)
+        params: { appId?: string } & ListOptions = {}
+      ): Promise<ListResult<AiSession>> {
+        const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`
+        return request<ListResult<AiSession>>(path)
       }
 
       export async function get(collectionId: string, id: string): Promise<AiSession> {

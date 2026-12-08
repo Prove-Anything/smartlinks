@@ -22,7 +22,7 @@ import type {
   TranslationRules,
   TranslationUpdateRequest,
 } from '../types/translations'
-import type { ListResult } from '../types/list'
+import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
 
 interface NormalizedLookupRequest {
@@ -387,9 +387,9 @@ export namespace translations {
     return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`)
   }
 
-  /** Admin: where translated text appears for one language (context keys), with counts. */
-  export async function places(collectionId: string, targetLanguage: string): Promise<{ places: Array<{ contextKey: string; total: number; edited: number }> }> {
-    return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places?targetLanguage=${encodeURIComponent(targetLanguage)}`)
+  /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
+  export async function places(collectionId: string, targetLanguage: string, options: ListOptions = {}): Promise<ListResult<{ contextKey: string; total: number; edited: number }>> {
+    return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`)
   }
 
   /** Admin: undo a person's edit with a fresh machine translation. */

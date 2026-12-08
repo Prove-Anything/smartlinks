@@ -86,7 +86,9 @@ describe('every list function keeps to the API\'s list table', () => {
       assert.ok(calls.length >= 1, 'made no request')
       const c = calls[calls.length - 1]
       const url = new URL(c.url)
-      const where = url.pathname.replace(/^\/api\/v1/, '')
+      // An app's functions are called under /fn/…, which the API serves as the same route without it
+      // (prove: api/fnPrefix.js), and its list table describes that route.
+      const where = url.pathname.replace(/^\/api\/v1/, '').replace(/^\/fn\/(public|admin)\//, '/$1/')
       const hit = compiled.find((x) => x.e.method === c.method && x.re.test(where))
       assert.ok(hit, `${c.method} ${where} is not a list route the API describes`)
       const e = hit!.e

@@ -1,6 +1,7 @@
 // Rows for test/listContract.test.ts (see listContract.table.ts for what a row is).
 import * as SL from '../src/api'
 import type { Row } from './listContract.table'
+import { getAppContext, setAppContext } from '../src/http'
 
 const C = 'c1'
 const DAY = '2026-11-01T00:00:00Z'
@@ -24,7 +25,14 @@ export const ROWS_C: Row[] = [
   // ── files.ts ───────────────────────────────────────────────────────────────────────────────────
   { name: 'files.list', call: (o) => SL.files.list(C, { origin: 'fetched', appId: 'a1', ...o }) },
 
+  // ── functions.ts ─────────────────────────────────────────────────────────────
+  // One route for an app's functions, one for a named release channel, one (older) for every app's.
+  { name: 'functions.list', whole: true, call: () => SL.functions.list(C, { appId: 'a1' }) },
+  { name: 'functions.list (channel)', whole: true, call: () => SL.functions.list(C, { appId: 'a1', channel: 'beta' }) },
+  { name: 'functions.list (no app)', whole: true, call: () => { const was = getAppContext(); setAppContext(undefined); return SL.functions.list(C).finally(() => setAppContext(was)) } },
+
   // ── integrations.ts ────────────────────────────────────────────────────────────────────────────
+  { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth(C) },
   { name: 'integrations.listConnectorActions', whole: true, call: () => SL.integrations.listConnectorActions(C, 'a1') },
   { name: 'integrations.listConnectors', whole: true, call: () => SL.integrations.listConnectors(C) },
   { name: 'integrations.listEntityRuns', call: (o) => SL.integrations.listEntityRuns(C, 'p1', o) },
@@ -48,6 +56,9 @@ export const ROWS_C: Row[] = [
   { name: 'partner.list', call: (o) => SL.partner.list(o) },
   { name: 'partner.lookupTags', whole: true, call: () => SL.partner.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }) },
   { name: 'partner.tagAttempts', call: (o) => SL.partner.tagAttempts('p1', '04A1B2C3D4E5F6', o) },
+
+  // ── payments.ts ──────────────────────────────────────────────────────────────
+  { name: 'payments.admin.intents', call: (o) => SL.payments.admin.intents(C, { appId: 'a1', ...o }), opts: { from: DAY } },
 
   // ── secrets.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'secrets.list', whole: true, call: () => SL.secrets.list(C, { purpose: 'integration' }) },

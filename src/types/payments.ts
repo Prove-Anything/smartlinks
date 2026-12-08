@@ -3,6 +3,8 @@
 //
 // Money is always a whole number of MINOR units (pence, cents): 500 = £5.00.
 
+import type { ListOptions } from './list'
+
 /** What a page needs before it shows a payment form. */
 export interface PaymentsPublicConfig {
   /** True when the business has connected Stripe and this server can take payments. */
@@ -123,20 +125,11 @@ export interface PaymentRecord {
   metadata: Record<string, string>
 }
 
-export interface PaymentListParams {
+/** `payments.admin.intents` options: the filters, plus `limit` (100 unless you say, at most 500) and `cursor`. */
+export interface PaymentListParams extends ListOptions {
   appId?: string
-  /** ISO date: only payments made since. */
-  since?: string
-  /** Up to 500 (100 unless you say). */
-  limit?: number
-  /** The `next` of the previous page. */
-  after?: string
-}
-
-export interface PaymentList {
-  data: PaymentRecord[]
-  hasMore: boolean
-  next: string | null
+  /** Only payments made on or after this date. */
+  from?: string | Date
 }
 
 export interface PaymentSyncInput {

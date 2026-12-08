@@ -229,7 +229,10 @@ export namespace integrations {
 
   // --- Health + lineage ---------------------------------------------------------
 
-  /** Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health */
+  /**
+   * Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health
+   * The flows are in `items` (always whole: no `limit` or `cursor`), with `summary` beside them.
+   */
   export async function getHealth(collectionId: string): Promise<IntegrationHealth> {
     return request<IntegrationHealth>(`/admin/collection/${enc(collectionId)}/integrations/health`)
   }
