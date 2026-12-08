@@ -1,6 +1,6 @@
-// src/api/subscriptions.ts
+// src/api/memberships.ts
 // Memberships — see docs/memberships.md. A site's join page and "my membership" use the public calls (signed in
-// to join or manage); the Memberships app and Studio use `subscriptions.admin`. Prices and "paid" are never
+// to join or manage); the Memberships app and Studio use `memberships.admin`. Prices and "paid" are never
 // taken from the browser: Stripe's webhook makes the membership, and the platform applies what it grants
 // (the member's `level` and user groups).
 import { request, post, put, patch, del } from '../http'
@@ -16,12 +16,12 @@ import type {
   PlanUpdate,
   PlanPrice,
   PlanPriceInput,
-  Membership,
+  PlanSubscription,
   SubscriptionListParams,
   SubscriptionGrantInput,
   SubscriptionPage,
   PlanGrants,
-} from '../types/subscriptions'
+} from '../types/memberships'
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/memberships`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/memberships`
@@ -36,7 +36,7 @@ function qs(params?: Record<string, any>): string {
   return parts.length ? `?${parts.join('&')}` : ''
 }
 
-export namespace subscriptions {
+export namespace memberships {
   /** Plans open to new members, each with its prices (monthly, yearly, one-off). */
   export async function plans(collectionId: string): Promise<PublicPlan[]> {
     return request<PublicPlan[]>(`${pub(collectionId)}/plans`)
@@ -48,9 +48,9 @@ export namespace subscriptions {
    *
    * @example
    * ```typescript
-   * const plans = await subscriptions.plans(collectionId)
+   * const plans = await memberships.plans(collectionId)
    * const yearly = plans[0].prices.find((p) => p.interval === 'year')
-   * const { checkoutUrl } = await subscriptions.start(collectionId, {
+   * const { checkoutUrl } = await memberships.start(collectionId, {
    *   priceId: yearly.id,
    *   successUrl: `${location.origin}/welcome`,
    *   cancelUrl: `${location.origin}/join`,
@@ -145,36 +145,36 @@ export namespace subscriptions {
       return del(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`)
     }
 
-    /** Memberships, newest first, with each one's plan. */
-    export async function list(collectionId: string, params?: SubscriptionListParams): Promise<SubscriptionPage<Membership>> {
+    /** Subscriptions (who is on which plan), newest first, with each one's plan. */
+    export async function list(collectionId: string, params?: SubscriptionListParams): Promise<SubscriptionPage<PlanSubscription>> {
       return request(`${adm(collectionId)}/subscriptions${qs(params)}`)
     }
 
-    export async function get(collectionId: string, subscriptionId: string): Promise<Membership> {
-      return request<Membership>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`)
+    export async function get(collectionId: string, subscriptionId: string): Promise<PlanSubscription> {
+      return request<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`)
     }
 
     /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */
-    export async function grant(collectionId: string, input: SubscriptionGrantInput): Promise<Membership> {
-      return post<Membership>(`${adm(collectionId)}/subscriptions`, input)
+    export async function grant(collectionId: string, input: SubscriptionGrantInput): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions`, input)
     }
 
     /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
-    export async function cancel(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}): Promise<Membership> {
-      return post<Membership>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts)
+    export async function cancel(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts)
     }
 
-    export async function resume(collectionId: string, subscriptionId: string): Promise<Membership> {
-      return post<Membership>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/resume`, {})
+    export async function resume(collectionId: string, subscriptionId: string): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/resume`, {})
     }
 
-    export async function change(collectionId: string, subscriptionId: string, priceId: string): Promise<Membership> {
-      return post<Membership>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/change`, { priceId })
+    export async function change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/change`, { priceId })
     }
 
     /** End now. A paid one is stopped in Stripe at once (no refund is made here). */
-    export async function end(collectionId: string, subscriptionId: string): Promise<Membership> {
-      return post<Membership>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/end`, {})
+    export async function end(collectionId: string, subscriptionId: string): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/end`, {})
     }
 
     /** Re-apply what the plan grants now (after the plan's grants were changed). */
