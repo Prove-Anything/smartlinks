@@ -44,6 +44,7 @@ const DELETES: Row[] = [
   { name: 'ai.public.clearSession', fn: 'aiInternal.publicClient.clearSession', call: () => SL.ai.public.clearSession(C, 's1') },
   { name: 'ai.public.sessions.remove', fn: 'aiInternal.publicClient.sessions.remove', call: () => SL.ai.public.sessions.remove(C, 's1') },
   { name: 'userAppData.remove', call: () => SL.userAppData.remove('a1', 'd1') },
+  { name: 'userAppData.removeConfig', call: () => SL.userAppData.removeConfig('a1') },
   { name: 'appConfiguration.removeConfig', call: () => SL.appConfiguration.removeConfig({ collectionId: C, appId: 'a1', admin: true }) },
   { name: 'appConfiguration.removeConfig (a product)', fn: 'appConfiguration.removeConfig', call: () => SL.appConfiguration.removeConfig({ collectionId: C, productId: 'p1', appId: 'a1', admin: true }) },
   { name: 'appConfiguration.removeDataItem', call: () => SL.appConfiguration.removeDataItem({ collectionId: C, appId: 'a1', itemId: 'd1', admin: true }) },
@@ -113,8 +114,6 @@ const NOT_DELETES: (Row & { kind: 'parent' | 'other' })[] = [
   { name: 'payments.admin.cancelSetupRequest', kind: 'other', call: () => SL.payments.admin.cancelSetupRequest(C) },
   { name: 'proof.revokeGrant', kind: 'other', call: () => SL.proof.revokeGrant(C, 'p1', 'pr1', 'gr1') },
   { name: 'serviceAccounts.removeFrom', kind: 'other', call: () => SL.serviceAccounts.removeFrom(C, 'sa1', 'c2') },
-  // The route is in the table as "other": it does not delete, and fails on every call (a server fault).
-  { name: 'userAppData.removeConfig', kind: 'other', call: () => SL.userAppData.removeConfig('a1') },
 ]
 
 // Ways of calling a delete function that the API has no route for: the call is a 404. Known, and

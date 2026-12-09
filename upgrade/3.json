@@ -3952,6 +3952,13 @@
     },
     {
       "kind": "delete",
+      "name": "userAppData.removeConfig",
+      "before": "void",
+      "after": "Deleted",
+      "note": "Before API 2027-01 this failed on every call (a server fault, mended 9 Dec 2026). It deletes the signed-in person's config for the app."
+    },
+    {
+      "kind": "delete",
       "name": "userGroups.remove",
       "before": "UserGroup",
       "after": "Deleted",

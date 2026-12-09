@@ -711,7 +711,7 @@ Search for these by hand (or let the Forge step do it):
 Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 
 <!-- upgrade-table:deletes:start -->
-51 functions. `Deleted` is `{ id: string, deleted: true }`.
+52 functions. `Deleted` is `{ id: string, deleted: true }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Note |
 |---|---|---|---|
@@ -764,6 +764,7 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `tags.remove` | `{ success: boolean }` | `Deleted` |  |
 | `template.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `userAppData.remove` | `void` | `Deleted` |  |
+| `userAppData.removeConfig` | `void` | `Deleted` | Before API 2027-01 this failed on every call (a server fault, mended 9 Dec 2026). It deletes the signed-in person's config for the app. |
 | `userGroups.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `variant.remove` | `void` | `Deleted` |  |
 <!-- upgrade-table:deletes:end -->

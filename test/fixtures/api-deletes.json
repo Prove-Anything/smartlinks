@@ -81,7 +81,7 @@
   {"path":"/authkit/:clientId/account/delete","kind":"delete","idFrom":"firebaseUser.uid","was":"{ success: true, message: \"Account deleted successfully\" }"},
   {"path":"/authkit/:clientId/mfa/factors/:factor","kind":"delete","id":"factor","was":"{ success: true, factor }"},
   {"path":"/authkit/:clientId/mfa/trusted-devices/:id","kind":"delete","id":"id","was":"success"},
-  {"path":"/public/auth/app/:appId","kind":"other","why":"Does not delete: written to replace the signed-in person's app data, and fails on every call today (it calls a function that does not exist)."},
+  {"path":"/public/auth/app/:appId","kind":"delete","id":"appId","was":"empty"},
   {"path":"/public/auth/app/:appId/data/:dataId","kind":"delete","id":"dataId","was":"empty"},
   {"path":"/public/collection/:collectionId/ai/session/:sessionId","kind":"delete","id":"sessionId","was":"success"},
   {"path":"/public/collection/:collectionId/ai/sessions/:id","kind":"delete","id":"id","was":"{ ok: true, id }"},

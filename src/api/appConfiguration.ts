@@ -160,9 +160,9 @@ export namespace userAppData {
    * await userAppData.removeConfig('allergy-tracker');
    * ```
    */
-  export async function removeConfig(appId: string): Promise<void> {
+  export async function removeConfig(appId: string): Promise<Deleted> {
     const path = `/public/auth/app/${encodeURIComponent(appId)}`
-    return del<void>(path)
+    return del<Deleted>(path)
   }
 
   /**
