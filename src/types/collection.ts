@@ -3,6 +3,19 @@ import { AssetRef } from "./asset"
 import type { AppConfigSettings } from "./appConfiguration"
 
 /**
+ * One version of a collection: one more link into the same products, for when a product
+ * needs two GS1 Digital Links that open different things (see docs/versions.md).
+ */
+export interface CollectionVersion {
+  /** The name people see ("Plain", "Trade") */
+  title: string
+  /** The code a link for this version carries: `?v=<code>` */
+  code: string
+  /** What the version is for */
+  description?: string
+}
+
+/**
  * Represents a Collection object.
  */
 export interface Collection {
@@ -65,6 +78,11 @@ export interface Collection {
   /** Secondary theme color */
   secondaryColor?: string
   portalUrl?: string // URL for the collection's portal (if applicable)
+  /**
+   * Versions: more links into the same products, each with its own code. A link for one
+   * carries `?v=<code>`; a link with no `v` is the default version (docs/versions.md).
+   */
+  versions?: CollectionVersion[]
   /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
   allowAutoGenerateClaims?: boolean
 

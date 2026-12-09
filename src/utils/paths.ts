@@ -3,6 +3,7 @@ import type { Product } from '../types/product'
 import type { Collection } from '../types/collection'
 import type { BatchResponse } from '../types/batch'
 import type { Proof } from '../types/proof'
+import { LINK_VERSION_PARAM } from './conditions'
 
 /**
  * Parameters for building a portal path.
@@ -25,6 +26,11 @@ export interface PortalPathParams {
   proof?: Proof | string
   /** Additional query parameters */
   queryParams?: Record<string, string>
+  /**
+   * The collection version this link is for (a code from `collection.versions`): adds
+   * `?v=<code>`. Leave out, or pass `null`, for the default version (docs/versions.md).
+   */
+  version?: string | null
   /** Return only the path without domain (default: false, returns full URL) */
   pathOnly?: boolean
   /**
@@ -117,7 +123,7 @@ function baseIsCustomDomain(baseUrl?: string): boolean {
  * ```
  */
 export function buildPortalPath(params: PortalPathParams): string {
-  const { collection, product, productId, batch, batchId, variant, proof, queryParams = {}, pathOnly = false } = params
+  const { collection, product, productId, batch, batchId, variant, proof, queryParams = {}, version, pathOnly = false } = params
 
   // Extract values from collection
   const shortId = collection.shortId
@@ -188,6 +194,7 @@ export function buildPortalPath(params: PortalPathParams): string {
       lot: extractedBatchId,
       expiry: expiryDate,
       queryParams,
+      version,
       pathOnly,
     })
   }
@@ -209,6 +216,7 @@ export function buildPortalPath(params: PortalPathParams): string {
   for (const [key, value] of Object.entries(queryParams)) {
     searchParams.append(key, value)
   }
+  if (version) searchParams.set(LINK_VERSION_PARAM, version)
 
   // Build final URL
   const queryString = searchParams.toString()
@@ -302,6 +310,11 @@ export interface Gs1DigitalLinkParams {
   linkType?: string
   /** Additional non-GS1 query params. */
   queryParams?: Record<string, string>
+  /**
+   * The collection version this link is for (a code from `collection.versions`): adds
+   * `?v=<code>`. Leave out, or pass `null`, for the default version (docs/versions.md).
+   */
+  version?: string | null
   /** Override custom-domain detection (see {@link buildPortalPath}). */
   customDomain?: boolean
   /** Return only the path, without a domain. */
@@ -331,6 +344,10 @@ export interface Gs1DigitalLinkParams {
  * })
  * // → https://acme.com/01/05012345678900/22/red/10/LOT42/21/{serial}?17=260630
  *
+ * // A second GS1 Digital Link for the same product (a collection version)
+ * buildGs1DigitalLink({ collection, gtin: '05012345678900', version: 'plain' })
+ * // → https://acme.com/01/05012345678900?v=plain
+ *
  * // Arbitrary AIs via the generic map
  * buildGs1DigitalLink({
  *   collection, gtin: '05012345678900',
@@ -340,7 +357,7 @@ export interface Gs1DigitalLinkParams {
  * ```
  */
 export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
-  const { collection, product, expiry, linkType, ais = {}, queryParams = {}, pathOnly = false } = params
+  const { collection, product, expiry, linkType, ais = {}, queryParams = {}, version, pathOnly = false } = params
 
   const gtin = params.gtin ?? product?.gtin ?? undefined
   if (!gtin) {
@@ -412,6 +429,8 @@ export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
   for (const [ai, value] of Object.entries(attrs)) searchParams.append(ai, value)
   if (linkType) searchParams.append('linkType', linkType)
   for (const [k, v] of Object.entries(queryParams)) searchParams.append(k, v)
+  // A second link for the same product: the version rides after the GS1 data attributes.
+  if (version) searchParams.set(LINK_VERSION_PARAM, version)
 
   const queryString = searchParams.toString()
   const fullPath = pathname + (queryString ? `?${queryString}` : '')
