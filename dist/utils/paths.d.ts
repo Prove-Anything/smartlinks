@@ -28,6 +28,11 @@ export interface PortalPathParams {
     proof?: Proof | string;
     /** Additional query parameters */
     queryParams?: Record<string, string>;
+    /**
+     * The collection version this link is for (a code from `collection.versions`): adds
+     * `?v=<code>`. Leave out, or pass `null`, for the default version (docs/versions.md).
+     */
+    version?: string | null;
     /** Return only the path without domain (default: false, returns full URL) */
     pathOnly?: boolean;
     /**
@@ -155,6 +160,11 @@ export interface Gs1DigitalLinkParams {
     linkType?: string;
     /** Additional non-GS1 query params. */
     queryParams?: Record<string, string>;
+    /**
+     * The collection version this link is for (a code from `collection.versions`): adds
+     * `?v=<code>`. Leave out, or pass `null`, for the default version (docs/versions.md).
+     */
+    version?: string | null;
     /** Override custom-domain detection (see {@link buildPortalPath}). */
     customDomain?: boolean;
     /** Return only the path, without a domain. */
@@ -182,6 +192,10 @@ export interface Gs1DigitalLinkParams {
  *   expiry: '2026-06-30',
  * })
  * // → https://acme.com/01/05012345678900/22/red/10/LOT42/21/{serial}?17=260630
+ *
+ * // A second GS1 Digital Link for the same product (a collection version)
+ * buildGs1DigitalLink({ collection, gtin: '05012345678900', version: 'plain' })
+ * // → https://acme.com/01/05012345678900?v=plain
  *
  * // Arbitrary AIs via the generic map
  * buildGs1DigitalLink({

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.20  |  Generated: 2026-12-08T21:40:35.143Z
+Version: 2.2.21  |  Generated: 2026-12-09T11:59:17.013Z
 
 This is a concise summary of all available API functions and types.
 
@@ -6602,6 +6602,15 @@ interface ClientErrorEvent {
 
 ### collection
 
+**CollectionVersion** (interface)
+```typescript
+interface CollectionVersion {
+  title: string
+  code: string
+  description?: string
+}
+```
+
 **Collection** (interface)
 ```typescript
 interface Collection {
@@ -6634,6 +6643,7 @@ interface Collection {
   primaryColor?: string
   secondaryColor?: string
   portalUrl?: string // URL for the collection's portal (if applicable)
+  versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
   defaultAuthKitId: string // default auth kit for this collection, used for auth
   admin?: {
@@ -14161,6 +14171,7 @@ interface PortalPathParams {
   variant?: { id: string } | string
   proof?: Proof | string
   queryParams?: Record<string, string>
+  version?: string | null
   pathOnly?: boolean
   customDomain?: boolean
 }
@@ -14183,6 +14194,7 @@ interface Gs1DigitalLinkParams {
   ais?: Record<string, string | number | Date>
   linkType?: string
   queryParams?: Record<string, string>
+  version?: string | null
   customDomain?: boolean
   pathOnly?: boolean
 }

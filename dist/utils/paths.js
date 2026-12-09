@@ -1,3 +1,4 @@
+import { LINK_VERSION_PARAM } from './conditions.js';
 // Hosts served by the platform itself (not a collection's own custom domain). A base
 // URL on any of these is NOT a custom domain, so non-master GTINs still need the
 // `/gc/{shortId}` collection prefix. `portalUrl` is only ever set to the platform
@@ -80,7 +81,7 @@ function baseIsCustomDomain(baseUrl) {
  */
 export function buildPortalPath(params) {
     var _a, _b, _c;
-    const { collection, product, productId, batch, batchId, variant, proof, queryParams = {}, pathOnly = false } = params;
+    const { collection, product, productId, batch, batchId, variant, proof, queryParams = {}, version, pathOnly = false } = params;
     // Extract values from collection
     const shortId = collection.shortId;
     const baseUrl = 'portalUrl' in collection ? collection.portalUrl : undefined;
@@ -144,6 +145,7 @@ export function buildPortalPath(params) {
             lot: extractedBatchId,
             expiry: expiryDate,
             queryParams,
+            version,
             pathOnly,
         });
     }
@@ -161,6 +163,8 @@ export function buildPortalPath(params) {
     for (const [key, value] of Object.entries(queryParams)) {
         searchParams.append(key, value);
     }
+    if (version)
+        searchParams.set(LINK_VERSION_PARAM, version);
     // Build final URL
     const queryString = searchParams.toString();
     const fullPath = pathname + (queryString ? `?${queryString}` : '');
@@ -228,6 +232,10 @@ function extractCode(v) {
  * })
  * // → https://acme.com/01/05012345678900/22/red/10/LOT42/21/{serial}?17=260630
  *
+ * // A second GS1 Digital Link for the same product (a collection version)
+ * buildGs1DigitalLink({ collection, gtin: '05012345678900', version: 'plain' })
+ * // → https://acme.com/01/05012345678900?v=plain
+ *
  * // Arbitrary AIs via the generic map
  * buildGs1DigitalLink({
  *   collection, gtin: '05012345678900',
@@ -238,7 +246,7 @@ function extractCode(v) {
  */
 export function buildGs1DigitalLink(params) {
     var _a, _b, _c, _d, _e, _f;
-    const { collection, product, expiry, linkType, ais = {}, queryParams = {}, pathOnly = false } = params;
+    const { collection, product, expiry, linkType, ais = {}, queryParams = {}, version, pathOnly = false } = params;
     const gtin = (_b = (_a = params.gtin) !== null && _a !== void 0 ? _a : product === null || product === void 0 ? void 0 : product.gtin) !== null && _b !== void 0 ? _b : undefined;
     if (!gtin) {
         throw new Error('buildGs1DigitalLink requires a `gtin` (or a `product` that has one)');
@@ -310,6 +318,9 @@ export function buildGs1DigitalLink(params) {
         searchParams.append('linkType', linkType);
     for (const [k, v] of Object.entries(queryParams))
         searchParams.append(k, v);
+    // A second link for the same product: the version rides after the GS1 data attributes.
+    if (version)
+        searchParams.set(LINK_VERSION_PARAM, version);
     const queryString = searchParams.toString();
     const fullPath = pathname + (queryString ? `?${queryString}` : '');
     if (pathOnly)

@@ -431,6 +431,38 @@ export declare function linkVersion(location?: {
     hash?: string | null;
 } | null): string | null;
 /**
+ * The same link for a version: sets `v` on a URL or path, or takes it off for the default
+ * version (`null`, `undefined` or `''`). Everything else on the link is left as it is.
+ *
+ * For a link you are building, pass `version` to `buildGs1DigitalLink` / `buildPortalPath`
+ * instead. See docs/versions.md.
+ *
+ * @example
+ * ```typescript
+ * utils.withLinkVersion('https://id.brand.com/01/05012345678900?17=260630', 'plain')
+ * // 'https://id.brand.com/01/05012345678900?17=260630&v=plain'
+ * utils.withLinkVersion('/c/abc123/prod1?v=plain', null)   // '/c/abc123/prod1'
+ * ```
+ */
+export declare function withLinkVersion(url: string, version: string | null | undefined): string;
+/**
+ * A collection's versions, tidied: entries with a code, in order, each code once, the
+ * title falling back to the code. Empty when the collection keeps none.
+ *
+ * @example
+ * ```typescript
+ * utils.collectionVersions(collection)
+ * // [{ title: 'Marketing', code: 'marketing' }, { title: 'Plain', code: 'plain' }]
+ * ```
+ */
+export declare function collectionVersions(collection: {
+    versions?: unknown;
+} | null | undefined): Array<{
+    title: string;
+    code: string;
+    description?: string;
+}>;
+/**
  * Whether a version rule passes for a version code (`null` = the default version).
  * The same reading `validateCondition` uses; for hosts that check their own rules.
  *

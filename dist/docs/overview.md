@@ -105,6 +105,7 @@ The SmartLinks SDK (`@proveanything/smartlinks`) includes comprehensive document
 | **Comms & Broadcasts** | `docs/comms.md` | Transactional comms, campaigns, consent, push |
 | **Container Tracking** | `docs/container-tracking.md` | Physical/logical **item** container groupings — *not* app containers (see containers.md) |
 | **Lots** | `docs/lots.md` | Cross-SKU production "Lot" entity |
+| **Versions** | `docs/versions.md` | More than one GS1 Digital Link for one product (`?v=<code>`): defining versions, building the links, reading the version, Version rules |
 | **Loyalty** | `docs/loyalty.md` | Points, members, earning rules |
 | **Integrations** | `docs/integrations.md` | Inbound/outbound external-system integration flows |
 | **Connectors** | `docs/connectors.md` | Connector apps: the manifest `connector` block + the functions the integration engine calls |

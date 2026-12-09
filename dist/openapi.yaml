@@ -28545,6 +28545,18 @@ components:
         - user_id
         - labels
         - context
+    CollectionVersion:
+      type: object
+      properties:
+        title:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - code
     Collection:
       type: object
       properties:
@@ -28603,6 +28615,10 @@ components:
           type: string
         portalUrl:
           type: string
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionVersion"
         allowAutoGenerateClaims:
           type: boolean
         defaultAuthKitId:

@@ -851,6 +851,73 @@ export function linkVersion(location?: { search?: string | null; hash?: string |
   return null
 }
 
+/**
+ * The same link for a version: sets `v` on a URL or path, or takes it off for the default
+ * version (`null`, `undefined` or `''`). Everything else on the link is left as it is.
+ *
+ * For a link you are building, pass `version` to `buildGs1DigitalLink` / `buildPortalPath`
+ * instead. See docs/versions.md.
+ *
+ * @example
+ * ```typescript
+ * utils.withLinkVersion('https://id.brand.com/01/05012345678900?17=260630', 'plain')
+ * // 'https://id.brand.com/01/05012345678900?17=260630&v=plain'
+ * utils.withLinkVersion('/c/abc123/prod1?v=plain', null)   // '/c/abc123/prod1'
+ * ```
+ */
+export function withLinkVersion(url: string, version: string | null | undefined): string {
+  if (!url) return url
+  const hashAt = url.indexOf('#')
+  const hash = hashAt >= 0 ? url.slice(hashAt) : ''
+  const beforeHash = hashAt >= 0 ? url.slice(0, hashAt) : url
+  const queryAt = beforeHash.indexOf('?')
+  const base = queryAt >= 0 ? beforeHash.slice(0, queryAt) : beforeHash
+  const query = queryAt >= 0 ? beforeHash.slice(queryAt + 1) : ''
+  // Other parameters keep their exact spelling (GS1 data attributes must not be re-encoded).
+  const kept = query.split('&').filter((part) => part && decodeQueryKey(part) !== LINK_VERSION_PARAM)
+  if (version) kept.push(`${LINK_VERSION_PARAM}=${encodeURIComponent(version)}`)
+  return base + (kept.length ? `?${kept.join('&')}` : '') + hash
+}
+
+function decodeQueryKey(part: string): string {
+  const key = part.split('=')[0]
+  try {
+    return decodeURIComponent(key.replace(/\+/g, ' '))
+  } catch {
+    return key
+  }
+}
+
+/**
+ * A collection's versions, tidied: entries with a code, in order, each code once, the
+ * title falling back to the code. Empty when the collection keeps none.
+ *
+ * @example
+ * ```typescript
+ * utils.collectionVersions(collection)
+ * // [{ title: 'Marketing', code: 'marketing' }, { title: 'Plain', code: 'plain' }]
+ * ```
+ */
+export function collectionVersions(
+  collection: { versions?: unknown } | null | undefined,
+): Array<{ title: string; code: string; description?: string }> {
+  const list = collection?.versions
+  if (!Array.isArray(list)) return []
+  const seen = new Set<string>()
+  const out: Array<{ title: string; code: string; description?: string }> = []
+  for (const entry of list) {
+    if (!entry || typeof entry !== 'object') continue
+    const { code: rawCode, title: rawTitle, description: rawDescription } = entry as Record<string, unknown>
+    const code = typeof rawCode === 'string' ? rawCode.trim() : ''
+    if (!code || seen.has(code)) continue
+    seen.add(code)
+    const title = typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim() : code
+    const description = typeof rawDescription === 'string' && rawDescription.trim() ? rawDescription.trim() : undefined
+    out.push({ title, code, ...(description ? { description } : {}) })
+  }
+  return out
+}
+
 /** One listed version as a code: `'trade'` and `{ value: 'trade' }` are the same; `''` and `null` are the default. */
 function versionCode(entry: unknown): string | null {
   const code = entry && typeof entry === 'object' ? (entry as { value?: unknown }).value : entry
