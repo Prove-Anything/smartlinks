@@ -52,9 +52,19 @@ const pi = await payments.createIntent(collectionId, {
 | `PAYMENT_REFUSED` (400) | Stripe refused it; `errorText` is Stripe's own words (for example below its minimum). |
 | `PAYMENTS_NOT_CONFIGURED` (503) | This server has no Stripe platform keys yet. |
 
-### Apple Pay and Google Pay on your own domain
+### Apple Pay and Google Pay
 
-They work on smartlinks.app as they are. On a site's own domain, register it once for the business's account:
+Nothing to do in the page. Stripe shows wallets only on web addresses registered on the business's own
+account, and SmartLinks registers each one the first time a payment page there reads its config
+(`GET /public/collection/:id/payments`): smartlinks.app and the business's own site and connected domains.
+A form inside a frame should name the page around it too (`?pageHosts=www.brand.com`, from
+`location.ancestorOrigins`), since Stripe needs both.
+
+They also show only when the business's own Stripe settings have them on, and only on a device that has
+them (Safari with Apple Wallet; Chrome or Android signed in with a card in Google Pay). `payments.admin.status`
+says both: `wallets` (`{ applePay: { state: 'on' | 'off' | 'pending', canChange } }`) and `walletDomains`
+(each address and whether Apple Pay is active there). Registering an address by hand still works, for a page
+on a website SmartLinks doesn't know about:
 
 ```typescript
 await payments.admin.registerDomain(collectionId, 'donate.example.org')  // → { applePay: 'active', … }

@@ -66,6 +66,35 @@ export interface PaymentsStatus {
   fees: Array<{ appId: string; bps: number; percent: number }>
   /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
   setupRequest?: PaymentSetupRequest | null
+  /**
+   * Whether the business's own Stripe settings show Apple Pay / Google Pay / Link at all (its default
+   * payment method configuration). Null when Stripe couldn't be asked.
+   */
+  wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
+  /** Web addresses registered for Apple Pay / Google Pay on the business's account (done automatically by payment pages). */
+  walletDomains?: PaymentWalletDomain[]
+}
+
+/**
+ * One wallet in the business's Stripe settings. `pending` = switched on, Stripe still enabling it.
+ * `canChange` false = SmartLinks' platform settings decide (Stripe → Connect → Payment methods).
+ */
+export interface PaymentWalletSetting {
+  state: 'on' | 'off' | 'pending'
+  canChange: boolean
+}
+
+/** A web address registered for wallets on the business's Stripe account. */
+export interface PaymentWalletDomain {
+  host: string
+  /** Stripe's status: `active` when Apple Pay works there. */
+  applePay: string
+  googlePay: string
+  /** Stripe's reason, when it isn't active. */
+  error?: string
+  at: string
+  /** Registered by an admin rather than by a payment page. */
+  byHand?: boolean
 }
 
 /**
