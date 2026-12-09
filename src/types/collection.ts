@@ -243,14 +243,17 @@ export interface InviteUserInput {
 export interface ReadinessItem {
   /** 'problem': something won't work; 'warning': works, probably not what's meant; 'info': worth knowing. */
   level: 'problem' | 'warning' | 'info'
-  /** e.g. SIGN_IN_MISSING, SIGN_IN_STANDARD, CRM_NOT_IN_PLAN, CRM_OFF, PRODUCTS_OFF, NO_CLAIM_CODES */
+  /** e.g. SIGN_IN_MISSING, SIGN_IN_STANDARD, CRM_NOT_IN_PLAN, CRM_OFF, PRODUCTS_OFF, NO_CLAIM_CODES, PAYMENTS_NOT_CONNECTED, PAYMENTS_UNFINISHED */
   code: string
   /** Plain words for the business. */
   message: string
   /** The app that needs it (master id) and its name. */
   app?: string
   appName?: string
-  /** The screen that fixes it: `open` is the adminViews.openApp payload; studioPath a plain link. */
+  /**
+   * The screen that fixes it: `open` is the adminViews.openApp payload; studioPath a plain link.
+   * `open.appId: 'payments'` is Studio's own Payments page, not an app.
+   */
   fix?: { label: string; open: { appId: string; view?: string }; studioPath: string }
 }
 

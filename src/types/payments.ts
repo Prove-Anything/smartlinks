@@ -64,6 +64,11 @@ export interface PaymentsStatus {
   publishableKeySet: boolean
   /** What SmartLinks takes from each app asked about (`appIds`). */
   fees: Array<{ appId: string; bps: number; percent: number }>
+  /**
+   * The apps here that take money on this account, with what SmartLinks takes from each: installed apps
+   * whose manifest `requires` payments, and the Shop when the plan has it. Required ones first.
+   */
+  apps?: PaymentsApp[]
   /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
   setupRequest?: PaymentSetupRequest | null
   /**
@@ -117,6 +122,19 @@ export interface PaymentMethodsResult {
 export interface PaymentMethodsChangeResult extends PaymentMethodsResult {
   /** Methods that didn't end up as asked, and why (a method SmartLinks' settings decide, or one Stripe won't switch on yet). */
   notChanged: Array<{ id: string; name: string; state: 'on' | 'off' | 'pending'; reason: string }>
+}
+
+/** An app that takes money on the business's account (manifest `requires: ["payments"]`). */
+export interface PaymentsApp {
+  appId: string
+  name: string
+  /** It can also run free (`why` says what payments are for). */
+  optional: boolean
+  why?: string
+  /** A core app (the Shop), counted because the plan has it. */
+  core?: boolean
+  bps: number
+  percent: number
 }
 
 /** A web address registered for wallets on the business's Stripe account. */

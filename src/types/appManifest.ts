@@ -1239,8 +1239,10 @@ export interface AppManifest {
   /**
    * What the app needs before it can do its job. Installing the app turns on what can be turned on
    * (signIn: the standard customer sign-in; crm / products: switched back on); the rest shows in the
-   * collection's readiness list (`collection.readiness`). @see AppRequirement
+   * collection's readiness list (`collection.readiness`). An app that takes money says `payments`:
+   * Studio → Payments then lists it. @see AppRequirement
    * @example requires: ["signIn", { need: "crm", optional: true, why: "to keep a customer list" }]
+   * @example requires: [{ need: "payments", optional: true, why: "to charge for tickets" }]
    */
   requires?: AppRequirement[];
 
@@ -1732,8 +1734,11 @@ export interface GetCollectionWidgetsOptions {
  * - `crm` — the customer list (switched back on if off; needs a plan with customers)
  * - `products` — products (switched back on if off)
  * - `claimableItems` — something customers can claim (claim codes, or claiming on scan; not automatic)
+ * - `payments` — takes money on the business's SmartLinks Payments account (`payments.*`). Not automatic:
+ *   someone connects Stripe in Studio → Payments, which lists the app and what SmartLinks takes from it;
+ *   readiness says when it isn't connected. Optional (with a `why`) for an app that can also run free.
  */
-export type AppNeed = 'signIn' | 'crm' | 'products' | 'claimableItems'
+export type AppNeed = 'signIn' | 'crm' | 'products' | 'claimableItems' | 'payments'
 
 /** A need, or a need with detail. Optional needs aren't turned on automatically and only warn when missing. */
 export type AppRequirement = AppNeed | { need: AppNeed; optional?: boolean; why?: string }
