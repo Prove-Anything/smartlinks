@@ -1,4 +1,4 @@
-import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentList, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentSetupRequest, PaymentSetupRequestInput } from '../types/payments.js';
+import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentList, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentMethodsResult, PaymentMethodChoices, PaymentMethodsChangeResult, PaymentSetupRequest, PaymentSetupRequestInput } from '../types/payments.js';
 export declare namespace payments {
     /**
      * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
@@ -75,6 +75,24 @@ export declare namespace payments {
          * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
          */
         function sync(collectionId: string, input?: PaymentSyncInput): Promise<PaymentSyncResult>;
+        /**
+         * Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether
+         * the business may change it. Also on `status().methods`.
+         */
+        function methods(collectionId: string): Promise<PaymentMethodsResult>;
+        /**
+         * Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's
+         * Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple
+         * Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one
+         * SmartLinks' settings decide, or one the account can't use yet), with the reason to show.
+         *
+         * @example
+         * ```typescript
+         * const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+         * for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`)
+         * ```
+         */
+        function setMethods(collectionId: string, choices: PaymentMethodChoices): Promise<PaymentMethodsChangeResult>;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
         function registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult>;
     }

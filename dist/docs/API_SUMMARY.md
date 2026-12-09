@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.21  |  Generated: 2026-12-09T11:59:17.013Z
+Version: 2.2.21  |  Generated: 2026-12-09T19:08:16.841Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11946,6 +11946,49 @@ interface PaymentsStatus {
   publishableKeySet: boolean
   fees: Array<{ appId: string; bps: number; percent: number }>
   setupRequest?: PaymentSetupRequest | null
+  wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
+  methods?: PaymentMethodSetting[] | null
+  walletDomains?: PaymentWalletDomain[]
+}
+```
+
+**PaymentWalletSetting** (interface)
+```typescript
+interface PaymentWalletSetting {
+  state: 'on' | 'off' | 'pending'
+  canChange: boolean
+}
+```
+
+**PaymentMethodSetting** (interface)
+```typescript
+interface PaymentMethodSetting {
+  id: string
+  name: string
+  state: 'on' | 'off' | 'pending'
+  canChange: boolean
+  choice: 'on' | 'off' | 'default'
+  needs?: 'card'
+}
+```
+
+**PaymentMethodsResult** (interface)
+```typescript
+interface PaymentMethodsResult {
+  configurationId: string | null
+  methods: PaymentMethodSetting[]
+}
+```
+
+**PaymentWalletDomain** (interface)
+```typescript
+interface PaymentWalletDomain {
+  host: string
+  applePay: string
+  googlePay: string
+  error?: string
+  at: string
+  byHand?: boolean
 }
 ```
 
@@ -12062,6 +12105,8 @@ interface PaymentDomainResult {
   googlePay: string
 }
 ```
+
+**PaymentMethodChoices** = `Record<string, 'on' | 'off' | 'default'>`
 
 **AppPaymentStatus** = `'paid' | 'partially_refunded' | 'refunded' | 'disputed' | 'dispute_lost'`
 
@@ -16637,6 +16682,12 @@ An app's in-page payments on the business's account, newest first (for reconcili
 
 **sync**(collectionId: string, input: PaymentSyncInput = {}) → `Promise<PaymentSyncResult>`
 Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived). One Stripe page per call; call again with `next` while `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
+
+**methods**(collectionId: string) → `Promise<PaymentMethodsResult>`
+Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it. Also on `status().methods`.
+
+**setMethods**(collectionId: string, choices: PaymentMethodChoices) → `Promise<PaymentMethodsChangeResult>`
+Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show. ```typescript const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' }) for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`) ```
 
 **registerDomain**(collectionId: string, domain: string) → `Promise<PaymentDomainResult>`
 Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).

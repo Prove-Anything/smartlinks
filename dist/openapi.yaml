@@ -37106,11 +37106,109 @@ components:
             additionalProperties: true
         setupRequest:
           $ref: "#/components/schemas/PaymentSetupRequest"
+        wallets:
+          type: object
+          additionalProperties: true
+        methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentMethodSetting"
+        walletDomains:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentWalletDomain"
       required:
         - connected
         - platformReady
         - publishableKeySet
         - fees
+    PaymentWalletSetting:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - on
+            - off
+            - pending
+        canChange:
+          type: boolean
+      required:
+        - state
+        - canChange
+    PaymentMethodSetting:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+          enum:
+            - on
+            - off
+            - pending
+        canChange:
+          type: boolean
+        choice:
+          type: string
+          enum:
+            - on
+            - off
+            - default
+        needs:
+          type: string
+          enum:
+            - card
+      required:
+        - id
+        - name
+        - state
+        - canChange
+        - choice
+    PaymentMethodsResult:
+      type: object
+      properties:
+        configurationId:
+          type: string
+        methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentMethodSetting"
+      required:
+        - configurationId
+        - methods
+    PaymentMethodsChangeResult:
+      type: object
+      properties:
+        notChanged:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - notChanged
+    PaymentWalletDomain:
+      type: object
+      properties:
+        host:
+          type: string
+        applePay:
+          type: string
+        googlePay:
+          type: string
+        error:
+          type: string
+        at:
+          type: string
+        byHand:
+          type: boolean
+      required:
+        - host
+        - applePay
+        - googlePay
+        - at
     PaymentSetupRequest:
       type: object
       properties:
@@ -37313,6 +37411,14 @@ components:
         - domain
         - applePay
         - googlePay
+    PaymentMethodChoices:
+      type: object
+      additionalProperties:
+        type: string
+        enum:
+          - on
+          - off
+          - default
     AppPaymentStatus:
       type: string
       enum:
