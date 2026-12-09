@@ -71,6 +71,8 @@ export interface PaymentsStatus {
    * payment method configuration). Null when Stripe couldn't be asked.
    */
   wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
+  /** Every way to pay in the business's own Stripe settings (null: Stripe didn't answer). Switch them with `payments.admin.setMethods`. */
+  methods?: PaymentMethodSetting[] | null
   /** Web addresses registered for Apple Pay / Google Pay on the business's account (done automatically by payment pages). */
   walletDomains?: PaymentWalletDomain[]
 }
@@ -82,6 +84,39 @@ export interface PaymentsStatus {
 export interface PaymentWalletSetting {
   state: 'on' | 'off' | 'pending'
   canChange: boolean
+}
+
+/**
+ * One way to pay in the business's own Stripe settings (cards, Apple Pay, Google Pay, Link, Klarna…).
+ * `id` is Stripe's name for it; every method Stripe offers the account is listed.
+ */
+export interface PaymentMethodSetting {
+  /** Stripe's name: `card`, `apple_pay`, `google_pay`, `link`, `klarna`… */
+  id: string
+  /** Friendly name: "Google Pay". */
+  name: string
+  /** Whether payers see it. `pending` = switched on, Stripe still enabling it. */
+  state: 'on' | 'off' | 'pending'
+  /** false = SmartLinks' platform settings decide it for every business; the business's choice doesn't count. */
+  canChange: boolean
+  /** The business's own choice; `default` follows SmartLinks' platform default. */
+  choice: 'on' | 'off' | 'default'
+  /** Apple Pay and Google Pay show inside the card form, so they need cards on. */
+  needs?: 'card'
+}
+
+/** The business's choice for some ways to pay, by Stripe name: `{ google_pay: 'on' }`. */
+export type PaymentMethodChoices = Record<string, 'on' | 'off' | 'default'>
+
+export interface PaymentMethodsResult {
+  /** Stripe's settings object the choices are kept on (null: Stripe hasn't made one yet). */
+  configurationId: string | null
+  methods: PaymentMethodSetting[]
+}
+
+export interface PaymentMethodsChangeResult extends PaymentMethodsResult {
+  /** Methods that didn't end up as asked, and why (a method SmartLinks' settings decide, or one Stripe won't switch on yet). */
+  notChanged: Array<{ id: string; name: string; state: 'on' | 'off' | 'pending'; reason: string }>
 }
 
 /** A web address registered for wallets on the business's Stripe account. */

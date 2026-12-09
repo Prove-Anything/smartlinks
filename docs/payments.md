@@ -60,15 +60,40 @@ account, and SmartLinks registers each one the first time a payment page there r
 A form inside a frame should name the page around it too (`?pageHosts=www.brand.com`, from
 `location.ancestorOrigins`), since Stripe needs both.
 
-They also show only when the business's own Stripe settings have them on, and only on a device that has
-them (Safari with Apple Wallet; Chrome or Android signed in with a card in Google Pay). `payments.admin.status`
-says both: `wallets` (`{ applePay: { state: 'on' | 'off' | 'pending', canChange } }`) and `walletDomains`
-(each address and whether Apple Pay is active there). Registering an address by hand still works, for a page
+They also show only when the business's own Stripe settings have them on (see Ways to pay below), and only
+on a device that has them (Safari with Apple Wallet; Chrome or Android signed in with a card in Google Pay).
+`payments.admin.status` says both: `wallets` (`{ applePay: { state: 'on' | 'off' | 'pending', canChange } }`)
+and `walletDomains` (each address and whether Apple Pay is active there). Registering an address by hand still works, for a page
 on a website SmartLinks doesn't know about:
 
 ```typescript
 await payments.admin.registerDomain(collectionId, 'donate.example.org')  // → { applePay: 'active', … }
 ```
+
+### Ways to pay
+
+Which methods payers see (cards, Apple Pay, Google Pay, Link, Klarna, PayPal…) is a setting on the business's
+own Stripe account. The person running your app's admin often isn't the one who connected Stripe, so don't
+send them to Stripe's dashboard: read and switch the setting from SmartLinks.
+
+```typescript
+const { methods } = await payments.admin.methods(collectionId)
+// [{ id: 'google_pay', name: 'Google Pay', state: 'off', canChange: true, choice: 'default', needs: 'card' }, …]
+
+// The admin ticks "Offer Google Pay" in your app: switch it on in Stripe too.
+const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
+```
+
+- `id` is Stripe's name, and every method Stripe offers the account is listed, so new ones need no SDK change.
+- `state`: `on`, `off`, or `pending` (switched on, Stripe still enabling it: it shows to payers once Stripe has finished).
+- `canChange: false`: SmartLinks' own settings decide that method for every business; the business's choice
+  doesn't count. `choice` is the business's own (`default` follows SmartLinks' default).
+- Turning Apple Pay or Google Pay on turns cards on too (they show inside the card form).
+- `notChanged` lists methods that didn't end up as asked, with a reason to show. A method Stripe refuses
+  outright fails with `PAYMENT_METHOD_REFUSED` and Stripe's reason.
+- Turning a method off affects every app on the business's account: an app that stops offering a method
+  should hide it in its own form rather than switch it off here.
 
 ## Admin: the business's account
 
