@@ -1,16 +1,16 @@
-import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, Membership, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants } from '../types/subscriptions.js';
+import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants } from '../types/memberships.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
-export declare namespace subscriptions {
+export declare namespace memberships {
     /**
      * Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page
      * with `limit` (50 unless you say) and `cursor`.
      *
      * @example
      * ```typescript
-     * let page = await subscriptions.plans(collectionId, { limit: 50 })
-     * page.items.map((p) => p.prices.map((price) => subscriptions.describePrice(price)))
-     * while (page.nextCursor) page = await subscriptions.plans(collectionId, { limit: 50, cursor: page.nextCursor })
+     * let page = await memberships.plans(collectionId, { limit: 50 })
+     * page.items.map((p) => p.prices.map((price) => memberships.describePrice(price)))
+     * while (page.nextCursor) page = await memberships.plans(collectionId, { limit: 50, cursor: page.nextCursor })
      * ```
      */
     function plans(collectionId: string, options?: ListOptions): Promise<ListResult<PublicPlan>>;
@@ -20,9 +20,9 @@ export declare namespace subscriptions {
      *
      * @example
      * ```typescript
-     * const { items: plans } = await subscriptions.plans(collectionId)
+     * const { items: plans } = await memberships.plans(collectionId)
      * const yearly = plans[0].prices.find((p) => p.interval === 'year')
-     * const { checkoutUrl } = await subscriptions.start(collectionId, {
+     * const { checkoutUrl } = await memberships.start(collectionId, {
      *   priceId: yearly.id,
      *   successUrl: `${location.origin}/welcome`,
      *   cancelUrl: `${location.origin}/join`,
@@ -38,9 +38,9 @@ export declare namespace subscriptions {
      *
      * @example
      * ```typescript
-     * let page = await subscriptions.mine(collectionId)
+     * let page = await memberships.mine(collectionId)
      * const current = page.items.find((s) => s.live)
-     * while (page.nextCursor) page = await subscriptions.mine(collectionId, { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await memberships.mine(collectionId, { cursor: page.nextCursor })
      * ```
      */
     function mine(collectionId: string, options?: ListOptions): Promise<ListResult<MySubscription>>;
@@ -78,7 +78,7 @@ export declare namespace subscriptions {
          *
          * @example
          * ```typescript
-         * const { items, nextCursor } = await subscriptions.admin.listPlans(collectionId, { active: true })
+         * const { items, nextCursor } = await memberships.admin.listPlans(collectionId, { active: true })
          * ```
          */
         function listPlans(collectionId: string, params?: ListOptions & {
@@ -101,27 +101,27 @@ export declare namespace subscriptions {
         /** A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE` */
         function removePrice(collectionId: string, priceId: string): Promise<Deleted>;
         /**
-         * Memberships, newest first, with each one's plan, a page at a time. `count` is how many match in all.
+         * Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all.
          *
          * @example
          * ```typescript
-         * let page = await subscriptions.admin.list(collectionId, { live: true, limit: 50 })
-         * page.items // Membership[]
-         * while (page.nextCursor) page = await subscriptions.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor })
+         * let page = await memberships.admin.list(collectionId, { live: true, limit: 50 })
+         * page.items // PlanSubscription[]
+         * while (page.nextCursor) page = await memberships.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor })
          * ```
          */
-        function list(collectionId: string, params?: SubscriptionListOptions): Promise<ListResult<Membership>>;
-        function get(collectionId: string, subscriptionId: string): Promise<Membership>;
+        function list(collectionId: string, params?: SubscriptionListOptions): Promise<ListResult<PlanSubscription>>;
+        function get(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
         /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */
-        function grant(collectionId: string, input: SubscriptionGrantInput): Promise<Membership>;
+        function grant(collectionId: string, input: SubscriptionGrantInput): Promise<PlanSubscription>;
         /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
         function cancel(collectionId: string, subscriptionId: string, opts?: {
             atPeriodEnd?: boolean;
-        }): Promise<Membership>;
-        function resume(collectionId: string, subscriptionId: string): Promise<Membership>;
-        function change(collectionId: string, subscriptionId: string, priceId: string): Promise<Membership>;
+        }): Promise<PlanSubscription>;
+        function resume(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
+        function change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription>;
         /** End now. A paid one is stopped in Stripe at once (no refund is made here). */
-        function end(collectionId: string, subscriptionId: string): Promise<Membership>;
+        function end(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
         /** Re-apply what the plan grants now (after the plan's grants were changed). */
         function reapply(collectionId: string, subscriptionId: string): Promise<{
             level?: string | null;

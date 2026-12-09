@@ -274,6 +274,31 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `integrations.deleteFlow` | `integrations.removeFlow` | Deleting is `remove` in every namespace. |
 | `config.getFields` | `config.listFields` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `config.getProofTypes` | `config.listProofTypes` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `subscriptions.plans` | `memberships.plans` | The `subscriptions` namespace is `memberships` (from SDK 2.2.20 too): it names the feature, as its routes do. The row is still a subscription (`subscriptionId`, `subscription.*` events). |
+| `subscriptions.start` | `memberships.start` |  |
+| `subscriptions.mine` | `memberships.mine` |  |
+| `subscriptions.cancel` | `memberships.cancel` |  |
+| `subscriptions.resume` | `memberships.resume` |  |
+| `subscriptions.change` | `memberships.change` |  |
+| `subscriptions.billingLink` | `memberships.billingLink` |  |
+| `subscriptions.describePrice` | `memberships.describePrice` |  |
+| `subscriptions.admin.listPlans` | `memberships.admin.listPlans` |  |
+| `subscriptions.admin.getPlan` | `memberships.admin.getPlan` |  |
+| `subscriptions.admin.createPlan` | `memberships.admin.createPlan` |  |
+| `subscriptions.admin.updatePlan` | `memberships.admin.updatePlan` |  |
+| `subscriptions.admin.removePlan` | `memberships.admin.removePlan` |  |
+| `subscriptions.admin.setPrice` | `memberships.admin.setPrice` |  |
+| `subscriptions.admin.updatePrice` | `memberships.admin.updatePrice` |  |
+| `subscriptions.admin.removePrice` | `memberships.admin.removePrice` |  |
+| `subscriptions.admin.list` | `memberships.admin.list` |  |
+| `subscriptions.admin.get` | `memberships.admin.get` |  |
+| `subscriptions.admin.grant` | `memberships.admin.grant` |  |
+| `subscriptions.admin.cancel` | `memberships.admin.cancel` |  |
+| `subscriptions.admin.resume` | `memberships.admin.resume` |  |
+| `subscriptions.admin.change` | `memberships.admin.change` |  |
+| `subscriptions.admin.end` | `memberships.admin.end` |  |
+| `subscriptions.admin.reapply` | `memberships.admin.reapply` |  |
+| `Membership` | `PlanSubscription` | The row is a subscription to a plan. `MembershipStatus` (is this person a member, and at what level) keeps its name. |
 
 **Removed** (no like-for-like call):
 
@@ -655,10 +680,10 @@ Search for these by hand (or let the Forge step do it):
 | `shop.admin.listPrices` | `{ items, total, limit, offset }` | `ListResult<ShopPrice>` | no `offset`; now `cursor` |
 | `shop.myOrders` | `{ items, total, limit, offset }` | `ListResult<ShopBuyerOrder>` | no `offset`; now `cursor` |
 | `shop.products` | `{ currency, items }` | `ListResult<ShopProduct> & { currency: string }` | now `limit`, `cursor`; **one page now** |
-| `subscriptions.admin.list` | `{ items, total, limit, offset }` | `ListResult<Membership>` | no `offset`; now `cursor` |
-| `subscriptions.admin.listPlans` | `{ items, total, limit, offset }` | `ListResult<PlanWithPrices>` | no `offset`; now `cursor` |
-| `subscriptions.mine` | `MySubscription[]` | `ListResult<MySubscription>` | now `limit`, `cursor`; **one page now** |
-| `subscriptions.plans` | `PublicPlan[]` | `ListResult<PublicPlan>` | now `limit`, `cursor`; **one page now** |
+| `memberships.admin.list` | `{ items, total, limit, offset }` | `ListResult<PlanSubscription>` | no `offset`; now `cursor` |
+| `memberships.admin.listPlans` | `{ items, total, limit, offset }` | `ListResult<PlanWithPrices>` | no `offset`; now `cursor` |
+| `memberships.mine` | `MySubscription[]` | `ListResult<MySubscription>` | now `limit`, `cursor`; **one page now** |
+| `memberships.plans` | `PublicPlan[]` | `ListResult<PublicPlan>` | now `limit`, `cursor`; **one page now** |
 | `tags.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
 | `tags.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
 | `tags.lookupTags` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
@@ -734,8 +759,8 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `segments.remove` | `void` | `Deleted` |  |
 | `serviceAccounts.remove` | `{ ok: true }` | `Deleted` |  |
 | `shop.admin.removePrice` | `{ deleted: true }` | `Deleted` |  |
-| `subscriptions.admin.removePlan` | `{ ok: true }` | `Deleted` |  |
-| `subscriptions.admin.removePrice` | `{ ok: true }` | `Deleted` |  |
+| `memberships.admin.removePlan` | `{ ok: true }` | `Deleted` |  |
+| `memberships.admin.removePrice` | `{ ok: true }` | `Deleted` |  |
 | `tags.remove` | `{ success: boolean }` | `Deleted` |  |
 | `template.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `userAppData.remove` | `void` | `Deleted` |  |

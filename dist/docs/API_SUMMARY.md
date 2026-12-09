@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.4  |  Generated: 2026-12-08T21:05:43.639Z
+Version: 3.0.0-alpha.5  |  Generated: 2026-12-09T10:35:01.774Z
 
 This is a concise summary of all available API functions and types.
 
@@ -159,6 +159,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **knowledge** - Functions for knowledge operations
 - **location** - Functions for location operations
 - **lots** - Functions for lots operations
+- **memberships** - Functions for memberships operations
 - **navigation** - Functions for navigation operations
 - **operations** - Functions for operations operations
 - **order** - Functions for order operations
@@ -171,7 +172,6 @@ The Smartlinks SDK is organized into the following namespaces:
 - **secrets** - Functions for secrets operations
 - **serviceAccounts** - Functions for serviceAccounts operations
 - **shop** - Functions for shop operations
-- **subscriptions** - Functions for subscriptions operations
 - **tagCodes** - Functions for tagCodes operations
 - **tags** - Functions for tags operations
 - **template** - Functions for template operations
@@ -2863,15 +2863,15 @@ interface ServerFunctionSl {
   };
   interactions: { record(event: ServerFunctionInteractionEvent): Promise<{ eventId: string }> };
   messages: { send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> };
-  subscriptions: {
-  plans(): Promise<Array<import('./subscriptions').Plan & { prices: import('./subscriptions').PlanPrice[] }>>;
-  list(params?: import('./subscriptions').SubscriptionListParams): Promise<import('./subscriptions').SubscriptionPage<import('./subscriptions').Membership>>;
-  get(subscriptionId: string): Promise<import('./subscriptions').Membership | null>;
-  mine(): Promise<import('./subscriptions').Membership[]>;
-  memberOf(who?: { contactId?: string; userId?: string }): Promise<import('./subscriptions').MembershipStatus>;
-  grant(input: import('./subscriptions').SubscriptionGrantInput): Promise<import('./subscriptions').Membership>;
-  end(subscriptionId: string, opts?: { reason?: string }): Promise<import('./subscriptions').Membership>;
-  cancel(subscriptionId: string, opts?: { atPeriodEnd?: boolean }): Promise<import('./subscriptions').Membership>;
+  memberships: {
+  plans(): Promise<Array<import('./memberships').Plan & { prices: import('./memberships').PlanPrice[] }>>;
+  list(params?: import('./memberships').SubscriptionListParams): Promise<import('./memberships').SubscriptionPage<import('./memberships').PlanSubscription>>;
+  get(subscriptionId: string): Promise<import('./memberships').PlanSubscription | null>;
+  mine(): Promise<import('./memberships').PlanSubscription[]>;
+  memberOf(who?: { contactId?: string; userId?: string }): Promise<import('./memberships').MembershipStatus>;
+  grant(input: import('./memberships').SubscriptionGrantInput): Promise<import('./memberships').PlanSubscription>;
+  end(subscriptionId: string, opts?: { reason?: string }): Promise<import('./memberships').PlanSubscription>;
+  cancel(subscriptionId: string, opts?: { atPeriodEnd?: boolean }): Promise<import('./memberships').PlanSubscription>;
   reapply(who: { contactId?: string; userId?: string }): Promise<{ level?: string | null; groups: string[] }>;
   };
   tools: { run<T = any>(name: string, args?: Record<string, any>): Promise<T> };
@@ -10192,6 +10192,222 @@ interface RecordLoyaltyTransactionBody {
 
 **DataBlock** = `Record<string, unknown>`
 
+### memberships
+
+**PlanLength** (interface)
+```typescript
+interface PlanLength {
+  unit: 'month' | 'year'
+  count: number
+}
+```
+
+**PlanGrants** (interface)
+```typescript
+interface PlanGrants {
+  level?: string
+  groups?: string[]
+  rank?: number
+}
+```
+
+**PlanIncludes** (interface)
+```typescript
+interface PlanIncludes {
+  items?: Array<{ productId: string; variantId?: string; quantity: number }>
+}
+```
+
+**Plan** (interface)
+```typescript
+interface Plan {
+  id: string
+  collectionId: string
+  name: string
+  description: string | null
+  image: string | null
+  term: PlanTerm
+  length: PlanLength | null
+  grants: PlanGrants
+  includes: PlanIncludes
+  active: boolean
+  sort: number
+  metadata: Record<string, any>
+  createdAt: string
+  updatedAt: string
+}
+```
+
+**PlanInput** (interface)
+```typescript
+interface PlanInput {
+  name: string
+  description?: string | null
+  image?: string | null
+  term?: PlanTerm
+  length?: PlanLength
+  grants?: PlanGrants
+  includes?: PlanIncludes
+  active?: boolean
+  sort?: number
+  metadata?: Record<string, any>
+}
+```
+
+**PlanPrice** (interface)
+```typescript
+interface PlanPrice {
+  id: string
+  planId: string
+  currency: string
+  amount: number
+  compareAtAmount: number | null
+  interval: 'month' | 'year' | null
+  intervalCount: number
+  trialDays: number | null
+  active: boolean
+  sort: number
+}
+```
+
+**PlanPriceInput** (interface)
+```typescript
+interface PlanPriceInput {
+  currency?: string
+  amount: number
+  compareAtAmount?: number | null
+  interval?: 'month' | 'year'
+  intervalCount?: number
+  trialDays?: number | null
+  active?: boolean
+  sort?: number
+}
+```
+
+**PublicPlan** (interface)
+```typescript
+interface PublicPlan {
+  id: string
+  name: string
+  description: string | null
+  image: string | null
+  term: PlanTerm
+  length: PlanLength | null
+  level: string | null
+  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>
+}
+```
+
+**PlanSubscription** (interface)
+```typescript
+interface PlanSubscription {
+  id: string
+  collectionId: string
+  contactId: string | null
+  userId: string | null
+  planId: string
+  priceId: string | null
+  source: SubscriptionSource
+  status: SubscriptionStatus
+  live: boolean
+  currentPeriodStart: string | null
+  currentPeriodEnd: string | null
+  endsAt: string | null
+  endedAt: string | null
+  cancelReason: 'member' | 'staff' | 'payment_failed' | 'expired' | string | null
+  cancelledBy: string | null
+  pendingPriceId: string | null
+  metadata: Record<string, any>
+  createdAt: string
+  updatedAt: string
+  plan?: { id: string; name: string; grants: PlanGrants; term: PlanTerm }
+}
+```
+
+**MySubscription** (interface)
+```typescript
+interface MySubscription {
+  id: string
+  planId: string
+  priceId: string | null
+  status: SubscriptionStatus
+  live: boolean
+  source: SubscriptionSource
+  currentPeriodEnd: string | null
+  endsAt: string | null
+  pendingPriceId: string | null
+  plan: { id: string; name: string; level: string | null } | null
+}
+```
+
+**SubscriptionStartInput** (interface)
+```typescript
+interface SubscriptionStartInput {
+  priceId: string
+  successUrl?: string
+  cancelUrl?: string
+}
+```
+
+**SubscriptionStartResult** (interface)
+```typescript
+interface SubscriptionStartResult {
+  checkoutUrl: string
+  sessionId: string
+}
+```
+
+**SubscriptionListParams** (interface)
+```typescript
+interface SubscriptionListParams {
+  status?: SubscriptionStatus
+  live?: boolean
+  planId?: string
+  contactId?: string
+  userId?: string
+  limit?: number
+  offset?: number
+}
+```
+
+**SubscriptionGrantInput** (interface)
+```typescript
+interface SubscriptionGrantInput {
+  planId: string
+  contactId?: string
+  userId?: string
+  endsAt?: string
+  note?: string
+}
+```
+
+**SubscriptionPage<T>** (interface)
+```typescript
+interface SubscriptionPage<T> {
+  items: T[]
+  total: number
+  limit: number
+  offset: number
+}
+```
+
+**MembershipStatus** (interface)
+```typescript
+interface MembershipStatus {
+  member: boolean
+  level: string | null
+  subscriptions: PlanSubscription[]
+}
+```
+
+**PlanTerm** = `'recurring' | 'fixed'`
+
+**PlanUpdate** = `Partial<PlanInput>`
+
+**SubscriptionStatus** = `'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended'`
+
+**SubscriptionSource** = `'stripe' | 'manual'`
+
 ### navigation
 
 **ResolveLinkContext** (interface)
@@ -12006,222 +12222,6 @@ interface ShopRefundInput {
 **ShopSettingsPatch** = `Partial<Omit<ShopSettings, 'stripe' | 'shipping' | 'checkout' | 'vat' | 'seller' | 'digital' | 'interaction'>> & {`
 
 **ShopOrderStatus** = `'pending-payment' | 'paid' | 'fulfilled' | 'partly-refunded' | 'refunded' | 'expired'`
-
-### subscriptions
-
-**PlanLength** (interface)
-```typescript
-interface PlanLength {
-  unit: 'month' | 'year'
-  count: number
-}
-```
-
-**PlanGrants** (interface)
-```typescript
-interface PlanGrants {
-  level?: string
-  groups?: string[]
-  rank?: number
-}
-```
-
-**PlanIncludes** (interface)
-```typescript
-interface PlanIncludes {
-  items?: Array<{ productId: string; variantId?: string; quantity: number }>
-}
-```
-
-**Plan** (interface)
-```typescript
-interface Plan {
-  id: string
-  collectionId: string
-  name: string
-  description: string | null
-  image: string | null
-  term: PlanTerm
-  length: PlanLength | null
-  grants: PlanGrants
-  includes: PlanIncludes
-  active: boolean
-  sort: number
-  metadata: Record<string, any>
-  createdAt: string
-  updatedAt: string
-}
-```
-
-**PlanInput** (interface)
-```typescript
-interface PlanInput {
-  name: string
-  description?: string | null
-  image?: string | null
-  term?: PlanTerm
-  length?: PlanLength
-  grants?: PlanGrants
-  includes?: PlanIncludes
-  active?: boolean
-  sort?: number
-  metadata?: Record<string, any>
-}
-```
-
-**PlanPrice** (interface)
-```typescript
-interface PlanPrice {
-  id: string
-  planId: string
-  currency: string
-  amount: number
-  compareAtAmount: number | null
-  interval: 'month' | 'year' | null
-  intervalCount: number
-  trialDays: number | null
-  active: boolean
-  sort: number
-}
-```
-
-**PlanPriceInput** (interface)
-```typescript
-interface PlanPriceInput {
-  currency?: string
-  amount: number
-  compareAtAmount?: number | null
-  interval?: 'month' | 'year'
-  intervalCount?: number
-  trialDays?: number | null
-  active?: boolean
-  sort?: number
-}
-```
-
-**PublicPlan** (interface)
-```typescript
-interface PublicPlan {
-  id: string
-  name: string
-  description: string | null
-  image: string | null
-  term: PlanTerm
-  length: PlanLength | null
-  level: string | null
-  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>
-}
-```
-
-**Membership** (interface)
-```typescript
-interface Membership {
-  id: string
-  collectionId: string
-  contactId: string | null
-  userId: string | null
-  planId: string
-  priceId: string | null
-  source: SubscriptionSource
-  status: SubscriptionStatus
-  live: boolean
-  currentPeriodStart: string | null
-  currentPeriodEnd: string | null
-  endsAt: string | null
-  endedAt: string | null
-  cancelReason: 'member' | 'staff' | 'payment_failed' | 'expired' | string | null
-  cancelledBy: string | null
-  pendingPriceId: string | null
-  metadata: Record<string, any>
-  createdAt: string
-  updatedAt: string
-  plan?: { id: string; name: string; grants: PlanGrants; term: PlanTerm }
-}
-```
-
-**MySubscription** (interface)
-```typescript
-interface MySubscription {
-  id: string
-  planId: string
-  priceId: string | null
-  status: SubscriptionStatus
-  live: boolean
-  source: SubscriptionSource
-  currentPeriodEnd: string | null
-  endsAt: string | null
-  pendingPriceId: string | null
-  plan: { id: string; name: string; level: string | null } | null
-}
-```
-
-**SubscriptionStartInput** (interface)
-```typescript
-interface SubscriptionStartInput {
-  priceId: string
-  successUrl?: string
-  cancelUrl?: string
-}
-```
-
-**SubscriptionStartResult** (interface)
-```typescript
-interface SubscriptionStartResult {
-  checkoutUrl: string
-  sessionId: string
-}
-```
-
-**SubscriptionListParams** (interface)
-```typescript
-interface SubscriptionListParams {
-  status?: SubscriptionStatus
-  live?: boolean
-  planId?: string
-  contactId?: string
-  userId?: string
-  limit?: number
-  offset?: number
-}
-```
-
-**SubscriptionGrantInput** (interface)
-```typescript
-interface SubscriptionGrantInput {
-  planId: string
-  contactId?: string
-  userId?: string
-  endsAt?: string
-  note?: string
-}
-```
-
-**SubscriptionPage<T>** (interface)
-```typescript
-interface SubscriptionPage<T> {
-  items: T[]
-  total: number
-  limit: number
-  offset: number
-}
-```
-
-**MembershipStatus** (interface)
-```typescript
-interface MembershipStatus {
-  member: boolean
-  level: string | null
-  subscriptions: Membership[]
-}
-```
-
-**PlanTerm** = `'recurring' | 'fixed'`
-
-**PlanUpdate** = `Partial<PlanInput>`
-
-**SubscriptionStatus** = `'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended'`
-
-**SubscriptionSource** = `'stripe' | 'manual'`
 
 ### tags
 
@@ -15426,6 +15426,81 @@ Get the authenticated caller's membership (balance + lifetimePoints) on a specif
     params: ListOptions = {}) → `Promise<ListResult<LoyaltyTransaction>>`
 Get the authenticated caller's transaction history on a specific scheme. Ordered newest first, a page at a time. Requires authentication. ```typescript let page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20 }) while (page.nextCursor) page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor }) ```
 
+### memberships
+
+**plans**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<PublicPlan>>`
+Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.plans(collectionId, { limit: 50 }) page.items.map((p) => p.prices.map((price) => memberships.describePrice(price))) while (page.nextCursor) page = await memberships.plans(collectionId, { limit: 50, cursor: page.nextCursor }) ```
+
+**start**(collectionId: string, input: SubscriptionStartInput) → `Promise<SubscriptionStartResult>`
+Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a membership belongs to an account). The membership exists once Stripe confirms the payment. ```typescript const { items: plans } = await memberships.plans(collectionId) const yearly = plans[0].prices.find((p) => p.interval === 'year') const { checkoutUrl } = await memberships.start(collectionId, { priceId: yearly.id, successUrl: `${location.origin}/welcome`, cancelUrl: `${location.origin}/join`, }) location.href = checkoutUrl ```
+
+**mine**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<MySubscription>>`
+The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.mine(collectionId) const current = page.items.find((s) => s.live) while (page.nextCursor) page = await memberships.mine(collectionId, { cursor: page.nextCursor }) ```
+
+**cancel**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
+Cancel: it ends at the end of the paid period, and access stays until then. A one-off plan or a staff grant ends now. Undo with `resume` before the period ends.
+
+**resume**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
+Undo a cancel before the period ends. @throws `NOT_CANCELLING`
+
+**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<MySubscription>`
+Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference. Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
+
+**billingLink**(collectionId: string, subscriptionId: string, returnUrl: string) → `Promise<`
+Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING`
+
+**describePrice**(p: { amount: number; currency: string; interval: 'month' | 'year' | null; intervalCount?: number }, locale?: string) → `string`
+Format a plan price for people, in the page's language unless `locale` says otherwise: "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
+
+### memberships.admin
+
+**listPlans**(collectionId: string, params?: ListOptions & { active?: boolean }) → `Promise<ListResult<PlanWithPrices>>`
+The collection's plans with their prices, a page at a time. `active: true` for only the ones open to new members. ```typescript const { items, nextCursor } = await memberships.admin.listPlans(collectionId, { active: true }) ```
+
+**getPlan**(collectionId: string, planId: string) → `Promise<PlanWithPrices>`
+A plan with its prices and how many live members it has.
+
+**createPlan**(collectionId: string, input: PlanInput) → `Promise<Plan>`
+
+**updatePlan**(collectionId: string, planId: string, changes: PlanUpdate) → `Promise<Plan>`
+Change a plan. Its term can't change once it has prices. Changed grants reach members when their membership next changes, or at once with `reapply`. @throws `PLAN_HAS_PRICES`
+
+**removePlan**(collectionId: string, planId: string) → `Promise<Deleted>`
+Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS`
+
+**setPrice**(collectionId: string, planId: string, input: PlanPriceInput) → `Promise<PlanPrice>`
+Set a plan's price for a currency and billing period (one each): replaces it if there is one.
+
+**updatePrice**(collectionId: string, priceId: string, changes: Partial<PlanPriceInput>) → `Promise<PlanPrice>`
+Set a plan's price for a currency and billing period (one each): replaces it if there is one.
+
+**removePrice**(collectionId: string, priceId: string) → `Promise<Deleted>`
+A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE`
+
+**list**(collectionId: string, params?: SubscriptionListOptions) → `Promise<ListResult<PlanSubscription>>`
+Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list(collectionId, { live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
+
+**get**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
+Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list(collectionId, { live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
+
+**grant**(collectionId: string, input: SubscriptionGrantInput) → `Promise<PlanSubscription>`
+Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
+
+**cancel**(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}) → `Promise<PlanSubscription>`
+Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
+
+**resume**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
+Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
+
+**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<PlanSubscription>`
+Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
+
+**end**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
+End now. A paid one is stopped in Stripe at once (no refund is made here).
+
+**reapply**(collectionId: string, subscriptionId: string) → `Promise<`
+Re-apply what the plan grants now (after the plan's grants were changed).
+
 ### models
 
 **list**(collectionId: string, params?: AIModelListParams) → `Promise<AIModelListResponse>`
@@ -16052,81 +16127,6 @@ List the skills apps can invoke (name, description, input/output schema). Return
 
 **run**(collectionId: string, name: string, input: Record<string, any> = {}) → `Promise<T>`
 Invoke a skill by name with structured input — the app-facing verb; no prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
-
-### subscriptions
-
-**plans**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<PublicPlan>>`
-Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await subscriptions.plans(collectionId, { limit: 50 }) page.items.map((p) => p.prices.map((price) => subscriptions.describePrice(price))) while (page.nextCursor) page = await subscriptions.plans(collectionId, { limit: 50, cursor: page.nextCursor }) ```
-
-**start**(collectionId: string, input: SubscriptionStartInput) → `Promise<SubscriptionStartResult>`
-Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a membership belongs to an account). The membership exists once Stripe confirms the payment. ```typescript const { items: plans } = await subscriptions.plans(collectionId) const yearly = plans[0].prices.find((p) => p.interval === 'year') const { checkoutUrl } = await subscriptions.start(collectionId, { priceId: yearly.id, successUrl: `${location.origin}/welcome`, cancelUrl: `${location.origin}/join`, }) location.href = checkoutUrl ```
-
-**mine**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<MySubscription>>`
-The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await subscriptions.mine(collectionId) const current = page.items.find((s) => s.live) while (page.nextCursor) page = await subscriptions.mine(collectionId, { cursor: page.nextCursor }) ```
-
-**cancel**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
-Cancel: it ends at the end of the paid period, and access stays until then. A one-off plan or a staff grant ends now. Undo with `resume` before the period ends.
-
-**resume**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
-Undo a cancel before the period ends. @throws `NOT_CANCELLING`
-
-**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<MySubscription>`
-Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference. Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
-
-**billingLink**(collectionId: string, subscriptionId: string, returnUrl: string) → `Promise<`
-Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING`
-
-**describePrice**(p: { amount: number; currency: string; interval: 'month' | 'year' | null; intervalCount?: number }, locale?: string) → `string`
-Format a plan price for people, in the page's language unless `locale` says otherwise: "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
-
-### subscriptions.admin
-
-**listPlans**(collectionId: string, params?: ListOptions & { active?: boolean }) → `Promise<ListResult<PlanWithPrices>>`
-The collection's plans with their prices, a page at a time. `active: true` for only the ones open to new members. ```typescript const { items, nextCursor } = await subscriptions.admin.listPlans(collectionId, { active: true }) ```
-
-**getPlan**(collectionId: string, planId: string) → `Promise<PlanWithPrices>`
-A plan with its prices and how many live members it has.
-
-**createPlan**(collectionId: string, input: PlanInput) → `Promise<Plan>`
-
-**updatePlan**(collectionId: string, planId: string, changes: PlanUpdate) → `Promise<Plan>`
-Change a plan. Its term can't change once it has prices. Changed grants reach members when their membership next changes, or at once with `reapply`. @throws `PLAN_HAS_PRICES`
-
-**removePlan**(collectionId: string, planId: string) → `Promise<Deleted>`
-Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS`
-
-**setPrice**(collectionId: string, planId: string, input: PlanPriceInput) → `Promise<PlanPrice>`
-Set a plan's price for a currency and billing period (one each): replaces it if there is one.
-
-**updatePrice**(collectionId: string, priceId: string, changes: Partial<PlanPriceInput>) → `Promise<PlanPrice>`
-Set a plan's price for a currency and billing period (one each): replaces it if there is one.
-
-**removePrice**(collectionId: string, priceId: string) → `Promise<Deleted>`
-A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE`
-
-**list**(collectionId: string, params?: SubscriptionListOptions) → `Promise<ListResult<Membership>>`
-Memberships, newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await subscriptions.admin.list(collectionId, { live: true, limit: 50 }) page.items // Membership[] while (page.nextCursor) page = await subscriptions.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
-
-**get**(collectionId: string, subscriptionId: string) → `Promise<Membership>`
-Memberships, newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await subscriptions.admin.list(collectionId, { live: true, limit: 50 }) page.items // Membership[] while (page.nextCursor) page = await subscriptions.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
-
-**grant**(collectionId: string, input: SubscriptionGrantInput) → `Promise<Membership>`
-Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
-
-**cancel**(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}) → `Promise<Membership>`
-Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
-
-**resume**(collectionId: string, subscriptionId: string) → `Promise<Membership>`
-Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
-
-**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<Membership>`
-Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
-
-**end**(collectionId: string, subscriptionId: string) → `Promise<Membership>`
-End now. A paid one is stopped in Stripe at once (no refund is made here).
-
-**reapply**(collectionId: string, subscriptionId: string) → `Promise<`
-Re-apply what the plan grants now (after the plan's grants were changed).
 
 ### tagCodes
 
