@@ -22860,6 +22860,7 @@ components:
         - crm
         - products
         - claimableItems
+        - payments
     AppRequirement:
       type: object
       additionalProperties: true
@@ -37104,6 +37105,10 @@ components:
           items:
             type: object
             additionalProperties: true
+        apps:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentsApp"
         setupRequest:
           $ref: "#/components/schemas/PaymentSetupRequest"
         wallets:
@@ -37189,6 +37194,29 @@ components:
             additionalProperties: true
       required:
         - notChanged
+    PaymentsApp:
+      type: object
+      properties:
+        appId:
+          type: string
+        name:
+          type: string
+        optional:
+          type: boolean
+        why:
+          type: string
+        core:
+          type: boolean
+        bps:
+          type: number
+        percent:
+          type: number
+      required:
+        - appId
+        - name
+        - optional
+        - bps
+        - percent
     PaymentWalletDomain:
       type: object
       properties:

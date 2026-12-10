@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.21  |  Generated: 2026-12-09T19:08:16.841Z
+Version: 2.2.22  |  Generated: 2026-12-10T10:55:12.159Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3494,7 +3494,7 @@ type ServerFunctionFileInput = { base64: string; contentType: string }
 
 **AppDocsAudience** = `'team' | 'admin' | 'customer' | 'developer'`
 
-**AppNeed** = `'signIn' | 'crm' | 'products' | 'claimableItems'`
+**AppNeed** = `'signIn' | 'crm' | 'products' | 'claimableItems' | 'payments'`
 
 **AppRequirement** = `AppNeed | { need: AppNeed`
 
@@ -11945,6 +11945,7 @@ interface PaymentsStatus {
   platformReady: boolean
   publishableKeySet: boolean
   fees: Array<{ appId: string; bps: number; percent: number }>
+  apps?: PaymentsApp[]
   setupRequest?: PaymentSetupRequest | null
   wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
   methods?: PaymentMethodSetting[] | null
@@ -11977,6 +11978,19 @@ interface PaymentMethodSetting {
 interface PaymentMethodsResult {
   configurationId: string | null
   methods: PaymentMethodSetting[]
+}
+```
+
+**PaymentsApp** (interface)
+```typescript
+interface PaymentsApp {
+  appId: string
+  name: string
+  optional: boolean
+  why?: string
+  core?: boolean
+  bps: number
+  percent: number
 }
 ```
 

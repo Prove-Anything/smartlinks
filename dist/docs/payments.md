@@ -13,6 +13,10 @@ hold Stripe keys.
   - **In-page payment** for pay-what-you-want moments (a donation, a tip): `payments.createIntent`, confirmed
     in the page with Stripe.js (Payment Element, Apple Pay, Google Pay). The browser chooses the amount, so
     don't use it for a fixed price.
+- **Say so in your manifest**: `"requires": ["payments"]`, or `{ "need": "payments", "optional": true, "why":
+  "to charge for tickets" }` when your app can also run free (docs/app-manifest.md, `requires`). Studio →
+  Payments then lists your app with what SmartLinks takes from it (`payments.admin.status(...).apps`), and the
+  business's readiness list tells them to connect Stripe when they haven't.
 
 ## In-page payment (React)
 
@@ -99,7 +103,8 @@ for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
 
 ```typescript
 const s = await payments.admin.status(collectionId, { appIds: ['tap-to-donate', 'shop'] })
-// { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, fees: [{ appId, percent }] }
+// { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, fees: [{ appId, percent }],
+//   apps: [{ appId, name, optional, why?, percent }] }  every app here that declares payments
 
 const { url } = await payments.admin.connect(collectionId, {
   returnUrl: location.href,   // back here when done (or stopped): read status again
