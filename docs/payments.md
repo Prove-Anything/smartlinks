@@ -13,6 +13,10 @@ hold Stripe keys.
   - **In-page payment** for pay-what-you-want moments (a donation, a tip): `payments.createIntent`, confirmed
     in the page with Stripe.js (Payment Element, Apple Pay, Google Pay). The browser chooses the amount, so
     don't use it for a fixed price.
+- **Say so in your manifest**: `"requires": ["payments"]`, or `{ "need": "payments", "optional": true, "why":
+  "to charge for tickets" }` when your app can also run free (docs/app-manifest.md, `requires`). Studio →
+  Payments then lists your app with what SmartLinks takes from it (`payments.admin.status(...).apps`), and the
+  business's readiness list tells them to connect Stripe when they haven't.
 
 ## In-page payment (React)
 
@@ -52,19 +56,55 @@ const pi = await payments.createIntent(collectionId, {
 | `PAYMENT_REFUSED` (400) | Stripe refused it; `errorText` is Stripe's own words (for example below its minimum). |
 | `PAYMENTS_NOT_CONFIGURED` (503) | This server has no Stripe platform keys yet. |
 
-### Apple Pay and Google Pay on your own domain
+### Apple Pay and Google Pay
 
-They work on smartlinks.app as they are. On a site's own domain, register it once for the business's account:
+Nothing to do in the page. Stripe shows wallets only on web addresses registered on the business's own
+account, and SmartLinks registers each one the first time a payment page there reads its config
+(`GET /public/collection/:id/payments`): smartlinks.app and the business's own site and connected domains.
+A form inside a frame should name the page around it too (`?pageHosts=www.brand.com`, from
+`location.ancestorOrigins`), since Stripe needs both.
+
+They also show only when the business's own Stripe settings have them on (see Ways to pay below), and only
+on a device that has them (Safari with Apple Wallet; Chrome or Android signed in with a card in Google Pay).
+`payments.admin.status` says both: `wallets` (`{ applePay: { state: 'on' | 'off' | 'pending', canChange } }`)
+and `walletDomains` (each address and whether Apple Pay is active there). Registering an address by hand still works, for a page
+on a website SmartLinks doesn't know about:
 
 ```typescript
 await payments.admin.registerDomain(collectionId, 'donate.example.org')  // → { applePay: 'active', … }
 ```
 
+### Ways to pay
+
+Which methods payers see (cards, Apple Pay, Google Pay, Link, Klarna, PayPal…) is a setting on the business's
+own Stripe account. The person running your app's admin often isn't the one who connected Stripe, so don't
+send them to Stripe's dashboard: read and switch the setting from SmartLinks.
+
+```typescript
+const { methods } = await payments.admin.methods(collectionId)
+// [{ id: 'google_pay', name: 'Google Pay', state: 'off', canChange: true, choice: 'default', needs: 'card' }, …]
+
+// The admin ticks "Offer Google Pay" in your app: switch it on in Stripe too.
+const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
+```
+
+- `id` is Stripe's name, and every method Stripe offers the account is listed, so new ones need no SDK change.
+- `state`: `on`, `off`, or `pending` (switched on, Stripe still enabling it: it shows to payers once Stripe has finished).
+- `canChange: false`: SmartLinks' own settings decide that method for every business; the business's choice
+  doesn't count. `choice` is the business's own (`default` follows SmartLinks' default).
+- Turning Apple Pay or Google Pay on turns cards on too (they show inside the card form).
+- `notChanged` lists methods that didn't end up as asked, with a reason to show. A method Stripe refuses
+  outright fails with `PAYMENT_METHOD_REFUSED` and Stripe's reason.
+- Turning a method off affects every app on the business's account: an app that stops offering a method
+  should hide it in its own form rather than switch it off here.
+
 ## Admin: the business's account
 
 ```typescript
 const s = await payments.admin.status(collectionId, { appIds: ['tap-to-donate', 'shop'] })
-// { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, fees: [{ appId, percent }] }
+// { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, fees: [{ appId, percent }],
+//   apps: [{ appId, name, optional, why?, percent }] }  every app here that declares payments
 
 const { url } = await payments.admin.connect(collectionId, {
   returnUrl: location.href,   // back here when done (or stopped): read status again
