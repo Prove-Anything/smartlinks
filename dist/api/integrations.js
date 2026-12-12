@@ -190,6 +190,28 @@ export var integrations;
     }
     integrations.saveConnectorInstallation = saveConnectorInstallation;
     /**
+     * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+     * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+     * on the existing connection. POST /integrations/connectors/:appId/connect
+     */
+    async function startConnectorConnect(collectionId, appId, opts = {}) {
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect`, opts);
+    }
+    integrations.startConnectorConnect = startConnectorConnect;
+    /**
+     * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+     * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+     */
+    async function completeConnectorConnect(collectionId, appId, connectionId) {
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect/complete`, { connectionId });
+    }
+    integrations.completeConnectorConnect = completeConnectorConnect;
+    /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+    async function disconnectConnector(collectionId, appId) {
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`);
+    }
+    integrations.disconnectConnector = disconnectConnector;
+    /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →
      * ConnectorShapeResult and `serialize` ({ documents }) → ConnectorSerializeResult.

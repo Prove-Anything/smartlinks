@@ -1,4 +1,4 @@
-import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, FlowList, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypesResponse, FlowRun, ListRunsQuery, RunList, ListRunItemsQuery, RunItemList, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecordList, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
+import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, FlowList, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypesResponse, FlowRun, ListRunsQuery, RunList, ListRunItemsQuery, RunItemList, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, ConnectorConnectSession, FailedRecordList, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 export declare namespace integrations {
     /** List flows in a collection. GET /integrations/flows */
     function listFlows(collectionId: string, query?: ListFlowsQuery): Promise<FlowList>;
@@ -94,6 +94,25 @@ export declare namespace integrations {
             connection: Record<string, unknown>;
             settings: Record<string, unknown>;
         };
+    }>;
+    /**
+     * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+     * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+     * on the existing connection. POST /integrations/connectors/:appId/connect
+     */
+    function startConnectorConnect(collectionId: string, appId: string, opts?: {
+        reconnect?: boolean;
+    }): Promise<ConnectorConnectSession>;
+    /**
+     * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+     * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+     */
+    function completeConnectorConnect(collectionId: string, appId: string, connectionId: string): Promise<{
+        installation: InstalledConnector['installation'];
+    }>;
+    /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+    function disconnectConnector(collectionId: string, appId: string): Promise<{
+        installation: InstalledConnector['installation'];
     }>;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →

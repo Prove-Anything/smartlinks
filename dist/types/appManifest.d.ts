@@ -1588,6 +1588,28 @@ export interface ConnectorAction {
     input?: Record<string, unknown>;
     /** JSON Schema for the result (documentation; not enforced). */
     output?: Record<string, unknown>;
+    /**
+     * Offer this action to AI agents as a tool (toolbelt `connectors`), named `<appId>__<name>`.
+     * `approval: 'require'` for anything that changes something outside SmartLinks: such actions are held
+     * back from agent runs that cannot ask the admin. Visibility still decides who may use it.
+     */
+    agent?: {
+        tool: true;
+        approval?: 'auto' | 'require';
+        description?: string;
+    };
+}
+/**
+ * How a connector's connection signs in. `oauth2`: the admin connects an account ("Connect Xero")
+ * instead of pasting a key; `provider` is the sign-in service's integration key (e.g. 'xero',
+ * 'hubspot', 'slack'). Connector functions read the access token with `ctx.secrets.get('oauth')`
+ * (declare the `secrets:oauth` capability); `ctx.secrets.get('oauth:raw')` gives
+ * `{ accessToken, expiresAt, connectionConfig }` for providers that need extra values (Xero's tenant).
+ */
+export interface ConnectorAuth {
+    method: 'oauth2';
+    provider: string;
+    scopes?: string[];
 }
 /**
  * The connector contract. Every function named here is one of this app's server functions
@@ -1605,9 +1627,10 @@ export interface AppConnectorDeclaration {
     directions: Array<'inbound' | 'outbound'>;
     /** SmartLinks entities it maps, e.g. ['product']. */
     entities: string[];
-    /** The console's "Connect" form. */
+    /** The console's "Connect" form, and how the connection signs in (`auth`; keys when absent). */
     connection?: {
         fields: ConnectorConnectionField[];
+        auth?: ConnectorAuth;
     };
     /** Per-installation settings: a JSON Schema the console renders as a form. */
     settings?: Record<string, unknown>;
@@ -1687,6 +1710,17 @@ export interface ConnectorInstallation {
     connection: Record<string, unknown>;
     /** Installation settings, overridden per flow. */
     settings: Record<string, unknown>;
+    /** Present when an account is connected (OAuth connectors). Never an id or a token. */
+    oauth?: ConnectorOAuthStatus;
+}
+/** Whether an account is connected to an OAuth connector, and who connected it when. */
+export interface ConnectorOAuthStatus {
+    connected: boolean;
+    /** The sign-in service's integration key, e.g. 'xero'. */
+    integration?: string | null;
+    connectedAt?: string | null;
+    /** Email (or user id) of the admin who connected it. */
+    connectedBy?: string | null;
 }
 export interface ConnectorTestResult {
     ok: boolean;

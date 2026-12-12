@@ -29,6 +29,7 @@ import type {
   InstalledConnector,
   SaveConnectorInstallationInput,
   ConnectorConsoleStep,
+  ConnectorConnectSession,
   FailedRecordList,
   FlowHealth,
   IntegrationHealth,
@@ -232,6 +233,39 @@ export namespace integrations {
     input: SaveConnectorInstallationInput
   ): Promise<{ installation: { connection: Record<string, unknown>; settings: Record<string, unknown> } }> {
     return put(`${connectorsBase(collectionId)}/${enc(appId)}/installation`, input)
+  }
+
+  /**
+   * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+   * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+   * on the existing connection. POST /integrations/connectors/:appId/connect
+   */
+  export async function startConnectorConnect(
+    collectionId: string,
+    appId: string,
+    opts: { reconnect?: boolean } = {}
+  ): Promise<ConnectorConnectSession> {
+    return post<ConnectorConnectSession>(`${connectorsBase(collectionId)}/${enc(appId)}/connect`, opts)
+  }
+
+  /**
+   * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+   * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+   */
+  export async function completeConnectorConnect(
+    collectionId: string,
+    appId: string,
+    connectionId: string
+  ): Promise<{ installation: InstalledConnector['installation'] }> {
+    return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect/complete`, { connectionId })
+  }
+
+  /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+  export async function disconnectConnector(
+    collectionId: string,
+    appId: string
+  ): Promise<{ installation: InstalledConnector['installation'] }> {
+    return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`)
   }
 
   /**

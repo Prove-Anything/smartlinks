@@ -85,6 +85,7 @@ Types: `AppConnectorDeclaration` and friends in `@proveanything/smartlinks` (`sr
 | `directions` | `inbound` (provider → SmartLinks), `outbound` (SmartLinks → provider), or both. |
 | `entities` | SmartLinks entities it maps: `product`, and for people-shaped providers `interaction`, `contact`, `event` (see [Loyalty and CRM connectors](#loyalty-and-crm-connectors)). |
 | `connection.fields[]` | The console's **Connect** form. A field with `secret` is stored as this app's secret of that name on the collection (write-only; never returned to the browser). Other fields are saved in the installation's connection settings. |
+| `connection.auth` | How the connection signs in. `{ "method": "oauth2", "provider": "xero", "scopes": [...] }`: the admin clicks **Connect Xero** and signs in at the provider instead of pasting a key. See [Signing in with an account](#signing-in-with-an-account-oauth). Absent: keys and secrets, as above. |
 | `settings` | JSON Schema for installation settings; the console renders it as a form. |
 | `presets[]` | Ready-made flows ("Products → provider"). A preset's `flow.config.fieldMappings` is a **suggested** mapping: the connector's knowledge of the provider, which the customer accepts or edits in core. |
 | `functions` | Which of this app's server functions implement each step (below). Fill in only what applies. |
@@ -92,7 +93,7 @@ Types: `AppConnectorDeclaration` and friends in `@proveanything/smartlinks` (`sr
 | `aiGuide` | A guide the mapping assistant reads: the provider's quirks, required fields, good defaults. |
 | `recordId` | Path of the provider's own id in a fetched record (e.g. `gtin`). Inbound records are landed and matched by it, so a re-import updates the same product instead of creating another. Default `id`; a flow can override it (`config.upsert.externalIdPath`). |
 | `limits` | `{ requestsPerSecond }` toward the provider, enforced across every SmartLinks worker; `{ maxEvents, maxAttributes }` when the provider caps registered events — a flow's `eventMapping` is checked against them when saved. |
-| `actions[]` | Provider operations invoked on demand (redeem, enrol, issue…): name, title, function, `visibility`, input schema. See [Actions](#actions-provider-operations-on-demand). |
+| `actions[]` | Provider operations invoked on demand (redeem, enrol, issue…): name, title, function, `visibility`, input schema, and `agent` to offer one to AI agents. See [Actions](#actions-provider-operations-on-demand). |
 
 ---
 
@@ -220,6 +221,54 @@ A connector should ship an `eventMapping` **preset** with the provider's standar
 
 ---
 
+## Signing in with an account (OAuth)
+
+Most business software (Xero, QuickBooks, HubSpot, Slack, Google, Microsoft 365, Calendly) does not
+hand out keys: the person clicks "Sign in with …", approves access, and the provider issues tokens that
+expire and must be refreshed. A connector for such a provider declares it, and SmartLinks does the rest:
+
+```jsonc
+"connector": {
+  "provider": "xero",
+  "connection": {
+    "auth": { "method": "oauth2", "provider": "xero", "scopes": ["accounting.contacts", "offline_access"] },
+    "fields": [{ "name": "tenantId", "label": "Organisation" }]   // non-secret choices still go here
+  }
+}
+```
+
+- **Connecting.** The console shows **Connect Xero**. The admin signs in at the provider; the sign-in
+  page names SmartLinks and returns to our own address. The installation then shows who connected it
+  and when (`installation.oauth`), never a token. **Reconnect** signs in again on the same connection;
+  **Disconnect** removes it.
+- **Using it.** Read a fresh access token in any of the connector's functions with
+  `ctx.secrets.get('oauth')` and declare the `secrets:oauth` capability (plus `network:<host>` for the
+  provider's API, as always). SmartLinks refreshes the token; never store it.
+  `ctx.secrets.get('oauth:raw')` gives `{ accessToken, expiresAt, connectionConfig }` for providers that
+  return extra values at sign-in (Xero's tenant, Salesforce's instance URL).
+- **Not connected.** `ctx.secrets.get('oauth')` answers `null`; `testConnection` should say
+  "Connect your Xero account first".
+- **Generic flows** can use a connector's account too: `connection.auth: { method: 'oauth2',
+  connectorAppId: 'xero' }` sends `Authorization: Bearer <token>`.
+
+```js
+export default async function xeroFindContact(event, ctx) {
+  const token = await ctx.secrets.get('oauth')
+  if (!token) return { error: 'Connect your Xero account first' }
+  const { connectionConfig } = await ctx.secrets.get('oauth:raw')
+  const res = await fetch(`https://api.xero.com/api.xro/2.0/Contacts?where=EmailAddress=="${event.body.input.email}"`, {
+    headers: { Authorization: `Bearer ${token}`, 'xero-tenant-id': connectionConfig.tenantId, Accept: 'application/json' },
+  })
+  return res.json()
+}
+```
+
+From the console (SDK): `integrations.startConnectorConnect(collectionId, appId)` returns a session
+(`sessionToken`, `integration`, `host`); open the provider's sign-in with the sign-in service's frontend
+SDK, `new Nango({ host, connectSessionToken: sessionToken }).auth(integration)`, then pass the
+connection id it returns to `integrations.completeConnectorConnect(collectionId, appId, connectionId)`.
+`integrations.disconnectConnector(collectionId, appId)` disconnects.
+
 ## Actions: provider operations on demand
 
 Steps are called by the engine. **Actions** are called when someone asks: redeem a reward, enrol a
@@ -274,6 +323,22 @@ await integrations.runConnectorAction(collectionId, 'acme-loyalty', 'adjust-poin
 ```
 
 ---
+
+### Offering an action to AI agents
+
+An action can also be a tool for SmartLinks' AI agents (the admin assistant, the visitor guide, any
+`ai` run with a toolbelt). Opt in per action:
+
+```jsonc
+{ "name": "findContact", "function": "xeroFindContact", "input": { "type": "object", "required": ["email"] },
+  "agent": { "tool": true, "description": "Find a customer in Xero by email" } },
+{ "name": "createInvoice", "function": "xeroCreateInvoice",
+  "agent": { "tool": true, "approval": "require" } }
+```
+
+A run picks connectors with `toolbelt: { connectors: true }` (or `['xero']`); each opted-in action is a
+tool named `<appId>__<name>`, used under the action's `visibility`. Mark anything that changes something
+outside SmartLinks `approval: 'require'`: those are held back from runs that cannot ask the admin.
 
 ## Where configuration lives
 

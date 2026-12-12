@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.23  |  Generated: 2026-12-12T08:43:06.875Z
+Version: 2.2.24  |  Generated: 2026-12-12T10:09:43.867Z
 
 This is a concise summary of all available API functions and types.
 
@@ -1306,6 +1306,7 @@ interface AgentAppFunctionsOption {
 interface AgentToolbelt {
   builtins?: boolean | AiToolName[]
   appFunctions?: AgentAppFunctionsOption | AgentAppFunctionsOption[]
+  connectors?: boolean | string[]
   clientTools?: ClientToolDeclaration[]
 }
 ```
@@ -3307,6 +3308,16 @@ interface ConnectorAction {
   visibility?: 'admin' | 'member' | 'public'
   input?: Record<string, unknown>
   output?: Record<string, unknown>
+  agent?: { tool: true; approval?: 'auto' | 'require'; description?: string }
+}
+```
+
+**ConnectorAuth** (interface)
+```typescript
+interface ConnectorAuth {
+  method: 'oauth2'
+  provider: string
+  scopes?: string[]
 }
 ```
 
@@ -3317,7 +3328,7 @@ interface AppConnectorDeclaration {
   title?: string
   directions: Array<'inbound' | 'outbound'>
   entities: string[]
-  connection?: { fields: ConnectorConnectionField[] }
+  connection?: { fields: ConnectorConnectionField[]; auth?: ConnectorAuth }
   settings?: Record<string, unknown>
   presets?: ConnectorPreset[]
   functions: {
@@ -3347,6 +3358,17 @@ interface ConnectorInstallation {
   flowId?: string | null
   connection: Record<string, unknown>
   settings: Record<string, unknown>
+  oauth?: ConnectorOAuthStatus
+}
+```
+
+**ConnectorOAuthStatus** (interface)
+```typescript
+interface ConnectorOAuthStatus {
+  connected: boolean
+  integration?: string | null
+  connectedAt?: string | null
+  connectedBy?: string | null
 }
 ```
 
@@ -9349,8 +9371,22 @@ interface InstalledConnector {
   channel: string
   version: string | null
   connector: import('./appManifest').AppConnectorDeclaration
-  installation: { connection: Record<string, unknown>; settings: Record<string, unknown> }
+  installation: {
+  connection: Record<string, unknown>
+  settings: Record<string, unknown>
+  oauth: import('./appManifest').ConnectorOAuthStatus
+  }
   secrets: Record<string, { set: boolean; hint?: string | null }>
+}
+```
+
+**ConnectorConnectSession** (interface)
+```typescript
+interface ConnectorConnectSession {
+  sessionToken: string
+  expiresAt: string | null
+  integration: string
+  host: string
 }
 ```
 
@@ -16109,6 +16145,20 @@ The collection's installed connector apps. GET /integrations/connectors
     appId: string,
     input: SaveConnectorInstallationInput) → `Promise<`
 Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation
+
+**startConnectorConnect**(collectionId: string,
+    appId: string,
+    opts: { reconnect?: boolean } = {}) → `Promise<ConnectorConnectSession>`
+Start connecting an account to a connector that signs in with OAuth (`connection.auth.method` 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again on the existing connection. POST /integrations/connectors/:appId/connect
+
+**completeConnectorConnect**(collectionId: string,
+    appId: string,
+    connectionId: string) → `Promise<`
+Finish connecting: pass the connection id the sign-in returned. The server checks it was made for this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+
+**disconnectConnector**(collectionId: string,
+    appId: string) → `Promise<`
+Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect
 
 **runConnectorStep**(collectionId: string,
     appId: string,

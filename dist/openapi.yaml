@@ -19028,6 +19028,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AgentAppFunctionsOption"
+        connectors:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
         clientTools:
           type: array
           items:
@@ -22522,9 +22527,28 @@ components:
         output:
           type: object
           additionalProperties: true
+        agent:
+          type: object
+          additionalProperties: true
       required:
         - name
         - function
+    ConnectorAuth:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+            - oauth2
+        provider:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+      required:
+        - method
+        - provider
     AppConnectorDeclaration:
       type: object
       properties:
@@ -22609,11 +22633,26 @@ components:
         settings:
           type: object
           additionalProperties: true
+        oauth:
+          $ref: "#/components/schemas/ConnectorOAuthStatus"
       required:
         - collectionId
         - appId
         - connection
         - settings
+    ConnectorOAuthStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        integration:
+          type: string
+        connectedAt:
+          type: string
+        connectedBy:
+          type: string
+      required:
+        - connected
     ConnectorTestResult:
       type: object
       properties:
@@ -32539,6 +32578,15 @@ components:
         installation:
           type: object
           additionalProperties: true
+        connection:
+          type: object
+          additionalProperties: true
+        settings:
+          type: object
+          additionalProperties: true
+        oauth:
+          type: object
+          additionalProperties: true
         secrets:
           type: object
           additionalProperties:
@@ -32551,7 +32599,26 @@ components:
         - version
         - connector
         - installation
+        - connection
+        - settings
+        - oauth
         - secrets
+    ConnectorConnectSession:
+      type: object
+      properties:
+        sessionToken:
+          type: string
+        expiresAt:
+          type: string
+        integration:
+          type: string
+        host:
+          type: string
+      required:
+        - sessionToken
+        - expiresAt
+        - integration
+        - host
     SaveConnectorInstallationInput:
       type: object
       properties:

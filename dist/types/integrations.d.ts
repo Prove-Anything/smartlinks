@@ -311,16 +311,31 @@ export interface InstalledConnector {
     channel: string;
     version: string | null;
     connector: import('./appManifest.js').AppConnectorDeclaration;
-    /** Non-secret Connect-form values + installation settings. */
+    /** Non-secret Connect-form values + installation settings, and the connected account (OAuth connectors). */
     installation: {
         connection: Record<string, unknown>;
         settings: Record<string, unknown>;
+        oauth: import('./appManifest.js').ConnectorOAuthStatus;
     };
     /** Each secret the Connect form declares: whether it is set (+ masked hint). Never a value. */
     secrets: Record<string, {
         set: boolean;
         hint?: string | null;
     }>;
+}
+/**
+ * A session to open the provider's sign-in with, for a connector whose `connection.auth.method` is
+ * 'oauth2'. Open it with the sign-in service's frontend SDK (`@nangohq/frontend`):
+ * `new Nango({ host, connectSessionToken: sessionToken }).auth(integration)`, then pass the
+ * connection id it returns to `completeConnectorConnect`.
+ */
+export interface ConnectorConnectSession {
+    sessionToken: string;
+    expiresAt: string | null;
+    /** The integration key to open, e.g. 'xero'. */
+    integration: string;
+    /** The public sign-in host (our own domain). */
+    host: string;
 }
 export interface SaveConnectorInstallationInput {
     /** Non-secret fields only; secret fields are set with `secrets.put` for the connector's appId. */

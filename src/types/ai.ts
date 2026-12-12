@@ -696,6 +696,12 @@ export interface AgentAppFunctionsOption {
 export interface AgentToolbelt {
   builtins?: boolean | AiToolName[]
   appFunctions?: AgentAppFunctionsOption | AgentAppFunctionsOption[]
+  /**
+   * Installed connectors' actions that opt in with `agent: { tool: true }` (`true` = every connector,
+   * `[appIds]` = some), as tools named `<appId>__<action>`. Each action's visibility decides who may use
+   * it; actions with `approval: 'require'` are held back. A built-in or app function wins a name clash.
+   */
+  connectors?: boolean | string[]
   /** RESERVED — front-end/client tools (executed via the client-tool bridge; not yet active). */
   clientTools?: ClientToolDeclaration[]
 }
