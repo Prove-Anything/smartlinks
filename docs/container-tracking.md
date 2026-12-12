@@ -170,7 +170,7 @@ const tree = await containers.get('coll_123', 'warehouse-uuid', {
 #### Find containers currently holding an item
 
 ```typescript
-const { containers: holding } = await containers.findForItem('coll_123', {
+const { containers: holding } = await containers.listForItem('coll_123', {
   itemType: 'proof',
   itemId:   'proof-uuid',
 })
@@ -432,7 +432,7 @@ Containers with `metadata.publicListing === false` are excluded from public list
 
 ### Nesting
 
-Containers can be nested arbitrarily.  A container with `containerType='container'` in the `items` list is a child container.  The `findForItem` endpoint performs a flat lookup across all containers — it does not traverse the hierarchy.
+Containers can be nested arbitrarily.  A container with `containerType='container'` in the `items` list is a child container.  The `listForItem` endpoint performs a flat lookup across all containers — it does not traverse the hierarchy.
 
 ### Attestation ownership for containers
 

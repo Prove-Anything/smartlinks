@@ -130,7 +130,7 @@ export interface ProofCreateRequest {
 export type ProofUpdateRequest = Partial<ProofWrite> & { proof?: ProofWrite }
 
 /**
- * Body for proofs.findByProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
+ * Body for proofs.listForProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
  * proofs matching `filterBy`. Pass a page's `nextCursor` back as `cursor` for the next one.
  */
 export interface ProofFindQuery extends ListOptions {

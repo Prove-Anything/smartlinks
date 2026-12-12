@@ -42,7 +42,7 @@ lives as long as the source does.
 ## Your own files
 
 ```typescript
-const { file } = await files.put(collectionId, { name: 'notes.json', json: { step: 2 }, ttl: '1d' })
+const { file } = await files.create(collectionId, { name: 'notes.json', json: { step: 2 }, ttl: '1d' })
 const { text } = await files.read(collectionId, file.id)          // or 'base64'
 const { url } = await files.link(collectionId, file.id, 15)        // a signed link for 15 minutes
 await files.keep(collectionId, file.id)                            // permanent, public, shows in pickers

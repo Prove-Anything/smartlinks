@@ -862,7 +862,7 @@ Declare `sl:files:read` / `sl:files:write`.
 const page = await ctx.sl.files.fetch('https://supplier.example/spec.pdf', { ttl: '7d' })  // cached by address
 const { text } = await ctx.sl.files.extract(page.id, 'markdown')                          // read once, kept beside it
 const { data } = await ctx.sl.files.extract(page.id, 'json', { schema })                  // typed fields
-const note = await ctx.sl.files.put({ name: 'step.json', data: { done: 2 }, ttl: '1d' })
+const note = await ctx.sl.files.create({ name: 'step.json', data: { done: 2 }, ttl: '1d' })
 const { url } = await ctx.sl.files.link(note.id, { minutes: 15 })                         // a signed link
 await ctx.sl.files.keep(page.id)                                                           // permanent + public
 ```
@@ -985,7 +985,7 @@ has its own. Your app's **admin screen** saves it; your **functions** read it by
 **2. Save it from your admin screen**, signed in as a collection admin:
 
 ```ts
-await SL.secrets.put(collectionId, 'shop-api-key', apiKeyFromTheForm)   // create or replace
+await SL.secrets.setValue(collectionId, 'shop-api-key', apiKeyFromTheForm)   // create or replace
 const { items: secrets } = await SL.secrets.listOwn(collectionId)       // names + masked hints, e.g. "••••1234"
 await SL.secrets.removeOwn(collectionId, 'shop-api-key')
 ```
@@ -1006,11 +1006,11 @@ if (!key) { ctx.log('shop not connected yet'); return { skipped: 'not connected'
 another app on the same collection are two different secrets; your functions only ever read yours.
 
 `ctx.secrets.get(name)` looks in this order:
-1. your app's secret on this collection (saved with `SL.secrets.put`);
+1. your app's secret on this collection (saved with `SL.secrets.setValue`);
 2. *SmartLinks' own apps only:* a collection-wide secret of that name. Third-party apps never read these;
 3. your app's shared, app-level secret (the same for every collection), if Forge has one for it.
 
-Don't use `SL.secrets.set` for this. It creates a collection secret with a **generated** ref
+Don't use `SL.secrets.create` for this. It creates a collection secret with a **generated** ref
 (`sec_…`) for integration flows, which a function can't name in its manifest.
 
 ---

@@ -10,7 +10,7 @@ export namespace tagCodes {
   const base = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/tagCodes`
 
   /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
-  export async function lookup(collectionId: string, tag: TagCodeRef): Promise<TagCodeState> {
+  export async function resolve(collectionId: string, tag: TagCodeRef): Promise<TagCodeState> {
     return post<TagCodeState>(`${base(collectionId)}/lookup`, tag)
   }
 

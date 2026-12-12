@@ -70,7 +70,7 @@ The email's link works once for 7 days and opens the sign-in page with `mode=mag
 it with `SL.authKit.verifyMagicLink(clientId, token)`, as for any magic link. After that the member
 signs in however the site offers (a magic link to their email, "forgot password" to set one, Google
 with the same email). Build the sign-in page with no "Create an account" option when the kit's
-`signUp` is `invite` (it's on the public config, `SL.authKit.load(authKitId)`), and say "Members only.
+`signUp` is `invite` (it's on the public config, `SL.authKit.publicGet(authKitId)`), and say "Members only.
 Ask the club for an invitation."
 
 **Added by the staff first?** When someone signs in with a verified email or phone, their login is

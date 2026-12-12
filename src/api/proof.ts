@@ -276,11 +276,11 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await proofs.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
-   * const red = await proofs.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
+   * const { items, nextCursor } = await proofs.listForProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
+   * const red = await proofs.listForProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
    * ```
    */
-  export async function findByProduct(
+  export async function listForProduct(
     collectionId: string,
     productId: string,
     query: ProofFindQuery = {}

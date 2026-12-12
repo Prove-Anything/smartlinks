@@ -56,7 +56,7 @@ export const ROWS_C: Row[] = [
   // ── partner.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'partners.claimSets', call: (o) => SL.partners.claimSets('p1', o) },
   { name: 'partners.list', call: (o) => SL.partners.list(o) },
-  { name: 'partners.lookupTags', whole: true, call: () => SL.partners.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }) },
+  { name: 'partners.resolveTags', whole: true, call: () => SL.partners.resolveTags('p1', { uid: '04A1B2C3D4E5F6' }) },
   { name: 'partners.tagAttempts', call: (o) => SL.partners.tagAttempts('p1', '04A1B2C3D4E5F6', o) },
 
   // ── payments.ts ──────────────────────────────────────────────────────────────

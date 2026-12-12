@@ -219,6 +219,15 @@ A namespace of stored things is plural, as [docs/conventions.md](conventions.md)
 wallet. Only the namespace changed:
 every call keeps its name and arguments, and `smartlinks-upgrade` renames them, imports included.
 
+Verbs follow the same rulebook: a read of many is `list`, one record by another key is `getBy<Key>`,
+turning codes people hold into what they name is `resolve`, and replacing a whole setting is `set`. So
+`products.lookupSN` is `products.getBySerial`, `getSN` is `listSerials`, `app.options.get` is `app.options.list`,
+`tags.lookupTags` is `tags.resolve`, `nfc.lookupTag` is `nfc.resolveTag`, `proofs.findByProduct` is
+`proofs.listForProduct`, `authKit.load` is `authKit.publicGet`, and `save…` / `put` / `patch…` are `set…`,
+`upsert…`, `create` or `update…`. One pair swaps meaning: `secrets.set` (a secret with a generated ref) is
+`secrets.create`, and `secrets.put` (the named secret your server functions read) is `secrets.setValue`.
+Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call.
+
 <!-- upgrade-table:names:start -->
 **Renamed** (the same call under a new name):
 
@@ -231,10 +240,10 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `product.create` | `products.create` |  |
 | `product.createClaimWindow` | `products.createClaimWindow` |  |
 | `product.get` | `products.get` | The whole `product` namespace (singular) is gone: use `products`. |
-| `product.getSN` | `products.getSN` |  |
+| `product.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `product.list` | `products.list` | Then treat it as a list: `products.list` returns ListResult<ProductResponse>. |
 | `product.listAssets` | `products.listAssets` | Then treat it as a list: `products.listAssets` returns ListResult<AssetResponse>. |
-| `product.lookupSN` | `products.lookupSN` |  |
+| `product.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `product.publicCreateClaim` | `products.publicCreateClaim` |  |
 | `product.publicLookupClaim` | `products.publicLookupClaim` |  |
 | `product.refresh` | `products.refresh` |  |
@@ -336,12 +345,12 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `asset.upload` | `assets.upload` |  |
 | `asset.uploadFromUrl` | `assets.uploadFromUrl` |  |
 | `batch.create` | `batches.create` | The `batch` namespace is `batches` in SDK 3: stored things are plural (docs/conventions.md). |
-| `batch.findInCollection` | `batches.findInCollection` |  |
+| `batch.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
 | `batch.get` | `batches.get` |  |
-| `batch.getSN` | `batches.getSN` |  |
+| `batch.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `batch.list` | `batches.list` |  |
 | `batch.listTags` | `batches.listTags` |  |
-| `batch.lookupSN` | `batches.lookupSN` |  |
+| `batch.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `batch.publicGet` | `batches.publicGet` |  |
 | `batch.remove` | `batches.remove` |  |
 | `batch.searchInCollection` | `batches.searchInCollection` |  |
@@ -386,13 +395,13 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `collection.getByDomain` | `collections.getByDomain` |  |
 | `collection.getByHub` | `collections.getByHub` |  |
 | `collection.getDomainStatus` | `collections.getDomainStatus` |  |
-| `collection.getSN` | `collections.getSN` |  |
+| `collection.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `collection.getSettings` | `collections.getSettings` |  |
 | `collection.getShortId` | `collections.getShortId` |  |
 | `collection.inviteUser` | `collections.inviteUser` |  |
 | `collection.list` | `collections.list` |  |
 | `collection.listUsers` | `collections.listUsers` |  |
-| `collection.lookupSN` | `collections.lookupSN` |  |
+| `collection.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `collection.readiness` | `collections.readiness` |  |
 | `collection.registerDomain` | `collections.registerDomain` |  |
 | `collection.releaseDomain` | `collections.releaseDomain` |  |
@@ -402,12 +411,12 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `collection.updateSettings` | `collections.updateSettings` |  |
 | `contact.create` | `contacts.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
 | `contact.erase` | `contacts.erase` |  |
-| `contact.findDuplicates` | `contacts.findDuplicates` |  |
+| `contact.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
 | `contact.get` | `contacts.get` |  |
 | `contact.getUser` | `contacts.getUser` |  |
 | `contact.linkLogin` | `contacts.linkLogin` |  |
 | `contact.list` | `contacts.list` |  |
-| `contact.lookup` | `contacts.lookup` |  |
+| `contact.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
 | `contact.merge` | `contacts.merge` |  |
 | `contact.publicGetMine` | `contacts.publicGetMine` |  |
 | `contact.publicGetSchema` | `contacts.publicGetSchema` |  |
@@ -457,7 +466,7 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `partner.get` | `partners.get` |  |
 | `partner.getClaimSet` | `partners.getClaimSet` |  |
 | `partner.list` | `partners.list` |  |
-| `partner.lookupTags` | `partners.lookupTags` |  |
+| `partner.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
 | `partner.tagAttempts` | `partners.tagAttempts` |  |
 | `proof.acceptTransfer` | `proofs.acceptTransfer` | The `proof` namespace is `proofs` in SDK 3: stored things are plural (docs/conventions.md). |
 | `proof.admin.get` | `proofs.admin.get` |  |
@@ -466,7 +475,7 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `proof.claimProduct` | `proofs.claimProduct` |  |
 | `proof.create` | `proofs.create` |  |
 | `proof.createGrant` | `proofs.createGrant` |  |
-| `proof.findByProduct` | `proofs.findByProduct` |  |
+| `proof.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
 | `proof.get` | `proofs.get` |  |
 | `proof.getTransfer` | `proofs.getTransfer` |  |
 | `proof.list` | `proofs.list` |  |
@@ -497,9 +506,9 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `template.uploadAsset` | `templates.uploadAsset` |  |
 | `variant.create` | `variants.create` | The `variant` namespace is `variants` in SDK 3: stored things are plural (docs/conventions.md). |
 | `variant.get` | `variants.get` |  |
-| `variant.getSN` | `variants.getSN` |  |
+| `variant.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `variant.list` | `variants.list` |  |
-| `variant.lookupSN` | `variants.lookupSN` |  |
+| `variant.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `variant.publicGet` | `variants.publicGet` |  |
 | `variant.remove` | `variants.remove` |  |
 | `variant.update` | `variants.update` |  |
@@ -515,6 +524,37 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `wallet.update` | `walletPasses.update` |  |
 | `wallet.voidPass` | `walletPasses.voidPass` |  |
 | `functions.callAdmin` | `functions.admin.call` | The business's server functions are in `functions.admin`, like every other admin call. |
+| `adminCards.saveLayout` | `adminCards.setLayout` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `app.options.saveList` | `app.options.setList` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `authKit.load` | `authKit.publicGet` | The public read of a sign-in kit: `publicGet` (`get` is the admin read). |
+| `batches.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
+| `batches.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `batches.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `collections.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `collections.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `comms.patchSettings` | `comms.updateSettings` | Changes the fields given: `updateSettings`. |
+| `contacts.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
+| `contacts.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
+| `containers.findForItem` | `containers.listForItem` | Reads many: `list…`. |
+| `files.put` | `files.create` | Makes a new file: `create`. |
+| `integrations.saveConnectorInstallation` | `integrations.setConnectorInstallation` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `knowledge.saveSet` | `knowledge.upsertSet` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `nfc.lookupTag` | `nfc.resolveTag` | Turning a code into what it names is `resolve`. |
+| `partners.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
+| `products.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `products.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `proofs.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
+| `qr.lookupShortCode` | `qr.resolveShortCode` | Turning a code into what it names is `resolve`. |
+| `secrets.set` | `secrets.create` | Makes a secret with a generated ref: `create`. Saving a named secret is `setValue` (was `put`). |
+| `secrets.put` | `secrets.setValue` | Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.) |
+| `tagCodes.lookup` | `tagCodes.resolve` | Turning a code into what it names is `resolve`. |
+| `tags.lookupTags` | `tags.resolve` | Turning a code into what it names is `resolve`. |
+| `tags.lookupTagsQuery` | `tags.resolveQuery` | Turning a code into what it names is `resolve`. |
+| `translations.saveRules` | `translations.setRules` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `variants.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `variants.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `app.options.get` | `app.options.list` | It returns a list: `list` (`get` never returns a list). |
+| `app.options.admin.get` | `app.options.admin.list` | It returns a list: `list` (`get` never returns a list). |
 
 **Removed** (no like-for-like call):
 
@@ -683,7 +723,7 @@ await app.records.admin.list(collectionId, appId, params)  // the business's own
 | `assets.upload({ …, admin: true })` | `assets.admin.upload` |
 | `assets.uploadFromUrl({ …, admin: true })` | `assets.admin.uploadFromUrl` |
 | `assets.createResumableUpload({ …, admin: true })` | `assets.admin.createResumableUpload` |
-| `app.options.get({ …, admin: true })` | `app.options.admin.get` |
+| `app.options.list({ …, admin: true })` | `app.options.admin.list` |
 | `appConfiguration.setConfig({ …, admin: true })` | `appConfiguration.setConfig({ … })` (always the business) |
 | `appConfiguration.removeConfig({ …, admin: true })` | `appConfiguration.removeConfig({ … })` (always the business) |
 | `appConfiguration.setDataItem({ …, admin: true })` | `appConfiguration.setDataItem({ … })` (always the business) |
@@ -873,7 +913,7 @@ Search for these by hand (or let the Forge step do it):
 | `analytics.admin.events` | `{ source, limit, offset, sort, count, rows }` | `ListResult<Record<string, any>> & { source, sort }` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
-| `app.options.get` | `{ items, version, mode, total? } | { unchanged: true, version }` | `(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }` | now `limit`, `cursor`; **one page now** |
+| `app.options.list` | `{ items, version, mode, total? } | { unchanged: true, version }` | `(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }` | now `limit`, `cursor`; **one page now** |
 | `app.records.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.records.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.records.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
@@ -919,10 +959,10 @@ Search for these by hand (or let the Forge step do it):
 | `conditions.admin.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
 | `config.listProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
-| `contacts.findDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
+| `contacts.listDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
 | `contacts.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
 | `contacts.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
-| `containers.findForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
+| `containers.listForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
 | `containers.list` | `ListContainersResponse = { containers, limit, offset }` | `ListResult<Container>` | no `offset`; now `cursor` |
 | `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor` |
 | `containers.publicList` | `PublicListContainersResponse = { containers }` | `ListResult<Container>` | no `offset`; now `cursor` |
@@ -978,7 +1018,7 @@ Search for these by hand (or let the Forge step do it):
 | `loyalty.publicListEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.publicListMine` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.publicListMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
-| `nfc.lookupTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
+| `nfc.resolveTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
 | `orders.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
 | `orders.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
 | `orders.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
@@ -986,7 +1026,7 @@ Search for these by hand (or let the Forge step do it):
 | `orders.query` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `partners.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
 | `partners.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
-| `partners.lookupTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
+| `partners.resolveTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
 | `partners.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
 | `payments.admin.intents` | `PaymentList { data, hasMore, next }` | `ListResult<PaymentRecord>` | no `since`, `after`; now `from`, `cursor` |
 | `products.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
@@ -995,7 +1035,7 @@ Search for these by hand (or let the Forge step do it):
 | `products.admin.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `products.admin.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `proofs.findByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
+| `proofs.listForProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
 | `proofs.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
 | `proofs.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
 | `proofs.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
@@ -1016,8 +1056,8 @@ Search for these by hand (or let the Forge step do it):
 | `memberships.plans` | `PublicPlan[]` | `ListResult<PublicPlan>` | now `limit`, `cursor`; **one page now** |
 | `tags.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
 | `tags.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
-| `tags.lookupTags` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
-| `tags.lookupTagsQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
+| `tags.resolve` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
+| `tags.resolveQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
 | `tags.publicByRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `tags.publicByRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `templates.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |

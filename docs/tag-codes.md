@@ -16,7 +16,7 @@ An *asset* is a proof; its *asset type* is the proof's product. Design note: pro
 import * as SL from '@proveanything/smartlinks'
 
 // What was scanned: the address on the tag (or { claimSetId, code })
-const tag = await SL.tagCodes.lookup(collectionId, { url: 'https://atag.co/4fK2qPx' })
+const tag = await SL.tagCodes.resolve(collectionId, { url: 'https://atag.co/4fK2qPx' })
 // → { claimSetId, code, url, computed: true, tagType: 'qr', status: 'free' }
 
 await SL.tagCodes.attach(collectionId, { url, productId: 'bed-sb755', proofId: 'bed14' })
@@ -64,7 +64,7 @@ The same three calls take an RFID or NFC chip by its id (`tagId`), or whatever a
 is read as a claim code, anything else as a chip id):
 
 ```ts
-await SL.tagCodes.lookup(collectionId, { scan: 'E28011700000020F1E2D3C4B' })
+await SL.tagCodes.resolve(collectionId, { scan: 'E28011700000020F1E2D3C4B' })
 // → { kind: 'chip', tagId, tagType: 'chip', status: 'free', on: null }
 ```
 
@@ -93,5 +93,5 @@ await SL.places.move(collectionId, { to: vanId, items: [{ productId, proofId }, 
 - `to: null` takes things out of every place.
 - Each move leaves a history line: `asset.moved` on an item, `tag.moved` on a chip, `container.moved` on a container.
 
-Where something is: an item's place is `containers.findForItem(cid, { itemType: 'proof', itemId })` (its
+Where something is: an item's place is `containers.listForItem(cid, { itemType: 'proof', itemId })` (its
 membership rows and the containers); a container's is its `parentContainerId`.

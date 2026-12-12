@@ -53,7 +53,7 @@ await claimSets.ranges.assign(scope, set.id, range.id, { collectionId: 'reading-
 **Programming on a phone instead of a manufacturer** (Sidekick): `ranges.next()` gives the lowest
 tag without a chip, with its URL and key; write it, then `ranges.recordTag(scope, set.id, range.id, code, { uid })` (add `password` for a plain tag's write password).
 
-To find where a chip or code went, `partners.lookupTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
+To find where a chip or code went, `partners.resolveTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
 
 ## Open ranges and groups
 

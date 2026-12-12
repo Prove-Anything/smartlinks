@@ -82,9 +82,9 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet'])
 
     const hits = answer({ items: [{ claimSetId: '12', tag: { code: 'abc' }, range: null, group: null }], nextCursor: null })
-    assert.deepEqual(await partners.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }), hits)
+    assert.deepEqual(await partners.resolveTags('p1', { uid: '04A1B2C3D4E5F6' }), hits)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?uid=04A1B2C3D4E5F6'])
-    await partners.lookupTags('p1', { code: '012abc' })
+    await partners.resolveTags('p1', { code: '012abc' })
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?code=012abc'])
 
     const attempts = answer({ items: [{ id: 'e1', error_code: 'WRITE_FAILED' }], nextCursor: null })

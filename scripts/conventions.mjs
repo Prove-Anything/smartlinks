@@ -29,7 +29,7 @@ export const EXCEPTIONS = join(ROOT, 'test', 'fixtures', 'conventions-exceptions
 /** The rules, each with its family: the decision it waits on when it is broken (docs/conventions.md). */
 export const RULES = {
   'plural-namespace': { family: 'names', says: 'A namespace of things that are stored is plural (`contacts`, `orders`); a service is singular (`auth`, `i18n`).' },
-  'standard-verb': { family: 'verbs', says: 'Reads are `get`, `list`, `query` or `search`; writes `create`, `update`, `upsert`, `remove`. Not `fetch`, `find`, `lookup`, `load`, `retrieve`, `save`, `set`, `put`, `post` or `patch`.' },
+  'standard-verb': { family: 'verbs', says: 'Reads are `get`, `list`, `query`, `search` or `resolve`; writes `create`, `update`, `upsert`, `set`, `remove`. Not `fetch`, `find`, `lookup`, `load`, `retrieve`, `save`, `put`, `post` or `patch`.' },
   'get-returns-one': { family: 'verbs', says: '`get` returns one thing. Many things come from `list`, `query` or `search`.' },
   'ids-first': { family: 'arguments', says: 'The ids come first, outermost first (`collectionId`, then the parent, then the thing itself); no id after another argument.' },
   'ids-positional': { family: 'arguments', says: 'Ids are arguments of their own, not fields of an options object.' },
@@ -38,7 +38,7 @@ export const RULES = {
 }
 
 /** Verbs that say the same as a standard one, so they may not lead a function's name. */
-const SYNONYMS = new Set(['fetch', 'find', 'lookup', 'load', 'retrieve', 'save', 'set', 'put', 'post', 'patch'])
+const SYNONYMS = new Set(['fetch', 'find', 'lookup', 'load', 'retrieve', 'save', 'put', 'post', 'patch'])
 const ID = /^(id|ids|ref|idOrRef)$|Ids?$|IdOrRef$/
 
 /** Every exported function, with its parameters and what it returns: [{ path, ns, fn, params, returnsMany }]. */

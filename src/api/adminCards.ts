@@ -40,7 +40,7 @@ export namespace adminCards {
   }
 
   /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
-  export async function saveLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout> {
+  export async function setLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout> {
     return put<StudioHomeLayout>(`${base(collectionId)}/layout`, layout)
   }
 }

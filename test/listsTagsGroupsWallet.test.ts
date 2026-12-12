@@ -68,10 +68,10 @@ describe('lists: segments, service accounts, tags, templates, translations, user
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/tags/by-ref?refType=container&refId=box-1'])
 
     const found = answer({ items: [{ tagId: 'NFC-001', productId: 'p1' }], nextCursor: null, count: 1, embedded: { products: { p1: { name: 'Soap' } } } })
-    assert.deepEqual(await tags.lookupTags('c1', { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
+    assert.deepEqual(await tags.resolve('c1', { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/lookup'])
     assert.deepEqual(last().body, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' })
-    assert.deepEqual(await tags.lookupTagsQuery('c1', { tagIds: 'NFC-001,NFC-002', embed: 'product' }), found)
+    assert.deepEqual(await tags.resolveQuery('c1', { tagIds: 'NFC-001,NFC-002', embed: 'product' }), found)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/lookup?tagIds=NFC-001%2CNFC-002&embed=product'])
 
     const linked = answer({ items: [{ tagId: 'NFC-001' }], nextCursor: null, embedded: { containers: { 'box-1': { ref: 'Box 1' } } } })

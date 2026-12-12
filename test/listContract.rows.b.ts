@@ -35,7 +35,7 @@ export const ROWS_B: Row[] = [
   { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list(C, o) },
 
   // ── contact.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'contacts.findDuplicates', call: (o) => SL.contacts.findDuplicates(C, o) },
+  { name: 'contacts.listDuplicates', call: (o) => SL.contacts.listDuplicates(C, o) },
   { name: 'contacts.list', call: (o) => SL.contacts.list(C, { includeDeleted: true, ...o }) },
   { name: 'contacts.search', call: (o) => SL.contacts.search({ collectionId: C, tags: 'vip, trade', ...o }), opts: { q: 'jo', createdAt: { gte: DAY, lte: END } } },
 

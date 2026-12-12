@@ -133,7 +133,7 @@ export namespace containers {
    *
    * @example
    * ```typescript
-   * const { containers: holding, nextCursor } = await containers.findForItem('coll_123', {
+   * const { containers: holding, nextCursor } = await containers.listForItem('coll_123', {
    *   itemType: 'proof',
    *   itemId:   'unit-0007',
    *   productId: 'drill',
@@ -141,7 +141,7 @@ export namespace containers {
    * })
    * ```
    */
-  export async function findForItem(
+  export async function listForItem(
     collectionId: string,
     params: FindContainersForItemParams
   ): Promise<FindContainersForItemResponse> {

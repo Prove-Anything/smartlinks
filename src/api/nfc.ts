@@ -29,10 +29,10 @@ export namespace nfc {
    *
    * @example
    * ```typescript
-   * const { items } = await nfc.lookupTag('04A1B2C3D4E5F6')
+   * const { items } = await nfc.resolveTag('04A1B2C3D4E5F6')
    * ```
    */
-  export async function lookupTag(tagId: string): Promise<ListResult<NfcTagInfo>> {
+  export async function resolveTag(tagId: string): Promise<ListResult<NfcTagInfo>> {
     return request<ListResult<NfcTagInfo>>(`/public/nfc/findByTag/${encodeURIComponent(tagId)}`)
   }
 }

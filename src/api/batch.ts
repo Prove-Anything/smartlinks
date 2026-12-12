@@ -157,7 +157,7 @@ export namespace batches {
    * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
    * @throws ErrorResponse if the request fails
    */
-  export async function getSN(
+  export async function listSerials(
     collectionId: string,
     productId: string,
     batchId: string,
@@ -182,7 +182,7 @@ export namespace batches {
    *   null when it is not one of this batch's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function lookupSN(
+  export async function getBySerial(
     collectionId: string,
     productId: string,
     batchId: string,
@@ -256,12 +256,12 @@ export namespace batches {
    * @example
    * ```typescript
    * // Find which product contains a specific batch
-   * const batch = await batches.findInCollection('coll_123', 'BATCH-2024-001')
+   * const batch = await batches.resolve('coll_123', 'BATCH-2024-001')
    * console.log(`Batch found in product: ${batch.productId}`)
    * console.log(`Expires: ${batch.expiryDate}`)
    * ```
    */
-  export async function findInCollection(
+  export async function resolve(
     collectionId: string,
     batchId: string
   ): Promise<BatchResponse> {

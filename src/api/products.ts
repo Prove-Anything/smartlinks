@@ -218,7 +218,7 @@ export namespace products {
     return request<ProductResponse>(path)
   }
 
-  export async function getSN(
+  export async function listSerials(
     collectionId: string,
     productId: string,
     startIndex: number = 0,
@@ -232,7 +232,7 @@ export namespace products {
     return request<string[]>(path)
   }
 
-  export async function lookupSN(
+  export async function getBySerial(
     collectionId: string,
     productId: string,
     codeId: string

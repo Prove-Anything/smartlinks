@@ -58,7 +58,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(path(), `${C}/contacts/search?createdAt%5Bgte%5D=2026-11-01T00%3A00%3A00Z&tags=vip&tags=trade`)
 
     reply = { items: [{ keep: { contactId: 'k' }, merge: { contactId: 'm' }, matchedOn: 'email' }], nextCursor: null, scanned: 12 }
-    const dupes = await contacts.findDuplicates('c1', { limit: 50 })
+    const dupes = await contacts.listDuplicates('c1', { limit: 50 })
     assert.equal(dupes.items[0].keep.contactId, 'k')
     assert.equal(dupes.scanned, 12)
     assert.equal(path(), `${C}/contacts/duplicates?limit=50`)
@@ -96,7 +96,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     await containers.publicListItems('c1', 'k1')
     assert.equal(path(), `${P}/containers/k1/items`)
     reply = { items: [{ containerId: 'k1' }], nextCursor: null, containers: [{ id: 'k1' }] }
-    const found = await containers.findForItem('c1', { itemType: 'proof', itemId: 'u1' })
+    const found = await containers.listForItem('c1', { itemType: 'proof', itemId: 'u1' })
     assert.equal(found.containers[0].id, found.items[0].containerId)
   })
 

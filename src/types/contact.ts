@@ -54,7 +54,7 @@ export type ContactCreateRequest = Omit<
 export type ContactUpdateRequest = Partial<ContactCreateRequest>
 
 /**
- * Two contacts that look like one person (`contacts.findDuplicates`): `keep` has a sign-in but no email
+ * Two contacts that look like one person (`contacts.listDuplicates`): `keep` has a sign-in but no email
  * (or phone); `merge` has no sign-in and holds that sign-in's verified email (or phone).
  */
 export interface ContactDuplicatePair {
@@ -66,7 +66,7 @@ export interface ContactDuplicatePair {
   matchedOn: "email" | "phone"
 }
 
-/** What `contacts.findDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
+/** What `contacts.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
 export interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
   /** How many contacts with a sign-in were checked in this call. */
   scanned: number

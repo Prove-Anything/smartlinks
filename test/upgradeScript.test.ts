@@ -443,7 +443,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await appConfiguration.setConfig({ collectionId: c, appId: a, config: {} })",
       "  await appConfiguration.admin.listData({ collectionId: c, appId: a, limit: 5 })",
       "  await assets.admin.upload({ file, scope: { type: 'collection', collectionId: c } })",
-      "  await app.options.admin.get(c, a, 'type:machine', { limit: 200 })",
+      "  await app.options.admin.list(c, a, 'type:machine', { limit: 200 })",
       "  await functions.admin.call(c, 'sync', {})",
       "  await appConfiguration.getConfig(opts)",
       "  await appConfiguration.getConfig(typed)",
@@ -457,5 +457,40 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const again = upgradeApp({ dir, major: '3', write: true })
     assert.equal(read('src/ao.ts'), once)
     assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 1)
+  })
+
+  test('verbs: lookup, getSN, find, save and put become the rulebook\'s verbs, and secrets.set / put land on create / setValue without running into each other', async () => {
+    await run({ 'src/v.ts': [
+      "import { product, products, tags, secrets, authKit, app, nfc } from '@proveanything/smartlinks'",
+      "export async function f(c: string, p: string, a: string) {",
+      "  await product.lookupSN(c, p, 'SN-1')",
+      "  await products.getSN(c, p, 0, 10)",
+      "  await tags.lookupTags(c, { tagIds: ['T1'] })",
+      "  await nfc.lookupTag('04A1')",
+      "  await secrets.set(c, { name: 'k', value: 'v' })",
+      "  await secrets.put(c, 'API_KEY', 'v')",
+      "  await authKit.load(a)",
+      "  await app.options.get(c, a, 'list:reasons')",
+      "}",
+      "",
+    ].join('\n') })
+    assert.equal(read('src/v.ts'), [
+      "import { products, tags, secrets, authKit, app, nfc } from '@proveanything/smartlinks'",
+      "export async function f(c: string, p: string, a: string) {",
+      "  await products.getBySerial(c, p, 'SN-1')",
+      "  await products.listSerials(c, p, 0, 10)",
+      "  await tags.resolve(c, { tagIds: ['T1'] })",
+      "  await nfc.resolveTag('04A1')",
+      "  await secrets.create(c, { name: 'k', value: 'v' })",
+      "  await secrets.setValue(c, 'API_KEY', 'v')",
+      "  await authKit.publicGet(a)",
+      "  await app.options.list(c, a, 'list:reasons')",
+      "}",
+      "",
+    ].join('\n'))
+    const once = read('src/v.ts')
+    const { upgradeApp } = await load
+    upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/v.ts'), once)
   })
 })

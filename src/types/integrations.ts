@@ -305,7 +305,7 @@ export interface InstalledConnector {
 }
 
 export interface SaveConnectorInstallationInput {
-  /** Non-secret fields only; secret fields are set with `secrets.put` for the connector's appId. */
+  /** Non-secret fields only; secret fields are set with `secrets.setValue` for the connector's appId. */
   connection?: Record<string, unknown>
   settings?: Record<string, unknown>
 }

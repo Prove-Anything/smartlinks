@@ -89,9 +89,9 @@
     {
       "kind": "renamed",
       "name": "product.getSN",
-      "to": "products.getSN",
+      "to": "products.listSerials",
       "mechanical": true,
-      "note": ""
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
     },
     {
       "kind": "renamed",
@@ -110,9 +110,9 @@
     {
       "kind": "renamed",
       "name": "product.lookupSN",
-      "to": "products.lookupSN",
+      "to": "products.getBySerial",
       "mechanical": true,
-      "note": ""
+      "note": "A serial number reads one record: `getBySerial`."
     },
     {
       "kind": "renamed",
@@ -826,9 +826,9 @@
     {
       "kind": "renamed",
       "name": "batch.findInCollection",
-      "to": "batches.findInCollection",
+      "to": "batches.resolve",
       "mechanical": true,
-      "note": ""
+      "note": "Turning a code into what it names is `resolve`."
     },
     {
       "kind": "renamed",
@@ -840,9 +840,9 @@
     {
       "kind": "renamed",
       "name": "batch.getSN",
-      "to": "batches.getSN",
+      "to": "batches.listSerials",
       "mechanical": true,
-      "note": ""
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
     },
     {
       "kind": "renamed",
@@ -861,9 +861,9 @@
     {
       "kind": "renamed",
       "name": "batch.lookupSN",
-      "to": "batches.lookupSN",
+      "to": "batches.getBySerial",
       "mechanical": true,
-      "note": ""
+      "note": "A serial number reads one record: `getBySerial`."
     },
     {
       "kind": "renamed",
@@ -1176,9 +1176,9 @@
     {
       "kind": "renamed",
       "name": "collection.getSN",
-      "to": "collections.getSN",
+      "to": "collections.listSerials",
       "mechanical": true,
-      "note": ""
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
     },
     {
       "kind": "renamed",
@@ -1218,9 +1218,9 @@
     {
       "kind": "renamed",
       "name": "collection.lookupSN",
-      "to": "collections.lookupSN",
+      "to": "collections.getBySerial",
       "mechanical": true,
-      "note": ""
+      "note": "A serial number reads one record: `getBySerial`."
     },
     {
       "kind": "renamed",
@@ -1288,9 +1288,9 @@
     {
       "kind": "renamed",
       "name": "contact.findDuplicates",
-      "to": "contacts.findDuplicates",
+      "to": "contacts.listDuplicates",
       "mechanical": true,
-      "note": ""
+      "note": "Reads many: `list…`."
     },
     {
       "kind": "renamed",
@@ -1323,9 +1323,9 @@
     {
       "kind": "renamed",
       "name": "contact.lookup",
-      "to": "contacts.lookup",
+      "to": "contacts.resolve",
       "mechanical": true,
-      "note": ""
+      "note": "Turning a code into what it names is `resolve`."
     },
     {
       "kind": "renamed",
@@ -1673,9 +1673,9 @@
     {
       "kind": "renamed",
       "name": "partner.lookupTags",
-      "to": "partners.lookupTags",
+      "to": "partners.resolveTags",
       "mechanical": true,
-      "note": ""
+      "note": "Turning a code into what it names is `resolve`."
     },
     {
       "kind": "renamed",
@@ -1736,9 +1736,9 @@
     {
       "kind": "renamed",
       "name": "proof.findByProduct",
-      "to": "proofs.findByProduct",
+      "to": "proofs.listForProduct",
       "mechanical": true,
-      "note": ""
+      "note": "Reads many: `list…`."
     },
     {
       "kind": "renamed",
@@ -1953,9 +1953,9 @@
     {
       "kind": "renamed",
       "name": "variant.getSN",
-      "to": "variants.getSN",
+      "to": "variants.listSerials",
       "mechanical": true,
-      "note": ""
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
     },
     {
       "kind": "renamed",
@@ -1967,9 +1967,9 @@
     {
       "kind": "renamed",
       "name": "variant.lookupSN",
-      "to": "variants.lookupSN",
+      "to": "variants.getBySerial",
       "mechanical": true,
-      "note": ""
+      "note": "A serial number reads one record: `getBySerial`."
     },
     {
       "kind": "renamed",
@@ -2075,6 +2075,223 @@
       "to": "functions.admin.call",
       "mechanical": true,
       "note": "The business's server functions are in `functions.admin`, like every other admin call."
+    },
+    {
+      "kind": "renamed",
+      "name": "adminCards.saveLayout",
+      "to": "adminCards.setLayout",
+      "mechanical": true,
+      "note": "Replacing a whole setting is `set`; making-or-changing is `upsert`."
+    },
+    {
+      "kind": "renamed",
+      "name": "app.options.saveList",
+      "to": "app.options.setList",
+      "mechanical": true,
+      "note": "Replacing a whole setting is `set`; making-or-changing is `upsert`."
+    },
+    {
+      "kind": "renamed",
+      "name": "authKit.load",
+      "to": "authKit.publicGet",
+      "mechanical": true,
+      "note": "The public read of a sign-in kit: `publicGet` (`get` is the admin read)."
+    },
+    {
+      "kind": "renamed",
+      "name": "batches.findInCollection",
+      "to": "batches.resolve",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "batches.lookupSN",
+      "to": "batches.getBySerial",
+      "mechanical": true,
+      "note": "A serial number reads one record: `getBySerial`."
+    },
+    {
+      "kind": "renamed",
+      "name": "batches.getSN",
+      "to": "batches.listSerials",
+      "mechanical": true,
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
+    },
+    {
+      "kind": "renamed",
+      "name": "collections.lookupSN",
+      "to": "collections.getBySerial",
+      "mechanical": true,
+      "note": "A serial number reads one record: `getBySerial`."
+    },
+    {
+      "kind": "renamed",
+      "name": "collections.getSN",
+      "to": "collections.listSerials",
+      "mechanical": true,
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
+    },
+    {
+      "kind": "renamed",
+      "name": "comms.patchSettings",
+      "to": "comms.updateSettings",
+      "mechanical": true,
+      "note": "Changes the fields given: `updateSettings`."
+    },
+    {
+      "kind": "renamed",
+      "name": "contacts.findDuplicates",
+      "to": "contacts.listDuplicates",
+      "mechanical": true,
+      "note": "Reads many: `list…`."
+    },
+    {
+      "kind": "renamed",
+      "name": "contacts.lookup",
+      "to": "contacts.resolve",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "containers.findForItem",
+      "to": "containers.listForItem",
+      "mechanical": true,
+      "note": "Reads many: `list…`."
+    },
+    {
+      "kind": "renamed",
+      "name": "files.put",
+      "to": "files.create",
+      "mechanical": true,
+      "note": "Makes a new file: `create`."
+    },
+    {
+      "kind": "renamed",
+      "name": "integrations.saveConnectorInstallation",
+      "to": "integrations.setConnectorInstallation",
+      "mechanical": true,
+      "note": "Replacing a whole setting is `set`; making-or-changing is `upsert`."
+    },
+    {
+      "kind": "renamed",
+      "name": "knowledge.saveSet",
+      "to": "knowledge.upsertSet",
+      "mechanical": true,
+      "note": "Replacing a whole setting is `set`; making-or-changing is `upsert`."
+    },
+    {
+      "kind": "renamed",
+      "name": "nfc.lookupTag",
+      "to": "nfc.resolveTag",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "partners.lookupTags",
+      "to": "partners.resolveTags",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "products.lookupSN",
+      "to": "products.getBySerial",
+      "mechanical": true,
+      "note": "A serial number reads one record: `getBySerial`."
+    },
+    {
+      "kind": "renamed",
+      "name": "products.getSN",
+      "to": "products.listSerials",
+      "mechanical": true,
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
+    },
+    {
+      "kind": "renamed",
+      "name": "proofs.findByProduct",
+      "to": "proofs.listForProduct",
+      "mechanical": true,
+      "note": "Reads many: `list…`."
+    },
+    {
+      "kind": "renamed",
+      "name": "qr.lookupShortCode",
+      "to": "qr.resolveShortCode",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "secrets.set",
+      "to": "secrets.create",
+      "mechanical": true,
+      "note": "Makes a secret with a generated ref: `create`. Saving a named secret is `setValue` (was `put`)."
+    },
+    {
+      "kind": "renamed",
+      "name": "secrets.put",
+      "to": "secrets.setValue",
+      "mechanical": true,
+      "note": "Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.)"
+    },
+    {
+      "kind": "renamed",
+      "name": "tagCodes.lookup",
+      "to": "tagCodes.resolve",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "tags.lookupTags",
+      "to": "tags.resolve",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "tags.lookupTagsQuery",
+      "to": "tags.resolveQuery",
+      "mechanical": true,
+      "note": "Turning a code into what it names is `resolve`."
+    },
+    {
+      "kind": "renamed",
+      "name": "translations.saveRules",
+      "to": "translations.setRules",
+      "mechanical": true,
+      "note": "Replacing a whole setting is `set`; making-or-changing is `upsert`."
+    },
+    {
+      "kind": "renamed",
+      "name": "variants.lookupSN",
+      "to": "variants.getBySerial",
+      "mechanical": true,
+      "note": "A serial number reads one record: `getBySerial`."
+    },
+    {
+      "kind": "renamed",
+      "name": "variants.getSN",
+      "to": "variants.listSerials",
+      "mechanical": true,
+      "note": "It lists serial numbers: `listSerials` (`get` never returns a list)."
+    },
+    {
+      "kind": "renamed",
+      "name": "app.options.get",
+      "to": "app.options.list",
+      "mechanical": true,
+      "note": "It returns a list: `list` (`get` never returns a list)."
+    },
+    {
+      "kind": "renamed",
+      "name": "app.options.admin.get",
+      "to": "app.options.admin.list",
+      "mechanical": true,
+      "note": "It returns a list: `list` (`get` never returns a list)."
     },
     {
       "kind": "admin",
@@ -2414,8 +2631,8 @@
     },
     {
       "kind": "admin",
-      "name": "app.options.get",
-      "to": "app.options.admin.get",
+      "name": "app.options.list",
+      "to": "app.options.admin.list",
       "argument": 3,
       "property": "admin",
       "mechanical": true
@@ -3329,7 +3546,7 @@
     },
     {
       "kind": "list",
-      "name": "app.options.get",
+      "name": "app.options.list",
       "before": "{ items, version, mode, total? } | { unchanged: true, version }",
       "after": "(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }",
       "paged": true,
@@ -3986,7 +4203,7 @@
     },
     {
       "kind": "list",
-      "name": "contacts.findDuplicates",
+      "name": "contacts.listDuplicates",
       "before": "{ pairs, scanned, more }",
       "after": "ListResult<ContactDuplicatePair> & { scanned: number }",
       "paged": true,
@@ -4037,7 +4254,7 @@
     },
     {
       "kind": "list",
-      "name": "containers.findForItem",
+      "name": "containers.listForItem",
       "before": "{ items: ContainerItem[], containers: Container[] }",
       "after": "ListResult<ContainerItem> & { containers: Container[] }",
       "paged": true,
@@ -4846,7 +5063,7 @@
     },
     {
       "kind": "list",
-      "name": "nfc.lookupTag",
+      "name": "nfc.resolveTag",
       "before": "NfcTagInfo[]",
       "after": "ListResult<NfcTagInfo>",
       "paged": false,
@@ -4980,7 +5197,7 @@
     },
     {
       "kind": "list",
-      "name": "partners.lookupTags",
+      "name": "partners.resolveTags",
       "before": "PartnerTagHit[]",
       "after": "ListResult<PartnerTagHit>",
       "paged": false,
@@ -5142,7 +5359,7 @@
     },
     {
       "kind": "list",
-      "name": "proofs.findByProduct",
+      "name": "proofs.listForProduct",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -5445,7 +5662,7 @@
     },
     {
       "kind": "list",
-      "name": "tags.lookupTags",
+      "name": "tags.resolve",
       "before": "{ count, tags, embedded }",
       "after": "ListResult<Tag> & { count: number; embedded: TagEmbedded }",
       "paged": false,
@@ -5455,7 +5672,7 @@
     },
     {
       "kind": "list",
-      "name": "tags.lookupTagsQuery",
+      "name": "tags.resolveQuery",
       "before": "{ count, tags, embedded }",
       "after": "ListResult<Tag> & { count: number; embedded: TagEmbedded }",
       "paged": false,

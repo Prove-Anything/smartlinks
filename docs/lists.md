@@ -84,7 +84,7 @@ A few lists say more than the list, and those fields sit beside `items`:
 
 ```typescript
 const { items, mode } = await knowledge.search('coll_123', { q: 'how do I descale' })
-const { items: pairs, scanned } = await contacts.findDuplicates('coll_123')
+const { items: pairs, scanned } = await contacts.listDuplicates('coll_123')
 ```
 
 Each function's return type names them.

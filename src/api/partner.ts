@@ -62,10 +62,10 @@ export namespace partners {
    *
    * @example
    * ```typescript
-   * const { items: hits } = await partners.lookupTags(partnerId, { uid: '04A1B2C3D4E5F6' })
+   * const { items: hits } = await partners.resolveTags(partnerId, { uid: '04A1B2C3D4E5F6' })
    * ```
    */
-  export async function lookupTags(partnerId: string, query: { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>> {
+  export async function resolveTags(partnerId: string, query: { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>> {
     return request<ListResult<PartnerTagHit>>(`/admin/partner/${encodeURIComponent(partnerId)}/tags/lookup${listQuery(query)}`)
   }
 

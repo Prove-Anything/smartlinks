@@ -279,7 +279,7 @@ const { settings } = await comms.getSettings('collectionId', { includeSecret: tr
 ### Patch Settings
 
 ```typescript
-await comms.patchSettings('collectionId', {
+await comms.updateSettings('collectionId', {
   unsub: { requireToken: true, secret: '<your-secret>' },
   topics: { /* ... */ }
 })
@@ -642,7 +642,7 @@ A typical sequence from setup to delivery:
 import { comms, broadcasts } from '@proveanything/smartlinks'
 
 // 1. Configure topics and unsubscribe rules
-await comms.patchSettings('collectionId', {
+await comms.updateSettings('collectionId', {
   unsub: { requireToken: true, secret: process.env.UNSUB_SECRET },
   topics: {
     newsletter: {

@@ -15,7 +15,7 @@ export namespace qr {
    * @param code - The actual code to look up
    * @returns Mapping with optional `collectionId`, `productId`, `proofId` and the `code`
    */
-  export async function lookupShortCode(shortId: string, code: string): Promise<QrShortCodeLookupResponse> {
+  export async function resolveShortCode(shortId: string, code: string): Promise<QrShortCodeLookupResponse> {
     const path = `/public/qr/lookupShortCode/${encodeURIComponent(shortId)}/${encodeURIComponent(code)}`
     return request<QrShortCodeLookupResponse>(path)
   }

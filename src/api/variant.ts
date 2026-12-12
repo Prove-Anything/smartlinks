@@ -151,7 +151,7 @@ export namespace variants {
    * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
    * @throws ErrorResponse if the request fails
    */
-  export async function getSN(
+  export async function listSerials(
     collectionId: string,
     productId: string,
     variantId: string,
@@ -176,7 +176,7 @@ export namespace variants {
    *   null when it is not one of this variant's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function lookupSN(
+  export async function getBySerial(
     collectionId: string,
     productId: string,
     variantId: string,

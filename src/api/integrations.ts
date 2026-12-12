@@ -268,7 +268,7 @@ export namespace integrations {
   // --- Connectors (docs/connectors.md) ------------------------------------
   // Connector apps installed on the collection: their declared contract, the installation's
   // non-secret settings, and which secrets are set. Secrets themselves go through
-  // `secrets.put(collectionId, name, value, { appId })` for the connector's appId.
+  // `secrets.setValue(collectionId, name, value, { appId })` for the connector's appId.
 
   const connectorsBase = (collectionId: string) =>
     `/admin/collection/${enc(collectionId)}/integrations/connectors`
@@ -287,7 +287,7 @@ export namespace integrations {
   }
 
   /** Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation */
-  export async function saveConnectorInstallation(
+  export async function setConnectorInstallation(
     collectionId: string,
     appId: string,
     input: SaveConnectorInstallationInput

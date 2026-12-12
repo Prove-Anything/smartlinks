@@ -33,8 +33,8 @@ export const ROWS_A: Row[] = [
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'app.cases.list', call: (o) => SL.app.cases.list(C, A, o), opts: CASES },
   { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list(C, A, o), opts: CASES },
-  { name: 'app.options.get', call: (o) => SL.app.options.get(C, A, 'type:machine', o), opts: { q: 'mix' } },
-  { name: 'app.options.admin.get', call: (o) => SL.app.options.admin.get(C, A, 'type:machine', o), opts: { q: 'mix' } },
+  { name: 'app.options.list', call: (o) => SL.app.options.list(C, A, 'type:machine', o), opts: { q: 'mix' } },
+  { name: 'app.options.admin.list', call: (o) => SL.app.options.admin.list(C, A, 'type:machine', o), opts: { q: 'mix' } },
   { name: 'app.records.list', call: (o) => SL.app.records.list(C, A, o), opts: RECORDS },
   { name: 'app.records.admin.list', call: (o) => SL.app.records.admin.list(C, A, o), opts: RECORDS },
   { name: 'app.records.match', call: (o) => SL.app.records.match(C, A, { target: TARGET, ...o }) },

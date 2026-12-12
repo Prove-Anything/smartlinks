@@ -76,7 +76,7 @@ export namespace comms {
    * Admin: Patch comms settings for a collection.
    * PATCH /admin/collection/:collectionId/comm.settings
    */
-  export async function patchSettings(
+  export async function updateSettings(
     collectionId: string,
     body: import("../types/comms").CommsSettingsPatchBody
   ): Promise<import("../types/comms").CommsSettingsGetResponse> {

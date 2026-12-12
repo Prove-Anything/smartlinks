@@ -24,19 +24,21 @@ If you know one of these calls, you can guess the rest.
 |---|---|---|
 | `get` | reads one thing by its id | the thing; a 404 `NOT_FOUND` if there is none |
 | `getBy<Key>` | reads one thing by another key (`getByDomain`, `getBySerial`) | the thing |
+| `resolve` | turns codes people hold (a tag's id, an NFC uid, a short code, an email) into the things they name | what each names |
 | `list` | reads many, newest first unless asked | `{ items, nextCursor, count? }` |
 | `query` | reads many with the [standard query](standard-query.md) (`where`, `orderBy`, `select`, …) | `{ items, nextCursor, count? }` |
 | `search` | reads many, ranked by how well they match | `{ items, nextCursor, count? }` |
 | `create` | makes one | the thing made |
 | `update` | changes the fields given, and only those | the thing as it now is |
 | `upsert` | makes it, or changes it if one with the same key exists | the thing |
+| `set` / `set<Thing>` | replaces one whole setting or value (`setConfig`, `setPrice`, `setLayout`) | the value as it now is |
 | `remove` | deletes one | `{ id, deleted: true }` |
 | `add<Thing>` / `remove<Thing>` | links or unlinks things that exist already (`userGroups.addMember`) | |
 | any other verb | an action with its own meaning: `cancel`, `confirm`, `refund`, `verify` | what the action made |
 
 Not used, because each says the same as one above: `fetch`, `find`, `lookup`, `load`, `retrieve`
-(say `get`, `list`, `query` or `search`), and `save`, `set`, `put`, `post`, `patch` (say `create`,
-`update` or `upsert`). `get` never returns a list.
+(say `get`, `list`, `query`, `search` or `resolve`), and `save`, `put`, `post`, `patch` (say `create`,
+`update`, `upsert` or `set`). `get` never returns a list.
 
 ## Arguments
 

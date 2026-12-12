@@ -403,7 +403,7 @@ export namespace translations {
   }
 
   /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-  export async function saveRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules> {
+  export async function setRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules> {
     return put<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body)
   }
 

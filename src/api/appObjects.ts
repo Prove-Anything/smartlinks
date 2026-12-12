@@ -51,7 +51,7 @@ export namespace app {
  */
 export namespace options {
   /**
-   * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.get`)
+   * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.list`)
    * see every entry; the public API lists public records and lists the app declares public. Hold on
    * to `version` and pass it back to get `{ unchanged: true }` when nothing changed.
    *
@@ -61,14 +61,14 @@ export namespace options {
    *
    * @example
    * ```typescript
-   * const res = await app.options.admin.get(collectionId, appId, 'type:machine', { limit: 200 })
+   * const res = await app.options.admin.list(collectionId, appId, 'type:machine', { limit: 200 })
    * if (!res.unchanged) { options = res.items; version = res.version }
    *
    * // A type too large to send whole: search it
-   * const found = await app.options.get(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 })
+   * const found = await app.options.list(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 })
    * ```
    */
-  export async function get(
+  export async function list(
     collectionId: string,
     appId: string,
     source: string,
@@ -86,7 +86,7 @@ export namespace options {
    * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
    * out stays, switched off, at the end. → the list as saved.
    */
-  export async function saveList(
+  export async function setList(
     collectionId: string,
     appId: string,
     listId: string,
@@ -97,8 +97,8 @@ export namespace options {
 
   /** The business's reads of value lists: every value, retired ones included. */
   export namespace admin {
-    /** A value list as the business sees it. Takes what {@link get} takes. */
-    export async function get(
+    /** A value list as the business sees it. Takes what {@link list} takes. */
+    export async function list(
       collectionId: string,
       appId: string,
       source: string,

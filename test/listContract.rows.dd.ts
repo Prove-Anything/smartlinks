@@ -22,7 +22,7 @@ export const ROWS_D: Row[] = [
   { name: 'claimSets.ranges.tags (partner)', call: (o) => SL.claimSets.ranges.tags({ partnerId: 'p1' }, '12', 'r1', { keys: true, ...o }) },
 
   // ── containers.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'containers.findForItem', call: (o) => SL.containers.findForItem(C, { itemType: 'proof', itemId: 'unit-1', productId: 'p1', ...o }) },
+  { name: 'containers.listForItem', call: (o) => SL.containers.listForItem(C, { itemType: 'proof', itemId: 'unit-1', productId: 'p1', ...o }) },
   { name: 'containers.list', call: (o) => SL.containers.list(C, { containerType: 'pallet', status: 'active', ref: 'P-1', parentContainerId: 'k1', topLevel: false, ...o }) },
   { name: 'containers.listItems', call: (o) => SL.containers.listItems(C, 'k1', { history: true, ...o }) },
   { name: 'containers.publicList', call: (o) => SL.containers.publicList(C, { containerType: 'cask', parentContainerId: 'k1', topLevel: true, ...o }) },
@@ -48,7 +48,7 @@ export const ROWS_D: Row[] = [
   { name: 'lots.publicListProducts', call: (o) => SL.lots.publicListProducts(C, 'l1', o) },
 
   // ── nfc.ts ─────────────────────────────────────────────────────────────────────────────────────
-  { name: 'nfc.lookupTag', whole: true, call: () => SL.nfc.lookupTag('04A1B2C3D4E5F6') },
+  { name: 'nfc.resolveTag', whole: true, call: () => SL.nfc.resolveTag('04A1B2C3D4E5F6') },
 
   // ── products.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'products.admin.list', call: (o) => SL.products.admin.list(C, o), opts: { expand: ['facets'] } },
@@ -68,8 +68,8 @@ export const ROWS_D: Row[] = [
 
   // ── proof.ts ───────────────────────────────────────────────────────────────────────────────────
   {
-    name: 'proofs.findByProduct',
-    call: (o) => SL.proofs.findByProduct(C, 'p1', { filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
+    name: 'proofs.listForProduct',
+    call: (o) => SL.proofs.listForProduct(C, 'p1', { filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
     opts: { expand: ['assets'] },
   },
   { name: 'proofs.listByBatch', call: (o) => SL.proofs.listByBatch(C, 'p1', 'b1', o) },
@@ -81,8 +81,8 @@ export const ROWS_D: Row[] = [
   // ── tags.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'tags.byRef', call: (o) => SL.tags.byRef(C, { refType: 'container', refId: 'k1', ...o }) },
   { name: 'tags.list', call: (o) => SL.tags.list(C, { productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
-  { name: 'tags.lookupTags', whole: true, call: () => SL.tags.lookupTags(C, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
-  { name: 'tags.lookupTagsQuery', whole: true, call: () => SL.tags.lookupTagsQuery(C, { tagIds: 'NFC-001,NFC-002', embed: 'product' }) },
+  { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve(C, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
+  { name: 'tags.resolveQuery', whole: true, call: () => SL.tags.resolveQuery(C, { tagIds: 'NFC-001,NFC-002', embed: 'product' }) },
   { name: 'tags.publicByRef', call: (o) => SL.tags.publicByRef(C, { refType: 'container', refId: 'k1', embed: 'container', ...o }) },
   { name: 'tags.publicByRefPost', call: (o) => SL.tags.publicByRefPost(C, { refType: 'container', refId: 'k1', embed: 'container', ...o }) },
 ]

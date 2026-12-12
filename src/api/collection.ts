@@ -281,7 +281,7 @@ export namespace collections {
    * @returns Promise resolving to the new codes, in order
    * @throws ErrorResponse if the request fails
    */
-  export async function getSN(
+  export async function listSerials(
     collectionId: string,
     startIndex: number = 0,
     count: number = 10
@@ -302,7 +302,7 @@ export namespace collections {
    *   null when it is not one of this collection's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function lookupSN(
+  export async function getBySerial(
     collectionId: string,
     codeId: string
   ): Promise<number | null> {

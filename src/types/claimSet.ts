@@ -477,7 +477,7 @@ export interface PartnerClaimSet {
   createdAt: string | null
 }
 
-/** One hit from partners.lookupTags */
+/** One hit from partners.resolveTags */
 export interface PartnerTagHit {
   namespace: string
   claimSetId: string

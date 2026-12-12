@@ -136,7 +136,7 @@ sign-up wizard, or an admin arranging it). It's the `studioHome` settings group:
 ```
 
 Cards not in the layout follow by `priority`, so a newly installed app's cards appear on their own;
-an uninstalled app's cards drop out. Save it with `adminCards.saveLayout`.
+an uninstalled app's cards drop out. Save it with `adminCards.setLayout`.
 
 ## Reading the dashboard (hosts)
 

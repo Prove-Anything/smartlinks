@@ -120,7 +120,7 @@ export namespace contacts {
     return del<Deleted>(path)
   }
 
-  export async function lookup(
+  export async function resolve(
     collectionId: string,
     params: { email?: string; phone?: string }
   ): Promise<ContactResponse> {
@@ -220,13 +220,13 @@ export namespace contacts {
    *
    * @example
    * ```typescript
-   * const { items: pairs } = await contacts.findDuplicates(collectionId)
+   * const { items: pairs } = await contacts.listDuplicates(collectionId)
    * for (const pair of pairs) {
    *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
    * }
    * ```
    */
-  export async function findDuplicates(
+  export async function listDuplicates(
     collectionId: string,
     params?: ListOptions
   ): Promise<ContactDuplicatesResponse> {

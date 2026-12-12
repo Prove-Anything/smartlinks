@@ -149,7 +149,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/location/search?q=islay&countryCode=GB&limit=10&orderBy=countryName%3Adesc'])
 
     const codes = answer({ items: [{ id: 'code1', tagId: '04A1', claimSetId: 'cs1' }], nextCursor: null })
-    assert.deepEqual(await nfc.lookupTag('04A1'), codes)
+    assert.deepEqual(await nfc.resolveTag('04A1'), codes)
     assert.deepEqual(call(), ['GET', '/public/nfc/findByTag/04A1'])
   })
 
@@ -249,7 +249,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(await proofs.listByBatch('c1', 'p1', 'b1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/batch/b1/proof'])
 
-    assert.deepEqual(await proofs.findByProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)
+    assert.deepEqual(await proofs.listForProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/product/p1/proof/find'])
     assert.deepEqual(last().body, { limit: 50, expand: ['assets'] })
 

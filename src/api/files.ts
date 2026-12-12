@@ -50,7 +50,7 @@ export namespace files {
   }
 
   /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-  export async function put(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: FileRecord }> {
+  export async function create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: FileRecord }> {
     return post(adm(collectionId), body)
   }
 

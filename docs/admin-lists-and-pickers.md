@@ -52,7 +52,7 @@ it with `list` instead of `options`:
 - `"editable": false` makes a list the app's alone (changed by a release). `"public": true` lets the
   public API read it; otherwise only admins and server code can.
 
-Save a list (admins): `SL.app.options.saveList(collectionId, appId, 'hold-reasons', [{ code, label, active }])`.
+Save a list (admins): `SL.app.options.setList(collectionId, appId, 'hold-reasons', [{ code, label, active }])`.
 
 ## Set-up types
 
@@ -95,8 +95,8 @@ that aren't checked are never checked.
 
 ```ts
 // In any screen
-const res = await SL.app.options.admin.get(collectionId, appId, 'type:accord.machine')
-const res = await SL.app.options.admin.get(collectionId, appId, 'list:hold-reasons')
+const res = await SL.app.options.admin.list(collectionId, appId, 'type:accord.machine')
+const res = await SL.app.options.admin.list(collectionId, appId, 'list:hold-reasons')
 // → { items: [{ id, label, sublabel?, active, order }], nextCursor: null, version, mode: 'all' }
 
 // In server code (needs sl:records:read)
@@ -112,7 +112,7 @@ await ctx.sl.appOptions.get('list:hold-reasons')
   `version` and pass it back (`{ version }`); if nothing changed you get `{ unchanged: true, version }`.
 - **Large types.** A type with more than 2,000 entries answers `mode: 'search'` with no items; pass
   `q` and it answers the first 50 whose label contains it.
-- **Who sees what.** `app.options.admin.get` (the admin API) lists everything. `app.options.get` (the public API) lists public
+- **Who sees what.** `app.options.admin.list` (the admin API) lists everything. `app.options.list` (the public API) lists public
   records, and lists declared `public`.
 
 ## Every record of a type, with its data
