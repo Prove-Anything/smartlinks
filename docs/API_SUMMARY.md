@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.8  |  Generated: 2026-12-12T18:39:44.099Z
+Version: 3.0.0-alpha.8  |  Generated: 2026-12-12T19:03:54.940Z
 
 This is a concise summary of all available API functions and types.
 
@@ -143,10 +143,12 @@ The Smartlinks SDK is organized into the following namespaces:
 - **analytics** - Functions for analytics operations
 - **attestation** - Functions for attestation operations
 - **attestations** - Functions for attestations operations
+- **badges** - Functions for badges operations
 - **bookings** - Functions for bookings operations
 - **conditions** - Functions for conditions operations
 - **config** - Functions for config operations
 - **containers** - Functions for containers operations
+- **devices** - Functions for devices operations
 - **dpp** - Functions for dpp operations
 - **errors** - Functions for errors operations
 - **facets** - Functions for facets operations
@@ -5276,6 +5278,148 @@ interface AuthKitLockoutPolicy {
 **PasswordPolicyErrorCode** = ``
 
 **LoginSecurityErrorCode** = ``
+
+### badges
+
+**Badge** (interface)
+```typescript
+interface Badge {
+  id: string
+  userId: string
+  kind: BadgeKind
+  chipUid: string | null
+  label: string | null
+  status: BadgeStatus
+  proves: SignInLevel[]
+  issuedAt: string
+  issuedBy: string | null
+  revokedAt: string | null
+  reason: string | null
+  lastUsedAt: string | null
+}
+```
+
+**BadgeIssued** (interface)
+```typescript
+interface BadgeIssued {
+  badge: Badge
+  code?: string
+}
+```
+
+**BadgeListOptions** (interface)
+```typescript
+interface BadgeListOptions {
+  userId?: string
+  includeEnded?: boolean
+  limit?: number
+  cursor?: string
+}
+```
+
+**OperativeCreateInput** (interface)
+```typescript
+interface OperativeCreateInput {
+  displayName?: string
+  firstName?: string
+  lastName?: string
+  userGroups?: string[]
+}
+```
+
+**Operative** (interface)
+```typescript
+interface Operative {
+  userId: string
+  contactId: string | null
+  displayName: string
+  userGroupsNotFound: string[]
+}
+```
+
+**StepIn** (interface)
+```typescript
+interface StepIn {
+  token: string
+  expiresAt: string
+  proved: 'named' | 'tap' | 'present'
+  length: 'one-action' | 'until-changed' | number
+  person: { userId: string; displayName: string | null }
+}
+```
+
+**StepInChallenge** (interface)
+```typescript
+interface StepInChallenge {
+  challengeId: string
+  apdu: string
+  expiresIn: number
+}
+```
+
+**Device** (interface)
+```typescript
+interface Device {
+  id: string
+  name: string
+  placeId: string | null
+  userId: string
+  status: DeviceStatus
+  pairingExpiresAt: string | null
+  pairedAt: string | null
+  unpairedAt: string | null
+  lastSeenAt: string | null
+  createdAt: string
+}
+```
+
+**DeviceCreateInput** (interface)
+```typescript
+interface DeviceCreateInput {
+  name: string
+  placeId?: string
+  userGroups?: string[]
+}
+```
+
+**DevicePairingCode** (interface)
+```typescript
+interface DevicePairingCode {
+  device: Device
+  code: string
+  expiresAt: string
+}
+```
+
+**DevicePaired** (interface)
+```typescript
+interface DevicePaired {
+  token: string
+  device: Device
+  clientId: string
+}
+```
+
+**DeviceListOptions** (interface)
+```typescript
+interface DeviceListOptions {
+  includeUnpaired?: boolean
+  limit?: number
+  cursor?: string
+}
+```
+
+**SignInLevel** = `'named' | 'tap' | 'present' | 'signed-in' | 'second-step'`
+
+**BadgeKind** = `'nfc' | 'card' | 'qr' | 'number'`
+
+**BadgeStatus** = `'active' | 'lost' | 'returned' | 'revoked'`
+
+**BadgeIssueInput** = ``
+
+**StepInInput** = ``
+
+**DeviceStatus** = `'pairing' | 'paired' | 'unpaired'`
 
 ### batch
 
@@ -13103,7 +13247,9 @@ interface FunctionListEntry {
 **FunctionCallOptions** (interface)
 ```typescript
 interface FunctionCallOptions {
-  appId?: string; channel?: string | null
+  appId?: string
+  channel?: string | null
+  stepIn?: string
 }
 ```
 
@@ -14010,79 +14156,79 @@ Gets current account information for the logged in user. Returns user, owner, ac
 
 ### authKit
 
-**login**(clientId: string, email: string, password: string, trustedDeviceToken?: string) → `Promise<AuthLoginResponse>`
+**login**(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
 Login with email + password (public). When the client's MFA policy requires a step-up, the server returns **403 `MFA_REQUIRED`** instead of a session — `login()` throws a `SmartlinksApiError` with `err.errorResponse?.errorCode === 'MFA_REQUIRED'` and the challenge details in `err.details` (see {@link MfaRequiredDetails}). Route the caller to {@link mfaChallengeSend} on that error; this method's return type is unchanged. returned one (via {@link mfaChallengeVerify}/{@link mfaRecoveryCode} with `trustDevice: true`), pass it here to skip the challenge entirely as long as it's still valid. If it's revoked/expired, the server silently falls back to requiring a fresh challenge — `login()` just returns `MFA_REQUIRED` again, no special handling. Security errors (thrown as `SmartlinksApiError`, see {@link LoginSecurityErrorCode}): - `ACCOUNT_TEMPORARILY_LOCKED` (429) — `err.details.retryAfterSeconds` says how long to wait. - `PASSWORD_EXPIRED` (403) — `err.details.resetToken` is short-lived; route into {@link completePasswordReset} to change the password in place.
 
 **register**(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }) → `Promise<AuthLoginResponse>`
 Register a new user (public). Not gated by step-up MFA — a brand-new user has no enrolled factors yet, so there's nothing to challenge against. The new password is validated against the collection's `passwordPolicy` — may throw a {@link PasswordPolicyErrorCode} (400). The same validation applies to {@link completePasswordReset} and {@link changePassword}. Read the policy for a live checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
 
-**googleLogin**(clientId: string, idToken: string, trustedDeviceToken?: string) → `Promise<AuthLoginResponse>`
+**googleLogin**(clientId: string, params: { idToken: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
 Google OAuth login via ID token (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. {@link mfaChallengeVerify}/{@link mfaRecoveryCode} (with `trustDevice: true`) to skip the challenge on this device, same as {@link login}.
 
-**googleCodeLogin**(clientId: string, code: string, redirectUri: string) → `Promise<AuthLoginResponse>`
+**googleCodeLogin**(clientId: string, params: { code: string; redirectUri: string }) → `Promise<AuthLoginResponse>`
 Google OAuth login via server-side authorization code (public).
 
-**linkedInLogin**(clientId: string, code: string, redirectUri: string, trustedDeviceToken?: string) → `Promise<AuthLoginResponse>`
+**linkedInLogin**(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
 Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public). LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow: redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's client secret) and verifies the id_token. Mirrors {@link googleCodeLogin}: on success the bearer token is stored and the cache invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_LINKEDIN_CODE` (400), `LINKEDIN_AUTH_NOT_CONFIGURED` (400), `INVALID_LINKEDIN_TOKEN` (400), `LINKEDIN_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — same shared verified-to-verified linking policy as {@link googleLogin}/{@link appleLogin}. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
-**appleLogin**(clientId: string, identityToken: string, opts?: AppleLoginOptions) → `Promise<AuthLoginResponse>`
+**appleLogin**(clientId: string, params: { identityToken: string } & AppleLoginOptions) → `Promise<AuthLoginResponse>`
 Sign in with Apple via an Apple identity token (public). Mirrors {@link googleLogin}. On success the returned bearer token is stored automatically and the cache is invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_APPLE_TOKEN` (400), `APPLE_AUTH_NOT_CONFIGURED` (400), `INVALID_APPLE_TOKEN` (401), `APPLE_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — an unverified account already owns this email; the server refuses to silently link. `err.details.requiresEmailVerification` is `true`. Recoverable: the user should sign in with their password (or reset it), then link Apple from settings. **The same 409 can now come back from {@link googleLogin}** under the shared verified-to-verified linking policy. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. Pass `opts.trustedDeviceToken` to skip the challenge on a recognized device.
 
-**microsoftLogin**(clientId: string, idToken: string, opts?: MicrosoftLoginOptions) → `Promise<AuthLoginResponse>`
+**microsoftLogin**(clientId: string, params: { idToken: string } & MicrosoftLoginOptions) → `Promise<AuthLoginResponse>`
 Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public). Mirrors {@link appleLogin}: on success the bearer token is stored and the cache invalidated. Get the ID token from Microsoft's sign-in (response_type `id_token`, scope `openid profile email`) against the app in the public config's `microsoftClientId`. A site on its own domain can't be a registered address of that app, so the SmartLinks sign-in UI opens SmartLinks' Microsoft sign-in page in a popup, which calls this with `opts.returnOrigin` and hands the result back. Notable error codes: `MISSING_MICROSOFT_TOKEN` (400), `MICROSOFT_AUTH_NOT_CONFIGURED` (400), `INVALID_MICROSOFT_TOKEN` (401), `MICROSOFT_ORIGIN_NOT_ALLOWED` (403), `NOT_IN_ORGANISATION` (403 — the login setup's {@link AuthKitAccess} rule), `ACCOUNT_EXISTS_UNVERIFIED` (409), `MICROSOFT_AUTH_FAILED` (500). Gated by step-up MFA like every sign-in.
 
-**refreshToken**(clientId: string, refreshToken: string) → `Promise<RefreshResponse>`
+**refreshToken**(clientId: string, params: { refreshToken: string }) → `Promise<RefreshResponse>`
 Exchange a refresh token for a fresh access token (public — the refresh token IS the credential). **Native sessions only**; refresh tokens are issued only when the host opted in via `initializeApi({ platform: 'native' })`. On success the new access token is stored automatically (`setBearerToken`). The returned `refreshToken` is **rotated** — the caller must persist it and discard the old one before refreshing again. ⚠️ **Single-use, no retry, serialize calls.** This method issues exactly one request and never retries: replaying a consumed refresh token triggers `REFRESH_TOKEN_REUSE_DETECTED` (the whole session family is revoked). The caller is responsible for ensuring only one refresh is in flight at a time (e.g. across tabs or resume events). Errors (thrown as `SmartlinksApiError`, read via `err.errorCode`): `MISSING_REFRESH_TOKEN` (400), `INVALID_REFRESH_TOKEN` (401), `REFRESH_TOKEN_REUSE_DETECTED` (401) — the last two mean a hard logout.
 
-**logout**(clientId: string, refreshToken: string) → `Promise<LogoutResponse>`
+**logout**(clientId: string, params: { refreshToken: string }) → `Promise<LogoutResponse>`
 Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token. Idempotent — always resolves to `{ success: true }`, never revealing whether the token existed. Call on explicit sign-out. Persisted tokens in the host's own storage must be cleared separately.
 
 **sendMagicLink**(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }) → `Promise<MagicLinkSendResponse>`
 Send a magic link email to the user (public).
 
-**verifyMagicLink**(clientId: string, token: string, trustedDeviceToken?: string) → `Promise<MagicLinkVerifyResponse>`
+**verifyMagicLink**(clientId: string, params: { token: string; trustedDeviceToken?: string }) → `Promise<MagicLinkVerifyResponse>`
 Verify a magic link token and authenticate/create the user (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
-**sendPhoneCode**(clientId: string, phoneNumber: string) → `Promise<PhoneSendCodeResponse>`
+**sendPhoneCode**(clientId: string, params: { phoneNumber: string }) → `Promise<PhoneSendCodeResponse>`
 Send phone verification code (public).
 
-**verifyPhoneCode**(clientId: string, phoneNumber: string, code: string, trustedDeviceToken?: string) → `Promise<PhoneVerifyResponse>`
+**verifyPhoneCode**(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }) → `Promise<PhoneVerifyResponse>`
 Verify phone verification code (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
 **sendWhatsApp**(clientId: string, body: SendWhatsAppRequest = {}) → `Promise<SendWhatsAppResponse>`
 Send a WhatsApp verification deep-link (public).
 
-**verifyWhatsApp**(clientId: string, token: string, phoneNumber: string) → `Promise<VerifyWhatsAppResponse>`
+**verifyWhatsApp**(clientId: string, params: { token: string; phoneNumber: string }) → `Promise<VerifyWhatsAppResponse>`
 Manually verify WhatsApp token if inbound webhook path is unavailable (legacy/public fallback). Not gated by step-up MFA — this endpoint only confirms the code, it never issues a session/bearer token, so there is nothing to challenge. {@link exchangeWhatsAppSession} is the WhatsApp method that's gated.
 
-**getWhatsAppStatus**(clientId: string, token: string) → `Promise<WhatsAppStatusResponse>`
+**getWhatsAppStatus**(clientId: string, params: { token: string }) → `Promise<WhatsAppStatusResponse>`
 Poll WhatsApp verification status for a token (public).
 
-**exchangeWhatsAppSession**(clientId: string, token: string, sessionKey: string, trustedDeviceToken?: string) → `Promise<ExchangeWhatsAppSessionResponse>`
+**exchangeWhatsAppSession**(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }) → `Promise<ExchangeWhatsAppSessionResponse>`
 Exchange a verified WhatsApp token for an Auth Kit session (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. This is the WhatsApp method that needs `trustedDeviceToken`, not {@link verifyWhatsApp} (which never issues a session).
 
 **sendSmsVerify**(clientId: string, body: SendSmsVerifyRequest) → `Promise<SendSmsVerifyResponse>`
 Send an SMS click-to-verify link (public).
 
-**verifySms**(clientId: string, token: string, phoneNumber?: string) → `Promise<VerifySmsResponse>`
+**verifySms**(clientId: string, params: { token: string; phoneNumber?: string }) → `Promise<VerifySmsResponse>`
 Verify an SMS click-to-verify token via API (public).
 
-**upsertContact**(clientId: string, body: UpsertContactRequest) → `Promise<UpsertContactResponse>`
+**upsertContact**(params: { clientId: string } & UpsertContactRequest) → `Promise<UpsertContactResponse>`
 Upsert contact identity after lightweight verification (public).
 
 **requestPasswordReset**(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }) → `Promise<PasswordResetRequestResponse>`
 Upsert contact identity after lightweight verification (public).
 
-**verifyResetToken**(clientId: string, token: string) → `Promise<VerifyResetTokenResponse>`
+**verifyResetToken**(clientId: string, params: { token: string }) → `Promise<VerifyResetTokenResponse>`
 Upsert contact identity after lightweight verification (public).
 
-**completePasswordReset**(clientId: string, token: string, newPassword: string) → `Promise<PasswordResetCompleteResponse>`
+**completePasswordReset**(clientId: string, params: { token: string; newPassword: string }) → `Promise<PasswordResetCompleteResponse>`
 Complete a password reset / invite acceptance. On invite acceptance under `verify-auto-login` the server returns a session — adopt it so the caller is logged straight in (plain resets return no token and leave the bearer untouched).
 
 **sendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<EmailVerificationActionResponse>`
 Complete a password reset / invite acceptance. On invite acceptance under `verify-auto-login` the server returns a session — adopt it so the caller is logged straight in (plain resets return no token and leave the bearer untouched).
 
-**verifyEmail**(clientId: string, token: string) → `Promise<EmailVerifyTokenResponse>`
+**verifyEmail**(clientId: string, params: { token: string }) → `Promise<EmailVerifyTokenResponse>`
 Verify an email token; under `verify-auto-login` the server returns a session — adopt it.
 
 **resendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<EmailVerificationActionResponse>`
@@ -14094,28 +14240,28 @@ Verify an email token; under `verify-auto-login` the server returns a session �
 **updateProfile**(clientId: string, data: ProfileUpdateData) → `Promise<UpdateProfileResponse>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**changePassword**(clientId: string, currentPassword: string, newPassword: string) → `Promise<SuccessResponse>`
+**changePassword**(clientId: string, params: { currentPassword: string; newPassword: string }) → `Promise<SuccessResponse>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**changeEmail**(clientId: string, newEmail: string, password: string, redirectUrl: string) → `Promise<SuccessResponse>`
+**changeEmail**(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }) → `Promise<SuccessResponse>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**verifyEmailChange**(clientId: string, token: string) → `Promise<SuccessResponse>`
+**verifyEmailChange**(clientId: string, params: { token: string }) → `Promise<SuccessResponse>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**updatePhone**(clientId: string, phoneNumber: string, verificationCode: string) → `Promise<SuccessResponse>`
+**updatePhone**(clientId: string, params: { phoneNumber: string; verificationCode: string }) → `Promise<SuccessResponse>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**removeAccount**(clientId: string, password: string, confirmText: string) → `Promise<Deleted>`
+**removeAccount**(clientId: string, params: { password: string; confirmText: string }) → `Promise<Deleted>`
 Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
 
-**mfaChallengeSend**(clientId: string, mfaSessionToken: string, factor: MfaFactor) → `Promise<MfaChallengeSendResponse>`
+**mfaChallengeSend**(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }) → `Promise<MfaChallengeSendResponse>`
 Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent — it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
 
-**mfaChallengeVerify**(clientId: string, mfaSessionToken: string, code: string, trustDevice?: boolean, deviceLabel?: string) → `Promise<MfaFinalizeResponse>`
+**mfaChallengeVerify**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResponse>`
 Verify an MFA challenge code and finalize the login (public). On success this behaves like {@link login} — the bearer token is adopted and the cache invalidated. it and pass it to future {@link login} calls to skip the challenge on this device.
 
-**mfaRecoveryCode**(clientId: string, mfaSessionToken: string, code: string, trustDevice?: boolean, deviceLabel?: string) → `Promise<MfaFinalizeResponse>`
+**mfaRecoveryCode**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResponse>`
 Finalize a challenged login using a single-use recovery code instead of a sent code (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
 
 **getMfaFactors**(clientId: string) → `Promise<MfaFactorsResponse>`
@@ -14124,52 +14270,52 @@ List enrolled factors and recovery-code count for the current user (authenticate
 **enrollEmailMfa**(clientId: string) → `Promise<MfaEnrollSendResponse>`
 Begin email-factor enrollment; sends a code to the account's existing email (authenticated).
 
-**confirmEmailMfa**(clientId: string, mfaSessionToken: string, code: string) → `Promise<MfaEnrolledResponse>`
+**confirmEmailMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
 Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated).
 
-**enrollSmsMfa**(clientId: string, phoneNumber: string) → `Promise<MfaEnrollSendResponse>`
+**enrollSmsMfa**(clientId: string, params: { phoneNumber: string }) → `Promise<MfaEnrollSendResponse>`
 Begin SMS-factor enrollment; sends a code to the given phone number (authenticated).
 
-**confirmSmsMfa**(clientId: string, mfaSessionToken: string, code: string) → `Promise<MfaEnrolledResponse>`
+**confirmSmsMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
 Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated).
 
 **enrollTotpMfa**(clientId: string) → `Promise<MfaTotpEnrollResponse>`
 Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like. Show `otpauthUri` as a QR code (and `secret` for typing in), then {@link confirmTotpMfa} with the code the app shows. Nothing is kept until then; setting up again replaces the previous app once confirmed.
 
-**confirmTotpMfa**(clientId: string, mfaSessionToken: string, code: string) → `Promise<MfaEnrolledResponse>`
+**confirmTotpMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
 Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated).
 
-**generateMfaRecoveryCodes**(clientId: string, password: string) → `Promise<`
+**generateMfaRecoveryCodes**(clientId: string, params: { password: string }) → `Promise<`
 Generate a fresh set of recovery codes, invalidating any previous set (authenticated). Returned **in plaintext, exactly once** — nothing else in the API ever returns them again, so the caller must display/export them immediately.
 
-**removeMfaFactor**(clientId: string, factor: MfaFactor, password: string) → `Promise<Deleted>`
+**removeMfaFactor**(clientId: string, params: { factor: MfaFactor; password: string }) → `Promise<Deleted>`
 Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body.
 
-**listTrustedDevices**(clientId: string, options: ListOptions = {}) → `Promise<ListResult<TrustedDevice>>`
-List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time. Returns `{ items, nextCursor }`: the devices are in `items`. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await authKit.listTrustedDevices(clientId, { limit: 50 }) page.items // TrustedDevice[] while (page.nextCursor) page = await authKit.listTrustedDevices(clientId, { limit: 50, cursor: page.nextCursor }) ```
+**listTrustedDevices**(params: { clientId: string } & ListOptions) → `Promise<ListResult<TrustedDevice>>`
+List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time. Returns `{ items, nextCursor }`: the devices are in `items`. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await authKit.listTrustedDevices({ clientId, limit: 50 }) page.items // TrustedDevice[] while (page.nextCursor) page = await authKit.listTrustedDevices({ clientId, limit: 50, cursor: page.nextCursor }) ```
 
-**revokeTrustedDevice**(clientId: string, id: string) → `Promise<Deleted>`
+**revokeTrustedDevice**(id: string, params: { clientId: string }) → `Promise<Deleted>`
 Revoke a single trusted device by id (authenticated).
 
 **publicGet**(authKitId: string) → `Promise<AuthKitConfig>`
 Load the **public** AuthKit config for a client (no auth). Returns branding + the public security subset (`security.passwordPolicy` + `security.session`); `security.lockout` is admin-only and never included here. Use this in the login UI to render password checklists and drive idle sign-out.
 
-**get**(collectionId: string, authKitId: string) → `Promise<AuthKitConfig>`
+**get**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitConfig>`
 Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth).
 
-**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<AuthKitConfig>>`
-List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`: the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no public list. ```typescript let page = await authKit.list('coll_123', { limit: 50 }) page.items // AuthKitConfig[] while (page.nextCursor) page = await authKit.list('coll_123', { limit: 50, cursor: page.nextCursor }) ```
+**list**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<AuthKitConfig>>`
+List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`: the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no public list. ```typescript let page = await authKit.list({ collectionId: 'coll_123', limit: 50 }) page.items // AuthKitConfig[] while (page.nextCursor) page = await authKit.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor }) ```
 
-**create**(collectionId: string, data: AuthKitConfigInput) → `Promise<AuthKitConfig>`
+**create**(params: { collectionId: string } & AuthKitConfigInput) → `Promise<AuthKitConfig>`
 Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}.
 
-**update**(collectionId: string, authKitId: string, data: AuthKitConfigInput) → `Promise<AuthKitConfig>`
+**update**(authKitId: string, params: { collectionId: string } & AuthKitConfigInput) → `Promise<AuthKitConfig>`
 Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet}.
 
-**setIdentity**(collectionId: string, authKitId: string, body: { mode: 'own' }) → `Promise<AuthKitSetIdentityResponse>`
+**setIdentity**(authKitId: string, params: { collectionId: string } & { mode: 'own' }) → `Promise<AuthKitSetIdentityResponse>`
 Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the shared pool. Members who signed up before keep their SmartLinks account until moved across. Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection it serves.
 
-**invite**(collectionId: string, authKitId: string, body: AuthKitInviteRequest) → `Promise<AuthKitInviteResponse>`
+**invite**(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest) → `Promise<AuthKitInviteResponse>`
 Invite someone to be a member of a site with its own logins (admin). Makes their account if they have none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their contact in this collection with the `customFields` you pass (their level), links the two, and emails them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}. Inviting someone again sends a fresh link. Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
 
 **schema**(collectionId: string) → `Promise<AuthKitSchema>`
@@ -14178,26 +14324,60 @@ Every sign-in setting: its path, default, what reads it (`screens` / `server` / 
 **setup**(collectionId: string, body: AuthKitSetupRequest = {}) → `Promise<AuthKitSetupResponse>`
 Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409), `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
 
-**settings**(collectionId: string, authKitId: string) → `Promise<AuthKitSettingsResponse>`
+**settings**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitSettingsResponse>`
 What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
 
-**redirectDomains**(collectionId: string, authKitId: string) → `Promise<AuthKitRedirectDomainsResponse>`
+**redirectDomains**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitRedirectDomainsResponse>`
 Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the caller's other collections it could also allow (offered only to an Owner of both). A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
 
-**secretEntryLink**(collectionId: string, authKitId: string, name: string, opts: { label?: string } = {}) → `Promise<AuthKitSecretLink>`
+**secretEntryLink**(authKitId: string, params: { collectionId: string; name: string } & { label?: string }) → `Promise<AuthKitSecretLink>`
 A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
 
-**setSecret**(collectionId: string, authKitId: string, name: string, value: string) → `Promise<`
+**setSecret**(authKitId: string, params: { collectionId: string; name: string; value: string }) → `Promise<`
 Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint.
 
-**removeSecret**(collectionId: string, authKitId: string, name: string) → `Promise<Deleted>`
+**removeSecret**(authKitId: string, params: { collectionId: string; name: string }) → `Promise<Deleted>`
 Remove a secret (that provider then uses SmartLinks' own app).
 
-**previewEmail**(collectionId: string, authKitId: string, kind: AuthKitEmailKind, draft: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> = {}) → `Promise<AuthKitEmailPreview>`
+**previewEmail**(authKitId: string, params: { collectionId: string; kind: AuthKitEmailKind; draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> }) → `Promise<AuthKitEmailPreview>`
 An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
 
-**remove**(collectionId: string, authKitId: string) → `Promise<Deleted>`
+**remove**(authKitId: string, params: { collectionId: string }) → `Promise<Deleted>`
 An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
+
+### badges
+
+**stepIn**(params: { collectionId: string } & StepInInput) → `Promise<StepIn>`
+Step in on this device with what it read. The device must be paired here, or signed in by someone in one of the site's device user groups. ```typescript // A printed QR badge, where the site allows `named`: const s = await badges.stepIn({ collectionId, level: 'named', code: scanned }) await functions.call(collectionId, 'clockIn', {}, { stepIn: s.token }) // A signed NFC tap (the d and c from the badge's URL): const t = await badges.stepIn({ collectionId, level: 'tap', badgeId, d, c }) ```
+
+**challenge**(params: { collectionId: string; chipUid: string; block: string }) → `Promise<StepInChallenge>`
+The first half of the strongest level, `present` (our native app talks to the chip): send the chip's first answer, get the command to send back to it. Then `stepIn({ collectionId, level: 'present', challengeId, block })` with the chip's second answer. Good for 60 seconds.
+
+**stepOut**(params: { collectionId: string; token: string }) → `Promise<`
+Step out: end a step-in now.
+
+**list**(params: { collectionId: string } & BadgeListOptions) → `Promise<ListResult<Badge>>`
+The business's badges (admin), a page at a time. `userId` for one person's.
+
+**get**(badgeId: string, params: { collectionId: string }) → `Promise<Badge>`
+One badge (admin).
+
+**issue**(params: { collectionId: string } & BadgeIssueInput) → `Promise<BadgeIssued>`
+Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
+
+**revoke**(badgeId: string, params: { collectionId: string; reason?: 'lost' | 'returned' | 'revoked' }) → `Promise<Badge>`
+End a badge (admin): lost, returned or revoked. The person's step-ins end with it.
+
+### badges.operatives
+
+**create**(params: { collectionId: string } & OperativeCreateInput) → `Promise<Operative>`
+Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups. ```typescript const jane = await badges.operatives.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] }) await badges.issue({ collectionId, userId: jane.userId, kind: 'qr' }) ```
+
+**disable**(userId: string, params: { collectionId: string }) → `Promise<`
+Switch someone off (admin): their step-ins end and no badge of theirs works.
+
+**enable**(userId: string, params: { collectionId: string }) → `Promise<`
+Switch someone back on (admin).
 
 ### batches
 
@@ -14891,6 +15071,26 @@ Update a crate for a collection (admin only). ```typescript const updated = awai
 **remove**(collectionId: string,
     crateId: string) → `Promise<Deleted>`
 Delete a crate for a collection (admin only). This performs a soft delete. ```typescript await crates.remove('coll_123', 'crate_abc123') ```
+
+### devices
+
+**pair**(params: { collectionId: string; code: string }) → `Promise<DevicePaired>`
+On the device: enter the code an admin was given. Answers the device's own session; use it as the bearer token on that device (`setBearerToken(paired.token)`).
+
+**list**(params: { collectionId: string } & DeviceListOptions) → `Promise<ListResult<Device>>`
+The business's devices (admin), a page at a time.
+
+**get**(deviceId: string, params: { collectionId: string }) → `Promise<Device>`
+One device (admin).
+
+**create**(params: { collectionId: string } & DeviceCreateInput) → `Promise<DeviceCreated>`
+Add a device (admin). Answers its pairing code: six digits, ten minutes, works once. ```typescript const { device, code } = await devices.create({ collectionId, name: 'Kitchen tablet', userGroups: ['floor-devices'] }) ```
+
+**renewCode**(deviceId: string, params: { collectionId: string }) → `Promise<DevicePairingCode>`
+A new pairing code for a device (admin): a replaced tablet. Its old session ends.
+
+**unpair**(deviceId: string, params: { collectionId: string }) → `Promise<Device>`
+Unpair a device (admin): its session is refused from its next request.
 
 ### dpp
 

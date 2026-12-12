@@ -33,7 +33,8 @@
     ]
   },
   "packages": {
-    "@proveanything/smartlinks-utils-ui": "3.0.0-alpha.0"
+    "@proveanything/smartlinks-utils-ui": "3.0.0-alpha.0",
+    "@proveanything/smartlinks-auth-ui": "3.0.0-alpha.0"
   },
   "about": "Every change between SDK 2 and SDK 3, as data. kind: \"renamed\" = the same call under a new name (mechanical: true means a script may rename it: same arguments, same result unless a \"list\" entry for the new name says otherwise); \"removed\" = no like-for-like call, the note says what to do (\"to\" names the nearest replacement); \"option\" = an option or argument that went; \"option\" entries with \"argument\" name the position (0 = first) of an argument a script may drop when it is the last one passed; \"list\" = a function that now returns ListResult<T> = { items, nextCursor, count? } (\"paged\" says whether it takes limit + cursor); \"behaviour\" = something that changes at run time and the compiler cannot see.",
   "hold": [
@@ -9473,6 +9474,624 @@
         "opts"
       ],
       "usage": "bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.login",
+      "from": [
+        "clientId",
+        "email",
+        "password",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.login(clientId, { email, password, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.googleLogin",
+      "from": [
+        "clientId",
+        "idToken",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.googleLogin(clientId, { idToken, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.googleCodeLogin",
+      "from": [
+        "clientId",
+        "code",
+        "redirectUri"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.googleCodeLogin(clientId, { code, redirectUri })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.linkedInLogin",
+      "from": [
+        "clientId",
+        "code",
+        "redirectUri",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.linkedInLogin(clientId, { code, redirectUri, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.appleLogin",
+      "from": [
+        "clientId",
+        "identityToken",
+        "opts"
+      ],
+      "own": "clientId",
+      "spread": "opts",
+      "usage": "authKit.appleLogin(clientId, { identityToken, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.microsoftLogin",
+      "from": [
+        "clientId",
+        "idToken",
+        "opts"
+      ],
+      "own": "clientId",
+      "spread": "opts",
+      "usage": "authKit.microsoftLogin(clientId, { idToken, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.refreshToken",
+      "from": [
+        "clientId",
+        "refreshToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.refreshToken(clientId, { refreshToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.logout",
+      "from": [
+        "clientId",
+        "refreshToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.logout(clientId, { refreshToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyMagicLink",
+      "from": [
+        "clientId",
+        "token",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyMagicLink(clientId, { token, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.sendPhoneCode",
+      "from": [
+        "clientId",
+        "phoneNumber"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.sendPhoneCode(clientId, { phoneNumber })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyPhoneCode",
+      "from": [
+        "clientId",
+        "phoneNumber",
+        "code",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyPhoneCode(clientId, { phoneNumber, code, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyWhatsApp",
+      "from": [
+        "clientId",
+        "token",
+        "phoneNumber"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyWhatsApp(clientId, { token, phoneNumber })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.getWhatsAppStatus",
+      "from": [
+        "clientId",
+        "token"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.getWhatsAppStatus(clientId, { token })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.exchangeWhatsAppSession",
+      "from": [
+        "clientId",
+        "token",
+        "sessionKey",
+        "trustedDeviceToken"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.exchangeWhatsAppSession(clientId, { token, sessionKey, trustedDeviceToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifySms",
+      "from": [
+        "clientId",
+        "token",
+        "phoneNumber"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifySms(clientId, { token, phoneNumber })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.upsertContact",
+      "from": [
+        "clientId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "authKit.upsertContact({ clientId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyResetToken",
+      "from": [
+        "clientId",
+        "token"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyResetToken(clientId, { token })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.completePasswordReset",
+      "from": [
+        "clientId",
+        "token",
+        "newPassword"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.completePasswordReset(clientId, { token, newPassword })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyEmail",
+      "from": [
+        "clientId",
+        "token"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyEmail(clientId, { token })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.changePassword",
+      "from": [
+        "clientId",
+        "currentPassword",
+        "newPassword"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.changePassword(clientId, { currentPassword, newPassword })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.changeEmail",
+      "from": [
+        "clientId",
+        "newEmail",
+        "password",
+        "redirectUrl"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.changeEmail(clientId, { newEmail, password, redirectUrl })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.verifyEmailChange",
+      "from": [
+        "clientId",
+        "token"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.verifyEmailChange(clientId, { token })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.updatePhone",
+      "from": [
+        "clientId",
+        "phoneNumber",
+        "verificationCode"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.updatePhone(clientId, { phoneNumber, verificationCode })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.removeAccount",
+      "from": [
+        "clientId",
+        "password",
+        "confirmText"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.removeAccount(clientId, { password, confirmText })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.mfaChallengeSend",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "factor"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.mfaChallengeSend(clientId, { mfaSessionToken, factor })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.mfaChallengeVerify",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "code",
+        "trustDevice",
+        "deviceLabel"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.mfaChallengeVerify(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.mfaRecoveryCode",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "code",
+        "trustDevice",
+        "deviceLabel"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.mfaRecoveryCode(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.confirmEmailMfa",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "code"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.confirmEmailMfa(clientId, { mfaSessionToken, code })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.enrollSmsMfa",
+      "from": [
+        "clientId",
+        "phoneNumber"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.enrollSmsMfa(clientId, { phoneNumber })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.confirmSmsMfa",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "code"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.confirmSmsMfa(clientId, { mfaSessionToken, code })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.confirmTotpMfa",
+      "from": [
+        "clientId",
+        "mfaSessionToken",
+        "code"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.confirmTotpMfa(clientId, { mfaSessionToken, code })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.generateMfaRecoveryCodes",
+      "from": [
+        "clientId",
+        "password"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.generateMfaRecoveryCodes(clientId, { password })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.removeMfaFactor",
+      "from": [
+        "clientId",
+        "factor",
+        "password"
+      ],
+      "own": "clientId",
+      "spread": null,
+      "usage": "authKit.removeMfaFactor(clientId, { factor, password })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.listTrustedDevices",
+      "from": [
+        "clientId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "authKit.listTrustedDevices({ clientId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.revokeTrustedDevice",
+      "from": [
+        "clientId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "authKit.revokeTrustedDevice(id, { clientId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.get",
+      "from": [
+        "collectionId",
+        "authKitId"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.get(authKitId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "authKit.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "authKit.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.update",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "data"
+      ],
+      "own": "authKitId",
+      "spread": "data",
+      "usage": "authKit.update(authKitId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.setIdentity",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "body"
+      ],
+      "own": "authKitId",
+      "spread": "body",
+      "usage": "authKit.setIdentity(authKitId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.invite",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "body"
+      ],
+      "own": "authKitId",
+      "spread": "body",
+      "usage": "authKit.invite(authKitId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.settings",
+      "from": [
+        "collectionId",
+        "authKitId"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.settings(authKitId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.redirectDomains",
+      "from": [
+        "collectionId",
+        "authKitId"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.redirectDomains(authKitId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.secretEntryLink",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "name",
+        "opts"
+      ],
+      "own": "authKitId",
+      "spread": "opts",
+      "usage": "authKit.secretEntryLink(authKitId, { collectionId, name, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.setSecret",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "name",
+        "value"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.setSecret(authKitId, { collectionId, name, value })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.removeSecret",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "name"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.removeSecret(authKitId, { collectionId, name })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.previewEmail",
+      "from": [
+        "collectionId",
+        "authKitId",
+        "kind",
+        "draft"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.previewEmail(authKitId, { collectionId, kind, draft })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.remove",
+      "from": [
+        "collectionId",
+        "authKitId"
+      ],
+      "own": "authKitId",
+      "spread": null,
+      "usage": "authKit.remove(authKitId, { collectionId })",
       "mechanical": true
     }
   ]

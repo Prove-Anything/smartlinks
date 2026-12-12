@@ -8,55 +8,55 @@ Namespace containing helper functions for the new AuthKit API.
 ## Functions
 
 - `authKit.login`: Login with email + password (public).
-  `login(clientId: string, email: string, password: string, trustedDeviceToken?: string): Promise<AuthLoginResponse>`
+  `login(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
 - `authKit.register`: Register a new user (public).
   `register(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }): Promise<AuthLoginResponse>`
 - `authKit.googleLogin`: Google OAuth login via ID token (public).
-  `googleLogin(clientId: string, idToken: string, trustedDeviceToken?: string): Promise<AuthLoginResponse>`
+  `googleLogin(clientId: string, params: { idToken: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
 - `authKit.googleCodeLogin`: Google OAuth login via server-side authorization code (public).
-  `googleCodeLogin(clientId: string, code: string, redirectUri: string): Promise<AuthLoginResponse>`
+  `googleCodeLogin(clientId: string, params: { code: string; redirectUri: string }): Promise<AuthLoginResponse>`
 - `authKit.linkedInLogin`: Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
-  `linkedInLogin(clientId: string, code: string, redirectUri: string, trustedDeviceToken?: string): Promise<AuthLoginResponse>`
+  `linkedInLogin(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
 - `authKit.appleLogin`: Sign in with Apple via an Apple identity token (public).
-  `appleLogin(clientId: string, identityToken: string, opts?: AppleLoginOptions): Promise<AuthLoginResponse>`
+  `appleLogin(clientId: string, params: { identityToken: string } & AppleLoginOptions): Promise<AuthLoginResponse>`
 - `authKit.microsoftLogin`: Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public).
-  `microsoftLogin(clientId: string, idToken: string, opts?: MicrosoftLoginOptions): Promise<AuthLoginResponse>`
+  `microsoftLogin(clientId: string, params: { idToken: string } & MicrosoftLoginOptions): Promise<AuthLoginResponse>`
 - `authKit.refreshToken`: Exchange a refresh token for a fresh access token (public — the refresh token IS the credential).
-  `refreshToken(clientId: string, refreshToken: string): Promise<RefreshResponse>`
+  `refreshToken(clientId: string, params: { refreshToken: string }): Promise<RefreshResponse>`
 - `authKit.logout`: Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token.
-  `logout(clientId: string, refreshToken: string): Promise<LogoutResponse>`
+  `logout(clientId: string, params: { refreshToken: string }): Promise<LogoutResponse>`
 - `authKit.sendMagicLink`: Send a magic link email to the user (public).
   `sendMagicLink(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }): Promise<MagicLinkSendResponse>`
 - `authKit.verifyMagicLink`: Verify a magic link token and authenticate/create the user (public).
-  `verifyMagicLink(clientId: string, token: string, trustedDeviceToken?: string): Promise<MagicLinkVerifyResponse>`
+  `verifyMagicLink(clientId: string, params: { token: string; trustedDeviceToken?: string }): Promise<MagicLinkVerifyResponse>`
 - `authKit.sendPhoneCode`: Send phone verification code (public).
-  `sendPhoneCode(clientId: string, phoneNumber: string): Promise<PhoneSendCodeResponse>`
+  `sendPhoneCode(clientId: string, params: { phoneNumber: string }): Promise<PhoneSendCodeResponse>`
 - `authKit.verifyPhoneCode`: Verify phone verification code (public).
-  `verifyPhoneCode(clientId: string, phoneNumber: string, code: string, trustedDeviceToken?: string): Promise<PhoneVerifyResponse>`
+  `verifyPhoneCode(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }): Promise<PhoneVerifyResponse>`
 - `authKit.sendWhatsApp`: Send a WhatsApp verification deep-link (public).
   `sendWhatsApp(clientId: string, body: SendWhatsAppRequest = {}): Promise<SendWhatsAppResponse>`
 - `authKit.verifyWhatsApp`: Manually verify WhatsApp token if inbound webhook path is unavailable (legacy/public fallback).
-  `verifyWhatsApp(clientId: string, token: string, phoneNumber: string): Promise<VerifyWhatsAppResponse>`
+  `verifyWhatsApp(clientId: string, params: { token: string; phoneNumber: string }): Promise<VerifyWhatsAppResponse>`
 - `authKit.getWhatsAppStatus`: Poll WhatsApp verification status for a token (public).
-  `getWhatsAppStatus(clientId: string, token: string): Promise<WhatsAppStatusResponse>`
+  `getWhatsAppStatus(clientId: string, params: { token: string }): Promise<WhatsAppStatusResponse>`
 - `authKit.exchangeWhatsAppSession`: Exchange a verified WhatsApp token for an Auth Kit session (public).
-  `exchangeWhatsAppSession(clientId: string, token: string, sessionKey: string, trustedDeviceToken?: string): Promise<ExchangeWhatsAppSessionResponse>`
+  `exchangeWhatsAppSession(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }): Promise<ExchangeWhatsAppSessionResponse>`
 - `authKit.sendSmsVerify`: Send an SMS click-to-verify link (public).
   `sendSmsVerify(clientId: string, body: SendSmsVerifyRequest): Promise<SendSmsVerifyResponse>`
 - `authKit.verifySms`: Verify an SMS click-to-verify token via API (public).
-  `verifySms(clientId: string, token: string, phoneNumber?: string): Promise<VerifySmsResponse>`
+  `verifySms(clientId: string, params: { token: string; phoneNumber?: string }): Promise<VerifySmsResponse>`
 - `authKit.upsertContact`: Upsert contact identity after lightweight verification (public).
-  `upsertContact(clientId: string, body: UpsertContactRequest): Promise<UpsertContactResponse>`
+  `upsertContact(params: { clientId: string } & UpsertContactRequest): Promise<UpsertContactResponse>`
 - `authKit.requestPasswordReset`
   `requestPasswordReset(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }): Promise<PasswordResetRequestResponse>`
 - `authKit.verifyResetToken`
-  `verifyResetToken(clientId: string, token: string): Promise<VerifyResetTokenResponse>`
+  `verifyResetToken(clientId: string, params: { token: string }): Promise<VerifyResetTokenResponse>`
 - `authKit.completePasswordReset`: Complete a password reset / invite acceptance.
-  `completePasswordReset(clientId: string, token: string, newPassword: string): Promise<PasswordResetCompleteResponse>`
+  `completePasswordReset(clientId: string, params: { token: string; newPassword: string }): Promise<PasswordResetCompleteResponse>`
 - `authKit.sendEmailVerification`
   `sendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
 - `authKit.verifyEmail`: Verify an email token; under `verify-auto-login` the server returns a session — adopt it.
-  `verifyEmail(clientId: string, token: string): Promise<EmailVerifyTokenResponse>`
+  `verifyEmail(clientId: string, params: { token: string }): Promise<EmailVerifyTokenResponse>`
 - `authKit.resendEmailVerification`
   `resendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
 - `authKit.getProfile`
@@ -64,81 +64,81 @@ Namespace containing helper functions for the new AuthKit API.
 - `authKit.updateProfile`: Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
   `updateProfile(clientId: string, data: ProfileUpdateData): Promise<UpdateProfileResponse>`
 - `authKit.changePassword`
-  `changePassword(clientId: string, currentPassword: string, newPassword: string): Promise<SuccessResponse>`
+  `changePassword(clientId: string, params: { currentPassword: string; newPassword: string }): Promise<SuccessResponse>`
 - `authKit.changeEmail`
-  `changeEmail(clientId: string, newEmail: string, password: string, redirectUrl: string): Promise<SuccessResponse>`
+  `changeEmail(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }): Promise<SuccessResponse>`
 - `authKit.verifyEmailChange`
-  `verifyEmailChange(clientId: string, token: string): Promise<SuccessResponse>`
+  `verifyEmailChange(clientId: string, params: { token: string }): Promise<SuccessResponse>`
 - `authKit.updatePhone`
-  `updatePhone(clientId: string, phoneNumber: string, verificationCode: string): Promise<SuccessResponse>`
+  `updatePhone(clientId: string, params: { phoneNumber: string; verificationCode: string }): Promise<SuccessResponse>`
 - `authKit.removeAccount`: Delete the signed-in person's own account, for good.
-  `removeAccount(clientId: string, password: string, confirmText: string): Promise<Deleted>`
+  `removeAccount(clientId: string, params: { password: string; confirmText: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `authKit.mfaChallengeSend`: Send (or resend) an MFA challenge code to the given factor (public).
-  `mfaChallengeSend(clientId: string, mfaSessionToken: string, factor: MfaFactor): Promise<MfaChallengeSendResponse>`
+  `mfaChallengeSend(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }): Promise<MfaChallengeSendResponse>`
 - `authKit.mfaChallengeVerify`: Verify an MFA challenge code and finalize the login (public).
-  `mfaChallengeVerify(clientId: string, mfaSessionToken: string, code: string, trustDevice?: boolean, deviceLabel?: string): Promise<MfaFinalizeResponse>`
+  `mfaChallengeVerify(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
 - `authKit.mfaRecoveryCode`: Finalize a challenged login using a single-use recovery code instead of a sent code (public).
-  `mfaRecoveryCode(clientId: string, mfaSessionToken: string, code: string, trustDevice?: boolean, deviceLabel?: string): Promise<MfaFinalizeResponse>`
+  `mfaRecoveryCode(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
 - `authKit.getMfaFactors`: List enrolled factors and recovery-code count for the current user (authenticated).
   `getMfaFactors(clientId: string): Promise<MfaFactorsResponse>`
 - `authKit.enrollEmailMfa`: Begin email-factor enrollment; sends a code to the account's existing email (authenticated).
   `enrollEmailMfa(clientId: string): Promise<MfaEnrollSendResponse>`
 - `authKit.confirmEmailMfa`: Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated).
-  `confirmEmailMfa(clientId: string, mfaSessionToken: string, code: string): Promise<MfaEnrolledResponse>`
+  `confirmEmailMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
 - `authKit.enrollSmsMfa`: Begin SMS-factor enrollment; sends a code to the given phone number (authenticated).
-  `enrollSmsMfa(clientId: string, phoneNumber: string): Promise<MfaEnrollSendResponse>`
+  `enrollSmsMfa(clientId: string, params: { phoneNumber: string }): Promise<MfaEnrollSendResponse>`
 - `authKit.confirmSmsMfa`: Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated).
-  `confirmSmsMfa(clientId: string, mfaSessionToken: string, code: string): Promise<MfaEnrolledResponse>`
+  `confirmSmsMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
 - `authKit.enrollTotpMfa`: Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like.
   `enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResponse>`
 - `authKit.confirmTotpMfa`: Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated).
-  `confirmTotpMfa(clientId: string, mfaSessionToken: string, code: string): Promise<MfaEnrolledResponse>`
+  `confirmTotpMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
 - `authKit.generateMfaRecoveryCodes`: Generate a fresh set of recovery codes, invalidating any previous set (authenticated).
-  `generateMfaRecoveryCodes(clientId: string, password: string): Promise<{ recoveryCodes: string[] }>`
+  `generateMfaRecoveryCodes(clientId: string, params: { password: string }): Promise<{ recoveryCodes: string[] }>`
 - `authKit.removeMfaFactor`: Remove an enrolled MFA factor (authenticated).
-  `removeMfaFactor(clientId: string, factor: MfaFactor, password: string): Promise<Deleted>`
+  `removeMfaFactor(clientId: string, params: { factor: MfaFactor; password: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `authKit.listTrustedDevices`: List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time.
-  `listTrustedDevices(clientId: string, options: ListOptions = {}): Promise<ListResult<TrustedDevice>>`
+  `listTrustedDevices(params: { clientId: string } & ListOptions): Promise<ListResult<TrustedDevice>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `authKit.revokeTrustedDevice`: Revoke a single trusted device by id (authenticated).
-  `revokeTrustedDevice(clientId: string, id: string): Promise<Deleted>`
+  `revokeTrustedDevice(id: string, params: { clientId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `authKit.publicGet`: Load the **public** AuthKit config for a client (no auth).
   `publicGet(authKitId: string): Promise<AuthKitConfig>`
 - `authKit.get`: Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth).
-  `get(collectionId: string, authKitId: string): Promise<AuthKitConfig>`
+  `get(authKitId: string, params: { collectionId: string }): Promise<AuthKitConfig>`
 - `authKit.list`: List a collection's AuthKit configs (admin), a page at a time.
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<AuthKitConfig>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<AuthKitConfig>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `authKit.create`: Create an AuthKit client config (admin).
-  `create(collectionId: string, data: AuthKitConfigInput): Promise<AuthKitConfig>`
+  `create(params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
 - `authKit.update`: Update an AuthKit client config (admin).
-  `update(collectionId: string, authKitId: string, data: AuthKitConfigInput): Promise<AuthKitConfig>`
+  `update(authKitId: string, params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
 - `authKit.setIdentity`: Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared acro
-  `setIdentity(collectionId: string, authKitId: string, body: { mode: 'own' }): Promise<AuthKitSetIdentityResponse>`
+  `setIdentity(authKitId: string, params: { collectionId: string } & { mode: 'own' }): Promise<AuthKitSetIdentityResponse>`
 - `authKit.invite`: Invite someone to be a member of a site with its own logins (admin).
-  `invite(collectionId: string, authKitId: string, body: AuthKitInviteRequest): Promise<AuthKitInviteResponse>`
+  `invite(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>`
 - `authKit.schema`: Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
   `schema(collectionId: string): Promise<AuthKitSchema>`
 - `authKit.setup`: Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ON
   `setup(collectionId: string, body: AuthKitSetupRequest = {}): Promise<AuthKitSetupResponse>`
 - `authKit.settings`: What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
-  `settings(collectionId: string, authKitId: string): Promise<AuthKitSettingsResponse>`
+  `settings(authKitId: string, params: { collectionId: string }): Promise<AuthKitSettingsResponse>`
 - `authKit.redirectDomains`: Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the ca
-  `redirectDomains(collectionId: string, authKitId: string): Promise<AuthKitRedirectDomainsResponse>`
+  `redirectDomains(authKitId: string, params: { collectionId: string }): Promise<AuthKitRedirectDomainsResponse>`
 - `authKit.secretEntryLink`: A one-time SmartLinks page where the PERSON types a secret (e.g.
-  `secretEntryLink(collectionId: string, authKitId: string, name: string, opts: { label?: string } = {}): Promise<AuthKitSecretLink>`
+  `secretEntryLink(authKitId: string, params: { collectionId: string; name: string } & { label?: string }): Promise<AuthKitSecretLink>`
 - `authKit.setSecret`: Store a secret you already hold (server-side code only — never ask a person to paste one to you).
-  `setSecret(collectionId: string, authKitId: string, name: string, value: string): Promise<{ name: string; hint: string; setAt: string }>`
+  `setSecret(authKitId: string, params: { collectionId: string; name: string; value: string }): Promise<{ name: string; hint: string; setAt: string }>`
 - `authKit.removeSecret`: Remove a secret (that provider then uses SmartLinks' own app).
-  `removeSecret(collectionId: string, authKitId: string, name: string): Promise<Deleted>`
+  `removeSecret(authKitId: string, params: { collectionId: string; name: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `authKit.previewEmail`: An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored).
-  `previewEmail(collectionId: string, authKitId: string, kind: AuthKitEmailKind, draft: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> = {}): Promise<AuthKitEmailPreview>`
+  `previewEmail(authKitId: string, params: { collectionId: string; kind: AuthKitEmailKind; draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> }): Promise<AuthKitEmailPreview>`
 - `authKit.remove`
-  `remove(collectionId: string, authKitId: string): Promise<Deleted>`
+  `remove(authKitId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types

@@ -1061,7 +1061,7 @@ export function formatReport(result, { write = false, only = null } = {}) {
     out.push('## Packages to update first', '')
     for (const p of bad) {
       if (p.rangeOk === false) out.push(`- \`${p.name}\` ${p.version} is built for SDK \`${p.range}\`. Install a version built for SDK ${major}, or it will read the old shapes.`)
-      else out.push(`- \`${p.name}\` ${p.version} is older than ${p.min}, the first that calls SDK ${major} the new way (its admin calls among them). Install ${p.min} or later, or its admin screens will make public calls.`)
+      else out.push(`- \`${p.name}\` ${p.version} is older than ${p.min}, the first built for SDK ${major}. Install ${p.min} or later: an older one calls the SDK the SDK 2 way, so its calls fail on SDK ${major}.`)
     }
     out.push('')
   }

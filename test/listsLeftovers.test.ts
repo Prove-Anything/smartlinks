@@ -124,11 +124,11 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('AuthKit: the admin list of configs and a person\'s trusted devices are items', async () => {
     const kits = answer({ items: [{ id: 'kit1', name: 'Customer login' }], nextCursor: null })
-    assert.deepEqual(await authKit.list('c1'), kits)
+    assert.deepEqual(await authKit.list({ collectionId: 'c1' }), kits)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/authKit'])
 
     const devices = answer({ items: [{ id: 'd1', label: 'Chrome on Windows' }], nextCursor: null })
-    assert.deepEqual(await authKit.listTrustedDevices('client1'), devices)
+    assert.deepEqual(await authKit.listTrustedDevices({ clientId: 'client1' }), devices)
     assert.deepEqual(call(), ['GET', '/authkit/client1/mfa/trusted-devices'])
   })
 

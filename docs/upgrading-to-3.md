@@ -709,9 +709,10 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
   `removeDataItem`) is only ever the business's, so there the option just went. Options built elsewhere
   (`getConfig(opts)`) are listed when their type could carry `admin`.
 - `functions.callAdmin` is `functions.admin.call`.
-- An app that uses `@proveanything/smartlinks-utils-ui` needs its 3.x line (3.0.0-alpha.0 or later): 2.x
-  calls the SDK the SDK 2 way, so on SDK 3 its calls fail on the SDK 2 shapes and its admin screens would
-  make public calls. `smartlinks-upgrade` names an older one under "Packages to update first".
+- An app that uses `@proveanything/smartlinks-utils-ui` or `@proveanything/smartlinks-auth-ui` needs their
+  3.x lines (3.0.0-alpha.0 or later): 2.x calls the SDK the SDK 2 way, so on SDK 3 its calls fail on the SDK 2
+  shapes (auth-ui's contact sync among them) and UI utils' admin screens would make public calls.
+  `smartlinks-upgrade` names an older one under "Packages to update first".
 
 <!-- upgrade-table:admin:start -->
 47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
@@ -793,7 +794,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-236 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+284 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -1033,6 +1034,54 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `memberships.admin.reapply(collectionId, subscriptionId)` | `memberships.admin.reapply(subscriptionId, { collectionId })` |
 | `bookings.move(collectionId, appId, bookingId, input, opts)` | `bookings.move(bookingId, { collectionId, appId, editToken?, … })` |
 | `bookings.admin.move(collectionId, appId, bookingId, input, opts)` | `bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })` |
+| `authKit.login(clientId, email, password, trustedDeviceToken)` | `authKit.login(clientId, { email, password, trustedDeviceToken })` |
+| `authKit.googleLogin(clientId, idToken, trustedDeviceToken)` | `authKit.googleLogin(clientId, { idToken, trustedDeviceToken })` |
+| `authKit.googleCodeLogin(clientId, code, redirectUri)` | `authKit.googleCodeLogin(clientId, { code, redirectUri })` |
+| `authKit.linkedInLogin(clientId, code, redirectUri, trustedDeviceToken)` | `authKit.linkedInLogin(clientId, { code, redirectUri, trustedDeviceToken })` |
+| `authKit.appleLogin(clientId, identityToken, opts)` | `authKit.appleLogin(clientId, { identityToken, … })` |
+| `authKit.microsoftLogin(clientId, idToken, opts)` | `authKit.microsoftLogin(clientId, { idToken, … })` |
+| `authKit.refreshToken(clientId, refreshToken)` | `authKit.refreshToken(clientId, { refreshToken })` |
+| `authKit.logout(clientId, refreshToken)` | `authKit.logout(clientId, { refreshToken })` |
+| `authKit.verifyMagicLink(clientId, token, trustedDeviceToken)` | `authKit.verifyMagicLink(clientId, { token, trustedDeviceToken })` |
+| `authKit.sendPhoneCode(clientId, phoneNumber)` | `authKit.sendPhoneCode(clientId, { phoneNumber })` |
+| `authKit.verifyPhoneCode(clientId, phoneNumber, code, trustedDeviceToken)` | `authKit.verifyPhoneCode(clientId, { phoneNumber, code, trustedDeviceToken })` |
+| `authKit.verifyWhatsApp(clientId, token, phoneNumber)` | `authKit.verifyWhatsApp(clientId, { token, phoneNumber })` |
+| `authKit.getWhatsAppStatus(clientId, token)` | `authKit.getWhatsAppStatus(clientId, { token })` |
+| `authKit.exchangeWhatsAppSession(clientId, token, sessionKey, trustedDeviceToken)` | `authKit.exchangeWhatsAppSession(clientId, { token, sessionKey, trustedDeviceToken })` |
+| `authKit.verifySms(clientId, token, phoneNumber)` | `authKit.verifySms(clientId, { token, phoneNumber })` |
+| `authKit.upsertContact(clientId, body)` | `authKit.upsertContact({ clientId, … })` |
+| `authKit.verifyResetToken(clientId, token)` | `authKit.verifyResetToken(clientId, { token })` |
+| `authKit.completePasswordReset(clientId, token, newPassword)` | `authKit.completePasswordReset(clientId, { token, newPassword })` |
+| `authKit.verifyEmail(clientId, token)` | `authKit.verifyEmail(clientId, { token })` |
+| `authKit.changePassword(clientId, currentPassword, newPassword)` | `authKit.changePassword(clientId, { currentPassword, newPassword })` |
+| `authKit.changeEmail(clientId, newEmail, password, redirectUrl)` | `authKit.changeEmail(clientId, { newEmail, password, redirectUrl })` |
+| `authKit.verifyEmailChange(clientId, token)` | `authKit.verifyEmailChange(clientId, { token })` |
+| `authKit.updatePhone(clientId, phoneNumber, verificationCode)` | `authKit.updatePhone(clientId, { phoneNumber, verificationCode })` |
+| `authKit.removeAccount(clientId, password, confirmText)` | `authKit.removeAccount(clientId, { password, confirmText })` |
+| `authKit.mfaChallengeSend(clientId, mfaSessionToken, factor)` | `authKit.mfaChallengeSend(clientId, { mfaSessionToken, factor })` |
+| `authKit.mfaChallengeVerify(clientId, mfaSessionToken, code, trustDevice, deviceLabel)` | `authKit.mfaChallengeVerify(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })` |
+| `authKit.mfaRecoveryCode(clientId, mfaSessionToken, code, trustDevice, deviceLabel)` | `authKit.mfaRecoveryCode(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })` |
+| `authKit.confirmEmailMfa(clientId, mfaSessionToken, code)` | `authKit.confirmEmailMfa(clientId, { mfaSessionToken, code })` |
+| `authKit.enrollSmsMfa(clientId, phoneNumber)` | `authKit.enrollSmsMfa(clientId, { phoneNumber })` |
+| `authKit.confirmSmsMfa(clientId, mfaSessionToken, code)` | `authKit.confirmSmsMfa(clientId, { mfaSessionToken, code })` |
+| `authKit.confirmTotpMfa(clientId, mfaSessionToken, code)` | `authKit.confirmTotpMfa(clientId, { mfaSessionToken, code })` |
+| `authKit.generateMfaRecoveryCodes(clientId, password)` | `authKit.generateMfaRecoveryCodes(clientId, { password })` |
+| `authKit.removeMfaFactor(clientId, factor, password)` | `authKit.removeMfaFactor(clientId, { factor, password })` |
+| `authKit.listTrustedDevices(clientId, options)` | `authKit.listTrustedDevices({ clientId, … })` |
+| `authKit.revokeTrustedDevice(clientId, id)` | `authKit.revokeTrustedDevice(id, { clientId })` |
+| `authKit.get(collectionId, authKitId)` | `authKit.get(authKitId, { collectionId })` |
+| `authKit.list(collectionId, options)` | `authKit.list({ collectionId, … })` |
+| `authKit.create(collectionId, data)` | `authKit.create({ collectionId, … })` |
+| `authKit.update(collectionId, authKitId, data)` | `authKit.update(authKitId, { collectionId, … })` |
+| `authKit.setIdentity(collectionId, authKitId, body)` | `authKit.setIdentity(authKitId, { collectionId, … })` |
+| `authKit.invite(collectionId, authKitId, body)` | `authKit.invite(authKitId, { collectionId, … })` |
+| `authKit.settings(collectionId, authKitId)` | `authKit.settings(authKitId, { collectionId })` |
+| `authKit.redirectDomains(collectionId, authKitId)` | `authKit.redirectDomains(authKitId, { collectionId })` |
+| `authKit.secretEntryLink(collectionId, authKitId, name, opts)` | `authKit.secretEntryLink(authKitId, { collectionId, name, … })` |
+| `authKit.setSecret(collectionId, authKitId, name, value)` | `authKit.setSecret(authKitId, { collectionId, name, value })` |
+| `authKit.removeSecret(collectionId, authKitId, name)` | `authKit.removeSecret(authKitId, { collectionId, name })` |
+| `authKit.previewEmail(collectionId, authKitId, kind, draft)` | `authKit.previewEmail(authKitId, { collectionId, kind, draft })` |
+| `authKit.remove(collectionId, authKitId)` | `authKit.remove(authKitId, { collectionId })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

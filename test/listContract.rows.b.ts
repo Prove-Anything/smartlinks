@@ -14,8 +14,8 @@ export const ROWS_B: Row[] = [
   { name: 'userAppData.list', call: (o) => SL.userAppData.list('app1', o) },
 
   // ── authKit.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'authKit.list', call: (o) => SL.authKit.list(C, o) },
-  { name: 'authKit.listTrustedDevices', call: (o) => SL.authKit.listTrustedDevices('client1', o) },
+  { name: 'authKit.list', call: (o) => SL.authKit.list({ ...o, collectionId: C }) },
+  { name: 'authKit.listTrustedDevices', call: (o) => SL.authKit.listTrustedDevices({ ...o, clientId: 'client1' }) },
 
   // ── broadcasts.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'broadcasts.list', call: (o) => SL.broadcasts.list(C, { appId: 'app1', ...o }) },

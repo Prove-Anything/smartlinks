@@ -125,7 +125,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
 
   test('drops the argument that went, only when it is the last one', async () => {
     await run({ 'src/h.ts': "import { collection, authKit } from '@proveanything/smartlinks'\nexport const a = () => collection.list(true)\nexport const b = (c: string) => authKit.list(c, true)\nexport const d = () => collection.list()\n" })
-    assert.equal(read('src/h.ts'), "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = () => collections.list()\nexport const b = (c: string) => authKit.list(c)\nexport const d = () => collections.list()\n")
+    assert.equal(read('src/h.ts'), "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = () => collections.list()\nexport const b = (c: string) => authKit.list({ collectionId: c })\nexport const d = () => collections.list()\n")
   })
 
   test('lists every call to a list whose result changed, and says when it passes an option that is gone', async () => {
@@ -360,7 +360,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
   })
 
   test('an argument that went is dropped only where it is a flag: an SDK 3 options object in its place stays', async () => {
-    const src = "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = (o: any) => collections.list(o)\nexport const b = (c: string, o: any) => authKit.list(c, o)\nexport const d = () => collections.list({ limit: 5 })\n"
+    const src = "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = (o: any) => collections.list(o)\nexport const b = (c: string, o: any) => authKit.list({ ...o, collectionId: c })\nexport const d = () => collections.list({ limit: 5 })\n"
     await run({ 'src/n.ts': src })
     assert.equal(read('src/n.ts'), src)
   })
