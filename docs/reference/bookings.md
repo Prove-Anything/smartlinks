@@ -8,41 +8,41 @@
 ### bookings
 
 - `bookings.create`: Book.
-  `create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking>`
+  `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking>`
 - `bookings.list`: List bookings (admin), a page at a time.
-  `list(collectionId: string, appId: string, params?: BookingListOptions): Promise<ListResult<Booking>>`
+  `list(named: { collectionId: string; appId: string } & BookingListOptions): Promise<ListResult<Booking>>`
   Uses [ListResult](shared-types.md#listresult).
 - `bookings.mine`: The signed-in caller's own bookings (public), a page at a time.
-  `mine(collectionId: string, appId: string, params?: Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>>`
+  `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>>`
   Uses [ListResult](shared-types.md#listresult).
 - `bookings.get`: Get one booking.
-  `get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking>`
+  `get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<Booking>`
 - `bookings.update`: Update zones and descriptive fields (admin).
-  `update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput): Promise<Booking>`
+  `update(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput): Promise<Booking>`
 - `bookings.confirm`: held / pending / waitlisted → confirmed (idempotent).
-  `confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking>`
+  `confirm(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' })): Promise<Booking>`
 - `bookings.cancel`: Cancel and give the places back (idempotent).
-  `cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>`
+  `cancel(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number })): Promise<Booking>`
 - `bookings.checkout`: Book and pay.
-  `checkout(collectionId: string, appId: string, input: BookingCheckoutInput): Promise<BookingCheckoutResult>`
+  `checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput): Promise<BookingCheckoutResult>`
 - `bookings.bySession`: The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address).
-  `bySession(collectionId: string, appId: string, sessionId: string): Promise<Booking & { confirming: boolean }>`
+  `bySession(sessionId: string, params: { collectionId: string; appId: string }): Promise<Booking & { confirming: boolean }>`
 - `bookings.pay`: An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe).
-  `pay(collectionId: string, appId: string, bookingId: string, token: string): Promise<BookingPayLinkResult>`
+  `pay(bookingId: string, params: { collectionId: string; appId: string; token: string }): Promise<BookingPayLinkResult>`
 - `bookings.refund`: Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units).
-  `refund(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }): Promise<BookingRefundResult>`
+  `refund(bookingId: string, params: { collectionId: string; appId: string } & { amount?: number; reason?: string }): Promise<BookingRefundResult>`
 - `bookings.move`: Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was).
-  `move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking>`
+  `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<Booking>`
 - `bookings.extendHold`: Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made).
-  `extendHold(collectionId: string, appId: string, bookingId: string, holdMinutes: number): Promise<Booking>`
+  `extendHold(bookingId: string, params: { collectionId: string; appId: string; holdMinutes: number }): Promise<Booking>`
 - `bookings.complete`: confirmed → completed (admin).
-  `complete(collectionId: string, appId: string, bookingId: string): Promise<Booking>`
+  `complete(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking>`
 - `bookings.noShow`: confirmed → no_show (admin).
-  `noShow(collectionId: string, appId: string, bookingId: string): Promise<Booking>`
+  `noShow(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking>`
 - `bookings.freebusy`: Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details.
-  `freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse>`
+  `freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse>`
 - `bookings.message`: Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
-  `message(collectionId: string, appId: string, input: MessageBookersInput): Promise<MessageBookersResult>`
+  `message(params: { collectionId: string; appId: string } & MessageBookersInput): Promise<MessageBookersResult>`
 - `bookings.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof bookings`
@@ -51,20 +51,20 @@
 ### bookings.slots
 
 - `bookings.slots.create`: Create a slot (admin).
-  `create(collectionId: string, appId: string, input: CreateSlotInput): Promise<BookingSlot>`
+  `create(params: { collectionId: string; appId: string } & CreateSlotInput): Promise<BookingSlot>`
 - `bookings.slots.createMany`: Create many slots at once — a series — all-or-nothing (admin, max 500).
-  `createMany(collectionId: string, appId: string, slots: CreateSlotInput[], opts?: { seriesId?: string }): Promise<{ data: BookingSlot[] }>`
+  `createMany(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }>`
 - `bookings.slots.list`: List slots, a page at a time.
-  `list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>>`
+  `list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>>`
   Uses [ListResult](shared-types.md#listresult).
 - `bookings.slots.get`: GET /bookings/slots/:slotId
-  `get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot>`
+  `get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot>`
 - `bookings.slots.update`: Update a slot (admin).
-  `update(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput): Promise<BookingSlot>`
+  `update(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput): Promise<BookingSlot>`
 - `bookings.slots.cancel`: Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
-  `cancel(collectionId: string, appId: string, slotId: string, input: CancelSlotInput = {}): Promise<CancelSlotResult>`
+  `cancel(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput): Promise<CancelSlotResult>`
 - `bookings.slots.remove`: Delete a slot (admin; refused while places are booked).
-  `remove(collectionId: string, appId: string, slotId: string): Promise<Deleted>`
+  `remove(slotId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `bookings.slots.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.slots.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
@@ -74,36 +74,36 @@
 ### bookings.slots.admin
 
 - `bookings.slots.admin.list`: {@link slots.list} through the admin route.
-  `list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>>`
+  `list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>>`
   Uses [ListResult](shared-types.md#listresult).
 - `bookings.slots.admin.get`: {@link slots.get} through the admin route.
-  `get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot>`
+  `get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot>`
 
 ### bookings.blocks
 
 - `bookings.blocks.create`
-  `create(collectionId: string, appId: string, input: CreateBlockInput): Promise<BookingAllocation>`
+  `create(params: { collectionId: string; appId: string } & CreateBlockInput): Promise<BookingAllocation>`
 - `bookings.blocks.list`: The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`).
-  `list(collectionId: string, appId: string, params?: BlockListOptions): Promise<ListResult<BookingAllocation>>`
+  `list(named: { collectionId: string; appId: string } & BlockListOptions): Promise<ListResult<BookingAllocation>>`
   Uses [ListResult](shared-types.md#listresult).
 - `bookings.blocks.remove`
-  `remove(collectionId: string, appId: string, blockId: string): Promise<Deleted>`
+  `remove(blockId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ### bookings.admin
 
 - `bookings.admin.create`: {@link bookings.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking>`
+  `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<AdminBooking>`
 - `bookings.admin.get`: {@link bookings.get} through the admin route.
-  `get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking>`
+  `get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<AdminBooking>`
 - `bookings.admin.confirm`: {@link bookings.confirm} through the admin route.
-  `confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<AdminBooking>`
+  `confirm(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' })): Promise<AdminBooking>`
 - `bookings.admin.cancel`: {@link bookings.cancel} through the admin route.
-  `cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<AdminBooking>`
+  `cancel(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number })): Promise<AdminBooking>`
 - `bookings.admin.move`: {@link bookings.move} through the admin route.
-  `move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking>`
+  `move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<AdminBooking>`
 - `bookings.admin.freebusy`: {@link bookings.freebusy} through the admin route.
-  `freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse>`
+  `freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse>`
 
 ## Types
 

@@ -396,9 +396,9 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '  await products.admin.list({ collectionId: c, limit: 5 })',
       '  await products.list({ ...opts, collectionId: c })',
       '  await products.adminIf(isAdmin).list({ collectionId: c })',
-      "  await bookings.admin.get(c, a, id, { editToken: 't' })",
+      "  await bookings.admin.get(id, { collectionId: c, appId: a, editToken: 't' })",
       "  await proofs.admin.get(id, { collectionId: c, productId: 'p', include: ['data'] })",
-      '  await bookings.list(c, a, {})',
+      '  await bookings.list({ collectionId: c, appId: a })',
       '  await app.records.remove(id, { collectionId: c, appId: a })',
       '  await assets.admin.list({ collectionId: c })',
       '  await assets.admin.remove({ collectionId: c, assetId: id })',
@@ -544,6 +544,65 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const { upgradeApp } = await load
     assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
     assert.equal(read('src/r.ts'), once)
+  })
+
+  test('arguments: a second options object is put flat beside the rest (bookings.move), and one not written out goes to a person', async () => {
+    const { work } = await run({ 'src/m.ts': [
+      "import { bookings } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, slot: string, opts: any) {',
+      "  await bookings.move(c, a, id, { slotId: slot }, { editToken: 't' })",
+      '  await bookings.move(c, a, id, { slotId: slot })',
+      '  await bookings.move(c, a, id, { slotId: slot }, opts)',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/m.ts'), [
+      "import { bookings } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, slot: string, opts: any) {',
+      "  await bookings.move(id, { collectionId: c, appId: a, editToken: 't', slotId: slot })",
+      '  await bookings.move(id, { collectionId: c, appId: a, slotId: slot })',
+      '  await bookings.move(c, a, id, { slotId: slot }, opts)',
+      '}',
+      '',
+    ].join('\n'))
+    const hand = work.filter((w: any) => w.kind === 'by-hand' && w.name === 'bookings.move')
+    assert.deepEqual(hand.map((w: any) => w.line), [5])
+    assert.match(hand[0].note, /isn't written out as an object/)
+  })
+
+  test('names the app sets up from the SDK in its own file are followed into the files that import them (relative and `@/` paths)', async () => {
+    await run({
+      'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
+      'src/lib/sl.ts': [
+        "import * as SL from '@proveanything/smartlinks'",
+        'export { SL }',
+        'export const { memberships, collections } = SL',
+        'export const records = SL.app.records',
+        '',
+      ].join('\n'),
+      'src/a.tsx': [
+        "import { memberships, records } from '@/lib/sl'",
+        'export async function f(c: string, id: string, a: string) {',
+        '  await memberships.admin.get(c, id)',
+        "  await records.get(c, a, id)",
+        '}',
+        '',
+      ].join('\n'),
+      'src/views/b.ts': [
+        "import { memberships as m } from '../lib/sl'",
+        "export const g = (c: string) => m.plans(c, { limit: 5 })",
+        '',
+      ].join('\n'),
+    })
+    assert.equal(read('src/a.tsx'), [
+      "import { memberships, records } from '@/lib/sl'",
+      'export async function f(c: string, id: string, a: string) {',
+      '  await memberships.admin.get(id, { collectionId: c })',
+      '  await records.get(id, { collectionId: c, appId: a })',
+      '}',
+      '',
+    ].join('\n'))
+    assert.equal(read('src/views/b.ts'), "import { memberships as m } from '../lib/sl'\nexport const g = (c: string) => m.plans({ collectionId: c, limit: 5 })\n")
   })
 
   test('adminIf: a flag in options goes through the switch too, and `adminIf(true)` / `adminIf(false)` are written as the direct calls', async () => {

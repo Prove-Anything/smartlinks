@@ -68,11 +68,11 @@ export const ROWS_A: Row[] = [
   { name: 'batches.searchInCollection', call: (o) => SL.batches.searchInCollection({ collectionId: C, productId: 'p1', ...o }), opts: { q: 'B-2026' } },
 
   // ── bookings.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'bookings.blocks.list', call: (o) => SL.bookings.blocks.list(C, A, { resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
-  { name: 'bookings.list', call: (o) => SL.bookings.list(C, A, o), opts: BOOKINGS },
-  { name: 'bookings.mine', call: (o) => SL.bookings.mine(C, A, o), opts: BOOKINGS },
-  { name: 'bookings.slots.list', call: (o) => SL.bookings.slots.list(C, A, { available: true, ...o }), opts: BOOKINGS },
-  { name: 'bookings.slots.admin.list', call: (o) => SL.bookings.slots.admin.list(C, A, { available: true, ...o }), opts: BOOKINGS },
+  { name: 'bookings.blocks.list', call: (o) => SL.bookings.blocks.list({ collectionId: C, appId: A, resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'bookings.list', call: (o) => SL.bookings.list({ ...o, collectionId: C, appId: A }), opts: BOOKINGS },
+  { name: 'bookings.mine', call: (o) => SL.bookings.mine({ ...o, collectionId: C, appId: A }), opts: BOOKINGS },
+  { name: 'bookings.slots.list', call: (o) => SL.bookings.slots.list({ collectionId: C, appId: A, available: true, ...o }), opts: BOOKINGS },
+  { name: 'bookings.slots.admin.list', call: (o) => SL.bookings.slots.admin.list({ collectionId: C, appId: A, available: true, ...o }), opts: BOOKINGS },
 
   // ── config.ts ──────────────────────────────────────────────────────────────────────────────────
   { name: 'config.listFields', whole: true, call: () => SL.config.listFields() },

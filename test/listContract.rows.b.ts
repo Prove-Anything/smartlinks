@@ -83,10 +83,10 @@ export const ROWS_B: Row[] = [
   { name: 'shop.products', call: (o) => SL.shop.products(C, { productIds: ['p1', 'p2'], ...o }) },
 
   // ── memberships.ts ───────────────────────────────────────────────────────────────────────────
-  { name: 'memberships.admin.list', call: (o) => SL.memberships.admin.list(C, { live: true, ...o }) },
-  { name: 'memberships.admin.listPlans', call: (o) => SL.memberships.admin.listPlans(C, { active: true, ...o }) },
-  { name: 'memberships.mine', call: (o) => SL.memberships.mine(C, o) },
-  { name: 'memberships.plans', call: (o) => SL.memberships.plans(C, o) },
+  { name: 'memberships.admin.list', call: (o) => SL.memberships.admin.list({ collectionId: C, live: true, ...o }) },
+  { name: 'memberships.admin.listPlans', call: (o) => SL.memberships.admin.listPlans({ collectionId: C, active: true, ...o }) },
+  { name: 'memberships.mine', call: (o) => SL.memberships.mine({ ...o, collectionId: C }) },
+  { name: 'memberships.plans', call: (o) => SL.memberships.plans({ ...o, collectionId: C }) },
 
   // ── translations.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'translations.list', call: (o) => SL.translations.list(C, { targetLanguage: 'de', ...o }), opts: { q: 'welcome' } },

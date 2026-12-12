@@ -65,14 +65,15 @@ paid once.
 ```typescript
 import { memberships } from '@proveanything/smartlinks'
 
-const { items: plans } = await memberships.plans(collectionId)
+const { items: plans } = await memberships.plans({ collectionId })
 // plans: [{ id, name, description, level, prices: [{ id, amount, currency, interval, intervalCount, trialDays }] }]
 
 plans.forEach((plan) => plan.prices.forEach((p) => console.log(plan.name, memberships.describePrice(p))))
 // "Gold £15 a month", "Gold £150 a year"
 
 // Signed in only: a membership belongs to an account.
-const { checkoutUrl } = await memberships.start(collectionId, {
+const { checkoutUrl } = await memberships.start({
+  collectionId,
   priceId,
   successUrl: `${location.origin}/welcome`,
   cancelUrl: `${location.origin}/join`,
@@ -81,7 +82,7 @@ location.href = checkoutUrl
 ```
 
 The membership exists once Stripe confirms the payment (a few seconds). The welcome page can poll
-`memberships.mine()` until it shows `live: true`.
+`memberships.mine({ collectionId })` until it shows `live: true`.
 
 Errors: `SIGN_IN_REQUIRED`, `ALREADY_MEMBER`, `NOT_FOUND` (closed plan), `PAYMENTS_NOT_READY` (the
 business hasn't connected Stripe), `INVALID_INPUT` (return pages must be https on your site).
@@ -89,11 +90,11 @@ business hasn't connected Stripe), `INVALID_INPUT` (return pages must be https o
 ## "My membership"
 
 ```typescript
-const { items: mine } = await memberships.mine(collectionId)   // newest first; check `live`
-await memberships.cancel(collectionId, id)                 // ends at the period end; access kept until then
-await memberships.resume(collectionId, id)                 // undo, before the period ends
-await memberships.change(collectionId, id, otherPriceId)   // up: at once (the difference charged); down: at renewal
-const { url } = await memberships.billingLink(collectionId, id, location.href)  // Stripe's page: card, invoices, cancel at period end
+const { items: mine } = await memberships.mine({ collectionId })   // newest first; check `live`
+await memberships.cancel(id, { collectionId })                 // ends at the period end; access kept until then
+await memberships.resume(id, { collectionId })                 // undo, before the period ends
+await memberships.change(id, { collectionId, priceId: otherPriceId })   // up: at once (the difference charged); down: at renewal
+const { url } = await memberships.billingLink(id, { collectionId, returnUrl: location.href })  // Stripe's page: card, invoices, cancel at period end
 location.href = url
 ```
 
@@ -103,10 +104,10 @@ Museums, gardens and clubs sell a year paid once (`term: 'fixed'`), not a card t
 renew by itself: the member is invited to renew (`subscription.expiring`) and pays again.
 
 ```typescript
-const offer = await memberships.renewal(collectionId, sub.id)   // null: can't be renewed
+const offer = await memberships.renewal(sub.id, { collectionId })   // null: can't be renewed
 if (offer) {
   // offer.price.display: '£60.00', offer.endsAt: when the renewed membership will end
-  const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` })
+  const { checkoutUrl } = await memberships.renew(sub.id, { collectionId, successUrl: `${location.origin}/welcome` })
   location.href = checkoutUrl
 }
 ```
@@ -155,24 +156,25 @@ browser), never a server function.
 For the Memberships app and Studio (collection admins):
 
 ```typescript
-const gold = await memberships.admin.createPlan(collectionId, { name: 'Gold', grants: { level: 'gold', groups: ['ug_cellar'], rank: 2 } })
-await memberships.admin.setPrice(collectionId, gold.id, { amount: 1500, interval: 'month', trialDays: 14 })
-await memberships.admin.setPrice(collectionId, gold.id, { amount: 15000, interval: 'year' })
+const gold = await memberships.admin.createPlan({ collectionId, name: 'Gold', grants: { level: 'gold', groups: ['ug_cellar'], rank: 2 } })
+await memberships.admin.setPrice(gold.id, { collectionId, amount: 1500, interval: 'month', trialDays: 14 })
+await memberships.admin.setPrice(gold.id, { collectionId, amount: 15000, interval: 'year' })
 
-const { items, nextCursor, count } = await memberships.admin.list(collectionId, { live: true, planId: gold.id })
-// next page: memberships.admin.list(collectionId, { live: true, planId: gold.id, cursor: nextCursor })
-await memberships.admin.grant(collectionId, { planId: gold.id, contactId, note: 'Founding member' })
-await memberships.admin.end(collectionId, subscriptionId)  // a paid one is stopped in Stripe at once
+const { items, nextCursor, count } = await memberships.admin.list({ collectionId, live: true, planId: gold.id })
+// next page: memberships.admin.list({ collectionId, live: true, planId: gold.id, cursor: nextCursor })
+await memberships.admin.grant({ collectionId, planId: gold.id, contactId, note: 'Founding member' })
+await memberships.admin.end(subscriptionId, { collectionId })  // a paid one is stopped in Stripe at once
 
 // A year paid once: members are invited to renew 30 and 7 days before the end
-const friends = await memberships.admin.createPlan(collectionId, {
+const friends = await memberships.admin.createPlan({
+  collectionId,
   name: 'Friends', term: 'fixed', length: { unit: 'year', count: 1 }, grants: { level: 'friend' },
   renewal: { remindDays: [30, 7], graceDays: 30, renewsOn: { month: 4, day: 1 }, firstTerm: 'part' },
 })
-await memberships.admin.setPrice(collectionId, friends.id, { amount: 6000 })   // no interval: paid once
+await memberships.admin.setPrice(friends.id, { collectionId, amount: 6000 })   // no interval: paid once
 // Ending in the next 30 days, and renewing one paid at the desk
-const ending = await memberships.admin.list(collectionId, { live: true, endsBefore: new Date(Date.now() + 30 * 86400000).toISOString() })
-await memberships.admin.extend(collectionId, subscriptionId, { note: 'Paid cash at the desk' })
+const ending = await memberships.admin.list({ collectionId, live: true, endsBefore: new Date(Date.now() + 30 * 86400000).toISOString() })
+await memberships.admin.extend(subscriptionId, { collectionId, note: 'Paid cash at the desk' })
 ```
 
 - A plan's term can't change once it has prices; make a new plan instead.

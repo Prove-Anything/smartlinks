@@ -53,7 +53,9 @@ app records, contacts, products — referenced by type + id: `{ resourceType: 'r
 
 ```ts
 // Admin (Studio, or your app's server function): publish the sessions
-const slot = await bookings.slots.create(collectionId, appId, {
+const slot = await bookings.slots.create({
+  collectionId,
+  appId,
   startsAt: '2026-11-14T19:30:00Z', endsAt: '2026-11-14T21:00:00Z',
   capacity: 200,
   perContactLimit: 4,          // max 4 seats per person on this slot, enforced atomically
@@ -61,23 +63,25 @@ const slot = await bookings.slots.create(collectionId, appId, {
 })
 
 // A class that also needs its instructor free: the slot blocks the instructor's time too
-await bookings.slots.create(collectionId, appId, {
+await bookings.slots.create({
+  collectionId,
+  appId,
   startsAt, endsAt, capacity: 12,
   resourceType: 'record', resourceId: 'instructor-ana', blockResource: true,
 })
 
 // A series, all-or-nothing (max 500)
-await bookings.slots.createMany(collectionId, appId, sessions, { seriesId })
+await bookings.slots.createMany({ collectionId, appId, slots: sessions, seriesId })
 
 // Public: open slots with places left
-const { items, nextCursor } = await bookings.slots.list(collectionId, appId, { from, to, available: true })
+const { items, nextCursor } = await bookings.slots.list({ collectionId, appId, from, to, available: true })
 items[0].remaining
 ```
 
 Book seats:
 
 ```ts
-const booking = await bookings.create(collectionId, appId, { slotId: slot.id, quantity: 2, idempotencyKey })
+const booking = await bookings.create({ collectionId, appId, slotId: slot.id, quantity: 2, idempotencyKey })
 ```
 
 Recurring events are **expanded into concrete slots** (`seriesId`); there's no recurrence rule
@@ -88,7 +92,9 @@ stored on a slot.
 ## Appointments — exclusive time on a resource
 
 ```ts
-await bookings.admin.create(collectionId, appId, {
+await bookings.admin.create({
+  collectionId,
+  appId,
   resourceType: 'record', resourceId: 'staff-sam',
   startsAt: '2026-11-03T10:00:00Z', endsAt: '2026-11-03T10:30:00Z',
   bufferAfter: 15,             // admin: blocks 10:30–10:45 too (clean-up); the booking still shows 10:00–10:30
@@ -98,7 +104,9 @@ await bookings.admin.create(collectionId, appId, {
 Several resources at once — all-or-nothing:
 
 ```ts
-await bookings.admin.create(collectionId, appId, {
+await bookings.admin.create({
+  collectionId,
+  appId,
   startsAt, endsAt,
   allocations: [
     { resourceType: 'record', resourceId: 'stylist-jo' },
@@ -112,7 +120,7 @@ A pool with no fixed times (3 kayaks, bookable any time) is three resources; you
 ### Blocked time
 
 ```ts
-await bookings.blocks.create(collectionId, appId, { resourceType: 'record', resourceId: 'staff-sam', startsAt, endsAt, data: { reason: 'training' } })
+await bookings.blocks.create({ collectionId, appId, resourceType: 'record', resourceId: 'staff-sam', startsAt, endsAt, data: { reason: 'training' } })
 ```
 
 Planned time off usually belongs in your schedule (an override); blocks are for ad-hoc blocked time.
@@ -131,7 +139,7 @@ const schedule = {
   overrides: [{ from: '2026-12-24', to: '2026-12-28', hours: [] }, { date: '2026-11-07', hours: [{ start: '10:00', end: '13:00' }] }],
 }
 
-const fb = await bookings.admin.freebusy(collectionId, appId, { resources: ['record:staff-sam'], from, to })
+const fb = await bookings.admin.freebusy({ collectionId, appId, resources: ['record:staff-sam'], from, to })
 const times = utils.freeTimes({
   hours: schedule, busy: fb.resources[0].busy,
   from, to, duration: 30, step: 30, bufferAfter: 15, minNotice: 240,
@@ -237,12 +245,12 @@ re-checks the create rules for the new time. `confirm` turns the booker's own **
 
 ```ts
 // Signed-in booker
-await bookings.cancel(collectionId, appId, bookingId)
-const { items: mine } = await bookings.mine(collectionId, appId, { from: new Date() })
+await bookings.cancel(bookingId, { collectionId, appId })
+const { items: mine } = await bookings.mine({ collectionId, appId, from: new Date() })
 
 // Guest, with the token from create
-const b = await bookings.get(collectionId, appId, bookingId, { editToken })
-await bookings.move(collectionId, appId, bookingId, { slotId: other.id }, { editToken })
+const b = await bookings.get(bookingId, { collectionId, appId, editToken })
+await bookings.move(bookingId, { collectionId, appId, editToken, slotId: other.id })
 ```
 
 ### `publicRead.bookings.freebusy`
@@ -289,7 +297,9 @@ names prices; it never handles card details, Stripe keys or webhooks.
 app's price list in its config, `bookingPayments.prices`. Amounts are minor units (pence).
 
 ```ts
-await bookings.slots.create(collectionId, appId, {
+await bookings.slots.create({
+  collectionId,
+  appId,
   startsAt, endsAt, capacity: 40,
   data: { title: 'Santa\'s grotto', prices: [{ id: 'adult', label: 'Adult', amount: 1200 }, { id: 'child', label: 'Child', amount: 600 }] },
 })
@@ -321,7 +331,9 @@ await bookings.slots.create(collectionId, appId, {
 **2. Book and pay.**
 
 ```ts
-const r = await bookings.checkout(collectionId, appId, {
+const r = await bookings.checkout({
+  collectionId,
+  appId,
   slotId, lines: [{ priceId: 'adult', quantity: 2 }, { priceId: 'child', quantity: 1 }], // 3 places
   email, customer: { name, email },
 })
@@ -336,7 +348,7 @@ The booking is **held** while the person pays; Stripe's webhook confirms it (`bo
 (`payment_not_completed`) and the places go back at once. On the success page:
 
 ```ts
-const b = await bookings.bySession(collectionId, appId, new URLSearchParams(locations.search).get('session_id')!)
+const b = await bookings.bySession(new URLSearchParams(locations.search).get('session_id')!, { collectionId, appId })
 if (b.confirming) setTimeout(reload, 2000) // the webhook is a moment behind
 ```
 
@@ -349,13 +361,13 @@ have yet. `checkout` keeps the place and fixes the price, `checkoutUrl: null, re
 staff confirm it (`bookings.admin.confirm(…)`), it becomes a hold until the pay-by time and
 `booking.payment_requested` fires: put `{{ booking.payment.link }}` and `{{ booking.payment.payByText }}`
 in that flow's email. The link goes straight to Stripe; an app with its own pay page calls
-`bookings.pay(collectionId, appId, bookingId, token)`. Unpaid by then, the place goes back. Staff can
+`bookings.pay(bookingId, { collectionId, appId, token })`. Unpaid by then, the place goes back. Staff can
 confirm without payment with `{ payment: 'waive' }` (paid in cash).
 
 **4. Cancelling and refunds.** The booker cancelling (per `ownerActions.bookings.cancel`) is refunded
 by `bookingPayments.ownerCancelRefund` (`'full'`, default, or `'none'`). Staff choose:
-`bookings.cancel(…, true, { refund: 'full' | 'none' | 500 })`. A refund without cancelling:
-`bookings.refund(collectionId, appId, bookingId, { amount })`. A refund Stripe can't take right away is
+`bookings.admin.cancel(bookingId, { collectionId, appId, refund: 'full' | 'none' | 500 })`. A refund without cancelling:
+`bookings.refund(bookingId, { collectionId, appId, amount })`. A refund Stripe can't take right away is
 retried by the platform; the booking is flagged `refund_failed` after three tries. A paid booking
 moves only to a place at the same price.
 
@@ -375,7 +387,7 @@ Stripe keys, credits, vouchers) uses holds and confirm as below.
 The platform gives you what your own payment or credits flow needs:
 
 1. Create the booking **`held`** (claims the place; `holdMinutes`).
-2. Take payment. Slow step? `bookings.extendHold(…, minutes)` (admin; capped at 24h from creation).
+2. Take payment. Slow step? `bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })` (admin; capped at 24h from creation).
 3. **Confirm after payment** — from your function or payment webhook handler. Confirm is idempotent, so
    a repeated webhook is harmless. A run-out hold fails with `HOLD_EXPIRED`.
 4. If it's never confirmed, the hold expires within a minute: the booking becomes `cancelled`
@@ -549,11 +561,11 @@ window (optionally with one resource), each hydrated with **their own** booking.
 
 ```ts
 // Everyone on tomorrow's 10:00 class
-await SL.bookings.message(collectionId, appId, { templateId, slotId })
+await SL.bookings.message({ collectionId, appId, templateId, slotId })
 // Everyone booked with Sam next week, by email even if they prefer texts
-await SL.bookings.message(collectionId, appId, { templateId, channel: 'email', from, to, resourceType: 'record', resourceId: samId })
+await SL.bookings.message({ collectionId, appId, templateId, channel: 'email', from, to, resourceType: 'record', resourceId: samId })
 // Everyone on the class, each with their own calendar invite
-await SL.bookings.message(collectionId, appId, { templateId, slotId, attach: ['calendar'] })
+await SL.bookings.message({ collectionId, appId, templateId, slotId, attach: ['calendar'] })
 // → { matched, sent, skipped: { noContact, duplicate, failed }, failures: [{ bookingId, reason }] }
 ```
 
@@ -564,7 +576,7 @@ A message typed by staff instead of a template: `message: { subject, body, sms? 
 `{{ booking.title }}` and `{{ contact.firstName }}` work).
 
 ```ts
-await SL.bookings.message(collectionId, appId, { slotId, message: { subject: 'Car park closed', body: 'Please park on Mill Lane, {{ contact.firstName }}.' } })
+await SL.bookings.message({ collectionId, appId, slotId, message: { subject: 'Car park closed', body: 'Please park on Mill Lane, {{ contact.firstName }}.' } })
 ```
 
 Statuses default to held, pending and confirmed; at most 500 recipients per call (narrow the window
@@ -584,9 +596,9 @@ sign-in.
 ```ts
 // Called off: every booking cancelled and refunded in full; slot.cancelled once, booking.cancelled each
 // (cancelReason 'slot_cancelled', so your email can say "we've had to cancel").
-const { cancelled, refunded, failed } = await SL.bookings.slots.cancel(collectionId, appId, slotId)
+const { cancelled, refunded, failed } = await SL.bookings.slots.cancel(slotId, { collectionId, appId })
 // Put back a week: the bookings move with it (booking.moved each: the email goes, passes update).
-await SL.bookings.slots.update(collectionId, appId, slotId, { startsAt, endsAt, moveBookings: true })
+await SL.bookings.slots.update(slotId, { collectionId, appId, startsAt, endsAt, moveBookings: true })
 ```
 
 ### After paying, back to the business's site
@@ -598,20 +610,21 @@ smartlinks.host, a domain it connected), so send the page the person booked on.
 
 ## API reference
 
-All take `(collectionId, appId, …)`. Where a call can be made both ways, the plain function is the
-public one and `bookings.admin.<call>` (or `bookings.slots.admin.<call>`) the admin one.
+A call about one booking, slot or block takes its id first, then `{ collectionId, appId, … }`; every
+other call takes one object, `{ collectionId, appId, … }`. Where a call can be made both ways, the plain
+function is the public one and `bookings.admin.<call>` (or `bookings.slots.admin.<call>`) the admin one.
 
 | Call | Admin | Public |
 |---|---|---|
-| `bookings.create(input)` / `bookings.admin.create(input)` | any status, any field | per `publicCreate.bookings` |
-| `bookings.list(params?)` | ✓ | — (use `mine`) |
-| `bookings.mine(params?)` | — | signed-in booker |
-| `bookings.get(id, { editToken }?)` / `bookings.admin.get(id)` | ✓ | booker / token |
-| `bookings.update(id, input)` | ✓ | — |
-| `bookings.confirm / cancel / move(…, { editToken }?)`, and in `bookings.admin` | ✓ | per `ownerActions.bookings` |
+| `bookings.create({ …, ...input })` / `bookings.admin.create(…)` | any status, any field | per `publicCreate.bookings` |
+| `bookings.list({ …, ...params })` | ✓ | — (use `mine`) |
+| `bookings.mine({ …, ...params })` | — | signed-in booker |
+| `bookings.get(id, { …, editToken? })` / `bookings.admin.get(id, { … })` | ✓ | booker / token |
+| `bookings.update(id, { …, ...input })` | ✓ | — |
+| `bookings.confirm / cancel / move(id, { …, editToken? })`, and in `bookings.admin` | ✓ | per `ownerActions.bookings` |
 | `bookings.extendHold / complete / noShow` | ✓ | — |
-| `bookings.freebusy(q)` / `bookings.admin.freebusy(q)` | ✓ | if `publicRead.bookings.freebusy` |
-| `bookings.message(input)` | ✓ | — |
+| `bookings.freebusy({ …, ...q })` / `bookings.admin.freebusy(…)` | ✓ | if `publicRead.bookings.freebusy` |
+| `bookings.message({ …, ...input })` | ✓ | — |
 | `bookings.slots.create / createMany / update / remove / cancel` | ✓ | — |
 | `bookings.slots.list / get(…)` / `bookings.slots.admin.list / get(…)` | ✓ | open, public slots |
 | `bookings.blocks.create / list / remove` | ✓ | — |

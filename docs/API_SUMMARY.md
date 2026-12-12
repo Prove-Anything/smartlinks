@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.7  |  Generated: 2026-12-12T18:04:03.176Z
+Version: 3.0.0-alpha.7  |  Generated: 2026-12-12T18:23:12.391Z
 
 This is a concise summary of all available API functions and types.
 
@@ -14211,55 +14211,55 @@ Get all tags/codes assigned to a specific batch. Shows which claim set codes hav
 
 ### bookings
 
-**create**(collectionId: string, appId: string, input: CreateBookingInput) → `Promise<Booking>`
+**create**(params: { collectionId: string; appId: string } & CreateBookingInput) → `Promise<Booking>`
 Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
 
-**list**(collectionId: string, appId: string, params?: BookingListOptions) → `Promise<ListResult<Booking>>`
-List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings ```typescript const from = new Date() let page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 }) page.items      // Booking[] page.count      // how many match in all while (page.nextCursor) { page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor }) } ```
+**list**(named: { collectionId: string; appId: string } & BookingListOptions) → `Promise<ListResult<Booking>>`
+List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings ```typescript const from = new Date() let page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 }) page.items      // Booking[] page.count      // how many match in all while (page.nextCursor) { page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor }) } ```
 
-**mine**(collectionId: string, appId: string, params?: Omit<BookingListOptions, 'contactId'>) → `Promise<ListResult<Booking>>`
-The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list}, except `contactId`. GET /bookings/mine ```typescript const { items, nextCursor, count } = await bookings.mine(collectionId, appId, { from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 }) ```
+**mine**(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId'>) → `Promise<ListResult<Booking>>`
+The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list}, except `contactId`. GET /bookings/mine ```typescript const { items, nextCursor, count } = await bookings.mine({ collectionId, appId, from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 }) ```
 
-**get**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions) → `Promise<Booking>`
+**get**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions) → `Promise<Booking>`
 Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`. GET /bookings/:bookingId
 
-**update**(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput) → `Promise<Booking>`
+**update**(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput) → `Promise<Booking>`
 Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
 
-**confirm**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<Booking>`
+**confirm**(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' }) → `void`
 held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. Paid bookings: a booking waiting for its payment is confirmed by the payment (PAYMENT_REQUIRED otherwise). Admin confirming a REQUEST that has a price turns it into a hold with a pay link for the booker (`payment.link`, emailed through `booking.payment_requested`); `{ payment: 'waive' }` confirms without payment (paid in cash, a free place). POST /bookings/:bookingId/confirm
 
-**cancel**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<Booking>`
+**cancel**(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `void`
 Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund` (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units. POST /bookings/:bookingId/cancel
 
-**checkout**(collectionId: string, appId: string, input: BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
+**checkout**(params: { collectionId: string; appId: string } & BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
 Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide: - pay now (the rules book as held / confirmed): the booking is held while the person pays on Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it. - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it sends the booker a pay link. - free (no prices): booked the normal way, `checkoutUrl: null`. Name prices by id (`lines` for ticket types on a slot, `priceId` for an appointment's service); the server sets every amount. POST /bookings/checkout
 
-**bySession**(collectionId: string, appId: string, sessionId: string) → `Promise<Booking &`
+**bySession**(sessionId: string, params: { collectionId: string; appId: string }) → `Promise<Booking &`
 The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address). `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and read again in a moment. GET /bookings/by-session/:sessionId
 
-**pay**(collectionId: string, appId: string, bookingId: string, token: string) → `Promise<BookingPayLinkResult>`
+**pay**(bookingId: string, params: { collectionId: string; appId: string; token: string }) → `Promise<BookingPayLinkResult>`
 An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`. POST /bookings/:bookingId/pay
 
-**refund**(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
+**refund**(bookingId: string, params: { collectionId: string; appId: string } & { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
 Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
 
-**move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions) → `Promise<Booking>`
+**move**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
 
-**extendHold**(collectionId: string, appId: string, bookingId: string, holdMinutes: number) → `Promise<Booking>`
+**extendHold**(bookingId: string, params: { collectionId: string; appId: string; holdMinutes: number }) → `Promise<Booking>`
 Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made).
 
-**complete**(collectionId: string, appId: string, bookingId: string) → `Promise<Booking>`
+**complete**(bookingId: string, params: { collectionId: string; appId: string }) → `Promise<Booking>`
 confirmed → completed (admin).
 
-**noShow**(collectionId: string, appId: string, bookingId: string) → `Promise<Booking>`
+**noShow**(bookingId: string, params: { collectionId: string; appId: string }) → `Promise<Booking>`
 confirmed → no_show (admin).
 
-**freebusy**(collectionId: string, appId: string, q: FreeBusyQuery) → `Promise<FreeBusyResponse>`
+**freebusy**(params: { collectionId: string; appId: string } & FreeBusyQuery) → `Promise<FreeBusyResponse>`
 Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
 
-**message**(collectionId: string, appId: string, input: MessageBookersInput) → `Promise<MessageBookersResult>`
+**message**(params: { collectionId: string; appId: string } & MessageBookersInput) → `Promise<MessageBookersResult>`
 Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }}). No segment to make. POST /bookings/message
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14270,55 +14270,55 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `bo
 
 ### bookings.admin
 
-**create**(collectionId: string, appId: string, input: CreateBookingInput) → `Promise<AdminBooking>`
+**create**(params: { collectionId: string; appId: string } & CreateBookingInput) → `Promise<AdminBooking>`
 {@link bookings.create} through the admin route.
 
-**get**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions) → `Promise<AdminBooking>`
+**get**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions) → `Promise<AdminBooking>`
 {@link bookings.get} through the admin route.
 
-**confirm**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<AdminBooking>`
+**confirm**(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' }) → `void`
 {@link bookings.confirm} through the admin route.
 
-**cancel**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<AdminBooking>`
+**cancel**(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `void`
 {@link bookings.cancel} through the admin route.
 
-**move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions) → `Promise<AdminBooking>`
+**move**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput) → `Promise<AdminBooking>`
 {@link bookings.move} through the admin route.
 
-**freebusy**(collectionId: string, appId: string, q: FreeBusyQuery) → `Promise<FreeBusyResponse>`
+**freebusy**(params: { collectionId: string; appId: string } & FreeBusyQuery) → `Promise<FreeBusyResponse>`
 {@link bookings.freebusy} through the admin route.
 
 ### bookings.blocks
 
-**create**(collectionId: string, appId: string, input: CreateBlockInput) → `Promise<BookingAllocation>`
+**create**(params: { collectionId: string; appId: string } & CreateBlockInput) → `Promise<BookingAllocation>`
 
-**list**(collectionId: string, appId: string, params?: BlockListOptions) → `Promise<ListResult<BookingAllocation>>`
-The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks ```typescript const { items, nextCursor } = await bookings.blocks.list(collectionId, appId, { resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50, }) ```
+**list**(named: { collectionId: string; appId: string } & BlockListOptions) → `Promise<ListResult<BookingAllocation>>`
+The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks ```typescript const { items, nextCursor } = await bookings.blocks.list({ collectionId, appId, resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50, }) ```
 
-**remove**(collectionId: string, appId: string, blockId: string) → `Promise<Deleted>`
-The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks ```typescript const { items, nextCursor } = await bookings.blocks.list(collectionId, appId, { resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50, }) ```
+**remove**(blockId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
+The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`, `cursor`). GET /bookings/blocks ```typescript const { items, nextCursor } = await bookings.blocks.list({ collectionId, appId, resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50, }) ```
 
 ### bookings.slots
 
-**create**(collectionId: string, appId: string, input: CreateSlotInput) → `Promise<BookingSlot>`
+**create**(params: { collectionId: string; appId: string } & CreateSlotInput) → `Promise<BookingSlot>`
 Create a slot (admin). POST /bookings/slots
 
-**createMany**(collectionId: string, appId: string, slots: CreateSlotInput[], opts?: { seriesId?: string }) → `Promise<`
+**createMany**(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }) → `Promise<`
 Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch
 
-**list**(collectionId: string, appId: string, params?: SlotListOptions) → `Promise<ListResult<BookingSlot>>`
-List slots, a page at a time. Public: open, public slots only, each with `remaining`. `from` / `to` pick the slots in that time; `orderBy` sorts them. GET /bookings/slots ```typescript const { items, nextCursor, count } = await bookings.slots.list(collectionId, appId, { from, to, available: true, orderBy: [{ startsAt: 'asc' }], limit: 50, }) ```
+**list**(named: { collectionId: string; appId: string } & SlotListOptions) → `Promise<ListResult<BookingSlot>>`
+List slots, a page at a time. Public: open, public slots only, each with `remaining`. `from` / `to` pick the slots in that time; `orderBy` sorts them. GET /bookings/slots ```typescript const { items, nextCursor, count } = await bookings.slots.list({ collectionId, appId, from, to, available: true, orderBy: [{ startsAt: 'asc' }], limit: 50, }) ```
 
-**get**(collectionId: string, appId: string, slotId: string) → `Promise<BookingSlot>`
+**get**(slotId: string, params: { collectionId: string; appId: string }) → `Promise<BookingSlot>`
 GET /bookings/slots/:slotId
 
-**update**(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput) → `Promise<BookingSlot>`
+**update**(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput) → `Promise<BookingSlot>`
 Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
 
-**cancel**(collectionId: string, appId: string, slotId: string, input: CancelSlotInput = {}) → `Promise<CancelSlotResult>`
+**cancel**(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput) → `Promise<CancelSlotResult>`
 Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once. Safe to call again. POST /bookings/slots/:slotId/cancel
 
-**remove**(collectionId: string, appId: string, slotId: string) → `Promise<Deleted>`
+**remove**(slotId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Delete a slot (admin; refused while places are booked).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14329,10 +14329,10 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `bo
 
 ### bookings.slots.admin
 
-**list**(collectionId: string, appId: string, params?: SlotListOptions) → `Promise<ListResult<BookingSlot>>`
+**list**(named: { collectionId: string; appId: string } & SlotListOptions) → `Promise<ListResult<BookingSlot>>`
 {@link slots.list} through the admin route.
 
-**get**(collectionId: string, appId: string, slotId: string) → `Promise<BookingSlot>`
+**get**(slotId: string, params: { collectionId: string; appId: string }) → `Promise<BookingSlot>`
 {@link slots.get} through the admin route.
 
 ### broadcasts
@@ -15581,31 +15581,31 @@ Get the authenticated caller's transaction history on a specific scheme. Ordered
 
 ### memberships
 
-**plans**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<PublicPlan>>`
-Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.plans(collectionId, { limit: 50 }) page.items.map((p) => p.prices.map((price) => memberships.describePrice(price))) while (page.nextCursor) page = await memberships.plans(collectionId, { limit: 50, cursor: page.nextCursor }) ```
+**plans**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<PublicPlan>>`
+Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.plans({ collectionId, limit: 50 }) page.items.map((p) => p.prices.map((price) => memberships.describePrice(price))) while (page.nextCursor) page = await memberships.plans({ collectionId, limit: 50, cursor: page.nextCursor }) ```
 
-**start**(collectionId: string, input: SubscriptionStartInput) → `Promise<SubscriptionStartResult>`
-Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a membership belongs to an account). The membership exists once Stripe confirms the payment. ```typescript const { items: plans } = await memberships.plans(collectionId) const yearly = plans[0].prices.find((p) => p.interval === 'year') const { checkoutUrl } = await memberships.start(collectionId, { priceId: yearly.id, successUrl: `${location.origin}/welcome`, cancelUrl: `${location.origin}/join`, }) location.href = checkoutUrl ```
+**start**(params: { collectionId: string } & SubscriptionStartInput) → `Promise<SubscriptionStartResult>`
+Join a plan: Stripe's checkout page for the chosen price. Send them to `checkoutUrl`. Signed in only (a membership belongs to an account). The membership exists once Stripe confirms the payment. ```typescript const { items: plans } = await memberships.plans({ collectionId }) const yearly = plans[0].prices.find((p) => p.interval === 'year') const { checkoutUrl } = await memberships.start({ collectionId, priceId: yearly.id, successUrl: `${location.origin}/welcome`, cancelUrl: `${location.origin}/join`, }) location.href = checkoutUrl ```
 
-**mine**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<MySubscription>>`
-The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.mine(collectionId) const current = page.items.find((s) => s.live) while (page.nextCursor) page = await memberships.mine(collectionId, { cursor: page.nextCursor }) ```
+**mine**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<MySubscription>>`
+The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await memberships.mine({ collectionId }) const current = page.items.find((s) => s.live) while (page.nextCursor) page = await memberships.mine({ collectionId, cursor: page.nextCursor }) ```
 
-**cancel**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
+**cancel**(subscriptionId: string, params: { collectionId: string }) → `Promise<MySubscription>`
 Cancel: it ends at the end of the paid period, and access stays until then. A one-off plan or a staff grant ends now. Undo with `resume` before the period ends.
 
-**resume**(collectionId: string, subscriptionId: string) → `Promise<MySubscription>`
+**resume**(subscriptionId: string, params: { collectionId: string }) → `Promise<MySubscription>`
 Undo a cancel before the period ends. @throws `NOT_CANCELLING`
 
-**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<MySubscription>`
+**change**(subscriptionId: string, params: { collectionId: string; priceId: string }) → `Promise<MySubscription>`
 Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference. Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
 
-**renewal**(collectionId: string, subscriptionId: string) → `Promise<RenewalOffer | null>`
+**renewal**(subscriptionId: string, params: { collectionId: string }) → `Promise<RenewalOffer | null>`
 What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be renewed (it renews by itself, is a one-off, or ended too long ago). For the manage page's Renew button.
 
-**renew**(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}) → `Promise<SubscriptionStartResult>`
-Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing is lost); after the end, within the plan's grace, it starts again. The membership is renewed once Stripe confirms the payment (`subscription.renewed`). ```typescript const offer = await memberships.renewal(collectionId, sub.id) if (offer) { const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` }) location.href = checkoutUrl } ```
+**renew**(subscriptionId: string, params: { collectionId: string } & SubscriptionRenewInput) → `Promise<SubscriptionStartResult>`
+Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing is lost); after the end, within the plan's grace, it starts again. The membership is renewed once Stripe confirms the payment (`subscription.renewed`). ```typescript const offer = await memberships.renewal(sub.id, { collectionId }) if (offer) { const { checkoutUrl } = await memberships.renew(sub.id, { collectionId, successUrl: `${location.origin}/welcome` }) location.href = checkoutUrl } ```
 
-**billingLink**(collectionId: string, subscriptionId: string, returnUrl: string) → `Promise<`
+**billingLink**(subscriptionId: string, params: { collectionId: string; returnUrl: string }) → `Promise<`
 Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING`
 
 **describePrice**(p: { amount: number; currency: string; interval: 'month' | 'year' | null; intervalCount?: number }, locale?: string) → `string`
@@ -15619,54 +15619,54 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `me
 
 ### memberships.admin
 
-**listPlans**(collectionId: string, params?: ListOptions & { active?: boolean }) → `Promise<ListResult<PlanWithPrices>>`
-The collection's plans with their prices, a page at a time. `active: true` for only the ones open to new members. ```typescript const { items, nextCursor } = await memberships.admin.listPlans(collectionId, { active: true }) ```
+**listPlans**(named: { collectionId: string } & (ListOptions & { active?: boolean }) → `void`
+The collection's plans with their prices, a page at a time. `active: true` for only the ones open to new members. ```typescript const { items, nextCursor } = await memberships.admin.listPlans({ collectionId, active: true }) ```
 
-**getPlan**(collectionId: string, planId: string) → `Promise<PlanWithPrices>`
+**getPlan**(planId: string, params: { collectionId: string }) → `Promise<PlanWithPrices>`
 A plan with its prices and how many live members it has.
 
-**createPlan**(collectionId: string, input: PlanInput) → `Promise<Plan>`
+**createPlan**(params: { collectionId: string } & PlanInput) → `Promise<Plan>`
 
-**updatePlan**(collectionId: string, planId: string, changes: PlanUpdate) → `Promise<Plan>`
+**updatePlan**(planId: string, params: { collectionId: string } & PlanUpdate) → `Promise<Plan>`
 Change a plan. Its term can't change once it has prices. Changed grants reach members when their membership next changes, or at once with `reapply`. @throws `PLAN_HAS_PRICES`
 
-**removePlan**(collectionId: string, planId: string) → `Promise<Deleted>`
+**removePlan**(planId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Only a plan nobody has held; otherwise close it to new members (`active: false`). @throws `PLAN_HAS_MEMBERS`
 
-**setPrice**(collectionId: string, planId: string, input: PlanPriceInput) → `Promise<PlanPrice>`
+**setPrice**(planId: string, params: { collectionId: string } & PlanPriceInput) → `Promise<PlanPrice>`
 Set a plan's price for a currency and billing period (one each): replaces it if there is one.
 
-**updatePrice**(collectionId: string, priceId: string, changes: Partial<PlanPriceInput>) → `Promise<PlanPrice>`
+**updatePrice**(priceId: string, params: { collectionId: string } & Partial<PlanPriceInput>) → `Promise<PlanPrice>`
 Set a plan's price for a currency and billing period (one each): replaces it if there is one.
 
-**removePrice**(collectionId: string, priceId: string) → `Promise<Deleted>`
+**removePrice**(priceId: string, params: { collectionId: string }) → `Promise<Deleted>`
 A price nobody pays. One that members pay is kept: close it with `active: false`. @throws `PRICE_IN_USE`
 
-**list**(collectionId: string, params?: SubscriptionListOptions) → `Promise<ListResult<PlanSubscription>>`
-Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list(collectionId, { live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
+**list**(named: { collectionId: string } & SubscriptionListOptions) → `Promise<ListResult<PlanSubscription>>`
+Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list({ collectionId, live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list({ collectionId, live: true, limit: 50, cursor: page.nextCursor }) ```
 
-**get**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
-Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list(collectionId, { live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list(collectionId, { live: true, limit: 50, cursor: page.nextCursor }) ```
+**get**(subscriptionId: string, params: { collectionId: string }) → `Promise<PlanSubscription>`
+Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all. ```typescript let page = await memberships.admin.list({ collectionId, live: true, limit: 50 }) page.items // PlanSubscription[] while (page.nextCursor) page = await memberships.admin.list({ collectionId, live: true, limit: 50, cursor: page.nextCursor }) ```
 
-**grant**(collectionId: string, input: SubscriptionGrantInput) → `Promise<PlanSubscription>`
+**grant**(params: { collectionId: string } & SubscriptionGrantInput) → `Promise<PlanSubscription>`
 Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
 
-**cancel**(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}) → `Promise<PlanSubscription>`
+**cancel**(subscriptionId: string, params: { collectionId: string } & { atPeriodEnd?: boolean }) → `Promise<PlanSubscription>`
 Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
 
-**resume**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
+**resume**(subscriptionId: string, params: { collectionId: string }) → `Promise<PlanSubscription>`
 Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
 
-**change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<PlanSubscription>`
+**change**(subscriptionId: string, params: { collectionId: string; priceId: string }) → `Promise<PlanSubscription>`
 Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
 
-**end**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
+**end**(subscriptionId: string, params: { collectionId: string }) → `Promise<PlanSubscription>`
 End now. A paid one is stopped in Stripe at once (no refund is made here).
 
-**extend**(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}) → `Promise<PlanSubscription>`
+**extend**(subscriptionId: string, params: { collectionId: string } & SubscriptionExtendInput) → `Promise<PlanSubscription>`
 Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its plan, or to `endsAt`. Not for one that renews by card. `subscription.renewed` goes out.
 
-**reapply**(collectionId: string, subscriptionId: string) → `Promise<`
+**reapply**(subscriptionId: string, params: { collectionId: string }) → `Promise<`
 Re-apply what the plan grants now (after the plan's grants were changed).
 
 ### models

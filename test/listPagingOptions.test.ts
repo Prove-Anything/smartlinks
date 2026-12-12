@@ -75,14 +75,14 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
 
   test('bookings, slots and blocks', async () => {
     reply = { items: [{ id: 'b1' }], nextCursor: null, count: 1 }
-    const page = await bookings.list('c1', 'app', { status: 'confirmed', limit: 10, cursor: 'n' })
+    const page = await bookings.list({ collectionId: 'c1', appId: 'app', status: 'confirmed', limit: 10, cursor: 'n' })
     assert.equal(page.count, 1)
     assert.equal(path(), `${C}/app/app/bookings?status=confirmed&limit=10&cursor=n`)
-    await bookings.mine('c1', 'app', { limit: 5 })
+    await bookings.mine({ collectionId: 'c1', appId: 'app', limit: 5 })
     assert.equal(path(), `${P}/app/app/bookings/mine?limit=5`)
-    await bookings.slots.list('c1', 'app', { available: true, cursor: 'n' })
+    await bookings.slots.list({ collectionId: 'c1', appId: 'app', available: true, cursor: 'n' })
     assert.equal(path(), `${P}/app/app/bookings/slots?available=true&cursor=n`)
-    await bookings.blocks.list('c1', 'app', { resourceType: 'record', resourceId: 'staff-1' })
+    await bookings.blocks.list({ collectionId: 'c1', appId: 'app', resourceType: 'record', resourceId: 'staff-1' })
     assert.equal(path(), `${C}/app/app/bookings/blocks?resourceType=record&resourceId=staff-1`)
   })
 

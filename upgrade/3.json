@@ -8675,6 +8675,805 @@
       "spread": "msg",
       "usage": "walletPasses.message(passId, { collectionId, … })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.mine",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.mine({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.get(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "input"
+      ],
+      "own": "bookingId",
+      "spread": "input",
+      "usage": "bookings.update(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.confirm",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.confirm(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.cancel",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.cancel(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.checkout",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.checkout({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.bySession",
+      "from": [
+        "collectionId",
+        "appId",
+        "sessionId"
+      ],
+      "own": "sessionId",
+      "spread": null,
+      "usage": "bookings.bySession(sessionId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.pay",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "token"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.pay(bookingId, { collectionId, appId, token })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.refund",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.refund(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.extendHold",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "holdMinutes"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.complete",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.complete(bookingId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.noShow",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId"
+      ],
+      "own": "bookingId",
+      "spread": null,
+      "usage": "bookings.noShow(bookingId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.freebusy",
+      "from": [
+        "collectionId",
+        "appId",
+        "q"
+      ],
+      "own": null,
+      "spread": "q",
+      "usage": "bookings.freebusy({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.message",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.message({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.slots.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.createMany",
+      "from": [
+        "collectionId",
+        "appId",
+        "slots",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "bookings.slots.createMany({ collectionId, appId, slots, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.slots.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "slotId"
+      ],
+      "own": "slotId",
+      "spread": null,
+      "usage": "bookings.slots.get(slotId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "slotId",
+        "input"
+      ],
+      "own": "slotId",
+      "spread": "input",
+      "usage": "bookings.slots.update(slotId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.cancel",
+      "from": [
+        "collectionId",
+        "appId",
+        "slotId",
+        "input"
+      ],
+      "own": "slotId",
+      "spread": "input",
+      "usage": "bookings.slots.cancel(slotId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.remove",
+      "from": [
+        "collectionId",
+        "appId",
+        "slotId"
+      ],
+      "own": "slotId",
+      "spread": null,
+      "usage": "bookings.slots.remove(slotId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.admin.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.slots.admin.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.slots.admin.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "slotId"
+      ],
+      "own": "slotId",
+      "spread": null,
+      "usage": "bookings.slots.admin.get(slotId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.blocks.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.blocks.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.blocks.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "bookings.blocks.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.blocks.remove",
+      "from": [
+        "collectionId",
+        "appId",
+        "blockId"
+      ],
+      "own": "blockId",
+      "spread": null,
+      "usage": "bookings.blocks.remove(blockId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "bookings.admin.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.admin.get(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.confirm",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.admin.confirm(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.cancel",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "opts",
+      "usage": "bookings.admin.cancel(bookingId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.freebusy",
+      "from": [
+        "collectionId",
+        "appId",
+        "q"
+      ],
+      "own": null,
+      "spread": "q",
+      "usage": "bookings.admin.freebusy({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.plans",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "memberships.plans({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.start",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "memberships.start({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.mine",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "memberships.mine({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.cancel",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.cancel(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.resume",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.resume(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.change",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "priceId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.change(subscriptionId, { collectionId, priceId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.renewal",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.renewal(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.renew",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "input"
+      ],
+      "own": "subscriptionId",
+      "spread": "input",
+      "usage": "memberships.renew(subscriptionId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.billingLink",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "returnUrl"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.billingLink(subscriptionId, { collectionId, returnUrl })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.listPlans",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "memberships.admin.listPlans({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.getPlan",
+      "from": [
+        "collectionId",
+        "planId"
+      ],
+      "own": "planId",
+      "spread": null,
+      "usage": "memberships.admin.getPlan(planId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.createPlan",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "memberships.admin.createPlan({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.updatePlan",
+      "from": [
+        "collectionId",
+        "planId",
+        "changes"
+      ],
+      "own": "planId",
+      "spread": "changes",
+      "usage": "memberships.admin.updatePlan(planId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.removePlan",
+      "from": [
+        "collectionId",
+        "planId"
+      ],
+      "own": "planId",
+      "spread": null,
+      "usage": "memberships.admin.removePlan(planId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.setPrice",
+      "from": [
+        "collectionId",
+        "planId",
+        "input"
+      ],
+      "own": "planId",
+      "spread": "input",
+      "usage": "memberships.admin.setPrice(planId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.updatePrice",
+      "from": [
+        "collectionId",
+        "priceId",
+        "changes"
+      ],
+      "own": "priceId",
+      "spread": "changes",
+      "usage": "memberships.admin.updatePrice(priceId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.removePrice",
+      "from": [
+        "collectionId",
+        "priceId"
+      ],
+      "own": "priceId",
+      "spread": null,
+      "usage": "memberships.admin.removePrice(priceId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "memberships.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.get",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.admin.get(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.grant",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "memberships.admin.grant({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.cancel",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "opts"
+      ],
+      "own": "subscriptionId",
+      "spread": "opts",
+      "usage": "memberships.admin.cancel(subscriptionId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.resume",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.admin.resume(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.change",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "priceId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.admin.change(subscriptionId, { collectionId, priceId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.end",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.admin.end(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.extend",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "input"
+      ],
+      "own": "subscriptionId",
+      "spread": "input",
+      "usage": "memberships.admin.extend(subscriptionId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.reapply",
+      "from": [
+        "collectionId",
+        "subscriptionId"
+      ],
+      "own": "subscriptionId",
+      "spread": null,
+      "usage": "memberships.admin.reapply(subscriptionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.move",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "input",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "input",
+      "merge": [
+        "opts"
+      ],
+      "usage": "bookings.move(bookingId, { collectionId, appId, editToken?, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "bookings.admin.move",
+      "from": [
+        "collectionId",
+        "appId",
+        "bookingId",
+        "input",
+        "opts"
+      ],
+      "own": "bookingId",
+      "spread": "input",
+      "merge": [
+        "opts"
+      ],
+      "usage": "bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })",
+      "mechanical": true
     }
   ]
 }

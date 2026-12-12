@@ -8,25 +8,25 @@
 ### memberships
 
 - `memberships.plans`: Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time.
-  `plans(collectionId: string, options: ListOptions = {}): Promise<ListResult<PublicPlan>>`
+  `plans(params: { collectionId: string } & ListOptions): Promise<ListResult<PublicPlan>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `memberships.start`: Join a plan: Stripe's checkout page for the chosen price.
-  `start(collectionId: string, input: SubscriptionStartInput): Promise<SubscriptionStartResult>`
+  `start(params: { collectionId: string } & SubscriptionStartInput): Promise<SubscriptionStartResult>`
 - `memberships.mine`: The signed-in member's memberships, newest first (ended ones too: check `live`), a page at a time.
-  `mine(collectionId: string, options: ListOptions = {}): Promise<ListResult<MySubscription>>`
+  `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<MySubscription>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `memberships.cancel`: Cancel: it ends at the end of the paid period, and access stays until then.
-  `cancel(collectionId: string, subscriptionId: string): Promise<MySubscription>`
+  `cancel(subscriptionId: string, params: { collectionId: string }): Promise<MySubscription>`
 - `memberships.resume`: Undo a cancel before the period ends.
-  `resume(collectionId: string, subscriptionId: string): Promise<MySubscription>`
+  `resume(subscriptionId: string, params: { collectionId: string }): Promise<MySubscription>`
 - `memberships.change`: Move to another plan's price.
-  `change(collectionId: string, subscriptionId: string, priceId: string): Promise<MySubscription>`
+  `change(subscriptionId: string, params: { collectionId: string; priceId: string }): Promise<MySubscription>`
 - `memberships.renewal`: What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be renewed (it renews by itself, is a one-off, or ended too long ago).
-  `renewal(collectionId: string, subscriptionId: string): Promise<RenewalOffer | null>`
+  `renewal(subscriptionId: string, params: { collectionId: string }): Promise<RenewalOffer | null>`
 - `memberships.renew`: Renew a year paid once: Stripe's checkout for the next term at the full price.
-  `renew(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}): Promise<SubscriptionStartResult>`
+  `renew(subscriptionId: string, params: { collectionId: string } & SubscriptionRenewInput): Promise<SubscriptionStartResult>`
 - `memberships.billingLink`: Stripe's page for the member's card, invoices and cancelling.
-  `billingLink(collectionId: string, subscriptionId: string, returnUrl: string): Promise<{ url: string }>`
+  `billingLink(subscriptionId: string, params: { collectionId: string; returnUrl: string }): Promise<{ url: string }>`
 - `memberships.describePrice`: Format a plan price for people, in the page's language unless `locale` says otherwise: "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
   `describePrice(p: { amount: number; currency: string; interval: 'month' | 'year' | null; intervalCount?: number }, locale?: string): string`
 - `memberships.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `memberships.adminIf(isAdmin).get(…)`.
@@ -37,43 +37,43 @@
 ### memberships.admin
 
 - `memberships.admin.listPlans`: The collection's plans with their prices, a page at a time.
-  `listPlans(collectionId: string, params?: ListOptions & { active?: boolean }): Promise<ListResult<PlanWithPrices>>`
+  `listPlans(named: { collectionId: string } & (ListOptions & { active?: boolean })): Promise<ListResult<PlanWithPrices>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `memberships.admin.getPlan`: A plan with its prices and how many live members it has.
-  `getPlan(collectionId: string, planId: string): Promise<PlanWithPrices>`
+  `getPlan(planId: string, params: { collectionId: string }): Promise<PlanWithPrices>`
 - `memberships.admin.createPlan`
-  `createPlan(collectionId: string, input: PlanInput): Promise<Plan>`
+  `createPlan(params: { collectionId: string } & PlanInput): Promise<Plan>`
 - `memberships.admin.updatePlan`: Change a plan.
-  `updatePlan(collectionId: string, planId: string, changes: PlanUpdate): Promise<Plan>`
+  `updatePlan(planId: string, params: { collectionId: string } & PlanUpdate): Promise<Plan>`
 - `memberships.admin.removePlan`: Only a plan nobody has held; otherwise close it to new members (`active: false`).
-  `removePlan(collectionId: string, planId: string): Promise<Deleted>`
+  `removePlan(planId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `memberships.admin.setPrice`: Set a plan's price for a currency and billing period (one each): replaces it if there is one.
-  `setPrice(collectionId: string, planId: string, input: PlanPriceInput): Promise<PlanPrice>`
+  `setPrice(planId: string, params: { collectionId: string } & PlanPriceInput): Promise<PlanPrice>`
 - `memberships.admin.updatePrice`
-  `updatePrice(collectionId: string, priceId: string, changes: Partial<PlanPriceInput>): Promise<PlanPrice>`
+  `updatePrice(priceId: string, params: { collectionId: string } & Partial<PlanPriceInput>): Promise<PlanPrice>`
 - `memberships.admin.removePrice`: A price nobody pays.
-  `removePrice(collectionId: string, priceId: string): Promise<Deleted>`
+  `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `memberships.admin.list`: Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time.
-  `list(collectionId: string, params?: SubscriptionListOptions): Promise<ListResult<PlanSubscription>>`
+  `list(named: { collectionId: string } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>`
   Uses [ListResult](shared-types.md#listresult).
 - `memberships.admin.get`
-  `get(collectionId: string, subscriptionId: string): Promise<PlanSubscription>`
+  `get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.grant`: Give someone a plan without payment (free, honorary, paid in cash).
-  `grant(collectionId: string, input: SubscriptionGrantInput): Promise<PlanSubscription>`
+  `grant(params: { collectionId: string } & SubscriptionGrantInput): Promise<PlanSubscription>`
 - `memberships.admin.cancel`: Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
-  `cancel(collectionId: string, subscriptionId: string, opts: { atPeriodEnd?: boolean } = {}): Promise<PlanSubscription>`
+  `cancel(subscriptionId: string, params: { collectionId: string } & { atPeriodEnd?: boolean }): Promise<PlanSubscription>`
 - `memberships.admin.resume`
-  `resume(collectionId: string, subscriptionId: string): Promise<PlanSubscription>`
+  `resume(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.change`
-  `change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription>`
+  `change(subscriptionId: string, params: { collectionId: string; priceId: string }): Promise<PlanSubscription>`
 - `memberships.admin.end`: End now.
-  `end(collectionId: string, subscriptionId: string): Promise<PlanSubscription>`
+  `end(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.extend`: Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its plan, or to `endsAt`.
-  `extend(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}): Promise<PlanSubscription>`
+  `extend(subscriptionId: string, params: { collectionId: string } & SubscriptionExtendInput): Promise<PlanSubscription>`
 - `memberships.admin.reapply`: Re-apply what the plan grants now (after the plan's grants were changed).
-  `reapply(collectionId: string, subscriptionId: string): Promise<{ level?: string | null; groups: string[] }>`
+  `reapply(subscriptionId: string, params: { collectionId: string }): Promise<{ level?: string | null; groups: string[] }>`
 
 ## Types
 

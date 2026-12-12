@@ -7,6 +7,7 @@
 //   bookings.get(…)       → /public/... — governed by the app's config: publicCreate.bookings (who may book,
 //                   as what status, limits, time rules), ownerActions.bookings (cancel / move /
 //                   confirm afterwards) and publicRead.bookings.freebusy.
+import { checkArgs } from "../args"
 import { request, post, patch, del, requestWithOptions } from '../http'
 import type {
   Booking,
@@ -75,7 +76,9 @@ export namespace bookings {
    *
    * POST /bookings
    */
-  export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
+  export async function create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking> {
+    checkArgs("bookings.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _create(false, collectionId, appId, input)
   }
 
@@ -91,15 +94,17 @@ export namespace bookings {
    * @example
    * ```typescript
    * const from = new Date()
-   * let page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
+   * let page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
    * page.items      // Booking[]
    * page.count      // how many match in all
    * while (page.nextCursor) {
-   *   page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
+   *   page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function list(collectionId: string, appId: string, params?: BookingListOptions): Promise<ListResult<Booking>> {
+  export async function list(named: { collectionId: string; appId: string } & BookingListOptions): Promise<ListResult<Booking>> {
+    checkArgs("bookings.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
     return request<ListResult<Booking>>(`${basePath(collectionId, appId, true)}${listQuery(params)}`)
   }
 
@@ -109,10 +114,12 @@ export namespace bookings {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor, count } = await bookings.mine(collectionId, appId, { from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 })
+   * const { items, nextCursor, count } = await bookings.mine({ collectionId, appId, from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 })
    * ```
    */
-  export async function mine(collectionId: string, appId: string, params?: Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>> {
+  export async function mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>> {
+    checkArgs("bookings.mine({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
     return request<ListResult<Booking>>(`${basePath(collectionId, appId, false)}/mine${listQuery(params)}`)
   }
 
@@ -120,7 +127,9 @@ export namespace bookings {
    * Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`.
    * GET /bookings/:bookingId
    */
-  export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
+  export async function get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<Booking> {
+    checkArgs("bookings.get(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
     return _get(false, collectionId, appId, bookingId, opts)
   }
 
@@ -131,7 +140,9 @@ export namespace bookings {
   }
 
   /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-  export async function update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput): Promise<Booking> {
+  export async function update(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput): Promise<Booking> {
+    checkArgs("bookings.update(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     return patch<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input)
   }
 
@@ -145,7 +156,9 @@ export namespace bookings {
    * without payment (paid in cash, a free place).
    * POST /bookings/:bookingId/confirm
    */
-  export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+  export async function confirm(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' })): Promise<Booking> {
+    checkArgs("bookings.confirm(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
     return _confirm(false, collectionId, appId, bookingId, opts)
   }
 
@@ -161,7 +174,9 @@ export namespace bookings {
    * (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units.
    * POST /bookings/:bookingId/cancel
    */
-  export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+  export async function cancel(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number })): Promise<Booking> {
+    checkArgs("bookings.cancel(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
     return _cancel(false, collectionId, appId, bookingId, opts)
   }
 
@@ -185,7 +200,9 @@ export namespace bookings {
    * server sets every amount.
    * POST /bookings/checkout
    */
-  export async function checkout(collectionId: string, appId: string, input: BookingCheckoutInput): Promise<BookingCheckoutResult> {
+  export async function checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput): Promise<BookingCheckoutResult> {
+    checkArgs("bookings.checkout({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return post<BookingCheckoutResult>(`${basePath(collectionId, appId, false)}/checkout`, input)
   }
 
@@ -195,7 +212,9 @@ export namespace bookings {
    * read again in a moment.
    * GET /bookings/by-session/:sessionId
    */
-  export async function bySession(collectionId: string, appId: string, sessionId: string): Promise<Booking & { confirming: boolean }> {
+  export async function bySession(sessionId: string, params: { collectionId: string; appId: string }): Promise<Booking & { confirming: boolean }> {
+    checkArgs("bookings.bySession(sessionId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return request<Booking & { confirming: boolean }>(`${basePath(collectionId, appId, false)}/by-session/${encodeURIComponent(sessionId)}`)
   }
 
@@ -204,7 +223,9 @@ export namespace bookings {
    * to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`.
    * POST /bookings/:bookingId/pay
    */
-  export async function pay(collectionId: string, appId: string, bookingId: string, token: string): Promise<BookingPayLinkResult> {
+  export async function pay(bookingId: string, params: { collectionId: string; appId: string; token: string }): Promise<BookingPayLinkResult> {
+    checkArgs("bookings.pay(bookingId, { collectionId, appId, token })", arguments, true)
+    const { collectionId, appId, token } = params
     return post<BookingPayLinkResult>(`${basePath(collectionId, appId, false)}/${encodeURIComponent(bookingId)}/pay`, { token })
   }
 
@@ -213,7 +234,9 @@ export namespace bookings {
    * refund Stripe can't take now is retried by the platform (`refundPending: true`).
    * POST /bookings/:bookingId/refund
    */
-  export async function refund(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }): Promise<BookingRefundResult> {
+  export async function refund(bookingId: string, params: { collectionId: string; appId: string } & { amount?: number; reason?: string }): Promise<BookingRefundResult> {
+    checkArgs("bookings.refund(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
     return post<BookingRefundResult>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/refund`, opts || {})
   }
 
@@ -222,8 +245,10 @@ export namespace bookings {
    * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
    * POST /bookings/:bookingId/move
    */
-  export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
-    return _move(false, collectionId, appId, bookingId, input, opts)
+  export async function move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<Booking> {
+    checkArgs("bookings.move(bookingId, { collectionId, appId, editToken?, … })", arguments, true)
+    const { collectionId, appId, editToken, ...input } = params
+    return _move(false, collectionId, appId, bookingId, input, { editToken })
   }
 
   async function _move(admin: boolean, collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking> {
@@ -231,17 +256,23 @@ export namespace bookings {
   }
 
   /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
-  export async function extendHold(collectionId: string, appId: string, bookingId: string, holdMinutes: number): Promise<Booking> {
+  export async function extendHold(bookingId: string, params: { collectionId: string; appId: string; holdMinutes: number }): Promise<Booking> {
+    checkArgs("bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })", arguments, true)
+    const { collectionId, appId, holdMinutes } = params
     return post<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/extend-hold`, { holdMinutes })
   }
 
   /** confirmed → completed (admin). */
-  export async function complete(collectionId: string, appId: string, bookingId: string): Promise<Booking> {
+  export async function complete(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking> {
+    checkArgs("bookings.complete(bookingId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return post<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/complete`, {})
   }
 
   /** confirmed → no_show (admin). */
-  export async function noShow(collectionId: string, appId: string, bookingId: string): Promise<Booking> {
+  export async function noShow(bookingId: string, params: { collectionId: string; appId: string }): Promise<Booking> {
+    checkArgs("bookings.noShow(bookingId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return post<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/no-show`, {})
   }
 
@@ -250,7 +281,9 @@ export namespace bookings {
    * Public only when the app sets `publicRead.bookings.freebusy: true`.
    * GET /bookings/freebusy
    */
-  export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
+  export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse> {
+    checkArgs("bookings.freebusy({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...q } = params
     return _freebusy(false, collectionId, appId, q)
   }
 
@@ -264,7 +297,9 @@ export namespace bookings {
    * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
    * No segment to make. POST /bookings/message
    */
-  export async function message(collectionId: string, appId: string, input: MessageBookersInput): Promise<MessageBookersResult> {
+  export async function message(params: { collectionId: string; appId: string } & MessageBookersInput): Promise<MessageBookersResult> {
+    checkArgs("bookings.message({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return post<MessageBookersResult>(`${basePath(collectionId, appId, true)}/message`, input)
   }
 
@@ -272,12 +307,16 @@ export namespace bookings {
 
   export namespace slots {
     /** Create a slot (admin). POST /bookings/slots */
-    export async function create(collectionId: string, appId: string, input: CreateSlotInput): Promise<BookingSlot> {
+    export async function create(params: { collectionId: string; appId: string } & CreateSlotInput): Promise<BookingSlot> {
+    checkArgs("bookings.slots.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
       return post<BookingSlot>(`${basePath(collectionId, appId, true)}/slots`, input)
     }
 
     /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
-    export async function createMany(collectionId: string, appId: string, slots: CreateSlotInput[], opts?: { seriesId?: string }): Promise<{ data: BookingSlot[] }> {
+    export async function createMany(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }): Promise<{ data: BookingSlot[] }> {
+    checkArgs("bookings.slots.createMany({ collectionId, appId, slots, … })", arguments, false)
+    const { collectionId, appId, slots, ...opts } = params
       return post<{ data: BookingSlot[] }>(`${basePath(collectionId, appId, true)}/slots/batch`, { slots, seriesId: opts?.seriesId })
     }
 
@@ -288,12 +327,16 @@ export namespace bookings {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor, count } = await bookings.slots.list(collectionId, appId, {
+     * const { items, nextCursor, count } = await bookings.slots.list({
+     *   collectionId,
+     *   appId,
      *   from, to, available: true, orderBy: [{ startsAt: 'asc' }], limit: 50,
      * })
      * ```
      */
-    export async function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>> {
+    export async function list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>> {
+    checkArgs("bookings.slots.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
       return _list(false, collectionId, appId, params)
     }
 
@@ -302,7 +345,9 @@ export namespace bookings {
     }
 
     /** GET /bookings/slots/:slotId */
-    export async function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot> {
+    export async function get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot> {
+    checkArgs("bookings.slots.get(slotId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
       return _get(false, collectionId, appId, slotId)
     }
 
@@ -314,7 +359,9 @@ export namespace bookings {
      * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
      * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
      */
-    export async function update(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput): Promise<BookingSlot> {
+    export async function update(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput): Promise<BookingSlot> {
+    checkArgs("bookings.slots.update(slotId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
       return patch<BookingSlot>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input)
     }
 
@@ -323,12 +370,16 @@ export namespace bookings {
      * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
      * Safe to call again. POST /bookings/slots/:slotId/cancel
      */
-    export async function cancel(collectionId: string, appId: string, slotId: string, input: CancelSlotInput = {}): Promise<CancelSlotResult> {
+    export async function cancel(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput): Promise<CancelSlotResult> {
+    checkArgs("bookings.slots.cancel(slotId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
       return post<CancelSlotResult>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}/cancel`, input)
     }
 
     /** Delete a slot (admin; refused while places are booked). */
-    export async function remove(collectionId: string, appId: string, slotId: string): Promise<Deleted> {
+    export async function remove(slotId: string, params: { collectionId: string; appId: string }): Promise<Deleted> {
+    checkArgs("bookings.slots.remove(slotId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
       return del<Deleted>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`)
     }
 
@@ -338,12 +389,16 @@ export namespace bookings {
      */
     export namespace admin {
       /** {@link slots.list} through the admin route. */
-      export async function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>> {
+      export async function list(named: { collectionId: string; appId: string } & SlotListOptions): Promise<ListResult<BookingSlot>> {
+    checkArgs("bookings.slots.admin.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
         return _list(true, collectionId, appId, params)
       }
 
       /** {@link slots.get} through the admin route. */
-      export async function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot> {
+      export async function get(slotId: string, params: { collectionId: string; appId: string }): Promise<BookingSlot> {
+    checkArgs("bookings.slots.admin.get(slotId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
         return _get(true, collectionId, appId, slotId)
       }
     }
@@ -365,7 +420,9 @@ export namespace bookings {
 
   /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
   export namespace blocks {
-    export async function create(collectionId: string, appId: string, input: CreateBlockInput): Promise<BookingAllocation> {
+    export async function create(params: { collectionId: string; appId: string } & CreateBlockInput): Promise<BookingAllocation> {
+    checkArgs("bookings.blocks.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
       return post<BookingAllocation>(`${basePath(collectionId, appId, true)}/blocks`, input)
     }
 
@@ -375,16 +432,22 @@ export namespace bookings {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await bookings.blocks.list(collectionId, appId, {
+     * const { items, nextCursor } = await bookings.blocks.list({
+     *   collectionId,
+     *   appId,
      *   resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50,
      * })
      * ```
      */
-    export async function list(collectionId: string, appId: string, params?: BlockListOptions): Promise<ListResult<BookingAllocation>> {
+    export async function list(named: { collectionId: string; appId: string } & BlockListOptions): Promise<ListResult<BookingAllocation>> {
+    checkArgs("bookings.blocks.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
       return request<ListResult<BookingAllocation>>(`${basePath(collectionId, appId, true)}/blocks${listQuery(params)}`)
     }
 
-    export async function remove(collectionId: string, appId: string, blockId: string): Promise<Deleted> {
+    export async function remove(blockId: string, params: { collectionId: string; appId: string }): Promise<Deleted> {
+    checkArgs("bookings.blocks.remove(blockId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
       return del<Deleted>(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`)
     }
   }
@@ -395,32 +458,44 @@ export namespace bookings {
    */
   export namespace admin {
     /** {@link bookings.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking> {
+    export async function create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<AdminBooking> {
+    checkArgs("bookings.admin.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link bookings.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking> {
+    export async function get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<AdminBooking> {
+    checkArgs("bookings.admin.get(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
       return _get(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.confirm} through the admin route. */
-    export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<AdminBooking> {
+    export async function confirm(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { payment?: 'waive' })): Promise<AdminBooking> {
+    checkArgs("bookings.admin.confirm(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
       return _confirm(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.cancel} through the admin route. */
-    export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<AdminBooking> {
+    export async function cancel(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number })): Promise<AdminBooking> {
+    checkArgs("bookings.admin.cancel(bookingId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...opts } = params
       return _cancel(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.move} through the admin route. */
-    export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking> {
-      return _move(true, collectionId, appId, bookingId, input, opts)
+    export async function move(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput): Promise<AdminBooking> {
+      checkArgs("bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })", arguments, true)
+      const { collectionId, appId, editToken, ...input } = params
+      return _move(true, collectionId, appId, bookingId, input, { editToken })
     }
 
     /** {@link bookings.freebusy} through the admin route. */
-    export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
+    export async function freebusy(params: { collectionId: string; appId: string } & FreeBusyQuery): Promise<FreeBusyResponse> {
+    checkArgs("bookings.admin.freebusy({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...q } = params
       return _freebusy(true, collectionId, appId, q)
     }
   }

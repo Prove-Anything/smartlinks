@@ -83,7 +83,85 @@ function indexTable(table) {
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
 
-function analyseFile(ts, checker, sf, idx, rel) {
+/**
+ * The app's own SDK files: a file that imports the SDK and exports parts of it under its own names
+ * (`export const { memberships, contacts } = SL`, `export const records = SL.app.records`,
+ * `export { products } from '@proveanything/smartlinks'`). Other files import those names from it, so a
+ * call through one is as much an SDK call as a direct one. Returns Map(absolute file → Map(name → SDK path)).
+ */
+function localSdkModules(ts, program, files) {
+  const out = new Map()
+  for (const file of files) {
+    const sf = program.getSourceFile(file)
+    if (!sf || !/@proveanything\/smartlinks/.test(sf.text)) continue
+    const local = new Map() // local name → SDK path
+    const exported = new Map()
+    const pathOf = (e) => {
+      if (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e)) return pathOf(e.expression)
+      if (ts.isIdentifier(e)) return local.get(e.text) || null
+      if (ts.isPropertyAccessExpression(e)) { const b = pathOf(e.expression); return b ? [...b, e.name.text] : null }
+      return null
+    }
+    const isExported = (st) => !!(st.modifiers && st.modifiers.some((m) => m.kind === ts.SyntaxKind.ExportKeyword))
+    for (const st of sf.statements) {
+      if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && SDK.test(st.moduleSpecifier.text) && st.importClause) {
+        const c = st.importClause
+        if (c.name) local.set(c.name.text, [])
+        if (c.namedBindings && ts.isNamespaceImport(c.namedBindings)) local.set(c.namedBindings.name.text, [])
+        if (c.namedBindings && ts.isNamedImports(c.namedBindings)) for (const sp of c.namedBindings.elements) local.set(sp.name.text, [(sp.propertyName || sp.name).text])
+      } else if (ts.isVariableStatement(st) && (st.declarationList.flags & ts.NodeFlags.Const)) {
+        for (const d of st.declarationList.declarations) {
+          const base = d.initializer && pathOf(d.initializer)
+          if (!base) continue
+          if (ts.isIdentifier(d.name)) { local.set(d.name.text, base); if (isExported(st)) exported.set(d.name.text, base) }
+          else if (ts.isObjectBindingPattern(d.name)) {
+            for (const el of d.name.elements) {
+              const key = el.propertyName || el.name
+              if (el.dotDotDotToken || !ts.isIdentifier(el.name) || !ts.isIdentifier(key)) continue
+              local.set(el.name.text, [...base, key.text])
+              if (isExported(st)) exported.set(el.name.text, [...base, key.text])
+            }
+          }
+        }
+      } else if (ts.isExportDeclaration(st) && st.exportClause && ts.isNamedExports(st.exportClause)) {
+        const fromSdk = st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier) && SDK.test(st.moduleSpecifier.text)
+        for (const sp of st.exportClause.elements) {
+          const inner = (sp.propertyName || sp.name).text
+          const p = fromSdk ? [inner] : st.moduleSpecifier ? null : local.get(inner)
+          if (p) exported.set(sp.name.text, p)
+        }
+      }
+    }
+    if (exported.size) out.set(path.resolve(file), exported)
+  }
+  return out
+}
+
+/** Where an import in the app points: relative, or through tsconfig `paths` (`@/x` → `src/x`). */
+function moduleResolver(appDir) {
+  const aliases = []
+  for (const name of fs.readdirSync(appDir).filter((n) => /^tsconfig.*\.json$/.test(n))) {
+    try {
+      const raw = fs.readFileSync(path.join(appDir, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/,(\s*[}\]])/g, '$1')
+      const co = (JSON.parse(raw).compilerOptions) || {}
+      const base = path.resolve(appDir, co.baseUrl || '.')
+      for (const [k, v] of Object.entries(co.paths || {})) for (const t of [].concat(v)) aliases.push({ from: k.replace(/\*$/, ''), to: path.resolve(base, String(t).replace(/\*$/, '')), star: k.endsWith('*') })
+    } catch { /* unreadable tsconfig: relative imports still resolve */ }
+  }
+  const tryFile = (p) => {
+    for (const c of [p, ...['.ts', '.tsx', '.js', '.jsx', '.mjs', '.mts'].map((x) => p + x), ...['index.ts', 'index.tsx', 'index.js'].map((x) => path.join(p, x))]) {
+      try { if (fs.statSync(c).isFile()) return path.resolve(c) } catch { /* next */ }
+    }
+    return null
+  }
+  return (fromFile, spec) => {
+    if (spec.startsWith('.')) return tryFile(path.resolve(path.dirname(fromFile), spec))
+    for (const a of aliases) if (a.star ? spec.startsWith(a.from) : spec === a.from) { const hit = tryFile(a.star ? path.join(a.to, spec.slice(a.from.length)) : a.to); if (hit) return hit }
+    return null
+  }
+}
+
+function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const text = sf.text
   const edits = [] // { start, end, text }
   const work = [] // { kind, name, line, note, ... }
@@ -133,7 +211,20 @@ function analyseFile(ts, checker, sf, idx, rel) {
   // 1. What the SDK's names are bound to in this file.
   const imports = new Map() // symbol → { imported, local, spec, decl }
   const namespaces = new Set() // symbols of `import * as X` / default imports of the SDK
+  const viaApp = new Map() // symbol → SDK path, for names imported from the app's own SDK file
   for (const st of sf.statements) {
+    if (local && ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && !SDK.test(st.moduleSpecifier.text) && st.importClause) {
+      const target = local.resolve(sf.fileName, st.moduleSpecifier.text)
+      const names = target && local.modules.get(target)
+      const nb = st.importClause.namedBindings
+      if (names && nb && ts.isNamedImports(nb)) {
+        for (const sp of nb.elements) {
+          const p = names.get((sp.propertyName || sp.name).text)
+          const sy = p && checker.getSymbolAtLocation(sp.name)
+          if (sy) viaApp.set(sy, p)
+        }
+      }
+    }
     if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && SDK.test(st.moduleSpecifier.text) && st.importClause) {
       const clause = st.importClause
       if (clause.name) { const s = checker.getSymbolAtLocation(clause.name); if (s) namespaces.add(s) }
@@ -235,10 +326,17 @@ function analyseFile(ts, checker, sf, idx, rel) {
     if (used.length > shape.from.length) return hand(`It passes ${used.length} arguments where the function took ${shape.from.length}.`)
     const plan = { line, own: null, named: [], inline: [], spread: null, start: args[0].getStart(sf), end: args[args.length - 1].getEnd() }
     let missingOwn = !!shape.own
+    let mergeWhy = null
     shape.from.forEach((p, i) => {
       const a = used[i]
       if (!a || isUndefinedArg(a)) return
       if (p === shape.own) { plan.own = a; missingOwn = false; return }
+      // A second options object whose keys now sit flat beside the rest (`merge` in the table).
+      if (shape.merge && shape.merge.includes(p)) {
+        if (ts.isObjectLiteralExpression(a)) { for (const pr of a.properties) plan.named.push({ key: pr.name && !ts.isSpreadAssignment(pr) ? pr.name.getText(sf) : null, node: pr, raw: true }) }
+        else mergeWhy = `Its \`${p}\` isn't written out as an object, so its keys can't be put beside the rest.`
+        return
+      }
       if (p === shape.spread) {
         if (ts.isObjectLiteralExpression(a)) {
           plan.literal = a // kept as written, comments and all: the named keys go in at its start
@@ -251,6 +349,7 @@ function analyseFile(ts, checker, sf, idx, rel) {
       plan.named.push({ key: (shape.as && shape.as[p]) || p, node: a })
     })
     if (missingOwn) return hand(`It doesn't pass ${shape.own}.`)
+    if (mergeWhy) return hand(mergeWhy)
     const keys = new Set(plan.named.map((x) => x.key))
     const clash = plan.inline.find((pr) => pr.name && keys.has(pr.name.getText(sf)))
     if (clash) return hand(`Its object already has \`${clash.name.getText(sf)}\`.`)
@@ -277,7 +376,7 @@ function analyseFile(ts, checker, sf, idx, rel) {
         return { text: t, col: (/^[ \t]*/.exec(text.slice(ls, a)) || [""])[0].length }
       }
       for (const e of inside) edits.splice(edits.indexOf(e), 1)
-      const named = r.named.map((x) => { const v = textOf(x.node); return { text: v.text === x.key ? x.key : `${x.key}: ${v.text}`, col: v.col } })
+      const named = r.named.map((x) => { const v = textOf(x.node); return { text: x.raw || v.text === x.key ? v.text : `${x.key}: ${v.text}`, col: v.col } })
       if (r.literal) {
         // Keep the caller's object as it is written (its comments, its layout) and put the named keys first.
         const lt = textOf(r.literal).text
@@ -322,6 +421,28 @@ function analyseFile(ts, checker, sf, idx, rel) {
     return true
   }
 
+  /**
+   * The SDK name a symbol declared in another of the app's files stands for: an SDK import there, a name
+   * destructured from the SDK, or a const set to part of it. Null for anything else.
+   */
+  const pathOfDeclared = (sym, depth) => {
+    if (depth > 8) return null
+    const decl = sym.declarations && sym.declarations[0]
+    if (!decl) return null
+    const fromSdk = (d) => { let n = d; while (n && !ts.isImportDeclaration(n)) n = n.parent; return !!(n && ts.isStringLiteral(n.moduleSpecifier) && SDK.test(n.moduleSpecifier.text)) }
+    if (ts.isNamespaceImport(decl) || ts.isImportClause(decl)) return fromSdk(decl) ? [] : null
+    if (ts.isImportSpecifier(decl)) return fromSdk(decl) ? [(decl.propertyName || decl.name).text] : null
+    // A module the SDK's own types declare (an alias resolved all the way through).
+    if (ts.isSourceFile(decl) && /[\\/]@proveanything[\\/]smartlinks[\\/]/.test(decl.fileName)) return []
+    if (ts.isBindingElement(decl) && ts.isObjectBindingPattern(decl.parent) && ts.isVariableDeclaration(decl.parent.parent) && decl.parent.parent.initializer) {
+      const base = sdkPath(decl.parent.parent.initializer, depth + 1)
+      const key = decl.propertyName || decl.name
+      return base && ts.isIdentifier(key) ? [...base, key.text] : null
+    }
+    if (ts.isVariableDeclaration(decl) && decl.initializer && ts.isVariableDeclarationList(decl.parent) && (decl.parent.flags & ts.NodeFlags.Const)) return sdkPath(decl.initializer, depth + 1)
+    return null
+  }
+
   const sdkPath = (node, depth = 0) => {
     if (!node || depth > 8) return null
     if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node)) return sdkPath(node.expression, depth + 1)
@@ -329,6 +450,7 @@ function analyseFile(ts, checker, sf, idx, rel) {
       const sym = symbolOf(node)
       if (sym && imports.has(sym)) return [imports.get(sym).imported]
       if (sym && namespaces.has(sym)) return []
+      if (sym && viaApp.has(sym)) return viaApp.get(sym)
       // const { product } = SL   ·   const records = SL.app.records
       const decl = sym && sym.declarations && sym.declarations[0]
       if (decl && ts.isBindingElement(decl) && ts.isObjectBindingPattern(decl.parent) && ts.isVariableDeclaration(decl.parent.parent) && decl.parent.parent.initializer) {
@@ -340,6 +462,14 @@ function analyseFile(ts, checker, sf, idx, rel) {
         && ts.isVariableDeclarationList(decl.parent) && (decl.parent.flags & ts.NodeFlags.Const)) {
         const base = sdkPath(decl.initializer, depth + 1)
         if (base) return base
+      }
+      // A name the app set up from the SDK in a file of its own and imports here
+      // (`export const { memberships } = SL` in lib/sl.ts, then `import { memberships } from '@/lib/sl'`).
+      if (sym && (sym.flags & ts.SymbolFlags.Alias)) {
+        let target = null
+        try { target = checker.getAliasedSymbol(sym) } catch { /* unresolved */ }
+        const viaFile = target && target !== sym && pathOfDeclared(target, depth + 1)
+        if (viaFile) return viaFile
       }
       // The SDK handed over by a host is called SL by convention (window.SL, host.SL, a prop named SL).
       if (node.text === 'SL' || node.text === 'SL3') return []
@@ -739,13 +869,16 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) 
     jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, types: [],
   })
   const checker = program.getTypeChecker()
+  const local = { modules: localSdkModules(ts, program, files), resolve: moduleResolver(appDir) }
+  const appSdkFiles = [...local.modules.keys()].map((f) => path.basename(f).replace(/\.[^.]+$/, ''))
+  const mentionsAppSdk = (text) => appSdkFiles.some((b) => text.includes('/' + b + "'") || text.includes('/' + b + '"'))
 
   const result = { table, dir: appDir, files: [], work: [], changed: [], manifest: null, packages: [] }
   for (const file of files) {
     const sf = program.getSourceFile(file)
-    if (!sf || !/smartlinks|\bSL3?\b|errorCode/.test(sf.text)) continue
+    if (!sf || !(/smartlinks|\bSL3?\b|errorCode/.test(sf.text) || mentionsAppSdk(sf.text))) continue
     const rel = path.relative(appDir, file).replace(/\\/g, '/')
-    const { edits, work } = analyseFile(ts, checker, sf, idx, rel)
+    const { edits, work } = analyseFile(ts, checker, sf, idx, rel, local)
     result.work.push(...work)
     if (edits.length) {
       result.files.push({ file: rel, edits: edits.length })
