@@ -43,7 +43,15 @@ export type FunctionListResponse = ListResult<FunctionListEntry>
  *   installed release even when the app/host set a channel. The app must be installed on the
  *   collection, restricted to it (e.g. the developer's sandbox), or a platform-approved public app.
  */
-export interface FunctionCallOptions { appId?: string; channel?: string | null }
+export interface FunctionCallOptions {
+  appId?: string
+  channel?: string | null
+  /**
+   * A badge step-in's token (`badges.stepIn`): the call is made as that person, on this device. Only a
+   * public function that declares `signIn: 'named' | 'tap' | 'present'` accepts one.
+   */
+  stepIn?: string
+}
 
 // 'preview' = the app's in-progress server code inside Forge's preview (needs the preview pass Forge
 // puts in the context as `slPreview`; SmartLinks refuses preview calls without it).
@@ -152,7 +160,7 @@ export namespace functions {
     body: Record<string, any> = {},
     opts: FunctionCallOptions = {}
   ): Promise<T> {
-    return post<T>(fnPath('public', collectionId, name, opts), body)
+    return post<T>(fnPath('public', collectionId, name, opts), body, opts.stepIn ? { 'X-SL-Step-In': opts.stepIn } : undefined)
   }
 
 
