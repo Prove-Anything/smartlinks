@@ -1,9 +1,10 @@
 // src/api/bookings.ts
 // Generic booking objects — see docs/bookings.md.
 //
-// Every function takes `admin` last (default false), like app.cases / app.records:
-//   admin = true  → /admin/... — unconditional (Studio users, your app's own server functions)
-//   admin = false → /public/... — governed by the app's config: publicCreate.bookings (who may book,
+// A call that can be made either way has a plain (public) function and a twin in `bookings.admin`, like
+// app.cases / app.records:
+//   bookings.admin.get(…) → /admin/... — unconditional (Studio users, your app's own server functions)
+//   bookings.get(…)       → /public/... — governed by the app's config: publicCreate.bookings (who may book,
 //                   as what status, limits, time rules), ownerActions.bookings (cancel / move /
 //                   confirm afterwards) and publicRead.bookings.freebusy.
 import { request, post, patch, del, requestWithOptions } from '../http'
@@ -67,12 +68,16 @@ export namespace bookings {
    * (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never
    * books twice.
    *
-   * Public (admin = false): the app's `publicCreate.bookings` rules decide the status and limits; an
+   * Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an
    * anonymous guest may get `editToken` back (once) to manage the booking later.
    *
    * POST /bookings
    */
-  export async function create(collectionId: string, appId: string, input: CreateBookingInput, admin: boolean = false): Promise<Booking> {
+  export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
+    return _create(false, collectionId, appId, input)
+  }
+
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
     return post<Booking>(basePath(collectionId, appId, admin), input)
   }
 
@@ -92,8 +97,8 @@ export namespace bookings {
    * }
    * ```
    */
-  export async function list(collectionId: string, appId: string, params?: BookingListOptions, admin: boolean = true): Promise<ListResult<Booking>> {
-    return request<ListResult<Booking>>(`${basePath(collectionId, appId, admin)}${listQuery(params)}`)
+  export async function list(collectionId: string, appId: string, params?: BookingListOptions): Promise<ListResult<Booking>> {
+    return request<ListResult<Booking>>(`${basePath(collectionId, appId, true)}${listQuery(params)}`)
   }
 
   /**
@@ -113,15 +118,19 @@ export namespace bookings {
    * Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`.
    * GET /bookings/:bookingId
    */
-  export async function get(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions): Promise<Booking> {
+  export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
+    return _get(false, collectionId, appId, bookingId, opts)
+  }
+
+  async function _get(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}`
     const headers = tokenHeaders(opts)
     return headers ? requestWithOptions<Booking>(path, { method: 'GET', headers }) : request<Booking>(path)
   }
 
   /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-  export async function update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput, admin: boolean = true): Promise<Booking> {
-    return patch<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}`, input)
+  export async function update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput): Promise<Booking> {
+    return patch<Booking>(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input)
   }
 
   /**
@@ -134,7 +143,11 @@ export namespace bookings {
    * without payment (paid in cash, a free place).
    * POST /bookings/:bookingId/confirm
    */
-  export async function confirm(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+  export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+    return _confirm(false, collectionId, appId, bookingId, opts)
+  }
+
+  async function _confirm(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
     return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, opts?.payment ? { payment: opts.payment } : {}, tokenHeaders(opts))
   }
 
@@ -146,7 +159,11 @@ export namespace bookings {
    * (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units.
    * POST /bookings/:bookingId/cancel
    */
-  export async function cancel(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+  export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+    return _cancel(false, collectionId, appId, bookingId, opts)
+  }
+
+  async function _cancel(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
     const body: Record<string, any> = {}
     if (opts?.reason) body.reason = opts.reason
     if (opts?.refund !== undefined) body.refund = opts.refund
@@ -203,7 +220,11 @@ export namespace bookings {
    * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
    * POST /bookings/:bookingId/move
    */
-  export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, admin: boolean = false, opts?: BookingAccessOptions): Promise<Booking> {
+  export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
+    return _move(false, collectionId, appId, bookingId, input, opts)
+  }
+
+  async function _move(admin: boolean, collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
     return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts))
   }
 
@@ -227,7 +248,11 @@ export namespace bookings {
    * Public only when the app sets `publicRead.bookings.freebusy: true`.
    * GET /bookings/freebusy
    */
-  export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery, admin: boolean = false): Promise<FreeBusyResponse> {
+  export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
+    return _freebusy(false, collectionId, appId, q)
+  }
+
+  async function _freebusy(admin: boolean, collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
     const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to }
     return request<FreeBusyResponse>(`${basePath(collectionId, appId, admin)}/freebusy${query(params)}`)
   }
@@ -266,12 +291,20 @@ export namespace bookings {
      * })
      * ```
      */
-    export async function list(collectionId: string, appId: string, params?: SlotListOptions, admin: boolean = false): Promise<ListResult<BookingSlot>> {
+    export async function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>> {
+      return _list(false, collectionId, appId, params)
+    }
+
+    async function _list(admin: boolean, collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>> {
       return request<ListResult<BookingSlot>>(`${basePath(collectionId, appId, admin)}/slots${listQuery(params)}`)
     }
 
     /** GET /bookings/slots/:slotId */
-    export async function get(collectionId: string, appId: string, slotId: string, admin: boolean = false): Promise<BookingSlot> {
+    export async function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot> {
+      return _get(false, collectionId, appId, slotId)
+    }
+
+    async function _get(admin: boolean, collectionId: string, appId: string, slotId: string): Promise<BookingSlot> {
       return request<BookingSlot>(`${basePath(collectionId, appId, admin)}/slots/${encodeURIComponent(slotId)}`)
     }
 
@@ -295,6 +328,22 @@ export namespace bookings {
     /** Delete a slot (admin; refused while places are booked). */
     export async function remove(collectionId: string, appId: string, slotId: string): Promise<Deleted> {
       return del<Deleted>(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`)
+    }
+
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    export namespace admin {
+      /** {@link slots.list} through the admin route. */
+      export async function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>> {
+        return _list(true, collectionId, appId, params)
+      }
+
+      /** {@link slots.get} through the admin route. */
+      export async function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot> {
+        return _get(true, collectionId, appId, slotId)
+      }
     }
   }
 
@@ -323,6 +372,42 @@ export namespace bookings {
 
     export async function remove(collectionId: string, appId: string, blockId: string): Promise<Deleted> {
       return del<Deleted>(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`)
+    }
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link bookings.create} through the admin route. */
+    export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
+      return _create(true, collectionId, appId, input)
+    }
+
+    /** {@link bookings.get} through the admin route. */
+    export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
+      return _get(true, collectionId, appId, bookingId, opts)
+    }
+
+    /** {@link bookings.confirm} through the admin route. */
+    export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+      return _confirm(true, collectionId, appId, bookingId, opts)
+    }
+
+    /** {@link bookings.cancel} through the admin route. */
+    export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+      return _cancel(true, collectionId, appId, bookingId, opts)
+    }
+
+    /** {@link bookings.move} through the admin route. */
+    export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
+      return _move(true, collectionId, appId, bookingId, input, opts)
+    }
+
+    /** {@link bookings.freebusy} through the admin route. */
+    export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
+      return _freebusy(true, collectionId, appId, q)
     }
   }
 }

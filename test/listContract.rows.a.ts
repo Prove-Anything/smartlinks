@@ -32,24 +32,24 @@ export const ROWS_A: Row[] = [
 
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'app.cases.list', call: (o) => SL.app.cases.list(C, A, o), opts: CASES },
-  { name: 'app.cases.list (admin)', call: (o) => SL.app.cases.list(C, A, o, true), opts: CASES },
+  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list(C, A, o), opts: CASES },
   { name: 'app.options.get', call: (o) => SL.app.options.get(C, A, 'type:machine', o), opts: { q: 'mix' } },
   { name: 'app.options.get (admin)', call: (o) => SL.app.options.get(C, A, 'type:machine', { ...o, admin: true }), opts: { q: 'mix' } },
   { name: 'app.records.list', call: (o) => SL.app.records.list(C, A, o), opts: RECORDS },
-  { name: 'app.records.list (admin)', call: (o) => SL.app.records.list(C, A, o, true), opts: RECORDS },
+  { name: 'app.records.admin.list', call: (o) => SL.app.records.admin.list(C, A, o), opts: RECORDS },
   { name: 'app.records.match', call: (o) => SL.app.records.match(C, A, { target: TARGET, ...o }) },
-  { name: 'app.records.match (admin)', call: (o) => SL.app.records.match(C, A, { target: TARGET, ...o }, true) },
+  { name: 'app.records.admin.match', call: (o) => SL.app.records.admin.match(C, A, { target: TARGET, ...o }) },
   { name: 'app.records.resolveAll', call: (o) => SL.app.records.resolveAll(C, A, { context: TARGET, ...o }) },
-  { name: 'app.records.resolveAll (admin)', call: (o) => SL.app.records.resolveAll(C, A, { context: TARGET, ...o }, true) },
+  { name: 'app.records.admin.resolveAll', call: (o) => SL.app.records.admin.resolveAll(C, A, { context: TARGET, ...o }) },
   { name: 'app.threads.list', call: (o) => SL.app.threads.list(C, A, o), opts: THREADS },
-  { name: 'app.threads.list (admin)', call: (o) => SL.app.threads.list(C, A, o, true), opts: THREADS },
+  { name: 'app.threads.admin.list', call: (o) => SL.app.threads.admin.list(C, A, o), opts: THREADS },
 
   // ── asset.ts ───────────────────────────────────────────────────────────────────────────────────
   // asset.list: one route per scope.
   { name: 'asset.list', call: (o) => SL.asset.list({ scope: { type: 'collection', collectionId: C }, appId: A, ...o }) },
   { name: 'asset.list (product)', call: (o) => SL.asset.list({ scope: { type: 'product', collectionId: C, productId: 'p1' }, appId: A, ...o }) },
   { name: 'asset.list (proof)', call: (o) => SL.asset.list({ scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' }, appId: A, ...o }) },
-  { name: 'asset.listAdmin', call: (o) => SL.asset.listAdmin({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
+  { name: 'asset.admin.list', call: (o) => SL.asset.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
   { name: 'asset.listForCollection', call: (o) => SL.asset.listForCollection(C, o) },
   { name: 'asset.listForProduct', call: (o) => SL.asset.listForProduct(C, 'p1', o) },
   { name: 'asset.listForProof', call: (o) => SL.asset.listForProof(C, 'p1', 'pr1', A, o) },
@@ -72,15 +72,15 @@ export const ROWS_A: Row[] = [
   { name: 'bookings.list', call: (o) => SL.bookings.list(C, A, o), opts: BOOKINGS },
   { name: 'bookings.mine', call: (o) => SL.bookings.mine(C, A, o), opts: BOOKINGS },
   { name: 'bookings.slots.list', call: (o) => SL.bookings.slots.list(C, A, { available: true, ...o }), opts: BOOKINGS },
-  { name: 'bookings.slots.list (admin)', call: (o) => SL.bookings.slots.list(C, A, { available: true, ...o }, true), opts: BOOKINGS },
+  { name: 'bookings.slots.admin.list', call: (o) => SL.bookings.slots.admin.list(C, A, { available: true, ...o }), opts: BOOKINGS },
 
   // ── config.ts ──────────────────────────────────────────────────────────────────────────────────
   { name: 'config.listFields', whole: true, call: () => SL.config.listFields() },
   { name: 'config.listProofTypes', whole: true, call: () => SL.config.listProofTypes() },
 
   // ── form.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'form.list', call: (o) => SL.form.list(C, false, o) },
-  { name: 'form.list (admin)', call: (o) => SL.form.list(C, true, o) },
+  { name: 'form.list', call: (o) => SL.form.list(C, o) },
+  { name: 'form.admin.list', call: (o) => SL.form.admin.list(C, o) },
 
   // ── template.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'template.list', call: (o) => SL.template.list(C, o) },

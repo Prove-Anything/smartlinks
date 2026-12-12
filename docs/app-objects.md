@@ -126,11 +126,11 @@ await app.cases.create(collectionId, appId, {
 });
 
 // Admin-only internal record
-await app.records.create(collectionId, appId, {
+await app.records.admin.create(collectionId, appId, {
   visibility: 'admin',  // Never appears on public endpoints
   recordType: 'audit_log',
   admin: { action: 'manual_refund', amount: 50.00 }
-}, true); // admin = true
+}); // admin
 ```
 
 ---
@@ -257,13 +257,13 @@ const claim = await app.cases.create(collectionId, appId, {
 });
 
 // Admin reviews and assigns (admin endpoint)
-await app.cases.update(collectionId, appId, claim.id, {
+await app.cases.admin.update(collectionId, appId, claim.id, {
   assignedTo: 'user_jane_support',
   priority: 3, // escalate
   admin: {
     internalNotes: 'Likely hardware defect, approve replacement'
   }
-}, true); // admin = true
+}); // admin
 
 // Admin appends to history
 await app.cases.appendHistory(collectionId, appId, claim.id, {
@@ -335,17 +335,17 @@ await app.threads.reply(collectionId, appId, question.id, {
 });
 
 // Admin (brand expert) replies
-await app.threads.reply(collectionId, appId, question.id, {
+await app.threads.admin.reply(collectionId, appId, question.id, {
   authorId: 'user_expert_sarah',
   authorType: 'brand_expert',
   text: 'Our official leather care kit is perfect for this. Avoid harsh chemicals.',
   productLink: 'prod_leather_care_kit'
-}, true); // admin endpoint
+}); // admin
 
 // Admin marks as resolved
-await app.threads.update(collectionId, appId, question.id, {
+await app.threads.admin.update(collectionId, appId, question.id, {
   status: 'resolved'
-}, true);
+});
 ```
 
 ### Anchoring to app entities and proofs
@@ -451,28 +451,28 @@ Records use flat anchor fields to declare what context they apply to. A record w
 import { app } from '@proveanything/smartlinks';
 
 // A nutrition record anchored to a specific product
-await app.records.create(collectionId, appId, {
+await app.records.admin.create(collectionId, appId, {
   recordType: 'nutrition',
   productId: 'prod_abc',
   data: { calories: 250, protein: 12.5 },
-}, true);
+});
 
 // A nutrition record for a specific variant, overriding the product-level record
-await app.records.create(collectionId, appId, {
+await app.records.admin.create(collectionId, appId, {
   recordType: 'nutrition',
   productId: 'prod_abc',
   variantId: 'var_500ml',
   data: { calories: 260, protein: 12.5 },
-}, true);
+});
 
 // A record matching products by facet rule (applies to all products with tier=gold)
-await app.records.create(collectionId, appId, {
+await app.records.admin.create(collectionId, appId, {
   recordType: 'loyalty_promo',
   facetRule: {
     all: [{ facetKey: 'tier', anyOf: ['gold', 'platinum'] }],
   },
   data: { discountPercent: 15 },
-}, true);
+});
 ```
 
 The `ref` field is derived automatically from anchor fields when omitted:
@@ -552,21 +552,21 @@ Use `app.records.match()` to find records whose scope is satisfied by a runtime 
 
 ```typescript
 // Find all nutrition records that apply for this product + facet context
-const { items } = await app.records.match(collectionId, appId, {
+const { items } = await app.records.admin.match(collectionId, appId, {
   target: {
     productId: 'prod_abc',
     facets: { tier: ['gold'] },
   },
   recordType: 'nutrition',
-}, true);
+});
 // items are ordered by specificity descending — most specific first
 // each entry carries a `matchedAt` field indicating which dimension matched
 
 // Use strategy: 'best' to get only the single winner per recordType
-const { items: best } = await app.records.match(collectionId, appId, {
+const { items: best } = await app.records.admin.match(collectionId, appId, {
   target: { productId: 'prod_abc', variantId: 'var_500ml' },
   strategy: 'best',
-}, true);
+});
 // best[0] → the highest-specificity record for this context
 ```
 
@@ -580,7 +580,7 @@ Facet matching rules:
 Every record in the response includes a `matchedAt` field indicating **which matching dimension caused the match**. Use it to render attribution labels:
 
 ```typescript
-const { items } = await app.records.match(collectionId, appId, { target, recordType: 'nutrition' }, true);
+const { items } = await app.records.admin.match(collectionId, appId, { target, recordType: 'nutrition' });
 
 for (const entry of items) {
   switch (entry.matchedAt) {
@@ -607,7 +607,7 @@ A record can declare a **multi-clause boolean rule** (`facetRule`) describing wh
 
 ```typescript
 // Create a record that matches all Samsung TVs and laptops
-await app.records.create(collectionId, appId, {
+await app.records.admin.create(collectionId, appId, {
   recordType: 'warranty',
   facetRule: {
     all: [
@@ -616,7 +616,7 @@ await app.records.create(collectionId, appId, {
     ],
   },
   data: { warrantyYears: 2 },
-}, true);
+});
 ```
 
 `facetRule` and anchor fields (`productId`, `variantId`, etc.) are mutually exclusive. A record uses either anchor-based targeting or a facetRule, never both. The server assigns `ref: 'rule:<ulid>'` automatically.
@@ -640,13 +640,13 @@ Use `app.records.resolveAll()` to fetch **every applicable record for a product 
 
 ```typescript
 // All records that apply to this product context (admin)
-const { items, count, truncated } = await app.records.resolveAll(collectionId, appId, {
+const { items, count, truncated } = await app.records.admin.resolveAll(collectionId, appId, {
   context: {
     productId: 'prod_001',
     facets: { brand: 'samsung', type: 'tv' },
   },
   recordType: 'warranty',
-}, true);
+});
 
 for (const entry of items) {
   console.log(entry.matchedAt, entry.specificity, entry.record.id);
@@ -658,13 +658,13 @@ for (const entry of items) {
 // Public endpoint — visibility-filtered (admin records excluded)
 const { items: publicRecords } = await app.records.resolveAll(collectionId, appId, {
   context: { productId: 'prod_001', facets: { brand: 'samsung' } },
-}, false);
+});
 
 // Filter to specific tiers
-const { items: ruleRecords } = await app.records.resolveAll(collectionId, appId, {
+const { items: ruleRecords } = await app.records.admin.resolveAll(collectionId, appId, {
   context: { productId: 'prod_001', facets: { brand: 'samsung', type: 'tv' } },
   tiers: ['product', 'rule', 'collection'],
-}, true);
+});
 ```
 
 `truncated: true` means the result hit the safety cap (default 500). Raise it with `limit` (max 5000).
@@ -716,10 +716,10 @@ await app.records.bulkDelete(collectionId, appId, {
 const restored = await app.records.restore(collectionId, appId, recordId);
 
 // List including deleted records (admin only)
-const all = await app.records.list(collectionId, appId, {
+const all = await app.records.admin.list(collectionId, appId, {
   recordType: 'nutrition',
   includeDeleted: true,
-}, true);
+});
 // all.items includes records with non-null deletedAt
 ```
 
@@ -730,10 +730,10 @@ const all = await app.records.list(collectionId, appId, {
 The `q` parameter on `GET /records` performs a **case-insensitive substring match** (`ILIKE`) on `data->>'label'`. It works on both admin and public list endpoints today:
 
 ```typescript
-const results = await app.records.list(collectionId, appId, {
+const results = await app.records.admin.list(collectionId, appId, {
   recordType: 'product',
   q: 'premium',
-}, true);
+});
 // returns records where data.label contains 'premium' (case-insensitive)
 ```
 
@@ -742,12 +742,12 @@ const results = await app.records.list(collectionId, appId, {
 **Admin: search other data fields (`qFields`).** On the admin endpoint, `qFields` chooses which top-level `data` keys `q` searches (comma-separated, max 5; default `label`):
 
 ```typescript
-const page = await app.records.list(collectionId, appId, {
+const page = await app.records.admin.list(collectionId, appId, {
   recordType: 'packaging-field',
   q: 'best before',
   qFields: 'value,label',       // match data.value OR data.label
   limit: 100,
-}, true);
+});
 ```
 
 ### Filtering on data fields (admin)
@@ -755,14 +755,14 @@ const page = await app.records.list(collectionId, appId, {
 On the admin endpoint, `dataFilter` filters on **top-level `data` keys** — an exact match, an `in:a,b,c` list, or an array (any value matches). Up to 10 keys; combine freely with `recordType`, `status`, `q`/`qFields` and pagination:
 
 ```typescript
-const page = await app.records.list(collectionId, appId, {
+const page = await app.records.admin.list(collectionId, appId, {
   recordType: 'packaging-field',
   dataFilter: {
     versionId: 'ver_123',               // data.versionId = 'ver_123'
     zone: 'in:on_pack,unclear',         // data.zone is one of these
   },
   limit: 100,
-}, true);
+});
 
 page.count        // matches across all pages
 page.nextCursor   // pass it back as `cursor` for the next page; null on the last page
@@ -810,7 +810,7 @@ const stock = await app.records.aggregate(collectionId, appId, {
     dataRange: { qty: { gt: 0 } },                  // gte / gt / lte / lt, numbers only
     updated_at: { gte: '2026-11-01T00:00:00Z' },
   },
-}, true)
+})
 // stock.groups → [{ 'data.location': 'A1', count: 12, sum_qty: 340, min_qty: 2 }, …]
 ```
 
@@ -828,7 +828,7 @@ const stats = await app.records.aggregate(collectionId, appId, {
   metrics: ['count'],
   // Optionally narrow the corpus:
   filters: { status: 'active' },
-}, true);
+});
 // stats.groups → [{ record_type: 'nutrition', count: 42 }, { record_type: 'loyalty_promo', count: 7 }, ...]
 // Ordered by count descending
 ```
@@ -841,7 +841,7 @@ await app.records.aggregate(collectionId, appId, {
   groupBy: ['record_type'],
   metrics: ['count'],
   filters: { product_id: 'prod_abc' },
-}, true);
+});
 ```
 
 ### Canonical Ref Format
@@ -868,16 +868,16 @@ Examples:
 
 ```typescript
 // Include future records and expired records
-await app.records.list(collectionId, appId, {
+await app.records.admin.list(collectionId, appId, {
   includeScheduled: true,
   includeExpired: true,
-}, true);
+});
 
 // Preview what records will be active at a future point in time
-await app.records.match(collectionId, appId, {
+await app.records.admin.match(collectionId, appId, {
   target: { productId: 'prod_abc' },
   at: '2026-06-01T00:00:00Z',
-}, true);
+});
 ```
 
 ### Example: Product Registration
@@ -917,10 +917,10 @@ const activeRegistrations = await app.records.list(collectionId, appId, {
 });
 
 // Find expiring registrations (admin)
-const expiringSoon = await app.records.list(collectionId, appId, {
+const expiringSoon = await app.records.admin.list(collectionId, appId, {
   recordType: 'product_registration',
   expiresAt: { lte: new Date(Date.now() + 30*24*60*60*1000) } // next 30 days
-}, true);
+});
 ```
 
 ---
@@ -1259,7 +1259,7 @@ const metrics = await app.cases.aggregate(collectionId, appId, {
   },
   groupBy: ['category'],
   metrics: ['count', 'avg_close_time', 'p95_close_time']
-}, true);
+});
 
 // Result:
 // {
@@ -1302,7 +1302,7 @@ const bookingStats = await app.records.aggregate(collectionId, appId, {
   },
   groupBy: ['status'],
   metrics: ['count']
-}, true);
+});
 ```
 
 ### Time Series
@@ -1315,7 +1315,7 @@ const casesTrend = await app.cases.aggregate(collectionId, appId, {
   timeSeriesField: 'created_at',
   timeSeriesInterval: 'week',
   metrics: ['count']
-}, true);
+});
 
 // Result:
 // {
@@ -1391,7 +1391,7 @@ Use admin-only records to log changes:
 
 ```typescript
 async function auditLog(action: string, details: any) {
-  await app.records.create(collectionId, appId, {
+  await app.records.admin.create(collectionId, appId, {
     recordType: 'audit_log',
     visibility: 'admin',
     authorId: currentUser.id,
@@ -1401,7 +1401,7 @@ async function auditLog(action: string, details: any) {
       timestamp: new Date().toISOString(),
       ...details
     }
-  }, true);
+  });
 }
 
 // Usage
@@ -1420,7 +1420,7 @@ Combine with the realtime API to notify users of changes:
 import { app, realtime } from '@proveanything/smartlinks';
 
 // When a case is updated
-await app.cases.update(collectionId, appId, caseId, { status: 'resolved' }, true);
+await app.cases.admin.update(collectionId, appId, caseId, { status: 'resolved' });
 
 // Notify the contact
 await realtime.publish(collectionId, `contact:${contactId}`, {
@@ -1502,14 +1502,14 @@ const discussion = await app.threads.create(collectionId, appId, {
 });
 
 // 3. Admin replies to the discussion
-await app.threads.reply(collectionId, appId, discussion.id, {
+await app.threads.admin.reply(collectionId, appId, discussion.id, {
   authorId: 'admin_sarah',
   authorType: 'support_agent',
   text: 'We'll ship a replacement within 2 business days'
-}, true);
+});
 
 // 4. Admin approves and creates a shipping record
-const shipment = await app.records.create(collectionId, appId, {
+const shipment = await app.records.admin.create(collectionId, appId, {
   recordType: 'shipment',
   parentType: 'case',
   parentId: claim.id,
@@ -1525,7 +1525,7 @@ const shipment = await app.records.create(collectionId, appId, {
     cost: 25.00,
     warehouse: 'CA-01'
   }
-}, true);
+});
 
 // 5. Admin updates case with history
 await app.cases.appendHistory(collectionId, appId, claim.id, {
@@ -1538,10 +1538,10 @@ await app.cases.appendHistory(collectionId, appId, claim.id, {
 });
 
 // 6. Customer receives item, admin closes case
-await app.cases.update(collectionId, appId, claim.id, {
+await app.cases.admin.update(collectionId, appId, claim.id, {
   status: 'resolved',
   admin: { resolvedBy: 'admin_sarah', satisfactionScore: 5 }
-}, true);
+});
 
 // 7. Generate analytics
 const monthlyReport = await app.cases.summary(collectionId, appId, {

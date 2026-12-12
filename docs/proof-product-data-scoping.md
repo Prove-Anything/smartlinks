@@ -222,8 +222,8 @@ settings API:
 
 ```ts
 // Read (admin: true required for admin-scoped fields to be returned)
-const productFields = await SL.collection.getSettings(collectionId, 'productFields', true);
-const proofFields   = await SL.collection.getSettings(collectionId, 'proofFields',   true);
+const productFields = await SL.collection.admin.getSettings(collectionId, 'productFields');
+const proofFields   = await SL.collection.admin.getSettings(collectionId, 'proofFields');
 
 // Write
 await SL.collection.updateSettings(collectionId, 'productFields', productFieldsConfig);

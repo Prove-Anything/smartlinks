@@ -38,10 +38,10 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(path(), '/public/collection/c1/app/faq/records?recordType=tip&limit=50&cursor=cur-1')
     assert.deepEqual(records, { items: [{ id: 'a' }], nextCursor: 'next-1', count: 7 })
 
-    await app.records.list('c1', 'faq', { dataFilter: { zone: 'in:a,b' }, limit: 10 }, true)
+    await app.records.admin.list('c1', 'faq', { dataFilter: { zone: 'in:a,b' }, limit: 10 })
     assert.equal(path(), '/admin/collection/c1/app/faq/records?dataFilter%5Bzone%5D=in%3Aa%2Cb&limit=10')
 
-    const cases = await app.cases.list('c1', 'faq', { status: 'open', cursor: 'cur-2' }, true)
+    const cases = await app.cases.admin.list('c1', 'faq', { status: 'open', cursor: 'cur-2' })
     assert.equal(path(), '/admin/collection/c1/app/faq/cases?status=open&cursor=cur-2')
     assert.equal(cases.items.length, 1)
     assert.equal(cases.nextCursor, 'next-1')
@@ -64,7 +64,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(matched.nextCursor, null)
 
     answer = { items: [{ record: { id: 'r1' }, matchedAt: 'rule', specificity: 51 }], nextCursor: null, count: 1, context: { productId: 'p1' }, truncated: false }
-    const resolved = await app.records.resolveAll('c1', 'faq', { context: { productId: 'p1' } }, true)
+    const resolved = await app.records.admin.resolveAll('c1', 'faq', { context: { productId: 'p1' } })
     assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/app/faq/records/resolve-all'])
     assert.equal(resolved.items[0].record.id, 'r1')
     assert.equal(resolved.truncated, false)

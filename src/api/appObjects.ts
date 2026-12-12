@@ -108,12 +108,11 @@ export namespace cases {
    * Create a new case
    * POST /cases
    */
-  export async function create(
-    collectionId: string,
-    appId: string,
-    input: CreateCaseInput,
-    admin: boolean = false
-  ): Promise<AppCase> {
+  export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
+    return _create(false, collectionId, appId, input)
+  }
+
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
     const path = basePath(collectionId, appId, admin)
     return post<AppCase>(path, input)
   }
@@ -125,7 +124,7 @@ export namespace cases {
    * Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in
    * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
    * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`.
-   * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`admin = true`) only: the
+   * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the
    * public list refuses a parameter it does not read.
    *
    * @example
@@ -143,12 +142,11 @@ export namespace cases {
    * })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    appId: string,
-    params?: CaseListQueryParams,
-    admin: boolean = false
-  ): Promise<ListResult<AppCase>> {
+  export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
+    return _list(false, collectionId, appId, params)
+  }
+
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
     const path = basePath(collectionId, appId, admin)
     return request<ListResult<AppCase>>(`${path}${appListQuery(params)}`)
   }
@@ -157,12 +155,11 @@ export namespace cases {
    * Get a single case by ID
    * GET /cases/:caseId
    */
-  export async function get(
-    collectionId: string,
-    appId: string,
-    caseId: string,
-    admin: boolean = false
-  ): Promise<AppCase> {
+  export async function get(collectionId: string, appId: string, caseId: string): Promise<AppCase> {
+    return _get(false, collectionId, appId, caseId)
+  }
+
+  async function _get(admin: boolean, collectionId: string, appId: string, caseId: string): Promise<AppCase> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
     return request<AppCase>(path)
   }
@@ -172,13 +169,11 @@ export namespace cases {
    * PATCH /cases/:caseId
    * Admin can update any field, public (owner) can only update data and owner zones
    */
-  export async function update(
-    collectionId: string,
-    appId: string,
-    caseId: string,
-    input: UpdateCaseInput,
-    admin: boolean = false
-  ): Promise<AppCase> {
+  export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
+    return _update(false, collectionId, appId, caseId, input)
+  }
+
+  async function _update(admin: boolean, collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
     return patch<AppCase>(path, input)
   }
@@ -190,10 +185,9 @@ export namespace cases {
   export async function remove(
     collectionId: string,
     appId: string,
-    caseId: string,
-    admin: boolean = false
+    caseId: string
   ): Promise<Deleted> {
-    const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
+    const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}`
     return del<Deleted>(path)
   }
 
@@ -204,10 +198,9 @@ export namespace cases {
   export async function aggregate(
     collectionId: string,
     appId: string,
-    request: AggregateRequest,
-    admin: boolean = false
+    request: AggregateRequest
   ): Promise<AggregateResponse> {
-    const path = `${basePath(collectionId, appId, admin)}/aggregate`
+    const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
   }
 
@@ -251,6 +244,32 @@ export namespace cases {
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/related`
     return request<RelatedResponse>(path)
   }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link cases.create} through the admin route. */
+    export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
+      return _create(true, collectionId, appId, input)
+    }
+
+    /** {@link cases.list} through the admin route. */
+    export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
+      return _list(true, collectionId, appId, params)
+    }
+
+    /** {@link cases.get} through the admin route. */
+    export async function get(collectionId: string, appId: string, caseId: string): Promise<AppCase> {
+      return _get(true, collectionId, appId, caseId)
+    }
+
+    /** {@link cases.update} through the admin route. */
+    export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
+      return _update(true, collectionId, appId, caseId, input)
+    }
+  }
 }
 
 // ==================== THREADS ====================
@@ -268,12 +287,11 @@ export namespace threads {
    * Create a new thread
    * POST /threads
    */
-  export async function create(
-    collectionId: string,
-    appId: string,
-    input: CreateThreadInput,
-    admin: boolean = false
-  ): Promise<AppThread> {
+  export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
+    return _create(false, collectionId, appId, input)
+  }
+
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
     const path = basePath(collectionId, appId, admin)
     return post<AppThread>(path, input)
   }
@@ -285,7 +303,7 @@ export namespace threads {
    * Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in
    * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
    * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`.
-   * `includeDeleted` and `contactId` are for admin calls (`admin = true`) only: the public list
+   * `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list
    * refuses a parameter it does not read.
    *
    * @example
@@ -303,12 +321,11 @@ export namespace threads {
    * })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    appId: string,
-    params?: ThreadListQueryParams,
-    admin: boolean = false
-  ): Promise<ListResult<AppThread>> {
+  export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
+    return _list(false, collectionId, appId, params)
+  }
+
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
     const path = basePath(collectionId, appId, admin)
     return request<ListResult<AppThread>>(`${path}${appListQuery(params)}`)
   }
@@ -317,12 +334,11 @@ export namespace threads {
    * Get a single thread by ID
    * GET /threads/:threadId
    */
-  export async function get(
-    collectionId: string,
-    appId: string,
-    threadId: string,
-    admin: boolean = false
-  ): Promise<AppThread> {
+  export async function get(collectionId: string, appId: string, threadId: string): Promise<AppThread> {
+    return _get(false, collectionId, appId, threadId)
+  }
+
+  async function _get(admin: boolean, collectionId: string, appId: string, threadId: string): Promise<AppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
     return request<AppThread>(path)
   }
@@ -332,13 +348,11 @@ export namespace threads {
    * PATCH /threads/:threadId
    * Admin can update any field, public (owner) can only update body, tags, data, owner
    */
-  export async function update(
-    collectionId: string,
-    appId: string,
-    threadId: string,
-    input: UpdateThreadInput,
-    admin: boolean = false
-  ): Promise<AppThread> {
+  export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
+    return _update(false, collectionId, appId, threadId, input)
+  }
+
+  async function _update(admin: boolean, collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
     return patch<AppThread>(path, input)
   }
@@ -350,10 +364,9 @@ export namespace threads {
   export async function remove(
     collectionId: string,
     appId: string,
-    threadId: string,
-    admin: boolean = false
+    threadId: string
   ): Promise<Deleted> {
-    const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
+    const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(threadId)}`
     return del<Deleted>(path)
   }
 
@@ -362,13 +375,11 @@ export namespace threads {
    * POST /threads/:threadId/reply
    * Atomically appends to replies array, increments replyCount, updates lastReplyAt
    */
-  export async function reply(
-    collectionId: string,
-    appId: string,
-    threadId: string,
-    input: ReplyInput,
-    admin: boolean = false
-  ): Promise<AppThread> {
+  export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
+    return _reply(false, collectionId, appId, threadId, input)
+  }
+
+  async function _reply(admin: boolean, collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply`
     return post<AppThread>(path, input)
   }
@@ -382,10 +393,9 @@ export namespace threads {
     collectionId: string,
     appId: string,
     threadId: string,
-    replyId: string,
-    admin: boolean = false
+    replyId: string
   ): Promise<AppThread> {
-    const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`
+    const path = `${basePath(collectionId, appId, false)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`
     return del<AppThread>(path)
   }
 
@@ -396,11 +406,41 @@ export namespace threads {
   export async function aggregate(
     collectionId: string,
     appId: string,
-    request: AggregateRequest,
-    admin: boolean = false
+    request: AggregateRequest
   ): Promise<AggregateResponse> {
-    const path = `${basePath(collectionId, appId, admin)}/aggregate`
+    const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link threads.create} through the admin route. */
+    export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
+      return _create(true, collectionId, appId, input)
+    }
+
+    /** {@link threads.list} through the admin route. */
+    export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
+      return _list(true, collectionId, appId, params)
+    }
+
+    /** {@link threads.get} through the admin route. */
+    export async function get(collectionId: string, appId: string, threadId: string): Promise<AppThread> {
+      return _get(true, collectionId, appId, threadId)
+    }
+
+    /** {@link threads.update} through the admin route. */
+    export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
+      return _update(true, collectionId, appId, threadId, input)
+    }
+
+    /** {@link threads.reply} through the admin route. */
+    export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
+      return _reply(true, collectionId, appId, threadId, input)
+    }
   }
 }
 
@@ -419,19 +459,18 @@ export namespace records {
    * Create a new record
    * POST /records
    *
-   * When called on the public endpoint (admin = false) with an anonymous
+   * When called on the public endpoint (not `app.records.admin.create`) with an anonymous
    * caller, and the app's `publicCreate.records.anonymous.edit.editToken`
    * policy is enabled, the response includes a one-time `editToken` string.
    * Store it immediately — it is never returned again.
    *
    * @see {@link updateWithToken} — use the edit token for a follow-up amendment
    */
-  export async function create(
-    collectionId: string,
-    appId: string,
-    input: CreateRecordInput,
-    admin: boolean = false
-  ): Promise<CreateRecordResponse> {
+  export async function create(collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
+    return _create(false, collectionId, appId, input)
+  }
+
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
     const path = basePath(collectionId, appId, admin)
     return post<CreateRecordResponse>(path, input)
   }
@@ -482,7 +521,7 @@ export namespace records {
    *
    * Public/owner callers only receive records with `status: "active"`.
    * Admin callers can query all statuses (for example `draft`/`archived`).
-   * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`admin = true`)
+   * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`app.records.admin.list`)
    * only: the public list refuses a parameter it does not read.
    *
    * @example
@@ -502,12 +541,11 @@ export namespace records {
    * })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    appId: string,
-    params?: RecordListQueryParams,
-    admin: boolean = false
-  ): Promise<ListResult<AppRecord>> {
+  export async function list(collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
+    return _list(false, collectionId, appId, params)
+  }
+
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
     const path = basePath(collectionId, appId, admin)
     return request<ListResult<AppRecord>>(`${path}${appListQuery(params)}`)
   }
@@ -516,12 +554,11 @@ export namespace records {
    * Get a single record by ID
    * GET /records/:recordId
    */
-  export async function get(
-    collectionId: string,
-    appId: string,
-    recordId: string,
-    admin: boolean = false
-  ): Promise<AppRecord> {
+  export async function get(collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
+    return _get(false, collectionId, appId, recordId)
+  }
+
+  async function _get(admin: boolean, collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
     return request<AppRecord>(path)
   }
@@ -531,13 +568,11 @@ export namespace records {
    * PATCH /records/:recordId
    * Admin can update any field, public (owner) can only update data and owner
    */
-  export async function update(
-    collectionId: string,
-    appId: string,
-    recordId: string,
-    input: UpdateRecordInput,
-    admin: boolean = false
-  ): Promise<AppRecord> {
+  export async function update(collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
+    return _update(false, collectionId, appId, recordId, input)
+  }
+
+  async function _update(admin: boolean, collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
     return patch<AppRecord>(path, input)
   }
@@ -606,10 +641,9 @@ export namespace records {
   export async function remove(
     collectionId: string,
     appId: string,
-    recordId: string,
-    admin: boolean = false
+    recordId: string
   ): Promise<Deleted> {
-    const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
+    const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(recordId)}`
     return del<Deleted>(path)
   }
 
@@ -620,10 +654,9 @@ export namespace records {
   export async function aggregate(
     collectionId: string,
     appId: string,
-    request: AggregateRequest,
-    admin: boolean = false
+    request: AggregateRequest
   ): Promise<AggregateResponse> {
-    const path = `${basePath(collectionId, appId, admin)}/aggregate`
+    const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
   }
 
@@ -666,11 +699,11 @@ export namespace records {
    *
    * @example
    * ```ts
-   * const { items } = await app.records.match(collectionId, appId, {
+   * const { items } = await app.records.admin.match(collectionId, appId, {
    *   target: { productId: 'prod_abc', facets: { tier: ['gold'] } },
    *   strategy: 'best',
    *   recordType: 'nutrition',
-   * }, true);
+   * });
    * const best = items[0] // the single highest-specificity nutrition record
    *
    * // 50 at a time
@@ -681,12 +714,11 @@ export namespace records {
    * }
    * ```
    */
-  export async function match(
-    collectionId: string,
-    appId: string,
-    input: MatchRecordsInput,
-    admin: boolean = false
-  ): Promise<MatchResult> {
+  export async function match(collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
+    return _match(false, collectionId, appId, input)
+  }
+
+  async function _match(admin: boolean, collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
     const path = `${basePath(collectionId, appId, admin)}/match`
     return post<MatchResult>(path, input)
   }
@@ -764,12 +796,11 @@ export namespace records {
    * }
    * ```
    */
-  export async function resolveAll(
-    collectionId: string,
-    appId: string,
-    input: ResolveAllParams,
-    admin: boolean = false
-  ): Promise<ResolveAllResult> {
+  export async function resolveAll(collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
+    return _resolveAll(false, collectionId, appId, input)
+  }
+
+  async function _resolveAll(admin: boolean, collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
     const path = `${basePath(collectionId, appId, admin)}/resolve-all`
     return post<ResolveAllResult>(path, input)
   }
@@ -786,6 +817,42 @@ export namespace records {
   ): Promise<PreviewRuleResult> {
     const path = `${basePath(collectionId, appId, true)}/preview-rule`
     return post<PreviewRuleResult>(path, input)
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link records.create} through the admin route. */
+    export async function create(collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
+      return _create(true, collectionId, appId, input)
+    }
+
+    /** {@link records.list} through the admin route. */
+    export async function list(collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
+      return _list(true, collectionId, appId, params)
+    }
+
+    /** {@link records.get} through the admin route. */
+    export async function get(collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
+      return _get(true, collectionId, appId, recordId)
+    }
+
+    /** {@link records.update} through the admin route. */
+    export async function update(collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
+      return _update(true, collectionId, appId, recordId, input)
+    }
+
+    /** {@link records.match} through the admin route. */
+    export async function match(collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
+      return _match(true, collectionId, appId, input)
+    }
+
+    /** {@link records.resolveAll} through the admin route. */
+    export async function resolveAll(collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
+      return _resolveAll(true, collectionId, appId, input)
+    }
   }
 }
 

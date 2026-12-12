@@ -29,7 +29,7 @@ describe('data changed: the host tells an open screen to read again', () => {
   /** The host posts a message into the frame. */
   const hostSays = (data: unknown, source: unknown = parent) => inFrame(() => { for (const l of [...listeners]) l({ source, data }) })
 
-  const read = (collectionId: string, productId: string) => products.get(collectionId, productId, false)
+  const read = (collectionId: string, productId: string) => products.get(collectionId, productId)
 
   beforeEach(() => {
     names = { 'c1/bed': 'Bed', 'c1/chair': 'Chair', 'c2/bed': 'Other bed' }

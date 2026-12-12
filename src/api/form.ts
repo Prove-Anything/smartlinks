@@ -13,7 +13,11 @@ export namespace form {
    * @param formId – The form identifier
    * @param admin – If true, use admin endpoint; otherwise, use public
    */
-  export async function get<T = any>(collectionId: string, formId: string, admin?: boolean): Promise<Form<T>> {
+  export async function get<T = any>(collectionId: string, formId: string): Promise<Form<T>> {
+    return _get<T>(false, collectionId, formId)
+  }
+
+  async function _get<T = any>(admin: boolean, collectionId: string, formId: string): Promise<Form<T>> {
     const base = admin ? '/admin' : '/public';
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
     return request<Form<T>>(path);
@@ -33,7 +37,11 @@ export namespace form {
    * while (page.nextCursor) page = await form.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, admin?: boolean, options: ListOptions = {}): Promise<ListResult<any>> {
+  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
+    return _list(false, collectionId, options)
+  }
+
+  async function _list(admin: boolean, collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
     const base = admin ? '/admin' : '/public';
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/form${listQuery({ limit: options.limit, cursor: options.cursor })}`;
     return request<ListResult<any>>(path);
@@ -70,5 +78,21 @@ export namespace form {
   export async function remove(collectionId: string, formId: string): Promise<Deleted> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
     return del<Deleted>(path);
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link form.get} through the admin route. */
+    export async function get<T = any>(collectionId: string, formId: string): Promise<Form<T>> {
+      return _get<T>(true, collectionId, formId)
+    }
+
+    /** {@link form.list} through the admin route. */
+    export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
+      return _list(true, collectionId, options)
+    }
   }
 }

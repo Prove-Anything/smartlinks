@@ -324,7 +324,7 @@ class AppManager {
     
     // Fetch context data
     const collection = await smartlinks.collection.get('acme-wines');
-    const product = await smartlinks.product.get('wine-123');
+    const product = await smartlinks.products.get('wine-123');
     
     // Determine admin status
     try {

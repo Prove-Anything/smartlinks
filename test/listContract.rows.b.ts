@@ -31,8 +31,8 @@ export const ROWS_B: Row[] = [
   { name: 'comms.queryRecipientIds', call: (o) => SL.comms.queryRecipientIds(C, { broadcastId: 'b1', ...o }), opts: { from: DAY, to: END } },
 
   // ── conditions.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'conditions.list', call: (o) => SL.conditions.list(C, false, o) },
-  { name: 'conditions.list (admin)', call: (o) => SL.conditions.list(C, true, o) },
+  { name: 'conditions.list', call: (o) => SL.conditions.list(C, o) },
+  { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list(C, o) },
 
   // ── contact.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'contact.findDuplicates', call: (o) => SL.contact.findDuplicates(C, o) },

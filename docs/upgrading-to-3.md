@@ -90,7 +90,8 @@ name taken from one of those). A variable of your own called `product` is never 
 |---|---|
 | Calls that only changed name: `product.get` → `products.get`, `jobs.listJobs` → `jobs.list`, with the import | Every removed call, with what replaces it, and options that went |
 | Renamed types, with their imports | Every call to a list whose result changed, and any option it passes that is gone |
-| The argument that went from `collection.list` and `authKit.list` | Every call to a list that used to return everything, until it is decided |
+| The admin flag: `products.get(id, pid, true)` → `products.admin.get(id, pid)`, and a `false` dropped | Every call to a list that used to return everything, until it is decided |
+| The argument that went from `collection.list`, `authKit.list` and the one-route calls | An admin flag passed as a variable, to choose by hand |
 | `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
 | | Old `attestation` writes, to leave alone |
 | | Every delete whose answer is read where it is made |
@@ -248,7 +249,11 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `appConfiguration.deleteDataItem` | `appConfiguration.removeDataItem` | Deleting is `remove` in every namespace. |
 | `appConfiguration.getWidgets` | `appConfiguration.listWidgets` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `userAppData.deleteConfig` | `userAppData.removeConfig` | Deleting is `remove` in every namespace. |
-| `asset.deleteAdmin` | `asset.removeAdmin` | Deleting is `remove` in every namespace. |
+| `asset.deleteAdmin` | `asset.admin.remove` | Deleting is `remove` in every namespace, and the business's asset calls are in `asset.admin`. |
+| `asset.listAdmin` | `asset.admin.list` | The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.getAdmin` | `asset.admin.get` | The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.updateAdmin` | `asset.admin.update` | The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.restoreAdmin` | `asset.admin.restore` | The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`. |
 | `authKit.deleteAccount` | `authKit.removeAccount` | Deleting is `remove` in every namespace. |
 | `claimSet.getAll` | `claimSet.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `claimSet.getAllTags` | `claimSet.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
@@ -305,7 +310,7 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | SDK 2 | Do this instead |
 |---|---|
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
-| `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `asset.listAdmin` returns: the list is `items`. |
+| `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `asset.admin.list` returns: the list is `items`. |
 | `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.listTools` returns: the list is `items`. |
 | `ai.generateContent` | Use `ai.chat.completions.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.create(collectionId, { messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
@@ -382,6 +387,78 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 
 <!-- upgrade-table:names:end -->
 
+## The admin flag
+
+In SDK 2 a function that can be called both ways took `true` at the end (or in the middle) for the admin
+route: `app.records.list(collectionId, appId, params, true)`. Nothing in the name said which you got, and
+the default was not the same everywhere (`bookings.get` was public without it, `bookings.list` admin).
+
+In SDK 3 the plain function is the public one, and the admin one is its twin in `.admin`, the way
+`memberships.admin` and `payments.admin` already were:
+
+```ts
+await app.records.list(collectionId, appId, params)        // public: what a visitor may see
+await app.records.admin.list(collectionId, appId, params)  // the business's own view
+```
+
+- `smartlinks-upgrade --write` moves every call that passes `true`, and drops a `false`. A call with no
+  flag was the public one and stays as it is. A flag passed as a variable (`list(…, isAdmin)`) it
+  lists, to choose by hand.
+- A call that was missed still works the way it did: the plain function is the public one, as the
+  call without a flag always was. In TypeScript a `true` left behind is one argument too many, so the
+  type-check finds it. In JavaScript it is ignored and the call goes to the public route: search for
+  `, true)` on these functions if the app has JavaScript files.
+- Where a call only has one route, the flag just went: `app.records.remove`, `app.cases.remove`,
+  `app.threads.remove` and the three `aggregate` calls are admin only, `bookings.list` and
+  `bookings.update` too; `app.threads.removeReply` is public only. These are under
+  [Options that went](#options-that-went).
+- The business's asset calls moved the same way: `asset.listAdmin` is `asset.admin.list`, and
+  `getAdmin`, `updateAdmin`, `removeAdmin` and `restoreAdmin` likewise.
+- An app that uses `@proveanything/smartlinks-utils-ui` needs 2.0.15 or later: older versions pass the
+  flag, so on SDK 3 their admin screens would make public calls. `smartlinks-upgrade` names an older one
+  under "Packages to update first".
+
+<!-- upgrade-table:admin:start -->
+34 functions. `smartlinks-upgrade --write` moves a call that passes `true`.
+
+| SDK 2, with `true` | SDK 3 |
+|---|---|
+| `collection.get` | `collection.admin.get` |
+| `collection.getSettings` | `collection.admin.getSettings` |
+| `products.get` | `products.admin.get` |
+| `products.list` | `products.admin.list` |
+| `products.query` | `products.admin.query` |
+| `products.listAssets` | `products.admin.listAssets` |
+| `proof.get` | `proof.admin.get` |
+| `form.get` | `form.admin.get` |
+| `form.list` | `form.admin.list` |
+| `conditions.list` | `conditions.admin.list` |
+| `conditions.get` | `conditions.admin.get` |
+| `app.cases.create` | `app.cases.admin.create` |
+| `app.cases.list` | `app.cases.admin.list` |
+| `app.cases.get` | `app.cases.admin.get` |
+| `app.cases.update` | `app.cases.admin.update` |
+| `app.threads.create` | `app.threads.admin.create` |
+| `app.threads.list` | `app.threads.admin.list` |
+| `app.threads.get` | `app.threads.admin.get` |
+| `app.threads.update` | `app.threads.admin.update` |
+| `app.threads.reply` | `app.threads.admin.reply` |
+| `app.records.create` | `app.records.admin.create` |
+| `app.records.list` | `app.records.admin.list` |
+| `app.records.get` | `app.records.admin.get` |
+| `app.records.update` | `app.records.admin.update` |
+| `app.records.match` | `app.records.admin.match` |
+| `app.records.resolveAll` | `app.records.admin.resolveAll` |
+| `bookings.create` | `bookings.admin.create` |
+| `bookings.get` | `bookings.admin.get` |
+| `bookings.confirm` | `bookings.admin.confirm` |
+| `bookings.cancel` | `bookings.admin.cancel` |
+| `bookings.move` | `bookings.admin.move` |
+| `bookings.freebusy` | `bookings.admin.freebusy` |
+| `bookings.slots.list` | `bookings.slots.admin.list` |
+| `bookings.slots.get` | `bookings.slots.admin.get` |
+<!-- upgrade-table:admin:end -->
+
 ## Options that went
 
 These options were accepted by SDK 2 and did nothing, or only worked for an admin. SDK 3's types no
@@ -390,10 +467,19 @@ longer have them.
 <!-- upgrade-table:options:start -->
 | Function | Option | Why, and what to do |
 |---|---|---|
-| `asset.list` | `mimeTypePrefix` | No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.listAdmin` with `assetType`. |
+| `asset.list` | `mimeTypePrefix` | No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.admin.list` with `assetType`. |
 | `authKit.list` | `admin (the argument)` | There is no public list of AuthKit configs, so the call without `true` always failed. Call `authKit.list(collectionId)`. |
 | `bookings.mine` | `contactId` | `mine` is always the caller's own bookings. To list a contact's bookings as an admin use `bookings.list`. |
 | `collection.list` | `admin (the argument)` | There is no public list of collections, so `collection.list(false)` always failed. Call `collection.list()`: it lists the collections the signed-in user can work on. |
+| `app.cases.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.cases.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.removeReply` | `admin (the argument)` | There is no admin route for this, so the call with `true` always failed. It always uses the public route now: drop the `true`. |
+| `app.records.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.records.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.list` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.update` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
 | `comms.queryRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.recipients`. |
 | `containers.publicList` | `status` | The public list is always the active containers. |
 | `containers.publicList` | `ref` | The public list never filtered by ref. |
@@ -529,6 +615,8 @@ Search for these by hand (or let the Forge step do it):
 - A delete's answer read in JavaScript, or through `any`: `res.success`, `res.ok`, or the record that
   was deleted. The upgrade report lists each place that reads one.
 - `window.SL` used directly in a v8 build.
+- An admin flag left on a call in JavaScript, or through `any`: `app.records.update(…, true)` runs as
+  the public call. Use `app.records.admin.update(…)`.
 
 ## What hasn't changed
 
@@ -544,7 +632,7 @@ Search for these by hand (or let the Forge step do it):
 ## Every list that changed
 
 <!-- upgrade-table:lists:start -->
-156 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
+167 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
@@ -553,15 +641,20 @@ Search for these by hand (or let the Forge step do it):
 | `ai.skills.list` | `SkillsListResponse { skills }` | `ListResult<SkillDescriptor>` | always whole |
 | `analytics.admin.events` | `{ source, limit, offset, sort, count, rows }` | `ListResult<Record<string, any>> & { source, sort }` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.cases.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.options.get` | `{ items, version, mode, total? } | { unchanged: true, version }` | `(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }` | now `limit`, `cursor`; **one page now** |
 | `app.records.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.records.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.records.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
+| `app.records.admin.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
 | `app.records.resolveAll` | `{ records, total, context, truncated }` | `ListResult<ResolveAllEntry> & { context, truncated }` | now `cursor`, `limit` |
+| `app.records.admin.resolveAll` | `{ records, total, context, truncated }` | `ListResult<ResolveAllEntry> & { context, truncated }` | now `cursor`, `limit` |
 | `app.threads.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppThread>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.threads.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppThread>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `appConfiguration.listData` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `appConfiguration.listWidgets` | `{ apps }` | `ListResult<CollectionAppWidget>` | always whole |
 | `asset.list` | `Asset[]` | `ListResult<Asset>` | no `offset`; now `cursor`, `limit`; **one page now** |
-| `asset.listAdmin` | `AdminListAssetsResponse { data, total, limit, offset }` | `ListResult<Asset>` | no `offset`, `sort`, `order`; now `cursor`, `orderBy` |
+| `asset.admin.list` | `AdminListAssetsResponse { data, total, limit, offset }` | `ListResult<Asset>` | no `offset`, `sort`, `order`; now `cursor`, `orderBy` |
 | `asset.listForCollection` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
 | `asset.listForProduct` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
 | `asset.listForProof` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
@@ -578,6 +671,7 @@ Search for these by hand (or let the Forge step do it):
 | `bookings.list` | `PaginatedResponse<Booking> = { data, pagination: { total, limit, offset, hasMore } }` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.mine` | `PaginatedResponse<Booking>` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.slots.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `bookings.slots.admin.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `broadcasts.list` | `BroadcastList = { items, limit, offset }` | `ListResult<BroadcastRecord>` | no `offset`; now `cursor` |
 | `broadcasts.recipients` | `{ items, total, limit, offset, note? }` | `ListResult<Recipient> & { note?: string } (with count)` | no `offset`; now `cursor` |
 | `claimSet.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
@@ -591,6 +685,7 @@ Search for these by hand (or let the Forge step do it):
 | `comms.queryByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
 | `comms.queryRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
 | `conditions.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
+| `conditions.admin.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
 | `config.listProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
 | `contact.findDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
@@ -617,6 +712,7 @@ Search for these by hand (or let the Forge step do it):
 | `facets.query` | `FacetQueryResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
 | `files.list` | `{ ok: true, files: FileRecord[] }` | `ListResult<FileRecord>` | now `cursor`, `limit` |
 | `form.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `form.admin.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `functions.list` | `FunctionListResponse { functions }` | `ListResult<FunctionListEntry>` | always whole |
 | `integrations.getHealth` | `IntegrationHealth { flows, summary }` | `ListResult<FlowHealth> & { summary }` | always whole |
 | `integrations.listConnectorActions` | `{ actions }` | `ListResult<{ name, title, description?, visibility, input?, output? }>` | always whole |
@@ -663,8 +759,11 @@ Search for these by hand (or let the Forge step do it):
 | `partner.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
 | `payments.admin.intents` | `PaymentList { data, hasMore, next }` | `ListResult<PaymentRecord>` | no `since`, `after`; now `from`, `cursor` |
 | `products.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
+| `products.admin.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
 | `products.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
+| `products.admin.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `products.admin.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `proof.findByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
 | `proof.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
 | `proof.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
@@ -722,7 +821,7 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `appConfiguration.removeConfig` | `void` | `Deleted` |  |
 | `appConfiguration.removeDataItem` | `void` | `Deleted` |  |
 | `asset.remove` | `void` | `Deleted` |  |
-| `asset.removeAdmin` | `{ deleted: true }` | `Deleted` |  |
+| `asset.admin.remove` | `{ deleted: true }` | `Deleted` |  |
 | `attestation.remove` | `void` | `Deleted` | The types said nothing came back; the record did. Now `{ id, deleted: true }`. |
 | `authKit.remove` | `void` | `Deleted` |  |
 | `authKit.removeAccount` | `SuccessResponse` | `Deleted` | SDK 2 sent this as a POST, which the API has no route for, so the call could not succeed. It is a DELETE now and works. `id` is the account's user id. |

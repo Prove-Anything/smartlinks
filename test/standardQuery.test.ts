@@ -47,7 +47,7 @@ describe('the standard query', () => {
   })
 
   test("products' own query keeps its address and its body", async () => {
-    await products.query('c1', { q: 'gin' }, true)
+    await products.admin.query('c1', { q: 'gin' })
     assert.equal(new URL(calls[0].url).pathname, '/api/v1/admin/collection/c1/products/query')
     assert.deepEqual(calls[0].body, { q: 'gin' })
   })

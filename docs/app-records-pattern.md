@@ -41,7 +41,7 @@ await SL.app.records.upsert(collectionId, appId, {
   recordType: 'ingredients',
   scope: { productId: 'prod_abc', variantId: 'var_500ml' }, // server derives the ref
   data: { /* domain payload */ },
-}, /* admin */ true);
+});
 ```
 
 Or, for a rule-targeted record:
@@ -56,7 +56,7 @@ await SL.app.records.upsert(collectionId, appId, {
     ],
   },
   data: { /* domain payload */ },
-}, true);
+});
 ```
 
 `scope` and `facetRule` are **mutually exclusive on save**.
@@ -192,14 +192,14 @@ Neither call requires React or any other framework — wrap them in whatever asy
 >
 > | Function | Public widget | Admin dashboard |
 > |---|---|---|
-> | `app.records.create(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.list(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.get(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.update(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.remove(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.aggregate(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.match(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
-> | `app.records.resolveAll(…, false)` | ✅ default — omit the flag | ✅ pass `true` |
+> | `app.records.create` | ✅ `app.records.create(…)` | ✅ `app.records.admin.create(…)` |
+> | `app.records.list` | ✅ `app.records.list(…)` | ✅ `app.records.admin.list(…)` |
+> | `app.records.get` | ✅ `app.records.get(…)` | ✅ `app.records.admin.get(…)` |
+> | `app.records.update` | ✅ `app.records.update(…)` | ✅ `app.records.admin.update(…)` |
+> | `app.records.match` | ✅ `app.records.match(…)` | ✅ `app.records.admin.match(…)` |
+> | `app.records.resolveAll` | ✅ `app.records.resolveAll(…)` | ✅ `app.records.admin.resolveAll(…)` |
+> | `app.records.remove()` | ❌ admin only — no public path | ✅ |
+> | `app.records.aggregate()` | ❌ admin only — no public path | ✅ |
 > | `app.records.upsert()` | ❌ admin only — no public path | ✅ |
 > | `app.records.bulkUpsert()` | ❌ admin only — no public path | ✅ |
 > | `app.records.bulkDelete()` | ❌ admin only — no public path | ✅ |
@@ -280,7 +280,7 @@ await SL.app.records.upsert(collectionId, appId, {
   scope: { productId },
   data: { /* draft payload */ },
   status: 'draft',
-}, /* admin */ true);
+});
 
 // Publish it
 await SL.app.records.upsert(collectionId, appId, {
@@ -288,7 +288,7 @@ await SL.app.records.upsert(collectionId, appId, {
   scope: { productId },
   data: { /* final payload */ },
   status: 'active',
-}, true);
+});
 ```
 
 **Composes with `startsAt` / `expiresAt`:** a record must satisfy **both** the status check and the time window to be returned to public callers. A record that is `active` but whose `startsAt` is in the future, or whose `expiresAt` has passed, is excluded.
@@ -301,9 +301,9 @@ await SL.app.records.upsert(collectionId, appId, {
 | ---------------------------------------------------------- | ----------------------------------------------------------------- |
 | Importing anything from `@proveanything/smartlinks-utils-ui` in a public widget | That package is React-only and admin-only. Public widgets only use `@proveanything/smartlinks`. |
 | Calling `SL.app.records.list()` and filtering client-side  | `app.records.match()` (singleton) or `app.records.resolveAll()` (collection). The server walks the chain. |
-| Calling `SL.app.records.list(…, true)` from a public widget | Omit the `admin` flag — it defaults to `false`. |
-| Calling `SL.app.records.match(…, true)` from a public widget | Omit the `admin` flag — it defaults to `false`. |
-| Calling `SL.app.records.resolveAll(…, true)` from a public widget | Omit the `admin` flag — it defaults to `false`. |
+| Calling `SL.app.records.admin.list(…)` from a public widget | Use the plain `SL.app.records.list(…)`: it is the public one. |
+| Calling `SL.app.records.admin.match(…)` from a public widget | Use the plain `SL.app.records.match(…)`. |
+| Calling `SL.app.records.admin.resolveAll(…)` from a public widget | Use the plain `SL.app.records.resolveAll(…)`. |
 | Calling `upsert`, `bulkUpsert`, `bulkDelete`, or `previewRule` from widget code | Those are admin-only. Widget code reads data; it never writes records. |
 | Walking the chain by hand with multiple `get` / `list` calls | One `match()` or `resolveAll()` call. The server handles the resolution order including rules. |
 | Treating `facet:key:value` refs as the rule mechanism      | Use `facetRule` (`{ all: [{ facetKey, anyOf: [...] }] }`). Multi-condition, scored by specificity. |

@@ -352,61 +352,6 @@ export namespace asset {
     return del<Deleted>(path)
   }
 
-  // ---------------------------------------------------------------------------
-  // Admin asset management — flat collection-scoped endpoints
-  // Base: /api/admin/collection/:collectionId/assets
-  // ---------------------------------------------------------------------------
-
-  /**
-   * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
-   * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
-   * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
-   * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
-   * `size` or `assetType`).
-   *
-   * @example
-   * ```typescript
-   * let page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
-   * console.log(`${page.count} images`)
-   * while (page.nextCursor) {
-   *   page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
-   * }
-   * ```
-   */
-  export async function listAdmin(options: AdminListAssetsOptions): Promise<ListResult<Asset>> {
-    const qs = listQuery({
-      productId: options.productId,
-      proofId: options.proofId,
-      appId: options.appId,
-      assetType: options.assetType,
-      labels: options.labels,
-      orderBy: options.orderBy,
-      limit: options.limit,
-      cursor: options.cursor,
-      // not a list word here: sent comma-joined, as the route reads it
-      include: options.include && options.include.length ? options.include.join(',') : undefined,
-    })
-    const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`
-    return request<ListResult<Asset>>(path)
-  }
-
-  /**
-   * Get a single asset by ID (admin).
-   */
-  export async function getAdmin(collectionId: string, assetId: string): Promise<Asset> {
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
-    return request<Asset>(path)
-  }
-
-  /**
-   * Update asset metadata (admin). Use `replaceFile` to swap the file.
-   */
-  export async function updateAdmin(options: UpdateAssetOptions): Promise<Asset> {
-    const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
-    const { collectionId: _c, assetId: _a, ...body } = options
-    return put<Asset>(path, body)
-  }
-
   /**
    * Replace the file of an existing asset. The previous file URL is snapshotted
    * into `versions[]` on the asset.
@@ -442,26 +387,6 @@ export namespace asset {
     }
 
     return post<Asset>(path, formData)
-  }
-
-  /**
-   * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
-   * Recoverable via `restoreAdmin` until purge runs.
-   */
-  export async function removeAdmin(options: DeleteAssetOptions): Promise<Deleted> {
-    const params = new URLSearchParams()
-    if (typeof options.graceDays === 'number') params.set('graceDays', String(options.graceDays))
-    const qs = params.toString()
-    const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`
-    return del<Deleted>(path)
-  }
-
-  /**
-   * Restore a soft-deleted asset (clears `deletedAt`).
-   */
-  export async function restoreAdmin(collectionId: string, assetId: string): Promise<Asset> {
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
-    return post<Asset>(path, {})
   }
 
   /**
@@ -735,5 +660,78 @@ export namespace asset {
     const finalizeBody: Record<string, any> = {}
     if (st.n) finalizeBody.name = st.n
     return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody)
+  }
+
+  /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
+  export namespace admin {
+    /**
+     * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
+     * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
+     * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
+     * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
+     * `size` or `assetType`).
+     *
+     * @example
+     * ```typescript
+     * let page = await asset.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
+     * console.log(`${page.count} images`)
+     * while (page.nextCursor) {
+     *   page = await asset.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
+     * }
+     * ```
+     */
+    export async function list(options: AdminListAssetsOptions): Promise<ListResult<Asset>> {
+      const qs = listQuery({
+        productId: options.productId,
+        proofId: options.proofId,
+        appId: options.appId,
+        assetType: options.assetType,
+        labels: options.labels,
+        orderBy: options.orderBy,
+        limit: options.limit,
+        cursor: options.cursor,
+        // not a list word here: sent comma-joined, as the route reads it
+        include: options.include && options.include.length ? options.include.join(',') : undefined,
+      })
+      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`
+      return request<ListResult<Asset>>(path)
+    }
+
+    /**
+     * Get a single asset by ID (admin).
+     */
+    export async function get(collectionId: string, assetId: string): Promise<Asset> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
+      return request<Asset>(path)
+    }
+
+    /**
+     * Update asset metadata (admin). Use `replaceFile` to swap the file.
+     */
+    export async function update(options: UpdateAssetOptions): Promise<Asset> {
+      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
+      const { collectionId: _c, assetId: _a, ...body } = options
+      return put<Asset>(path, body)
+    }
+
+    /**
+     * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
+     * Recoverable via `asset.admin.restore` until purge runs.
+     */
+    export async function remove(options: DeleteAssetOptions): Promise<Deleted> {
+      const params = new URLSearchParams()
+      if (typeof options.graceDays === 'number') params.set('graceDays', String(options.graceDays))
+      const qs = params.toString()
+      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`
+      return del<Deleted>(path)
+    }
+
+    /**
+     * Restore a soft-deleted asset (clears `deletedAt`).
+     */
+    export async function restore(collectionId: string, assetId: string): Promise<Asset> {
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
+      return post<Asset>(path, {})
+    }
   }
 }

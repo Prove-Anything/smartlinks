@@ -94,15 +94,15 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('assets: the admin list pages by limit and cursor and counts; neither list sends a parameter no route reads', async () => {
     const page = answer({ items: [{ id: 'as1', name: 'hero.png' }], nextCursor: 'next-1', count: 41 })
-    const got = await asset.listAdmin({
+    const got = await asset.admin.list({
       collectionId: 'c1', productId: 'p1', proofId: 'pr1', appId: 'gallery', assetType: 'Image', labels: 'hero,banner',
       orderBy: [{ name: 'asc' }], limit: 20, include: ['temporary', 'derived'],
     })
     assert.deepEqual(got, page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset?productId=p1&proofId=pr1&appId=gallery&assetType=Image&labels=hero%2Cbanner&orderBy=name%3Aasc&limit=20&include=temporary%2Cderived'])
-    await asset.listAdmin({ collectionId: 'c1', limit: 20, cursor: 'next-1' })
+    await asset.admin.list({ collectionId: 'c1', limit: 20, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset?limit=20&cursor=next-1'])
-    await asset.listAdmin({ collectionId: 'c1', offset: 20 } as any)
+    await asset.admin.list({ collectionId: 'c1', offset: 20 } as any)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset'], '`offset` is gone: the cursor carries the place')
 
     answer({ items: [{ id: 'as1' }], nextCursor: null })

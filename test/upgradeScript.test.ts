@@ -327,4 +327,72 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/m.ts'), once)
     assert.equal(again.files.length, 0)
   })
+
+  test('the UI package must be a version that makes SDK 3\'s admin calls: one built for SDK 3 but older is named', async () => {
+    const pkg = (version: string) => JSON.stringify({ name: '@proveanything/smartlinks-utils-ui', version, peerDependencies: { '@proveanything/smartlinks': '^2.0.0 || ^3.0.0-0' } })
+    const old = await run({ 'src/p.ts': 'export {}\n', 'node_modules/@proveanything/smartlinks-utils-ui/package.json': pkg('2.0.14') }, { write: false })
+    assert.deepEqual(old.result.packages.map((p: any) => [p.version, p.rangeOk, p.newEnough, p.ok]), [['2.0.14', true, false, false]])
+    assert.match(old.report, /2\.0\.14 is older than 2\.0\.15/)
+    const fresh = await run({ 'src/p.ts': 'export {}\n', 'node_modules/@proveanything/smartlinks-utils-ui/package.json': pkg('2.1.0') }, { write: false })
+    assert.deepEqual(fresh.result.packages.map((p: any) => p.ok), [true])
+    assert.doesNotMatch(fresh.report, /Packages to update first/)
+  })
+
+  test('an argument that went is dropped only where it is a flag: an SDK 3 options object in its place stays', async () => {
+    const src = "import { collection, authKit } from '@proveanything/smartlinks'\nexport const a = (o: any) => collection.list(o)\nexport const b = (c: string, o: any) => authKit.list(c, o)\nexport const d = () => collection.list({ limit: 5 })\n"
+    await run({ 'src/n.ts': src })
+    assert.equal(read('src/n.ts'), src)
+  })
+
+  test('the admin flag: `true` is the function\'s twin in `.admin`, `false` goes, and a flag it cannot read is left to a person', async () => {
+    const { work } = await run({ 'src/o.ts': [
+      "import { app, products, bookings, proof, asset } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, isAdmin: boolean, opts: any, SL: any) {',
+      '  await app.records.list(c, a, { limit: 10 }, true)',
+      '  await app.records.get(c, a, id, false)',
+      '  await app.records.get(c, a, id)',
+      '  await app.records.update(c, a, id, { x: 1 }, isAdmin)',
+      '  await products.list(c, true, { limit: 5 })',
+      '  await products.list(c, opts)',
+      '  await products.list(c, isAdmin)',
+      "  await bookings.get(c, a, id, true, { editToken: 't' })",
+      "  await proof.get(c, 'p', id, true, ['data'])",
+      '  await bookings.list(c, a, {}, true)',
+      '  await app.records.remove(c, a, id, true)',
+      '  await asset.listAdmin({ collectionId: c })',
+      '  await asset.deleteAdmin({ collectionId: c, assetId: id })',
+      '  await SL.app.cases.create(c, a, {}, true)',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/o.ts'), [
+      "import { app, products, bookings, proof, asset } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, isAdmin: boolean, opts: any, SL: any) {',
+      '  await app.records.admin.list(c, a, { limit: 10 })',
+      '  await app.records.get(c, a, id)',
+      '  await app.records.get(c, a, id)',
+      '  await app.records.update(c, a, id, { x: 1 }, isAdmin)',
+      '  await products.admin.list(c, { limit: 5 })',
+      '  await products.list(c, opts)',
+      '  await products.list(c, isAdmin)',
+      "  await bookings.admin.get(c, a, id, { editToken: 't' })",
+      "  await proof.admin.get(c, 'p', id, ['data'])",
+      '  await bookings.list(c, a, {})',
+      '  await app.records.remove(c, a, id)',
+      '  await asset.admin.list({ collectionId: c })',
+      '  await asset.admin.remove({ collectionId: c, assetId: id })',
+      '  await SL.app.cases.admin.create(c, a, {})',
+      '}',
+      '',
+    ].join('\n'))
+    const byHand = work.filter((w) => w.kind === 'by-hand').map((w) => [w.name, w.line, w.to])
+    assert.deepEqual(byHand, [['app.records.update', 6, 'app.records.admin.update'], ['products.list', 9, 'products.admin.list']])
+    // Run again: nothing moves twice, and what is left for a person is still listed.
+    const once = read('src/o.ts')
+    const { upgradeApp } = await load
+    const again = upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/o.ts'), once)
+    assert.equal(again.files.length, 0)
+    assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 2)
+  })
 })

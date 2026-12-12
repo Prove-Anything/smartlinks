@@ -218,7 +218,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     const all = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: null })
     assert.deepEqual(await products.list('c1'), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/products'])
-    await products.list('c1', true)
+    await products.admin.list('c1')
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/products'])
 
     const found = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: 'next-1', count: 31, meta: { source: 'postgres' } })
@@ -229,7 +229,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(last().body, { q: 'gin', limit: 20, cursor: 'next-0' })
 
     const assets = answer({ items: [{ id: 'a1', url: 'https://cdn.test/a1.jpg' }], nextCursor: null })
-    assert.deepEqual(await products.listAssets('c1', 'p1', true), assets)
+    assert.deepEqual(await products.admin.listAssets('c1', 'p1'), assets)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/products/p1/asset'])
   })
 

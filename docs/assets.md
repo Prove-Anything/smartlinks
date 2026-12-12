@@ -146,7 +146,7 @@ or a `cursor`.
 **SDK:**
 
 ```typescript
-let page = await Api.asset.listAdmin({
+let page = await Api.asset.admin.list({
   collectionId: 'my-collection',
   assetType: 'Image',
   labels: 'hero,banner',
@@ -154,7 +154,7 @@ let page = await Api.asset.listAdmin({
 })
 const images = [...page.items]
 while (page.nextCursor) {
-  page = await Api.asset.listAdmin({
+  page = await Api.asset.admin.list({
     collectionId: 'my-collection',
     assetType: 'Image',
     labels: 'hero,banner',
@@ -175,7 +175,7 @@ GET /asset/:assetId
 
 Returns `Asset` or `404`.
 
-**SDK:** `Api.asset.getAdmin(collectionId, assetId)`
+**SDK:** `Api.asset.admin.get(collectionId, assetId)`
 
 ---
 
@@ -198,7 +198,7 @@ PUT /asset/:assetId
 Updates metadata only. Use `/replace` to swap the file.
 
 ```typescript
-await Api.asset.updateAdmin({
+await Api.asset.admin.update({
   collectionId: 'my-collection',
   assetId: 'abc123',
   name: 'New display name',
@@ -240,7 +240,7 @@ DELETE /asset/:assetId?graceDays=30
 Sets `deletedAt` and schedules CDN purge after `graceDays` (default 30). Recoverable until purge.
 
 ```typescript
-await Api.asset.removeAdmin({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
+await Api.asset.admin.remove({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
 ```
 
 ---
@@ -254,7 +254,7 @@ POST /asset/:assetId/restore
 Clears `deletedAt`. Asset becomes active again.
 
 ```typescript
-await Api.asset.restoreAdmin('my-collection', 'abc123')
+await Api.asset.admin.restore('my-collection', 'abc123')
 ```
 
 ---
@@ -384,7 +384,7 @@ two addresses:
 ```
 
 ```typescript
-const hero = await Api.asset.getAdmin('my-collection', heroId)
+const hero = await Api.asset.admin.get('my-collection', heroId)
 const src = hero.assetUrl ?? hero.url   // fall back for outside links and older assets
 ```
 

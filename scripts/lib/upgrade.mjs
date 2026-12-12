@@ -62,8 +62,10 @@ function indexTable(table) {
   const options = new Map() // name → [entries]
   const deletes = new Map() // name → entry: a delete whose answer is { id, deleted: true } now
   const fields = [] // entries about a field of a type: only a person or a type-check finds these
+  const admin = new Map() // name → entry: an admin flag that went; `true` is now the function's twin in `.admin`
   for (const c of table.changes) {
-    if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
+    if (c.kind === 'admin') admin.set(c.name, c)
+    else if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
     else if (c.kind === 'renamed' || c.kind === 'removed') {
       if (c.what === 'field') fields.push(c)
       else removed.set(c.name, c)
@@ -73,7 +75,7 @@ function indexTable(table) {
   }
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
-  return { renames, removed, lists, options, deletes, fields, hold, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  return { renames, removed, lists, options, deletes, fields, hold, admin, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -263,9 +265,12 @@ function analyseFile(ts, checker, sf, idx, rel) {
           const to = idx.renames.get(name)
           const [fromHead, toHead] = [name.split('.')[0], to.split('.')[0]]
           const [fromLast, toLast] = [name.split('.').pop(), to.split('.').pop()]
-          // The last part changed (jobs.listJobs → jobs.list, async.enqueueAsyncJob → jobs.enqueue).
+          // The last part changed (jobs.listJobs → jobs.list, async.enqueueAsyncJob → jobs.enqueue), or became a
+          // path inside the same namespace (asset.listAdmin → asset.admin.list).
           if (p.length > 1 && fromLast !== toLast && ts.isPropertyAccessExpression(node) && node.name.text === fromLast) {
-            edits.push({ start: node.name.getStart(sf), end: node.name.getEnd(), text: toLast })
+            const from = name.split('.'), toParts = to.split('.')
+            const samePrefix = toParts.length >= from.length && from.slice(0, -1).every((part, k) => part === toParts[k])
+            edits.push({ start: node.name.getStart(sf), end: node.name.getEnd(), text: samePrefix ? toParts.slice(from.length - 1).join('.') : toLast })
           }
           // The first part changed: `product` in product.get, or the whole of a type's name.
           let head = node
@@ -282,6 +287,33 @@ function analyseFile(ts, checker, sf, idx, rel) {
             push('by-hand', node, name, { to, note: `Renamed to \`${to}\`, but reached here through another name: rename it by hand.` })
           }
           name = to
+        }
+
+        // The admin flag went. `true` is the function's twin in `.admin` (the flag dropped); `false` or nothing is
+        // the plain function, which is the public one, as before. A flag the script can't read is left to a
+        // person. Run again, a moved call is `x.admin.fn` and a plain one has no flag, so nothing changes twice.
+        const adm = call && idx.admin.get(name)
+        if (adm && call.arguments.length > adm.argument) {
+          const args = call.arguments
+          const a = args[adm.argument]
+          const isTrue = a.kind === ts.SyntaxKind.TrueKeyword
+          const isFalse = a.kind === ts.SyntaxKind.FalseKeyword || (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
+          const dropArg = () => {
+            const k = adm.argument
+            if (k === args.length - 1) edits.push({ start: k > 0 ? args[k - 1].getEnd() : a.getStart(sf), end: a.getEnd(), text: '' })
+            else edits.push({ start: a.getStart(sf), end: args[k + 1].getStart(sf), text: '' })
+          }
+          if (isTrue && ts.isPropertyAccessExpression(node)) {
+            dropArg()
+            edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: 'admin.' })
+            name = adm.to
+          } else if (isFalse) {
+            dropArg()
+          } else if (adm.argument === adm.of - 1 || args.length >= adm.of || (!ts.isObjectLiteralExpression(a) && /admin/i.test(a.getText(sf))) || isTrue) {
+            // The flag is the last parameter (nothing else can be there), the call passes more than the new
+            // function takes, or it reads like a flag. Otherwise it is already the new call's next argument.
+            push('by-hand', node, name, { to: adm.to, note: `The admin flag went. Where this is the admin call, use \`${adm.to}(…)\` without the flag; the plain \`${name}(…)\` is the public one.` })
+          }
         }
 
         const key = name + '@' + node.getStart(sf)
@@ -314,8 +346,15 @@ function analyseFile(ts, checker, sf, idx, rel) {
           }
           for (const opt of idx.options.get(name) || []) {
             if (typeof opt.argument === 'number') {
-              // An argument that went: drop it when it is the last one passed.
-              if (call && call.arguments.length === opt.argument + 1) {
+              // An argument that went (an admin flag): drop it when it is the last one passed. Only a flag is
+              // dropped: in SDK 3 another argument may stand in that place (`collection.list(options)`), and a
+              // second run must leave it alone. A flag that is neither true nor false nor named like one is left
+              // to the type-check, which refuses a boolean where the new call wants something else.
+              const at = call && call.arguments[opt.argument]
+              const isFlag = !!at && (at.kind === ts.SyntaxKind.TrueKeyword || at.kind === ts.SyntaxKind.FalseKeyword || (!ts.isObjectLiteralExpression(at) && /admin/i.test(at.getText(sf))))
+              if (!isFlag) {
+                // nothing to do here
+              } else if (call.arguments.length === opt.argument + 1) {
                 const arg = call.arguments[opt.argument]
                 const from = opt.argument === 0 ? arg.getFullStart() : call.arguments[opt.argument - 1].getEnd()
                 edits.push({ start: from, end: arg.getEnd(), text: '' })
@@ -521,14 +560,25 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) 
     try {
       const pkg = JSON.parse(fs.readFileSync(path.join(appDir, 'node_modules', name, 'package.json'), 'utf8'))
       const range = { ...(pkg.dependencies || {}), ...(pkg.peerDependencies || {}) }['@proveanything/smartlinks']
-      const ok = !range || range === '*' || new RegExp(`(^|[^\\d.])${major}(\\.|\\b)`).test(range) || /^>=/.test(range.trim())
-      result.packages.push({ name, version: pkg.version, range: range || null, ok })
+      const rangeOk = !range || range === '*' || new RegExp(`(^|[^\\d.])${major}(\\.|\\b)`).test(range) || /^>=/.test(range.trim())
+      // The table can also name the first version that calls the SDK this major's way (table.packages).
+      const min = (table.packages || {})[name] || null
+      const newEnough = !min || versionAtLeast(pkg.version, min)
+      result.packages.push({ name, version: pkg.version, range: range || null, min, rangeOk, newEnough, ok: rangeOk && newEnough })
     } catch { /* not installed */ }
   }
 
   result.fields = idx.fields
   result.behaviour = idx.behaviour
   return result
+}
+
+/** True when version `v` is `min` or later (major.minor.patch; a pre-release counts as its release). */
+function versionAtLeast(v, min) {
+  const parts = (x) => String(x).split('-')[0].split('.').map((n) => Number(n) || 0)
+  const a = parts(v), b = parts(min)
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0)
+  return true
 }
 
 // ── the passes ───────────────────────────────────────────────────────────────────────────────────
@@ -644,7 +694,10 @@ export function formatReport(result, { write = false, only = null } = {}) {
   const bad = result.packages.filter((p) => !p.ok)
   if (bad.length && !only) {
     out.push('## Packages to update first', '')
-    for (const p of bad) out.push(`- \`${p.name}\` ${p.version} is built for SDK \`${p.range}\`. Install a version built for SDK ${major}, or it will read the old shapes.`)
+    for (const p of bad) {
+      if (p.rangeOk === false) out.push(`- \`${p.name}\` ${p.version} is built for SDK \`${p.range}\`. Install a version built for SDK ${major}, or it will read the old shapes.`)
+      else out.push(`- \`${p.name}\` ${p.version} is older than ${p.min}, the first that calls SDK ${major} the new way (its admin calls among them). Install ${p.min} or later, or its admin screens will make public calls.`)
+    }
     out.push('')
   }
 

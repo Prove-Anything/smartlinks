@@ -111,7 +111,7 @@ that reads a record, changes part of it and saves the whole wrote the old data b
 
 What this means for an admin app:
 
-- `products.get(collectionId, productId, true)`, `proof.get(..., true)`, `appConfiguration.getConfig({ admin: true })`
+- `products.admin.get(collectionId, productId)`, `proof.admin.get(...)`, `appConfiguration.getConfig({ admin: true })`
   and every other admin read return what the server has now.
 - You no longer need `invalidateCache(...)` before a read that feeds a save or fills an edit form. Calls
   already in your code are harmless.

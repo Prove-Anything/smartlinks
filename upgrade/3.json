@@ -12,6 +12,9 @@
     "to": "v8"
   },
   "guide": "docs/upgrading-to-3.md",
+  "packages": {
+    "@proveanything/smartlinks-utils-ui": "2.0.15"
+  },
   "about": "Every change between SDK 2 and SDK 3, as data. kind: \"renamed\" = the same call under a new name (mechanical: true means a script may rename it: same arguments, same result unless a \"list\" entry for the new name says otherwise); \"removed\" = no like-for-like call, the note says what to do (\"to\" names the nearest replacement); \"option\" = an option or argument that went; \"option\" entries with \"argument\" name the position (0 = first) of an argument a script may drop when it is the last one passed; \"list\" = a function that now returns ListResult<T> = { items, nextCursor, count? } (\"paged\" says whether it takes limit + cursor); \"behaviour\" = something that changes at run time and the compiler cannot see.",
   "hold": [
     {
@@ -255,9 +258,37 @@
     {
       "kind": "renamed",
       "name": "asset.deleteAdmin",
-      "to": "asset.removeAdmin",
+      "to": "asset.admin.remove",
       "mechanical": true,
-      "note": "Deleting is `remove` in every namespace."
+      "note": "Deleting is `remove` in every namespace, and the business's asset calls are in `asset.admin`."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.listAdmin",
+      "to": "asset.admin.list",
+      "mechanical": true,
+      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.getAdmin",
+      "to": "asset.admin.get",
+      "mechanical": true,
+      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.updateAdmin",
+      "to": "asset.admin.update",
+      "mechanical": true,
+      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.restoreAdmin",
+      "to": "asset.admin.restore",
+      "mechanical": true,
+      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
     },
     {
       "kind": "renamed",
@@ -611,6 +642,278 @@
       "note": "The row is a subscription to a plan. `MembershipStatus` (is this person a member, and at what level) keeps its name."
     },
     {
+      "kind": "admin",
+      "name": "collection.get",
+      "to": "collection.admin.get",
+      "argument": 1,
+      "of": 2,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "collection.getSettings",
+      "to": "collection.admin.getSettings",
+      "argument": 2,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "products.get",
+      "to": "products.admin.get",
+      "argument": 2,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "products.list",
+      "to": "products.admin.list",
+      "argument": 1,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "products.query",
+      "to": "products.admin.query",
+      "argument": 2,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "products.listAssets",
+      "to": "products.admin.listAssets",
+      "argument": 2,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "proof.get",
+      "to": "proof.admin.get",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "form.get",
+      "to": "form.admin.get",
+      "argument": 2,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "form.list",
+      "to": "form.admin.list",
+      "argument": 1,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "conditions.list",
+      "to": "conditions.admin.list",
+      "argument": 1,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "conditions.get",
+      "to": "conditions.admin.get",
+      "argument": 2,
+      "of": 3,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.cases.create",
+      "to": "app.cases.admin.create",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.cases.list",
+      "to": "app.cases.admin.list",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.cases.get",
+      "to": "app.cases.admin.get",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.cases.update",
+      "to": "app.cases.admin.update",
+      "argument": 4,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.threads.create",
+      "to": "app.threads.admin.create",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.threads.list",
+      "to": "app.threads.admin.list",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.threads.get",
+      "to": "app.threads.admin.get",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.threads.update",
+      "to": "app.threads.admin.update",
+      "argument": 4,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.threads.reply",
+      "to": "app.threads.admin.reply",
+      "argument": 4,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.create",
+      "to": "app.records.admin.create",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.list",
+      "to": "app.records.admin.list",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.get",
+      "to": "app.records.admin.get",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.update",
+      "to": "app.records.admin.update",
+      "argument": 4,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.match",
+      "to": "app.records.admin.match",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.records.resolveAll",
+      "to": "app.records.admin.resolveAll",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.create",
+      "to": "bookings.admin.create",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.get",
+      "to": "bookings.admin.get",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.confirm",
+      "to": "bookings.admin.confirm",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.cancel",
+      "to": "bookings.admin.cancel",
+      "argument": 3,
+      "of": 5,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.move",
+      "to": "bookings.admin.move",
+      "argument": 4,
+      "of": 6,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.freebusy",
+      "to": "bookings.admin.freebusy",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.slots.list",
+      "to": "bookings.slots.admin.list",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "bookings.slots.get",
+      "to": "bookings.slots.admin.get",
+      "argument": 3,
+      "of": 4,
+      "mechanical": true
+    },
+    {
       "kind": "removed",
       "name": "AblyTokenRequest",
       "to": null,
@@ -624,7 +927,7 @@
       "to": "ListResult<Asset>",
       "mechanical": false,
       "what": "type",
-      "note": "What `asset.listAdmin` returns: the list is `items`."
+      "note": "What `asset.admin.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1169,7 +1472,7 @@
       "name": "asset.list",
       "option": "mimeTypePrefix",
       "mechanical": false,
-      "note": "No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.listAdmin` with `assetType`."
+      "note": "No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.admin.list` with `assetType`."
     },
     {
       "kind": "option",
@@ -1193,6 +1496,78 @@
       "mechanical": true,
       "note": "There is no public list of collections, so `collection.list(false)` always failed. Call `collection.list()`: it lists the collections the signed-in user can work on.",
       "argument": 0
+    },
+    {
+      "kind": "option",
+      "name": "app.cases.remove",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "app.cases.aggregate",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "app.threads.remove",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "app.threads.aggregate",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "app.threads.removeReply",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no admin route for this, so the call with `true` always failed. It always uses the public route now: drop the `true`.",
+      "argument": 4
+    },
+    {
+      "kind": "option",
+      "name": "app.records.remove",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "app.records.aggregate",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "bookings.list",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 3
+    },
+    {
+      "kind": "option",
+      "name": "bookings.update",
+      "option": "admin (the argument)",
+      "mechanical": true,
+      "note": "There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`.",
+      "argument": 4
     },
     {
       "kind": "option",
@@ -1391,6 +1766,22 @@
     },
     {
       "kind": "list",
+      "name": "app.cases.admin.list",
+      "before": "{ data, pagination: { total, limit, offset, hasMore } }",
+      "after": "ListResult<AppCase>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset",
+        "sort"
+      ],
+      "optionsAdded": [
+        "cursor",
+        "orderBy"
+      ],
+      "note": "`sort: 'priority:desc'` becomes `orderBy: [{ priority: 'desc' }]` (fields: createdAt, updatedAt, closedAt, priority, status, category, ref, customId, sourceSystem). `createdAt`, `updatedAt` and `closedAt` keep their names but are now a range object `{ gte, lte }`; the old string form ('gte:2024-01-01' or a bare date) is gone. An option set to an empty string is now left out of the request instead of being sent empty."
+    },
+    {
+      "kind": "list",
       "name": "app.options.get",
       "before": "{ items, version, mode, total? } | { unchanged: true, version }",
       "after": "(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }",
@@ -1421,7 +1812,36 @@
     },
     {
       "kind": "list",
+      "name": "app.records.admin.list",
+      "before": "{ data, pagination: { total, limit, offset, hasMore } }",
+      "after": "ListResult<AppRecord>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset",
+        "sort"
+      ],
+      "optionsAdded": [
+        "cursor",
+        "orderBy"
+      ],
+      "note": "`sort: 'updatedAt:desc'` becomes `orderBy: [{ updatedAt: 'desc' }]` (fields: createdAt, updatedAt, startsAt, expiresAt, status, recordType, ref, customId, sourceSystem, scopeType, scopeId, specificity, label). `createdAt`, `updatedAt`, `startsAt` and `expiresAt` keep their names but are now a range object `{ gte, lte }`; the old string form is gone. `q`, `qFields` and `dataFilter` are unchanged (dataFilter is sent exactly as before). An option set to an empty string is now left out of the request."
+    },
+    {
+      "kind": "list",
       "name": "app.records.match",
+      "before": "{ data, total, strategy }",
+      "after": "ListResult<MatchEntry> & { strategy }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "cursor",
+        "limit"
+      ],
+      "note": "`total` is `count`. `limit` was already in the input. With no `limit` it answers its usual 100 as before. With a `limit`, `nextCursor` is set when there are more: pass it back as `cursor` in the input."
+    },
+    {
+      "kind": "list",
+      "name": "app.records.admin.match",
       "before": "{ data, total, strategy }",
       "after": "ListResult<MatchEntry> & { strategy }",
       "paged": true,
@@ -1447,7 +1867,36 @@
     },
     {
       "kind": "list",
+      "name": "app.records.admin.resolveAll",
+      "before": "{ records, total, context, truncated }",
+      "after": "ListResult<ResolveAllEntry> & { context, truncated }",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "cursor",
+        "limit"
+      ],
+      "note": "`total` is `count`. `limit` was already in the input. With no `limit` it answers its usual 500 as before. With a `limit`, `nextCursor` is set when there are more: pass it back as `cursor`. The API cuts one answer at 1000, so a `limit` above 1000 (the old maximum was 5000) now needs the cursor to get the rest."
+    },
+    {
+      "kind": "list",
       "name": "app.threads.list",
+      "before": "{ data, pagination: { total, limit, offset, hasMore } }",
+      "after": "ListResult<AppThread>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset",
+        "sort"
+      ],
+      "optionsAdded": [
+        "cursor",
+        "orderBy"
+      ],
+      "note": "`sort: 'lastReplyAt:desc'` becomes `orderBy: [{ lastReplyAt: 'desc' }]` (fields: createdAt, updatedAt, lastReplyAt, replyCount, status). `createdAt` and `updatedAt` keep their names but are now a range object `{ gte, lte }`; the old string form is gone. `parentIds` is sent exactly as before (comma-joined). An option set to an empty string is now left out of the request."
+    },
+    {
+      "kind": "list",
+      "name": "app.threads.admin.list",
       "before": "{ data, pagination: { total, limit, offset, hasMore } }",
       "after": "ListResult<AppThread>",
       "paged": true,
@@ -1503,7 +1952,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.listAdmin",
+      "name": "asset.admin.list",
       "before": "AdminListAssetsResponse { data, total, limit, offset }",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -1761,6 +2210,22 @@
     },
     {
       "kind": "list",
+      "name": "bookings.slots.admin.list",
+      "before": "PaginatedResponse<BookingSlot>",
+      "after": "ListResult<BookingSlot> (with count)",
+      "paged": true,
+      "optionsRemoved": [
+        "offset",
+        "sort"
+      ],
+      "optionsAdded": [
+        "cursor",
+        "orderBy"
+      ],
+      "note": "`sort: 'starts_at:asc'` becomes `orderBy: [{ startsAt: 'asc' }]` (fields: startsAt, endsAt, createdAt, updatedAt, status, capacity, ref, customId). `from` / `to` and `available` are unchanged. Server functions (`ctx.sl.bookings.slots.query`) still take `sort` and `offset`."
+    },
+    {
+      "kind": "list",
       "name": "broadcasts.list",
       "before": "BroadcastList = { items, limit, offset }",
       "after": "ListResult<BroadcastRecord>",
@@ -1927,6 +2392,20 @@
     {
       "kind": "list",
       "name": "conditions.list",
+      "before": "SavedCondition[]",
+      "after": "ListResult<SavedCondition>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "Now paged (50 at a time), on both the public and the admin route. The options come after `admin`: conditions.list(collectionId, false, { limit, cursor }).",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "conditions.admin.list",
       "before": "SavedCondition[]",
       "after": "ListResult<SavedCondition>",
       "paged": true,
@@ -2294,6 +2773,20 @@
     {
       "kind": "list",
       "name": "form.list",
+      "before": "any[]",
+      "after": "ListResult<any>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "The options come after `admin`: `form.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
+      "name": "form.admin.list",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -2997,6 +3490,21 @@
     },
     {
       "kind": "list",
+      "name": "products.admin.list",
+      "before": "ProductResponse[]",
+      "after": "ListResult<ProductResponse>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor",
+        "expand"
+      ],
+      "note": "list(collectionId, admin?, options?). No longer every product in one answer: 50 at a time, follow nextCursor (or use all() / each()). To pass options on the public route give `false` (or undefined) for admin: list(c, false, { limit }). New: expand: ['facets'] returns each product's facets as full values (the route's expandFacets, which the SDK never sent before).",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
       "name": "products.listAssets",
       "before": "unknown",
       "after": "ListResult<AssetResponse>",
@@ -3011,7 +3519,52 @@
     },
     {
       "kind": "list",
+      "name": "products.admin.listAssets",
+      "before": "unknown",
+      "after": "ListResult<AssetResponse>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "listAssets(collectionId, productId, admin?, options?). Now paged (50 at a time): follow nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "list",
       "name": "products.query",
+      "before": "{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }",
+      "after": "ListResult<ProductResponse> & { meta?: ProductQueryMeta }",
+      "paged": true,
+      "optionsRemoved": [
+        "page.limit",
+        "page.offset",
+        "page.cursor",
+        "query.search",
+        "sort",
+        "query.createdAfter",
+        "query.createdBefore",
+        "query.updatedAfter",
+        "query.updatedBefore"
+      ],
+      "optionsAdded": [
+        "limit",
+        "cursor",
+        "q",
+        "orderBy",
+        "createdAt",
+        "updatedAt",
+        "expand"
+      ],
+      "typesRemoved": [
+        "ProductQueryResponse"
+      ],
+      "note": "The nested `page` option is gone: `limit` and `cursor` go at the top level of the body. `page.total` is `count`. The standard words sit at the top of the body, beside limit and cursor: q (was query.search); orderBy: [{ updatedAt: 'desc' }] (was sort: [{ field, direction }]); createdAt / updatedAt: { gte, lte } (were query.createdAfter/Before, query.updatedAfter/Before); expand: ['facets'] (the route's expandFacets, never in the SDK type). The old names are refused by the API. orderBy fields: id, name, status, category, type, schemaType, sku, gtin, createdAt, updatedAt, sortOrder, groupKey. query.status / productIds / sku / gtin / facetEquals and includeDeleted are unchanged."
+    },
+    {
+      "kind": "list",
+      "name": "products.admin.query",
       "before": "{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }",
       "after": "ListResult<ProductResponse> & { meta?: ProductQueryMeta }",
       "paged": true,
@@ -3687,7 +4240,7 @@
     },
     {
       "kind": "delete",
-      "name": "asset.removeAdmin",
+      "name": "asset.admin.remove",
       "before": "{ deleted: true }",
       "after": "Deleted"
     },

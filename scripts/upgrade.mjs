@@ -2,8 +2,8 @@
 // =============================================================================
 // smartlinks-upgrade — move an app's code to this major of the SDK.
 //
-// It does what is mechanical (a call that only changed name, an argument that went, the manifest's
-// shared-dependency contract) and lists every other place that needs changing, with what to change it
+// It does what is mechanical (a call that only changed name, an argument that went, an admin flag
+// that became the function's twin in `.admin`, the manifest's shared-dependency contract) and lists every other place that needs changing, with what to change it
 // to. It works from upgrade/<major>.json in this package: the same table the guide
 // docs/upgrading-to-<major>.md is filled from.
 //

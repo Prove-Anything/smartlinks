@@ -138,7 +138,7 @@ import { products } from '@proveanything/smartlinks'
 await products.get(collectionId, productId)
 const { items } = await products.list(collectionId)
 await products.query(collectionId, { q: 'cabernet' }) // public
-await products.query(collectionId, { q: 'cabernet' }, true) // admin
+await products.admin.query(collectionId, { q: 'cabernet' }) // admin
 ```
 
 **AI-powered assistant or setup flow**
@@ -213,7 +213,7 @@ The SDK automatically normalizes various server error response formats into a co
 import { SmartlinksApiError, products } from '@proveanything/smartlinks'
 
 try {
-  const item = await products.get('collectionId', 'productId', false)
+  const item = await products.get('collectionId', 'productId')
 } catch (error) {
   if (error instanceof SmartlinksApiError) {
     console.error({
@@ -318,7 +318,7 @@ For complete documentation, see [docs/utils.md](docs/utils.md).
 import { products } from '@proveanything/smartlinks'
 
 // Public fetch
-const item = await products.get('collectionId', 'productId', false)
+const item = await products.get('collectionId', 'productId')
 
 // Admin create/update/delete (requires auth)
 await products.create('collectionId', { name: 'New product' })
@@ -362,7 +362,7 @@ const { items: appAssets } = await asset.list({
 })
 
 // Admin: every asset in the collection, a page at a time, with a total
-const page = await asset.listAdmin({ collectionId, assetType: 'Image', limit: 50 })
+const page = await asset.admin.list({ collectionId, assetType: 'Image', limit: 50 })
 console.log(page.items.length, 'of', page.count, 'next:', page.nextCursor)
 ```
 
@@ -626,7 +626,7 @@ import { initializeApi } from '@proveanything/smartlinks'
 import { collection } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
-const collections = await collection.list(false)
+const collections = await collection.list()
 ```
 
 For a fuller UI example, see `examples/react-demo.tsx`.

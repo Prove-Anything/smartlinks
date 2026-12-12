@@ -185,7 +185,7 @@ export interface FreeTimeSlot {
  * Bookable start times: open hours minus busy time, stepped at `step`, each long enough for
  * `duration` (+ buffers against busy time), not sooner than `minNotice`.
  *
- *   const fb = await bookings.freebusy(collectionId, appId, { resources: ['record:sam'], from, to }, true)
+ *   const fb = await bookings.admin.freebusy(collectionId, appId, { resources: ['record:sam'], from, to })
  *   const times = utils.freeTimes({ hours: samsSchedule, busy: fb.resources[0].busy, from, to, duration: 30 })
  *
  * Start times are aligned to `step` from local midnight in the schedule's timezone (so 30-minute

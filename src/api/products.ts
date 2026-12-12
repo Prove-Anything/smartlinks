@@ -15,11 +15,11 @@ import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
 export namespace products {
-  export async function get(
-    collectionId: string,
-    productId: string,
-    admin?: boolean
-  ): Promise<ProductResponse> {
+  export async function get(collectionId: string, productId: string): Promise<ProductResponse> {
+    return _get(false, collectionId, productId)
+  }
+
+  async function _get(admin: boolean, collectionId: string, productId: string): Promise<ProductResponse> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`
     return request<ProductResponse>(path)
@@ -36,20 +36,20 @@ export namespace products {
    *
    * @example
    * ```typescript
-   * let page = await products.list(collectionId, false, { limit: 50 })
+   * let page = await products.list(collectionId, { limit: 50 })
    * while (page.nextCursor) {
-   *   page = await products.list(collectionId, false, { limit: 50, cursor: page.nextCursor })
+   *   page = await products.list(collectionId, { limit: 50, cursor: page.nextCursor })
    * }
    *
    * // Admin, with full facet values
-   * const { items } = await products.list(collectionId, true, { expand: ['facets'] })
+   * const { items } = await products.admin.list(collectionId, { expand: ['facets'] })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    admin?: boolean,
-    options: ListOptions & { expand?: Array<'facets'> } = {}
-  ): Promise<ListResult<ProductResponse>> {
+  export async function list(collectionId: string, options: ListOptions & { expand?: Array<'facets'> } = {}): Promise<ListResult<ProductResponse>> {
+    return _list(false, collectionId, options)
+  }
+
+  async function _list(admin: boolean, collectionId: string, options: ListOptions & { expand?: Array<'facets'> } = {}): Promise<ListResult<ProductResponse>> {
     const base = admin ? '/admin' : '/public'
     const qs = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand })
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products${qs}`
@@ -113,14 +113,14 @@ export namespace products {
    * })
    *
    * // Admin query (authenticated)
-   * await products.query(collectionId, { q: 'cabernet' }, true)
+   * await products.admin.query(collectionId, { q: 'cabernet' })
    * ```
    */
-  export async function query(
-    collectionId: string,
-    body: ProductQueryRequest,
-    admin?: boolean
-  ): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+  export async function query(collectionId: string, body: ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+    return _query(false, collectionId, body)
+  }
+
+  async function _query(admin: boolean, collectionId: string, body: ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/query`
     return post<ListResult<ProductResponse> & { meta?: ProductQueryMeta }>(path, body)
@@ -181,12 +181,11 @@ export namespace products {
    * }
    * ```
    */
-  export async function listAssets(
-    collectionId: string,
-    productId: string,
-    admin?: boolean,
-    options: ListOptions = {}
-  ): Promise<ListResult<AssetResponse>> {
+  export async function listAssets(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AssetResponse>> {
+    return _listAssets(false, collectionId, productId, options)
+  }
+
+  async function _listAssets(admin: boolean, collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AssetResponse>> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<AssetResponse>>(path)
@@ -258,5 +257,31 @@ export namespace products {
   ): Promise<unknown> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/createClaim`
     return post<unknown>(path, body)
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link products.get} through the admin route. */
+    export async function get(collectionId: string, productId: string): Promise<ProductResponse> {
+      return _get(true, collectionId, productId)
+    }
+
+    /** {@link products.list} through the admin route. */
+    export async function list(collectionId: string, options: ListOptions & { expand?: Array<'facets'> } = {}): Promise<ListResult<ProductResponse>> {
+      return _list(true, collectionId, options)
+    }
+
+    /** {@link products.query} through the admin route. */
+    export async function query(collectionId: string, body: ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+      return _query(true, collectionId, body)
+    }
+
+    /** {@link products.listAssets} through the admin route. */
+    export async function listAssets(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AssetResponse>> {
+      return _listAssets(true, collectionId, productId, options)
+    }
   }
 }

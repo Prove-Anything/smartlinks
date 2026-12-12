@@ -41,6 +41,14 @@ function names() {
   return out
 }
 
+function admin() {
+  const all = rows('admin')
+  const out = [`${all.length} functions. \`smartlinks-upgrade --write\` moves a call that passes \`true\`.`, '',
+    '| SDK 2, with `true` | SDK 3 |', '|---|---|']
+  for (const c of all) out.push(`| ${code(c.name)} | ${code(c.to)} |`)
+  return out
+}
+
 function options() {
   const out = ['| Function | Option | Why, and what to do |', '|---|---|---|']
   for (const c of rows('option')) out.push(`| ${code(c.name)} | ${code(c.option)} | ${cell(c.note)} |`)
@@ -82,6 +90,7 @@ function fill(text, name, lines) {
 
 let after = before
 after = fill(after, 'names', names())
+after = fill(after, 'admin', admin())
 after = fill(after, 'options', options())
 after = fill(after, 'lists', lists())
 after = fill(after, 'deletes', deletes())
@@ -91,5 +100,5 @@ if (check) {
   console.log(`docs/upgrading-to-${major}.md matches upgrade/${major}.json`)
 } else {
   fs.writeFileSync(guidePath, after)
-  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists, ${rows('delete').length} deletes`)
+  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('admin').length} admin, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists, ${rows('delete').length} deletes`)
 }

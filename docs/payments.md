@@ -162,7 +162,7 @@ payer's browser: one **app record of type `payment`** per payment, in your app (
 ```typescript
 import { app, type AppPaymentRecordData } from '@proveanything/smartlinks'
 
-const page = await app.records.list(collectionId, 'tap-to-donate', { recordType: 'payment' }, true)
+const page = await app.records.admin.list(collectionId, 'tap-to-donate', { recordType: 'payment' })
 for (const r of page.data) {
   const p = r.data as AppPaymentRecordData   // amounts in pence: p.amount, p.amountRefunded, p.fee
   console.log(r.status, p.paymentIntentId, p.amount - p.amountRefunded, p.metadata.campaignId)

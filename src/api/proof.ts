@@ -56,13 +56,11 @@ export namespace proof {
    * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
    * Both public and admin endpoints now include productId in the path.
    */
-  export async function get(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    admin?: boolean,
-    include?: string[]
-  ): Promise<ProofResponse> {
+  export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
+    return _get(false, collectionId, productId, proofId, include)
+  }
+
+  async function _get(admin: boolean, collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
     const base = admin ? '/admin' : '/public'
     const qp = include && include.length ? `?include=${encodeURIComponent(include.join(','))}` : ''
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}${qp}`
@@ -520,5 +518,16 @@ export namespace proof {
     proofId: string
   ): Promise<{ transfer: ProofTransfer | null }> {
     return request<{ transfer: ProofTransfer | null }>(transferBase(collectionId, productId, proofId))
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link proof.get} through the admin route. */
+    export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
+      return _get(true, collectionId, productId, proofId, include)
+    }
   }
 }

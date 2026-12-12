@@ -38,7 +38,11 @@ export namespace collection {
    * @returns Promise resolving to a CollectionResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function get(collectionId: string, admin?: boolean): Promise<CollectionResponse> {
+  export async function get(collectionId: string): Promise<CollectionResponse> {
+    return _get(false, collectionId)
+  }
+
+  async function _get(admin: boolean, collectionId: string): Promise<CollectionResponse> {
     const base = admin ? '/admin/collection' : '/public/collection';
     const path = `${base}/${encodeURIComponent(collectionId)}`;
     return request<CollectionResponse>(path);
@@ -193,7 +197,11 @@ export namespace collection {
    *   holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects
    *   (the server answers nothing for it), so catch that where the group may be missing.
    */
-  export async function getSettings<T = any>(collectionId: string, settingGroup: string, admin?: boolean): Promise<SettingsGroup<T>> {
+  export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
+    return _getSettings<T>(false, collectionId, settingGroup)
+  }
+
+  async function _getSettings<T = any>(admin: boolean, collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
     const base = admin ? '/admin/collection' : '/public/collection'
     const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
     return request<SettingsGroup<T>>(path)
@@ -383,5 +391,21 @@ export namespace collection {
       accessLevel: input.access,
       consoleOrigin
     })
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link collection.get} through the admin route. */
+    export async function get(collectionId: string): Promise<CollectionResponse> {
+      return _get(true, collectionId)
+    }
+
+    /** {@link collection.getSettings} through the admin route. */
+    export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
+      return _getSettings<T>(true, collectionId, settingGroup)
+    }
   }
 }

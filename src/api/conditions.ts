@@ -41,7 +41,11 @@ export namespace conditions {
    * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, admin = false, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
+  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
+    return _list(false, collectionId, options)
+  }
+
+  async function _list(admin: boolean, collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
     return request<ListResult<SavedCondition>>(`${admin ? adm(collectionId) : pub(collectionId)}${listQuery(options)}`)
   }
 
@@ -53,7 +57,11 @@ export namespace conditions {
    * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
    * ```
    */
-  export async function get(collectionId: string, conditionId: string, admin = false): Promise<SavedCondition> {
+  export async function get(collectionId: string, conditionId: string): Promise<SavedCondition> {
+    return _get(false, collectionId, conditionId)
+  }
+
+  async function _get(admin: boolean, collectionId: string, conditionId: string): Promise<SavedCondition> {
     return request<SavedCondition>(`${admin ? adm(collectionId) : pub(collectionId)}/${encodeURIComponent(conditionId)}`)
   }
 
@@ -81,5 +89,21 @@ export namespace conditions {
   /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
   export async function remove(collectionId: string, conditionId: string): Promise<Deleted> {
     return del<Deleted>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
+  }
+
+  /**
+   * The same calls through the admin route: the business's own view and actions (Studio, an app's
+   * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+   */
+  export namespace admin {
+    /** {@link conditions.list} through the admin route. */
+    export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
+      return _list(true, collectionId, options)
+    }
+
+    /** {@link conditions.get} through the admin route. */
+    export async function get(collectionId: string, conditionId: string): Promise<SavedCondition> {
+      return _get(true, collectionId, conditionId)
+    }
   }
 }

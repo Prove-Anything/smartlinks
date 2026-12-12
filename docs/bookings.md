@@ -88,23 +88,23 @@ stored on a slot.
 ## Appointments — exclusive time on a resource
 
 ```ts
-await bookings.create(collectionId, appId, {
+await bookings.admin.create(collectionId, appId, {
   resourceType: 'record', resourceId: 'staff-sam',
   startsAt: '2026-11-03T10:00:00Z', endsAt: '2026-11-03T10:30:00Z',
   bufferAfter: 15,             // admin: blocks 10:30–10:45 too (clean-up); the booking still shows 10:00–10:30
-}, true)
+})
 ```
 
 Several resources at once — all-or-nothing:
 
 ```ts
-await bookings.create(collectionId, appId, {
+await bookings.admin.create(collectionId, appId, {
   startsAt, endsAt,
   allocations: [
     { resourceType: 'record', resourceId: 'stylist-jo' },
     { resourceType: 'record', resourceId: 'chair-2' },
   ],
-}, true)
+})
 ```
 
 A pool with no fixed times (3 kayaks, bookable any time) is three resources; your app picks a free one.
@@ -131,7 +131,7 @@ const schedule = {
   overrides: [{ from: '2026-12-24', to: '2026-12-28', hours: [] }, { date: '2026-11-07', hours: [{ start: '10:00', end: '13:00' }] }],
 }
 
-const fb = await bookings.freebusy(collectionId, appId, { resources: ['record:staff-sam'], from, to }, true)
+const fb = await bookings.admin.freebusy(collectionId, appId, { resources: ['record:staff-sam'], from, to })
 const times = utils.freeTimes({
   hours: schedule, busy: fb.resources[0].busy,
   from, to, duration: 30, step: 30, bufferAfter: 15, minNotice: 240,
@@ -154,8 +154,9 @@ booked. It's collection-wide: a resource is busy whichever app booked it.
 Exactly like records, cases and threads:
 
 - **Admin calls are unconditional** — Studio users, and **your app's own server functions** (they call
-  the admin routes with your app's authority). Pass `admin = true`.
-- **Public calls** (`admin = false`, the default for `create`) follow your app's config in
+  the admin routes with your app's authority). Use the call's twin in `bookings.admin`
+  (`bookings.admin.create`, `bookings.admin.get`, …).
+- **Public calls** (the plain `bookings.create`, `bookings.get`, …) follow your app's config in
   `sites/{collectionId}/apps/{appId}` (`POST /admin/collection/:cId/apps/:appId`). With no config,
   **public booking is refused** — only admins (and your functions) can book.
 
@@ -240,8 +241,8 @@ await bookings.cancel(collectionId, appId, bookingId)
 const { items: mine } = await bookings.mine(collectionId, appId, { from: new Date() })
 
 // Guest, with the token from create
-const b = await bookings.get(collectionId, appId, bookingId, false, { editToken })
-await bookings.move(collectionId, appId, bookingId, { slotId: other.id }, false, { editToken })
+const b = await bookings.get(collectionId, appId, bookingId, { editToken })
+await bookings.move(collectionId, appId, bookingId, { slotId: other.id }, { editToken })
 ```
 
 ### `publicRead.bookings.freebusy`
@@ -345,7 +346,7 @@ formatted as `{{ booking.payment.totalText }}`, `{{ booking.payment.lines }}`.
 
 **3. Bookings that need approval** (the rules book as `pending`): nobody pays for a booking they don't
 have yet. `checkout` keeps the place and fixes the price, `checkoutUrl: null, request: true`. When
-staff confirm it (`bookings.confirm(…, true)`), it becomes a hold until the pay-by time and
+staff confirm it (`bookings.admin.confirm(…)`), it becomes a hold until the pay-by time and
 `booking.payment_requested` fires: put `{{ booking.payment.link }}` and `{{ booking.payment.payByText }}`
 in that flow's email. The link goes straight to Stripe; an app with its own pay page calls
 `bookings.pay(collectionId, appId, bookingId, token)`. Unpaid by then, the place goes back. Staff can
@@ -594,21 +595,22 @@ smartlinks.host, a domain it connected), so send the page the person booked on.
 
 ## API reference
 
-All take `(collectionId, appId, …)`; `admin` is the last parameter where both exist.
+All take `(collectionId, appId, …)`. Where a call can be made both ways, the plain function is the
+public one and `bookings.admin.<call>` (or `bookings.slots.admin.<call>`) the admin one.
 
 | Call | Admin | Public |
 |---|---|---|
-| `bookings.create(input, admin?)` | any status, any field | per `publicCreate.bookings` |
+| `bookings.create(input)` / `bookings.admin.create(input)` | any status, any field | per `publicCreate.bookings` |
 | `bookings.list(params?)` | ✓ | — (use `mine`) |
 | `bookings.mine(params?)` | — | signed-in booker |
-| `bookings.get(id, admin?, { editToken }?)` | ✓ | booker / token |
+| `bookings.get(id, { editToken }?)` / `bookings.admin.get(id)` | ✓ | booker / token |
 | `bookings.update(id, input)` | ✓ | — |
-| `bookings.confirm / cancel / move(…, admin?, { editToken }?)` | ✓ | per `ownerActions.bookings` |
+| `bookings.confirm / cancel / move(…, { editToken }?)`, and in `bookings.admin` | ✓ | per `ownerActions.bookings` |
 | `bookings.extendHold / complete / noShow` | ✓ | — |
-| `bookings.freebusy(q, admin?)` | ✓ | if `publicRead.bookings.freebusy` |
+| `bookings.freebusy(q)` / `bookings.admin.freebusy(q)` | ✓ | if `publicRead.bookings.freebusy` |
 | `bookings.message(input)` | ✓ | — |
 | `bookings.slots.create / createMany / update / remove / cancel` | ✓ | — |
-| `bookings.slots.list / get(…, admin?)` | ✓ | open, public slots |
+| `bookings.slots.list / get(…)` / `bookings.slots.admin.list / get(…)` | ✓ | open, public slots |
 | `bookings.blocks.create / list / remove` | ✓ | — |
 | `utils.freeTimes / withinSchedule / openIntervals / subtractIntervals / validateSchedule` | pure helpers | |
 
