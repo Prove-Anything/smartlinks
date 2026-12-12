@@ -97,6 +97,8 @@ export function buildPages(surface) {
     index += `- [${ns}](${ns}.md)${doc ? `: ${doc}` : ''} (${fns.length}) ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', …' : ''}\n`
   }
   pages['index.md'] = index
+  // Always LF: doc comments carry the source files' own line endings.
+  for (const p of Object.keys(pages)) pages[p] = pages[p].replace(/\r\n?/g, '\n')
   return pages
 }
 
@@ -111,7 +113,7 @@ export function overLimit(pages) {
 /** Pages that differ from what is on disk, and files on disk no longer generated. */
 export function stalePages(pages, dir = OUT) {
   const onDisk = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')) : []
-  const changed = Object.keys(pages).filter((p) => !existsSync(join(dir, p)) || readFileSync(join(dir, p), 'utf8') !== pages[p])
+  const changed = Object.keys(pages).filter((p) => !existsSync(join(dir, p)) || readFileSync(join(dir, p), 'utf8').replace(/\r\n?/g, '\n') !== pages[p])
   return [...changed, ...onDisk.filter((f) => !(f in pages))]
 }
 
