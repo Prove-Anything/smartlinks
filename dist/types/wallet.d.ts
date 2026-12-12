@@ -76,7 +76,7 @@ export interface WalletPass {
     /** The app that issued it. */
     issuedBy?: string | null;
     model: WalletPassContent;
-    /** The value in its QR code (check it with `wallet.byCode`). */
+    /** The value in its QR code (check it with `walletPasses.byCode`). */
     code: string;
     version: number;
     notice?: {

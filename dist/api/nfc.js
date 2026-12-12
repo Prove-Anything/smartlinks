@@ -26,11 +26,11 @@ export var nfc;
      *
      * @example
      * ```typescript
-     * const { items } = await nfc.lookupTag('04A1B2C3D4E5F6')
+     * const { items } = await nfc.resolveTag('04A1B2C3D4E5F6')
      * ```
      */
-    async function lookupTag(tagId) {
+    async function resolveTag(tagId) {
         return request(`/public/nfc/findByTag/${encodeURIComponent(tagId)}`);
     }
-    nfc.lookupTag = lookupTag;
+    nfc.resolveTag = resolveTag;
 })(nfc || (nfc = {}));

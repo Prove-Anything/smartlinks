@@ -44,7 +44,8 @@ export type ProductFacetMap = Record<string, string[]>;
  *
  * @example
  * ```typescript
- * await products.query(collectionId, {
+ * await products.query({
+ *   collectionId,
  *   q: 'cabernet',
  *   orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
  *   createdAt: { gte: '2026-11-01T00:00:00Z' },
@@ -106,8 +107,6 @@ export interface Product extends ProductKey {
     tags?: Record<string, boolean>;
     /** Public custom data — readable by everyone, writable by business admins only. */
     data?: Record<string, JsonValue>;
-    /** Business-only custom data — stripped from public/non-admin reads. See docs/proof-product-data-scoping.md. */
-    admin?: Record<string, JsonValue>;
     extra?: Record<string, JsonValue>;
     validCollections?: string[] | null;
     group?: boolean | null;
@@ -116,8 +115,10 @@ export interface Product extends ProductKey {
     updatedAt?: ISODateString | null;
     deletedAt?: ISODateString | null;
 }
-export interface PublicProduct extends Omit<Product, 'admin'> {
-    admin?: never;
+/** A product as the business sees it (`products.admin.*`): the public product, plus its business-only data. */
+export interface AdminProduct extends Product {
+    /** Business-only custom data, never in public reads. See docs/proof-product-data-scoping.md. */
+    admin?: Record<string, JsonValue>;
 }
 export interface ProductWriteInput {
     id?: string;
@@ -169,7 +170,6 @@ export interface ProductClaimCreateInput extends ProductKey {
     options?: Record<string, JsonValue>;
 }
 export type ProductClaimCreateRequestBody = Omit<ProductClaimCreateInput, 'collectionId' | 'id'>;
-export type ProductResponse = Product;
 export type ProductCreateRequest = ProductWriteInput;
 export type ProductUpdateRequest = Partial<Omit<ProductWriteInput, 'id'>>;
 export type ScopedFieldType = 'text' | 'textarea' | 'number' | 'date' | 'select' | 'switch' | 'url';

@@ -56,7 +56,7 @@ export declare function initializeApi(options: {
     platform?: 'native' | 'web';
     /**
      * The appId of the micro-app initializing the SDK. When set, `SL.functions.call(...)` and
-     * `callAdmin(...)` resolve app-scoped by default (no need to pass appId on every call).
+     * `SL.functions.admin.call(...)` resolve app-scoped by default (no need to pass appId on every call).
      * Preserved across re-initialization when not supplied.
      */
     appId?: string;
@@ -143,7 +143,7 @@ export declare function setBearerToken(token: string | undefined): void;
  * ```ts
  * // On opening ?proofId=…&shareToken=abc
  * setGrantToken(shareToken)
- * const { attestations } = await proof.get(...)  // now sees owner-tier memories
+ * const { attestations } = await proofs.get(...)  // now sees owner-tier memories
  * ```
  */
 export declare function setGrantToken(token: string | undefined): void;

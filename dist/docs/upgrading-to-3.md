@@ -90,7 +90,8 @@ name taken from one of those). A variable of your own called `product` is never 
 |---|---|
 | Calls that only changed name: `product.get` → `products.get`, `jobs.listJobs` → `jobs.list`, with the import | Every removed call, with what replaces it, and options that went |
 | Renamed types, with their imports | Every call to a list whose result changed, and any option it passes that is gone |
-| The argument that went from `collection.list` and `authKit.list` | Every call to a list that used to return everything, until it is decided |
+| The admin flag: `products.get(id, pid, true)` → `products.admin.get(id, pid)`, and a `false` dropped | Every call to a list that used to return everything, until it is decided |
+| The argument that went from `collection.list`, `authKit.list` and the one-route calls | An admin flag passed as a variable, to choose by hand |
 | `sharedDependencies` in the manifest, to `v8` | Error codes compared with a dotted or camel-case string |
 | | Old `attestation` writes, to leave alone |
 | | Every delete whose answer is read where it is made |
@@ -212,6 +213,21 @@ browser. That worked on small collections and falls over on large ones. Ask the 
 Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation` namespace (see
 [What hasn't changed](#what-hasnt-changed)).
 
+A namespace of stored things is plural, as [docs/conventions.md](conventions.md) says: `collection` is
+`collections`, and likewise `asset`, `batch`, `claimSet`, `contact`, `crate`, `form`, `location`, `order`,
+`partner`, `proof`, `template` and `variant` (`product` was already `products`). `wallet` is `walletPasses`, so it can't be read as a payment
+wallet. Only the namespace changed:
+every call keeps its name and arguments, and `smartlinks-upgrade` renames them, imports included.
+
+Verbs follow the same rulebook: a read of many is `list`, one record by another key is `getBy<Key>`,
+turning codes people hold into what they name is `resolve`, and replacing a whole setting is `set`. So
+`products.lookupSN` is `products.getBySerial`, `getSN` is `listSerials`, `app.options.get` is `app.options.list`,
+`tags.lookupTags` is `tags.resolve`, `nfc.lookupTag` is `nfc.resolveTag`, `proofs.findByProduct` is
+`proofs.listForProduct`, `authKit.load` is `authKit.publicGet`, and `save…` / `put` / `patch…` are `set…`,
+`upsert…`, `create` or `update…`. One pair swaps meaning: `secrets.set` (a secret with a generated ref) is
+`secrets.create`, and `secrets.put` (the named secret your server functions read) is `secrets.setValue`.
+Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call.
+
 <!-- upgrade-table:names:start -->
 **Renamed** (the same call under a new name):
 
@@ -224,10 +240,10 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `product.create` | `products.create` |  |
 | `product.createClaimWindow` | `products.createClaimWindow` |  |
 | `product.get` | `products.get` | The whole `product` namespace (singular) is gone: use `products`. |
-| `product.getSN` | `products.getSN` |  |
+| `product.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `product.list` | `products.list` | Then treat it as a list: `products.list` returns ListResult<ProductResponse>. |
 | `product.listAssets` | `products.listAssets` | Then treat it as a list: `products.listAssets` returns ListResult<AssetResponse>. |
-| `product.lookupSN` | `products.lookupSN` |  |
+| `product.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `product.publicCreateClaim` | `products.publicCreateClaim` |  |
 | `product.publicLookupClaim` | `products.publicLookupClaim` |  |
 | `product.refresh` | `products.refresh` |  |
@@ -239,34 +255,38 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `async.getAsyncJobStatus` | `jobs.status` |  |
 | `jobs.listJobs` | `jobs.list` | Then treat it as a list: `jobs.list` returns ListResult<Job>. |
 | `jobs.getJob` | `jobs.get` |  |
-| `collection.getUsers` | `collection.listUsers` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByUser` | `proof.listByUser` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByProduct` | `proof.listByProduct` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByBatch` | `proof.listByBatch` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `collection.getUsers` | `collections.listUsers` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByUser` | `proofs.listByUser` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByProduct` | `proofs.listByProduct` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByBatch` | `proofs.listByBatch` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `appConfiguration.deleteConfig` | `appConfiguration.removeConfig` | Deleting is `remove` in every namespace. |
 | `appConfiguration.getData` | `appConfiguration.listData` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `appConfiguration.deleteDataItem` | `appConfiguration.removeDataItem` | Deleting is `remove` in every namespace. |
 | `appConfiguration.getWidgets` | `appConfiguration.listWidgets` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `userAppData.deleteConfig` | `userAppData.removeConfig` | Deleting is `remove` in every namespace. |
-| `asset.deleteAdmin` | `asset.removeAdmin` | Deleting is `remove` in every namespace. |
+| `asset.deleteAdmin` | `assets.admin.remove` | Deleting is `remove` in every namespace, and the business's asset calls are in `assets.admin`. |
+| `asset.listAdmin` | `assets.admin.list` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.getAdmin` | `assets.admin.get` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.updateAdmin` | `assets.admin.update` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.restoreAdmin` | `assets.admin.restore` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `authKit.deleteAccount` | `authKit.removeAccount` | Deleting is `remove` in every namespace. |
-| `claimSet.getAll` | `claimSet.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `claimSet.getAllTags` | `claimSet.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `claimSet.getAssignedTags` | `claimSet.listAssignedTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `batch.getPublic` | `batch.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `batch.getBatchTags` | `batch.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `variant.getPublic` | `variant.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `claimSet.getAll` | `claimSets.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAllTags` | `claimSets.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAssignedTags` | `claimSets.listAssignedTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `batch.getPublic` | `batches.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `batch.getBatchTags` | `batches.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `variant.getPublic` | `variants.publicGet` | A public call starts with `public`, as the other 45 do. |
 | `knowledge.deleteSet` | `knowledge.removeSet` | Deleting is `remove` in every namespace. |
 | `knowledge.deleteSource` | `knowledge.removeSource` | Deleting is `remove` in every namespace. |
-| `template.getAll` | `template.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `template.del` | `template.remove` | Deleting is `remove` in every namespace. |
-| `template.getAllowed` | `template.listAllowed` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `template.getPublic` | `template.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `template.getAllowedGlobal` | `template.listAllowedGlobal` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `location.getPublic` | `location.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `order.getItems` | `order.listItems` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `order.getTimeline` | `order.listTimeline` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `order.getLocationHistory` | `order.listLocationHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.getAll` | `templates.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.del` | `templates.remove` | Deleting is `remove` in every namespace. |
+| `template.getAllowed` | `templates.listAllowed` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.getPublic` | `templates.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `template.getAllowedGlobal` | `templates.listAllowedGlobal` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `location.getPublic` | `locations.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `order.getItems` | `orders.listItems` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getTimeline` | `orders.listTimeline` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getLocationHistory` | `orders.listLocationHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `app.threads.deleteReply` | `app.threads.removeReply` | Deleting is `remove` in every namespace. |
 | `loyalty.getMemberHistory` | `loyalty.listMemberHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `loyalty.publicGetMe` | `loyalty.publicListMine` | It returns a list, so it is named `list…`; `get…` is for one thing. |
@@ -299,67 +319,310 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `subscriptions.admin.end` | `memberships.admin.end` |  |
 | `subscriptions.admin.reapply` | `memberships.admin.reapply` |  |
 | `Membership` | `PlanSubscription` | The row is a subscription to a plan. `MembershipStatus` (is this person a member, and at what level) keeps its name. |
+| `asset.admin.get` | `assets.admin.get` | The `asset` namespace is `assets` in SDK 3: stored things are plural (docs/conventions.md). |
+| `asset.admin.list` | `assets.admin.list` |  |
+| `asset.admin.remove` | `assets.admin.remove` |  |
+| `asset.admin.restore` | `assets.admin.restore` |  |
+| `asset.admin.update` | `assets.admin.update` |  |
+| `asset.AssetUploadError` | `assets.AssetUploadError` |  |
+| `asset.UploadPausedError` | `assets.UploadPausedError` |  |
+| `asset.bulkDelete` | `assets.bulkDelete` |  |
+| `asset.createResumableUpload` | `assets.createResumableUpload` |  |
+| `asset.ensureAssetUrl` | `assets.ensureAssetUrl` |  |
+| `asset.get` | `assets.get` |  |
+| `asset.getForCollection` | `assets.getForCollection` |  |
+| `asset.getForProduct` | `assets.getForProduct` |  |
+| `asset.getForProof` | `assets.getForProof` |  |
+| `asset.list` | `assets.list` |  |
+| `asset.listForCollection` | `assets.listForCollection` |  |
+| `asset.listForProduct` | `assets.listForProduct` |  |
+| `asset.listForProof` | `assets.listForProof` |  |
+| `asset.publicUploadWithToken` | `assets.publicUploadWithToken` |  |
+| `asset.remove` | `assets.remove` |  |
+| `asset.replaceFile` | `assets.replaceFile` |  |
+| `asset.requestUploadToken` | `assets.requestUploadToken` |  |
+| `asset.resumeUpload` | `assets.resumeUpload` |  |
+| `asset.upload` | `assets.upload` |  |
+| `asset.uploadFromUrl` | `assets.uploadFromUrl` |  |
+| `batch.create` | `batches.create` | The `batch` namespace is `batches` in SDK 3: stored things are plural (docs/conventions.md). |
+| `batch.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
+| `batch.get` | `batches.get` |  |
+| `batch.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `batch.list` | `batches.list` |  |
+| `batch.listTags` | `batches.listTags` |  |
+| `batch.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `batch.publicGet` | `batches.publicGet` |  |
+| `batch.remove` | `batches.remove` |  |
+| `batch.searchInCollection` | `batches.searchInCollection` |  |
+| `batch.update` | `batches.update` |  |
+| `claimSet.assignClaims` | `claimSets.assignClaims` | The `claimSet` namespace is `claimSets` in SDK 3: stored things are plural (docs/conventions.md). |
+| `claimSet.create` | `claimSets.create` |  |
+| `claimSet.createTag` | `claimSets.createTag` |  |
+| `claimSet.get` | `claimSets.get` |  |
+| `claimSet.getReport` | `claimSets.getReport` |  |
+| `claimSet.getTagSummary` | `claimSets.getTagSummary` |  |
+| `claimSet.importTags` | `claimSets.importTags` |  |
+| `claimSet.list` | `claimSets.list` |  |
+| `claimSet.listAssignedTags` | `claimSets.listAssignedTags` |  |
+| `claimSet.listTags` | `claimSets.listTags` |  |
+| `claimSet.ranges.addMember` | `claimSets.ranges.addMember` |  |
+| `claimSet.ranges.assign` | `claimSets.ranges.assign` |  |
+| `claimSet.ranges.close` | `claimSets.ranges.close` |  |
+| `claimSet.ranges.create` | `claimSets.ranges.create` |  |
+| `claimSet.ranges.exportFile` | `claimSets.ranges.exportFile` |  |
+| `claimSet.ranges.get` | `claimSets.ranges.get` |  |
+| `claimSet.ranges.importUids` | `claimSets.ranges.importUids` |  |
+| `claimSet.ranges.instructions` | `claimSets.ranges.instructions` |  |
+| `claimSet.ranges.list` | `claimSets.ranges.list` |  |
+| `claimSet.ranges.next` | `claimSets.ranges.next` |  |
+| `claimSet.ranges.recordTag` | `claimSets.ranges.recordTag` |  |
+| `claimSet.ranges.removeMember` | `claimSets.ranges.removeMember` |  |
+| `claimSet.ranges.resume` | `claimSets.ranges.resume` |  |
+| `claimSet.ranges.tags` | `claimSets.ranges.tags` |  |
+| `claimSet.ranges.update` | `claimSets.ranges.update` |  |
+| `claimSet.remove` | `claimSets.remove` |  |
+| `claimSet.tagQuery` | `claimSets.tagQuery` |  |
+| `claimSet.update` | `claimSets.update` |  |
+| `claimSet.updateClaimData` | `claimSets.updateClaimData` |  |
+| `collection.admin.get` | `collections.admin.get` | The `collection` namespace is `collections` in SDK 3: stored things are plural (docs/conventions.md). |
+| `collection.admin.getSettings` | `collections.admin.getSettings` |  |
+| `collection.assignSN` | `collections.assignSN` |  |
+| `collection.checkHubAvailability` | `collections.checkHubAvailability` |  |
+| `collection.claimHub` | `collections.claimHub` |  |
+| `collection.create` | `collections.create` |  |
+| `collection.get` | `collections.get` |  |
+| `collection.getAppsConfig` | `collections.getAppsConfig` |  |
+| `collection.getByDomain` | `collections.getByDomain` |  |
+| `collection.getByHub` | `collections.getByHub` |  |
+| `collection.getDomainStatus` | `collections.getDomainStatus` |  |
+| `collection.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `collection.getSettings` | `collections.getSettings` |  |
+| `collection.getShortId` | `collections.getShortId` |  |
+| `collection.inviteUser` | `collections.inviteUser` |  |
+| `collection.list` | `collections.list` |  |
+| `collection.listUsers` | `collections.listUsers` |  |
+| `collection.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `collection.readiness` | `collections.readiness` |  |
+| `collection.registerDomain` | `collections.registerDomain` |  |
+| `collection.releaseDomain` | `collections.releaseDomain` |  |
+| `collection.remove` | `collections.remove` |  |
+| `collection.setUserAccess` | `collections.setUserAccess` |  |
+| `collection.update` | `collections.update` |  |
+| `collection.updateSettings` | `collections.updateSettings` |  |
+| `contact.create` | `contacts.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
+| `contact.erase` | `contacts.erase` |  |
+| `contact.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
+| `contact.get` | `contacts.get` |  |
+| `contact.getUser` | `contacts.getUser` |  |
+| `contact.linkLogin` | `contacts.linkLogin` |  |
+| `contact.list` | `contacts.list` |  |
+| `contact.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
+| `contact.merge` | `contacts.merge` |  |
+| `contact.publicGetMine` | `contacts.publicGetMine` |  |
+| `contact.publicGetSchema` | `contacts.publicGetSchema` |  |
+| `contact.publicUpdateMine` | `contacts.publicUpdateMine` |  |
+| `contact.publicUpsert` | `contacts.publicUpsert` |  |
+| `contact.query` | `contacts.query` |  |
+| `contact.queryFields` | `contacts.queryFields` |  |
+| `contact.remove` | `contacts.remove` |  |
+| `contact.search` | `contacts.search` |  |
+| `contact.update` | `contacts.update` |  |
+| `contact.upsert` | `contacts.upsert` |  |
+| `crate.create` | `crates.create` | The `crate` namespace is `crates` in SDK 3: stored things are plural (docs/conventions.md). |
+| `crate.get` | `crates.get` |  |
+| `crate.list` | `crates.list` |  |
+| `crate.remove` | `crates.remove` |  |
+| `crate.update` | `crates.update` |  |
+| `form.admin.get` | `forms.admin.get` | The `form` namespace is `forms` in SDK 3: stored things are plural (docs/conventions.md). |
+| `form.admin.list` | `forms.admin.list` |  |
+| `form.create` | `forms.create` |  |
+| `form.get` | `forms.get` |  |
+| `form.list` | `forms.list` |  |
+| `form.remove` | `forms.remove` |  |
+| `form.update` | `forms.update` |  |
+| `location.create` | `locations.create` | The `location` namespace is `locations` in SDK 3: stored things are plural (docs/conventions.md). |
+| `location.createGlobal` | `locations.createGlobal` |  |
+| `location.getPublicForCollection` | `locations.getPublicForCollection` |  |
+| `location.publicGet` | `locations.publicGet` |  |
+| `location.search` | `locations.search` |  |
+| `order.addItems` | `orders.addItems` | The `order` namespace is `orders` in SDK 3: stored things are plural (docs/conventions.md). |
+| `order.create` | `orders.create` |  |
+| `order.get` | `orders.get` |  |
+| `order.getAnalytics` | `orders.getAnalytics` |  |
+| `order.getBulkAnalytics` | `orders.getBulkAnalytics` |  |
+| `order.getCollectionSummary` | `orders.getCollectionSummary` |  |
+| `order.lineDone` | `orders.lineDone` |  |
+| `order.list` | `orders.list` |  |
+| `order.listItems` | `orders.listItems` |  |
+| `order.listLocationHistory` | `orders.listLocationHistory` |  |
+| `order.listTimeline` | `orders.listTimeline` |  |
+| `order.query` | `orders.query` |  |
+| `order.remove` | `orders.remove` |  |
+| `order.removeItems` | `orders.removeItems` |  |
+| `order.reports` | `orders.reports` |  |
+| `order.update` | `orders.update` |  |
+| `partner.claimSets` | `partners.claimSets` | The `partner` namespace is `partners` in SDK 3: stored things are plural (docs/conventions.md). |
+| `partner.createClaimSet` | `partners.createClaimSet` |  |
+| `partner.get` | `partners.get` |  |
+| `partner.getClaimSet` | `partners.getClaimSet` |  |
+| `partner.list` | `partners.list` |  |
+| `partner.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
+| `partner.tagAttempts` | `partners.tagAttempts` |  |
+| `proof.acceptTransfer` | `proofs.acceptTransfer` | The `proof` namespace is `proofs` in SDK 3: stored things are plural (docs/conventions.md). |
+| `proof.admin.get` | `proofs.admin.get` |  |
+| `proof.cancelTransfer` | `proofs.cancelTransfer` |  |
+| `proof.claim` | `proofs.claim` |  |
+| `proof.claimProduct` | `proofs.claimProduct` |  |
+| `proof.create` | `proofs.create` |  |
+| `proof.createGrant` | `proofs.createGrant` |  |
+| `proof.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
+| `proof.get` | `proofs.get` |  |
+| `proof.getTransfer` | `proofs.getTransfer` |  |
+| `proof.list` | `proofs.list` |  |
+| `proof.listByBatch` | `proofs.listByBatch` |  |
+| `proof.listByProduct` | `proofs.listByProduct` |  |
+| `proof.listByUser` | `proofs.listByUser` |  |
+| `proof.listGrants` | `proofs.listGrants` |  |
+| `proof.migrate` | `proofs.migrate` |  |
+| `proof.query` | `proofs.query` |  |
+| `proof.queryFields` | `proofs.queryFields` |  |
+| `proof.redeemGrant` | `proofs.redeemGrant` |  |
+| `proof.remove` | `proofs.remove` |  |
+| `proof.revokeGrant` | `proofs.revokeGrant` |  |
+| `proof.transfer` | `proofs.transfer` |  |
+| `proof.update` | `proofs.update` |  |
+| `proof.updateValues` | `proofs.updateValues` |  |
+| `template.create` | `templates.create` | The `template` namespace is `templates` in SDK 3: stored things are plural (docs/conventions.md). |
+| `template.get` | `templates.get` |  |
+| `template.getGlobal` | `templates.getGlobal` |  |
+| `template.list` | `templates.list` |  |
+| `template.listAllowed` | `templates.listAllowed` |  |
+| `template.listAllowedGlobal` | `templates.listAllowedGlobal` |  |
+| `template.publicGet` | `templates.publicGet` |  |
+| `template.remove` | `templates.remove` |  |
+| `template.render` | `templates.render` |  |
+| `template.renderSource` | `templates.renderSource` |  |
+| `template.update` | `templates.update` |  |
+| `template.uploadAsset` | `templates.uploadAsset` |  |
+| `variant.create` | `variants.create` | The `variant` namespace is `variants` in SDK 3: stored things are plural (docs/conventions.md). |
+| `variant.get` | `variants.get` |  |
+| `variant.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `variant.list` | `variants.list` |  |
+| `variant.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `variant.publicGet` | `variants.publicGet` |  |
+| `variant.remove` | `variants.remove` |  |
+| `variant.update` | `variants.update` |  |
+| `wallet.addLinks` | `walletPasses.addLinks` | `wallet` is `walletPasses` in SDK 3: it holds Apple and Google Wallet passes, not a payment wallet. |
+| `wallet.byCode` | `walletPasses.byCode` |  |
+| `wallet.get` | `walletPasses.get` |  |
+| `wallet.issue` | `walletPasses.issue` |  |
+| `wallet.list` | `walletPasses.list` |  |
+| `wallet.message` | `walletPasses.message` |  |
+| `wallet.messageAll` | `walletPasses.messageAll` |  |
+| `wallet.mine` | `walletPasses.mine` |  |
+| `wallet.status` | `walletPasses.status` |  |
+| `wallet.update` | `walletPasses.update` |  |
+| `wallet.voidPass` | `walletPasses.voidPass` |  |
+| `functions.callAdmin` | `functions.admin.call` | The business's server functions are in `functions.admin`, like every other admin call. |
+| `adminCards.saveLayout` | `adminCards.setLayout` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `app.options.saveList` | `app.options.setList` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `authKit.load` | `authKit.publicGet` | The public read of a sign-in kit: `publicGet` (`get` is the admin read). |
+| `batches.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
+| `batches.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `batches.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `collections.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `collections.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `comms.patchSettings` | `comms.updateSettings` | Changes the fields given: `updateSettings`. |
+| `contacts.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
+| `contacts.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
+| `containers.findForItem` | `containers.listForItem` | Reads many: `list…`. |
+| `files.put` | `files.create` | Makes a new file: `create`. |
+| `integrations.saveConnectorInstallation` | `integrations.setConnectorInstallation` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `knowledge.saveSet` | `knowledge.upsertSet` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `nfc.lookupTag` | `nfc.resolveTag` | Turning a code into what it names is `resolve`. |
+| `partners.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
+| `products.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `products.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `proofs.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
+| `qr.lookupShortCode` | `qr.resolveShortCode` | Turning a code into what it names is `resolve`. |
+| `secrets.set` | `secrets.create` | Makes a secret with a generated ref: `create`. Saving a named secret is `setValue` (was `put`). |
+| `secrets.put` | `secrets.setValue` | Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.) |
+| `tagCodes.lookup` | `tagCodes.resolve` | Turning a code into what it names is `resolve`. |
+| `tags.lookupTags` | `tags.resolve` | Turning a code into what it names is `resolve`. |
+| `tags.lookupTagsQuery` | `tags.resolveQuery` | Turning a code into what it names is `resolve`. |
+| `translations.saveRules` | `translations.setRules` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `variants.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `variants.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `app.options.get` | `app.options.list` | It returns a list: `list` (`get` never returns a list). |
+| `app.options.admin.get` | `app.options.admin.list` | It returns a list: `list` (`get` never returns a list). |
+| `ProductResponse` | `Product` | One name per thing. A public product no longer declares the business-only `admin` block: `products.admin.*` answers `AdminProduct`. |
+| `PublicProduct` | `Product` | `Product` is now the public product; the business view is `AdminProduct`. |
+| `CollectionResponse` | `Collection` | One name per thing. `Collection` is the public collection (`roles` only when the signed-in person has a role); `collections.admin.*` answers `AdminCollection`. |
+| `ProofResponse` | `Proof` | One name per thing. `proofs.admin.*` answers `AdminProof`, with the business-only `admin` block. |
+| `AssetResponse` | `Asset` | One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`. |
+| `FileRecord` | `AdminAsset` | Files are the business's own, so a file is an `AdminAsset`. |
+| `integrations.saveConnectorOAuthApp` | `integrations.setConnectorOAuthApp` | Verbs: `set` replaces one whole setting. |
 
 **Removed** (no like-for-like call):
 
 | SDK 2 | Do this instead |
 |---|---|
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
-| `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `asset.listAdmin` returns: the list is `items`. |
+| `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `assets.admin.list` returns: the list is `items`. |
 | `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.listTools` returns: the list is `items`. |
 | `ai.generateContent` | Use `ai.chat.completions.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.create(collectionId, { messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
-| `asset.uploadAsset` | Use `asset.upload`. Takes one options object: `asset.upload({ file, scope, … })` (type UploadAssetOptions). |
+| `asset.uploadAsset` | Use `assets.upload`. Takes one options object: `assets.upload({ file, scope, … })` (type UploadAssetOptions). |
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
 | `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.list` returns: the list is `items`. |
-| `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSet.ranges.tags` returns: the list is `items`. |
+| `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.tags` returns: the list is `items`. |
 | `comms.queryRecipientsWithAction` | Use `comms.queryRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
 | `comms.queryRecipientsWithoutAction` | Use `comms.queryRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
 | `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionQuery`. `actionId` is `interactionId`. |
 | `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionQuery`. `actionId` is `interactionId`. |
-| `ContactListResponse` | Use `ListResult<Contact>`. What `contact.list` returns: the list is `items`. |
-| `ContactSearchResponse` | Use `ListResult<Contact>`. What `contact.search` returns: the list is `items`. |
+| `ContactListResponse` | Use `ListResult<Contact>`. What `contacts.list` returns: the list is `items`. |
+| `ContactSearchResponse` | Use `ListResult<Contact>`. What `contacts.search` returns: the list is `items`. |
 | `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.listItems` and `containers.publicListItems` return: the list is `items`. |
 | `evaluateCondition` | Use `evaluateConditions`. Takes the field's whole condition list: `evaluateConditions(property.conditions, property.showWhen, values)`. |
 | `FailedRecordList` | Use `ListResult<FailedRecord> & { direction: FlowDirection; }`. What `integrations.listFailed` returns: the list is `items`. |
-| `FindItemsByAttributeParams` | Went with `order.findItemsByProduct`: see `order.query`. |
-| `FindItemsByAttributeResponse` | Went with `order.findItemsByProduct`: see `order.query`. |
-| `FindOrdersByAttributeParams` | Went with `order.findOrdersByProduct`: see `order.query`. |
-| `FindOrdersByAttributeResponse` | Went with `order.findOrdersByProduct`: see `order.query`. |
+| `FindItemsByAttributeParams` | Went with `orders.findItemsByProduct`: see `orders.query`. |
+| `FindItemsByAttributeResponse` | Went with `orders.findItemsByProduct`: see `orders.query`. |
+| `FindOrdersByAttributeParams` | Went with `orders.findOrdersByProduct`: see `orders.query`. |
+| `FindOrdersByAttributeResponse` | Went with `orders.findOrdersByProduct`: see `orders.query`. |
 | `FirebaseTimestamp` | Dates are ISO 8601 strings or a Date: `BatchCreateRequest.expiryDate` and `BatchUpdateRequest.expiryDate` are `string \| Date`. |
 | `FlowList` | Use `ListResult<IntegrationFlow>`. What `integrations.listFlows` returns: the list is `items`. |
-| `GetOrderIdsParams` | Went with `order.getOrderIdsByAttribute`: see `order.query`. |
-| `GetOrderIdsResponse` | Went with `order.getOrderIdsByAttribute`: see `order.query`. |
-| `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `order.listItems` returns: the list is `items`. |
+| `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.query`. |
+| `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.query`. |
+| `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `orders.listItems` returns: the list is `items`. |
 | `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.list` and `interactions.publicList` return: the list is `items`. |
 | `JobsPage` | Use `ListResult<Job>`. What `jobs.list` returns: the list is `items`. |
 | `JourneyList` | Use `ListResult<JourneyRecord>`. What `journeys.list` returns: the list is `items`. |
 | `JourneyStepRecipientsResponse` | Use `ListResult<string>`. What `journeysAnalytics.recipients` returns: the list is `items`. |
 | `ListContainersResponse` | Use `ListResult<Container>`. What `containers.list` returns: the list is `items`. |
-| `ListCratesResponse` | Use `ListResult<Crate>`. What `crate.list` returns: the list is `items`. |
+| `ListCratesResponse` | Use `ListResult<Crate>`. What `crates.list` returns: the list is `items`. |
 | `ListLotProductsResponse` | Use `ListResult<LotProductSummary>`. What `lots.listProducts` and `lots.publicListProducts` return: the list is `items`. |
 | `ListLotsResponse` | Use `ListResult<Lot>`. What `lots.list` and `lots.publicList` return: the lots are `items`. |
-| `ListOrdersResponse` | Use `ListResult<Order>`. What `order.list` returns: the list is `items`. |
+| `ListOrdersResponse` | Use `ListResult<Order>`. What `orders.list` returns: the list is `items`. |
 | `ListTagsResponse` | Use `ListResult<Tag>`. What `tags.list` returns: the list is `items`. |
-| `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `order.listLocationHistory` returns: the list is `items`. |
-| `LocationSearchResponse` | Use `ListResult<Location>`. What `location.search` returns: the list is `items`. |
-| `LookupByProductParams` | Went with `order.findByProduct`: see `order.query`. |
-| `LookupByProductResponse` | Went with `order.findByProduct`: see `order.query`. |
-| `LookupOrdersRequest` | Went with `order.lookup`: see `order.query`. |
-| `LookupOrdersResponse` | Went with `order.lookup`: see `order.query`. |
+| `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `orders.listLocationHistory` returns: the list is `items`. |
+| `LocationSearchResponse` | Use `ListResult<Location>`. What `locations.search` returns: the list is `items`. |
+| `LookupByProductParams` | Went with `orders.findByProduct`: see `orders.query`. |
+| `LookupByProductResponse` | Went with `orders.findByProduct`: see `orders.query`. |
+| `LookupOrdersRequest` | Went with `orders.lookup`: see `orders.query`. |
+| `LookupOrdersResponse` | Went with `orders.lookup`: see `orders.query`. |
 | `LoyaltyPaginatedResult` | Use `ListResult<T>`. `loyalty.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.publicListMineHistory` returns `ListResult<LoyaltyTransaction>`. |
 | `LoyaltyPaginationParams` | Use `ListOptions`. `limit` and `cursor`; there is no `offset`. |
-| `order.findByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`. |
-| `order.findItemsByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
-| `order.findOrdersByProduct` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`. |
-| `order.getOrderIdsByAttribute` | Use `order.query`. The API never had this address, so the call could only fail. Use `order.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
-| `order.lookup` | Use `order.query`. The API never had this address, so the call could only fail. Find the orders that hold items with `order.query(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
+| `order.findByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`. |
+| `order.findItemsByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
+| `order.findOrdersByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`. |
+| `order.getOrderIdsByAttribute` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
+| `order.lookup` | Use `orders.query`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.query(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
 | `PaymentList` | Use `ListResult<PaymentRecord>`. What `payments.admin.intents` returns: the list is `items`. |
 | `product.find` | Use `products.query`. A different body (type ProductQueryRequest). Returns a list and pages with `limit` + `cursor`. |
 | `product.publicFind` | Use `products.get` when you know the id, `products.query` to search. The server retired this route some time ago. |
 | `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductQueryMeta; }`. What `products.query` returns: the list is `items`. |
 | `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.publicList` returns: the list is `items`. |
-| `QueryOrdersResponse` | Use `ListResult<Order>`. What `order.query` returns: the list is `items`. |
+| `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.query` returns: the list is `items`. |
 | `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine(scope, onMessage)`. |
 | `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(scope, name)` or `realtime.onChange(scope, filter, onChange)`. |
 | `RealtimeTokenRequest` | Went with `realtime.getPublicToken`. |
@@ -372,15 +635,292 @@ Everything marked `@deprecated` in SDK 2 is removed, except the old `attestation
 | `ShopPage` | Use `ListResult<T>`. `shop.myOrders` returns `ListResult<ShopBuyerOrder>`; `shop.admin.listPrices` returns `ListResult<ShopPrice>`; `shop.admin.listOrders` returns `ListResult<ShopAdminOrder>`. |
 | `site.ready` | Sites are server-rendered and nothing waits for the signal. Delete the call. |
 | `SkillsListResponse` | Use `ListResult<SkillDescriptor>`. What `ai.skills.list` returns: the list is `items`. |
-| `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `order.listTimeline` returns: the list is `items`. |
+| `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `orders.listTimeline` returns: the list is `items`. |
 | `TranslationListResponse` | Use `ListResult<TranslationRecord>`. What `translations.list` returns: the list is `items`. |
 | `VariantCreateRequest.id` | The server generates the variant id. Don't send one. |
-| `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSet.assignClaims`, or attach one to a thing with `tagCodes.attach`. |
+| `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSets.assignClaims`, or attach one to a thing with `tagCodes.attach`. |
 | `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteTagResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 
 <!-- upgrade-table:names:end -->
+
+## The admin flag
+
+In SDK 2 a function that can be called both ways took `true` at the end (or in the middle) for the admin
+route: `app.records.list(collectionId, appId, params, true)`. Nothing in the name said which you got, and
+the default was not the same everywhere (`bookings.get` was public without it, `bookings.list` admin).
+
+In SDK 3 the plain function is the public one, and the admin one is its twin in `.admin`, the way
+`memberships.admin` and `payments.admin` already were:
+
+```ts
+await app.records.list({ collectionId, appId, ...params })                 // public: what a visitor may see
+await app.records.admin.list({ collectionId, appId, ...params })           // the business's own view
+await app.records.adminIf(isAdmin).list({ collectionId, appId, ...params }) // whichever isAdmin says
+```
+
+A screen that serves staff and visitors alike passes on the `isAdmin` the host gave it through
+`<namespace>.adminIf(isAdmin)`, which hands back `.admin` or the namespace itself. It sends no request,
+and only functions both have can be called through it. It is written with a variable only: a fixed
+choice is `.admin.list` or the plain `.list`.
+
+- `smartlinks-upgrade --write` moves every call that passes `true`, and drops a `false`. A call with no
+  flag was the public one and stays as it is. A flag passed as a variable (`list(…, isAdmin)`, or
+  `{ admin: isAdmin }`) moves into the switch: `app.records.adminIf(isAdmin).list(…)`. A flag worked out
+  in the call itself (`{ admin: user.isAdmin() }`) it lists, to move by hand.
+- A call that was missed still works the way it did: the plain function is the public one, as the
+  call without a flag always was. In TypeScript a `true` left behind is one argument too many, so the
+  type-check finds it. In JavaScript it is ignored and the call goes to the public route: search for
+  `, true)` on these functions if the app has JavaScript files.
+- Where a call only has one route, the flag just went: `app.records.remove`, `app.cases.remove`,
+  `app.threads.remove` and the three `aggregate` calls are admin only, `bookings.list` and
+  `bookings.update` too; `app.threads.removeReply` is public only. These are under
+  [Options that went](#options-that-went).
+- The business's asset calls moved the same way: `asset.listAdmin` is `asset.admin.list`, and
+  `getAdmin`, `updateAdmin`, `removeAdmin` and `restoreAdmin` likewise.
+
+### Public and admin answers
+
+A public call answers the public type, and its `.admin` twin answers `AdminX`, which extends it with what
+only the business gets:
+
+| Public | Admin adds |
+|---|---|
+| `Product` | `AdminProduct`: `admin` |
+| `Collection` (`roles` only for someone with a role) | `AdminCollection`: `roles`, `admin` |
+| `Proof` | `AdminProof`: `admin` |
+| `Asset` | `AdminAsset`: `uploadedBy`, `uploaderContactId`, `uploadTokenId`, `uploaderIp` |
+| `AppCase`, `AppThread`, `AppRecord` | `AdminAppCase` and the others: `orgId`, `admin` (cases: `assignedTo`) |
+| `Booking` | `AdminBooking`: `admin` |
+| `SettingsGroup<T>` | `AdminSettingsGroup<T>`: `admin`, `owner`, `systemPrivate` |
+| `Public<T>` (app config, data items) | `T` |
+
+Through `adminIf(isAdmin)` an answer may be either, so reading an admin-only field needs a check first
+(`if ('admin' in product) …`). That is the point: a screen that reads it without the check would work
+for staff and show nothing to visitors, and now it doesn't type-check. Fields that depend on who is
+signed in (`owner`, `contactId`, `proofId`, `priority`, a thread's `authorId`) are optional on the
+public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetResponse` and
+`PublicProduct` are gone (the tool renames them); `FileRecord` is `AdminAsset`.
+- The same goes for `admin: true` inside an options object: `appConfiguration.getConfig({ …, admin: true })`
+  is `appConfiguration.admin.getConfig({ … })`, and likewise `getWidgetInstance`, `listWidgetInstances`,
+  `listData`, `getDataItem`, `assets.upload`, `assets.uploadFromUrl`, `assets.createResumableUpload` and
+  `app.options.get`. Writing and deleting app configuration (`setConfig`, `removeConfig`, `setDataItem`,
+  `removeDataItem`) is only ever the business's, so there the option just went. Options built elsewhere
+  (`getConfig(opts)`) are listed when their type could carry `admin`.
+- `functions.callAdmin` is `functions.admin.call`.
+- An app that uses `@proveanything/smartlinks-utils-ui` needs 2.0.15 or later: older versions pass the
+  flag, so on SDK 3 their admin screens would make public calls. `smartlinks-upgrade` names an older one
+  under "Packages to update first".
+
+<!-- upgrade-table:admin:start -->
+47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
+
+| SDK 2, with `true` | SDK 3 |
+|---|---|
+| `collections.get` | `collections.admin.get` |
+| `collections.getSettings` | `collections.admin.getSettings` |
+| `products.get` | `products.admin.get` |
+| `products.list` | `products.admin.list` |
+| `products.query` | `products.admin.query` |
+| `products.listAssets` | `products.admin.listAssets` |
+| `proofs.get` | `proofs.admin.get` |
+| `forms.get` | `forms.admin.get` |
+| `forms.list` | `forms.admin.list` |
+| `conditions.list` | `conditions.admin.list` |
+| `conditions.get` | `conditions.admin.get` |
+| `app.cases.create` | `app.cases.admin.create` |
+| `app.cases.list` | `app.cases.admin.list` |
+| `app.cases.get` | `app.cases.admin.get` |
+| `app.cases.update` | `app.cases.admin.update` |
+| `app.threads.create` | `app.threads.admin.create` |
+| `app.threads.list` | `app.threads.admin.list` |
+| `app.threads.get` | `app.threads.admin.get` |
+| `app.threads.update` | `app.threads.admin.update` |
+| `app.threads.reply` | `app.threads.admin.reply` |
+| `app.records.create` | `app.records.admin.create` |
+| `app.records.list` | `app.records.admin.list` |
+| `app.records.get` | `app.records.admin.get` |
+| `app.records.update` | `app.records.admin.update` |
+| `app.records.match` | `app.records.admin.match` |
+| `app.records.resolveAll` | `app.records.admin.resolveAll` |
+| `bookings.create` | `bookings.admin.create` |
+| `bookings.get` | `bookings.admin.get` |
+| `bookings.confirm` | `bookings.admin.confirm` |
+| `bookings.cancel` | `bookings.admin.cancel` |
+| `bookings.move` | `bookings.admin.move` |
+| `bookings.freebusy` | `bookings.admin.freebusy` |
+| `bookings.slots.list` | `bookings.slots.admin.list` |
+| `bookings.slots.get` | `bookings.slots.admin.get` |
+| `appConfiguration.getConfig({ …, admin: true })` | `appConfiguration.admin.getConfig` |
+| `appConfiguration.getWidgetInstance({ …, admin: true })` | `appConfiguration.admin.getWidgetInstance` |
+| `appConfiguration.listWidgetInstances({ …, admin: true })` | `appConfiguration.admin.listWidgetInstances` |
+| `appConfiguration.listData({ …, admin: true })` | `appConfiguration.admin.listData` |
+| `appConfiguration.getDataItem({ …, admin: true })` | `appConfiguration.admin.getDataItem` |
+| `assets.upload({ …, admin: true })` | `assets.admin.upload` |
+| `assets.uploadFromUrl({ …, admin: true })` | `assets.admin.uploadFromUrl` |
+| `assets.createResumableUpload({ …, admin: true })` | `assets.admin.createResumableUpload` |
+| `app.options.list({ …, admin: true })` | `app.options.admin.list` |
+| `appConfiguration.setConfig({ …, admin: true })` | `appConfiguration.setConfig({ … })` (always the business) |
+| `appConfiguration.removeConfig({ …, admin: true })` | `appConfiguration.removeConfig({ … })` (always the business) |
+| `appConfiguration.setDataItem({ …, admin: true })` | `appConfiguration.setDataItem({ … })` (always the business) |
+| `appConfiguration.removeDataItem({ …, admin: true })` | `appConfiguration.removeDataItem({ … })` (always the business) |
+<!-- upgrade-table:admin:end -->
+
+## Arguments: the thing's own id, then one named object
+
+Every call follows one rule ([docs/conventions.md](conventions.md)): **at most one positional argument, the
+id of the thing the call is about; everything else is named, in one object.** SDK 2's ids in a row are gone,
+so two ids can no longer be swapped without anyone noticing.
+
+```ts
+// SDK 2
+await products.get(collectionId, productId)
+await products.update(collectionId, productId, { name })
+await app.records.list(collectionId, appId, { recordType: 'tip', limit: 20 })
+// SDK 3
+await products.get(productId, { collectionId })
+await products.update(productId, { collectionId, name })
+await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
+```
+
+- **What moves:** `smartlinks-upgrade --write` rewrites each call. The body and options are merged into the
+  one object; data whose keys you choose stays under its own name (`data` on `products.clone`).
+- **What a person checks:** a call whose arguments are spread from an array, or passes more than the
+  function took, or an object that already holds one of the ids. The script lists each one.
+- **What can't slip through:** an SDK 2-shaped call doesn't type-check against SDK 3 (a string where an
+  object goes), and where the types are loose (`as any`), SDK 3 itself refuses it at once with
+  `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
+
+<!-- upgrade-table:arguments:start -->
+123 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+
+| SDK 2 | SDK 3 |
+|---|---|
+| `products.get(collectionId, productId)` | `products.get(productId, { collectionId })` |
+| `products.list(collectionId, options)` | `products.list({ collectionId, … })` |
+| `products.create(collectionId, data)` | `products.create({ collectionId, … })` |
+| `products.update(collectionId, productId, data)` | `products.update(productId, { collectionId, … })` |
+| `products.remove(collectionId, productId)` | `products.remove(productId, { collectionId })` |
+| `products.query(collectionId, body)` | `products.query({ collectionId, … })` |
+| `products.standardQuery(collectionId, body)` | `products.standardQuery({ collectionId, … })` |
+| `products.standardQueryFields(collectionId)` | `products.standardQueryFields({ collectionId })` |
+| `products.clone(collectionId, productId, body)` | `products.clone(productId, { collectionId, data })` |
+| `products.listAssets(collectionId, productId, options)` | `products.listAssets({ collectionId, productId, … })` |
+| `products.createClaimWindow(collectionId, productId, body)` | `products.createClaimWindow({ collectionId, productId, data })` |
+| `products.updateClaimWindow(collectionId, productId, claimId, body)` | `products.updateClaimWindow(claimId, { collectionId, productId, data })` |
+| `products.refresh(collectionId, productId)` | `products.refresh(productId, { collectionId })` |
+| `products.listSerials(collectionId, productId, startIndex, count)` | `products.listSerials({ collectionId, productId, startIndex, count })` |
+| `products.getBySerial(collectionId, productId, codeId)` | `products.getBySerial(codeId, { collectionId, productId })` |
+| `products.publicLookupClaim(collectionId, productId, claimId)` | `products.publicLookupClaim(claimId, { collectionId, productId })` |
+| `products.publicCreateClaim(collectionId, productId, body)` | `products.publicCreateClaim({ collectionId, productId, … })` |
+| `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
+| `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
+| `products.admin.query(collectionId, body)` | `products.admin.query({ collectionId, … })` |
+| `products.admin.listAssets(collectionId, productId, options)` | `products.admin.listAssets({ collectionId, productId, … })` |
+| `app.records.create(collectionId, appId, input)` | `app.records.create({ collectionId, appId, … })` |
+| `app.records.query(collectionId, appId, body)` | `app.records.query({ collectionId, appId, … })` |
+| `app.records.queryFields(collectionId, appId)` | `app.records.queryFields({ collectionId, appId })` |
+| `app.records.list(collectionId, appId, params)` | `app.records.list({ collectionId, appId, … })` |
+| `app.records.get(collectionId, appId, recordId)` | `app.records.get(recordId, { collectionId, appId })` |
+| `app.records.update(collectionId, appId, recordId, input)` | `app.records.update(recordId, { collectionId, appId, … })` |
+| `app.records.updateWithToken(collectionId, appId, recordId, data, editToken)` | `app.records.updateWithToken(recordId, { collectionId, appId, data, editToken })` |
+| `app.records.remove(collectionId, appId, recordId)` | `app.records.remove(recordId, { collectionId, appId })` |
+| `app.records.aggregate(collectionId, appId, request)` | `app.records.aggregate({ collectionId, appId, … })` |
+| `app.records.restore(collectionId, appId, recordId)` | `app.records.restore(recordId, { collectionId, appId })` |
+| `app.records.upsert(collectionId, appId, input)` | `app.records.upsert({ collectionId, appId, … })` |
+| `app.records.match(collectionId, appId, input)` | `app.records.match({ collectionId, appId, … })` |
+| `app.records.bulkUpsert(collectionId, appId, records)` | `app.records.bulkUpsert({ collectionId, appId, records })` |
+| `app.records.bulkDelete(collectionId, appId, input)` | `app.records.bulkDelete({ collectionId, appId, … })` |
+| `app.records.resolveAll(collectionId, appId, input)` | `app.records.resolveAll({ collectionId, appId, … })` |
+| `app.records.previewRule(collectionId, appId, input)` | `app.records.previewRule({ collectionId, appId, … })` |
+| `app.records.admin.create(collectionId, appId, input)` | `app.records.admin.create({ collectionId, appId, … })` |
+| `app.records.admin.list(collectionId, appId, params)` | `app.records.admin.list({ collectionId, appId, … })` |
+| `app.records.admin.get(collectionId, appId, recordId)` | `app.records.admin.get(recordId, { collectionId, appId })` |
+| `app.records.admin.update(collectionId, appId, recordId, input)` | `app.records.admin.update(recordId, { collectionId, appId, … })` |
+| `app.records.admin.match(collectionId, appId, input)` | `app.records.admin.match({ collectionId, appId, … })` |
+| `app.records.admin.resolveAll(collectionId, appId, input)` | `app.records.admin.resolveAll({ collectionId, appId, … })` |
+| `proofs.query(collectionId, body)` | `proofs.query({ collectionId, … })` |
+| `proofs.queryFields(collectionId)` | `proofs.queryFields({ collectionId })` |
+| `proofs.get(collectionId, productId, proofId, include)` | `proofs.get(proofId, { collectionId, productId, include })` |
+| `proofs.list(collectionId, options)` | `proofs.list({ collectionId, … })` |
+| `proofs.create(collectionId, productId, request)` | `proofs.create({ collectionId, productId, … })` |
+| `proofs.update(collectionId, productId, proofId, values)` | `proofs.update(proofId, { collectionId, productId, … })` |
+| `proofs.updateValues(collectionId, productId, proofId, values)` | `proofs.updateValues(proofId, { collectionId, productId, values })` |
+| `proofs.claim(collectionId, productId, proofId, values)` | `proofs.claim(proofId, { collectionId, productId, … })` |
+| `proofs.claimProduct(collectionId, productId, values)` | `proofs.claimProduct({ collectionId, productId, … })` |
+| `proofs.remove(collectionId, productId, proofId)` | `proofs.remove(proofId, { collectionId, productId })` |
+| `proofs.listByUser(collectionId, userId, options)` | `proofs.listByUser({ collectionId, userId, … })` |
+| `proofs.listByProduct(collectionId, productId, options)` | `proofs.listByProduct({ collectionId, productId, … })` |
+| `proofs.listForProduct(collectionId, productId, query)` | `proofs.listForProduct({ collectionId, productId, … })` |
+| `proofs.listByBatch(collectionId, productId, batchId, options)` | `proofs.listByBatch({ collectionId, productId, batchId, … })` |
+| `proofs.migrate(collectionId, productId, proofId, data)` | `proofs.migrate(proofId, { collectionId, productId, … })` |
+| `proofs.createGrant(collectionId, productId, proofId, options)` | `proofs.createGrant(proofId, { collectionId, productId, … })` |
+| `proofs.listGrants(collectionId, productId, proofId, options)` | `proofs.listGrants({ collectionId, productId, proofId, … })` |
+| `proofs.revokeGrant(collectionId, productId, proofId, grantId)` | `proofs.revokeGrant(grantId, { collectionId, productId, proofId })` |
+| `proofs.redeemGrant(collectionId, productId, proofId, token, options)` | `proofs.redeemGrant(proofId, { collectionId, productId, token, … })` |
+| `proofs.transfer(collectionId, productId, proofId, options)` | `proofs.transfer(proofId, { collectionId, productId, … })` |
+| `proofs.acceptTransfer(collectionId, productId, proofId, options)` | `proofs.acceptTransfer(proofId, { collectionId, productId, … })` |
+| `proofs.cancelTransfer(collectionId, productId, proofId, options)` | `proofs.cancelTransfer(proofId, { collectionId, productId, … })` |
+| `proofs.getTransfer(collectionId, productId, proofId)` | `proofs.getTransfer(proofId, { collectionId, productId })` |
+| `proofs.admin.get(collectionId, productId, proofId, include)` | `proofs.admin.get(proofId, { collectionId, productId, include })` |
+| `collections.checkHubAvailability(collectionId, name)` | `collections.checkHubAvailability(collectionId, { name })` |
+| `collections.claimHub(collectionId, hubName)` | `collections.claimHub(collectionId, { hubName })` |
+| `collections.registerDomain(collectionId, domain, target)` | `collections.registerDomain(collectionId, { domain, target })` |
+| `collections.getDomainStatus(collectionId, target)` | `collections.getDomainStatus(collectionId, { target })` |
+| `collections.releaseDomain(collectionId, domain)` | `collections.releaseDomain(collectionId, { domain })` |
+| `collections.getSettings(collectionId, settingGroup)` | `collections.getSettings(collectionId, { settingGroup })` |
+| `collections.updateSettings(collectionId, settingGroup, settings)` | `collections.updateSettings(collectionId, { settingGroup, settings })` |
+| `collections.listSerials(collectionId, startIndex, count)` | `collections.listSerials({ collectionId, startIndex, count })` |
+| `collections.getBySerial(collectionId, codeId)` | `collections.getBySerial(codeId, { collectionId })` |
+| `collections.assignSN(collectionId, codeId, value)` | `collections.assignSN(codeId, { collectionId, value })` |
+| `collections.listUsers(collectionId, options)` | `collections.listUsers({ collectionId, … })` |
+| `collections.setUserAccess(collectionId, userId, access)` | `collections.setUserAccess(userId, { collectionId, access })` |
+| `collections.admin.getSettings(collectionId, settingGroup)` | `collections.admin.getSettings(collectionId, { settingGroup })` |
+| `assets.getForCollection(collectionId, assetId)` | `assets.getForCollection(assetId, { collectionId })` |
+| `assets.listForCollection(collectionId, options)` | `assets.listForCollection({ collectionId, … })` |
+| `assets.getForProduct(collectionId, productId, assetId)` | `assets.getForProduct(assetId, { collectionId, productId })` |
+| `assets.listForProduct(collectionId, productId, options)` | `assets.listForProduct({ collectionId, productId, … })` |
+| `assets.getForProof(collectionId, productId, proofId, assetId)` | `assets.getForProof(assetId, { collectionId, productId, proofId })` |
+| `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
+| `assets.ensureAssetUrl(collectionId, assetId)` | `assets.ensureAssetUrl(assetId, { collectionId })` |
+| `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
+| `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
+| `appConfiguration.listWidgets(collectionId, options)` | `appConfiguration.listWidgets({ collectionId, … })` |
+| `appConfiguration.isFeatureEnabled(collectionId, flag, options)` | `appConfiguration.isFeatureEnabled(flag, { collectionId, … })` |
+| `appConfiguration.isFeatureEnabledSync(collectionId, flag)` | `appConfiguration.isFeatureEnabledSync(flag, { collectionId })` |
+| `appConfiguration.isEnabled(collectionId, key, options)` | `appConfiguration.isEnabled(key, { collectionId, … })` |
+| `appConfiguration.isEnabledSync(collectionId, key)` | `appConfiguration.isEnabledSync(key, { collectionId })` |
+| `app.options.list(collectionId, appId, source, opts)` | `app.options.list({ collectionId, appId, source, … })` |
+| `app.options.setList(collectionId, appId, listId, values)` | `app.options.setList(listId, { collectionId, appId, values })` |
+| `app.options.admin.list(collectionId, appId, source, opts)` | `app.options.admin.list({ collectionId, appId, source, … })` |
+| `app.cases.create(collectionId, appId, input)` | `app.cases.create({ collectionId, appId, … })` |
+| `app.cases.list(collectionId, appId, params)` | `app.cases.list({ collectionId, appId, … })` |
+| `app.cases.get(collectionId, appId, caseId)` | `app.cases.get(caseId, { collectionId, appId })` |
+| `app.cases.update(collectionId, appId, caseId, input)` | `app.cases.update(caseId, { collectionId, appId, … })` |
+| `app.cases.remove(collectionId, appId, caseId)` | `app.cases.remove(caseId, { collectionId, appId })` |
+| `app.cases.aggregate(collectionId, appId, request)` | `app.cases.aggregate({ collectionId, appId, … })` |
+| `app.cases.summary(collectionId, appId, request)` | `app.cases.summary({ collectionId, appId, … })` |
+| `app.cases.appendHistory(collectionId, appId, caseId, input)` | `app.cases.appendHistory(caseId, { collectionId, appId, … })` |
+| `app.cases.related(collectionId, appId, caseId)` | `app.cases.related(caseId, { collectionId, appId })` |
+| `app.cases.admin.create(collectionId, appId, input)` | `app.cases.admin.create({ collectionId, appId, … })` |
+| `app.cases.admin.list(collectionId, appId, params)` | `app.cases.admin.list({ collectionId, appId, … })` |
+| `app.cases.admin.get(collectionId, appId, caseId)` | `app.cases.admin.get(caseId, { collectionId, appId })` |
+| `app.cases.admin.update(collectionId, appId, caseId, input)` | `app.cases.admin.update(caseId, { collectionId, appId, … })` |
+| `app.threads.create(collectionId, appId, input)` | `app.threads.create({ collectionId, appId, … })` |
+| `app.threads.list(collectionId, appId, params)` | `app.threads.list({ collectionId, appId, … })` |
+| `app.threads.get(collectionId, appId, threadId)` | `app.threads.get(threadId, { collectionId, appId })` |
+| `app.threads.update(collectionId, appId, threadId, input)` | `app.threads.update(threadId, { collectionId, appId, … })` |
+| `app.threads.remove(collectionId, appId, threadId)` | `app.threads.remove(threadId, { collectionId, appId })` |
+| `app.threads.reply(collectionId, appId, threadId, input)` | `app.threads.reply(threadId, { collectionId, appId, … })` |
+| `app.threads.removeReply(collectionId, appId, threadId, replyId)` | `app.threads.removeReply(replyId, { collectionId, appId, threadId })` |
+| `app.threads.aggregate(collectionId, appId, request)` | `app.threads.aggregate({ collectionId, appId, … })` |
+| `app.threads.admin.create(collectionId, appId, input)` | `app.threads.admin.create({ collectionId, appId, … })` |
+| `app.threads.admin.list(collectionId, appId, params)` | `app.threads.admin.list({ collectionId, appId, … })` |
+| `app.threads.admin.get(collectionId, appId, threadId)` | `app.threads.admin.get(threadId, { collectionId, appId })` |
+| `app.threads.admin.update(collectionId, appId, threadId, input)` | `app.threads.admin.update(threadId, { collectionId, appId, … })` |
+| `app.threads.admin.reply(collectionId, appId, threadId, input)` | `app.threads.admin.reply(threadId, { collectionId, appId, … })` |
+<!-- upgrade-table:arguments:end -->
 
 ## Options that went
 
@@ -390,10 +930,19 @@ longer have them.
 <!-- upgrade-table:options:start -->
 | Function | Option | Why, and what to do |
 |---|---|---|
-| `asset.list` | `mimeTypePrefix` | No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.listAdmin` with `assetType`. |
+| `assets.list` | `mimeTypePrefix` | No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `assets.admin.list` with `assetType`. |
 | `authKit.list` | `admin (the argument)` | There is no public list of AuthKit configs, so the call without `true` always failed. Call `authKit.list(collectionId)`. |
 | `bookings.mine` | `contactId` | `mine` is always the caller's own bookings. To list a contact's bookings as an admin use `bookings.list`. |
-| `collection.list` | `admin (the argument)` | There is no public list of collections, so `collection.list(false)` always failed. Call `collection.list()`: it lists the collections the signed-in user can work on. |
+| `collections.list` | `admin (the argument)` | There is no public list of collections, so `collections.list(false)` always failed. Call `collections.list()`: it lists the collections the signed-in user can work on. |
+| `app.cases.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.cases.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.removeReply` | `admin (the argument)` | There is no admin route for this, so the call with `true` always failed. It always uses the public route now: drop the `true`. |
+| `app.records.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.records.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.list` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.update` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
 | `comms.queryRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.recipients`. |
 | `containers.publicList` | `status` | The public list is always the active containers. |
 | `containers.publicList` | `ref` | The public list never filtered by ref. |
@@ -413,6 +962,7 @@ longer have them.
 | `attestations.publicContainerSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
+| `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
 <!-- upgrade-table:options:end -->
 
 ## Deletes
@@ -529,6 +1079,8 @@ Search for these by hand (or let the Forge step do it):
 - A delete's answer read in JavaScript, or through `any`: `res.success`, `res.ok`, or the record that
   was deleted. The upgrade report lists each place that reads one.
 - `window.SL` used directly in a v8 build.
+- An admin flag left on a call in JavaScript, or through `any`: `app.records.update(…, true)` runs as
+  the public call. Use `app.records.admin.update(…)`.
 
 ## What hasn't changed
 
@@ -544,7 +1096,7 @@ Search for these by hand (or let the Forge step do it):
 ## Every list that changed
 
 <!-- upgrade-table:lists:start -->
-156 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
+167 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
@@ -553,55 +1105,62 @@ Search for these by hand (or let the Forge step do it):
 | `ai.skills.list` | `SkillsListResponse { skills }` | `ListResult<SkillDescriptor>` | always whole |
 | `analytics.admin.events` | `{ source, limit, offset, sort, count, rows }` | `ListResult<Record<string, any>> & { source, sort }` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
-| `app.options.get` | `{ items, version, mode, total? } | { unchanged: true, version }` | `(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }` | now `limit`, `cursor`; **one page now** |
+| `app.cases.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.options.list` | `{ items, version, mode, total? } | { unchanged: true, version }` | `(ListResult<AppOption> & { version, mode }) | { unchanged: true, version }` | now `limit`, `cursor`; **one page now** |
 | `app.records.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.records.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppRecord>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.records.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
+| `app.records.admin.match` | `{ data, total, strategy }` | `ListResult<MatchEntry> & { strategy }` | now `cursor`, `limit` |
 | `app.records.resolveAll` | `{ records, total, context, truncated }` | `ListResult<ResolveAllEntry> & { context, truncated }` | now `cursor`, `limit` |
+| `app.records.admin.resolveAll` | `{ records, total, context, truncated }` | `ListResult<ResolveAllEntry> & { context, truncated }` | now `cursor`, `limit` |
 | `app.threads.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppThread>` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `app.threads.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppThread>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `appConfiguration.listData` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `appConfiguration.listWidgets` | `{ apps }` | `ListResult<CollectionAppWidget>` | always whole |
-| `asset.list` | `Asset[]` | `ListResult<Asset>` | no `offset`; now `cursor`, `limit`; **one page now** |
-| `asset.listAdmin` | `AdminListAssetsResponse { data, total, limit, offset }` | `ListResult<Asset>` | no `offset`, `sort`, `order`; now `cursor`, `orderBy` |
-| `asset.listForCollection` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
-| `asset.listForProduct` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
-| `asset.listForProof` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
+| `assets.list` | `Asset[]` | `ListResult<Asset>` | no `offset`; now `cursor`, `limit`; **one page now** |
+| `assets.admin.list` | `AdminListAssetsResponse { data, total, limit, offset }` | `ListResult<Asset>` | no `offset`, `sort`, `order`; now `cursor`, `orderBy` |
+| `assets.listForCollection` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
+| `assets.listForProduct` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
+| `assets.listForProof` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
 | `attestation.list` | `AttestationResponse[]` | `ListResult<AttestationResponse>` | now `limit`, `cursor`; **one page now** |
 | `attestations.list` | `{ attestations }` | `ListResult<Attestation>` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
 | `attestations.publicContainerList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
 | `attestations.publicList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
 | `authKit.list` | `AuthKitConfig[]` | `ListResult<AuthKitConfig>` | now `limit`, `cursor`; **one page now** |
 | `authKit.listTrustedDevices` | `{ devices: TrustedDevice[] }` | `ListResult<TrustedDevice>` | now `limit`, `cursor`; **one page now** |
-| `batch.list` | `BatchResponse[]` | `ListResult<BatchResponse>` | now `limit`, `cursor`; **one page now** |
-| `batch.listTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
-| `batch.searchInCollection` | `BatchResponse[]` | `ListResult<BatchResponse>` | no `search`; now `q`, `cursor`, `limit` |
+| `batches.list` | `BatchResponse[]` | `ListResult<BatchResponse>` | now `limit`, `cursor`; **one page now** |
+| `batches.listTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
+| `batches.searchInCollection` | `BatchResponse[]` | `ListResult<BatchResponse>` | no `search`; now `q`, `cursor`, `limit` |
 | `bookings.blocks.list` | `PaginatedResponse<BookingAllocation>` | `ListResult<BookingAllocation> (with count)` | no `offset`; now `cursor` |
 | `bookings.list` | `PaginatedResponse<Booking> = { data, pagination: { total, limit, offset, hasMore } }` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.mine` | `PaginatedResponse<Booking>` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.slots.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `bookings.slots.admin.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `broadcasts.list` | `BroadcastList = { items, limit, offset }` | `ListResult<BroadcastRecord>` | no `offset`; now `cursor` |
 | `broadcasts.recipients` | `{ items, total, limit, offset, note? }` | `ListResult<Recipient> & { note?: string } (with count)` | no `offset`; now `cursor` |
-| `claimSet.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
-| `claimSet.listAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
-| `claimSet.listTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
-| `claimSet.ranges.list` | `ClaimSetRange[]` | `ListResult<ClaimSetRange>` | now `limit`, `cursor`; **one page now** |
-| `claimSet.ranges.tags` | `ClaimSetRangeTagsPage { tags, next }` | `ListResult<ClaimSetRangeTag>` | no `from`; now `cursor` |
-| `collection.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
-| `collection.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.listAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.listTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
+| `claimSets.ranges.list` | `ClaimSetRange[]` | `ListResult<ClaimSetRange>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.ranges.tags` | `ClaimSetRangeTagsPage { tags, next }` | `ListResult<ClaimSetRangeTag>` | no `from`; now `cursor` |
+| `collections.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
+| `collections.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
 | `comms.listMethods` | `{ ok: true, methods: CommMethod[] }` | `ListResult<CommMethod>` | always whole |
 | `comms.queryByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
 | `comms.queryRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
 | `conditions.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
+| `conditions.admin.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
 | `config.listProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
-| `contact.findDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
-| `contact.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
-| `contact.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
-| `containers.findForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
+| `contacts.listDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
+| `contacts.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
+| `contacts.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
+| `containers.listForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
 | `containers.list` | `ListContainersResponse = { containers, limit, offset }` | `ListResult<Container>` | no `offset`; now `cursor` |
 | `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor` |
 | `containers.publicList` | `PublicListContainersResponse = { containers }` | `ListResult<Container>` | no `offset`; now `cursor` |
 | `containers.publicListItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `limit`, `offset`; now `limit`, `cursor`; **one page now** |
-| `crate.list` | `ListCratesResponse = { items, hasMore, lastId }` | `ListResult<Crate>` | no `startAfter`; now `cursor` |
+| `crates.list` | `ListCratesResponse = { items, hasMore, lastId }` | `ListResult<Crate>` | no `startAfter`; now `cursor` |
 | `dpp.groups` | `DppGroup[] (the function unwrapped { groups })` | `ListResult<DppGroup>` | always whole |
 | `dpp.passports.list` | `DppPassport[] (unwrapped { passports })` | `ListResult<DppPassport>` | no `offset`; now `cursor` |
 | `dpp.passports.versions` | `DppPassportVersion[] (unwrapped { versions })` | `ListResult<DppPassportVersion>` | now `limit`, `cursor`; **one page now** |
@@ -616,7 +1175,8 @@ Search for these by hand (or let the Forge step do it):
 | `facets.publicQuery` | `FacetQueryResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
 | `facets.query` | `FacetQueryResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
 | `files.list` | `{ ok: true, files: FileRecord[] }` | `ListResult<FileRecord>` | now `cursor`, `limit` |
-| `form.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `forms.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `forms.admin.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `functions.list` | `FunctionListResponse { functions }` | `ListResult<FunctionListEntry>` | always whole |
 | `integrations.getHealth` | `IntegrationHealth { flows, summary }` | `ListResult<FlowHealth> & { summary }` | always whole |
 | `integrations.listConnectorActions` | `{ actions }` | `ListResult<{ name, title, description?, visibility, input?, output? }>` | always whole |
@@ -638,7 +1198,7 @@ Search for these by hand (or let the Forge step do it):
 | `knowledge.listSources` | `KnowledgeSource[]` | `ListResult<KnowledgeSource>` | now `limit`, `cursor`; **one page now** |
 | `knowledge.publicSearch` | `KnowledgeSearchResponse { query, results, mode }` | `ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>` | no `query`, `k`; now `q`, `limit`, `cursor` |
 | `knowledge.search` | `{ query, results, mode }` | `ListResult<KnowledgeSearchResult> & { query, mode }` | no `query`, `k`; now `q`, `limit`, `cursor` |
-| `location.search` | `{ items, count }` | `ListResult<Location>` | no `sort`; now `cursor`, `orderBy`, `limit` |
+| `locations.search` | `{ items, count }` | `ListResult<Location>` | no `sort`; now `cursor`, `orderBy`, `limit` |
 | `lots.list` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
 | `lots.listProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
 | `lots.publicList` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
@@ -651,26 +1211,29 @@ Search for these by hand (or let the Forge step do it):
 | `loyalty.publicListEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.publicListMine` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.publicListMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
-| `nfc.lookupTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
-| `order.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
-| `order.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
-| `order.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `order.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `order.query` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `partner.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
-| `partner.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
-| `partner.lookupTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
-| `partner.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
+| `nfc.resolveTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
+| `orders.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
+| `orders.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
+| `orders.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
+| `orders.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
+| `orders.query` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `partners.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
+| `partners.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
+| `partners.resolveTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
+| `partners.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
 | `payments.admin.intents` | `PaymentList { data, hasMore, next }` | `ListResult<PaymentRecord>` | no `since`, `after`; now `from`, `cursor` |
 | `products.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
+| `products.admin.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
 | `products.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
+| `products.admin.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `proof.findByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
-| `proof.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
-| `proof.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proof.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proof.listByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proof.listGrants` | `ProofGrant[]` | `ListResult<ProofGrant>` | now `limit`, `cursor`; **one page now** |
+| `products.admin.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `proofs.listForProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
+| `proofs.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
+| `proofs.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.listByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.listGrants` | `ProofGrant[]` | `ListResult<ProofGrant>` | now `limit`, `cursor`; **one page now** |
 | `secrets.list` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
 | `secrets.listOwn` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
 | `segments.list` | `{ items, limit, offset }` | `ListResult<SegmentRecord>` | no `offset`; now `cursor` |
@@ -686,13 +1249,13 @@ Search for these by hand (or let the Forge step do it):
 | `memberships.plans` | `PublicPlan[]` | `ListResult<PublicPlan>` | now `limit`, `cursor`; **one page now** |
 | `tags.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
 | `tags.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
-| `tags.lookupTags` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
-| `tags.lookupTagsQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
+| `tags.resolve` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
+| `tags.resolveQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
 | `tags.publicByRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `tags.publicByRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
-| `template.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
-| `template.listAllowed` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
-| `template.listAllowedGlobal` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
+| `templates.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
+| `templates.listAllowed` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
+| `templates.listAllowedGlobal` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
 | `translations.list` | `{ items, total?, limit?, offset? }` | `ListResult<TranslationRecord>` | no `offset`; now `cursor` |
 | `translations.lookup` | `TranslationLookupResponse { targetLanguage, sourceLanguage?, mode?, items }` | `ListResult<TranslationLookupItem> & { targetLanguage, sourceLanguage?, mode? }` | always whole |
 | `translations.places` | `{ places }` | `ListResult<{ contextKey, total, edited }>` | now `limit`, `cursor`; **one page now** |
@@ -701,9 +1264,9 @@ Search for these by hand (or let the Forge step do it):
 | `userGroups.list` | `UserGroup[]` | `ListResult<UserGroup>` | now `limit`, `cursor`; **one page now** |
 | `userGroups.members` | `UserGroupMember[]` | `ListResult<UserGroupMember>` | now `limit`, `cursor`; **one page now** |
 | `userGroups.ofUser` | `UserGroupRef[]` | `ListResult<UserGroupRef>` | now `limit`, `cursor`; **one page now** |
-| `variant.list` | `VariantResponse[]` | `ListResult<VariantResponse>` | now `limit`, `cursor`; **one page now** |
-| `wallet.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
-| `wallet.mine` | `{ ok: true, passes }` | `ListResult<WalletPassSummary>` | now `limit`, `cursor`; **one page now** |
+| `variants.list` | `VariantResponse[]` | `ListResult<VariantResponse>` | now `limit`, `cursor`; **one page now** |
+| `walletPasses.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
+| `walletPasses.mine` | `{ ok: true, passes }` | `ListResult<WalletPassSummary>` | now `limit`, `cursor`; **one page now** |
 <!-- upgrade-table:lists:end -->
 
 ## Every delete that changed
@@ -711,7 +1274,7 @@ Search for these by hand (or let the Forge step do it):
 Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 
 <!-- upgrade-table:deletes:start -->
-51 functions. `Deleted` is `{ id: string, deleted: true }`.
+52 functions. `Deleted` is `{ id: string, deleted: true }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Note |
 |---|---|---|---|
@@ -721,28 +1284,28 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `app.threads.remove` | `{ success: boolean }` | `Deleted` |  |
 | `appConfiguration.removeConfig` | `void` | `Deleted` |  |
 | `appConfiguration.removeDataItem` | `void` | `Deleted` |  |
-| `asset.remove` | `void` | `Deleted` |  |
-| `asset.removeAdmin` | `{ deleted: true }` | `Deleted` |  |
+| `assets.remove` | `void` | `Deleted` |  |
+| `assets.admin.remove` | `{ deleted: true }` | `Deleted` |  |
 | `attestation.remove` | `void` | `Deleted` | The types said nothing came back; the record did. Now `{ id, deleted: true }`. |
 | `authKit.remove` | `void` | `Deleted` |  |
 | `authKit.removeAccount` | `SuccessResponse` | `Deleted` | SDK 2 sent this as a POST, which the API has no route for, so the call could not succeed. It is a DELETE now and works. `id` is the account's user id. |
 | `authKit.removeMfaFactor` | `SuccessResponse` | `Deleted` | `id` is the factor (it was `factor`). |
 | `authKit.removeSecret` | `{ name: string; removed: true }` | `Deleted` | `id` is the secret's name (it was `name`). |
 | `authKit.revokeTrustedDevice` | `SuccessResponse` | `Deleted` |  |
-| `batch.remove` | `void` | `Deleted` |  |
+| `batches.remove` | `void` | `Deleted` |  |
 | `bookings.blocks.remove` | `{ success: boolean }` | `Deleted` |  |
 | `bookings.slots.remove` | `{ success: boolean }` | `Deleted` |  |
 | `broadcasts.remove` | `void` | `Deleted` |  |
-| `claimSet.remove` | `any (the claim set)` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `collection.remove` | `void` | `Deleted` |  |
+| `claimSets.remove` | `any (the claim set)` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `collections.remove` | `void` | `Deleted` |  |
 | `conditions.remove` | `SavedCondition` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `contact.remove` | `void` | `Deleted` |  |
+| `contacts.remove` | `void` | `Deleted` |  |
 | `containers.remove` | `{ success: true }` | `Deleted` |  |
-| `crate.remove` | `{ success: boolean }` | `Deleted` |  |
+| `crates.remove` | `{ success: boolean }` | `Deleted` |  |
 | `facets.remove` | `void` | `Deleted` |  |
 | `facets.removeValue` | `void` | `Deleted & { facetKey }` | `id` is the value's key; its facet is beside it as `facetKey`. |
 | `files.remove` | `{ ok: true; removed: boolean; softDeleted?: boolean }` | `Deleted & { softDeleted? }` | A file that is not there rejects with a 404 (it was `{ removed: false }`). `softDeleted` is still beside the answer for a kept file. |
-| `form.remove` | `void` | `Deleted` |  |
+| `forms.remove` | `void` | `Deleted` |  |
 | `integrations.removeFlow` | `{ deleted: boolean }` | `Deleted` |  |
 | `interactions.remove` | `void` | `Deleted` |  |
 | `journeys.remove` | `void` | `Deleted` |  |
@@ -751,9 +1314,9 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `lots.remove` | `{ success: boolean }` | `Deleted` |  |
 | `loyalty.remove` | `LoyaltyScheme` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `loyalty.removeEarningRule` | `LoyaltyEarningRule` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `order.remove` | `{ success: boolean }` | `Deleted` |  |
+| `orders.remove` | `{ success: boolean }` | `Deleted` |  |
 | `products.remove` | `void` | `Deleted` |  |
-| `proof.remove` | `void` | `Deleted` |  |
+| `proofs.remove` | `void` | `Deleted` |  |
 | `secrets.remove` | `{ deleted: boolean }` | `Deleted` |  |
 | `secrets.removeOwn` | `{ deleted: boolean }` | `Deleted` |  |
 | `segments.remove` | `void` | `Deleted` |  |
@@ -762,8 +1325,9 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `memberships.admin.removePlan` | `{ ok: true }` | `Deleted` |  |
 | `memberships.admin.removePrice` | `{ ok: true }` | `Deleted` |  |
 | `tags.remove` | `{ success: boolean }` | `Deleted` |  |
-| `template.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `templates.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `userAppData.remove` | `void` | `Deleted` |  |
+| `userAppData.removeConfig` | `void` | `Deleted` | Before API 2027-01 this failed on every call (a server fault, mended 9 Dec 2026). It deletes the signed-in person's config for the app. |
 | `userGroups.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `variant.remove` | `void` | `Deleted` |  |
+| `variants.remove` | `void` | `Deleted` |  |
 <!-- upgrade-table:deletes:end -->

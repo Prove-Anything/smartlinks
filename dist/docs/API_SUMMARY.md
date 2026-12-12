@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.5  |  Generated: 2026-12-09T10:35:01.774Z
+Version: 3.0.0-alpha.6  |  Generated: 2026-12-12T16:49:53.108Z
 
 This is a concise summary of all available API functions and types.
 
@@ -234,7 +234,7 @@ Replace or augment globally applied custom headers.
 Allows setting the bearerToken at runtime (e.g. after login/logout). Clears the HTTP cache whenever the token actually changes so that stale user-scoped responses (e.g. /account/profile) are not served after a login or logout event.
 
 **setGrantToken**(token: string | undefined) → `void`
-Set (or clear) the per-proof share-grant token. When set, it is attached as the `X-Grant-Token` header on every request, so a recipient who has opened a shared link can read/comment on the granted proof's data. Pass `undefined` to clear it. The server re-checks the grant against the database on every request, so calling `revokeGrant` invalidates an in-flight token immediately. Clears the GET cache on change so grant-tier responses are not served after the token changes. ```ts // On opening ?proofId=…&shareToken=abc setGrantToken(shareToken) const { attestations } = await proof.get(...)  // now sees owner-tier memories ```
+Set (or clear) the per-proof share-grant token. When set, it is attached as the `X-Grant-Token` header on every request, so a recipient who has opened a shared link can read/comment on the granted proof's data. Pass `undefined` to clear it. The server re-checks the grant against the database on every request, so calling `revokeGrant` invalidates an in-flight token immediately. Clears the GET cache on change so grant-tier responses are not served after the token changes. ```ts // On opening ?proofId=…&shareToken=abc setGrantToken(shareToken) const { attestations } = await proofs.get(...)  // now sees owner-tier memories ```
 
 **getGrantToken**() → `string | undefined`
 Returns the currently-set share-grant token, or `undefined`.
@@ -1296,6 +1296,7 @@ interface AgentAppFunctionsOption {
 interface AgentToolbelt {
   builtins?: boolean | AiToolName[]
   appFunctions?: AgentAppFunctionsOption | AgentAppFunctionsOption[]
+  connectors?: boolean | string[]
   clientTools?: ClientToolDeclaration[]
 }
 ```
@@ -2365,7 +2366,6 @@ interface GetWidgetInstanceOptions {
   productId?: string
   variantId?: string
   batchId?: string
-  admin?: boolean
   widgetId: string
 }
 ```
@@ -2495,6 +2495,7 @@ interface AppWidgetComponent {
   };
   settings?: Record<string, any>;
   styleSupport?: WidgetStyleSupport;
+  role?: AppRole;
 }
 ```
 
@@ -3117,6 +3118,7 @@ interface AdminView {
 ```typescript
 interface AppManifest {
   $schema?: string;
+  provides?: AppRole[];
   meta?: {
   name: string;
   description?: string;
@@ -3271,6 +3273,16 @@ interface ConnectorAction {
   visibility?: 'admin' | 'member' | 'public'
   input?: Record<string, unknown>
   output?: Record<string, unknown>
+  agent?: { tool: true; approval?: 'auto' | 'require'; description?: string }
+}
+```
+
+**ConnectorAuth** (interface)
+```typescript
+interface ConnectorAuth {
+  method: 'oauth2'
+  provider: string
+  scopes?: string[]
 }
 ```
 
@@ -3281,7 +3293,7 @@ interface AppConnectorDeclaration {
   title?: string
   directions: Array<'inbound' | 'outbound'>
   entities: string[]
-  connection?: { fields: ConnectorConnectionField[] }
+  connection?: { fields: ConnectorConnectionField[]; auth?: ConnectorAuth }
   settings?: Record<string, unknown>
   presets?: ConnectorPreset[]
   functions: {
@@ -3311,6 +3323,17 @@ interface ConnectorInstallation {
   flowId?: string | null
   connection: Record<string, unknown>
   settings: Record<string, unknown>
+  oauth?: ConnectorOAuthStatus
+}
+```
+
+**ConnectorOAuthStatus** (interface)
+```typescript
+interface ConnectorOAuthStatus {
+  connected: boolean
+  integration?: string | null
+  connectedAt?: string | null
+  connectedBy?: string | null
 }
 ```
 
@@ -3453,7 +3476,7 @@ type ServerFunctionFileInput = { base64: string; contentType: string }
 
 **CollectionWidgetsResponse** = `import('./list').ListResult<CollectionAppWidget>`
 
-**AppNeed** = `'signIn' | 'crm' | 'products' | 'claimableItems'`
+**AppNeed** = `'signIn' | 'crm' | 'products' | 'claimableItems' | 'payments'`
 
 **AppRequirement** = `AppNeed | { need: AppNeed`
 
@@ -3508,29 +3531,29 @@ interface AggregateResponse {
 }
 ```
 
-**AppCase** (interface)
+**AppObject** (interface)
 ```typescript
-interface AppCase {
+interface AppObject {
   id: string
-  orgId: string
   collectionId: string
   appId: string
   visibility: Visibility
-  ref: string | null
-  status: string // 'open' | 'resolved' | 'closed' | custom
-  priority: number | null
-  category: string | null
-  assignedTo: string | null // admin zone / admin callers only
   productId: string | null
-  proofId: string | null
-  contactId: string | null
+  proofId?: string | null
+  contactId?: string | null
   createdAt: string // ISO 8601
   updatedAt: string
-  closedAt: string | null
   deletedAt: string | null // admin callers only
-  data: Record<string, unknown> // visible to all roles
-  owner: Record<string, unknown> // visible to owner + admin
-  admin: Record<string, unknown> // visible to admin only
+  data: Record<string, unknown>
+  owner?: Record<string, unknown>
+}
+```
+
+**AdminAppObject** (interface)
+```typescript
+interface AdminAppObject {
+  orgId: string
+  admin: Record<string, unknown>
 }
 ```
 
@@ -3601,38 +3624,6 @@ interface ReplyEntry {
   authorId?: string
   authorType?: string
   [key: string]: unknown
-}
-```
-
-**AppThread** (interface)
-```typescript
-interface AppThread {
-  id: string
-  orgId: string
-  collectionId: string
-  appId: string
-  visibility: Visibility
-  slug: string | null
-  title: string | null
-  status: string // 'open' | 'closed' | custom
-  authorId: string | null
-  authorType: string // default 'user'
-  productId: string | null
-  proofId: string | null
-  contactId: string | null
-  parentType: string | null
-  parentId: string | null
-  replyCount: number
-  lastReplyAt: string | null
-  createdAt: string
-  updatedAt: string
-  deletedAt: string | null // admin only
-  body: Record<string, unknown>
-  replies: ReplyEntry[]
-  tags: string[]
-  data: Record<string, unknown>
-  owner: Record<string, unknown>
-  admin: Record<string, unknown> // admin only
 }
 ```
 
@@ -3780,46 +3771,6 @@ interface MatchRecordsInput {
   includeScheduled?: boolean
   includeExpired?: boolean
   at?: string
-}
-```
-
-**AppRecord** (interface)
-```typescript
-interface AppRecord {
-  id: string
-  orgId: string
-  collectionId: string
-  appId: string
-  visibility: Visibility
-  recordType: string | null
-  ref: string | null
-  scopeType: string | null
-  scopeId: string | null
-  customId: string | null
-  customIdNormalized: string | null
-  sourceSystem: string | null
-  status: string | null
-  productId: string | null
-  variantId: string | null
-  batchId: string | null
-  proofId: string | null
-  contactId: string | null
-  authorId: string | null
-  authorType: string
-  parentType: string | null
-  parentId: string | null
-  createdAt: string
-  updatedAt: string
-  startsAt: string | null
-  expiresAt: string | null
-  deletedAt: string | null // admin only
-  specificity: number
-  facetRule: FacetRule | null
-  singletonKey: string | null
-  data: Record<string, unknown>
-  owner: Record<string, unknown>
-  admin: Record<string, unknown> // admin only
-  metadata: Record<string, unknown> | null
 }
 ```
 
@@ -4043,7 +3994,6 @@ interface AssetVersion {
 interface Asset {
   id: string
   collectionId: string
-  site: string
   productId: string | null
   proofId: string | null
   appId: string | null
@@ -4064,17 +4014,13 @@ interface Asset {
   labels: string[]
   metadata: Record<string, any>
   versions: AssetVersion[]
-  uploadedBy: string | null
-  uploaderContactId: string | null
-  uploadTokenId: string | null
-  uploaderIp: string | null
   retention?: 'permanent' | 'temporary'
   expiresAt?: string | null
   origin?: 'upload' | 'fetched' | 'derived' | 'generated'
   sourceKey?: string | null
   derivedFromId?: string | null
   variant?: string | null
-  status: 'active' | 'pending_review' | 'deleted'
+  status: AssetStatus
   createdAt: string
   updatedAt: string
   deletedAt: string | null
@@ -4093,7 +4039,6 @@ interface UploadAssetOptions {
   metadata?: Record<string, any>
   onProgress?: (percent: number) => void
   appId?: string
-  admin?: boolean
   signal?: AbortSignal
 }
 ```
@@ -4109,7 +4054,6 @@ interface UploadFromUrlOptions {
   folder?: 'images' | 'videos' | 'documents'
   metadata?: Record<string, any>
   appId?: string
-  admin?: boolean
 }
 ```
 
@@ -4194,7 +4138,6 @@ interface UploadPolicyConfig {
 interface RequestUploadTokenOptions {
   collectionId: string
   appId: string
-  contactId?: string
   productId?: string
   proofId?: string
 }
@@ -4244,7 +4187,6 @@ interface CreateResumableUploadOptions {
   name?: string
   metadata?: Record<string, any>
   appId?: string
-  admin?: boolean
   token?: string
   replaceAssetId?: string
 }
@@ -4269,7 +4211,7 @@ interface ResumableUploadHandle {
 }
 ```
 
-**AssetResponse** = `Asset`
+**AssetStatus** = `'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted'`
 
 ### attestation
 
@@ -5435,7 +5377,6 @@ interface Booking {
   cancelledAt?: string | null
   data: Record<string, any>
   owner?: Record<string, any>
-  admin?: Record<string, any>
   allocations: BookingAllocation[]
   editToken?: string
   payment?: BookingPayment
@@ -6492,6 +6433,15 @@ interface ClientErrorEvent {
 
 ### collection
 
+**CollectionVersion** (interface)
+```typescript
+interface CollectionVersion {
+  title: string
+  code: string
+  description?: string
+}
+```
+
 **Collection** (interface)
 ```typescript
 interface Collection {
@@ -6511,9 +6461,9 @@ interface Collection {
   lang: string
   supported: boolean
   }[],
-  roles: {
+  roles?: {
   [userId: string]: string
-  } // User roles mapping with user IDs as keys and role names as values
+  }
   groupTags?: string[] // Array of group tag names
   redirectUrl?: string // Whether the collection has a custom domain
   hubName?: string
@@ -6524,11 +6474,9 @@ interface Collection {
   primaryColor?: string
   secondaryColor?: string
   portalUrl?: string // URL for the collection's portal (if applicable)
+  versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
   defaultAuthKitId: string // default auth kit for this collection, used for auth
-  admin?: {
-  redirect?: CollectionRedirectConfig
-  }
 }
 ```
 
@@ -6651,8 +6599,6 @@ interface GoogleManagedCertificate {
   [key: string]: any
 }
 ```
-
-**CollectionResponse** = `Collection`
 
 **CollectionCreateRequest** = `Omit<Collection, 'id' | 'shortId'>`
 
@@ -8471,7 +8417,7 @@ interface ExtractFileRequest {
 ```typescript
 interface ExtractFileResponse {
   ok: true
-  file: FileRecord
+  file: AdminAsset
   text?: string
   data?: any
   cached: boolean
@@ -8498,8 +8444,6 @@ interface FileLinkResponse {
   permanent?: boolean
 }
 ```
-
-**FileRecord** = `Asset`
 
 **FileTtl** = ``${number}h` | `${number}d` | number`
 
@@ -9039,8 +8983,45 @@ interface InstalledConnector {
   channel: string
   version: string | null
   connector: import('./appManifest').AppConnectorDeclaration
-  installation: { connection: Record<string, unknown>; settings: Record<string, unknown> }
+  installation: {
+  connection: Record<string, unknown>
+  settings: Record<string, unknown>
+  oauth: import('./appManifest').ConnectorOAuthStatus
+  }
   secrets: Record<string, { set: boolean; hint?: string | null }>
+  oauthApp?: ConnectorOAuthApp
+}
+```
+
+**ConnectorOAuthApp** (interface)
+```typescript
+interface ConnectorOAuthApp {
+  source: 'own' | 'platform' | 'none'
+  provider: string
+  redirectUrl: string | null
+  scopes: string[]
+  clientIdHint?: string | null
+  savedAt?: string | null
+  savedBy?: string | null
+}
+```
+
+**SaveConnectorOAuthAppInput** (interface)
+```typescript
+interface SaveConnectorOAuthAppInput {
+  clientId: string
+  clientSecret?: string
+  scopes?: string[] | string
+}
+```
+
+**ConnectorConnectSession** (interface)
+```typescript
+interface ConnectorConnectSession {
+  sessionToken: string
+  expiresAt: string | null
+  integration: string
+  host: string
 }
 ```
 
@@ -10218,6 +10199,30 @@ interface PlanIncludes {
 }
 ```
 
+**PlanRenewal** (interface)
+```typescript
+interface PlanRenewal {
+  mode: 'auto' | 'invite' | 'none'
+  renewsOn: { month: number; day: number } | null
+  remindDays?: number[]
+  graceDays?: number
+  firstTerm?: 'part' | 'full'
+  lateJoinMonths?: number
+}
+```
+
+**PlanRenewalInput** (interface)
+```typescript
+interface PlanRenewalInput {
+  mode?: 'invite' | 'none'
+  renewsOn?: { month: number; day: number } | null
+  remindDays?: number[]
+  graceDays?: number
+  firstTerm?: 'part' | 'full'
+  lateJoinMonths?: number
+}
+```
+
 **Plan** (interface)
 ```typescript
 interface Plan {
@@ -10230,6 +10235,7 @@ interface Plan {
   length: PlanLength | null
   grants: PlanGrants
   includes: PlanIncludes
+  renewal: PlanRenewal
   active: boolean
   sort: number
   metadata: Record<string, any>
@@ -10248,6 +10254,7 @@ interface PlanInput {
   length?: PlanLength
   grants?: PlanGrants
   includes?: PlanIncludes
+  renewal?: PlanRenewalInput | null
   active?: boolean
   sort?: number
   metadata?: Record<string, any>
@@ -10284,6 +10291,16 @@ interface PlanPriceInput {
 }
 ```
 
+**PlanFirstTerm** (interface)
+```typescript
+interface PlanFirstTerm {
+  amount?: number
+  endsAt?: string
+  billedFrom?: string
+  prorated?: boolean
+}
+```
+
 **PublicPlan** (interface)
 ```typescript
 interface PublicPlan {
@@ -10294,7 +10311,8 @@ interface PublicPlan {
   term: PlanTerm
   length: PlanLength | null
   level: string | null
-  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>
+  renewal: Pick<PlanRenewal, 'mode' | 'renewsOn'> | null
+  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'> & { firstTerm?: PlanFirstTerm }>
 }
 ```
 
@@ -10336,7 +10354,32 @@ interface MySubscription {
   currentPeriodEnd: string | null
   endsAt: string | null
   pendingPriceId: string | null
-  plan: { id: string; name: string; level: string | null } | null
+  plan: { id: string; name: string; level: string | null; term: PlanTerm } | null
+}
+```
+
+**RenewalOffer** (interface)
+```typescript
+interface RenewalOffer {
+  price: { id: string; amount: number; currency: string; display: string }
+  endsAt: string
+}
+```
+
+**SubscriptionRenewInput** (interface)
+```typescript
+interface SubscriptionRenewInput {
+  priceId?: string
+  successUrl?: string
+  cancelUrl?: string
+}
+```
+
+**SubscriptionExtendInput** (interface)
+```typescript
+interface SubscriptionExtendInput {
+  endsAt?: string
+  note?: string
 }
 ```
 
@@ -10365,6 +10408,8 @@ interface SubscriptionListParams {
   planId?: string
   contactId?: string
   userId?: string
+  endsAfter?: string
+  endsBefore?: string
   limit?: number
   offset?: number
 }
@@ -10617,6 +10662,7 @@ interface WorkOrdersApi {
   progress(idOrRef: string, stage: string, by: { done?: number; scrapped?: number }, opts?: { reason?: string; note?: string }): Promise<WorkOrder>
   completeStage(idOrRef: string, stage: string, opts?: { closeWorkOrder?: boolean }): Promise<WorkOrder>
   skipStage(idOrRef: string, stage: string, opts: { reason: string }): Promise<WorkOrder>
+  reopenStage(idOrRef: string, stage: string, opts: { reason: string; to?: 'active' | 'pending' }): Promise<WorkOrder>
   planStage(idOrRef: string, stage: string, plan: { plannedStart?: string | null; plannedEnd?: string | null; data?: Record<string, any> }): Promise<WorkOrder>
   setStages(idOrRef: string, stages: WorkOrderStageInput[]): Promise<WorkOrder>
 }
@@ -11220,7 +11266,64 @@ interface PaymentsStatus {
   platformReady: boolean
   publishableKeySet: boolean
   fees: Array<{ appId: string; bps: number; percent: number }>
+  apps?: PaymentsApp[]
   setupRequest?: PaymentSetupRequest | null
+  wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
+  methods?: PaymentMethodSetting[] | null
+  walletDomains?: PaymentWalletDomain[]
+}
+```
+
+**PaymentWalletSetting** (interface)
+```typescript
+interface PaymentWalletSetting {
+  state: 'on' | 'off' | 'pending'
+  canChange: boolean
+}
+```
+
+**PaymentMethodSetting** (interface)
+```typescript
+interface PaymentMethodSetting {
+  id: string
+  name: string
+  state: 'on' | 'off' | 'pending'
+  canChange: boolean
+  choice: 'on' | 'off' | 'default'
+  needs?: 'card'
+}
+```
+
+**PaymentMethodsResult** (interface)
+```typescript
+interface PaymentMethodsResult {
+  configurationId: string | null
+  methods: PaymentMethodSetting[]
+}
+```
+
+**PaymentsApp** (interface)
+```typescript
+interface PaymentsApp {
+  appId: string
+  name: string
+  optional: boolean
+  why?: string
+  core?: boolean
+  bps: number
+  percent: number
+}
+```
+
+**PaymentWalletDomain** (interface)
+```typescript
+interface PaymentWalletDomain {
+  host: string
+  applePay: string
+  googlePay: string
+  error?: string
+  at: string
+  byHand?: boolean
 }
 ```
 
@@ -11318,6 +11421,8 @@ interface PaymentDomainResult {
   googlePay: string
 }
 ```
+
+**PaymentMethodChoices** = `Record<string, 'on' | 'off' | 'default'>`
 
 **AppPaymentStatus** = `'paid' | 'partially_refunded' | 'refunded' | 'disputed' | 'dispute_lost'`
 
@@ -11438,8 +11543,6 @@ interface ProductFieldsConfig {
 
 **ProductClaimCreateRequestBody** = `Omit<ProductClaimCreateInput, 'collectionId' | 'id'>`
 
-**ProductResponse** = `Product`
-
 **ProductCreateRequest** = `ProductWriteInput`
 
 **ProductUpdateRequest** = `Partial<Omit<ProductWriteInput, 'id'>>`
@@ -11477,7 +11580,6 @@ interface Proof {
   claimable?: boolean
   virtual?: boolean
   data?: Record<string, JsonValue>
-  admin?: Record<string, JsonValue>
   values: ProofValues
 }
 ```
@@ -11649,8 +11751,6 @@ interface CancelTransferOptions {
   notify?: boolean
 }
 ```
-
-**ProofResponse** = `Proof`
 
 **ProofUpdateRequest** = `Partial<ProofWrite> & { proof?: ProofWrite }`
 
@@ -11831,6 +11931,10 @@ interface ResearchFetchResult {
   fetchedAt?: string
 }
 ```
+
+### roles
+
+**AppRole** = `keyof typeof APP_ROLE_INFO`
 
 ### segments
 
@@ -12813,7 +12917,8 @@ interface SmartLinksWidgetProps {
 **EmbeddedWidgetProps** (interface)
 ```typescript
 interface EmbeddedWidgetProps {
-  appId: string
+  appId?: string
+  role?: AppRole
   component?: string
   size?: 'compact' | 'standard' | 'large'
   widgetId?: string
@@ -12921,12 +13026,6 @@ type AppConfigOptions = {
   
   /** Item ID - required for getDataItem/removeDataItem */
   itemId?: string
-  
-  /**
-   * Use admin endpoints instead of public.
-   * This selects which endpoint is called; it does not by itself make root-level config fields private.
-   */
-  admin?: boolean
   
   /**
    * Configuration object for setConfig.
@@ -13173,6 +13272,7 @@ interface PortalPathParams {
   variant?: { id: string } | string
   proof?: Proof | string
   queryParams?: Record<string, string>
+  version?: string | null
   pathOnly?: boolean
   customDomain?: boolean
 }
@@ -13195,6 +13295,7 @@ interface Gs1DigitalLinkParams {
   ais?: Record<string, string | number | Date>
   linkType?: string
   queryParams?: Record<string, string>
+  version?: string | null
   customDomain?: boolean
   pathOnly?: boolean
 }
@@ -13230,7 +13331,7 @@ The collection's dashboard: every card, in display order, with its cached payloa
 **refresh**(collectionId: string, appId: string, cardId: string) → `Promise<AdminCard>`
 Recompute one card now (the card's "refresh" button). Rate-limited per card.
 
-**saveLayout**(collectionId: string, layout: StudioHomeLayout) → `Promise<StudioHomeLayout>`
+**setLayout**(collectionId: string, layout: StudioHomeLayout) → `Promise<StudioHomeLayout>`
 Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it.
 
 ### agent
@@ -13368,227 +13469,196 @@ Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when availabl
 
 Workflow-oriented app objects for issues, requests, claims, and tasks that move through statuses and often need assignment or history.
 
-**create**(collectionId: string,
-    appId: string,
-    input: CreateCaseInput,
-    admin: boolean = false) → `Promise<AppCase>`
+**create**(params: { collectionId: string; appId: string } & CreateCaseInput) → `Promise<AppCase>`
 Create a new case POST /cases
 
-**list**(collectionId: string,
-    appId: string,
-    params?: CaseListQueryParams,
-    admin: boolean = false) → `Promise<ListResult<AppCase>>`
-List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`. `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`admin = true`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50, cursor: page.nextCursor }) } // This month's cases, most urgent first await app.cases.list(collectionId, appId, { createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], }) ```
+**list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AppCase>>`
+List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`. `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor }) } // This month's cases, most urgent first await app.cases.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], }) ```
 
-**get**(collectionId: string,
-    appId: string,
-    caseId: string,
-    admin: boolean = false) → `Promise<AppCase>`
+**get**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<AppCase>`
 Get a single case by ID GET /cases/:caseId
 
-**update**(collectionId: string,
-    appId: string,
-    caseId: string,
-    input: UpdateCaseInput,
-    admin: boolean = false) → `Promise<AppCase>`
+**update**(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput) → `Promise<AppCase>`
 Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
 
-**remove**(collectionId: string,
-    appId: string,
-    caseId: string,
-    admin: boolean = false) → `Promise<Deleted>`
+**remove**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a case DELETE /cases/:caseId
 
-**aggregate**(collectionId: string,
-    appId: string,
-    request: AggregateRequest,
-    admin: boolean = false) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
 Get aggregate statistics for cases POST /cases/aggregate
 
-**summary**(collectionId: string,
-    appId: string,
-    request?: CaseSummaryRequest) → `Promise<CaseSummaryResponse>`
+**summary**(params: { collectionId: string; appId: string } & CaseSummaryRequest) → `Promise<CaseSummaryResponse>`
 Get case summary (admin only) POST /cases/summary
 
-**appendHistory**(collectionId: string,
-    appId: string,
-    caseId: string,
-    input: AppendHistoryInput) → `Promise<AppCase>`
+**appendHistory**(caseId: string, params: { collectionId: string; appId: string } & AppendHistoryInput) → `Promise<AppCase>`
 Append an entry to case history (admin only) POST /cases/:caseId/history
 
-**related**(collectionId: string,
-    appId: string,
-    caseId: string) → `Promise<RelatedResponse>`
+**related**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<RelatedResponse>`
 Get related threads and records for a case (admin only), both whole in one answer. For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`. GET /cases/:caseId/related
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof cases
+  export function adminIf(isAdmin: boolean): typeof admin | typeof cases
+  export function adminIf(isAdmin: boolean): typeof admin | typeof cases`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### app.cases.admin
+
+**create**(params: { collectionId: string; appId: string } & CreateCaseInput) → `Promise<AdminAppCase>`
+{@link cases.create} through the admin route.
+
+**list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AdminAppCase>>`
+{@link cases.list} through the admin route.
+
+**get**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppCase>`
+{@link cases.get} through the admin route.
+
+**update**(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput) → `Promise<AdminAppCase>`
+{@link cases.update} through the admin route.
 
 ### app.options
 
-**get**(collectionId: string,
-    appId: string,
-    source: string,
-    opts: ListOptions & { q?: string; version?: string; admin?: boolean } = {},) → `Promise<import('../types/appOptions').AppOptionsList>`
-`source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`admin: true`) see every entry; the public API lists public records and lists the app declares public. Hold on to `version` and pass it back to get `{ unchanged: true }` when nothing changed. Returns `{ items, nextCursor, count?, version, mode }`: the entries are in `items`, already sorted, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `q` searches the entries. ```typescript const res = await app.options.get(collectionId, appId, 'type:machine', { admin: true, limit: 200 }) if (!res.unchanged) { options = res.items; version = res.version } // A type too large to send whole: search it const found = await app.options.get(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 }) ```
+**list**(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string }) → `void`
+`source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.list`) see every entry; the public API lists public records and lists the app declares public. Hold on to `version` and pass it back to get `{ unchanged: true }` when nothing changed. Returns `{ items, nextCursor, count?, version, mode }`: the entries are in `items`, already sorted, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `q` searches the entries. ```typescript const res = await app.options.admin.list({ collectionId, appId, source: 'type:machine', limit: 200 }) if (!res.unchanged) { options = res.items; version = res.version } // A type too large to send whole: search it const found = await app.options.list({ collectionId, appId, source: 'type:machine', q: 'mix', limit: 20 }) ```
 
-**saveList**(collectionId: string,
-    appId: string,
-    listId: string,
-    values: import('../types/appOptions') → `void`
+**setList**(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions') → `void`
 Save a value list's values, in order (admins). Codes never change and are never lost: a value left out stays, switched off, at the end. → the list as saved.
 
 ### app.records
 
 General-purpose structured app objects. Use these when a simple scoped data item grows into something queryable, lifecycle-aware, or access-controlled.
 
-**create**(collectionId: string,
-    appId: string,
-    input: CreateRecordInput,
-    admin: boolean = false) → `Promise<CreateRecordResponse>`
-Create a new record POST /records When called on the public endpoint (admin = false) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string. Store it immediately — it is never returned again.
+**create**(params: { collectionId: string; appId: string } & CreateRecordInput) → `Promise<CreateRecordResponse>`
+Create a new record POST /records When called on the public endpoint (not `app.records.admin.create`) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string. Store it immediately — it is never returned again.
 
-**query**(collectionId: string,
-    appId: string,
-    body: StandardQuery = {}) → `Promise<QueryResult>`
-The standard query on an app's records (admin only): filter, sort, page, count and total in one call, reaching into a record's own fields by path, and following a record to its `product` and its `contact`. POST /admin/collection/:collectionId/app/:appId/records/query Fields: id, recordType, ref, status, visibility, customId, productId, variantId, batchId, proofId, contactId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt, and the documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`. ```typescript // How many work orders by status, and how many units on each await app.records.query(collectionId, appId, { where: { recordType: 'work_order' }, groupBy: ['data.status'], aggregates: { orders: { count: true }, units: { sum: 'data.qty' } }, }) ```
+**query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on an app's records (admin only): filter, sort, page, count and total in one call, reaching into a record's own fields by path, and following a record to its `product` and its `contact`. POST /admin/collection/:collectionId/app/:appId/records/query Fields: id, recordType, ref, status, visibility, customId, productId, variantId, batchId, proofId, contactId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt, and the documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`. ```typescript // How many work orders by status, and how many units on each await app.records.query({ collectionId, appId, where: { recordType: 'work_order' }, groupBy: ['data.status'], aggregates: { orders: { count: true }, units: { sum: 'data.qty' } }, }) ```
 
-**queryFields**(collectionId: string, appId: string) → `Promise<QueryDescription>`
+**queryFields**(params: { collectionId: string; appId: string }) → `Promise<QueryDescription>`
 What a records query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/records/query
 
-**list**(collectionId: string,
-    appId: string,
-    params?: RecordListQueryParams,
-    admin: boolean = false) → `Promise<ListResult<AppRecord>>`
-List records with optional query parameters GET /records Returns `{ items, nextCursor, count }`: the records are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`, `expiresAt`) takes a range: `{ gte, lte }`. Public/owner callers only receive records with `status: "active"`. Admin callers can query all statuses (for example `draft`/`archived`). `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`admin = true`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100, cursor: page.nextCursor }) } // Tips about watering, changed this month, newest change first await app.records.list(collectionId, appId, { recordType: 'tip', q: 'watering', updatedAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ updatedAt: 'desc' }], }) ```
+**list**(named: { collectionId: string; appId: string } & RecordListQueryParams) → `Promise<ListResult<AppRecord>>`
+List records with optional query parameters GET /records Returns `{ items, nextCursor, count }`: the records are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`, `expiresAt`) takes a range: `{ gte, lte }`. Public/owner callers only receive records with `status: "active"`. Admin callers can query all statuses (for example `draft`/`archived`). `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`app.records.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor }) } // Tips about watering, changed this month, newest change first await app.records.list({ collectionId, appId, recordType: 'tip', q: 'watering', updatedAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ updatedAt: 'desc' }], }) ```
 
-**get**(collectionId: string,
-    appId: string,
-    recordId: string,
-    admin: boolean = false) → `Promise<AppRecord>`
+**get**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AppRecord>`
 Get a single record by ID GET /records/:recordId
 
-**update**(collectionId: string,
-    appId: string,
-    recordId: string,
-    input: UpdateRecordInput,
-    admin: boolean = false) → `Promise<AppRecord>`
+**update**(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput) → `Promise<AppRecord>`
 Update a record PATCH /records/:recordId Admin can update any field, public (owner) can only update data and owner
 
-**updateWithToken**(collectionId: string,
-    appId: string,
-    recordId: string,
-    data: Record<string, unknown>,
-    editToken: string) → `Promise<AppRecord>`
-Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId  (public endpoint, no auth) This is the follow-up call after an anonymous `create()` that returned an `editToken`.  Present the token via `X-Edit-Token` — the server validates it with a constant-time comparison and, if `windowMinutes` is configured in the policy, checks that the token has not expired. **Scope:** only the `data` zone may be modified via this path. `owner`, `admin`, `status`, `visibility`, and indexed fields are immutable to anonymous token holders. ```ts const record = await app.records.create(collectionId, appId, { recordType: 'payment', visibility: 'public', data: { amount: 9900, currency: 'USD' }, }) const { editToken } = record  // store this immediately! // Later, once the payment gateway confirms: const updated = await app.records.updateWithToken( collectionId, appId, record.id, { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' }, editToken, ) ``` ### Error codes | HTTP | `errorCode`           | Meaning                                           | |------|-----------------------|---------------------------------------------------| | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        | | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       | | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     | | 404  | `NOT_FOUND`           | Record does not exist                             |
+**updateWithToken**(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }) → `Promise<AppRecord>`
+Amend the `data` zone of a record using an anonymous edit token. PATCH /records/:recordId  (public endpoint, no auth) This is the follow-up call after an anonymous `create()` that returned an `editToken`.  Present the token via `X-Edit-Token` — the server validates it with a constant-time comparison and, if `windowMinutes` is configured in the policy, checks that the token has not expired. **Scope:** only the `data` zone may be modified via this path. `owner`, `admin`, `status`, `visibility`, and indexed fields are immutable to anonymous token holders. ```ts const record = await app.records.create({ collectionId, appId, recordType: 'payment', visibility: 'public', data: { amount: 9900, currency: 'USD' }, }) const { editToken } = record  // store this immediately! // Later, once the payment gateway confirms: const updated = await app.records.updateWithToken( record.id, { collectionId, appId, data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' }, editToken, }, ) ``` ### Error codes | HTTP | `errorCode`           | Meaning                                           | |------|-----------------------|---------------------------------------------------| | 401  | `UNAUTHORIZED`        | No auth token and no `X-Edit-Token` header        | | 403  | `FORBIDDEN`           | Policy not enabled, or token does not match       | | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     | | 404  | `NOT_FOUND`           | Record does not exist                             |
 
-**remove**(collectionId: string,
-    appId: string,
-    recordId: string,
-    admin: boolean = false) → `Promise<Deleted>`
+**remove**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a record DELETE /records/:recordId
 
-**aggregate**(collectionId: string,
-    appId: string,
-    request: AggregateRequest,
-    admin: boolean = false) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
 Get aggregate statistics for records POST /records/aggregate
 
-**restore**(collectionId: string,
-    appId: string,
-    recordId: string) → `Promise<AppRecord>`
+**restore**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AppRecord>`
 Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
 
-**upsert**(collectionId: string,
-    appId: string,
-    input: UpsertRecordInput) → `Promise<UpsertRecordResponse>`
+**upsert**(params: { collectionId: string; appId: string } & UpsertRecordInput) → `Promise<UpsertRecordResponse>`
 Upsert a record by ref — creates if no record with that ref exists, otherwise updates. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only)
 
-**match**(collectionId: string,
-    appId: string,
-    input: MatchRecordsInput,
-    admin: boolean = false) → `Promise<MatchResult>`
-Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match ```ts const { items } = await app.records.match(collectionId, appId, { target: { productId: 'prod_abc', facets: { tier: ['gold'] } }, strategy: 'best', recordType: 'nutrition', }, true); const best = items[0] // the single highest-specificity nutrition record // 50 at a time const target = { productId: 'prod_abc' } let page = await app.records.match(collectionId, appId, { target, limit: 50 }) while (page.nextCursor) { page = await app.records.match(collectionId, appId, { target, limit: 50, cursor: page.nextCursor }) } ```
+**match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<MatchResult>`
+Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match ```ts const { items } = await app.records.admin.match({ collectionId, appId, target: { productId: 'prod_abc', facets: { tier: ['gold'] } }, strategy: 'best', recordType: 'nutrition', }); const best = items[0] // the single highest-specificity nutrition record // 50 at a time const target = { productId: 'prod_abc' } let page = await app.records.match({ collectionId, appId, target, limit: 50 }) while (page.nextCursor) { page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor }) } ```
 
-**bulkUpsert**(collectionId: string,
-    appId: string,
-    records: BulkUpsertItem[]) → `Promise<BulkUpsertResult>`
+**bulkUpsert**(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }) → `Promise<BulkUpsertResult>`
 Upsert up to 500 records in a single transaction. Each row is individually error-isolated — a failure on one row does not abort the others. POST /records/bulk-upsert (admin only)
 
-**bulkDelete**(collectionId: string,
-    appId: string,
-    input: BulkDeleteInput) → `Promise<BulkDeleteResult>`
-Soft-delete records in bulk. Supports two modes: - **refs mode**: explicit list of refs (max 1000) - **scope mode**: delete by scope anchor (productId / variantId / etc.) POST /records/bulk-delete (admin only) ```ts // Refs mode await app.records.bulkDelete(collectionId, appId, { refs: ['product:prod_abc', 'product:prod_xyz'], recordType: 'nutrition', }); // Scope mode await app.records.bulkDelete(collectionId, appId, { scope: { productId: 'prod_abc' }, }); ```
+**bulkDelete**(params: { collectionId: string; appId: string } & BulkDeleteInput) → `Promise<BulkDeleteResult>`
+Soft-delete records in bulk. Supports two modes: - **refs mode**: explicit list of refs (max 1000) - **scope mode**: delete by scope anchor (productId / variantId / etc.) POST /records/bulk-delete (admin only) ```ts // Refs mode await app.records.bulkDelete({ collectionId, appId, refs: ['product:prod_abc', 'product:prod_xyz'], recordType: 'nutrition', }); // Scope mode await app.records.bulkDelete({ collectionId, appId, scope: { productId: 'prod_abc' }, }); ```
 
-**resolveAll**(collectionId: string,
-    appId: string,
-    input: ResolveAllParams,
-    admin: boolean = false) → `Promise<ResolveAllResult>`
-Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers (proof, batch, variant, product, rule, facet, collection), deduplicated and sorted by specificity descending, each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/resolve-all ```ts const { items } = await app.records.resolveAll(collectionId, appId, { context: { productId: 'prod_abc' }, recordType: 'nutrition', }) for (const { record, matchedAt } of items) console.log(matchedAt, record.data) // 100 at a time const context = { productId: 'prod_abc' } let page = await app.records.resolveAll(collectionId, appId, { context, limit: 100 }) while (page.nextCursor) { page = await app.records.resolveAll(collectionId, appId, { context, limit: 100, cursor: page.nextCursor }) } ```
+**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllParams) → `Promise<ResolveAllResult>`
+Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers (proof, batch, variant, product, rule, facet, collection), deduplicated and sorted by specificity descending, each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/resolve-all ```ts const { items } = await app.records.resolveAll({ collectionId, appId, context: { productId: 'prod_abc' }, recordType: 'nutrition', }) for (const { record, matchedAt } of items) console.log(matchedAt, record.data) // 100 at a time const context = { productId: 'prod_abc' } let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 }) while (page.nextCursor) { page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor }) } ```
 
-**previewRule**(collectionId: string,
-    appId: string,
-    input: PreviewRuleParams) → `Promise<PreviewRuleResult>`
+**previewRule**(params: { collectionId: string; appId: string } & PreviewRuleParams) → `Promise<PreviewRuleResult>`
 Preview which products in the collection match a given facetRule. Admin only. Use for live "matches N products" feedback while authoring a rule. POST /records/preview-rule
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof records
+  export function adminIf(isAdmin: boolean): typeof admin | typeof records
+  export function adminIf(isAdmin: boolean): typeof admin | typeof records`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### app.records.admin
+
+**create**(params: { collectionId: string; appId: string } & CreateRecordInput) → `Promise<AdminAppRecord>`
+{@link records.create} through the admin route.
+
+**list**(named: { collectionId: string; appId: string } & RecordListQueryParams) → `Promise<ListResult<AdminAppRecord>>`
+{@link records.list} through the admin route.
+
+**get**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppRecord>`
+{@link records.get} through the admin route.
+
+**update**(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput) → `Promise<AdminAppRecord>`
+{@link records.update} through the admin route.
+
+**match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<AdminMatchResult>`
+{@link records.match} through the admin route.
+
+**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllParams) → `Promise<AdminResolveAllResult>`
+{@link records.resolveAll} through the admin route.
 
 ### app.threads
 
 Conversation-oriented app objects for comments, discussions, Q&A, and reply-driven experiences.
 
-**create**(collectionId: string,
-    appId: string,
-    input: CreateThreadInput,
-    admin: boolean = false) → `Promise<AppThread>`
+**create**(params: { collectionId: string; appId: string } & CreateThreadInput) → `Promise<AppThread>`
 Create a new thread POST /threads
 
-**list**(collectionId: string,
-    appId: string,
-    params?: ThreadListQueryParams,
-    admin: boolean = false) → `Promise<ListResult<AppThread>>`
-List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`. `includeDeleted` and `contactId` are for admin calls (`admin = true`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor }) } // The threads with the newest replies, started this month await app.threads.list(collectionId, appId, { createdAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ lastReplyAt: 'desc' }], }) ```
+**list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AppThread>>`
+List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`. `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor }) } // The threads with the newest replies, started this month await app.threads.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ lastReplyAt: 'desc' }], }) ```
 
-**get**(collectionId: string,
-    appId: string,
-    threadId: string,
-    admin: boolean = false) → `Promise<AppThread>`
+**get**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<AppThread>`
 Get a single thread by ID GET /threads/:threadId
 
-**update**(collectionId: string,
-    appId: string,
-    threadId: string,
-    input: UpdateThreadInput,
-    admin: boolean = false) → `Promise<AppThread>`
+**update**(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput) → `Promise<AppThread>`
 Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
 
-**remove**(collectionId: string,
-    appId: string,
-    threadId: string,
-    admin: boolean = false) → `Promise<Deleted>`
+**remove**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a thread DELETE /threads/:threadId
 
-**reply**(collectionId: string,
-    appId: string,
-    threadId: string,
-    input: ReplyInput,
-    admin: boolean = false) → `Promise<AppThread>`
+**reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput) → `Promise<AppThread>`
 Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, updates lastReplyAt
 
-**removeReply**(collectionId: string,
-    appId: string,
-    threadId: string,
-    replyId: string,
-    admin: boolean = false) → `Promise<AppThread>`
+**removeReply**(replyId: string, params: { collectionId: string; appId: string; threadId: string }) → `Promise<AppThread>`
 Delete a single reply from a thread by its reply id (moderation). DELETE /threads/:threadId/reply/:replyId Authorised for the reply's author, the proof owner, or a collection admin.
 
-**aggregate**(collectionId: string,
-    appId: string,
-    request: AggregateRequest,
-    admin: boolean = false) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
 Get aggregate statistics for threads POST /threads/aggregate
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof threads
+  export function adminIf(isAdmin: boolean): typeof admin | typeof threads
+  export function adminIf(isAdmin: boolean): typeof admin | typeof threads`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `app.threads.adminIf(isAdmin).get(…)`. Always admin is `app.threads.admin.get(…)`; always public is `app.threads.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### app.threads.admin
+
+**create**(params: { collectionId: string; appId: string } & CreateThreadInput) → `Promise<AdminAppThread>`
+{@link threads.create} through the admin route.
+
+**list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AdminAppThread>>`
+{@link threads.list} through the admin route.
+
+**get**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppThread>`
+{@link threads.get} through the admin route.
+
+**update**(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput) → `Promise<AdminAppThread>`
+{@link threads.update} through the admin route.
+
+**reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput) → `Promise<AdminAppThread>`
+{@link threads.reply} through the admin route.
 
 ### appConfiguration
 
 Scoped config and keyed data items for collections, products, variants, or batches. Best for settings and small standalone documents, not as the default answer for every app-owned entity.
 
-**getConfig**(opts: AppConfigOptions) → `Promise<T>`
-Get app configuration for a collection/product scope. Public reads return the public view of the config. If the stored config contains a top-level `admin` object, that block is omitted from public responses and included when `opts.admin === true`. ```typescript const config = await appConfiguration.getConfig({ appId: 'warranty-portal', collectionId: 'my-collection' }); ```
+**getConfig**(opts: AppConfigOptions) → `Promise<Public<T>>`
+Get app configuration for a collection/product scope. Public reads return the public view of the config. If the stored config contains a top-level `admin` object, that block is omitted from public responses and included when read with `appConfiguration.admin.getConfig`. ```typescript const config = await appConfiguration.getConfig({ appId: 'warranty-portal', collectionId: 'my-collection' }); ```
 
 **getWidgetInstance**(opts: GetWidgetInstanceOptions) → `Promise<WidgetInstance<TWidget>>`
 Resolve a configured widget instance by ID from an app's stored config. This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`. ```typescript const widget = await appConfiguration.getWidgetInstance({ collectionId: 'my-collection', appId: 'widget-toolkit', widgetId: 'launch-countdown' }) ```
@@ -13597,25 +13667,30 @@ Resolve a configured widget instance by ID from an app's stored config. This is 
 List configured widget instances for an app. Useful for picker UIs, setup schemas, and widget-to-widget references. ```typescript const widgets = await appConfiguration.listWidgetInstances({ collectionId: 'my-collection', appId: 'widget-toolkit' }) ```
 
 **setConfig**(opts: AppConfigOptions) → `Promise<T>`
-Set app configuration for a collection/product scope. Requires admin authentication. Writing through the admin endpoint does not make every root-level field private. Use `config.admin` for confidential values that should only be returned on admin reads. ```typescript await appConfiguration.setConfig({ appId: 'warranty-portal', collectionId: 'my-collection', admin: true, config: { warrantyPeriod: 24, supportEmail: 'support@example.com' } }); ```
+Set app configuration for a collection/product scope. Requires admin authentication. Writing through the admin endpoint does not make every root-level field private. Use `config.admin` for confidential values that should only be returned on admin reads. ```typescript await appConfiguration.setConfig({ appId: 'warranty-portal', collectionId: 'my-collection', config: { warrantyPeriod: 24, supportEmail: 'support@example.com' } }); ```
 
 **removeConfig**(opts: AppConfigOptions) → `Promise<Deleted>`
-Delete app configuration for a collection/product scope. Requires admin authentication. ```typescript await appConfiguration.removeConfig({ appId: 'warranty-portal', collectionId: 'my-collection', admin: true }); ```
+Delete app configuration for a collection/product scope. Requires admin authentication. ```typescript await appConfiguration.removeConfig({ appId: 'warranty-portal', collectionId: 'my-collection', }); ```
 
 **listData**(opts: AppConfigOptions & ListOptions) → `Promise<ListResult<any>>`
 Get all keyed data items for an app within a scope. Best for a small set of standalone documents such as FAQs, menus, lookup tables, or content fragments where the caller typically knows the item IDs. If you are modelling richer app entities that need filtering, lifecycle fields, visibility, ownership, or relationships, prefer `app.records`, `app.cases`, or `app.threads` instead. `limit` and `cursor` give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123' } let page = await appConfiguration.listData({ ...scope, limit: 100 }); while (page.nextCursor) { page = await appConfiguration.listData({ ...scope, limit: 100, cursor: page.nextCursor }); } ```
 
-**getDataItem**(opts: AppConfigOptions) → `Promise<T>`
+**getDataItem**(opts: AppConfigOptions) → `Promise<Public<T>>`
 Get a single keyed data item by ID within a scope. This is ideal when you already know the exact ID of a simple scoped document. For richer domain objects that users browse or query, prefer `app.records`, `app.cases`, or `app.threads`. ```typescript const item = await appConfiguration.getDataItem({ appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123', itemId: 'manual-1' }); ```
 
 **setDataItem**(opts: AppConfigOptions) → `Promise<T>`
-Set/create a keyed data item within a scope. Requires admin authentication. Use this for simple scoped documents attached to a collection/product/variant/batch, especially when you want a small number of items with stable IDs. Do not treat this as the default write path for every app-owned entity. If the data starts behaving like a real object with lifecycle, filtering, visibility, ownership, history, or relationships, prefer `app.records`, `app.cases`, or `app.threads`. ```typescript await appConfiguration.setDataItem({ appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123', admin: true, data: { id: 'manual-1', title: 'User Manual', url: 'https://...' } }); ```
+Set/create a keyed data item within a scope. Requires admin authentication. Use this for simple scoped documents attached to a collection/product/variant/batch, especially when you want a small number of items with stable IDs. Do not treat this as the default write path for every app-owned entity. If the data starts behaving like a real object with lifecycle, filtering, visibility, ownership, history, or relationships, prefer `app.records`, `app.cases`, or `app.threads`. ```typescript await appConfiguration.setDataItem({ appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123', data: { id: 'manual-1', title: 'User Manual', url: 'https://...' } }); ```
 
 **removeDataItem**(opts: AppConfigOptions) → `Promise<Deleted>`
-Delete a keyed data item by ID within a scope. Requires admin authentication. ```typescript await appConfiguration.removeDataItem({ appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123', admin: true, itemId: 'manual-1' }); ```
+Delete a keyed data item by ID within a scope. Requires admin authentication. ```typescript await appConfiguration.removeDataItem({ appId: 'product-docs', collectionId: 'my-collection', productId: 'product-123', itemId: 'manual-1' }); ```
 
-**listWidgets**(collectionId: string,
-    options?: GetCollectionWidgetsOptions) → `Promise<CollectionWidgetsResponse>`
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof appConfiguration
+  export function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration
+  export function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
+
+**listWidgets**(params: { collectionId: string } & GetCollectionWidgetsOptions) → `Promise<CollectionWidgetsResponse>`
 Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests. This solves N+1 query problems by fetching manifests, JavaScript bundles, and CSS files in parallel on the server. and bundle files. It always comes back whole: there is no `limit` or `cursor`, and `nextCursor` is always `null`. ```typescript // Fetch all widget data for a collection const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId); // apps: [{ appId, manifest, widget, container, admin }, ...] //   widget / container: { js: { umd?, esm? }, css?, source?, styles? } //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise. //   admin - URL of the app's app.admin.json (setup / tunable options), or null. // Bundles don't ship React: they resolve shared libraries from the HOST's globals // (host-dependency-contract.md), so loading one is a host's job. // // Inside a host (Portal / Hub), an app showing ANOTHER app's widget should not load // bundles itself - use the host-provided EmbeddedWidget prop: //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md) // Force refresh all widgets const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true }); ```
 
 **resolveFeature**(system: SystemBlock | undefined, flag: string) → `boolean`
@@ -13623,66 +13698,68 @@ Resolve whether a feature flag is on, applying the `accountType` default: `enter
 
 **getAppConfig**(collectionId: string,
     options?: { force?: boolean }) → `Promise<AppsConfigResponse>`
-Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collection.getAppsConfig()`), which now carries both; there's no need to separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated calls across a page/session are cheap; pass `force` to bypass the cache after a mutation (e.g. after `entitlements-reconcile`). For admin-only data (`systemPrivate`), use `appConfiguration.getConfig({ collectionId, appId: 'appConfig', admin: true })` directly — this endpoint is public-only and never returns it. See docs/appConfig.md for the full contract. ```typescript const cfg = await appConfiguration.getAppConfig(collectionId); console.log(cfg.system?.features); ```
+Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated calls across a page/session are cheap; pass `force` to bypass the cache after a mutation (e.g. after `entitlements-reconcile`). For admin-only data (`systemPrivate`), use `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })` directly — this endpoint is public-only and never returns it. See docs/appConfig.md for the full contract. ```typescript const cfg = await appConfiguration.getAppConfig(collectionId); console.log(cfg.system?.features); ```
 
-**isFeatureEnabled**(collectionId: string,
-    flag: string,
-    options?: { force?: boolean }) → `Promise<boolean>`
-Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g. once per component) does not re-fetch on every call. This is always async because the very first call for a collection has nothing to read yet. If you need a synchronous check (e.g. inside a render function), call this once during app init to warm the cache, then use `isFeatureEnabledSync()` afterwards. ```typescript if (await appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) { enableCustomDomainUI(); } ```
+**isFeatureEnabled**(flag: string, params: { collectionId: string } & { force?: boolean }) → `Promise<boolean>`
+Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g. once per component) does not re-fetch on every call. This is always async because the very first call for a collection has nothing to read yet. If you need a synchronous check (e.g. inside a render function), call this once during app init to warm the cache, then use `isFeatureEnabledSync()` afterwards. ```typescript if (await appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) { enableCustomDomainUI(); } ```
 
-**isFeatureEnabledSync**(collectionId: string, flag: string) → `boolean | undefined`
-Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled". ```typescript // Warm the cache once, e.g. in a top-level effect: useEffect(() => { appConfiguration.isFeatureEnabled(collectionId, 'custom_domain') }, [collectionId]); // Elsewhere, read synchronously without an await: const enabled = appConfiguration.isFeatureEnabledSync(collectionId, 'custom_domain'); if (enabled === undefined) { // not warmed yet — fall back to a loading state or the async version } ```
+**isFeatureEnabledSync**(flag: string, params: { collectionId: string }) → `boolean | undefined`
+Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled". ```typescript // Warm the cache once, e.g. in a top-level effect: useEffect(() => { appConfiguration.isFeatureEnabled('custom_domain', { collectionId }) }, [collectionId]); // Elsewhere, read synchronously without an await: const enabled = appConfiguration.isFeatureEnabledSync('custom_domain', { collectionId }); if (enabled === undefined) { // not warmed yet — fall back to a loading state or the async version } ```
 
 **resolveEnabled**(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string) → `boolean`
 Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing key is on — only an explicit `false` is off. This is "does this business use it", not "does the plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
 
-**isEnabled**(collectionId: string, key: string, options?: { force?: boolean }) → `Promise<boolean>`
-Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)? Hide what's off: a website-only business switches off products and the CRM, so menus, cards and setup steps for them shouldn't appear. ```typescript if (await appConfiguration.isEnabled(collectionId, 'products')) showProductsMenu(); ```
+**isEnabled**(key: string, params: { collectionId: string } & { force?: boolean }) → `Promise<boolean>`
+Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)? Hide what's off: a website-only business switches off products and the CRM, so menus, cards and setup steps for them shouldn't appear. ```typescript if (await appConfiguration.isEnabled('products', { collectionId })) showProductsMenu(); ```
 
-**isEnabledSync**(collectionId: string, key: string) → `boolean | undefined`
+**isEnabledSync**(key: string, params: { collectionId: string }) → `boolean | undefined`
 Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load.
 
-### asset
+### appConfiguration.admin
+
+**getConfig**(opts: AppConfigOptions) → `Promise<T>`
+The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes.
+
+**getWidgetInstance**(opts: GetWidgetInstanceOptions) → `Promise<WidgetInstance<TWidget>>`
+One widget instance from the business's view of the config. Takes what the public call takes.
+
+**listWidgetInstances**(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>) → `Promise<WidgetInstanceSummary[]>`
+Every widget instance in the business's view of the config.
+
+**listData**(opts: AppConfigOptions & ListOptions) → `Promise<ListResult<any>>`
+The app's data items as the business sees them. Takes what {@link listData} takes.
+
+**getDataItem**(opts: AppConfigOptions) → `Promise<T>`
+One data item as the business sees it. Takes what {@link getDataItem} takes.
+
+### assets
 
 **upload**(options: UploadAssetOptions) → `Promise<Asset>`
 Upload an asset file
 
 **uploadFromUrl**(options: UploadFromUrlOptions) → `Promise<Asset>`
-Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await asset.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await asset.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
+Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
 
-**getForCollection**(collectionId: string,
-    assetId: string) → `Promise<AssetResponse>`
-Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await asset.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await asset.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
+**getForCollection**(assetId: string, params: { collectionId: string }) → `Promise<Asset>`
+Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
 
-**listForCollection**(collectionId: string,
-    options: ListOptions = {}) → `Promise<ListResult<AssetResponse>>`
-The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await asset.listForCollection('my-collection', { limit: 100 }) while (page.nextCursor) page = await asset.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor }) ```
+**listForCollection**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<Asset>>`
+The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 }) while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor }) ```
 
-**getForProduct**(collectionId: string,
-    productId: string,
-    assetId: string) → `Promise<AssetResponse>`
-The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await asset.listForCollection('my-collection', { limit: 100 }) while (page.nextCursor) page = await asset.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor }) ```
+**getForProduct**(assetId: string, params: { collectionId: string; productId: string }) → `Promise<Asset>`
+The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 }) while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor }) ```
 
-**listForProduct**(collectionId: string,
-    productId: string,
-    options: ListOptions = {}) → `Promise<ListResult<AssetResponse>>`
-A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await asset.listForProduct('my-collection', 'wine-bottle', { limit: 100 }) ```
+**listForProduct**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
+A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 }) ```
 
-**getForProof**(collectionId: string,
-    productId: string,
-    proofId: string,
-    assetId: string) → `Promise<AssetResponse>`
-A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await asset.listForProduct('my-collection', 'wine-bottle', { limit: 100 }) ```
+**getForProof**(assetId: string, params: { collectionId: string; productId: string; proofId: string }) → `Promise<Asset>`
+A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 }) ```
 
-**listForProof**(collectionId: string,
-    productId: string,
-    proofId: string,
-    appId?: string,
-    options: ListOptions = {}) → `Promise<ListResult<AssetResponse>>`
-A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await asset.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 }) ```
+**listForProof**(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions) → `Promise<ListResult<Asset>>`
+A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 }) ```
 
 **list**(options: ListAssetsOptions) → `Promise<ListResult<Asset>>`
-List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const let page = await asset.list({ scope, appId: 'gallery', limit: 100 }) while (page.nextCursor) page = await asset.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor }) ```
+List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const let page = await assets.list({ scope, appId: 'gallery', limit: 100 }) while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor }) ```
 
 **get**(options: GetAssetOptions) → `Promise<Asset>`
 Get an asset by id within a scope (public)
@@ -13690,41 +13767,64 @@ Get an asset by id within a scope (public)
 **remove**(options: RemoveAssetOptions) → `Promise<Deleted>`
 Remove an asset by id within a scope (admin)
 
-**listAdmin**(options: AdminListAssetsOptions) → `Promise<ListResult<Asset>>`
-List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`). ```typescript let page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 }) console.log(`${page.count} images`) while (page.nextCursor) { page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor }) } ```
-
-**getAdmin**(collectionId: string, assetId: string) → `Promise<Asset>`
-Get a single asset by ID (admin).
-
-**updateAdmin**(options: UpdateAssetOptions) → `Promise<Asset>`
-Update asset metadata (admin). Use `replaceFile` to swap the file.
-
-**replaceFile**(options: ReplaceAssetFileOptions) → `Promise<Asset>`
+**replaceFile**(options: ReplaceAssetFileOptions) → `Promise<AdminAsset>`
 Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
 
-**removeAdmin**(options: DeleteAssetOptions) → `Promise<Deleted>`
-Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `restoreAdmin` until purge runs.
-
-**restoreAdmin**(collectionId: string, assetId: string) → `Promise<Asset>`
-Restore a soft-deleted asset (clears `deletedAt`).
-
-**ensureAssetUrl**(collectionId: string, assetId: string) → `Promise<Asset>`
+**ensureAssetUrl**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically; this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
 
 **bulkDelete**(options: BulkDeleteAssetsOptions) → `Promise<`
 Soft-delete multiple assets in one request.
 
 **requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResponse>`
-Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). Policy source: collection-scoped app config at `sites/{collectionId}/apps/{appId}` (`uploadPolicy` key). Global `apps/{appId}` config is not used for this endpoint. ```typescript const { tokenId, policy } = await asset.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', contactId: contact.id, }) const uploaded = await asset.publicUploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
+Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). Policy source: collection-scoped app config at `sites/{collectionId}/apps/{appId}` (`uploadPolicy` key). Global `apps/{appId}` config is not used for this endpoint. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.publicUploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
 
 **publicUploadWithToken**(options: PublicTokenUploadOptions) → `Promise<Asset>`
 Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
 
 **createResumableUpload**(options: CreateResumableUploadOptions) → `Promise<ResumableUploadHandle>`
-Open a resumable upload for a large file (e.g. video). The bytes are chunked directly to storage and can be paused/resumed — including after a page reload or app restart, by persisting `handle.id` and calling {@link resumeUpload}. ```ts const handle = await asset.createResumableUpload({ file, scope, appId }) localStorage.setItem('pendingUpload', handle.id)   // survives reload const uploaded = await handle.start({ onProgress: p => setPct(p) }) ```
+Open a resumable upload for a large file (e.g. video). The bytes are chunked directly to storage and can be paused/resumed — including after a page reload or app restart, by persisting `handle.id` and calling {@link resumeUpload}. ```ts const handle = await assets.createResumableUpload({ file, scope, appId }) localStorage.setItem('pendingUpload', handle.id)   // survives reload const uploaded = await handle.start({ onProgress: p => setPct(p) }) ```
 
 **resumeUpload**(handleId: string, file: File) → `Promise<ResumableUploadHandle>`
 Resume a previously-created resumable upload after a reload/app restart. Pass the persisted `handle.id` and the same `File`; the transfer continues from the offset storage already holds rather than restarting.
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof assets
+  export function adminIf(isAdmin: boolean): typeof admin | typeof assets
+  export function adminIf(isAdmin: boolean): typeof admin | typeof assets`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### assets.admin
+
+**upload**(options: UploadAssetOptions) → `Promise<AdminAsset>`
+Upload a file as the business (the admin route). Takes what {@link upload} takes.
+
+**uploadFromUrl**(options: UploadFromUrlOptions) → `Promise<AdminAsset>`
+Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes.
+
+**createResumableUpload**(options: CreateResumableUploadOptions) → `Promise<ResumableUploadHandle>`
+Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes.
+
+**list**(options: AdminListAssetsOptions) → `Promise<ListResult<AdminAsset>>`
+List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`, `size` or `assetType`). ```typescript let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 }) console.log(`${page.count} images`) while (page.nextCursor) { page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor }) } ```
+
+**get**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
+Get a single asset by ID (admin).
+
+**update**(options: UpdateAssetOptions) → `Promise<AdminAsset>`
+Update asset metadata (admin). Use `replaceFile` to swap the file.
+
+**remove**(options: DeleteAssetOptions) → `Promise<Deleted>`
+Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
+
+**approve**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
+Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again. A decision can be changed later. An asset that was never under review answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
+
+**reject**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
+Reject a public upload that is waiting for review: it stays out of public lists and its asset address is withdrawn. Its file's versioned `url` still works for anyone who has it.
+
+**restore**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
+Restore a soft-deleted asset (clears `deletedAt`).
 
 ### attestation
 
@@ -13889,7 +13989,7 @@ Gets current account information for the logged in user. Returns user, owner, ac
 Login with email + password (public). When the client's MFA policy requires a step-up, the server returns **403 `MFA_REQUIRED`** instead of a session — `login()` throws a `SmartlinksApiError` with `err.errorResponse?.errorCode === 'MFA_REQUIRED'` and the challenge details in `err.details` (see {@link MfaRequiredDetails}). Route the caller to {@link mfaChallengeSend} on that error; this method's return type is unchanged. returned one (via {@link mfaChallengeVerify}/{@link mfaRecoveryCode} with `trustDevice: true`), pass it here to skip the challenge entirely as long as it's still valid. If it's revoked/expired, the server silently falls back to requiring a fresh challenge — `login()` just returns `MFA_REQUIRED` again, no special handling. Security errors (thrown as `SmartlinksApiError`, see {@link LoginSecurityErrorCode}): - `ACCOUNT_TEMPORARILY_LOCKED` (429) — `err.details.retryAfterSeconds` says how long to wait. - `PASSWORD_EXPIRED` (403) — `err.details.resetToken` is short-lived; route into {@link completePasswordReset} to change the password in place.
 
 **register**(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }) → `Promise<AuthLoginResponse>`
-Register a new user (public). Not gated by step-up MFA — a brand-new user has no enrolled factors yet, so there's nothing to challenge against. The new password is validated against the collection's `passwordPolicy` — may throw a {@link PasswordPolicyErrorCode} (400). The same validation applies to {@link completePasswordReset} and {@link changePassword}. Read the policy for a live checklist from `authKit.load(clientId)` → `config.security.passwordPolicy`.
+Register a new user (public). Not gated by step-up MFA — a brand-new user has no enrolled factors yet, so there's nothing to challenge against. The new password is validated against the collection's `passwordPolicy` — may throw a {@link PasswordPolicyErrorCode} (400). The same validation applies to {@link completePasswordReset} and {@link changePassword}. Read the policy for a live checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
 
 **googleLogin**(clientId: string, idToken: string, trustedDeviceToken?: string) → `Promise<AuthLoginResponse>`
 Google OAuth login via ID token (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. {@link mfaChallengeVerify}/{@link mfaRecoveryCode} (with `trustDevice: true`) to skip the challenge on this device, same as {@link login}.
@@ -14026,7 +14126,7 @@ List devices trusted to skip MFA challenges for the current user (authenticated)
 **revokeTrustedDevice**(clientId: string, id: string) → `Promise<Deleted>`
 Revoke a single trusted device by id (authenticated).
 
-**load**(authKitId: string) → `Promise<AuthKitConfig>`
+**publicGet**(authKitId: string) → `Promise<AuthKitConfig>`
 Load the **public** AuthKit config for a client (no auth). Returns branding + the public security subset (`security.passwordPolicy` + `security.session`); `security.lockout` is admin-only and never included here. Use this in the login UI to render password checklists and drive idle sign-out.
 
 **get**(collectionId: string, authKitId: string) → `Promise<AuthKitConfig>`
@@ -14039,7 +14139,7 @@ List a collection's AuthKit configs (admin), a page at a time. Returns `{ items,
 Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}.
 
 **update**(collectionId: string, authKitId: string, data: AuthKitConfigInput) → `Promise<AuthKitConfig>`
-Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}). The server validates it and enforces it; the login UI reads the public subset back via {@link load}.
+Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet}.
 
 **setIdentity**(collectionId: string, authKitId: string, body: { mode: 'own' }) → `Promise<AuthKitSetIdentityResponse>`
 Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the shared pool. Members who signed up before keep their SmartLinks account until moved across. Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection it serves.
@@ -14074,7 +14174,7 @@ An account email as it would be sent now — or with draft settings (`emailTempl
 **remove**(collectionId: string, authKitId: string) → `Promise<Deleted>`
 An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
 
-### batch
+### batches
 
 **get**(collectionId: string,
     productId: string,
@@ -14084,7 +14184,7 @@ Get a single batch by ID for a collection and product (admin only).
 **list**(collectionId: string,
     productId: string,
     options: ListOptions = {}) → `Promise<ListResult<BatchResponse>>`
-List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await batch.list('coll_123', 'prod_abc', { limit: 100 }) console.log(`${page.count} batches`) while (page.nextCursor) page = await batch.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor }) ```
+List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await batches.list('coll_123', 'prod_abc', { limit: 100 }) console.log(`${page.count} batches`) while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor }) ```
 
 **create**(collectionId: string,
     productId: string,
@@ -14107,14 +14207,14 @@ Delete a batch for a collection and product (admin only).
     batchId: string) → `Promise<BatchResponse>`
 Get a single batch by ID for a collection and product (public endpoint).
 
-**getSN**(collectionId: string,
+**listSerials**(collectionId: string,
     productId: string,
     batchId: string,
     startIndex: number = 0,
     count: number = 10) → `Promise<string[]>`
 Get serial numbers for a batch (admin only).
 
-**lookupSN**(collectionId: string,
+**getBySerial**(collectionId: string,
     productId: string,
     batchId: string,
     codeId: string) → `Promise<number | null>`
@@ -14122,39 +14222,39 @@ Look up a serial number by code for a batch (admin only). null when it is not on
 
 **searchInCollection**(collectionId: string,
     params?: SearchBatchesRequest) → `Promise<ListResult<BatchResponse>>`
-Search for batches across all products in a collection. Allows searching by batch ID or name (`q`), with optional product filtering. `limit` is how many it returns (100 unless you say). When there are more, pass `nextCursor` back as `cursor` for the next ones; `null` means there are no more. ```typescript // Search for batches containing "2024", 50 at a time let page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 }) const batches = [...page.items] while (page.nextCursor) { page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor }) batches.push(...page.items) } // Filter batches for a specific product const productBatches = await batch.searchInCollection('coll_123', { productId: 'prod_abc', limit: 100 }) // The first batches in the collection const firstBatches = await batch.searchInCollection('coll_123') // Check for expired batches (expiryDate is an ISO 8601 string) batches.forEach(batch => { if (batch.expiryDate && new Date(batch.expiryDate) < new Date()) { console.log(`Batch ${batch.id} is expired`) } }) ```
+Search for batches across all products in a collection. Allows searching by batch ID or name (`q`), with optional product filtering. `limit` is how many it returns (100 unless you say). When there are more, pass `nextCursor` back as `cursor` for the next ones; `null` means there are no more. ```typescript // Search for batches containing "2024", 50 at a time let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 }) const batches = [...page.items] while (page.nextCursor) { page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor }) batches.push(...page.items) } // Filter batches for a specific product const productBatches = await batches.searchInCollection('coll_123', { productId: 'prod_abc', limit: 100 }) // The first batches in the collection const firstBatches = await batches.searchInCollection('coll_123') // Check for expired batches (expiryDate is an ISO 8601 string) batches.forEach(batch => { if (batch.expiryDate && new Date(batch.expiryDate) < new Date()) { console.log(`Batch ${batch.id} is expired`) } }) ```
 
-**findInCollection**(collectionId: string,
+**resolve**(collectionId: string,
     batchId: string) → `Promise<BatchResponse>`
-Find a specific batch by ID across all products in a collection. Returns the batch along with the productId it belongs to. ```typescript // Find which product contains a specific batch const batch = await batch.findInCollection('coll_123', 'BATCH-2024-001') console.log(`Batch found in product: ${batch.productId}`) console.log(`Expires: ${batch.expiryDate}`) ```
+Find a specific batch by ID across all products in a collection. Returns the batch along with the productId it belongs to. ```typescript // Find which product contains a specific batch const batch = await batches.resolve('coll_123', 'BATCH-2024-001') console.log(`Batch found in product: ${batch.productId}`) console.log(`Expires: ${batch.expiryDate}`) ```
 
 **listTags**(collectionId: string,
     batchId: string,
     claimSetId?: string,
     options: ListOptions = {}) → `Promise<ListResult<BatchTag>>`
-Get all tags/codes assigned to a specific batch. Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` is how many there are in all. ```typescript // The tags assigned to a batch, 200 at a time let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 }) console.log(`Batch has ${page.count} tags assigned`) page.items.forEach(tag => { console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`) }) while (page.nextCursor) { page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor }) } // Get tags from a specific claim set const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001') ```
+Get all tags/codes assigned to a specific batch. Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` is how many there are in all. ```typescript // The tags assigned to a batch, 200 at a time let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 }) console.log(`Batch has ${page.count} tags assigned`) page.items.forEach(tag => { console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`) }) while (page.nextCursor) { page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor }) } // Get tags from a specific claim set const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001') ```
 
 ### bookings
 
-**create**(collectionId: string, appId: string, input: CreateBookingInput, admin: boolean = false) → `Promise<Booking>`
-Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (admin = false): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
+**create**(collectionId: string, appId: string, input: CreateBookingInput) → `Promise<Booking>`
+Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
 
-**list**(collectionId: string, appId: string, params?: BookingListOptions, admin: boolean = true) → `Promise<ListResult<Booking>>`
+**list**(collectionId: string, appId: string, params?: BookingListOptions) → `Promise<ListResult<Booking>>`
 List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings ```typescript const from = new Date() let page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 }) page.items      // Booking[] page.count      // how many match in all while (page.nextCursor) { page = await bookings.list(collectionId, appId, { status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor }) } ```
 
 **mine**(collectionId: string, appId: string, params?: Omit<BookingListOptions, 'contactId'>) → `Promise<ListResult<Booking>>`
 The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list}, except `contactId`. GET /bookings/mine ```typescript const { items, nextCursor, count } = await bookings.mine(collectionId, appId, { from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 }) ```
 
-**get**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
+**get**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions) → `Promise<Booking>`
 Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`. GET /bookings/:bookingId
 
-**update**(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput, admin: boolean = true) → `Promise<Booking>`
+**update**(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput) → `Promise<Booking>`
 Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
 
-**confirm**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<Booking>`
+**confirm**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<Booking>`
 held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows. Paid bookings: a booking waiting for its payment is confirmed by the payment (PAYMENT_REQUIRED otherwise). Admin confirming a REQUEST that has a price turns it into a hold with a pay link for the booker (`payment.link`, emailed through `booking.payment_requested`); `{ payment: 'waive' }` confirms without payment (paid in cash, a free place). POST /bookings/:bookingId/confirm
 
-**cancel**(collectionId: string, appId: string, bookingId: string, admin: boolean = false, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<Booking>`
+**cancel**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<Booking>`
 Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund` (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units. POST /bookings/:bookingId/cancel
 
 **checkout**(collectionId: string, appId: string, input: BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
@@ -14169,7 +14269,7 @@ An approved request's pay link, for an app with its own pay page (the link in th
 **refund**(collectionId: string, appId: string, bookingId: string, opts?: { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
 Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A refund Stripe can't take now is retried by the platform (`refundPending: true`). POST /bookings/:bookingId/refund
 
-**move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, admin: boolean = false, opts?: BookingAccessOptions) → `Promise<Booking>`
+**move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
 
 **extendHold**(collectionId: string, appId: string, bookingId: string, holdMinutes: number) → `Promise<Booking>`
@@ -14181,11 +14281,37 @@ confirmed → completed (admin).
 **noShow**(collectionId: string, appId: string, bookingId: string) → `Promise<Booking>`
 confirmed → no_show (admin).
 
-**freebusy**(collectionId: string, appId: string, q: FreeBusyQuery, admin: boolean = false) → `Promise<FreeBusyResponse>`
+**freebusy**(collectionId: string, appId: string, q: FreeBusyQuery) → `Promise<FreeBusyResponse>`
 Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
 
 **message**(collectionId: string, appId: string, input: MessageBookersInput) → `Promise<MessageBookersResult>`
 Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }}). No segment to make. POST /bookings/message
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof bookings
+  export function adminIf(isAdmin: boolean): typeof admin | typeof bookings
+  export function adminIf(isAdmin: boolean): typeof admin | typeof bookings`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.adminIf(isAdmin).get(…)`. Always admin is `bookings.admin.get(…)`; always public is `bookings.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### bookings.admin
+
+**create**(collectionId: string, appId: string, input: CreateBookingInput) → `Promise<AdminBooking>`
+{@link bookings.create} through the admin route.
+
+**get**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions) → `Promise<AdminBooking>`
+{@link bookings.get} through the admin route.
+
+**confirm**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }) → `Promise<AdminBooking>`
+{@link bookings.confirm} through the admin route.
+
+**cancel**(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `Promise<AdminBooking>`
+{@link bookings.cancel} through the admin route.
+
+**move**(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions) → `Promise<AdminBooking>`
+{@link bookings.move} through the admin route.
+
+**freebusy**(collectionId: string, appId: string, q: FreeBusyQuery) → `Promise<FreeBusyResponse>`
+{@link bookings.freebusy} through the admin route.
 
 ### bookings.blocks
 
@@ -14205,10 +14331,10 @@ Create a slot (admin). POST /bookings/slots
 **createMany**(collectionId: string, appId: string, slots: CreateSlotInput[], opts?: { seriesId?: string }) → `Promise<`
 Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch
 
-**list**(collectionId: string, appId: string, params?: SlotListOptions, admin: boolean = false) → `Promise<ListResult<BookingSlot>>`
+**list**(collectionId: string, appId: string, params?: SlotListOptions) → `Promise<ListResult<BookingSlot>>`
 List slots, a page at a time. Public: open, public slots only, each with `remaining`. `from` / `to` pick the slots in that time; `orderBy` sorts them. GET /bookings/slots ```typescript const { items, nextCursor, count } = await bookings.slots.list(collectionId, appId, { from, to, available: true, orderBy: [{ startsAt: 'asc' }], limit: 50, }) ```
 
-**get**(collectionId: string, appId: string, slotId: string, admin: boolean = false) → `Promise<BookingSlot>`
+**get**(collectionId: string, appId: string, slotId: string) → `Promise<BookingSlot>`
 GET /bookings/slots/:slotId
 
 **update**(collectionId: string, appId: string, slotId: string, input: UpdateSlotInput) → `Promise<BookingSlot>`
@@ -14219,6 +14345,20 @@ Call a slot off (admin): it stops taking bookings, every booking on it is cancel
 
 **remove**(collectionId: string, appId: string, slotId: string) → `Promise<Deleted>`
 Delete a slot (admin; refused while places are booked).
+
+**adminIf**(isAdmin: true) → `typeof admin
+    export function adminIf(isAdmin: false): typeof slots
+    export function adminIf(isAdmin: boolean): typeof admin | typeof slots
+    export function adminIf(isAdmin: boolean): typeof admin | typeof slots`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `bookings.slots.adminIf(isAdmin).get(…)`. Always admin is `bookings.slots.admin.get(…)`; always public is `bookings.slots.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### bookings.slots.admin
+
+**list**(collectionId: string, appId: string, params?: SlotListOptions) → `Promise<ListResult<BookingSlot>>`
+{@link slots.list} through the admin route.
+
+**get**(collectionId: string, appId: string, slotId: string) → `Promise<BookingSlot>`
+{@link slots.get} through the admin route.
 
 ### broadcasts
 
@@ -14287,10 +14427,10 @@ Create a chat completion (streaming or non-streaming)
         request: ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
 Create a Responses API request (streaming or non-streaming)
 
-### claimSet
+### claimSets
 
 **list**(collectionId?: string, options: ListOptions = {}) → `Promise<ListResult<any>>`
-Get all claim sets, a page at a time. Returns `{ items, nextCursor }`: the claim sets are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). When collectionId is provided, returns claim sets for that collection. When omitted, returns all claim sets owned by the authenticated user. ```typescript let page = await claimSet.list('coll_123', { limit: 50 }) while (page.nextCursor) page = await claimSet.list('coll_123', { limit: 50, cursor: page.nextCursor }) // Your own claim sets (no collection) const { items } = await claimSet.list(undefined, { limit: 50 }) ```
+Get all claim sets, a page at a time. Returns `{ items, nextCursor }`: the claim sets are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). When collectionId is provided, returns claim sets for that collection. When omitted, returns all claim sets owned by the authenticated user. ```typescript let page = await claimSets.list('coll_123', { limit: 50 }) while (page.nextCursor) page = await claimSets.list('coll_123', { limit: 50, cursor: page.nextCursor }) // Your own claim sets (no collection) const { items } = await claimSets.list(undefined, { limit: 50 }) ```
 
 **get**(claimSetId: string, collectionId?: string) → `Promise<ClaimSet>`
 Get a specific claim set by ID. A removed set is still returned, with `deleted: true`.
@@ -14308,7 +14448,7 @@ Delete (soft-delete) a claim set.
 A claim set's tags: the tags are in `items`, with the claim set's own fields beside them. 50 a page unless you say (at most 1000); follow `nextCursor`, or use `all()`, for the rest. Without a collectionId (your own claim set) each item is the tag's record; with one, each item is `{ code }`, with the tag's `key` too for a secure set.
 
 **listAssignedTags**(claimSetId: string, collectionId?: string, options: ListOptions = {}) → `Promise<ListResult<any> & Record<string, any>>`
-Get assigned tags for a claim set — tags soft-assigned to a collection or product. Returns `{ items, nextCursor }` with the claim set's own fields (`id`, `name`, …) beside them: the tags are in `items`, a page at a time. Pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50 }) console.log(`Assigned tags of ${page.name}:`, page.items) while (page.nextCursor) { page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor }) } ```
+Get assigned tags for a claim set — tags soft-assigned to a collection or product. Returns `{ items, nextCursor }` with the claim set's own fields (`id`, `name`, …) beside them: the tags are in `items`, a page at a time. Pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50 }) console.log(`Assigned tags of ${page.name}:`, page.items) while (page.nextCursor) { page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor }) } ```
 
 **createTag**(claimSetId: string,
     data: CreateClaimSetTagRequest,
@@ -14335,10 +14475,10 @@ Assign a claim set's codes to a product (or clear them, with `clearClaim`): one 
 **updateClaimData**(collectionId: string, data: UpdateClaimDataRequest) → `Promise<UpdateClaimDataResponse>`
 Save values on codes (collection-scoped). Answers one item per code asked for, in the same order; null where there is no such code.
 
-### claimSet.ranges
+### claimSets.ranges
 
 **list**(scope: ClaimSetScope, claimSetId: string, options: ListOptions = {}) → `Promise<ListResult<ClaimSetRange>>`
-The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSet.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 }) while (page.nextCursor) { page = await claimSet.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor }) } ```
+The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 }) while (page.nextCursor) { page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor }) } ```
 
 **create**(scope: ClaimSetScope, claimSetId: string, params: CreateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
 Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
@@ -14363,7 +14503,7 @@ Take a tag out of a group. Its assignment is left as it is.
 
 **tags**(scope: ClaimSetScope, claimSetId: string, rangeId: string,
       options: ListOptions & { keys?: boolean } = {}) → `Promise<ListResult<ClaimSetRangeTag>>`
-The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000). Returns `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `keys: true` includes each tag's key (owners and admins only). ```typescript let page = await claimSet.ranges.tags(scope, '12', rangeId, { limit: 500 }) while (page.nextCursor) { page = await claimSet.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor }) } ```
+The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000). Returns `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `keys: true` includes each tag's key (owners and admins only). ```typescript let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 }) while (page.nextCursor) { page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor }) } ```
 
 **next**(scope: ClaimSetScope, claimSetId: string, rangeId: string) → `Promise<ClaimSetRangeNextTag>`
 The next tag to program on a phone (lowest index without a chip), with its URL and key.
@@ -14372,84 +14512,91 @@ The next tag to program on a phone (lowest index without a chip), with its URL a
       params: { uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) → `void`
 Record the chip a phone just programmed with this code.
 
-### collection
+### collections
 
 **readiness**(collectionId: string) → `Promise<CollectionReadiness>`
 What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a part it can't read: that part is left out.
 
-**get**(collectionId: string, admin?: boolean) → `Promise<CollectionResponse>`
+**get**(collectionId: string) → `Promise<Collection>`
 Retrieves a single Collection by its ID.
 
-**list**(options: ListOptions = {}) → `Promise<ListResult<CollectionResponse>>`
-The collections the signed-in user can work on (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. There is no public list of collections: read one with `collection.get`. ```typescript let page = await collection.list({ limit: 50 }) page.items.forEach(c => console.log(c.id, c.title)) while (page.nextCursor) page = await collection.list({ limit: 50, cursor: page.nextCursor }) ```
+**list**(options: ListOptions = {}) → `Promise<ListResult<AdminCollection>>`
+The collections the signed-in user can work on (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. There is no public list of collections: read one with `collections.get`. ```typescript let page = await collections.list({ limit: 50 }) page.items.forEach(c => console.log(c.id, c.title)) while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor }) ```
 
-**getShortId**(shortId: string) → `Promise<CollectionResponse>`
+**getShortId**(shortId: string) → `Promise<Collection>`
 Retrieve a collection by its shortId (public endpoint).
 
-**getByHub**() → `Promise<CollectionResponse>`
+**getByHub**() → `Promise<Collection>`
 Resolve the collection for the current Hub domain (public endpoint). The server derives the requesting domain from the request headers (`X-Source-Domain` / `X-Forwarded-Host` / `Host`), so no identifier is passed — this is the call a Hub frontend makes on load to find out which collection it is serving, whether it's reached via `{brand}.smartlinks.host` or a bring-your-own custom domain (e.g. `hub.acme.com`).
 
-**getByDomain**(domain: string) → `Promise<CollectionResponse>`
+**getByDomain**(domain: string) → `Promise<Collection>`
 Resolve the collection for an explicit Hub domain (public endpoint). Unlike {@link getByHub}, the domain is passed explicitly rather than derived from request headers — use this for raw/cross-origin calls where the Hub frontend knows its own hostname (e.g. "erbauer.smartlinks.host").
 
-**checkHubAvailability**(collectionId: string, name: string) → `Promise<HubAvailabilityResponse>`
+**checkHubAvailability**(collectionId: string, params: { name: string }) → `Promise<HubAvailabilityResponse>`
 Check whether a Hub subdomain name is available to claim (admin only).
 
-**claimHub**(collectionId: string, hubName: string) → `Promise<CollectionResponse>`
+**claimHub**(collectionId: string, params: { hubName: string }) → `Promise<AdminCollection>`
 Claim or rename the Hub subdomain for a collection (admin only). Maps `{hubName}.smartlinks.host` to the collection. If the collection already had a different hub name, the previous subdomain is released automatically.
 
-**registerDomain**(collectionId: string, domain: string, target: DomainTarget = "links") → `Promise<RegisterDomainResponse>`
+**registerDomain**(collectionId: string, params: { domain: string; target?: DomainTarget }) → `Promise<RegisterDomainResponse>`
 Connect one of the collection's own domains and start its certificate (admin only). or `"site"` for the collection's Hub domain. `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
 
-**getDomainStatus**(collectionId: string, target: DomainTarget = "links") → `Promise<DomainStatus>`
+**getDomainStatus**(collectionId: string, params: { target?: DomainTarget } = {}) → `Promise<DomainStatus>`
 Get the certificate status of the collection's own domain (admin only). or `"site"` (its Hub domain, `hubCustomDomain`) ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
 
-**releaseDomain**(collectionId: string, domain: string) → `Promise<`
+**releaseDomain**(collectionId: string, params: { domain: string }) → `Promise<`
 Remove the collection's links domain (admin only). It stops working straight away: QR codes, GS1 Digital Links and short links printed with it no longer open. Its certificate goes and `redirectUrl` is cleared. (Site domains are removed from the site's settings.)
 
-**getSettings**(collectionId: string, settingGroup: string, admin?: boolean) → `Promise<SettingsGroup<T>>`
-Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`. holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects (the server answers nothing for it), so catch that where the group may be missing.
+**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<SettingsGroup<T>>`
+Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`. holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects (the server answers nothing for it), so catch that where the group may be missing.
 
 **getAppsConfig**(collectionId: string) → `Promise<AppsConfigResponse>`
 Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
 
-**updateSettings**(collectionId: string, settingGroup: string, settings: Partial<T>) → `Promise<SettingsGroup<T>>`
+**updateSettings**(collectionId: string, params: { settingGroup: string; settings: Partial<T> }) → `Promise<AdminSettingsGroup<T>>`
 Update a specific settings group for a collection (admin endpoint). This writes through the admin endpoint, but root-level fields are still part of the public settings payload. Put confidential values under `settings.admin` if they should only be returned on admin reads. and plain values replace)
 
-**create**(data: CollectionCreateRequest) → `Promise<CollectionResponse>`
+**create**(data: CollectionCreateRequest) → `Promise<AdminCollection>`
 Create a new collection (admin only).
 
-**update**(collectionId: string, data: CollectionUpdateRequest) → `Promise<CollectionResponse>`
+**update**(collectionId: string, data: CollectionUpdateRequest) → `Promise<AdminCollection>`
 Update a collection (admin only).
 
 **remove**(collectionId: string) → `Promise<Deleted>`
 Delete a collection (admin only).
 
-**getSN**(collectionId: string,
-    startIndex: number = 0,
-    count: number = 10) → `Promise<string[]>`
+**listSerials**(params: { collectionId: string; startIndex?: number; count?: number }) → `Promise<string[]>`
 Hand out new serial codes for a collection (admin only). Every call gives codes never given before, carrying on from the collection's own counter: it is not a list to read twice.
 
-**lookupSN**(collectionId: string,
-    codeId: string) → `Promise<number | null>`
+**getBySerial**(codeId: string, params: { collectionId: string }) → `Promise<number | null>`
 Look up a serial number by code for a collection (admin only). null when it is not one of this collection's codes
 
-**assignSN**(collectionId: string,
-    codeId: string,
-    value: SerialAssignment) → `Promise<true | null>`
+**assignSN**(codeId: string, params: { collectionId: string; value: SerialAssignment }) → `Promise<true | null>`
 Assign a value to a serial number for a collection (admin only).
 
-**listUsers**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<CollectionUser>>`
-List the users with access to a collection, each with their access level (admin only). Access is stored in the collection's `roles` map (userId → level); this resolves each to name/email. A page at a time: page with `limit` (50 unless you say) and `cursor`. GET /admin/collection/:collectionId/getUsers ```typescript let page = await collection.listUsers('coll_123', { limit: 50 }) page.items.forEach(u => console.log(u.email, u.access)) while (page.nextCursor) page = await collection.listUsers('coll_123', { limit: 50, cursor: page.nextCursor }) ```
+**listUsers**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<CollectionUser>>`
+List the users with access to a collection, each with their access level (admin only). Access is stored in the collection's `roles` map (userId → level); this resolves each to name/email. A page at a time: page with `limit` (50 unless you say) and `cursor`. GET /admin/collection/:collectionId/getUsers ```typescript let page = await collections.listUsers({ collectionId: 'coll_123', limit: 50 }) page.items.forEach(u => console.log(u.email, u.access)) while (page.nextCursor) page = await collections.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor }) ```
 
-**setUserAccess**(collectionId: string,
-    userId: string,
-    access: CollectionAccessLevel | null) → `Promise<void>`
+**setUserAccess**(userId: string, params: { collectionId: string; access: CollectionAccessLevel | null }) → `Promise<void>`
 Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an access level above your own, nor change a user whose level is above yours. POST /admin/collection/:collectionId/updateUserAccess
 
 **inviteUser**(collectionId: string,
     input: InviteUserInput) → `Promise<`
 Invite a user to a collection by email (admin only). Creates or links their account in the login / auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account) or an added-to-collection notice (existing account); returns their `uid`. This does NOT grant access on its own — follow with {@link setUserAccess} to set their level (this mirrors the console flow). POST /user/inviteUser
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof collections
+  export function adminIf(isAdmin: boolean): typeof admin | typeof collections
+  export function adminIf(isAdmin: boolean): typeof admin | typeof collections`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `collections.adminIf(isAdmin).get(…)`. Always admin is `collections.admin.get(…)`; always public is `collections.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### collections.admin
+
+**get**(collectionId: string) → `Promise<AdminCollection>`
+{@link collections.get} through the admin route.
+
+**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<AdminSettingsGroup<T>>`
+{@link collections.getSettings} through the admin route.
 
 ### comms
 
@@ -14464,7 +14611,7 @@ Public: Register a Web Push subscription under unified comms. POST /public/colle
     opts: { includeSecret?: boolean } = {}) → `Promise<import("../types/comms").CommsSettingsGetResponse>`
 Admin: Get current comms settings for a collection. GET /admin/collection/:collectionId/comm.settings Optional query: includeSecret=true to include unsub.secret in response.
 
-**patchSettings**(collectionId: string,
+**updateSettings**(collectionId: string,
     body: import("../types/comms") → `void`
 Admin: Patch comms settings for a collection. PATCH /admin/collection/:collectionId/comm.settings
 
@@ -14541,10 +14688,10 @@ Logging: Append many communication events for a list of IDs. POST /admin/collect
 
 ### conditions
 
-**list**(collectionId: string, admin = false, options: ListOptions = {}) → `Promise<ListResult<SavedCondition>>`
+**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<SavedCondition>>`
 The collection's saved conditions (removed ones left out), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await conditions.list('coll_123') page.items.map(c => c.title) // ["UK only", "In the stadium"] while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor }) ```
 
-**get**(collectionId: string, conditionId: string, admin = false) → `Promise<SavedCondition>`
+**get**(collectionId: string, conditionId: string) → `Promise<SavedCondition>`
 One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`. ```typescript const ukOnly = await conditions.get('coll_123', 'nfCmuWDY') ```
 
 **create**(collectionId: string, data: SaveConditionRequest) → `Promise<SavedCondition>`
@@ -14556,6 +14703,20 @@ Change a saved condition (admin). Send the fields to change; `conditions` is rep
 **remove**(collectionId: string, conditionId: string) → `Promise<Deleted>`
 Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on.
 
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof conditions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof conditions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof conditions`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `conditions.adminIf(isAdmin).get(…)`. Always admin is `conditions.admin.get(…)`; always public is `conditions.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### conditions.admin
+
+**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<SavedCondition>>`
+{@link conditions.list} through the admin route.
+
+**get**(collectionId: string, conditionId: string) → `Promise<SavedCondition>`
+{@link conditions.get} through the admin route.
+
 ### config
 
 **listFields**() → `Promise<ListResult<FieldDefinition>>`
@@ -14564,11 +14725,11 @@ Returns the full platform field catalog. Fields are used as building blocks for 
 **listProofTypes**() → `Promise<ListResult<ProofTypeDefinition>>`
 Returns all proof type definitions. Proof types are templates that specify which fields to show, which apps are pre-installed, and how the portal behaves for a given product category. All of them come back in one answer: `nextCursor` is always null. **Endpoint:** `GET /api/v1/public/config/proofTypes` ```typescript const { items: proofTypes } = await config.listProofTypes() ```
 
-### contact
+### contacts
 
 **query**(collectionId: string,
     body: StandardQuery = {}) → `Promise<QueryResult>`
-The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. ```typescript await contact.query(collectionId, { where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['contactId', 'firstName', 'email'], count: true, }) await contact.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } }) ```
+The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. ```typescript await contacts.query(collectionId, { where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['contactId', 'firstName', 'email'], count: true, }) await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } }) ```
 
 **queryFields**(collectionId: string) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
@@ -14578,7 +14739,7 @@ What a contacts query can use: its fields and what each can filter, sort, group 
 
 **list**(collectionId: string,
     params?: ListOptions & { includeDeleted?: boolean }) → `Promise<ListResult<ContactResponse>>`
-The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include deleted contacts. For filters, sorting and totals use `contact.query` or `contact.search`. GET /admin/collection/:collectionId/contacts ```typescript let page = await contact.list('coll_123', { limit: 50 }) page.items // Contact[] while (page.nextCursor) page = await contact.list('coll_123', { limit: 50, cursor: page.nextCursor }) ```
+The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include deleted contacts. For filters, sorting and totals use `contacts.query` or `contacts.search`. GET /admin/collection/:collectionId/contacts ```typescript let page = await contacts.list('coll_123', { limit: 50 }) page.items // Contact[] while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor }) ```
 
 **search**({
     collectionId,
@@ -14586,49 +14747,49 @@ The collection's contacts, a page at a time (admin only). Pass `includeDeleted: 
     tagsAll,
     ...rest
   }: ContactSearchParams) → `Promise<ListResult<ContactResponse>>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **get**(collectionId: string,
     contactId: string,
     params?: { includeDeleted?: boolean }) → `Promise<ContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **update**(collectionId: string,
     contactId: string,
     data: ContactUpdateRequest) → `Promise<ContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **remove**(collectionId: string, contactId: string) → `Promise<Deleted>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
-**lookup**(collectionId: string,
+**resolve**(collectionId: string,
     params: { email?: string; phone?: string }) → `Promise<ContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **upsert**(collectionId: string,
     data: ContactCreateRequest) → `Promise<ContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **publicUpsert**(collectionId: string,
     data: PublicContactUpsertRequest) → `Promise<PublicContactUpsertResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **publicGetMine**(collectionId: string) → `Promise<PublicGetMyContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **publicUpdateMine**(collectionId: string,
     data: ContactPatch) → `Promise<PublicUpdateMyContactResponse>`
-Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
+Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
 **publicGetSchema**(collectionId: string) → `Promise<ContactSchemaResponse>`
-Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contact, evaluateConditions } from '@proveanything/smartlinks' const schema = await contact.publicGetSchema(collectionId) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
+Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contacts, evaluateConditions } from '@proveanything/smartlinks' const schema = await contacts.publicGetSchema(collectionId) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
 
 **erase**(collectionId: string, contactId: string, body?: any) → `Promise<ContactResponse>`
-Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contact, evaluateConditions } from '@proveanything/smartlinks' const schema = await contact.publicGetSchema(collectionId) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
+Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contacts, evaluateConditions } from '@proveanything/smartlinks' const schema = await contacts.publicGetSchema(collectionId) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
 
-**findDuplicates**(collectionId: string,
+**listDuplicates**(collectionId: string,
     params?: ListOptions) → `Promise<ContactDuplicatesResponse>`
-Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contact.findDuplicates(collectionId) for (const pair of pairs) { await contact.merge(collectionId, pair.keep.contactId, pair.merge.contactId) } ```
+Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contacts.listDuplicates(collectionId) for (const pair of pairs) { await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId) } ```
 
 **merge**(collectionId: string,
     keepContactId: string,
@@ -14637,11 +14798,11 @@ Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/co
 
 **linkLogin**(collectionId: string,
     userId: string) → `Promise<ContactLinkLoginResponse>`
-Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contact.linkLogin(collectionId, userId)).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contact.create(collectionId, { userId, source: 'my-service' })).contactId } ```
+Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contacts.linkLogin(collectionId, userId)).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId } ```
 
 **getUser**(collectionId: string,
     userId: string,) → `Promise<UserSearchResponse>`
-Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contact.linkLogin(collectionId, userId)).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contact.create(collectionId, { userId, source: 'my-service' })).contactId } ```
+Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contacts.linkLogin(collectionId, userId)).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId } ```
 
 ### containers
 
@@ -14653,9 +14814,9 @@ Create a new container (admin). ```typescript const cask = await containers.crea
     params?: ListContainersParams) → `Promise<ListResult<Container>>`
 List containers (admin), a page at a time. Supports filtering by type, status, ref, parent, and top-level flag. ```typescript // All active pallets let page = await containers.list('coll_123', { containerType: 'pallet', status:        'active', limit:         50, }) const pallets = page.items while (page.nextCursor) { page = await containers.list('coll_123', { containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor }) pallets.push(...page.items) } // Top-level containers only const { items: roots } = await containers.list('coll_123', { topLevel: true }) ```
 
-**findForItem**(collectionId: string,
+**listForItem**(collectionId: string,
     params: FindContainersForItemParams) → `Promise<FindContainersForItemResponse>`
-Reverse lookup — find all containers currently holding a specific item (admin). containers, a page at a time. Pass `nextCursor` back as `cursor` for the next page. ```typescript const { containers: holding, nextCursor } = await containers.findForItem('coll_123', { itemType: 'proof', itemId:   'unit-0007', productId: 'drill', limit:    50, }) ```
+Reverse lookup — find all containers currently holding a specific item (admin). containers, a page at a time. Pass `nextCursor` back as `cursor` for the next page. ```typescript const { containers: holding, nextCursor } = await containers.listForItem('coll_123', { itemType: 'proof', itemId:   'unit-0007', productId: 'drill', limit:    50, }) ```
 
 **get**(collectionId: string,
     containerId: string,
@@ -14708,28 +14869,28 @@ An app says what its screen shows, in words (an exhibit's text, a recipe, a form
 **request**(options: { frame?: Window | null; reason?: string; timeoutMs?: number } = {}) → `Promise<ScreenContent | null>`
 A host asks what the app on screen shows: an app in an iframe (pass its window as `frame`), or apps in this page that called `provide`. Resolves null if nothing answers within the time.
 
-### crate
+### crates
 
 **list**(collectionId: string,
     params?: ListCratesRequest) → `Promise<ListResult<Crate>>`
-List crates for a collection, a page at a time. Soft-deleted crates are left out unless `includeDeleted` is set. ```typescript // Get first page const page1 = await crate.list('coll_123', { limit: 100 }) console.log(`Found ${page1.items.length} crates`) // Get next page if (page1.nextCursor) { const page2 = await crate.list('coll_123', { limit: 100, cursor: page1.nextCursor }) } // Include soft-deleted crates const withDeleted = await crate.list('coll_123', { includeDeleted: true }) ```
+List crates for a collection, a page at a time. Soft-deleted crates are left out unless `includeDeleted` is set. ```typescript // Get first page const page1 = await crates.list('coll_123', { limit: 100 }) console.log(`Found ${page1.items.length} crates`) // Get next page if (page1.nextCursor) { const page2 = await crates.list('coll_123', { limit: 100, cursor: page1.nextCursor }) } // Include soft-deleted crates const withDeleted = await crates.list('coll_123', { includeDeleted: true }) ```
 
 **get**(collectionId: string,
     crateId: string) → `Promise<GetCrateResponse>`
-Get a single crate by ID for a collection (admin only). ```typescript const crate = await crate.get('coll_123', 'crate_abc123') console.log(`Crate has ${crate.items?.length ?? 0} items`) ```
+Get a single crate by ID for a collection (admin only). ```typescript const crate = await crates.get('coll_123', 'crate_abc123') console.log(`Crate has ${crate.items?.length ?? 0} items`) ```
 
 **create**(collectionId: string,
     data: CreateCrateRequest) → `Promise<CreateCrateResponse>`
-Create a new crate for a collection (admin only). ```typescript const newCrate = await crate.create('coll_123', { items: [ { id: 'tag_001', codeId: 'ABC123', productId: 'prod_1', productName: 'Product Name' } ] }) console.log(`Created crate ${newCrate.id}`) ```
+Create a new crate for a collection (admin only). ```typescript const newCrate = await crates.create('coll_123', { items: [ { id: 'tag_001', codeId: 'ABC123', productId: 'prod_1', productName: 'Product Name' } ] }) console.log(`Created crate ${newCrate.id}`) ```
 
 **update**(collectionId: string,
     crateId: string,
     data: UpdateCrateRequest) → `Promise<UpdateCrateResponse>`
-Update a crate for a collection (admin only). ```typescript const updated = await crate.update('coll_123', 'crate_abc123', { items: [ { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' } ] }) ```
+Update a crate for a collection (admin only). ```typescript const updated = await crates.update('coll_123', 'crate_abc123', { items: [ { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' } ] }) ```
 
 **remove**(collectionId: string,
     crateId: string) → `Promise<Deleted>`
-Delete a crate for a collection (admin only). This performs a soft delete. ```typescript await crate.remove('coll_123', 'crate_abc123') ```
+Delete a crate for a collection (admin only). This performs a soft delete. ```typescript await crates.remove('coll_123', 'crate_abc123') ```
 
 ### dpp
 
@@ -14889,10 +15050,10 @@ The facet namespaces in use (public). A small fixed set: all the names are in `i
 
 ### files
 
-**list**(collectionId: string, query: ListFilesQuery = {}) → `Promise<ListResult<FileRecord>>`
+**list**(collectionId: string, query: ListFilesQuery = {}) → `Promise<ListResult<AdminAsset>>`
 Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin). A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`. ```typescript let page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50 }) while (page.nextCursor) { page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor }) } ```
 
-**put**(collectionId: string, body: PutFileRequest) → `Promise<`
+**create**(collectionId: string, body: PutFileRequest) → `Promise<`
 A new file from text, base64 or JSON. Temporary (default 1 day) and private.
 
 **fetch**(collectionId: string, body: FetchFileRequest) → `Promise<`
@@ -14916,13 +15077,13 @@ Keep a file: permanent and public, with an `assetUrl`. It then shows in asset li
 **remove**(collectionId: string, fileId: string) → `Promise<Deleted &`
 Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer then says `softDeleted: true`. A file that is not there rejects with a 404.
 
-### form
+### forms
 
-**get**(collectionId: string, formId: string, admin?: boolean) → `Promise<Form<T>>`
-Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt` and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your form holds for typed fields: `form.get<MyForm>(…)`.
+**get**(collectionId: string, formId: string) → `Promise<Form<T>>`
+Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt` and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your form holds for typed fields: `forms.get<MyForm>(…)`.
 
-**list**(collectionId: string, admin?: boolean, options: ListOptions = {}) → `Promise<ListResult<any>>`
-List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await form.list(collectionId, true, { limit: 100 }) while (page.nextCursor) page = await form.list(collectionId, true, { limit: 100, cursor: page.nextCursor }) ```
+**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<any>>`
+List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await forms.list(collectionId, true, { limit: 100 }) while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor }) ```
 
 **create**(collectionId: string, data: T) → `Promise<Form<T>>`
 Create a new form for a collection (admin only). `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
@@ -14932,6 +15093,20 @@ Update a form for a collection (admin only). replaced whole). An id that does no
 
 **remove**(collectionId: string, formId: string) → `Promise<Deleted>`
 Delete a form for a collection (admin only).
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof forms
+  export function adminIf(isAdmin: boolean): typeof admin | typeof forms
+  export function adminIf(isAdmin: boolean): typeof admin | typeof forms`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `forms.adminIf(isAdmin).get(…)`. Always admin is `forms.admin.get(…)`; always public is `forms.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### forms.admin
+
+**get**(collectionId: string, formId: string) → `Promise<Form<T>>`
+{@link forms.get} through the admin route.
+
+**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<any>>`
+{@link forms.list} through the admin route.
 
 ### functions
 
@@ -14944,7 +15119,7 @@ The API path a function call goes to (exported for hosts/tests that need the exa
 **siteUrl**(collection: { siteHost?: string | null } | string,
     name: string,
     opts: FunctionSiteUrlOptions & { appId?: string } = {}) → `string`
-The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`. Every HTTP method the function declares works there, with the raw body for signature checks. Pass the collection (or its siteHost). This address is for public/integration calls; signed-in calls from your app keep using {@link call} / {@link callAdmin}, so the user's SmartLinks session never goes to a tenant hostname. const col = await SL.collection.get(collectionId) const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' }) // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
+The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`. Every HTTP method the function declares works there, with the raw body for signature checks. Pass the collection (or its siteHost). This address is for public/integration calls; signed-in calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session never goes to a tenant hostname. const col = await SL.collections.get(collectionId) const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' }) // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
 
 **call**(collectionId: string,
     name: string,
@@ -14952,14 +15127,22 @@ The PUBLIC address of an app function on the collection's own site — what you 
     opts: FunctionCallOptions = {}) → `Promise<T>`
 Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter') // Or address another app explicitly: await SL.functions.call(collectionId, 'pressCounter', {}, { appId: 'my-counter-app' })
 
-**callAdmin**(collectionId: string,
-    name: string,
-    body: Record<string, any> = {},
-    opts: FunctionCallOptions = {}) → `Promise<T>`
-Call an ADMIN app server function (surface `'admin'`; requires an admin session). App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
-
 **list**(collectionId: string, opts: FunctionCallOptions = {}) → `Promise<FunctionListResponse>`
 List the public functions available for a collection (discovery). Scoped to one app when an appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`. Always whole: it takes no `limit` or `cursor`.
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof functions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof functions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof functions`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `functions.adminIf(isAdmin).get(…)`. Always admin is `functions.admin.get(…)`; always public is `functions.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### functions.admin
+
+**call**(collectionId: string,
+      name: string,
+      body: Record<string, any> = {},
+      opts: FunctionCallOptions = {}) → `Promise<T>`
+Call an ADMIN app server function (surface `'admin'`; requires an admin session). App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
 
 ### guide
 
@@ -15061,10 +15244,33 @@ Cancel enhanced logging now. DELETE /integrations/logging/:connectionId
 **listConnectors**(collectionId: string) → `Promise<ListResult<InstalledConnector>>`
 The collection's installed connector apps. A fixed set: always all of them in one answer, so it takes no `limit` or `cursor`. GET /integrations/connectors ```typescript const { items } = await integrations.listConnectors('coll_123') ```
 
-**saveConnectorInstallation**(collectionId: string,
+**setConnectorInstallation**(collectionId: string,
     appId: string,
     input: SaveConnectorInstallationInput) → `Promise<`
 Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation
+
+**startConnectorConnect**(collectionId: string,
+    appId: string,
+    opts: { reconnect?: boolean } = {}) → `Promise<ConnectorConnectSession>`
+Start connecting an account to a connector that signs in with OAuth (`connection.auth.method` 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again on the existing connection. POST /integrations/connectors/:appId/connect
+
+**completeConnectorConnect**(collectionId: string,
+    appId: string,
+    connectionId: string) → `Promise<`
+Finish connecting: pass the connection id the sign-in returned. The server checks it was made for this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+
+**disconnectConnector**(collectionId: string,
+    appId: string) → `Promise<`
+Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect
+
+**setConnectorOAuthApp**(collectionId: string,
+    appId: string,
+    input: SaveConnectorOAuthAppInput) → `Promise<`
+Save the business's own OAuth app for a connector's provider: the client id and secret it registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting then signs in through it. The secret is sent to the sign-in service and never returned; leave it out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+
+**removeConnectorOAuthApp**(collectionId: string,
+    appId: string) → `Promise<`
+Remove the business's own OAuth app (and an account connected through it). DELETE /integrations/connectors/:appId/oauth-app
 
 **runConnectorStep**(collectionId: string,
     appId: string,
@@ -15224,7 +15430,7 @@ POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
 **listSets**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<KnowledgeSet>>`
 The collection's sets, with their source and passage counts (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await knowledge.listSets('coll_123') while (page.nextCursor) page = await knowledge.listSets('coll_123', { cursor: page.nextCursor }) ```
 
-**saveSet**(collectionId: string, body: SaveKnowledgeSetRequest) → `Promise<KnowledgeSet>`
+**upsertSet**(collectionId: string, body: SaveKnowledgeSetRequest) → `Promise<KnowledgeSet>`
 Create a set, or update the one with this key (admin).
 
 **getSet**(collectionId: string, set: string) → `Promise<KnowledgeSet>`
@@ -15265,7 +15471,7 @@ Search every set, staff ones included (admin). `q` is what to look for. The matc
     body: KnowledgeSearchRequest) → `Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
 Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person. The options and the answer are the same as the admin `search`: `q` is what to look for, and the matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`. ```typescript const { items } = await knowledge.publicSearch('coll_123', { q: 'how do I descale', limit: 5 }) for (const r of items) console.log(r.title, r.heading, r.url, r.snippet) ```
 
-### location
+### locations
 
 **createGlobal**(params: LocationPayload) → `Promise<Location>`
 Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location
@@ -15275,7 +15481,7 @@ Admin: Create a collection-scoped location POST /admin/collection/:collectionId/
 
 **search**(collectionId: string,
     query: LocationSearchQuery = {}) → `Promise<ListResult<Location>>`
-Admin: Search locations to pick during setup (combines collection + global). `q` is the search text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`. GET /admin/collection/:collectionId/location/search ```typescript const { items, nextCursor } = await location.search('coll_123', { q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }], }) ```
+Admin: Search locations to pick during setup (combines collection + global). `q` is the search text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`. GET /admin/collection/:collectionId/location/search ```typescript const { items, nextCursor } = await locations.search('coll_123', { q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }], }) ```
 
 **publicGet**(locationId: string) → `Promise<Location>`
 Public: Fetch a global location by ID GET /public/location/:locationId
@@ -15446,11 +15652,23 @@ Undo a cancel before the period ends. @throws `NOT_CANCELLING`
 **change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<MySubscription>`
 Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference. Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
 
+**renewal**(collectionId: string, subscriptionId: string) → `Promise<RenewalOffer | null>`
+What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be renewed (it renews by itself, is a one-off, or ended too long ago). For the manage page's Renew button.
+
+**renew**(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}) → `Promise<SubscriptionStartResult>`
+Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing is lost); after the end, within the plan's grace, it starts again. The membership is renewed once Stripe confirms the payment (`subscription.renewed`). ```typescript const offer = await memberships.renewal(collectionId, sub.id) if (offer) { const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` }) location.href = checkoutUrl } ```
+
 **billingLink**(collectionId: string, subscriptionId: string, returnUrl: string) → `Promise<`
 Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING`
 
 **describePrice**(p: { amount: number; currency: string; interval: 'month' | 'year' | null; intervalCount?: number }, locale?: string) → `string`
 Format a plan price for people, in the page's language unless `locale` says otherwise: "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof memberships
+  export function adminIf(isAdmin: boolean): typeof admin | typeof memberships
+  export function adminIf(isAdmin: boolean): typeof admin | typeof memberships`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `memberships.adminIf(isAdmin).get(…)`. Always admin is `memberships.admin.get(…)`; always public is `memberships.get(…)`. Only functions both have can be called through it. It makes no request.
 
 ### memberships.admin
 
@@ -15498,6 +15716,9 @@ Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`
 **end**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
 End now. A paid one is stopped in Stripe at once (no refund is made here).
 
+**extend**(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}) → `Promise<PlanSubscription>`
+Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its plan, or to `endsAt`. Not for one that renews by card. `subscription.renewed` goes out.
+
 **reapply**(collectionId: string, subscriptionId: string) → `Promise<`
 Re-apply what the plan grants now (after the plan's grants were changed).
 
@@ -15522,8 +15743,8 @@ Claim an NFC tag (public). POST /public/nfc/claimTag
 **validate**(data: NfcValidateRequest) → `Promise<NfcValidateResponse>`
 Validate an NFC tag payload (public). POST /public/nfc/validate
 
-**lookupTag**(tagId: string) → `Promise<ListResult<NfcTagInfo>>`
-Lookup a tag by its ID (public): every code that tag is known as, a page at a time. GET /public/nfc/findByTag/:tagId ```typescript const { items } = await nfc.lookupTag('04A1B2C3D4E5F6') ```
+**resolveTag**(tagId: string) → `Promise<ListResult<NfcTagInfo>>`
+Lookup a tag by its ID (public): every code that tag is known as, a page at a time. GET /public/nfc/findByTag/:tagId ```typescript const { items } = await nfc.resolveTag('04A1B2C3D4E5F6') ```
 
 ### operations
 
@@ -15533,88 +15754,88 @@ The operations objects for one collection (admin). but a work order is always cr
 **describe**(collectionId: string) → `Promise<`
 What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`.
 
-### order
+### orders
 
 **create**(collectionId: string,
     data: CreateOrderRequest) → `Promise<CreateOrderResponse>`
-Create a new order with items. ```typescript const order = await order.create('coll_123', { orderRef: 'ORD-12345', customerId: 'CUST-789', items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'tag', itemId: 'TAG002' }, { itemType: 'serial', itemId: 'SN12345' } ], status: 'pending', metadata: { shipmentId: 'SHIP-789', destination: 'Warehouse B' } }) ```
+Create a new order with items. ```typescript const order = await orders.create('coll_123', { orderRef: 'ORD-12345', customerId: 'CUST-789', items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'tag', itemId: 'TAG002' }, { itemType: 'serial', itemId: 'SN12345' } ], status: 'pending', metadata: { shipmentId: 'SHIP-789', destination: 'Warehouse B' } }) ```
 
 **get**(collectionId: string,
     orderId: string,
     params?: GetOrderParams) → `Promise<GetOrderResponse>`
-Get a single order by ID. ```typescript // Get order without items (faster) const order = await order.get('coll_123', 'order_abc123') console.log(`Order has ${order.itemCount} items`) // Get order with items const orderWithItems = await order.get('coll_123', 'order_abc123', { includeItems: true }) console.log(orderWithItems.items) // Items array available ```
+Get a single order by ID. ```typescript // Get order without items (faster) const order = await orders.get('coll_123', 'order_abc123') console.log(`Order has ${order.itemCount} items`) // Get order with items const orderWithItems = await orders.get('coll_123', 'order_abc123', { includeItems: true }) console.log(orderWithItems.items) // Items array available ```
 
 **update**(collectionId: string,
     orderId: string,
     data: UpdateOrderRequest) → `Promise<UpdateOrderResponse>`
-Update order status or metadata. Items are managed separately via addItems/removeItems. ```typescript const updated = await order.update('coll_123', 'order_abc123', { status: 'shipped', metadata: { trackingNumber: '1Z999AA10123456784', shippedAt: '2026-02-02T14:30:00Z' } }) ```
+Update order status or metadata. Items are managed separately via addItems/removeItems. ```typescript const updated = await orders.update('coll_123', 'order_abc123', { status: 'shipped', metadata: { trackingNumber: '1Z999AA10123456784', shippedAt: '2026-02-02T14:30:00Z' } }) ```
 
 **remove**(collectionId: string,
     orderId: string) → `Promise<Deleted>`
-Delete an order and all its items (cascade delete). ```typescript await order.remove('coll_123', 'order_abc123') ```
+Delete an order and all its items (cascade delete). ```typescript await orders.remove('coll_123', 'order_abc123') ```
 
 **list**(collectionId: string,
     params?: ListOrdersRequest) → `Promise<ListResult<Order>>`
-List orders for a collection with optional filters, a page at a time (default 100). Orders are returned in descending order by createdAt (newest first). ```typescript // The first page of orders (without items for better performance) const { items } = await order.list('coll_123') // List with filters, page by page let page = await order.list('coll_123', { status: 'pending', limit: 50 }) while (page.nextCursor) { page = await order.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor }) } // Filter by customer with items const customerOrders = await order.list('coll_123', { customerId: 'CUST-789', expand: ['items'] }) // Purchase orders from one supplier const purchases = await order.list('coll_123', { direction: 'purchase', partyId: supplierId }) ```
+List orders for a collection with optional filters, a page at a time (default 100). Orders are returned in descending order by createdAt (newest first). ```typescript // The first page of orders (without items for better performance) const { items } = await orders.list('coll_123') // List with filters, page by page let page = await orders.list('coll_123', { status: 'pending', limit: 50 }) while (page.nextCursor) { page = await orders.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor }) } // Filter by customer with items const customerOrders = await orders.list('coll_123', { customerId: 'CUST-789', expand: ['items'] }) // Purchase orders from one supplier const purchases = await orders.list('coll_123', { direction: 'purchase', partyId: supplierId }) ```
 
 **listItems**(collectionId: string,
     orderId: string,
     params?: GetOrderItemsParams) → `Promise<ListResult<OrderItem>>`
-Get items from an order with pagination support. Use this for orders with many items instead of `expand: ['items']`. ```typescript // Get first page of items const page1 = await order.listItems('coll_123', 'order_abc123', { limit: 100 }) // Get next page if (page1.nextCursor) { const page2 = await order.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor }) } ```
+Get items from an order with pagination support. Use this for orders with many items instead of `expand: ['items']`. ```typescript // Get first page of items const page1 = await orders.listItems('coll_123', 'order_abc123', { limit: 100 }) // Get next page if (page1.nextCursor) { const page2 = await orders.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor }) } ```
 
 **addItems**(collectionId: string,
     orderId: string,
     data: AddItemsRequest) → `Promise<AddItemsResponse>`
-Add additional items to an existing order. ```typescript const updated = await order.addItems('coll_123', 'order_abc123', { items: [ { itemType: 'tag', itemId: 'TAG003' }, { itemType: 'proof', itemId: 'proof_xyz' } ] }) console.log(`Order now has ${updated.itemCount} items`) ```
+Add additional items to an existing order. ```typescript const updated = await orders.addItems('coll_123', 'order_abc123', { items: [ { itemType: 'tag', itemId: 'TAG003' }, { itemType: 'proof', itemId: 'proof_xyz' } ] }) console.log(`Order now has ${updated.itemCount} items`) ```
 
 **lineDone**(collectionId: string, orderId: string, itemId: string, by: number) → `Promise<OrderItem>`
-Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await order.lineDone('coll_123', orderId, lineId, 20) ```
+Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await orders.lineDone('coll_123', orderId, lineId, 20) ```
 
 **removeItems**(collectionId: string,
     orderId: string,
     data: RemoveItemsRequest) → `Promise<RemoveItemsResponse>`
-Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await order.lineDone('coll_123', orderId, lineId, 20) ```
+Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await orders.lineDone('coll_123', orderId, lineId, 20) ```
 
 **query**(collectionId: string,
     data: QueryOrdersRequest) → `Promise<ListResult<Order>>`
-Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await order.query('coll_123', { query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await order.query('coll_123', { query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await order.query('coll_123', { query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await order.query('coll_123', { query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await order.query('coll_123', { query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
+Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.query('coll_123', { query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.query('coll_123', { query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.query('coll_123', { query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.query('coll_123', { query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.query('coll_123', { query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
 **reports**(collectionId: string,
     params?: ReportsParams) → `Promise<ReportsResponse>`
-Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc. ```typescript // Get order counts by status const statusReport = await order.reports('coll_123', { groupByStatus: true }) console.log(statusReport.ordersByStatus) // { pending: 45, shipped: 123, completed: 789 } // Get comprehensive analytics const fullReport = await order.reports('coll_123', { groupByStatus: true, groupByProduct: true, includeItemStats: true, createdAfter: '2026-01-01T00:00:00Z' }) console.log(fullReport.itemStats?.avgItemsPerOrder) // Get top 10 customers by order count const topCustomers = await order.reports('coll_123', { groupByCustomer: true, topN: 10 }) ```
+Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc. ```typescript // Get order counts by status const statusReport = await orders.reports('coll_123', { groupByStatus: true }) console.log(statusReport.ordersByStatus) // { pending: 45, shipped: 123, completed: 789 } // Get comprehensive analytics const fullReport = await orders.reports('coll_123', { groupByStatus: true, groupByProduct: true, includeItemStats: true, createdAfter: '2026-01-01T00:00:00Z' }) console.log(fullReport.itemStats?.avgItemsPerOrder) // Get top 10 customers by order count const topCustomers = await orders.reports('coll_123', { groupByCustomer: true, topN: 10 }) ```
 
 **getAnalytics**(collectionId: string,
     orderId: string) → `Promise<OrderAnalyticsResponse>`
-Get comprehensive scan analytics for all tags in an order. Returns scan counts, timestamps, locations, devices, and per-tag summaries. ```typescript const analytics = await order.getAnalytics('coll_123', 'order_abc123') if (analytics.analytics) { console.log(`Total scans: ${analytics.analytics.totalScans}`) console.log(`Admin scans: ${analytics.analytics.adminScans}`) console.log(`Created at: ${analytics.analytics.estimatedCreatedAt}`) console.log(`Unique locations: ${analytics.analytics.uniqueLocations}`) analytics.analytics.tagSummaries.forEach(tag => { console.log(`Tag ${tag.tagId}: ${tag.totalScans} scans`) }) } ```
+Get comprehensive scan analytics for all tags in an order. Returns scan counts, timestamps, locations, devices, and per-tag summaries. ```typescript const analytics = await orders.getAnalytics('coll_123', 'order_abc123') if (analytics.analytics) { console.log(`Total scans: ${analytics.analytics.totalScans}`) console.log(`Admin scans: ${analytics.analytics.adminScans}`) console.log(`Created at: ${analytics.analytics.estimatedCreatedAt}`) console.log(`Unique locations: ${analytics.analytics.uniqueLocations}`) analytics.analytics.tagSummaries.forEach(tag => { console.log(`Tag ${tag.tagId}: ${tag.totalScans} scans`) }) } ```
 
 **listTimeline**(collectionId: string,
     orderId: string,
     params?: TimelineRequest) → `Promise<ListResult<TagScanEvent> &`
-Get chronological timeline of all scan events for an order's tags. Supports filtering by date range and admin/customer scans. time (`limit` says how many, default 1000), with the order they belong to ```typescript // The first page of scan events let timeline = await order.listTimeline('coll_123', 'order_abc123') timeline.items.forEach(event => { console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`) }) // The next page if (timeline.nextCursor) timeline = await order.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor }) // Get admin scans only from last week const adminScans = await order.listTimeline('coll_123', 'order_abc123', { isAdmin: true, from: '2026-02-01T00:00:00Z', limit: 500 }) ```
+Get chronological timeline of all scan events for an order's tags. Supports filtering by date range and admin/customer scans. time (`limit` says how many, default 1000), with the order they belong to ```typescript // The first page of scan events let timeline = await orders.listTimeline('coll_123', 'order_abc123') timeline.items.forEach(event => { console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`) }) // The next page if (timeline.nextCursor) timeline = await orders.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor }) // Get admin scans only from last week const adminScans = await orders.listTimeline('coll_123', 'order_abc123', { isAdmin: true, from: '2026-02-01T00:00:00Z', limit: 500 }) ```
 
 **listLocationHistory**(collectionId: string,
     orderId: string,
     params?: LocationRequest) → `Promise<ListResult<LocationScan> &`
-Get location-based scan history for an order's tags. Shows where the order's tags have been scanned. a page at a time (`limit` says how many, default 1000), with the order they belong to ```typescript let locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100 }) locations.items.forEach(scan => { console.log(`${scan.location} at ${scan.timestamp}`) }) // The next page if (locations.nextCursor) { locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor }) } ```
+Get location-based scan history for an order's tags. Shows where the order's tags have been scanned. a page at a time (`limit` says how many, default 1000), with the order they belong to ```typescript let locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100 }) locations.items.forEach(scan => { console.log(`${scan.location} at ${scan.timestamp}`) }) // The next page if (locations.nextCursor) { locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor }) } ```
 
 **getBulkAnalytics**(collectionId: string,
     data: BulkAnalyticsRequest) → `Promise<BulkAnalyticsResponse>`
-Get analytics summary for multiple orders at once. Efficient way to retrieve scan data for many orders. ```typescript const bulk = await order.getBulkAnalytics('coll_123', { orderIds: ['order_1', 'order_2', 'order_3'], from: '2026-01-01T00:00:00Z' }) bulk.results.forEach(result => { if (result.analytics) { console.log(`${result.orderRef}: ${result.analytics.totalScans} scans`) } }) ```
+Get analytics summary for multiple orders at once. Efficient way to retrieve scan data for many orders. ```typescript const bulk = await orders.getBulkAnalytics('coll_123', { orderIds: ['order_1', 'order_2', 'order_3'], from: '2026-01-01T00:00:00Z' }) bulk.results.forEach(result => { if (result.analytics) { console.log(`${result.orderRef}: ${result.analytics.totalScans} scans`) } }) ```
 
 **getCollectionSummary**(collectionId: string,
     params?: SummaryRequest) → `Promise<CollectionSummaryResponse>`
-Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview. ```typescript // Get all-time collection summary const summary = await order.getCollectionSummary('coll_123') console.log(`Admin activity count: ${summary.adminActivity.count}`) console.log('Scans by day:') summary.scansByDay.forEach(day => { console.log(`  ${day.date}: ${day.scanCount} scans`) }) // Get summary for last 30 days const recentSummary = await order.getCollectionSummary('coll_123', { from: '2026-01-08T00:00:00Z', to: '2026-02-08T00:00:00Z' }) ```
+Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview. ```typescript // Get all-time collection summary const summary = await orders.getCollectionSummary('coll_123') console.log(`Admin activity count: ${summary.adminActivity.count}`) console.log('Scans by day:') summary.scansByDay.forEach(day => { console.log(`  ${day.date}: ${day.scanCount} scans`) }) // Get summary for last 30 days const recentSummary = await orders.getCollectionSummary('coll_123', { from: '2026-01-08T00:00:00Z', to: '2026-02-08T00:00:00Z' }) ```
 
-### partner
+### partners
 
 **list**(options: ListOptions = {}) → `Promise<ListResult<Partner>>`
-The partners you belong to, with your role in each. Returns `{ items, nextCursor }`: the partners are in `items` (empty for everyone else). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await partner.list() while (page.nextCursor) page = await partner.list({ cursor: page.nextCursor }) ```
+The partners you belong to, with your role in each. Returns `{ items, nextCursor }`: the partners are in `items` (empty for everyone else). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await partners.list() while (page.nextCursor) page = await partners.list({ cursor: page.nextCursor }) ```
 
 **get**(partnerId: string) → `Promise<Partner>`
 One partner (owners also see its members).
 
 **claimSets**(partnerId: string, options: ListOptions = {}) → `Promise<ListResult<PartnerClaimSet>>`
-The partner's claim sets. Returns `{ items, nextCursor }`: the sets are in `items`. A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await partner.claimSets(partnerId) while (page.nextCursor) page = await partner.claimSets(partnerId, { cursor: page.nextCursor }) ```
+The partner's claim sets. Returns `{ items, nextCursor }`: the sets are in `items`. A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await partners.claimSets(partnerId) while (page.nextCursor) page = await partners.claimSets(partnerId, { cursor: page.nextCursor }) ```
 
 **getClaimSet**(partnerId: string, claimSetId: string) → `Promise<PartnerClaimSet>`
 One of the partner's claim sets.
@@ -15622,11 +15843,11 @@ One of the partner's claim sets.
 **createClaimSet**(partnerId: string, params: CreatePartnerClaimSetRequest) → `Promise<PartnerClaimSet>`
 A new claim set for the partner, on one of its tap domains (owners and admins).
 
-**lookupTags**(partnerId: string, query: { uid?: string; code?: string }) → `Promise<ListResult<PartnerTagHit>>`
-Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare). Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in (usually one; none if the tag isn't the partner's). Never returns keys. A look-up is never paged: every hit comes back in the one answer. ```typescript const { items: hits } = await partner.lookupTags(partnerId, { uid: '04A1B2C3D4E5F6' }) ```
+**resolveTags**(partnerId: string, query: { uid?: string; code?: string }) → `Promise<ListResult<PartnerTagHit>>`
+Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare). Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in (usually one; none if the tag isn't the partner's). Never returns keys. A look-up is never paged: every hit comes back in the one answer. ```typescript const { items: hits } = await partners.resolveTags(partnerId, { uid: '04A1B2C3D4E5F6' }) ```
 
 **tagAttempts**(partnerId: string, uid: string, options: ListOptions = {}) → `Promise<ListResult<ClientErrorEvent>>`
-What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them. Returns `{ items, nextCursor }`: the latest reports are in `items` (ten unless `limit` says otherwise); `cursor` is the previous page's `nextCursor`. ```typescript const { items: attempts } = await partner.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 }) ```
+What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them. Returns `{ items, nextCursor }`: the latest reports are in `items` (ten unless `limit` says otherwise); `cursor` is the previous page's `nextCursor`. ```typescript const { items: attempts } = await partners.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 }) ```
 
 ### payments
 
@@ -15659,6 +15880,12 @@ An app's in-page payments on the business's account, newest first (for reconcili
 **sync**(collectionId: string, input: PaymentSyncInput = {}) → `Promise<PaymentSyncResult>`
 Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived). One Stripe page per call; call again with `next` while `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
 
+**methods**(collectionId: string) → `Promise<PaymentMethodsResult>`
+Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it. Also on `status().methods`.
+
+**setMethods**(collectionId: string, choices: PaymentMethodChoices) → `Promise<PaymentMethodsChangeResult>`
+Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple Pay or Google Pay on turns cards on as well. Check `notChanged`: Stripe can keep a method off (one SmartLinks' settings decide, or one the account can't use yet), with the reason to show. ```typescript const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' }) for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`) ```
+
 **registerDomain**(collectionId: string, domain: string) → `Promise<PaymentDomainResult>`
 Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
 
@@ -15678,215 +15905,157 @@ Get podcast generation status
 
 ### products
 
-**get**(collectionId: string,
-    productId: string,
-    admin?: boolean) → `Promise<ProductResponse>`
+**get**(productId: string, params: { collectionId: string }) → `Promise<Product>`
 
-**list**(collectionId: string,
-    admin?: boolean,
-    options: ListOptions & { expand?: Array<'facets'> } = {}) → `Promise<ListResult<ProductResponse>>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list(collectionId, false, { limit: 50 }) while (page.nextCursor) { page = await products.list(collectionId, false, { limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.list(collectionId, true, { expand: ['facets'] }) ```
+**list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**create**(collectionId: string,
-    data: ProductCreateRequest) → `Promise<ProductResponse>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list(collectionId, false, { limit: 50 }) while (page.nextCursor) { page = await products.list(collectionId, false, { limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.list(collectionId, true, { expand: ['facets'] }) ```
+**create**(params: { collectionId: string } & ProductCreateRequest) → `Promise<AdminProduct>`
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**update**(collectionId: string,
-    productId: string,
-    data: ProductUpdateRequest) → `Promise<ProductResponse>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list(collectionId, false, { limit: 50 }) while (page.nextCursor) { page = await products.list(collectionId, false, { limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.list(collectionId, true, { expand: ['facets'] }) ```
+**update**(productId: string, params: { collectionId: string } & ProductUpdateRequest) → `Promise<AdminProduct>`
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**remove**(collectionId: string,
-    productId: string) → `Promise<Deleted>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list(collectionId, false, { limit: 50 }) while (page.nextCursor) { page = await products.list(collectionId, false, { limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.list(collectionId, true, { expand: ['facets'] }) ```
+**remove**(productId: string, params: { collectionId: string }) → `Promise<Deleted>`
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**query**(collectionId: string,
-    body: ProductQueryRequest,
-    admin?: boolean) → `Promise<ListResult<ProductResponse> &`
-Query products in a collection with search, filtering, sorting, and paging. and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public query (default) const { items, nextCursor, count } = await products.query(collectionId, { q: 'cabernet', limit: 20 }) // The next page: the same query with the cursor if (nextCursor) { await products.query(collectionId, { q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.query(collectionId, { orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, query: { status: ['active'] }, expand: ['facets'], }) // Admin query (authenticated) await products.query(collectionId, { q: 'cabernet' }, true) ```
+**query**(params: { collectionId: string } & ProductQueryRequest) → `Promise<ListResult<Product> &`
+Query products in a collection with search, filtering, sorting, and paging. and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public query (default) const { items, nextCursor, count } = await products.query({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same query with the cursor if (nextCursor) { await products.query({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.query({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, query: { status: ['active'] }, expand: ['facets'], }) // Admin query (authenticated) await products.admin.query({ collectionId, q: 'cabernet' }) ```
 
-**standardQuery**(collectionId: string,
-    body: StandardQuery = {}) → `Promise<QueryResult>`
-The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet. It sits beside `products.query`, whose own body is unchanged. POST /admin/collection/:collectionId/products/standard/query Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.standardQuery(collectionId, { where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
+**standardQuery**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet. It sits beside `products.query`, whose own body is unchanged. POST /admin/collection/:collectionId/products/standard/query Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.standardQuery({ collectionId, where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
 
-**standardQueryFields**(collectionId: string) → `Promise<QueryDescription>`
+**standardQueryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/standard/query
 
-**clone**(collectionId: string,
-    productId: string,
-    body: Record<string, JsonValue> = {}) → `Promise<ProductResponse>`
+**clone**(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }) → `Promise<AdminProduct>`
 What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/standard/query
 
-**listAssets**(collectionId: string,
-    productId: string,
-    admin?: boolean,
-    options: ListOptions = {}) → `Promise<ListResult<AssetResponse>>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**createClaimWindow**(collectionId: string,
-    productId: string,
-    body: Record<string, JsonValue>) → `Promise<unknown>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**createClaimWindow**(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }) → `Promise<unknown>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**updateClaimWindow**(collectionId: string,
-    productId: string,
-    claimId: string,
-    body: Record<string, JsonValue>) → `Promise<unknown>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**updateClaimWindow**(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }) → `Promise<unknown>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**refresh**(collectionId: string,
-    productId: string) → `Promise<ProductResponse>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**refresh**(productId: string, params: { collectionId: string }) → `Promise<AdminProduct>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**getSN**(collectionId: string,
-    productId: string,
-    startIndex: number = 0,
-    count: number = 10) → `Promise<string[]>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**listSerials**(params: { collectionId: string; productId: string; startIndex?: number; count?: number }) → `Promise<string[]>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**lookupSN**(collectionId: string,
-    productId: string,
-    codeId: string) → `Promise<number | null>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**getBySerial**(codeId: string, params: { collectionId: string; productId: string }) → `Promise<number | null>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**publicLookupClaim**(collectionId: string,
-    productId: string,
-    claimId: string) → `Promise<unknown>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**publicLookupClaim**(claimId: string, params: { collectionId: string; productId: string }) → `Promise<unknown>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**publicCreateClaim**(collectionId: string,
-    productId: string,
-    body: ProductClaimCreateRequestBody) → `Promise<unknown>`
-A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets(collectionId, productId, false, { limit: 50 }) while (page.nextCursor) { page = await products.listAssets(collectionId, productId, false, { limit: 50, cursor: page.nextCursor }) } ```
+**publicCreateClaim**(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody) → `Promise<unknown>`
+A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-### proof
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof products
+  export function adminIf(isAdmin: boolean): typeof admin | typeof products
+  export function adminIf(isAdmin: boolean): typeof admin | typeof products`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `products.adminIf(isAdmin).get(…)`. Always admin is `products.admin.get(…)`; always public is `products.get(…)`. Only functions both have can be called through it. It makes no request.
 
-**query**(collectionId: string,
-    body: StandardQuery = {}) → `Promise<QueryResult>`
-The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs in one call, and follow a proof to its `product` and its `owner` (the owner's contact). POST /admin/collection/:collectionId/proof/query Fields: id, productId, userId (the owner's login id), batchId, variantId, lotId, status, claimable, createdAt, updatedAt. A proof's own values are not returned by this call. ```typescript // How many people own each product await proof.query(collectionId, { where: { userId: { isNull: false } }, groupBy: ['productId'], aggregates: { owners: { countDistinct: 'userId' } }, }) // The most recent owner of a product, with their name await proof.query(collectionId, { where: { productId: 'toaster', userId: { isNull: false } }, orderBy: [{ createdAt: 'desc' }], limit: 1, expand: { owner: ['firstName', 'lastName', 'email'] }, }) ```
+### products.admin
 
-**queryFields**(collectionId: string) → `Promise<QueryDescription>`
+**get**(productId: string, params: { collectionId: string }) → `Promise<AdminProduct>`
+{@link products.get} through the admin route.
+
+**list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
+{@link products.list} through the admin route.
+
+**query**(params: { collectionId: string } & ProductQueryRequest) → `Promise<ListResult<AdminProduct> &`
+{@link products.query} through the admin route.
+
+**listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminAsset>>`
+{@link products.listAssets} through the admin route.
+
+### proofs
+
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs in one call, and follow a proof to its `product` and its `owner` (the owner's contact). POST /admin/collection/:collectionId/proof/query Fields: id, productId, userId (the owner's login id), batchId, variantId, lotId, status, claimable, createdAt, updatedAt. A proof's own values are not returned by this call. ```typescript // How many people own each product await proofs.query({ collectionId, where: { userId: { isNull: false } }, groupBy: ['productId'], aggregates: { owners: { countDistinct: 'userId' } }, }) // The most recent owner of a product, with their name await proofs.query({ collectionId, where: { productId: 'toaster', userId: { isNull: false } }, orderBy: [{ createdAt: 'desc' }], limit: 1, expand: { owner: ['firstName', 'lastName', 'email'] }, }) ```
+
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a proofs query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/proof/query
 
-**get**(collectionId: string,
-    productId: string,
-    proofId: string,
-    admin?: boolean,
-    include?: string[]) → `Promise<ProofResponse>`
+**get**(proofId: string, params: { collectionId: string; productId: string; include?: string[] }) → `Promise<Proof>`
 Retrieves a single Proof by Collection ID, Product ID, and Proof ID. Both public and admin endpoints now include productId in the path.
 
-**list**(collectionId: string,
-    options: ListOptions & { expand?: Array<'product'> } = {}) → `Promise<ListResult<ProofResponse>>`
-List all Proofs for a Collection, a page at a time. GET /public/collection/:collectionId/proof ```typescript let page = await proof.list(collectionId, { limit: 50, expand: ['product'] }) while (page.nextCursor) { page = await proof.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor }) } ```
+**list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'product'> }) → `void`
+List all Proofs for a Collection, a page at a time. GET /public/collection/:collectionId/proof ```typescript let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] }) while (page.nextCursor) { page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor }) } ```
 
-**create**(collectionId: string,
-    productId: string,
-    request: ProofCreateRequest) → `Promise<ProofResponse>`
-Create a proof for a product (admin only). POST /admin/collection/:collectionId/product/:productId/proof Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}): ```ts proof.create(collectionId, productId, { proof: { values: { colour: 'red' },   // public + owner readable, owner + admin writable data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable admin:  { costPrice: 4.20 }, // admin-only }, claimable: true, }) ``` Note: a top-level `data`/`admin` on the request body is legacy — top-level `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
+**create**(params: { collectionId: string; productId: string } & ProofCreateRequest) → `Promise<AdminProof>`
+Create a proof for a product (admin only). POST /admin/collection/:collectionId/product/:productId/proof Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}): ```ts proofs.create({ collectionId, productId, proof: { values: { colour: 'red' },   // public + owner readable, owner + admin writable data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable admin:  { costPrice: 4.20 }, // admin-only }, claimable: true, }) ``` Note: a top-level `data`/`admin` on the request body is legacy — top-level `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
 
-**update**(collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofUpdateRequest) → `Promise<ProofResponse>`
-Update a proof for a product (admin only). PUT /admin/collection/:collectionId/product/:productId/proof/:proofId Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}): ```ts proof.update(collectionId, productId, proofId, { data:   { serialNo: 1002 },   // → proof.data (admin-only writable) values: { colour: 'blue' },   // → proof.values }) ``` Object zones deep-merge, so you can change one field without wiping the rest.
+**update**(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest) → `Promise<AdminProof>`
+Update a proof for a product (admin only). PUT /admin/collection/:collectionId/product/:productId/proof/:proofId Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}): ```ts proofs.update(proofId, { collectionId, productId, data:   { serialNo: 1002 },   // → proof.data (admin-only writable) values: { colour: 'blue' },   // → proof.values }) ``` Object zones deep-merge, so you can change one field without wiping the rest.
 
-**updateValues**(collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofValuesUpdateRequest) → `Promise<ProofResponse>`
-Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateRequest}): ```ts proof.updateValues(collectionId, productId, proofId, { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
+**updateValues**(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateRequest }) → `Promise<Proof>`
+Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateRequest}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
 
-**claim**(collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofClaimRequest) → `Promise<ProofResponse>`
+**claim**(proofId: string, params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
 Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
 
-**claimProduct**(collectionId: string,
-    productId: string,
-    values?: ProofClaimRequest) → `Promise<ProofResponse>`
-Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim ```typescript const proof = await proof.claimProduct( 'beauty-brand', 'moisturizer-pro', { purchaseDate: '2026-02-17', store: 'Target' } ); console.log('Auto-generated ID:', proof.id); ```
+**claimProduct**(params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
+Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim ```typescript const proof = await proofs.claimProduct( { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' } ); console.log('Auto-generated ID:', proof.id); ```
 
-**remove**(collectionId: string,
-    productId: string,
-    proofId: string) → `Promise<Deleted>`
+**remove**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
 Delete a proof for a product (admin only). DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
 
-**listByUser**(collectionId: string,
-    userId: string,
-    options: ListOptions = {}) → `Promise<ListResult<ProofResponse>>`
-Get proofs for a user in a collection (admin only), a page at a time. GET /admin/collection/:collectionId/proof/findByUser/:userId ```typescript let page = await proof.listByUser(collectionId, userId, { limit: 50 }) while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor }) ```
+**listByUser**(params: { collectionId: string; userId: string } & ListOptions) → `Promise<ListResult<AdminProof>>`
+Get proofs for a user in a collection (admin only), a page at a time. GET /admin/collection/:collectionId/proof/findByUser/:userId ```typescript let page = await proofs.listByUser({ collectionId, userId, limit: 50 }) while (page.nextCursor) page = await proofs.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor }) ```
 
-**listByProduct**(collectionId: string,
-    productId: string,
-    options: ListOptions = {}) → `Promise<ListResult<ProofResponse>>`
-Get proofs for a product (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/proof ```typescript let page = await proof.listByProduct(collectionId, productId, { limit: 50 }) while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor }) ```
+**listByProduct**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminProof>>`
+Get proofs for a product (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/proof ```typescript let page = await proofs.listByProduct({ collectionId, productId, limit: 50 }) while (page.nextCursor) page = await proofs.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor }) ```
 
-**findByProduct**(collectionId: string,
-    productId: string,
-    query: ProofFindQuery = {}) → `Promise<ListResult<ProofResponse>>`
-Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back as `cursor` for the next page. For counting and sorting a collection's proofs use `proof.query`. POST /admin/collection/:collectionId/product/:productId/proof/find ```typescript const { items, nextCursor } = await proof.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] }) const red = await proof.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] }) ```
+**listForProduct**(params: { collectionId: string; productId: string } & ProofFindQuery) → `Promise<ListResult<AdminProof>>`
+Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.query`. POST /admin/collection/:collectionId/product/:productId/proof/find ```typescript const { items, nextCursor } = await proofs.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] }) const red = await proofs.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] }) ```
 
-**listByBatch**(collectionId: string,
-    productId: string,
-    batchId: string,
-    options: ListOptions = {}) → `Promise<ListResult<ProofResponse>>`
-Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof ```typescript let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 }) while (page.nextCursor) { page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor }) } ```
+**listByBatch**(params: { collectionId: string; productId: string; batchId: string } & ListOptions) → `Promise<ListResult<AdminProof>>`
+Get proofs for a batch (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof ```typescript let page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50 }) while (page.nextCursor) { page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor }) } ```
 
-**migrate**(collectionId: string,
-    productId: string,
-    proofId: string,
-    /** The destination product ID */
-    data: { targetProductId: string }) → `Promise<ProofResponse>`
-Migrate a proof to a different product within the same collection (admin only). Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof cannot simply be re-assigned to another product by updating a field — the document must be re-keyed. This endpoint handles that atomically: 1. Reads the source ledger document (`{sourceProductId}-{proofId}`). 2. Writes a new document (`{targetProductId}-{proofId}`) with `productId` and `proofGroup` updated. The short `proofId` (nanoid) is unchanged. 3. Writes a migration history entry to the new document's `history` subcollection (snapshot of the original proof + migration metadata). 4. Copies all subcollections — `assets`, `attestations`, `history` — from the old document to the new one. 5. Deletes the old subcollections and then the old document. Repeated migrations are safe — each one appends a history record; no migration metadata is stored on the proof document itself. ```typescript const migrated = await proof.migrate('coll_123', 'prod_old', 'proof_abc', { targetProductId: 'prod_new', }) console.log(migrated.productId) // 'prod_new' ```
+**migrate**(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }) → `Promise<AdminProof>`
+Migrate a proof to a different product within the same collection (admin only). Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof cannot simply be re-assigned to another product by updating a field — the document must be re-keyed. This endpoint handles that atomically: 1. Reads the source ledger document (`{sourceProductId}-{proofId}`). 2. Writes a new document (`{targetProductId}-{proofId}`) with `productId` and `proofGroup` updated. The short `proofId` (nanoid) is unchanged. 3. Writes a migration history entry to the new document's `history` subcollection (snapshot of the original proof + migration metadata). 4. Copies all subcollections — `assets`, `attestations`, `history` — from the old document to the new one. 5. Deletes the old subcollections and then the old document. Repeated migrations are safe — each one appends a history record; no migration metadata is stored on the proof document itself. ```typescript const migrated = await proofs.migrate('proof_abc', { collectionId: 'coll_123', productId: 'prod_old', targetProductId: 'prod_new', }) console.log(migrated.productId) // 'prod_new' ```
 
-**createGrant**(collectionId: string,
-    productId: string,
-    proofId: string,
-    options: CreateGrantOptions) → `Promise<ProofGrant>`
+**createGrant**(proofId: string, params: { collectionId: string; productId: string } & CreateGrantOptions) → `Promise<ProofGrant>`
 Create a share grant on a proof (owner / collection admin only). The returned grant includes `token` — the opaque bearer secret, available ONLY on this response. Embed it in a share link and hand recipients {@link redeemGrant} / {@link setGrantToken}.
 
-**listGrants**(collectionId: string,
-    productId: string,
-    proofId: string,
-    options: ListOptions = {}) → `Promise<ListResult<ProofGrant>>`
-List the active + past grants on a proof (owner / collection admin only), a page at a time. Tokens are never returned here. ```typescript const { items, nextCursor } = await proof.listGrants(collectionId, productId, proofId, { limit: 50 }) ```
+**listGrants**(params: { collectionId: string; productId: string; proofId: string } & ListOptions) → `Promise<ListResult<ProofGrant>>`
+List the active + past grants on a proof (owner / collection admin only), a page at a time. Tokens are never returned here. ```typescript const { items, nextCursor } = await proofs.listGrants({ collectionId, productId, proofId, limit: 50 }) ```
 
-**revokeGrant**(collectionId: string,
-    productId: string,
-    proofId: string,
-    grantId: string) → `Promise<void>`
+**revokeGrant**(grantId: string, params: { collectionId: string; productId: string; proofId: string }) → `Promise<void>`
 Revoke a grant by id (owner / collection admin only). Takes effect immediately.
 
-**redeemGrant**(collectionId: string,
-    productId: string,
-    proofId: string,
-    token: string,
-    options?: RedeemGrantOptions) → `Promise<RedeemGrantResult>`
+**redeemGrant**(proofId: string, params: { collectionId: string; productId: string; token: string } & RedeemGrantOptions) → `Promise<RedeemGrantResult>`
 Redeem a grant token (anonymous or signed-in). Records the redemption and returns the granted scope, or — for a `verify_owner` grant — an ownership assertion (never the account). After redeeming, call {@link setGrantToken} so subsequent data requests carry the token.
 
-**transfer**(collectionId: string,
-    productId: string,
-    proofId: string,
-    options: TransferProofOptions) → `Promise<TransferProofResult>`
-Start a push transfer of a proof (current owner / collection admin only). Directed — hand it to a named recipient who then calls {@link acceptTransfer}: ```ts await proof.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' }) ``` Open release — make the proof claimable by anyone: ```ts await proof.transfer(collectionId, productId, proofId, { release: true }) ``` Send comms by naming templates per role (server decides who receives each): ```ts await proof.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com', comms: { recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } }, sender:    { templateId: 'transfer-sent' }, }, }) ``` Direct to an SMS recipient by phone (E.164) and notify them by text: ```ts await proof.transfer(collectionId, productId, proofId, { toPhone: '+14155551234', comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } }, }) ```
+**transfer**(proofId: string, params: { collectionId: string; productId: string } & TransferProofOptions) → `Promise<TransferProofResult>`
+Start a push transfer of a proof (current owner / collection admin only). Directed — hand it to a named recipient who then calls {@link acceptTransfer}: ```ts await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com' }) ``` Open release — make the proof claimable by anyone: ```ts await proofs.transfer(proofId, { collectionId, productId, release: true }) ``` Send comms by naming templates per role (server decides who receives each): ```ts await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com', comms: { recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } }, sender:    { templateId: 'transfer-sent' }, }, }) ``` Direct to an SMS recipient by phone (E.164) and notify them by text: ```ts await proofs.transfer(proofId, { collectionId, productId, toPhone: '+14155551234', comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } }, }) ```
 
-**acceptTransfer**(collectionId: string,
-    productId: string,
-    proofId: string,
-    options: AcceptTransferOptions = {}) → `Promise<`
+**acceptTransfer**(proofId: string, params: { collectionId: string; productId: string } & AcceptTransferOptions) → `Promise<`
 Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
 
-**cancelTransfer**(collectionId: string,
-    productId: string,
-    proofId: string,
-    options: CancelTransferOptions = {}) → `Promise<`
+**cancelTransfer**(proofId: string, params: { collectionId: string; productId: string } & CancelTransferOptions) → `Promise<`
 Cancel a pending push transfer (current owner / collection admin only).
 
-**getTransfer**(collectionId: string,
-    productId: string,
-    proofId: string) → `Promise<`
+**getTransfer**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<`
 Get the active transfer/status for a proof (owner, collection admin, or the named recipient). Returns `{ transfer: null }` when nothing is in flight.
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof proofs
+  export function adminIf(isAdmin: boolean): typeof admin | typeof proofs
+  export function adminIf(isAdmin: boolean): typeof admin | typeof proofs`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
+
+### proofs.admin
+
+**get**(proofId: string, params: { collectionId: string; productId: string; include?: string[] }) → `Promise<AdminProof>`
+{@link proofs.get} through the admin route.
 
 ### publicClient
 
@@ -15926,7 +16095,7 @@ Archive (soft-delete) a session.
 
 ### qr
 
-**lookupShortCode**(shortId: string, code: string) → `Promise<QrShortCodeLookupResponse>`
+**resolveShortCode**(shortId: string, code: string) → `Promise<QrShortCodeLookupResponse>`
 Resolve a short code to related resource identifiers.
 
 ### rateLimit
@@ -15955,7 +16124,7 @@ Fetch + extract a web page: clean markdown, page metadata, and any schema.org JS
 
 ### secrets
 
-**put**(collectionId: string, name: string, value: string, opts: AppSecretOptions = {}) → `Promise<SetSecretResult>`
+**setValue**(collectionId: string, name: string, value: string, opts: AppSecretOptions = {}) → `Promise<SetSecretResult>`
 Save this app's secret `name` on the collection (create or replace) — what the app's server functions read with `ctx.secrets.get(name)` (declare `secrets:<name>` in the manifest). Call it from your admin screen as a collection admin. Write-only: returns `{ ref: name, hint }`, never the value. PUT /app/:appId/secrets/:name
 
 **listOwn**(collectionId: string, opts: AppSecretOptions = {}) → `Promise<ListResult<SecretMeta>>`
@@ -15967,7 +16136,7 @@ Delete this app's secret `name`. DELETE /app/:appId/secrets/:name
 **list**(collectionId: string, query: ListSecretsQuery = {}) → `Promise<ListResult<SecretMeta>>`
 List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`. `purpose` narrows it to one purpose. GET /secrets ```typescript const { items } = await secrets.list('coll_123', { purpose: 'integration' }) ```
 
-**set**(collectionId: string, input: SetSecretInput) → `Promise<SetSecretResult>`
+**create**(collectionId: string, input: SetSecretInput) → `Promise<SetSecretResult>`
 Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a flow. For a secret your app's server functions read by name, use `put` instead.
 
 **get**(collectionId: string, ref: string) → `Promise<SecretMeta>`
@@ -16130,7 +16299,7 @@ Invoke a skill by name with structured input — the app-facing verb; no prompt-
 
 ### tagCodes
 
-**lookup**(collectionId: string, tag: TagCodeRef) → `Promise<TagCodeState>`
+**resolve**(collectionId: string, tag: TagCodeRef) → `Promise<TagCodeState>`
 What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
 
 **attach**(collectionId: string, params: TagCodeAttachRequest) → `Promise<TagCodeState>`
@@ -16178,13 +16347,13 @@ Global tag resolve — returns `{ tagId, collectionId }` only. Use this **only**
     embed?: string) → `Promise<PublicGetTagResponse>`
 Single tag lookup with optional embedded data (public). `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,container,ref` Supported `embed` values: `'product'`, `'proof'`, `'container'`, `'ref'` (`'collection'` is not supported — the collection is already known from the URL). ```typescript const { tag, embedded } = await tags.publicGetByCollection( 'coll_123', 'NFC-001', 'product,proof' ) const product = embedded.products?.[tag.productId!] const proof   = embedded.proofs?.[tag.proofId!] ```
 
-**lookupTags**(collectionId: string,
+**resolve**(collectionId: string,
     data: LookupTagsRequest) → `Promise<TagLookupResponse>`
-Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.lookupTags('coll_123', { tagIds, embed: 'product,proof' }) ```
+Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' }) ```
 
-**lookupTagsQuery**(collectionId: string,
+**resolveQuery**(collectionId: string,
     params: LookupTagsQueryRequest) → `Promise<TagLookupResponse>`
-Batch tag lookup via GET (public). `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product` the tags found, a page at a time ```typescript const { items, embedded } = await tags.lookupTagsQuery('coll_123', { tagIds: 'NFC-001,NFC-002', embed:  'product', }) ```
+Batch tag lookup via GET (public). `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product` the tags found, a page at a time ```typescript const { items, embedded } = await tags.resolveQuery('coll_123', { tagIds: 'NFC-001,NFC-002', embed:  'product', }) ```
 
 **publicByRef**(collectionId: string,
     params: ReverseTagLookupParams) → `Promise<ByRefResponse>`
@@ -16194,50 +16363,50 @@ Reverse lookup by ref via GET (public). `GET /public/collection/:collectionId/ta
     data: ByRefRequest) → `Promise<ByRefResponse>`
 Reverse lookup by ref via POST (public). `POST /public/collection/:collectionId/tags/by-ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.publicByRefPost('coll_123', { refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) ```
 
-### template
+### templates
 
 **list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<Template>>`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **get**(collectionId: string, templateId: string) → `Promise<Template>`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **create**(collectionId: string, data: TemplateInput) → `Promise<Template>`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **update**(collectionId: string,
     templateId: string,
     data: TemplateUpdate) → `Promise<Template>`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **remove**(collectionId: string, templateId: string) → `Promise<Deleted>`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **uploadAsset**(collectionId: string,
     templateId: string,
     file: File | Blob) → `Promise<`
-The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await template.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
+The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await templates.list('coll_123', { limit: 100 }) page.items // Template[] while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor }) ```
 
 **listAllowed**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<TemplatePublic>>`
-The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 **publicGet**(collectionId: string, templateId: string) → `Promise<TemplatePublic>`
-The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 **getGlobal**(templateId: string) → `Promise<TemplatePublic>`
-The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 **listAllowedGlobal**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<TemplatePublic>>`
-The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 **render**(collectionId: string,
     templateId: string,
     body: TemplateRenderRequest) → `Promise<TemplateRenderResponse>`
-The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 **renderSource**(collectionId: string,
     body: TemplateRenderSourceRequest) → `Promise<TemplateRenderSourceResponse>`
-The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
+The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 }) items // TemplatePublic[] ```
 
 ### tools
 
@@ -16307,7 +16476,7 @@ Admin: undo a person's edit with a fresh machine translation.
 **rules**(collectionId: string) → `Promise<TranslationRules>`
 Admin: the site's translation rules (brief, notes per language, required terms).
 
-**saveRules**(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>) → `Promise<TranslationRules>`
+**setRules**(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>) → `Promise<TranslationRules>`
 Admin: replace the site's translation rules. They apply to new translations from now on.
 
 **clearLocalCache**(collectionId?: string) → `Promise<void>`
@@ -16329,7 +16498,7 @@ Get user's config blob for an app. This is a single JSON object stored per user+
 **setConfig**(appId: string, config: any) → `Promise<T>`
 Set user's config blob for an app. ```typescript await userAppData.setConfig('allergy-tracker', { allergies: ['peanuts', 'shellfish'], notifications: true }); ```
 
-**removeConfig**(appId: string) → `Promise<void>`
+**removeConfig**(appId: string) → `Promise<Deleted>`
 Delete user's config blob for an app. ```typescript await userAppData.removeConfig('allergy-tracker'); ```
 
 **list**(appId: string, options: ListOptions = {}) → `Promise<ListResult<any>>`
@@ -16379,7 +16548,7 @@ What changed, newest first (admin): user groups created, renamed and deleted, an
 **ofUser**(collectionId: string, userId: string, options: ListOptions = {}) → `Promise<ListResult<UserGroupRef>>`
 The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await userGroups.ofUser('coll_123', 'uid_1') page.items // [{ id, key, name }] while (page.nextCursor) page = await userGroups.ofUser('coll_123', 'uid_1', { cursor: page.nextCursor }) ```
 
-### variant
+### variants
 
 **get**(collectionId: string,
     productId: string,
@@ -16389,7 +16558,7 @@ Get a single variant by ID for a collection and product (admin only).
 **list**(collectionId: string,
     productId: string,
     options: ListOptions = {}) → `Promise<ListResult<VariantResponse>>`
-List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await variant.list('coll_123', 'prod_456', { limit: 100 }) page.items.map((v) => v.name) while (page.nextCursor) page = await variant.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor }) ```
+List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await variants.list('coll_123', 'prod_456', { limit: 100 }) page.items.map((v) => v.name) while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor }) ```
 
 **create**(collectionId: string,
     productId: string,
@@ -16412,14 +16581,14 @@ Delete a variant for a collection and product (admin only).
     variantId: string) → `Promise<VariantResponse>`
 Get a single variant by ID for a collection and product (public endpoint).
 
-**getSN**(collectionId: string,
+**listSerials**(collectionId: string,
     productId: string,
     variantId: string,
     startIndex: number = 0,
     count: number = 10) → `Promise<string[]>`
 Get serial numbers for a variant (admin only).
 
-**lookupSN**(collectionId: string,
+**getBySerial**(collectionId: string,
     productId: string,
     variantId: string,
     codeId: string) → `Promise<number | null>`
@@ -16436,25 +16605,25 @@ Listen for voice input
 **speak**(text: string, options?: { voice?: string; rate?: number }) → `Promise<void>`
 Speak text
 
-### wallet
+### walletPasses
 
 **addLinks**(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }) → `Promise<`
-"Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card). ```typescript const { pass } = await wallet.addLinks('coll_123', { type: 'booking', id: booking.id }) if (pass.links.apple) appleButton.href = pass.links.apple if (pass.links.google) googleButton.href = pass.links.google ``` A guest who booked without signing in passes the booking's edit token instead (`opts.editToken`, returned when they booked). The booking's own emails can also carry `{{ booking.walletLink }}`: a link to an "Add to Wallet" page for that booking that needs no sign-in.
+"Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card). ```typescript const { pass } = await walletPasses.addLinks('coll_123', { type: 'booking', id: booking.id }) if (pass.links.apple) appleButton.href = pass.links.apple if (pass.links.google) googleButton.href = pass.links.google ``` A guest who booked without signing in passes the booking's edit token instead (`opts.editToken`, returned when they booked). The booking's own emails can also carry `{{ booking.walletLink }}`: a link to an "Add to Wallet" page for that booking that needs no sign-in.
 
 **mine**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<WalletPassSummary>>`
-The signed-in person's active passes on this site, with their links, a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await wallet.mine('coll_123') page.items.map((pass) => pass.links.google) while (page.nextCursor) page = await wallet.mine('coll_123', { cursor: page.nextCursor }) ```
+The signed-in person's active passes on this site, with their links, a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await walletPasses.mine('coll_123') page.items.map((pass) => pass.links.google) while (page.nextCursor) page = await walletPasses.mine('coll_123', { cursor: page.nextCursor }) ```
 
 **status**(collectionId: string) → `Promise<`
 Which wallets are switched on (admin).
 
 **list**(collectionId: string, query: ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean }) → `Promise<ListResult<WalletPass>>`
-Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless `includeVoided` is true. ```typescript let page = await wallet.list('coll_123', { refType: 'event', refId: eventId, limit: 50 }) page.items // WalletPass[] while (page.nextCursor) page = await wallet.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor }) ```
+Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless `includeVoided` is true. ```typescript let page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50 }) page.items // WalletPass[] while (page.nextCursor) page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor }) ```
 
 **get**(collectionId: string, passId: string) → `Promise<`
 One pass, with its links (admin).
 
 **byCode**(collectionId: string, code: string) → `Promise<`
-The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass. ```typescript const { pass, valid } = await wallet.byCode('coll_123', scannedValue) ```
+The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass. ```typescript const { pass, valid } = await walletPasses.byCode('coll_123', scannedValue) ```
 
 **issue**(collectionId: string, input: IssueWalletPassRequest) → `Promise<`
 Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass.
@@ -16466,7 +16635,7 @@ Change what a pass shows; both wallets follow (admin).
 The pass no longer counts: shown as void on the phone (admin).
 
 **messageAll**(collectionId: string, ref: WalletPassRef, msg: { header?: string; body: string }) → `Promise<`
-The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event (admin). ```typescript await wallet.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' }) ```
+The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event (admin). ```typescript await walletPasses.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' }) ```
 
 **message**(collectionId: string, passId: string, msg: { header?: string; body: string }) → `Promise<`
 A lock-screen message on the pass (admin).

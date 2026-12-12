@@ -41,10 +41,10 @@ export var secrets;
      * from your admin screen as a collection admin. Write-only: returns `{ ref: name, hint }`, never
      * the value. PUT /app/:appId/secrets/:name
      */
-    async function put(collectionId, name, value, opts = {}) {
+    async function setValue(collectionId, name, value, opts = {}) {
         return put_(`${appBase(collectionId, opts)}/${enc(name)}`, { value });
     }
-    secrets.put = put;
+    secrets.setValue = setValue;
     /**
      * This app's secrets on the collection: names + masked hints (never values). Returns
      * `{ items, nextCursor }`: the secrets are in `items`, each `ref` being the name you saved it under. The
@@ -83,10 +83,10 @@ export var secrets;
      * Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a
      * flow. For a secret your app's server functions read by name, use `put` instead.
      */
-    async function set(collectionId, input) {
+    async function create(collectionId, input) {
         return post(base(collectionId), input);
     }
-    secrets.set = set;
+    secrets.create = create;
     /** Metadata for one secret (never the value). GET /secrets/:ref */
     async function get(collectionId, ref) {
         return request(`${base(collectionId)}/${enc(ref)}`);

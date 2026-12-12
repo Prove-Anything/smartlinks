@@ -1,4 +1,4 @@
-import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants } from '../types/memberships.js';
+import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants, RenewalOffer, SubscriptionRenewInput, SubscriptionExtendInput } from '../types/memberships.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
 export declare namespace memberships {
@@ -56,6 +56,28 @@ export declare namespace memberships {
      * Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
      */
     function change(collectionId: string, subscriptionId: string, priceId: string): Promise<MySubscription>;
+    /**
+     * What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be
+     * renewed (it renews by itself, is a one-off, or ended too long ago). For the manage page's Renew button.
+     */
+    function renewal(collectionId: string, subscriptionId: string): Promise<RenewalOffer | null>;
+    /**
+     * Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to
+     * `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing
+     * is lost); after the end, within the plan's grace, it starts again. The membership is renewed once
+     * Stripe confirms the payment (`subscription.renewed`).
+     *
+     * @example
+     * ```typescript
+     * const offer = await memberships.renewal(collectionId, sub.id)
+     * if (offer) {
+     *   const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` })
+     *   location.href = checkoutUrl
+     * }
+     * ```
+     * @throws `RENEWS_ITSELF`, `NOT_RENEWABLE` (a one-off), `RENEWAL_CLOSED`, `NOTHING_TO_RENEW`, `NO_RENEWAL_PRICE`, `PAYMENTS_NOT_READY`
+     */
+    function renew(collectionId: string, subscriptionId: string, input?: SubscriptionRenewInput): Promise<SubscriptionStartResult>;
     /** Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING` */
     function billingLink(collectionId: string, subscriptionId: string, returnUrl: string): Promise<{
         url: string;
@@ -122,11 +144,25 @@ export declare namespace memberships {
         function change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription>;
         /** End now. A paid one is stopped in Stripe at once (no refund is made here). */
         function end(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
+        /**
+         * Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its
+         * plan, or to `endsAt`. Not for one that renews by card. `subscription.renewed` goes out.
+         * @throws `RENEWS_ITSELF`, `NOTHING_TO_RENEW`, `INVALID_INPUT`
+         */
+        function extend(collectionId: string, subscriptionId: string, input?: SubscriptionExtendInput): Promise<PlanSubscription>;
         /** Re-apply what the plan grants now (after the plan's grants were changed). */
         function reapply(collectionId: string, subscriptionId: string): Promise<{
             level?: string | null;
             groups: string[];
         }>;
     }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `memberships.adminIf(isAdmin).get(…)`. Always admin is `memberships.admin.get(…)`; always public is
+     * `memberships.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof memberships;
+    function adminIf(isAdmin: boolean): typeof admin | typeof memberships;
 }
 export type { PlanGrants };

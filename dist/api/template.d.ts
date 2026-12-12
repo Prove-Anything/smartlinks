@@ -1,16 +1,16 @@
 import type { Template, TemplateInput, TemplateUpdate, TemplatePublic, TemplateRenderRequest, TemplateRenderResponse, TemplateRenderSourceRequest, TemplateRenderSourceResponse } from "../types/index.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace template {
+export declare namespace templates {
     /**
      * The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000).
      * Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
      *
      * @example
      * ```typescript
-     * let page = await template.list('coll_123', { limit: 100 })
+     * let page = await templates.list('coll_123', { limit: 100 })
      * page.items // Template[]
-     * while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor })
      * ```
      */
     function list(collectionId: string, options?: ListOptions): Promise<ListResult<Template>>;
@@ -28,7 +28,7 @@ export declare namespace template {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 })
      * items // TemplatePublic[]
      * ```
      */
@@ -41,7 +41,7 @@ export declare namespace template {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 })
      * items // TemplatePublic[]
      * ```
      */

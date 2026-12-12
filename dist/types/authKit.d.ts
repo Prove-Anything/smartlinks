@@ -544,7 +544,7 @@ export interface AuthKitConfig {
     allowPasswordReset?: boolean;
     /** Second step at sign-in. */
     mfa?: AuthKitMfaConfig;
-    /** Where the site sends people after they sign in: your page reads it from {@link authKit.load} in `onAuthSuccess`. */
+    /** Where the site sends people after they sign in: your page reads it from {@link authKit.publicGet} in `onAuthSuccess`. */
     afterSignInUrl?: string;
     /** Extra domains emailed links may return to (the collection's own domains are always allowed). */
     allowedRedirectDomains?: string[];
@@ -670,7 +670,7 @@ export interface AuthKitSchema {
     secrets: string[];
     /** Fields never written through create/update. */
     serverOwned: string[];
-    /** where: `screens` (the sign-in UI reads it), `server` (the API enforces it), `both`, `host` (your page reads it from {@link authKit.load}). */
+    /** where: `screens` (the sign-in UI reads it), `server` (the API enforces it), `both`, `host` (your page reads it from {@link authKit.publicGet}). */
     fields: Array<{
         path: string;
         group: string;

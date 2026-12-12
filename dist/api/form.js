@@ -1,21 +1,25 @@
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
-export var form;
-(function (form) {
+import { pickAdmin } from "../adminIf.js";
+export var forms;
+(function (forms) {
     /**
      * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
      * and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your
-     * form holds for typed fields: `form.get<MyForm>(…)`.
+     * form holds for typed fields: `forms.get<MyForm>(…)`.
      * @param collectionId – The collection identifier
      * @param formId – The form identifier
      * @param admin – If true, use admin endpoint; otherwise, use public
      */
-    async function get(collectionId, formId, admin) {
+    async function get(collectionId, formId) {
+        return _get(false, collectionId, formId);
+    }
+    forms.get = get;
+    async function _get(admin, collectionId, formId) {
         const base = admin ? '/admin' : '/public';
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
         return request(path);
     }
-    form.get = get;
     /**
      * List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000). Pass
      * `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
@@ -26,16 +30,19 @@ export var form;
      *
      * @example
      * ```typescript
-     * let page = await form.list(collectionId, true, { limit: 100 })
-     * while (page.nextCursor) page = await form.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
+     * let page = await forms.list(collectionId, true, { limit: 100 })
+     * while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, admin, options = {}) {
+    async function list(collectionId, options = {}) {
+        return _list(false, collectionId, options);
+    }
+    forms.list = list;
+    async function _list(admin, collectionId, options = {}) {
         const base = admin ? '/admin' : '/public';
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/form${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    form.list = list;
     /**
      * Create a new form for a collection (admin only).
      * @param collectionId – The collection identifier
@@ -46,7 +53,7 @@ export var form;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
         return post(path, data);
     }
-    form.create = create;
+    forms.create = create;
     /**
      * Update a form for a collection (admin only).
      * @param collectionId – The collection identifier
@@ -58,7 +65,7 @@ export var form;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
         return put(path, data);
     }
-    form.update = update;
+    forms.update = update;
     /**
      * Delete a form for a collection (admin only).
      * @param collectionId – The collection identifier
@@ -68,5 +75,26 @@ export var form;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
         return del(path);
     }
-    form.remove = remove;
-})(form || (form = {}));
+    forms.remove = remove;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    let admin;
+    (function (admin) {
+        /** {@link forms.get} through the admin route. */
+        async function get(collectionId, formId) {
+            return _get(true, collectionId, formId);
+        }
+        admin.get = get;
+        /** {@link forms.list} through the admin route. */
+        async function list(collectionId, options = {}) {
+            return _list(true, collectionId, options);
+        }
+        admin.list = list;
+    })(admin = forms.admin || (forms.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('forms', isAdmin, admin, forms);
+    }
+    forms.adminIf = adminIf;
+})(forms || (forms = {}));

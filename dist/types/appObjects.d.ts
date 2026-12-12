@@ -117,29 +117,48 @@ export interface ListQueryParams extends ListOptions {
     updatedAt?: DateRange;
 }
 /**
- * App Case object
+ * What every app object (a case, a thread, a record) carries, as a public read gives it. The fields that say
+ * whose it is (`contactId`, `proofId`, the `owner` block) are there for its owner and the business, not
+ * for strangers. The business gets more: see {@link AdminAppObject}.
  */
-export interface AppCase {
+export interface AppObject {
     id: string;
-    orgId: string;
     collectionId: string;
     appId: string;
     visibility: Visibility;
-    ref: string | null;
-    status: string;
-    priority: number | null;
-    category: string | null;
-    assignedTo: string | null;
     productId: string | null;
-    proofId: string | null;
-    contactId: string | null;
+    /** Its owner and the business only. */
+    proofId?: string | null;
+    /** Its owner and the business only. */
+    contactId?: string | null;
     createdAt: string;
     updatedAt: string;
-    closedAt: string | null;
     deletedAt: string | null;
+    /** Visible to everyone who can see it. */
     data: Record<string, unknown>;
-    owner: Record<string, unknown>;
+    /** Its owner and the business only. */
+    owner?: Record<string, unknown>;
+}
+/** What the business gets on top, on an `.admin` read of any app object. */
+export interface AdminAppObject {
+    orgId: string;
+    /** Business only. */
     admin: Record<string, unknown>;
+}
+/**
+ * App Case object
+ */
+export interface AppCase extends AppObject {
+    ref: string | null;
+    status: string;
+    /** Its owner and the business only. */
+    priority?: number | null;
+    category: string | null;
+    closedAt: string | null;
+}
+/** A case as the business sees it (`app.cases.admin.*`). */
+export interface AdminAppCase extends AppCase, AdminAppObject {
+    assignedTo: string | null;
 }
 /**
  * Input for creating a new case
@@ -222,6 +241,7 @@ export interface CaseListQueryParams extends ListQueryParams {
  */
 export interface ReplyEntry {
     at: string;
+    /** The author's contact id: the business only. */
     authorId?: string;
     authorType?: string;
     [key: string]: unknown;
@@ -229,33 +249,23 @@ export interface ReplyEntry {
 /**
  * App Thread object
  */
-export interface AppThread {
-    id: string;
-    orgId: string;
-    collectionId: string;
-    appId: string;
-    visibility: Visibility;
+export interface AppThread extends AppObject {
     slug: string | null;
     title: string | null;
     status: string;
-    authorId: string | null;
+    /** The author's contact id: the business only. */
+    authorId?: string | null;
     authorType: string;
-    productId: string | null;
-    proofId: string | null;
-    contactId: string | null;
     parentType: string | null;
     parentId: string | null;
     replyCount: number;
     lastReplyAt: string | null;
-    createdAt: string;
-    updatedAt: string;
-    deletedAt: string | null;
     body: Record<string, unknown>;
     replies: ReplyEntry[];
     tags: string[];
-    data: Record<string, unknown>;
-    owner: Record<string, unknown>;
-    admin: Record<string, unknown>;
+}
+/** A thread as the business sees it (`app.threads.admin.*`). */
+export interface AdminAppThread extends AppThread, AdminAppObject {
 }
 /**
  * Input for creating a new thread
@@ -465,6 +475,13 @@ export interface MatchResult extends ListResult<MatchEntry> {
     /** Strategy used for this result */
     strategy: 'all' | 'best';
 }
+/** One matched record, as the business sees it. */
+export interface AdminMatchEntry extends MatchEntry, AdminAppObject {
+}
+/** `app.records.admin.match`: the matched records as the business sees them. */
+export interface AdminMatchResult extends MatchResult {
+    items: AdminMatchEntry[];
+}
 /**
  * Request body for the upsert endpoint.
  */
@@ -520,12 +537,7 @@ export interface MatchRecordsInput {
 /**
  * App Record object
  */
-export interface AppRecord {
-    id: string;
-    orgId: string;
-    collectionId: string;
-    appId: string;
-    visibility: Visibility;
+export interface AppRecord extends AppObject {
     recordType: string | null;
     ref: string | null;
     scopeType: string | null;
@@ -534,23 +546,16 @@ export interface AppRecord {
     customIdNormalized: string | null;
     sourceSystem: string | null;
     status: string | null;
-    /** Flat anchor IDs. null = wildcard (matches any value). */
-    productId: string | null;
-    /** Flat anchor ID, promoted from scope.variantId in SDK 1.12. */
+    /** Flat anchor ID, promoted from scope.variantId in SDK 1.12. null = wildcard (matches any value). */
     variantId: string | null;
     /** Flat anchor ID, promoted from scope.batchId in SDK 1.12. */
     batchId: string | null;
-    proofId: string | null;
-    contactId: string | null;
     authorId: string | null;
     authorType: string;
     parentType: string | null;
     parentId: string | null;
-    createdAt: string;
-    updatedAt: string;
     startsAt: string | null;
     expiresAt: string | null;
-    deletedAt: string | null;
     /**
      * Numeric specificity score. Server-computed from anchor IDs and facetRule.
      * Higher = more specific. 0 = universal (no anchors, no rule).
@@ -563,10 +568,10 @@ export interface AppRecord {
     facetRule: FacetRule | null;
     /** Singleton cardinality key. Server-assigned; opaque to clients. SDK 1.11. */
     singletonKey: string | null;
-    data: Record<string, unknown>;
-    owner: Record<string, unknown>;
-    admin: Record<string, unknown>;
     metadata: Record<string, unknown> | null;
+}
+/** A record as the business sees it (`app.records.admin.*`). */
+export interface AdminAppRecord extends AppRecord, AdminAppObject {
 }
 /**
  * Input for creating a new record
@@ -727,6 +732,14 @@ export interface ResolveAllResult extends ListResult<ResolveAllEntry> {
     /** true if the result was capped at the safety limit. */
     truncated: boolean;
 }
+/** `app.records.admin.resolveAll`: every applicable record, as the business sees it. */
+export interface AdminResolveAllResult extends ResolveAllResult {
+    items: AdminResolveAllEntry[];
+}
+/** One applicable record, as the business sees it. */
+export interface AdminResolveAllEntry extends ResolveAllEntry {
+    record: AdminAppRecord;
+}
 export interface ResolveAllEntry {
     record: AppRecord;
     matchedAt: MatchedAt;
@@ -869,7 +882,9 @@ export interface PublicCreateBranch {
  *
  * @example
  * ```ts
- * const response = await app.records.create(collectionId, appId, {
+ * const response = await app.records.create({
+ *   collectionId,
+ *   appId,
  *   recordType: 'payment',
  *   visibility: 'public',
  *   data: { amount: 9900, currency: 'USD' },

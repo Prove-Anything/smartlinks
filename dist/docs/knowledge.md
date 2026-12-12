@@ -29,7 +29,7 @@ AI agents search it with the `knowledge.search` tool. Because it matches meaning
 ```typescript
 import { knowledge } from '@proveanything/smartlinks'
 
-await knowledge.saveSet('coll_123', { key: 'manuals', name: 'Product manuals', visibility: 'public' })
+await knowledge.upsertSet('coll_123', { key: 'manuals', name: 'Product manuals', visibility: 'public' })
 
 // Documents your app pushes. The same ref replaces its earlier version.
 const src = await knowledge.addSource('coll_123', 'manuals', { kind: 'documents' })

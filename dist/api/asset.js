@@ -9,11 +9,13 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { checkArgs } from "../args.js";
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http.js";
 import { SmartlinksApiError } from "../types/error.js";
 import { listQuery } from "../list.js";
-export var asset;
-(function (asset) {
+import { pickAdmin } from "../adminIf.js";
+export var assets;
+(function (assets) {
     function resolveApiUrl(path) {
         const configuredBase = getBaseURL();
         if (configuredBase) {
@@ -36,7 +38,7 @@ export var asset;
             this.name = 'AssetUploadError';
         }
     }
-    asset.AssetUploadError = AssetUploadError;
+    assets.AssetUploadError = AssetUploadError;
     function buildScopeBase(scope, isAdmin = false) {
         const prefix = isAdmin ? '/admin' : '/public';
         if (scope.type === 'collection') {
@@ -54,7 +56,11 @@ export var asset;
      * @throws AssetUploadError if upload fails
      */
     async function upload(options) {
-        const base = buildScopeBase(options.scope, !!options.admin);
+        return uploadVia(options, false);
+    }
+    assets.upload = upload;
+    async function uploadVia(options, isAdmin) {
+        const base = buildScopeBase(options.scope, isAdmin);
         let path = `${base}/asset`;
         if (options.appId) {
             const qp = new URLSearchParams({ appId: options.appId });
@@ -136,7 +142,6 @@ export var asset;
             throw new AssetUploadError(msg, 'UNKNOWN');
         }
     }
-    asset.upload = upload;
     /**
      * Upload an asset from a URL
      * The server will fetch the file from the provided URL and store it permanently in your CDN.
@@ -149,14 +154,14 @@ export var asset;
      * @example
      * ```typescript
      * // Upload AI-generated image
-     * const asset = await asset.uploadFromUrl({
+     * const asset = await assets.uploadFromUrl({
      *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
      *   scope: { type: 'collection', collectionId: 'my-collection' },
      *   metadata: { name: 'AI Generated Image', app: 'gallery' }
      * });
      *
      * // Upload stock photo
-     * const asset = await asset.uploadFromUrl({
+     * const asset = await assets.uploadFromUrl({
      *   url: 'https://images.unsplash.com/photo-...',
      *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
      *   folder: 'images',
@@ -165,7 +170,11 @@ export var asset;
      * ```
      */
     async function uploadFromUrl(options) {
-        const base = buildScopeBase(options.scope, !!options.admin);
+        return uploadFromUrlVia(options, false);
+    }
+    assets.uploadFromUrl = uploadFromUrl;
+    async function uploadFromUrlVia(options, isAdmin) {
+        const base = buildScopeBase(options.scope, isAdmin);
         let path = `${base}/asset`;
         if (options.appId) {
             const qp = new URLSearchParams({ appId: options.appId });
@@ -189,7 +198,6 @@ export var asset;
             throw new AssetUploadError(msg, 'UNKNOWN', details);
         }
     }
-    asset.uploadFromUrl = uploadFromUrl;
     function mapStatusToUploadErrorCode(status, serverCode) {
         if (status === 401 || status === 403)
             return 'UNAUTHORIZED';
@@ -204,11 +212,13 @@ export var asset;
         return 'UNKNOWN';
     }
     // Collection-level
-    async function getForCollection(collectionId, assetId) {
+    async function getForCollection(assetId, params) {
+        checkArgs("assets.getForCollection(assetId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
         return request(path);
     }
-    asset.getForCollection = getForCollection;
+    assets.getForCollection = getForCollection;
     /**
      * The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in
      * `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor`
@@ -216,21 +226,25 @@ export var asset;
      *
      * @example
      * ```typescript
-     * let page = await asset.listForCollection('my-collection', { limit: 100 })
-     * while (page.nextCursor) page = await asset.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor })
+     * let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 })
+     * while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function listForCollection(collectionId, options = {}) {
+    async function listForCollection(params) {
+        checkArgs("assets.listForCollection({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    asset.listForCollection = listForCollection;
+    assets.listForCollection = listForCollection;
     // Product-level
-    async function getForProduct(collectionId, productId, assetId) {
+    async function getForProduct(assetId, params) {
+        checkArgs("assets.getForProduct(assetId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset/${encodeURIComponent(assetId)}`;
         return request(path);
     }
-    asset.getForProduct = getForProduct;
+    assets.getForProduct = getForProduct;
     /**
      * A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`,
      * 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the
@@ -238,20 +252,24 @@ export var asset;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await asset.listForProduct('my-collection', 'wine-bottle', { limit: 100 })
+     * const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 })
      * ```
      */
-    async function listForProduct(collectionId, productId, options = {}) {
+    async function listForProduct(params) {
+        checkArgs("assets.listForProduct({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    asset.listForProduct = listForProduct;
+    assets.listForProduct = listForProduct;
     // Proof-level
-    async function getForProof(collectionId, productId, proofId, assetId) {
+    async function getForProof(assetId, params) {
+        checkArgs("assets.getForProof(assetId, { collectionId, productId, proofId })", arguments, true);
+        const { collectionId, productId, proofId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset/${encodeURIComponent(assetId)}`;
         return request(path);
     }
-    asset.getForProof = getForProof;
+    assets.getForProof = getForProof;
     /**
      * A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the
      * assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor`
@@ -259,14 +277,16 @@ export var asset;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await asset.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 })
+     * const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 })
      * ```
      */
-    async function listForProof(collectionId, productId, proofId, appId, options = {}) {
+    async function listForProof(params) {
+        checkArgs("assets.listForProof({ collectionId, productId, proofId, appId, … })", arguments, false);
+        const { collectionId, productId, proofId, appId } = params, options = __rest(params, ["collectionId", "productId", "proofId", "appId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset${listQuery({ appId, limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    asset.listForProof = listForProof;
+    assets.listForProof = listForProof;
     /**
      * List assets for a given scope (a collection, a product or a proof). Returns
      * `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit`
@@ -276,8 +296,8 @@ export var asset;
      * @example
      * ```typescript
      * const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const
-     * let page = await asset.list({ scope, appId: 'gallery', limit: 100 })
-     * while (page.nextCursor) page = await asset.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
+     * let page = await assets.list({ scope, appId: 'gallery', limit: 100 })
+     * while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
      * ```
      */
     async function list(options) {
@@ -285,7 +305,7 @@ export var asset;
         const path = `${base}/asset${listQuery({ appId: options.appId, limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    asset.list = list;
+    assets.list = list;
     /**
      * Get an asset by id within a scope (public)
      */
@@ -294,7 +314,7 @@ export var asset;
         const path = `${base}/asset/${encodeURIComponent(options.assetId)}`;
         return request(path);
     }
-    asset.get = get;
+    assets.get = get;
     /**
      * Remove an asset by id within a scope (admin)
      */
@@ -312,61 +332,7 @@ export var asset;
         }
         return del(path);
     }
-    asset.remove = remove;
-    // ---------------------------------------------------------------------------
-    // Admin asset management — flat collection-scoped endpoints
-    // Base: /api/admin/collection/:collectionId/assets
-    // ---------------------------------------------------------------------------
-    /**
-     * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
-     * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
-     * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
-     * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
-     * `size` or `assetType`).
-     *
-     * @example
-     * ```typescript
-     * let page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
-     * console.log(`${page.count} images`)
-     * while (page.nextCursor) {
-     *   page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
-     * }
-     * ```
-     */
-    async function listAdmin(options) {
-        const qs = listQuery({
-            productId: options.productId,
-            proofId: options.proofId,
-            appId: options.appId,
-            assetType: options.assetType,
-            labels: options.labels,
-            orderBy: options.orderBy,
-            limit: options.limit,
-            cursor: options.cursor,
-            // not a list word here: sent comma-joined, as the route reads it
-            include: options.include && options.include.length ? options.include.join(',') : undefined,
-        });
-        const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`;
-        return request(path);
-    }
-    asset.listAdmin = listAdmin;
-    /**
-     * Get a single asset by ID (admin).
-     */
-    async function getAdmin(collectionId, assetId) {
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
-        return request(path);
-    }
-    asset.getAdmin = getAdmin;
-    /**
-     * Update asset metadata (admin). Use `replaceFile` to swap the file.
-     */
-    async function updateAdmin(options) {
-        const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
-        const { collectionId: _c, assetId: _a } = options, body = __rest(options, ["collectionId", "assetId"]);
-        return put(path, body);
-    }
-    asset.updateAdmin = updateAdmin;
+    assets.remove = remove;
     /**
      * Replace the file of an existing asset. The previous file URL is snapshotted
      * into `versions[]` on the asset.
@@ -413,37 +379,18 @@ export var asset;
         }
         return post(path, formData);
     }
-    asset.replaceFile = replaceFile;
-    /**
-     * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
-     * Recoverable via `restoreAdmin` until purge runs.
-     */
-    async function removeAdmin(options) {
-        const params = new URLSearchParams();
-        if (typeof options.graceDays === 'number')
-            params.set('graceDays', String(options.graceDays));
-        const qs = params.toString();
-        const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`;
-        return del(path);
-    }
-    asset.removeAdmin = removeAdmin;
-    /**
-     * Restore a soft-deleted asset (clears `deletedAt`).
-     */
-    async function restoreAdmin(collectionId, assetId) {
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`;
-        return post(path, {});
-    }
-    asset.restoreAdmin = restoreAdmin;
+    assets.replaceFile = replaceFile;
     /**
      * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
      * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
      */
-    async function ensureAssetUrl(collectionId, assetId) {
+    async function ensureAssetUrl(assetId, params) {
+        checkArgs("assets.ensureAssetUrl(assetId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`;
         return post(path, {});
     }
-    asset.ensureAssetUrl = ensureAssetUrl;
+    assets.ensureAssetUrl = ensureAssetUrl;
     /**
      * Soft-delete multiple assets in one request.
      */
@@ -454,7 +401,7 @@ export var asset;
             body.graceDays = options.graceDays;
         return post(path, body);
     }
-    asset.bulkDelete = bulkDelete;
+    assets.bulkDelete = bulkDelete;
     // ---------------------------------------------------------------------------
     // Public (token-based) uploads
     // ---------------------------------------------------------------------------
@@ -468,12 +415,11 @@ export var asset;
      *
      * @example
      * ```typescript
-     * const { tokenId, policy } = await asset.requestUploadToken({
+     * const { tokenId, policy } = await assets.requestUploadToken({
      *   collectionId: 'my-collection',
-     *   appId: 'user-gallery',
-     *   contactId: contact.id,
+     *   appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own
      * })
-     * const uploaded = await asset.publicUploadWithToken({
+     * const uploaded = await assets.publicUploadWithToken({
      *   collectionId: 'my-collection',
      *   tokenId,
      *   file: selectedFile,
@@ -483,15 +429,13 @@ export var asset;
     async function requestUploadToken(options) {
         const path = `/public/collection/${encodeURIComponent(options.collectionId)}/asset/token`;
         const body = { appId: options.appId };
-        if (options.contactId)
-            body.contactId = options.contactId;
         if (options.productId)
             body.productId = options.productId;
         if (options.proofId)
             body.proofId = options.proofId;
         return post(path, body);
     }
-    asset.requestUploadToken = requestUploadToken;
+    assets.requestUploadToken = requestUploadToken;
     /**
      * Upload a file using a single-use upload token (no admin auth required).
      * Assets are created with `status: 'pending_review'` when the token policy
@@ -556,7 +500,7 @@ export var asset;
         }
         return response.json();
     }
-    asset.publicUploadWithToken = publicUploadWithToken;
+    assets.publicUploadWithToken = publicUploadWithToken;
     // ---------------------------------------------------------------------------
     // Resumable uploads (large files, e.g. video) — GCS-backed, chunked, resumable
     // ---------------------------------------------------------------------------
@@ -566,7 +510,7 @@ export var asset;
     class UploadPausedError extends Error {
         constructor() { super('Upload paused'); this.name = 'UploadPausedError'; }
     }
-    asset.UploadPausedError = UploadPausedError;
+    assets.UploadPausedError = UploadPausedError;
     function backoff(attempt) {
         const ms = Math.min(30000, 1000 * Math.pow(2, attempt - 1));
         return new Promise(r => setTimeout(r, ms));
@@ -676,13 +620,17 @@ export var asset;
      *
      * @example
      * ```ts
-     * const handle = await asset.createResumableUpload({ file, scope, appId })
+     * const handle = await assets.createResumableUpload({ file, scope, appId })
      * localStorage.setItem('pendingUpload', handle.id)   // survives reload
      * const uploaded = await handle.start({ onProgress: p => setPct(p) })
      * ```
      */
     async function createResumableUpload(options) {
-        const { file, scope, name, appId, token, admin } = options;
+        return createResumableUploadVia(options, false);
+    }
+    assets.createResumableUpload = createResumableUpload;
+    async function createResumableUploadVia(options, admin) {
+        const { file, scope, name, appId, token } = options;
         const base = resumableBasePath({ admin, token, collectionId: scope.collectionId });
         const startBody = {
             filename: name || file.name,
@@ -704,7 +652,6 @@ export var asset;
             finalizeBody.metadata = options.metadata;
         return new ResumableUpload(started.uploadId, started.sessionUrl, file, finalizePath, finalizeBody);
     }
-    asset.createResumableUpload = createResumableUpload;
     /**
      * Resume a previously-created resumable upload after a reload/app restart.
      * Pass the persisted `handle.id` and the same `File`; the transfer continues
@@ -728,5 +675,123 @@ export var asset;
             finalizeBody.name = st.n;
         return new ResumableUpload(st.u, st.s, file, st.f, finalizeBody);
     }
-    asset.resumeUpload = resumeUpload;
-})(asset || (asset = {}));
+    assets.resumeUpload = resumeUpload;
+    /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
+    let admin;
+    (function (admin) {
+        /** Upload a file as the business (the admin route). Takes what {@link upload} takes. */
+        async function upload(options) {
+            return uploadVia(options, true);
+        }
+        admin.upload = upload;
+        /** Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes. */
+        async function uploadFromUrl(options) {
+            return uploadFromUrlVia(options, true);
+        }
+        admin.uploadFromUrl = uploadFromUrl;
+        /** Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes. */
+        async function createResumableUpload(options) {
+            return createResumableUploadVia(options, true);
+        }
+        admin.createResumableUpload = createResumableUpload;
+        /**
+         * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
+         * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
+         * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
+         * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
+         * `size` or `assetType`).
+         *
+         * @example
+         * ```typescript
+         * let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
+         * console.log(`${page.count} images`)
+         * while (page.nextCursor) {
+         *   page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
+         * }
+         * ```
+         */
+        async function list(options) {
+            const qs = listQuery({
+                productId: options.productId,
+                proofId: options.proofId,
+                appId: options.appId,
+                assetType: options.assetType,
+                labels: options.labels,
+                orderBy: options.orderBy,
+                limit: options.limit,
+                cursor: options.cursor,
+                // not a list word here: sent comma-joined, as the route reads it
+                include: options.include && options.include.length ? options.include.join(',') : undefined,
+                status: Array.isArray(options.status) ? options.status.join(',') : options.status,
+            });
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`;
+            return request(path);
+        }
+        admin.list = list;
+        /**
+         * Get a single asset by ID (admin).
+         */
+        async function get(assetId, params) {
+            checkArgs("assets.admin.get(assetId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
+            return request(path);
+        }
+        admin.get = get;
+        /**
+         * Update asset metadata (admin). Use `replaceFile` to swap the file.
+         */
+        async function update(options) {
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
+            const { collectionId: _c, assetId: _a } = options, body = __rest(options, ["collectionId", "assetId"]);
+            return put(path, body);
+        }
+        admin.update = update;
+        /**
+         * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
+         * Recoverable via `assets.admin.restore` until purge runs.
+         */
+        async function remove(options) {
+            const params = new URLSearchParams();
+            if (typeof options.graceDays === 'number')
+                params.set('graceDays', String(options.graceDays));
+            const qs = params.toString();
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`;
+            return del(path);
+        }
+        admin.remove = remove;
+        /**
+         * Approve a public upload that is waiting for review: it shows in public lists from now on, and its
+         * asset address works again. A decision can be changed later. An asset that was never under review
+         * answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
+         */
+        async function approve(assetId, params) {
+            const path = `/admin/collection/${encodeURIComponent(params.collectionId)}/asset/${encodeURIComponent(assetId)}/approve`;
+            return post(path, {});
+        }
+        admin.approve = approve;
+        /**
+         * Reject a public upload that is waiting for review: it stays out of public lists and its asset address
+         * is withdrawn. Its file's versioned `url` still works for anyone who has it.
+         */
+        async function reject(assetId, params) {
+            const path = `/admin/collection/${encodeURIComponent(params.collectionId)}/asset/${encodeURIComponent(assetId)}/reject`;
+            return post(path, {});
+        }
+        admin.reject = reject;
+        /**
+         * Restore a soft-deleted asset (clears `deletedAt`).
+         */
+        async function restore(assetId, params) {
+            checkArgs("assets.admin.restore(assetId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`;
+            return post(path, {});
+        }
+        admin.restore = restore;
+    })(admin = assets.admin || (assets.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('assets', isAdmin, admin, assets);
+    }
+    assets.adminIf = adminIf;
+})(assets || (assets = {}));

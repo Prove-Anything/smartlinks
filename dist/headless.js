@@ -47,13 +47,13 @@ export function standardRecipe(type) {
     switch (s && s.kind) {
         case 'record':
             return {
-                list: `SL.app.records.list(collectionId, appId, { recordType: '${s.recordType}', limit: 50 })`,
-                get: 'SL.app.records.get(collectionId, appId, recordId)',
+                list: `SL.app.records.list({ collectionId, appId, recordType: '${s.recordType}', limit: 50 })`,
+                get: 'SL.app.records.get(recordId, { collectionId, appId })',
             };
         case 'case':
-            return { list: 'SL.app.cases.list(collectionId, appId, { limit: 50 })', get: 'SL.app.cases.get(collectionId, appId, caseId)' };
+            return { list: 'SL.app.cases.list({ collectionId, appId, limit: 50 })', get: 'SL.app.cases.get(caseId, { collectionId, appId })' };
         case 'thread':
-            return { list: 'SL.app.threads.list(collectionId, appId, { limit: 50 })', get: 'SL.app.threads.get(collectionId, appId, threadId)' };
+            return { list: 'SL.app.threads.list({ collectionId, appId, limit: 50 })', get: 'SL.app.threads.get(threadId, { collectionId, appId })' };
         case 'config':
             return { list: `SL.appConfiguration.getConfig({ collectionId, appId })${s.key ? `  // → config.${s.key}` : ''}` };
         default:

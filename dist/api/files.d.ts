@@ -1,4 +1,5 @@
-import type { FileRecord, PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery, ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse } from "../types/files.js";
+import type { PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery, ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse } from "../types/files.js";
+import type { AdminAsset } from "../types/asset.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -36,11 +37,11 @@ export declare namespace files {
      * }
      * ```
      */
-    function list(collectionId: string, query?: ListFilesQuery): Promise<ListResult<FileRecord>>;
+    function list(collectionId: string, query?: ListFilesQuery): Promise<ListResult<AdminAsset>>;
     /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-    function put(collectionId: string, body: PutFileRequest): Promise<{
+    function create(collectionId: string, body: PutFileRequest): Promise<{
         ok: true;
-        file: FileRecord;
+        file: AdminAsset;
     }>;
     /**
      * A web address's contents as a file, cached by address.
@@ -53,7 +54,7 @@ export declare namespace files {
     /** One file. @throws `NOT_FOUND`, `EXPIRED` */
     function get(collectionId: string, fileId: string): Promise<{
         ok: true;
-        file: FileRecord;
+        file: AdminAsset;
     }>;
     /** A file's contents, as text (default) or base64 (up to 25 MB). */
     function read(collectionId: string, fileId: string, as?: "text" | "base64"): Promise<ReadFileResponse>;
@@ -68,7 +69,7 @@ export declare namespace files {
     /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
     function keep(collectionId: string, fileId: string): Promise<{
         ok: true;
-        file: FileRecord;
+        file: AdminAsset;
     }>;
     /**
      * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer

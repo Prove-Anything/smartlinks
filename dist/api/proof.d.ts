@@ -1,8 +1,8 @@
-import { ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest, ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, AcceptTransferOptions, CancelTransferOptions, ProofFindQuery } from "../types/proof.js";
+import { Proof, AdminProof, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest, ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, AcceptTransferOptions, CancelTransferOptions, ProofFindQuery } from "../types/proof.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace proof {
+export declare namespace proofs {
     /**
      * The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs
      * in one call, and follow a proof to its `product` and its `owner` (the owner's contact).
@@ -13,30 +13,40 @@ export declare namespace proof {
      *
      * ```typescript
      * // How many people own each product
-     * await proof.query(collectionId, {
+     * await proofs.query({
+     *   collectionId,
      *   where: { userId: { isNull: false } },
      *   groupBy: ['productId'],
      *   aggregates: { owners: { countDistinct: 'userId' } },
      * })
      * // The most recent owner of a product, with their name
-     * await proof.query(collectionId, {
+     * await proofs.query({
+     *   collectionId,
      *   where: { productId: 'toaster', userId: { isNull: false } },
      *   orderBy: [{ createdAt: 'desc' }], limit: 1,
      *   expand: { owner: ['firstName', 'lastName', 'email'] },
      * })
      * ```
      */
-    function query(collectionId: string, body?: StandardQuery): Promise<QueryResult>;
+    function query(params: {
+        collectionId: string;
+    } & StandardQuery): Promise<QueryResult>;
     /**
      * What a proofs query can use: its fields, what each can filter, sort, group or total, and its links.
      * GET /admin/collection/:collectionId/proof/query
      */
-    function queryFields(collectionId: string): Promise<QueryDescription>;
+    function queryFields(params: {
+        collectionId: string;
+    }): Promise<QueryDescription>;
     /**
      * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
      * Both public and admin endpoints now include productId in the path.
      */
-    function get(collectionId: string, productId: string, proofId: string, admin?: boolean, include?: string[]): Promise<ProofResponse>;
+    function get(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+        include?: string[];
+    }): Promise<Proof>;
     /**
      * List all Proofs for a Collection, a page at a time.
      * GET /public/collection/:collectionId/proof
@@ -46,22 +56,26 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * let page = await proof.list(collectionId, { limit: 50, expand: ['product'] })
+     * let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] })
      * while (page.nextCursor) {
-     *   page = await proof.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor })
+     *   page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor })
      * }
      * ```
      */
-    function list(collectionId: string, options?: ListOptions & {
+    function list(params: {
+        collectionId: string;
+    } & (ListOptions & {
         expand?: Array<'product'>;
-    }): Promise<ListResult<ProofResponse>>;
+    })): Promise<ListResult<Proof>>;
     /**
      * Create a proof for a product (admin only).
      * POST /admin/collection/:collectionId/product/:productId/proof
      *
      * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
      * ```ts
-     * proof.create(collectionId, productId, {
+     * proofs.create({
+     *   collectionId,
+     *   productId,
      *   proof: {
      *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
      *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
@@ -73,21 +87,29 @@ export declare namespace proof {
      * Note: a top-level `data`/`admin` on the request body is legacy — top-level
      * `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
      */
-    function create(collectionId: string, productId: string, request: ProofCreateRequest): Promise<ProofResponse>;
+    function create(params: {
+        collectionId: string;
+        productId: string;
+    } & ProofCreateRequest): Promise<AdminProof>;
     /**
      * Update a proof for a product (admin only).
      * PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
      *
      * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
      * ```ts
-     * proof.update(collectionId, productId, proofId, {
+     * proofs.update(proofId, {
+     *   collectionId,
+     *   productId,
      *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
      *   values: { colour: 'blue' },   // → proof.values
      * })
      * ```
      * Object zones deep-merge, so you can change one field without wiping the rest.
      */
-    function update(collectionId: string, productId: string, proofId: string, values: ProofUpdateRequest): Promise<ProofResponse>;
+    function update(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & ProofUpdateRequest): Promise<AdminProof>;
     /**
      * Owner self-service update of a proof's owner-writable data.
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values
@@ -96,10 +118,14 @@ export declare namespace proof {
      * admin) editing their own proof, no admin credentials required. Only owner-writable
      * zones are honoured (see {@link ProofValuesUpdateRequest}):
      * ```ts
-     * proof.updateValues(collectionId, productId, proofId, {
-     *   colour:   'blue',            // → proof.values.colour   (public)
-     *   owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
-     *   personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+     * proofs.updateValues(proofId, {
+     *   collectionId,
+     *   productId,
+     *   values: {
+     *     colour:   'blue',            // → proof.values.colour   (public)
+     *     owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
+     *     personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+     *   },
      * })
      * ```
      * `personal` always targets the caller's OWN slot — you cannot write another
@@ -108,12 +134,19 @@ export declare namespace proof {
      * Business-only zones (`data`/`admin`/`private`) are not writable here — use the
      * admin `update` for those.
      */
-    function updateValues(collectionId: string, productId: string, proofId: string, values: ProofValuesUpdateRequest): Promise<ProofResponse>;
+    function updateValues(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+        values: ProofValuesUpdateRequest;
+    }): Promise<Proof>;
     /**
      * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
      */
-    function claim(collectionId: string, productId: string, proofId: string, values: ProofClaimRequest): Promise<ProofResponse>;
+    function claim(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & ProofClaimRequest): Promise<Proof>;
     /**
      * Claim a product without providing a proof ID.
      * System auto-generates a unique serial number on-demand.
@@ -122,20 +155,24 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * const proof = await proof.claimProduct(
-     *   'beauty-brand',
-     *   'moisturizer-pro',
-     *   { purchaseDate: '2026-02-17', store: 'Target' }
+     * const proof = await proofs.claimProduct(
+     *   { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' }
      * );
      * console.log('Auto-generated ID:', proof.id);
      * ```
      */
-    function claimProduct(collectionId: string, productId: string, values?: ProofClaimRequest): Promise<ProofResponse>;
+    function claimProduct(params: {
+        collectionId: string;
+        productId: string;
+    } & ProofClaimRequest): Promise<Proof>;
     /**
      * Delete a proof for a product (admin only).
      * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
      */
-    function remove(collectionId: string, productId: string, proofId: string): Promise<Deleted>;
+    function remove(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<Deleted>;
     /**
      * Get proofs for a user in a collection (admin only), a page at a time.
      * GET /admin/collection/:collectionId/proof/findByUser/:userId
@@ -144,11 +181,14 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * let page = await proof.listByUser(collectionId, userId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proofs.listByUser({ collectionId, userId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function listByUser(collectionId: string, userId: string, options?: ListOptions): Promise<ListResult<ProofResponse>>;
+    function listByUser(params: {
+        collectionId: string;
+        userId: string;
+    } & ListOptions): Promise<ListResult<AdminProof>>;
     /**
      * Get proofs for a product (admin only), a page at a time.
      * GET /admin/collection/:collectionId/product/:productId/proof
@@ -157,24 +197,30 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * let page = await proof.listByProduct(collectionId, productId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proofs.listByProduct({ collectionId, productId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function listByProduct(collectionId: string, productId: string, options?: ListOptions): Promise<ListResult<ProofResponse>>;
+    function listByProduct(params: {
+        collectionId: string;
+        productId: string;
+    } & ListOptions): Promise<ListResult<AdminProof>>;
     /**
      * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
      * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
-     * as `cursor` for the next page. For counting and sorting a collection's proofs use `proof.query`.
+     * as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.query`.
      * POST /admin/collection/:collectionId/product/:productId/proof/find
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await proof.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
-     * const red = await proof.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
+     * const { items, nextCursor } = await proofs.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] })
+     * const red = await proofs.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] })
      * ```
      */
-    function findByProduct(collectionId: string, productId: string, query?: ProofFindQuery): Promise<ListResult<ProofResponse>>;
+    function listForProduct(params: {
+        collectionId: string;
+        productId: string;
+    } & ProofFindQuery): Promise<ListResult<AdminProof>>;
     /**
      * Get proofs for a batch (admin only), a page at a time.
      * GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
@@ -183,13 +229,17 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 })
+     * let page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50 })
      * while (page.nextCursor) {
-     *   page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+     *   page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function listByBatch(collectionId: string, productId: string, batchId: string, options?: ListOptions): Promise<ListResult<ProofResponse>>;
+    function listByBatch(params: {
+        collectionId: string;
+        productId: string;
+        batchId: string;
+    } & ListOptions): Promise<ListResult<AdminProof>>;
     /**
      * Migrate a proof to a different product within the same collection (admin only).
      *
@@ -217,24 +267,30 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * const migrated = await proof.migrate('coll_123', 'prod_old', 'proof_abc', {
+     * const migrated = await proofs.migrate('proof_abc', {
+     *   collectionId: 'coll_123',
+     *   productId: 'prod_old',
      *   targetProductId: 'prod_new',
      * })
      * console.log(migrated.productId) // 'prod_new'
      * ```
      */
-    function migrate(collectionId: string, productId: string, proofId: string, 
-    /** The destination product ID */
-    data: {
+    function migrate(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & {
         targetProductId: string;
-    }): Promise<ProofResponse>;
+    }): Promise<AdminProof>;
     /**
      * Create a share grant on a proof (owner / collection admin only). The returned
      * grant includes `token` — the opaque bearer secret, available ONLY on this
      * response. Embed it in a share link and hand recipients {@link redeemGrant} /
      * {@link setGrantToken}.
      */
-    function createGrant(collectionId: string, productId: string, proofId: string, options: CreateGrantOptions): Promise<ProofGrant>;
+    function createGrant(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & CreateGrantOptions): Promise<ProofGrant>;
     /**
      * List the active + past grants on a proof (owner / collection admin only), a page at a time.
      * Tokens are never returned here.
@@ -243,33 +299,47 @@ export declare namespace proof {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await proof.listGrants(collectionId, productId, proofId, { limit: 50 })
+     * const { items, nextCursor } = await proofs.listGrants({ collectionId, productId, proofId, limit: 50 })
      * ```
      */
-    function listGrants(collectionId: string, productId: string, proofId: string, options?: ListOptions): Promise<ListResult<ProofGrant>>;
+    function listGrants(params: {
+        collectionId: string;
+        productId: string;
+        proofId: string;
+    } & ListOptions): Promise<ListResult<ProofGrant>>;
     /** Revoke a grant by id (owner / collection admin only). Takes effect immediately. */
-    function revokeGrant(collectionId: string, productId: string, proofId: string, grantId: string): Promise<void>;
+    function revokeGrant(grantId: string, params: {
+        collectionId: string;
+        productId: string;
+        proofId: string;
+    }): Promise<void>;
     /**
      * Redeem a grant token (anonymous or signed-in). Records the redemption and
      * returns the granted scope, or — for a `verify_owner` grant — an ownership
      * assertion (never the account). After redeeming, call
      * {@link setGrantToken} so subsequent data requests carry the token.
      */
-    function redeemGrant(collectionId: string, productId: string, proofId: string, token: string, options?: RedeemGrantOptions): Promise<RedeemGrantResult>;
+    function redeemGrant(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+        token: string;
+    } & RedeemGrantOptions): Promise<RedeemGrantResult>;
     /**
      * Start a push transfer of a proof (current owner / collection admin only).
      *
      * Directed — hand it to a named recipient who then calls {@link acceptTransfer}:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' })
+     * await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com' })
      * ```
      * Open release — make the proof claimable by anyone:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, { release: true })
+     * await proofs.transfer(proofId, { collectionId, productId, release: true })
      * ```
      * Send comms by naming templates per role (server decides who receives each):
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, {
+     * await proofs.transfer(proofId, {
+     *   collectionId,
+     *   productId,
      *   toEmail: 'buyer@example.com',
      *   comms: {
      *     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } },
@@ -279,31 +349,65 @@ export declare namespace proof {
      * ```
      * Direct to an SMS recipient by phone (E.164) and notify them by text:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, {
+     * await proofs.transfer(proofId, {
+     *   collectionId,
+     *   productId,
      *   toPhone: '+14155551234',
      *   comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } },
      * })
      * ```
      */
-    function transfer(collectionId: string, productId: string, proofId: string, options: TransferProofOptions): Promise<TransferProofResult>;
+    function transfer(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & TransferProofOptions): Promise<TransferProofResult>;
     /**
      * Accept a directed transfer (the named recipient only). Completes the ownership
      * move — the proof's `userId` becomes the caller and the previous owner's private
      * data and share grants are cleared/voided.
      */
-    function acceptTransfer(collectionId: string, productId: string, proofId: string, options?: AcceptTransferOptions): Promise<{
+    function acceptTransfer(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & AcceptTransferOptions): Promise<{
         ok: boolean;
-        proof: ProofResponse;
+        proof: Proof;
     }>;
     /** Cancel a pending push transfer (current owner / collection admin only). */
-    function cancelTransfer(collectionId: string, productId: string, proofId: string, options?: CancelTransferOptions): Promise<{
+    function cancelTransfer(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & CancelTransferOptions): Promise<{
         ok: boolean;
     }>;
     /**
      * Get the active transfer/status for a proof (owner, collection admin, or the
      * named recipient). Returns `{ transfer: null }` when nothing is in flight.
      */
-    function getTransfer(collectionId: string, productId: string, proofId: string): Promise<{
+    function getTransfer(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<{
         transfer: ProofTransfer | null;
     }>;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    namespace admin {
+        /** {@link proofs.get} through the admin route. */
+        function get(proofId: string, params: {
+            collectionId: string;
+            productId: string;
+            include?: string[];
+        }): Promise<AdminProof>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is
+     * `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof proofs;
+    function adminIf(isAdmin: boolean): typeof admin | typeof proofs;
 }

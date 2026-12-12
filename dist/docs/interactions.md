@@ -27,9 +27,9 @@ const vote = await SL.interactions.ensureType(collectionId, {
   permissions: { allowPublicSubmit: true, uniquePerUser: true },
   display: { title: 'Vote' },
 });
-const config = await SL.appConfiguration.getConfig({ collectionId, appId: 'my-app', admin: true });
+const config = await SL.appConfiguration.admin.getConfig({ collectionId, appId: 'my-app' });
 await SL.appConfiguration.setConfig({
-  collectionId, appId: 'my-app', admin: true,
+  collectionId, appId: 'my-app',
   config: { ...config, interactionIds: { ...config?.interactionIds, vote: vote.id } },
 });
 

@@ -278,14 +278,14 @@ export var tags;
      * ```typescript
      * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
      * // Every tag found comes back in the one answer: a look-up is never paged.
-     * const { items, embedded } = await tags.lookupTags('coll_123', { tagIds, embed: 'product,proof' })
+     * const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' })
      * ```
      */
-    async function lookupTags(collectionId, data) {
+    async function resolve(collectionId, data) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup`;
         return post(path, data);
     }
-    tags.lookupTags = lookupTags;
+    tags.resolve = resolve;
     /**
      * Batch tag lookup via GET (public).
      *
@@ -298,18 +298,18 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const { items, embedded } = await tags.lookupTagsQuery('coll_123', {
+     * const { items, embedded } = await tags.resolveQuery('coll_123', {
      *   tagIds: 'NFC-001,NFC-002',
      *   embed:  'product',
      * })
      * ```
      */
-    async function lookupTagsQuery(collectionId, params) {
+    async function resolveQuery(collectionId, params) {
         const qs = listQuery({ tagIds: String(params.tagIds), embed: params.embed });
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup${qs}`;
         return request(path);
     }
-    tags.lookupTagsQuery = lookupTagsQuery;
+    tags.resolveQuery = resolveQuery;
     /**
      * Reverse lookup by ref via GET (public).
      *

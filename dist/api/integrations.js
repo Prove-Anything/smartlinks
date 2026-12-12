@@ -228,7 +228,7 @@ export var integrations;
     // --- Connectors (docs/connectors.md) ------------------------------------
     // Connector apps installed on the collection: their declared contract, the installation's
     // non-secret settings, and which secrets are set. Secrets themselves go through
-    // `secrets.put(collectionId, name, value, { appId })` for the connector's appId.
+    // `secrets.setValue(collectionId, name, value, { appId })` for the connector's appId.
     const connectorsBase = (collectionId) => `/admin/collection/${enc(collectionId)}/integrations/connectors`;
     /**
      * The collection's installed connector apps. A fixed set: always all of them in one answer, so it
@@ -244,10 +244,50 @@ export var integrations;
     }
     integrations.listConnectors = listConnectors;
     /** Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation */
-    async function saveConnectorInstallation(collectionId, appId, input) {
+    async function setConnectorInstallation(collectionId, appId, input) {
         return put(`${connectorsBase(collectionId)}/${enc(appId)}/installation`, input);
     }
-    integrations.saveConnectorInstallation = saveConnectorInstallation;
+    integrations.setConnectorInstallation = setConnectorInstallation;
+    /**
+     * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+     * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+     * on the existing connection. POST /integrations/connectors/:appId/connect
+     */
+    async function startConnectorConnect(collectionId, appId, opts = {}) {
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect`, opts);
+    }
+    integrations.startConnectorConnect = startConnectorConnect;
+    /**
+     * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+     * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+     */
+    async function completeConnectorConnect(collectionId, appId, connectionId) {
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect/complete`, { connectionId });
+    }
+    integrations.completeConnectorConnect = completeConnectorConnect;
+    /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+    async function disconnectConnector(collectionId, appId) {
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`);
+    }
+    integrations.disconnectConnector = disconnectConnector;
+    /**
+     * Save the business's own OAuth app for a connector's provider: the client id and secret it
+     * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+     * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+     * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+     */
+    async function setConnectorOAuthApp(collectionId, appId, input) {
+        return put(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`, input);
+    }
+    integrations.setConnectorOAuthApp = setConnectorOAuthApp;
+    /**
+     * Remove the business's own OAuth app (and an account connected through it).
+     * DELETE /integrations/connectors/:appId/oauth-app
+     */
+    async function removeConnectorOAuthApp(collectionId, appId) {
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`);
+    }
+    integrations.removeConnectorOAuthApp = removeConnectorOAuthApp;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →

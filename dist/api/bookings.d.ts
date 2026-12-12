@@ -1,4 +1,4 @@
-import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
+import type { Booking, AdminBooking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
 import type { ListResult } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
 export declare namespace bookings {
@@ -7,12 +7,12 @@ export declare namespace bookings {
      * (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never
      * books twice.
      *
-     * Public (admin = false): the app's `publicCreate.bookings` rules decide the status and limits; an
+     * Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an
      * anonymous guest may get `editToken` back (once) to manage the booking later.
      *
      * POST /bookings
      */
-    function create(collectionId: string, appId: string, input: CreateBookingInput, admin?: boolean): Promise<Booking>;
+    function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking>;
     /**
      * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
      * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
@@ -29,7 +29,7 @@ export declare namespace bookings {
      * }
      * ```
      */
-    function list(collectionId: string, appId: string, params?: BookingListOptions, admin?: boolean): Promise<ListResult<Booking>>;
+    function list(collectionId: string, appId: string, params?: BookingListOptions): Promise<ListResult<Booking>>;
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
      * {@link list}, except `contactId`. GET /bookings/mine
@@ -44,9 +44,9 @@ export declare namespace bookings {
      * Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`.
      * GET /bookings/:bookingId
      */
-    function get(collectionId: string, appId: string, bookingId: string, admin?: boolean, opts?: BookingAccessOptions): Promise<Booking>;
+    function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking>;
     /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-    function update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput, admin?: boolean): Promise<Booking>;
+    function update(collectionId: string, appId: string, bookingId: string, input: UpdateBookingInput): Promise<Booking>;
     /**
      * held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails
      * with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows.
@@ -57,7 +57,7 @@ export declare namespace bookings {
      * without payment (paid in cash, a free place).
      * POST /bookings/:bookingId/confirm
      */
-    function confirm(collectionId: string, appId: string, bookingId: string, admin?: boolean, opts?: BookingAccessOptions & {
+    function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & {
         payment?: 'waive';
     }): Promise<Booking>;
     /**
@@ -68,7 +68,7 @@ export declare namespace bookings {
      * (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units.
      * POST /bookings/:bookingId/cancel
      */
-    function cancel(collectionId: string, appId: string, bookingId: string, admin?: boolean, opts?: BookingAccessOptions & {
+    function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & {
         reason?: string;
         refund?: 'full' | 'none' | number;
     }): Promise<Booking>;
@@ -113,7 +113,7 @@ export declare namespace bookings {
      * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
      * POST /bookings/:bookingId/move
      */
-    function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, admin?: boolean, opts?: BookingAccessOptions): Promise<Booking>;
+    function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking>;
     /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
     function extendHold(collectionId: string, appId: string, bookingId: string, holdMinutes: number): Promise<Booking>;
     /** confirmed → completed (admin). */
@@ -125,7 +125,7 @@ export declare namespace bookings {
      * Public only when the app sets `publicRead.bookings.freebusy: true`.
      * GET /bookings/freebusy
      */
-    function freebusy(collectionId: string, appId: string, q: FreeBusyQuery, admin?: boolean): Promise<FreeBusyResponse>;
+    function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse>;
     /**
      * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
      * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
@@ -153,9 +153,9 @@ export declare namespace bookings {
          * })
          * ```
          */
-        function list(collectionId: string, appId: string, params?: SlotListOptions, admin?: boolean): Promise<ListResult<BookingSlot>>;
+        function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>>;
         /** GET /bookings/slots/:slotId */
-        function get(collectionId: string, appId: string, slotId: string, admin?: boolean): Promise<BookingSlot>;
+        function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot>;
         /**
          * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
          * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
@@ -169,6 +169,24 @@ export declare namespace bookings {
         function cancel(collectionId: string, appId: string, slotId: string, input?: CancelSlotInput): Promise<CancelSlotResult>;
         /** Delete a slot (admin; refused while places are booked). */
         function remove(collectionId: string, appId: string, slotId: string): Promise<Deleted>;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        namespace admin {
+            /** {@link slots.list} through the admin route. */
+            function list(collectionId: string, appId: string, params?: SlotListOptions): Promise<ListResult<BookingSlot>>;
+            /** {@link slots.get} through the admin route. */
+            function get(collectionId: string, appId: string, slotId: string): Promise<BookingSlot>;
+        }
+        /**
+         * The admin functions or the public ones, by the `isAdmin` the host passed in:
+         * `bookings.slots.adminIf(isAdmin).get(…)`. Always admin is `bookings.slots.admin.get(…)`; always public is
+         * `bookings.slots.get(…)`. Only functions both have can be called through it. It makes no request.
+         */
+        function adminIf(isAdmin: true): typeof admin;
+        function adminIf(isAdmin: false): typeof slots;
+        function adminIf(isAdmin: boolean): typeof admin | typeof slots;
     }
     /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
     namespace blocks {
@@ -187,4 +205,35 @@ export declare namespace bookings {
         function list(collectionId: string, appId: string, params?: BlockListOptions): Promise<ListResult<BookingAllocation>>;
         function remove(collectionId: string, appId: string, blockId: string): Promise<Deleted>;
     }
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    namespace admin {
+        /** {@link bookings.create} through the admin route. */
+        function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking>;
+        /** {@link bookings.get} through the admin route. */
+        function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking>;
+        /** {@link bookings.confirm} through the admin route. */
+        function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & {
+            payment?: 'waive';
+        }): Promise<AdminBooking>;
+        /** {@link bookings.cancel} through the admin route. */
+        function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & {
+            reason?: string;
+            refund?: 'full' | 'none' | number;
+        }): Promise<AdminBooking>;
+        /** {@link bookings.move} through the admin route. */
+        function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking>;
+        /** {@link bookings.freebusy} through the admin route. */
+        function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `bookings.adminIf(isAdmin).get(…)`. Always admin is `bookings.admin.get(…)`; always public is
+     * `bookings.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof bookings;
+    function adminIf(isAdmin: boolean): typeof admin | typeof bookings;
 }

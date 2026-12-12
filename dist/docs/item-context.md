@@ -109,7 +109,7 @@ the iframe URL — omitted entirely when there is no item context:
 
 ```ts
 function readItemContext(): ItemContext | undefined {
-  const raw = new URLSearchParams(location.search).get('itemContext');
+  const raw = new URLSearchParams(locations.search).get('itemContext');
   if (!raw) return undefined;
   try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
   catch { return undefined; }
@@ -122,7 +122,7 @@ function readItemContext(): ItemContext | undefined {
   item (proof or NFC tap). Absent otherwise.
 - `SL.nfc.validate` is called at most once per `(claimSetId, codeId)` per
   browser session — SUN counters are never double-consumed on refresh.
-- SSR uses `SL.nfc.lookupTag` (non-consuming) only.
+- SSR uses `SL.nfc.resolveTag` (non-consuming) only.
 - `isAuthentic === true` implies the SDK either validated an NFC payload
   or returned a full proof document. It is never inferred from URL shape.
 - The portal will **not** render its full-page error surface for a 404 on

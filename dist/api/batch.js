@@ -1,8 +1,8 @@
 // src/api/batch.ts
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
-export var batch;
-(function (batch) {
+export var batches;
+(function (batches) {
     // Admin CRUD operations
     /**
      * Get a single batch by ID for a collection and product (admin only).
@@ -16,7 +16,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}`;
         return request(path);
     }
-    batch.get = get;
+    batches.get = get;
     /**
      * List the batches for a collection and product (admin only), 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -29,16 +29,16 @@ export var batch;
      *
      * @example
      * ```typescript
-     * let page = await batch.list('coll_123', 'prod_abc', { limit: 100 })
+     * let page = await batches.list('coll_123', 'prod_abc', { limit: 100 })
      * console.log(`${page.count} batches`)
-     * while (page.nextCursor) page = await batch.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
      * ```
      */
     async function list(collectionId, productId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    batch.list = list;
+    batches.list = list;
     /**
      * Create a new batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -51,7 +51,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch`;
         return post(path, data);
     }
-    batch.create = create;
+    batches.create = create;
     /**
      * Update a batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -65,7 +65,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}`;
         return put(path, data);
     }
-    batch.update = update;
+    batches.update = update;
     /**
      * Delete a batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -78,7 +78,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}`;
         return del(path);
     }
-    batch.remove = remove;
+    batches.remove = remove;
     // Public read-only operation
     /**
      * Get a single batch by ID for a collection and product (public endpoint).
@@ -92,7 +92,7 @@ export var batch;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}`;
         return request(path);
     }
-    batch.publicGet = publicGet;
+    batches.publicGet = publicGet;
     /**
      * Get serial numbers for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -103,7 +103,7 @@ export var batch;
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    async function getSN(collectionId, productId, batchId, startIndex = 0, count = 10) {
+    async function listSerials(collectionId, productId, batchId, startIndex = 0, count = 10) {
         const queryParams = new URLSearchParams({
             startIndex: startIndex.toString(),
             count: count.toString()
@@ -111,7 +111,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/getSN?${queryParams}`;
         return request(path);
     }
-    batch.getSN = getSN;
+    batches.listSerials = listSerials;
     /**
      * Look up a serial number by code for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -122,11 +122,11 @@ export var batch;
      *   null when it is not one of this batch's codes
      * @throws ErrorResponse if the request fails
      */
-    async function lookupSN(collectionId, productId, batchId, codeId) {
+    async function getBySerial(collectionId, productId, batchId, codeId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/lookupSN/${encodeURIComponent(codeId)}`;
         return request(path);
     }
-    batch.lookupSN = lookupSN;
+    batches.getBySerial = getBySerial;
     /**
      * Search for batches across all products in a collection.
      * Allows searching by batch ID or name (`q`), with optional product filtering.
@@ -141,21 +141,21 @@ export var batch;
      * @example
      * ```typescript
      * // Search for batches containing "2024", 50 at a time
-     * let page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
+     * let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
      * const batches = [...page.items]
      * while (page.nextCursor) {
-     *   page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
+     *   page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
      *   batches.push(...page.items)
      * }
      *
      * // Filter batches for a specific product
-     * const productBatches = await batch.searchInCollection('coll_123', {
+     * const productBatches = await batches.searchInCollection('coll_123', {
      *   productId: 'prod_abc',
      *   limit: 100
      * })
      *
      * // The first batches in the collection
-     * const firstBatches = await batch.searchInCollection('coll_123')
+     * const firstBatches = await batches.searchInCollection('coll_123')
      *
      * // Check for expired batches (expiryDate is an ISO 8601 string)
      * batches.forEach(batch => {
@@ -175,7 +175,7 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch${query}`;
         return request(path);
     }
-    batch.searchInCollection = searchInCollection;
+    batches.searchInCollection = searchInCollection;
     /**
      * Find a specific batch by ID across all products in a collection.
      * Returns the batch along with the productId it belongs to.
@@ -188,16 +188,16 @@ export var batch;
      * @example
      * ```typescript
      * // Find which product contains a specific batch
-     * const batch = await batch.findInCollection('coll_123', 'BATCH-2024-001')
+     * const batch = await batches.resolve('coll_123', 'BATCH-2024-001')
      * console.log(`Batch found in product: ${batch.productId}`)
      * console.log(`Expires: ${batch.expiryDate}`)
      * ```
      */
-    async function findInCollection(collectionId, batchId) {
+    async function resolve(collectionId, batchId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}`;
         return request(path);
     }
-    batch.findInCollection = findInCollection;
+    batches.resolve = resolve;
     /**
      * Get all tags/codes assigned to a specific batch.
      * Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a
@@ -214,17 +214,17 @@ export var batch;
      * @example
      * ```typescript
      * // The tags assigned to a batch, 200 at a time
-     * let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+     * let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
      * console.log(`Batch has ${page.count} tags assigned`)
      * page.items.forEach(tag => {
      *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
      * })
      * while (page.nextCursor) {
-     *   page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+     *   page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
      * }
      *
      * // Get tags from a specific claim set
-     * const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001')
+     * const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001')
      * ```
      */
     async function listTags(collectionId, batchId, claimSetId, options = {}) {
@@ -232,5 +232,5 @@ export var batch;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}/tags${query}`;
         return request(path);
     }
-    batch.listTags = listTags;
-})(batch || (batch = {}));
+    batches.listTags = listTags;
+})(batches || (batches = {}));

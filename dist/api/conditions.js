@@ -1,5 +1,6 @@
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
+import { pickAdmin } from "../adminIf.js";
 /**
  * Saved conditions: named rule sets kept per collection (e.g. "UK only", "In the stadium"), so the same rule can be
  * reused by id. They're checked on the device with `utils.validateCondition({ conditionId, collection })`, which
@@ -23,10 +24,13 @@ export var conditions;
      * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, admin = false, options = {}) {
-        return request(`${admin ? adm(collectionId) : pub(collectionId)}${listQuery(options)}`);
+    async function list(collectionId, options = {}) {
+        return _list(false, collectionId, options);
     }
     conditions.list = list;
+    async function _list(admin, collectionId, options = {}) {
+        return request(`${admin ? adm(collectionId) : pub(collectionId)}${listQuery(options)}`);
+    }
     /**
      * One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`.
      *
@@ -35,10 +39,13 @@ export var conditions;
      * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
      * ```
      */
-    async function get(collectionId, conditionId, admin = false) {
-        return request(`${admin ? adm(collectionId) : pub(collectionId)}/${encodeURIComponent(conditionId)}`);
+    async function get(collectionId, conditionId) {
+        return _get(false, collectionId, conditionId);
     }
     conditions.get = get;
+    async function _get(admin, collectionId, conditionId) {
+        return request(`${admin ? adm(collectionId) : pub(collectionId)}/${encodeURIComponent(conditionId)}`);
+    }
     /**
      * Save a new condition (admin).
      *
@@ -65,4 +72,25 @@ export var conditions;
         return del(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`);
     }
     conditions.remove = remove;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    let admin;
+    (function (admin) {
+        /** {@link conditions.list} through the admin route. */
+        async function list(collectionId, options = {}) {
+            return _list(true, collectionId, options);
+        }
+        admin.list = list;
+        /** {@link conditions.get} through the admin route. */
+        async function get(collectionId, conditionId) {
+            return _get(true, collectionId, conditionId);
+        }
+        admin.get = get;
+    })(admin = conditions.admin || (conditions.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('conditions', isAdmin, admin, conditions);
+    }
+    conditions.adminIf = adminIf;
 })(conditions || (conditions = {}));

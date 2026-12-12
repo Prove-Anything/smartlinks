@@ -1,12 +1,12 @@
-import { CollectionResponse, CollectionCreateRequest, CollectionUpdateRequest, AppsConfigResponse, DomainTarget, HubAvailabilityResponse, CollectionUser, CollectionAccessLevel, InviteUserInput, CollectionReadiness, RegisterDomainResponse, DomainStatus, SettingsGroup, SerialAssignment } from "../types/collection.js";
+import { Collection, AdminCollection, AdminSettingsGroup, CollectionCreateRequest, CollectionUpdateRequest, AppsConfigResponse, DomainTarget, HubAvailabilityResponse, CollectionUser, CollectionAccessLevel, InviteUserInput, CollectionReadiness, RegisterDomainResponse, DomainStatus, SettingsGroup, SerialAssignment } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace collection {
+export declare namespace collections {
     /**
      * What the collection's installed apps need and whether it's there (sign-in, customers, products,
      * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a
      * part it can't read: that part is left out.
-     * @example const { ready, items } = await collection.readiness(collectionId)
+     * @example const { ready, items } = await collections.readiness(collectionId)
      */
     function readiness(collectionId: string): Promise<CollectionReadiness>;
     /**
@@ -16,29 +16,29 @@ export declare namespace collection {
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    function get(collectionId: string, admin?: boolean): Promise<CollectionResponse>;
+    function get(collectionId: string): Promise<Collection>;
     /**
      * The collections the signed-in user can work on (admin), a page at a time. Page with `limit`
      * (50 unless you say) and `cursor`. There is no public list of collections: read one with
-     * `collection.get`.
+     * `collections.get`.
      * @param options - `limit` and `cursor`
      * @returns Promise resolving to `{ items, nextCursor }`, where `items` are CollectionResponse objects
      * @throws ErrorResponse if the request fails
      *
      * @example
      * ```typescript
-     * let page = await collection.list({ limit: 50 })
+     * let page = await collections.list({ limit: 50 })
      * page.items.forEach(c => console.log(c.id, c.title))
-     * while (page.nextCursor) page = await collection.list({ limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function list(options?: ListOptions): Promise<ListResult<CollectionResponse>>;
+    function list(options?: ListOptions): Promise<ListResult<AdminCollection>>;
     /**
      * Retrieve a collection by its shortId (public endpoint).
      * @param shortId – The short identifier of the collection
      * @returns Promise resolving to a CollectionResponse object
      */
-    function getShortId(shortId: string): Promise<CollectionResponse>;
+    function getShortId(shortId: string): Promise<Collection>;
     /**
      * Resolve the collection for the current Hub domain (public endpoint).
      *
@@ -51,7 +51,7 @@ export declare namespace collection {
      * @returns Promise resolving to the CollectionResponse mapped to the domain
      * @throws ErrorResponse (404) if no collection is mapped to the domain
      */
-    function getByHub(): Promise<CollectionResponse>;
+    function getByHub(): Promise<Collection>;
     /**
      * Resolve the collection for an explicit Hub domain (public endpoint).
      *
@@ -63,7 +63,7 @@ export declare namespace collection {
      * @returns Promise resolving to the CollectionResponse mapped to the domain
      * @throws ErrorResponse (404) if no collection is mapped to the domain
      */
-    function getByDomain(domain: string): Promise<CollectionResponse>;
+    function getByDomain(domain: string): Promise<Collection>;
     /**
      * Check whether a Hub subdomain name is available to claim (admin only).
      * @param collectionId – Identifier of the collection making the request
@@ -71,7 +71,9 @@ export declare namespace collection {
      * @returns Promise resolving to { available, domain }
      * @throws ErrorResponse (400) if the name fails validation or is reserved
      */
-    function checkHubAvailability(collectionId: string, name: string): Promise<HubAvailabilityResponse>;
+    function checkHubAvailability(collectionId: string, params: {
+        name: string;
+    }): Promise<HubAvailabilityResponse>;
     /**
      * Claim or rename the Hub subdomain for a collection (admin only).
      *
@@ -84,7 +86,9 @@ export declare namespace collection {
      * @returns Promise resolving to the updated CollectionResponse (with hubName set)
      * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
      */
-    function claimHub(collectionId: string, hubName: string): Promise<CollectionResponse>;
+    function claimHub(collectionId: string, params: {
+        hubName: string;
+    }): Promise<AdminCollection>;
     /**
      * Connect one of the collection's own domains and start its certificate (admin only).
      *
@@ -96,7 +100,10 @@ export declare namespace collection {
      *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
      * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
      */
-    function registerDomain(collectionId: string, domain: string, target?: DomainTarget): Promise<RegisterDomainResponse>;
+    function registerDomain(collectionId: string, params: {
+        domain: string;
+        target?: DomainTarget;
+    }): Promise<RegisterDomainResponse>;
     /**
      * Get the certificate status of the collection's own domain (admin only).
      * @param collectionId – Identifier of the collection
@@ -106,7 +113,9 @@ export declare namespace collection {
      *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
      * @throws ErrorResponse (404) if the relevant domain is not set
      */
-    function getDomainStatus(collectionId: string, target?: DomainTarget): Promise<DomainStatus>;
+    function getDomainStatus(collectionId: string, params?: {
+        target?: DomainTarget;
+    }): Promise<DomainStatus>;
     /**
      * Remove the collection's links domain (admin only). It stops working straight away: QR codes,
      * GS1 Digital Links and short links printed with it no longer open. Its certificate goes and
@@ -116,7 +125,9 @@ export declare namespace collection {
      * @returns Promise resolving to `{ released }`
      * @throws ErrorResponse (409 SITE_DOMAIN) if the domain is a site's domain
      */
-    function releaseDomain(collectionId: string, domain: string): Promise<{
+    function releaseDomain(collectionId: string, params: {
+        domain: string;
+    }): Promise<{
         released: string;
     }>;
     /**
@@ -128,10 +139,12 @@ export declare namespace collection {
      * @param settingGroup – The settings group name
      * @param admin – If true, use the admin endpoint and include the admin-only settings block
      * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-     *   holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects
+     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
      *   (the server answers nothing for it), so catch that where the group may be missing.
      */
-    function getSettings<T = any>(collectionId: string, settingGroup: string, admin?: boolean): Promise<SettingsGroup<T>>;
+    function getSettings<T = any>(collectionId: string, params: {
+        settingGroup: string;
+    }): Promise<SettingsGroup<T>>;
     /**
      * Retrieve all configured app module definitions for a collection (public endpoint),
      * plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`,
@@ -154,14 +167,17 @@ export declare namespace collection {
      *   and plain values replace)
      * @returns Promise resolving to the whole group after the merge
      */
-    function updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<SettingsGroup<T>>;
+    function updateSettings<T = any>(collectionId: string, params: {
+        settingGroup: string;
+        settings: Partial<T>;
+    }): Promise<AdminSettingsGroup<T>>;
     /**
      * Create a new collection (admin only).
      * @param data – Collection creation data
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    function create(data: CollectionCreateRequest): Promise<CollectionResponse>;
+    function create(data: CollectionCreateRequest): Promise<AdminCollection>;
     /**
      * Update a collection (admin only).
      * @param collectionId – Identifier of the collection
@@ -169,7 +185,7 @@ export declare namespace collection {
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    function update(collectionId: string, data: CollectionUpdateRequest): Promise<CollectionResponse>;
+    function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>;
     /**
      * Delete a collection (admin only).
      * @param collectionId – Identifier of the collection
@@ -186,7 +202,11 @@ export declare namespace collection {
      * @returns Promise resolving to the new codes, in order
      * @throws ErrorResponse if the request fails
      */
-    function getSN(collectionId: string, startIndex?: number, count?: number): Promise<string[]>;
+    function listSerials(params: {
+        collectionId: string;
+        startIndex?: number;
+        count?: number;
+    }): Promise<string[]>;
     /**
      * Look up a serial number by code for a collection (admin only).
      * @param collectionId - Identifier of the collection
@@ -195,7 +215,9 @@ export declare namespace collection {
      *   null when it is not one of this collection's codes
      * @throws ErrorResponse if the request fails
      */
-    function lookupSN(collectionId: string, codeId: string): Promise<number | null>;
+    function getBySerial(codeId: string, params: {
+        collectionId: string;
+    }): Promise<number | null>;
     /**
      * Assign a value to a serial number for a collection (admin only).
      * @param collectionId - Identifier of the collection
@@ -204,7 +226,10 @@ export declare namespace collection {
      * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
      * @throws ErrorResponse if the request fails
      */
-    function assignSN(collectionId: string, codeId: string, value: SerialAssignment): Promise<true | null>;
+    function assignSN(codeId: string, params: {
+        collectionId: string;
+        value: SerialAssignment;
+    }): Promise<true | null>;
     /**
      * List the users with access to a collection, each with their access level (admin only). Access is
      * stored in the collection's `roles` map (userId → level); this resolves each to name/email.
@@ -216,12 +241,14 @@ export declare namespace collection {
      *
      * @example
      * ```typescript
-     * let page = await collection.listUsers('coll_123', { limit: 50 })
+     * let page = await collections.listUsers({ collectionId: 'coll_123', limit: 50 })
      * page.items.forEach(u => console.log(u.email, u.access))
-     * while (page.nextCursor) page = await collection.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await collections.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function listUsers(collectionId: string, options?: ListOptions): Promise<ListResult<CollectionUser>>;
+    function listUsers(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<CollectionUser>>;
     /**
      * Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or
      * `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an
@@ -231,7 +258,10 @@ export declare namespace collection {
      * @param userId - The user (auth uid) whose access to change
      * @param access - The new access level, or `null` to remove access
      */
-    function setUserAccess(collectionId: string, userId: string, access: CollectionAccessLevel | null): Promise<void>;
+    function setUserAccess(userId: string, params: {
+        collectionId: string;
+        access: CollectionAccessLevel | null;
+    }): Promise<void>;
     /**
      * Invite a user to a collection by email (admin only). Creates or links their account in the login /
      * auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account)
@@ -245,4 +275,24 @@ export declare namespace collection {
     function inviteUser(collectionId: string, input: InviteUserInput): Promise<{
         uid: string;
     }>;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    namespace admin {
+        /** {@link collections.get} through the admin route. */
+        function get(collectionId: string): Promise<AdminCollection>;
+        /** {@link collections.getSettings} through the admin route. */
+        function getSettings<T = any>(collectionId: string, params: {
+            settingGroup: string;
+        }): Promise<AdminSettingsGroup<T>>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `collections.adminIf(isAdmin).get(…)`. Always admin is `collections.admin.get(…)`; always public is
+     * `collections.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof collections;
+    function adminIf(isAdmin: boolean): typeof admin | typeof collections;
 }

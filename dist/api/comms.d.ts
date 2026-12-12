@@ -33,7 +33,7 @@ export declare namespace comms {
      * Admin: Patch comms settings for a collection.
      * PATCH /admin/collection/:collectionId/comm.settings
      */
-    function patchSettings(collectionId: string, body: import("../types/comms.js").CommsSettingsPatchBody): Promise<import("../types/comms.js").CommsSettingsGetResponse>;
+    function updateSettings(collectionId: string, body: import("../types/comms.js").CommsSettingsPatchBody): Promise<import("../types/comms.js").CommsSettingsGetResponse>;
     /**
      * Public: Fetch configured topics for a collection.
      * GET /public/collection/:collectionId/comm/topics

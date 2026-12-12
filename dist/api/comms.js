@@ -50,11 +50,11 @@ export var comms;
      * Admin: Patch comms settings for a collection.
      * PATCH /admin/collection/:collectionId/comm.settings
      */
-    async function patchSettings(collectionId, body) {
+    async function updateSettings(collectionId, body) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings`;
         return patch(path, body);
     }
-    comms.patchSettings = patchSettings;
+    comms.updateSettings = updateSettings;
     /**
      * Public: Fetch configured topics for a collection.
      * GET /public/collection/:collectionId/comm/topics

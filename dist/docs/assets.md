@@ -146,7 +146,7 @@ or a `cursor`.
 **SDK:**
 
 ```typescript
-let page = await Api.asset.listAdmin({
+let page = await Api.asset.admin.list({
   collectionId: 'my-collection',
   assetType: 'Image',
   labels: 'hero,banner',
@@ -154,7 +154,7 @@ let page = await Api.asset.listAdmin({
 })
 const images = [...page.items]
 while (page.nextCursor) {
-  page = await Api.asset.listAdmin({
+  page = await Api.asset.admin.list({
     collectionId: 'my-collection',
     assetType: 'Image',
     labels: 'hero,banner',
@@ -175,7 +175,7 @@ GET /asset/:assetId
 
 Returns `Asset` or `404`.
 
-**SDK:** `Api.asset.getAdmin(collectionId, assetId)`
+**SDK:** `Api.asset.admin.get(collectionId, assetId)`
 
 ---
 
@@ -198,7 +198,7 @@ PUT /asset/:assetId
 Updates metadata only. Use `/replace` to swap the file.
 
 ```typescript
-await Api.asset.updateAdmin({
+await Api.asset.admin.update({
   collectionId: 'my-collection',
   assetId: 'abc123',
   name: 'New display name',
@@ -240,7 +240,7 @@ DELETE /asset/:assetId?graceDays=30
 Sets `deletedAt` and schedules CDN purge after `graceDays` (default 30). Recoverable until purge.
 
 ```typescript
-await Api.asset.removeAdmin({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
+await Api.asset.admin.remove({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
 ```
 
 ---
@@ -254,7 +254,7 @@ POST /asset/:assetId/restore
 Clears `deletedAt`. Asset becomes active again.
 
 ```typescript
-await Api.asset.restoreAdmin('my-collection', 'abc123')
+await Api.asset.admin.restore('my-collection', 'abc123')
 ```
 
 ---
@@ -278,16 +278,16 @@ await Api.asset.bulkDelete({
 
 ## Resumable uploads (large files, e.g. video)
 
-`asset.upload()` is a single request — if the connection drops, the whole file
+`assets.upload()` is a single request — if the connection drops, the whole file
 restarts. For large files on flaky connections (e.g. phone video), use a
 **resumable** upload: the file is chunked directly to storage and can be paused,
 resumed, and — crucially — **continued after a page reload or app restart**.
 
 ```typescript
-import { asset } from '@proveanything/smartlinks'
+import { assets } from '@proveanything/smartlinks'
 
 // 1. Open a resumable upload.
-const handle = await asset.createResumableUpload({
+const handle = await assets.createResumableUpload({
   file,                                   // a File (input[type=file] / drag-drop)
   scope: { type: 'proof', collectionId, productId, proofId },
   appId: 'photo-memory',
@@ -314,7 +314,7 @@ await handle.resume({ onProgress })       // continue
 // After a reload / app kill — rehydrate from the persisted id and the same file:
 const saved = localStorage.getItem('pendingUpload')
 if (saved) {
-  const handle = await asset.resumeUpload(saved, file)
+  const handle = await assets.resumeUpload(saved, file)
   await handle.start({ onProgress })      // continues, does not restart
 }
 ```
@@ -325,6 +325,7 @@ if (saved) {
 namespace asset {
   createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>
   resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>
+  admin.createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>  // admin route
 }
 
 interface CreateResumableUploadOptions {
@@ -335,7 +336,6 @@ interface CreateResumableUploadOptions {
   name?: string
   metadata?: Record<string, any>
   appId?: string
-  admin?: boolean          // admin route (default is the public route)
   token?: string           // upload token for public/unauthenticated uploads
   replaceAssetId?: string  // admin: replace this asset's file (any size) instead of creating a new asset
 }
@@ -354,7 +354,7 @@ interface ResumableUploadHandle {
 - `handle.id` is an opaque string that carries everything needed to resume — persist it as-is.
 - On completion, `start()`/`resume()` resolves to the finalized `Asset` record.
 - `pause()` causes the in-flight `start()`/`resume()` promise to reject with an `UploadPausedError`; call `resume()` to continue.
-- `asset.upload()` also now accepts an `AbortSignal` (`upload({ ..., signal })`) for cancelling a stalled single-shot upload.
+- `assets.upload()` also now accepts an `AbortSignal` (`upload({ ..., signal })`) for cancelling a stalled single-shot upload.
 - With `replaceAssetId`, the completed upload becomes a new version of that asset (same id and `assetUrl`), so a
   200 MB video can be swapped without touching the pages that show it.
 
@@ -384,7 +384,7 @@ two addresses:
 ```
 
 ```typescript
-const hero = await Api.asset.getAdmin('my-collection', heroId)
+const hero = await Api.asset.admin.get('my-collection', heroId)
 const src = hero.assetUrl ?? hero.url   // fall back for outside links and older assets
 ```
 
@@ -484,13 +484,15 @@ When writing:
 
 ```typescript
 // Keep existing image
-await Api.products.update(collectionId, productId, {
+await Api.products.update(productId, {
+  collectionId,
   name: 'New name',
   heroImage: product.heroImage,  // AssetRef — not re-processed
 })
 
 // Import a new image
-await Api.products.update(collectionId, productId, {
+await Api.products.update(productId, {
+  collectionId,
   heroImage: 'https://example.com/new-image.jpg',
 })
 ```

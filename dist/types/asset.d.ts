@@ -1,7 +1,7 @@
 import type { ListOptions, OrderBy } from './list.js';
 /**
  * Slim reference to an asset embedded inside product and collection documents.
- * Use `asset.get()` with the `id` to retrieve the full `Asset` record.
+ * Use `assets.get()` with the `id` to retrieve the full `Asset` record.
  */
 export interface AssetRef {
     /** Postgres UUID — use to fetch the full Asset */
@@ -32,8 +32,6 @@ export interface Asset {
     id: string;
     /** Owning collection */
     collectionId: string;
-    /** Alias for collectionId (compat) */
-    site: string;
     /** Set when scoped to a product */
     productId: string | null;
     /** Set when scoped to a proof (ledger entry) */
@@ -57,7 +55,7 @@ export interface Asset {
      * different: they are references in the record (`AssetRef`), and a new image is a record change.
      *
      * `null` for an outside link, and for an asset made before asset addresses existed until it's given one
-     * ({@link asset.ensureAssetUrl}).
+     * ({@link assets.ensureAssetUrl}).
      */
     assetUrl: string | null;
     /**
@@ -92,13 +90,6 @@ export interface Asset {
     metadata: Record<string, any>;
     /** Previous file versions, populated by replace */
     versions: AssetVersion[];
-    /** Firebase UID of admin uploader */
-    uploadedBy: string | null;
-    /** Contact ID for public/token uploads */
-    uploaderContactId: string | null;
-    /** Upload token used for public uploads */
-    uploadTokenId: string | null;
-    uploaderIp: string | null;
     /** `temporary` files are removed at `expiresAt` and stay out of asset lists. Default `permanent`. */
     retention?: 'permanent' | 'temporary';
     /** When a temporary file goes. */
@@ -111,12 +102,22 @@ export interface Asset {
     derivedFromId?: string | null;
     /** How it was extracted: `text`, `markdown`, `ocr`, `json`. */
     variant?: string | null;
-    status: 'active' | 'pending_review' | 'deleted';
+    status: AssetStatus;
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
 }
-export type AssetResponse = Asset;
+/** An asset as the business sees it (`assets.admin.*`): the public asset, plus who uploaded it. */
+export interface AdminAsset extends Asset {
+    /** User id of the admin who uploaded it. */
+    uploadedBy: string | null;
+    /** Contact id, for a public or token upload. */
+    uploaderContactId: string | null;
+    /** The upload token used, for a public upload. */
+    uploadTokenId: string | null;
+    /** Address it was uploaded from. */
+    uploaderIp: string | null;
+}
 export interface UploadAssetOptions {
     /** The file to upload (from input[type="file"] or drag-drop) */
     file: File;
@@ -142,8 +143,6 @@ export interface UploadAssetOptions {
     onProgress?: (percent: number) => void;
     /** Optional: App ID for scoping to a specific microapp */
     appId?: string;
-    /** Optional: Upload via admin route instead of public */
-    admin?: boolean;
     /** Optional: Abort the in-flight upload (browser fetch/XHR only) */
     signal?: AbortSignal;
 }
@@ -174,10 +173,8 @@ export interface UploadFromUrlOptions {
     metadata?: Record<string, any>;
     /** Optional: App ID for scoping to a specific microapp */
     appId?: string;
-    /** Optional: Upload via admin route instead of public */
-    admin?: boolean;
 }
-/** `asset.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
+/** `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
 export interface ListAssetsOptions extends ListOptions {
     scope: {
         type: 'collection';
@@ -227,6 +224,11 @@ export interface RemoveAssetOptions {
         proofId: string;
     };
 }
+/**
+ * Where an asset stands. A public upload to an app that needs review starts `pending_review` and stays out of
+ * public lists until the business approves it (`assets.admin.approve`) or rejects it (`assets.admin.reject`).
+ */
+export type AssetStatus = 'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted';
 export interface AdminListAssetsOptions extends ListOptions {
     collectionId: string;
     productId?: string;
@@ -242,6 +244,8 @@ export interface AdminListAssetsOptions extends ListOptions {
      * extracted from another file). Lists show only what people put there unless asked.
      */
     include?: Array<'temporary' | 'derived'>;
+    /** Only assets in this state, or one of these: `'pending_review'` lists the uploads waiting for a decision. */
+    status?: AssetStatus | AssetStatus[];
 }
 export interface UpdateAssetOptions {
     collectionId: string;
@@ -292,8 +296,6 @@ export interface RequestUploadTokenOptions {
      * Resolved from `sites/{collectionId}/apps/{appId}`.
      */
     appId: string;
-    /** Required when the app policy requireLevel is 'contact' */
-    contactId?: string;
     productId?: string;
     proofId?: string;
 }
@@ -344,8 +346,6 @@ export interface CreateResumableUploadOptions {
     name?: string;
     metadata?: Record<string, any>;
     appId?: string;
-    /** Upload via admin route (default) or, when set, the public token route. */
-    admin?: boolean;
     /**
      * Upload token id (from {@link requestUploadToken}) for public/unauthenticated
      * uploads. When provided, the public resumable route is used.
@@ -367,7 +367,7 @@ export interface ResumableStartOptions {
 /**
  * A handle to a resumable upload. `id` is durable — persist it (e.g. in
  * IndexedDB) alongside a reference to the file and pass it to
- * {@link asset.resumeUpload} after a reload to continue mid-file.
+ * {@link assets.resumeUpload} after a reload to continue mid-file.
  */
 export interface ResumableUploadHandle {
     /** Durable, persistable upload id (survives reload/app restart). */

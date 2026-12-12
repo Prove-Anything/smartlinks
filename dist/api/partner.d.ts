@@ -4,9 +4,9 @@ import type { ListResult, ListOptions } from "../types/list.js";
  * Partners: organisations above collections (FanConnect, Zenith Coins, …) that own NFC claim sets and
  * assign their tags into collections their people administer. Partners and their members are set up by
  * SmartLinks staff; these calls are what a partner's people use. Ranges inside a partner's sets:
- * claimSet.ranges.* with scope { partnerId }.
+ * claimSets.ranges.* with scope { partnerId }.
  */
-export declare namespace partner {
+export declare namespace partners {
     /**
      * The partners you belong to, with your role in each. Returns `{ items, nextCursor }`: the partners are
      * in `items` (empty for everyone else). A page at a time (`limit` and `cursor`; 50 unless you say
@@ -14,8 +14,8 @@ export declare namespace partner {
      *
      * @example
      * ```typescript
-     * let page = await partner.list()
-     * while (page.nextCursor) page = await partner.list({ cursor: page.nextCursor })
+     * let page = await partners.list()
+     * while (page.nextCursor) page = await partners.list({ cursor: page.nextCursor })
      * ```
      */
     function list(options?: ListOptions): Promise<ListResult<Partner>>;
@@ -27,8 +27,8 @@ export declare namespace partner {
      *
      * @example
      * ```typescript
-     * let page = await partner.claimSets(partnerId)
-     * while (page.nextCursor) page = await partner.claimSets(partnerId, { cursor: page.nextCursor })
+     * let page = await partners.claimSets(partnerId)
+     * while (page.nextCursor) page = await partners.claimSets(partnerId, { cursor: page.nextCursor })
      * ```
      */
     function claimSets(partnerId: string, options?: ListOptions): Promise<ListResult<PartnerClaimSet>>;
@@ -44,10 +44,10 @@ export declare namespace partner {
      *
      * @example
      * ```typescript
-     * const { items: hits } = await partner.lookupTags(partnerId, { uid: '04A1B2C3D4E5F6' })
+     * const { items: hits } = await partners.resolveTags(partnerId, { uid: '04A1B2C3D4E5F6' })
      * ```
      */
-    function lookupTags(partnerId: string, query: {
+    function resolveTags(partnerId: string, query: {
         uid?: string;
         code?: string;
     }): Promise<ListResult<PartnerTagHit>>;
@@ -59,7 +59,7 @@ export declare namespace partner {
      *
      * @example
      * ```typescript
-     * const { items: attempts } = await partner.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 })
+     * const { items: attempts } = await partners.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 })
      * ```
      */
     function tagAttempts(partnerId: string, uid: string, options?: ListOptions): Promise<ListResult<ClientErrorEvent>>;

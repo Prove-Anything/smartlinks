@@ -1,7 +1,7 @@
 import { VariantResponse, VariantCreateRequest, VariantUpdateRequest } from "../types/variant.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace variant {
+export declare namespace variants {
     /**
      * Get a single variant by ID for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -23,9 +23,9 @@ export declare namespace variant {
      *
      * @example
      * ```typescript
-     * let page = await variant.list('coll_123', 'prod_456', { limit: 100 })
+     * let page = await variants.list('coll_123', 'prod_456', { limit: 100 })
      * page.items.map((v) => v.name)
-     * while (page.nextCursor) page = await variant.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
      * ```
      */
     function list(collectionId: string, productId: string, options?: ListOptions): Promise<ListResult<VariantResponse>>;
@@ -76,7 +76,7 @@ export declare namespace variant {
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    function getSN(collectionId: string, productId: string, variantId: string, startIndex?: number, count?: number): Promise<string[]>;
+    function listSerials(collectionId: string, productId: string, variantId: string, startIndex?: number, count?: number): Promise<string[]>;
     /**
      * Look up a serial number by code for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -87,5 +87,5 @@ export declare namespace variant {
      *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
-    function lookupSN(collectionId: string, productId: string, variantId: string, codeId: string): Promise<number | null>;
+    function getBySerial(collectionId: string, productId: string, variantId: string, codeId: string): Promise<number | null>;
 }

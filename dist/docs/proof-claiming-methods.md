@@ -8,10 +8,10 @@ SmartLinks supports multiple methods for claiming/registering product ownership.
 
 | Method | Use Case | Requires Physical ID? | SDK Function |
 |--------|----------|---------------------|--------------|
-| **Tag-Based (NFC/QR)** | Physical products with tags | ✅ Yes | `proof.claim(collectionId, productId, proofId, data)` |
-| **Serial Number** | Products with printed codes | ✅ Yes | `proof.claim(collectionId, productId, proofId, data)` |
-| **Claimable/Virtual Proof** | Pre-allocated proofs (tickets, licenses) | ✅ Yes* | `proof.claim(collectionId, productId, proofId, data)` |
-| **Auto-Generated** | Generic product registration | ❌ No | `proof.claimProduct(collectionId, productId, data)` |
+| **Tag-Based (NFC/QR)** | Physical products with tags | ✅ Yes | `proofs.claim(proofId, { collectionId, productId, ...data })` |
+| **Serial Number** | Products with printed codes | ✅ Yes | `proofs.claim(proofId, { collectionId, productId, ...data })` |
+| **Claimable/Virtual Proof** | Pre-allocated proofs (tickets, licenses) | ✅ Yes* | `proofs.claim(proofId, { collectionId, productId, ...data })` |
+| **Auto-Generated** | Generic product registration | ❌ No | `proofs.claimProduct({ collectionId, productId, ...data })` |
 
 *Proof ID provided via email/link rather than physical product
 
@@ -24,9 +24,9 @@ SmartLinks supports multiple methods for claiming/registering product ownership.
 ### API
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
-const claimed = await proof.claim(
+const claimed = await proofs.claim(
   collectionId,   // e.g., 'wine-collection'
   productId,      // e.g., 'bordeaux-2020'
   proofId,        // e.g., 'abc123-XY7Z' or 'a7Bx3'
@@ -48,10 +48,8 @@ console.log('Owner:', claimed.userId);
 // User scans NFC tag, app reads tag ID
 const tagId = "abc123-XY7Z";
 
-const claimed = await proof.claim(
-  'wine-collection',
-  'bordeaux-2020',
-  tagId
+const claimed = await proofs.claim(
+  tagId, { collectionId: 'wine-collection', productId: 'bordeaux-2020' }
 );
 ```
 
@@ -60,11 +58,8 @@ const claimed = await proof.claim(
 // User types in serial from product packaging
 const serial = "a7Bx3";
 
-const claimed = await proof.claim(
-  'electronics',
-  'headphones-pro',
-  serial,
-  { warranty: true }
+const claimed = await proofs.claim(
+  serial, { collectionId: 'electronics', productId: 'headphones-pro', warranty: true }
 );
 ```
 
@@ -73,10 +68,8 @@ const claimed = await proof.claim(
 // User received proof ID via email
 const ticketId = "TICKET-VIP-001";
 
-const claimed = await proof.claim(
-  'event-2026',
-  'vip-ticket',
-  ticketId
+const claimed = await proofs.claim(
+  ticketId, { collectionId: 'event-2026', productId: 'vip-ticket' }
 );
 ```
 
@@ -93,10 +86,10 @@ The collection or product must have `allowAutoGenerateClaims` enabled. Apps will
 ### API
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // No proof ID needed - system generates one automatically
-const claimed = await proof.claimProduct(
+const claimed = await proofs.claimProduct(
   collectionId,   // e.g., 'beauty-brand'
   productId,      // e.g., 'moisturizer-pro'
   {
@@ -132,17 +125,17 @@ console.log('You now own this product');
 Apps typically know which method to use based on product configuration:
 
 ```typescript
-const product = await products.get(collectionId, productId);
+const product = await products.get(productId, { collectionId });
 
 if (product.admin?.allowAutoGenerateClaims) {
   // Show simple registration button
   return <RegisterButton onClick={() => 
-    proof.claimProduct(collectionId, productId, userData)
+    proofs.claimProduct({ ...userData, collectionId, productId })
   } />;
 } else {
   // Show input field for proof ID
   return <ClaimForm onSubmit={(proofId) => 
-    proof.claim(collectionId, productId, proofId, userData)
+    proofs.claim(proofId, { ...userData, collectionId, productId })
   } />;
 }
 ```
@@ -151,8 +144,8 @@ if (product.admin?.allowAutoGenerateClaims) {
 
 ```
 Do you have a proof ID?
-├─ YES → Use proof.claim(collectionId, productId, proofId, data)
-└─ NO → Use proof.claimProduct(collectionId, productId, data)
+├─ YES → Use proofs.claim(proofId, { collectionId, productId, ...data })
+└─ NO → Use proofs.claimProduct({ collectionId, productId, ...data })
 ```
 
 ---
@@ -162,11 +155,11 @@ Do you have a proof ID?
 ### Beauty Product Registration (Auto-Claim)
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 async function registerProduct() {
   try {
-    const claimed = await proof.claimProduct(
+    const claimed = await proofs.claimProduct(
       'beauty-brand',
       'moisturizer-pro',
       {
@@ -192,11 +185,11 @@ async function registerProduct() {
 ### Wine Bottle Authentication (NFC Tag)
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 async function claimWineBottle(tagId: string) {
   try {
-    const claimed = await proof.claim(
+    const claimed = await proofs.claim(
       'wine-collection',
       'bordeaux-2020',
       tagId,
@@ -228,10 +221,10 @@ nfcReader.addEventListener('reading', ({ serialNumber }) => {
 ### Event Ticket Claiming
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 async function claimTicket(ticketId: string) {
-  const claimed = await proof.claim(
+  const claimed = await proofs.claim(
     'music-festival-2026',
     'vip-pass',
     ticketId
@@ -258,7 +251,7 @@ if (ticketId) {
 
 ```typescript
 try {
-  const claimed = await proof.claimProduct(collectionId, productId, data);
+  const claimed = await proofs.claimProduct({ ...data, collectionId, productId });
 } catch (error) {
   switch (error.errorCode) {
     case 'FEATURE_NOT_ENABLED':
@@ -296,7 +289,9 @@ ledger. Pass a `comms` map (role `claimer`) alongside `data` — you author the
 template, the server hydrates `{{ proof }}` / `{{ product }}` / `{{ contact }}`:
 
 ```ts
-await proof.claim(collectionId, productId, proofId, {
+await proofs.claim(proofId, {
+  collectionId,
+  productId,
   data: { store: 'Regent St' },
   comms: { claimer: { templateId: 'welcome-owner', channel: 'preferred' } },
 })
@@ -307,7 +302,7 @@ Omit `comms` and nothing is sent (opt-in). Full detail:
 
 ## API Reference
 
-### `proof.claim(collectionId, productId, proofId, data?)`
+### `proofs.claim(proofId, { collectionId, productId, ...data })`
 
 Claim a proof using an existing proof ID (NFC tag, serial number, pre-allocated proof).
 
@@ -317,13 +312,13 @@ Claim a proof using an existing proof ID (NFC tag, serial number, pre-allocated 
 - `proofId` (string) - The proof ID to claim
 - `data` (object, optional) - Additional data to attach to the proof
 
-**Returns:** `Promise<ProofResponse>`
+**Returns:** `Promise<Proof>`
 
 **Endpoint:** `PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim`
 
 ---
 
-### `proof.claimProduct(collectionId, productId, data?)`
+### `proofs.claimProduct({ collectionId, productId, ...data })`
 
 Claim a product without a proof ID. System auto-generates a unique serial number.
 
@@ -332,7 +327,7 @@ Claim a product without a proof ID. System auto-generates a unique serial number
 - `productId` (string) - Product ID  
 - `data` (object, optional) - User data to attach to the proof
 
-**Returns:** `Promise<ProofResponse>` with auto-generated `id` field
+**Returns:** `Promise<Proof>` with auto-generated `id` field
 
 **Endpoint:** `PUT /public/collection/:collectionId/product/:productId/proof/claim`
 
@@ -373,11 +368,11 @@ interface Product {
 
 | Method | Use Case | Requires Physical ID? | Pre-Generation? | SDK Function |
 |--------|----------|---------------------|----------------|--------------|
-| **1. Tag-Based (NFC/QR)** | Physical products with tags | ✅ Yes | ✅ Yes | `proof.claim(proofId)` |
-| **2. Serial Number** | Products with printed codes | ✅ Yes | ✅ Yes | `proof.claim(proofId)` |
-| **3. Claimable Proof** | Pre-allocated virtual proofs | ❌ No* | ✅ Yes | `proof.claim(proofId)` |
-| **4. Virtual Proof** | Digital-only products | ❌ No | ✅ Yes | `proof.claim(proofId)` |
-| **5. Auto-Generated (NEW)** | Generic product registration | ❌ No | ❌ No | `proof.claimProduct()` |
+| **1. Tag-Based (NFC/QR)** | Physical products with tags | ✅ Yes | ✅ Yes | `proofs.claim(proofId)` |
+| **2. Serial Number** | Products with printed codes | ✅ Yes | ✅ Yes | `proofs.claim(proofId)` |
+| **3. Claimable Proof** | Pre-allocated virtual proofs | ❌ No* | ✅ Yes | `proofs.claim(proofId)` |
+| **4. Virtual Proof** | Digital-only products | ❌ No | ✅ Yes | `proofs.claim(proofId)` |
+| **5. Auto-Generated (NEW)** | Generic product registration | ❌ No | ❌ No | `proofs.claimProduct()` |
 
 *Claimable proofs have a proof ID but user may receive it via email/link rather than physical product
 
@@ -405,9 +400,9 @@ Example: "abc123-XY7Z"
 
 **Admin: Generate claim set**
 ```typescript
-import { claimSet } from '@proveanything/smartlinks';
+import { claimSets } from '@proveanything/smartlinks';
 
-const result = await claimSet.create({
+const result = await claimSets.create({
   collectionId: 'wine-collection',
   productId: 'bordeaux-2020',
   count: 1000,  // Generate 1000 unique tags
@@ -419,12 +414,12 @@ const result = await claimSet.create({
 
 **User: Claim via tag**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // User scans NFC tag, app reads tag ID
 const tagId = "abc123-XY7Z";
 
-const claimed = await proof.claim(tagId, {
+const claimed = await proofs.claim(tagId, {
   collectionId: 'wine-collection',
   productId: 'bordeaux-2020'
 });
@@ -481,12 +476,12 @@ const serials = await serialNumber.generate({
 
 **User: Claim via serial**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // User types in serial from product
 const serial = "a7Bx3";
 
-const claimed = await proof.claim(serial, {
+const claimed = await proofs.claim(serial, {
   collectionId: 'electronics',
   productId: 'headphones-pro'
 });
@@ -528,10 +523,10 @@ Example: "TICKET-2026-001", "VOUCHER-ABC"
 
 **Admin: Create claimable proofs**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // Create single claimable proof
-const claimableProof = await proof.create({
+const claimableProof = await proofs.create({
   collectionId: 'event-2026',
   productId: 'vip-ticket',
   id: 'TICKET-VIP-001',
@@ -551,9 +546,9 @@ sendEmail(user.email, `Your ticket: ${claimUrl}`);
 
 **User: Claim proof**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
-const claimed = await proof.claim('TICKET-VIP-001', {
+const claimed = await proofs.claim('TICKET-VIP-001', {
   collectionId: 'event-2026',
   productId: 'vip-ticket'
 });
@@ -587,9 +582,9 @@ Similar to claimable proofs, but typically used for purely digital products with
 
 **Admin: Create virtual proof**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
-const virtualProof = await proof.create({
+const virtualProof = await proofs.create({
   collectionId: 'software-licenses',
   productId: 'photo-editor-pro',
   id: 'LICENSE-2026-XYZ',
@@ -605,7 +600,7 @@ const virtualProof = await proof.create({
 
 **User: Claim virtual proof**
 ```typescript
-const claimed = await proof.claim('LICENSE-2026-XYZ', {
+const claimed = await proofs.claim('LICENSE-2026-XYZ', {
   collectionId: 'software-licenses',
   productId: 'photo-editor-pro'
 });
@@ -646,15 +641,15 @@ Example: "a7Bx3", "K9mP2"
 
 **Admin: Enable auto-claim**
 ```typescript
-import { collection } from '@proveanything/smartlinks';
 
 // Enable at collection level
-await collection.update('my-collection', {
+await collections.update('my-collection', {
   allowAutoGenerateClaims: true
 });
 
 // Or override at product level
-await products.update('my-collection', 'moisturizer-pro', {
+await products.update('moisturizer-pro', {
+  collectionId: 'my-collection',
   admin: {
     allowAutoGenerateClaims: true
   }
@@ -663,10 +658,10 @@ await products.update('my-collection', 'moisturizer-pro', {
 
 **User: Claim without proof ID**
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // No proof ID needed!
-const claimed = await proof.claimProduct({
+const claimed = await proofs.claimProduct({
   collectionId: 'beauty-brand',
   productId: 'moisturizer-pro',
   data: {
@@ -774,10 +769,10 @@ const product = {
 };
 
 // User path 1: Has serial from box
-await proof.claim('a7Bx3', { collectionId, productId });
+await proofs.claim('a7Bx3', { collectionId, productId });
 
 // User path 2: Lost box, just wants to register
-await proof.claimProduct({ collectionId, productId });
+await proofs.claimProduct({ collectionId, productId });
 ```
 
 ---
@@ -787,17 +782,17 @@ await proof.claimProduct({ collectionId, productId });
 ### All Claim Methods
 
 ```typescript
-import { proof } from '@proveanything/smartlinks';
+import { proofs } from '@proveanything/smartlinks';
 
 // Methods 1-4: Claim with proof ID
-await proof.claim(proofId, {
+await proofs.claim(proofId, {
   collectionId: string,
   productId: string,
   data?: any  // Optional additional data
 });
 
 // Method 5: Claim without proof ID
-await proof.claimProduct({
+await proofs.claimProduct({
   collectionId: string,
   productId: string,
   data?: any  // Optional additional data
@@ -807,7 +802,7 @@ await proof.claimProduct({
 ### Check Claim Status
 
 ```typescript
-const proofData = await proof.get(proofId);
+const proofData = await proofs.get(proofId);
 
 if (proofData.claimable && proofData.virtual) {
   console.log('Proof is unclaimed');
@@ -819,7 +814,7 @@ if (proofData.claimable && proofData.virtual) {
 ### Admin: Check Product Settings
 
 ```typescript
-const product = await products.get(collectionId, productId);
+const product = await products.get(productId, { collectionId });
 
 // Check what claiming methods are available
 const methods = {
@@ -839,11 +834,12 @@ console.log('Available claiming methods:', methods);
 
 ```typescript
 // Enable for all cosmetics products
-const { items } = await products.list('beauty-collection');
+const { items } = await products.list({ collectionId: 'beauty-collection' });
 
 for (const prod of items) {
   if (prod.category === 'cosmetics') {
-    await products.update('beauty-collection', prod.id, {
+    await products.update(prod.id, {
+      collectionId: 'beauty-collection',
       admin: {
         ...prod.admin,
         allowAutoGenerateClaims: true
@@ -857,7 +853,7 @@ for (const prod of items) {
 
 ```typescript
 // When creating proof, tag with claim method
-const proof = await proof.create({
+const proof = await proofs.create({
   // ... other fields
   metadata: {
     claimMethod: 'auto_generated' | 'serial' | 'nfc' | 'qr' | 'claimable'

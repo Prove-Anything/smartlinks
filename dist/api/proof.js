@@ -1,8 +1,21 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/proof.ts
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
-export var proof;
-(function (proof) {
+import { pickAdmin } from "../adminIf.js";
+export var proofs;
+(function (proofs) {
     /**
      * The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs
      * in one call, and follow a proof to its `product` and its `owner` (the owner's contact).
@@ -13,44 +26,55 @@ export var proof;
      *
      * ```typescript
      * // How many people own each product
-     * await proof.query(collectionId, {
+     * await proofs.query({
+     *   collectionId,
      *   where: { userId: { isNull: false } },
      *   groupBy: ['productId'],
      *   aggregates: { owners: { countDistinct: 'userId' } },
      * })
      * // The most recent owner of a product, with their name
-     * await proof.query(collectionId, {
+     * await proofs.query({
+     *   collectionId,
      *   where: { productId: 'toaster', userId: { isNull: false } },
      *   orderBy: [{ createdAt: 'desc' }], limit: 1,
      *   expand: { owner: ['firstName', 'lastName', 'email'] },
      * })
      * ```
      */
-    async function query(collectionId, body = {}) {
+    async function query(params) {
+        checkArgs("proofs.query({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`;
         return post(path, body);
     }
-    proof.query = query;
+    proofs.query = query;
     /**
      * What a proofs query can use: its fields, what each can filter, sort, group or total, and its links.
      * GET /admin/collection/:collectionId/proof/query
      */
-    async function queryFields(collectionId) {
+    async function queryFields(params) {
+        checkArgs("proofs.queryFields({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`;
         return request(path);
     }
-    proof.queryFields = queryFields;
+    proofs.queryFields = queryFields;
     /**
      * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
      * Both public and admin endpoints now include productId in the path.
      */
-    async function get(collectionId, productId, proofId, admin, include) {
+    async function get(proofId, params) {
+        checkArgs("proofs.get(proofId, { collectionId, productId, include })", arguments, true);
+        const { collectionId, productId, include } = params;
+        return _get(false, collectionId, productId, proofId, include);
+    }
+    proofs.get = get;
+    async function _get(admin, collectionId, productId, proofId, include) {
         const base = admin ? '/admin' : '/public';
         const qp = include && include.length ? `?include=${encodeURIComponent(include.join(','))}` : '';
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}${qp}`;
         return request(path);
     }
-    proof.get = get;
     /**
      * List all Proofs for a Collection, a page at a time.
      * GET /public/collection/:collectionId/proof
@@ -60,18 +84,20 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.list(collectionId, { limit: 50, expand: ['product'] })
+     * let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] })
      * while (page.nextCursor) {
-     *   page = await proof.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor })
+     *   page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor })
      * }
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("proofs.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const qp = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand });
         const path = `/public/collection/${encodeURIComponent(collectionId)}/proof${qp}`;
         return request(path);
     }
-    proof.list = list;
+    proofs.list = list;
     // -------------------- Admin functions (legacy parity) --------------------
     /**
      * Create a proof for a product (admin only).
@@ -79,7 +105,9 @@ export var proof;
      *
      * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
      * ```ts
-     * proof.create(collectionId, productId, {
+     * proofs.create({
+     *   collectionId,
+     *   productId,
      *   proof: {
      *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
      *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
@@ -91,29 +119,35 @@ export var proof;
      * Note: a top-level `data`/`admin` on the request body is legacy — top-level
      * `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
      */
-    async function create(collectionId, productId, request) {
+    async function create(params) {
+        checkArgs("proofs.create({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, request = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof`;
         return post(path, request);
     }
-    proof.create = create;
+    proofs.create = create;
     /**
      * Update a proof for a product (admin only).
      * PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
      *
      * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
      * ```ts
-     * proof.update(collectionId, productId, proofId, {
+     * proofs.update(proofId, {
+     *   collectionId,
+     *   productId,
      *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
      *   values: { colour: 'blue' },   // → proof.values
      * })
      * ```
      * Object zones deep-merge, so you can change one field without wiping the rest.
      */
-    async function update(collectionId, productId, proofId, values) {
+    async function update(proofId, params) {
+        checkArgs("proofs.update(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, values = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`;
         return put(path, values);
     }
-    proof.update = update;
+    proofs.update = update;
     /**
      * Owner self-service update of a proof's owner-writable data.
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values
@@ -122,10 +156,14 @@ export var proof;
      * admin) editing their own proof, no admin credentials required. Only owner-writable
      * zones are honoured (see {@link ProofValuesUpdateRequest}):
      * ```ts
-     * proof.updateValues(collectionId, productId, proofId, {
-     *   colour:   'blue',            // → proof.values.colour   (public)
-     *   owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
-     *   personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+     * proofs.updateValues(proofId, {
+     *   collectionId,
+     *   productId,
+     *   values: {
+     *     colour:   'blue',            // → proof.values.colour   (public)
+     *     owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
+     *     personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+     *   },
      * })
      * ```
      * `personal` always targets the caller's OWN slot — you cannot write another
@@ -134,20 +172,24 @@ export var proof;
      * Business-only zones (`data`/`admin`/`private`) are not writable here — use the
      * admin `update` for those.
      */
-    async function updateValues(collectionId, productId, proofId, values) {
+    async function updateValues(proofId, params) {
+        checkArgs("proofs.updateValues(proofId, { collectionId, productId, values })", arguments, true);
+        const { collectionId, productId, values } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/values`;
         return put(path, values);
     }
-    proof.updateValues = updateValues;
+    proofs.updateValues = updateValues;
     /**
      * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
      */
-    async function claim(collectionId, productId, proofId, values) {
+    async function claim(proofId, params) {
+        checkArgs("proofs.claim(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, values = __rest(params, ["collectionId", "productId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/claim`;
         return put(path, values);
     }
-    proof.claim = claim;
+    proofs.claim = claim;
     /**
      * Claim a product without providing a proof ID.
      * System auto-generates a unique serial number on-demand.
@@ -156,28 +198,30 @@ export var proof;
      *
      * @example
      * ```typescript
-     * const proof = await proof.claimProduct(
-     *   'beauty-brand',
-     *   'moisturizer-pro',
-     *   { purchaseDate: '2026-02-17', store: 'Target' }
+     * const proof = await proofs.claimProduct(
+     *   { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' }
      * );
      * console.log('Auto-generated ID:', proof.id);
      * ```
      */
-    async function claimProduct(collectionId, productId, values) {
+    async function claimProduct(params) {
+        checkArgs("proofs.claimProduct({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, values = __rest(params, ["collectionId", "productId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/claim`;
         return put(path, values || {});
     }
-    proof.claimProduct = claimProduct;
+    proofs.claimProduct = claimProduct;
     /**
      * Delete a proof for a product (admin only).
      * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
      */
-    async function remove(collectionId, productId, proofId) {
+    async function remove(proofId, params) {
+        checkArgs("proofs.remove(proofId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`;
         return del(path);
     }
-    proof.remove = remove;
+    proofs.remove = remove;
     /**
      * Get proofs for a user in a collection (admin only), a page at a time.
      * GET /admin/collection/:collectionId/proof/findByUser/:userId
@@ -186,15 +230,17 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.listByUser(collectionId, userId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proofs.listByUser({ collectionId, userId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function listByUser(collectionId, userId, options = {}) {
+    async function listByUser(params) {
+        checkArgs("proofs.listByUser({ collectionId, userId, … })", arguments, false);
+        const { collectionId, userId } = params, options = __rest(params, ["collectionId", "userId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.listByUser = listByUser;
+    proofs.listByUser = listByUser;
     /**
      * Get proofs for a product (admin only), a page at a time.
      * GET /admin/collection/:collectionId/product/:productId/proof
@@ -203,32 +249,36 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.listByProduct(collectionId, productId, { limit: 50 })
-     * while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+     * let page = await proofs.listByProduct({ collectionId, productId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function listByProduct(collectionId, productId, options = {}) {
+    async function listByProduct(params) {
+        checkArgs("proofs.listByProduct({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.listByProduct = listByProduct;
+    proofs.listByProduct = listByProduct;
     /**
      * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
      * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
-     * as `cursor` for the next page. For counting and sorting a collection's proofs use `proof.query`.
+     * as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.query`.
      * POST /admin/collection/:collectionId/product/:productId/proof/find
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await proof.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
-     * const red = await proof.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
+     * const { items, nextCursor } = await proofs.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] })
+     * const red = await proofs.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] })
      * ```
      */
-    async function findByProduct(collectionId, productId, query = {}) {
+    async function listForProduct(params) {
+        checkArgs("proofs.listForProduct({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, query = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/find`;
         return post(path, query);
     }
-    proof.findByProduct = findByProduct;
+    proofs.listForProduct = listForProduct;
     /**
      * Get proofs for a batch (admin only), a page at a time.
      * GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
@@ -237,17 +287,19 @@ export var proof;
      *
      * @example
      * ```typescript
-     * let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 })
+     * let page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50 })
      * while (page.nextCursor) {
-     *   page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+     *   page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listByBatch(collectionId, productId, batchId, options = {}) {
+    async function listByBatch(params) {
+        checkArgs("proofs.listByBatch({ collectionId, productId, batchId, … })", arguments, false);
+        const { collectionId, productId, batchId } = params, options = __rest(params, ["collectionId", "productId", "batchId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    proof.listByBatch = listByBatch;
+    proofs.listByBatch = listByBatch;
     /**
      * Migrate a proof to a different product within the same collection (admin only).
      *
@@ -275,19 +327,21 @@ export var proof;
      *
      * @example
      * ```typescript
-     * const migrated = await proof.migrate('coll_123', 'prod_old', 'proof_abc', {
+     * const migrated = await proofs.migrate('proof_abc', {
+     *   collectionId: 'coll_123',
+     *   productId: 'prod_old',
      *   targetProductId: 'prod_new',
      * })
      * console.log(migrated.productId) // 'prod_new'
      * ```
      */
-    async function migrate(collectionId, productId, proofId, 
-    /** The destination product ID */
-    data) {
+    async function migrate(proofId, params) {
+        checkArgs("proofs.migrate(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, data = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`;
         return post(path, data);
     }
-    proof.migrate = migrate;
+    proofs.migrate = migrate;
     // ---------------------------------------------------------------------------
     // Share grants — delegated, scoped, revocable bearer access to this proof
     // ---------------------------------------------------------------------------
@@ -300,7 +354,9 @@ export var proof;
      * response. Embed it in a share link and hand recipients {@link redeemGrant} /
      * {@link setGrantToken}.
      */
-    async function createGrant(collectionId, productId, proofId, options) {
+    async function createGrant(proofId, params) {
+        checkArgs("proofs.createGrant(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         const body = { scope: options.scope };
         if (options.audience)
             body.audience = options.audience;
@@ -311,7 +367,7 @@ export var proof;
             body.moderate = options.moderate;
         return post(grantBase(collectionId, productId, proofId), body);
     }
-    proof.createGrant = createGrant;
+    proofs.createGrant = createGrant;
     /**
      * List the active + past grants on a proof (owner / collection admin only), a page at a time.
      * Tokens are never returned here.
@@ -320,31 +376,37 @@ export var proof;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await proof.listGrants(collectionId, productId, proofId, { limit: 50 })
+     * const { items, nextCursor } = await proofs.listGrants({ collectionId, productId, proofId, limit: 50 })
      * ```
      */
-    async function listGrants(collectionId, productId, proofId, options = {}) {
+    async function listGrants(params) {
+        checkArgs("proofs.listGrants({ collectionId, productId, proofId, … })", arguments, false);
+        const { collectionId, productId, proofId } = params, options = __rest(params, ["collectionId", "productId", "proofId"]);
         return request(`${grantBase(collectionId, productId, proofId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`);
     }
-    proof.listGrants = listGrants;
+    proofs.listGrants = listGrants;
     /** Revoke a grant by id (owner / collection admin only). Takes effect immediately. */
-    async function revokeGrant(collectionId, productId, proofId, grantId) {
+    async function revokeGrant(grantId, params) {
+        checkArgs("proofs.revokeGrant(grantId, { collectionId, productId, proofId })", arguments, true);
+        const { collectionId, productId, proofId } = params;
         return del(`${grantBase(collectionId, productId, proofId)}/${encodeURIComponent(grantId)}`);
     }
-    proof.revokeGrant = revokeGrant;
+    proofs.revokeGrant = revokeGrant;
     /**
      * Redeem a grant token (anonymous or signed-in). Records the redemption and
      * returns the granted scope, or — for a `verify_owner` grant — an ownership
      * assertion (never the account). After redeeming, call
      * {@link setGrantToken} so subsequent data requests carry the token.
      */
-    async function redeemGrant(collectionId, productId, proofId, token, options) {
+    async function redeemGrant(proofId, params) {
+        checkArgs("proofs.redeemGrant(proofId, { collectionId, productId, token, … })", arguments, true);
+        const { collectionId, productId, token } = params, options = __rest(params, ["collectionId", "productId", "token"]);
         const body = { token };
         if (options === null || options === void 0 ? void 0 : options.guestName)
             body.guestName = options.guestName;
         return post(`${grantBase(collectionId, productId, proofId)}/redeem`, body);
     }
-    proof.redeemGrant = redeemGrant;
+    proofs.redeemGrant = redeemGrant;
     // ---------------------------------------------------------------------------
     // Ownership transfer — moving a proof's single owner from A to B
     //
@@ -361,15 +423,17 @@ export var proof;
      *
      * Directed — hand it to a named recipient who then calls {@link acceptTransfer}:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' })
+     * await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com' })
      * ```
      * Open release — make the proof claimable by anyone:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, { release: true })
+     * await proofs.transfer(proofId, { collectionId, productId, release: true })
      * ```
      * Send comms by naming templates per role (server decides who receives each):
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, {
+     * await proofs.transfer(proofId, {
+     *   collectionId,
+     *   productId,
      *   toEmail: 'buyer@example.com',
      *   comms: {
      *     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } },
@@ -379,36 +443,64 @@ export var proof;
      * ```
      * Direct to an SMS recipient by phone (E.164) and notify them by text:
      * ```ts
-     * await proof.transfer(collectionId, productId, proofId, {
+     * await proofs.transfer(proofId, {
+     *   collectionId,
+     *   productId,
      *   toPhone: '+14155551234',
      *   comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } },
      * })
      * ```
      */
-    async function transfer(collectionId, productId, proofId, options) {
+    async function transfer(proofId, params) {
+        checkArgs("proofs.transfer(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         return post(transferBase(collectionId, productId, proofId), Object.assign({}, options));
     }
-    proof.transfer = transfer;
+    proofs.transfer = transfer;
     /**
      * Accept a directed transfer (the named recipient only). Completes the ownership
      * move — the proof's `userId` becomes the caller and the previous owner's private
      * data and share grants are cleared/voided.
      */
-    async function acceptTransfer(collectionId, productId, proofId, options = {}) {
+    async function acceptTransfer(proofId, params) {
+        checkArgs("proofs.acceptTransfer(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         return post(`${transferBase(collectionId, productId, proofId)}/accept`, Object.assign({}, options));
     }
-    proof.acceptTransfer = acceptTransfer;
+    proofs.acceptTransfer = acceptTransfer;
     /** Cancel a pending push transfer (current owner / collection admin only). */
-    async function cancelTransfer(collectionId, productId, proofId, options = {}) {
+    async function cancelTransfer(proofId, params) {
+        checkArgs("proofs.cancelTransfer(proofId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         return post(`${transferBase(collectionId, productId, proofId)}/cancel`, Object.assign({}, options));
     }
-    proof.cancelTransfer = cancelTransfer;
+    proofs.cancelTransfer = cancelTransfer;
     /**
      * Get the active transfer/status for a proof (owner, collection admin, or the
      * named recipient). Returns `{ transfer: null }` when nothing is in flight.
      */
-    async function getTransfer(collectionId, productId, proofId) {
+    async function getTransfer(proofId, params) {
+        checkArgs("proofs.getTransfer(proofId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         return request(transferBase(collectionId, productId, proofId));
     }
-    proof.getTransfer = getTransfer;
-})(proof || (proof = {}));
+    proofs.getTransfer = getTransfer;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    let admin;
+    (function (admin) {
+        /** {@link proofs.get} through the admin route. */
+        async function get(proofId, params) {
+            checkArgs("proofs.admin.get(proofId, { collectionId, productId, include })", arguments, true);
+            const { collectionId, productId, include } = params;
+            return _get(true, collectionId, productId, proofId, include);
+        }
+        admin.get = get;
+    })(admin = proofs.admin || (proofs.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('proofs', isAdmin, admin, proofs);
+    }
+    proofs.adminIf = adminIf;
+})(proofs || (proofs = {}));

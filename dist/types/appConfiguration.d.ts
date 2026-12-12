@@ -16,7 +16,6 @@ export interface GetWidgetInstanceOptions {
     productId?: string;
     variantId?: string;
     batchId?: string;
-    admin?: boolean;
     widgetId: string;
 }
 /** A configured widget instance stored in `appConfig.widgets`. */

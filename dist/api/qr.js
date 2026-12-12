@@ -13,9 +13,9 @@ export var qr;
      * @param code - The actual code to look up
      * @returns Mapping with optional `collectionId`, `productId`, `proofId` and the `code`
      */
-    async function lookupShortCode(shortId, code) {
+    async function resolveShortCode(shortId, code) {
         const path = `/public/qr/lookupShortCode/${encodeURIComponent(shortId)}/${encodeURIComponent(code)}`;
         return request(path);
     }
-    qr.lookupShortCode = lookupShortCode;
+    qr.resolveShortCode = resolveShortCode;
 })(qr || (qr = {}));

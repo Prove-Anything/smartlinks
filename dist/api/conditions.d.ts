@@ -33,7 +33,7 @@ export declare namespace conditions {
      * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, admin?: boolean, options?: ListOptions): Promise<ListResult<SavedCondition>>;
+    function list(collectionId: string, options?: ListOptions): Promise<ListResult<SavedCondition>>;
     /**
      * One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`.
      *
@@ -42,7 +42,7 @@ export declare namespace conditions {
      * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
      * ```
      */
-    function get(collectionId: string, conditionId: string, admin?: boolean): Promise<SavedCondition>;
+    function get(collectionId: string, conditionId: string): Promise<SavedCondition>;
     /**
      * Save a new condition (admin).
      *
@@ -60,4 +60,22 @@ export declare namespace conditions {
     function update(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>): Promise<SavedCondition>;
     /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
     function remove(collectionId: string, conditionId: string): Promise<Deleted>;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    namespace admin {
+        /** {@link conditions.list} through the admin route. */
+        function list(collectionId: string, options?: ListOptions): Promise<ListResult<SavedCondition>>;
+        /** {@link conditions.get} through the admin route. */
+        function get(collectionId: string, conditionId: string): Promise<SavedCondition>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `conditions.adminIf(isAdmin).get(…)`. Always admin is `conditions.admin.get(…)`; always public is
+     * `conditions.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof conditions;
+    function adminIf(isAdmin: boolean): typeof admin | typeof conditions;
 }

@@ -36,7 +36,7 @@ export declare namespace authKit {
      * The new password is validated against the collection's `passwordPolicy` — may throw
      * a {@link PasswordPolicyErrorCode} (400). The same validation applies to
      * {@link completePasswordReset} and {@link changePassword}. Read the policy for a live
-     * checklist from `authKit.load(clientId)` → `config.security.passwordPolicy`.
+     * checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
      */
     function register(clientId: string, data: {
         email: string;
@@ -298,7 +298,7 @@ export declare namespace authKit {
      * `security.lockout` is admin-only and never included here. Use this in the login
      * UI to render password checklists and drive idle sign-out.
      */
-    function load(authKitId: string): Promise<AuthKitConfig>;
+    function publicGet(authKitId: string): Promise<AuthKitConfig>;
     /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
     function get(collectionId: string, authKitId: string): Promise<AuthKitConfig>;
     /**
@@ -320,7 +320,7 @@ export declare namespace authKit {
      * Update an AuthKit client config (admin). This is how the account **security
      * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
      * The server validates it and enforces it; the login UI reads the public subset
-     * back via {@link load}.
+     * back via {@link publicGet}.
      */
     function update(collectionId: string, authKitId: string, data: AuthKitConfigInput): Promise<AuthKitConfig>;
     /**

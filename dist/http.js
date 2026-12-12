@@ -757,7 +757,7 @@ export function setBearerToken(token) {
  * ```ts
  * // On opening ?proofId=…&shareToken=abc
  * setGrantToken(shareToken)
- * const { attestations } = await proof.get(...)  // now sees owner-tier memories
+ * const { attestations } = await proofs.get(...)  // now sees owner-tier memories
  * ```
  */
 export function setGrantToken(token) {

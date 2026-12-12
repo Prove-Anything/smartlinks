@@ -218,10 +218,10 @@ export declare namespace tags {
      * ```typescript
      * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
      * // Every tag found comes back in the one answer: a look-up is never paged.
-     * const { items, embedded } = await tags.lookupTags('coll_123', { tagIds, embed: 'product,proof' })
+     * const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' })
      * ```
      */
-    function lookupTags(collectionId: string, data: LookupTagsRequest): Promise<TagLookupResponse>;
+    function resolve(collectionId: string, data: LookupTagsRequest): Promise<TagLookupResponse>;
     /**
      * Batch tag lookup via GET (public).
      *
@@ -234,13 +234,13 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items, embedded } = await tags.lookupTagsQuery('coll_123', {
+     * const { items, embedded } = await tags.resolveQuery('coll_123', {
      *   tagIds: 'NFC-001,NFC-002',
      *   embed:  'product',
      * })
      * ```
      */
-    function lookupTagsQuery(collectionId: string, params: LookupTagsQueryRequest): Promise<TagLookupResponse>;
+    function resolveQuery(collectionId: string, params: LookupTagsQueryRequest): Promise<TagLookupResponse>;
     /**
      * Reverse lookup by ref via GET (public).
      *

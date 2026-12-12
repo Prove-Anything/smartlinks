@@ -1,6 +1,6 @@
 import type { Location, LocationPayload, LocationSearchQuery } from "../types/location.js";
 import type { ListResult } from "../types/list.js";
-export declare namespace location {
+export declare namespace locations {
     /**
      * Platform: Create a global location (super admin; requires features.adminApps)
      * POST /platform/location
@@ -19,7 +19,7 @@ export declare namespace location {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await location.search('coll_123', {
+     * const { items, nextCursor } = await locations.search('coll_123', {
      *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
      * })
      * ```

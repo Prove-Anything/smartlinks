@@ -17,5 +17,5 @@ export declare namespace adminCards {
     /** Recompute one card now (the card's "refresh" button). Rate-limited per card. */
     function refresh(collectionId: string, appId: string, cardId: string): Promise<AdminCard>;
     /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
-    function saveLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout>;
+    function setLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout>;
 }

@@ -97,6 +97,34 @@ const { url } = await memberships.billingLink(collectionId, id, location.href)  
 location.href = url
 ```
 
+## A year paid once, renewed by invitation
+
+Museums, gardens and clubs sell a year paid once (`term: 'fixed'`), not a card that renews. It doesn't
+renew by itself: the member is invited to renew (`subscription.expiring`) and pays again.
+
+```typescript
+const offer = await memberships.renewal(collectionId, sub.id)   // null: can't be renewed
+if (offer) {
+  // offer.price.display: '£60.00', offer.endsAt: when the renewed membership will end
+  const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` })
+  location.href = checkoutUrl
+}
+```
+
+- Renewing continues the **same membership**: early, the year is added to the current end (nothing is
+  lost); after the end, within the plan's grace (30 days), it starts again from now.
+- It can't be renewed when it renews by itself (a card plan), it's a one-off (`renewal.mode: 'none'`,
+  a summer pass), it was ended by staff or the member, or it ended longer ago than the grace. Then
+  they join again.
+- A staff grant or an imported member can be renewed by paying: it becomes paid from then.
+- **One renewal date for everyone** (`renewal.renewsOn: { month: 4, day: 1 }`, a club year from 1 April):
+  the first term runs to the next date, paying for the whole months left (`firstTerm: 'part'`) or the
+  full price (`'full'`); `lateJoinMonths: 3` lets someone joining in the last three months have the
+  following year too, at the full price. The join price for today is on the plan:
+  `plan.prices[i].firstTerm` (`{ amount, endsAt }`). Show it before they pay. A recurring plan can
+  have a renewal date too: Stripe bills on it (`firstTerm.billedFrom`) and prorates the start, with no
+  free trial.
+
 ## Members-only content
 
 Check in a **server function**, never in the browser. Either read the level (members.md), or ask:
@@ -135,6 +163,16 @@ const { items, nextCursor, count } = await memberships.admin.list(collectionId, 
 // next page: memberships.admin.list(collectionId, { live: true, planId: gold.id, cursor: nextCursor })
 await memberships.admin.grant(collectionId, { planId: gold.id, contactId, note: 'Founding member' })
 await memberships.admin.end(collectionId, subscriptionId)  // a paid one is stopped in Stripe at once
+
+// A year paid once: members are invited to renew 30 and 7 days before the end
+const friends = await memberships.admin.createPlan(collectionId, {
+  name: 'Friends', term: 'fixed', length: { unit: 'year', count: 1 }, grants: { level: 'friend' },
+  renewal: { remindDays: [30, 7], graceDays: 30, renewsOn: { month: 4, day: 1 }, firstTerm: 'part' },
+})
+await memberships.admin.setPrice(collectionId, friends.id, { amount: 6000 })   // no interval: paid once
+// Ending in the next 30 days, and renewing one paid at the desk
+const ending = await memberships.admin.list(collectionId, { live: true, endsBefore: new Date(Date.now() + 30 * 86400000).toISOString() })
+await memberships.admin.extend(collectionId, subscriptionId, { note: 'Paid cash at the desk' })
 ```
 
 - A plan's term can't change once it has prices; make a new plan instead.
@@ -146,7 +184,7 @@ await memberships.admin.end(collectionId, subscriptionId)  // a paid one is stop
 ## Events
 
 `subscription.started`, `.renewed`, `.changed`, `.payment_failed`, `.lapsed`, `.cancelling`, `.ended`,
-`.renewing_soon` go to the business's flows (app `memberships`): the welcome email, a renewal reminder,
+`.renewing_soon`, `.expiring` go to the business's flows (app `memberships`): the welcome email, a renewal reminder,
 "we're sorry to see you go", a staff alert. `subscription.renewed` carries the plan's `includes`, for
 whatever sends the quarterly case.
 
@@ -155,6 +193,14 @@ paid, once per renewal (never for one that is cancelling, failing or granted by 
 renewal reminder email runs on: `{{ membership.renewalPrice.display }}` ("£15.00 a month", the price
 the renewal will charge), `{{ membership.currentPeriodEnd }}` (when), `{{ membership.trial }}` (a trial
 turning paid). Link the member to their account page, where `billingLink` lets them cancel.
+
+`subscription.expiring` is the invitation to renew a membership that doesn't renew by itself (a year
+paid once, a staff grant, an imported member), at each of the plan's `renewal.remindDays` before it
+ends (30 and 7 days unless the plan says otherwise; one invitation if it's found with less time left).
+Emails get `{{ membership.daysLeft }}`, `{{ membership.endsAt }}`, `{{ membership.renewal.price.display }}`
+(what renewing costs) and `{{ membership.renewal.endsAt }}` (`renewal` is null if it can't be renewed).
+Link to the page where the member renews (`memberships.renew`). A paid or staff renewal sends
+`subscription.renewed` with `renewal: 'paid' | 'staff'`.
 
 The billing page needs no set-up by the business: the platform makes its settings on their Stripe
 account. Members change their card, see invoices and cancel there; plan changes go through

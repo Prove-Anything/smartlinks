@@ -136,7 +136,7 @@ export interface RemoveContainerItemsInput {
     ids: string[];
 }
 /**
- * What findForItem answers: the item's current membership rows in `items` (each has `containerId`) and
+ * What listForItem answers: the item's current membership rows in `items` (each has `containerId`) and
  * those containers. All of them in one answer: `nextCursor` is always null.
  */
 export interface FindContainersForItemResponse extends ListResult<ContainerItem> {
@@ -180,7 +180,7 @@ export interface ListContainerItemsParams extends ListOptions {
     /** When `true`, include removed items (full membership log); default `false` */
     history?: boolean;
 }
-/** `containers.findForItem` options: the item to look for, plus `limit` (default 50) and `cursor`. */
+/** `containers.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`. */
 export interface FindContainersForItemParams extends ListOptions {
     /** Required */
     itemType: ContainerItemType;

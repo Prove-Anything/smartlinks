@@ -87,6 +87,14 @@ await ctx.sl.workOrders.completeStage(job.id, 'wrapping', { closeWorkOrder: true
 - **Frozen** means: while the status is `on-hold`, `blocked`, `done` or `cancelled`, no stage can start,
   progress or finish, and no stock can be moved for it. The error is `WORK_ORDER_FROZEN` (409) and says
   why. Re-planning a stage is still allowed while it waits.
+- **A stage can be taken back.** `reopenStage(id, 'decoration', { reason })` makes a `done` stage
+  `active` again (its figures and start are kept, its finish is cleared) and a `skipped` stage `pending`.
+  Add `to: 'pending'` to put a `done` or `active` stage back to not started: only when nothing is logged
+  on it (`STAGE_IN_USE` otherwise, so take the figures off with `progress` first). The work order must
+  be open, so on a finished one do both in one transaction:
+  `[{ op: 'workOrders.setStatus', args: [id, 'open'] }, { op: 'workOrders.reopenStage', args: [id, 'filling', { reason }] }]`.
+  History gets `workorder.stage-reopened` with `from`, `to` and the reason. Which later stages that
+  affects is your app's rule: the platform doesn't touch them.
 - `setStatus(id, 'on-hold', { reason })`: `on-hold`, `blocked` and `cancelled` need a reason.
 - Changing `quantity` needs `{ reason }`, and taking figures down (`progress` with a negative) does too.
 - **Any app can read a work order; only the app that created it can change it** (`NOT_YOURS`).

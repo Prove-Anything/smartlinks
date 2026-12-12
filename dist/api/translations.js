@@ -315,10 +315,10 @@ export var translations;
     }
     translations.rules = rules;
     /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-    async function saveRules(collectionId, body) {
+    async function setRules(collectionId, body) {
         return put(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body);
     }
-    translations.saveRules = saveRules;
+    translations.setRules = setRules;
     async function clearLocalCache(collectionId) {
         await clearCachedTranslations(collectionId);
     }

@@ -50,7 +50,7 @@ export var authKit;
      * The new password is validated against the collection's `passwordPolicy` — may throw
      * a {@link PasswordPolicyErrorCode} (400). The same validation applies to
      * {@link completePasswordReset} and {@link changePassword}. Read the policy for a live
-     * checklist from `authKit.load(clientId)` → `config.security.passwordPolicy`.
+     * checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
      */
     async function register(clientId, data) {
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/register`, data);
@@ -534,11 +534,11 @@ export var authKit;
      * `security.lockout` is admin-only and never included here. Use this in the login
      * UI to render password checklists and drive idle sign-out.
      */
-    async function load(authKitId) {
+    async function publicGet(authKitId) {
         const path = `/authKit/${encodeURIComponent(authKitId)}/config`;
         return request(path);
     }
-    authKit.load = load;
+    authKit.publicGet = publicGet;
     /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
     async function get(collectionId, authKitId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
@@ -572,7 +572,7 @@ export var authKit;
      * Update an AuthKit client config (admin). This is how the account **security
      * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
      * The server validates it and enforces it; the login UI reads the public subset
-     * back via {@link load}.
+     * back via {@link publicGet}.
      */
     async function update(collectionId, authKitId, data) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;

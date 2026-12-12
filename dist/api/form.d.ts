@@ -1,16 +1,16 @@
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Form } from "../types/form.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace form {
+export declare namespace forms {
     /**
      * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
      * and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your
-     * form holds for typed fields: `form.get<MyForm>(…)`.
+     * form holds for typed fields: `forms.get<MyForm>(…)`.
      * @param collectionId – The collection identifier
      * @param formId – The form identifier
      * @param admin – If true, use admin endpoint; otherwise, use public
      */
-    function get<T = any>(collectionId: string, formId: string, admin?: boolean): Promise<Form<T>>;
+    function get<T = any>(collectionId: string, formId: string): Promise<Form<T>>;
     /**
      * List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000). Pass
      * `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
@@ -21,11 +21,11 @@ export declare namespace form {
      *
      * @example
      * ```typescript
-     * let page = await form.list(collectionId, true, { limit: 100 })
-     * while (page.nextCursor) page = await form.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
+     * let page = await forms.list(collectionId, true, { limit: 100 })
+     * while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, admin?: boolean, options?: ListOptions): Promise<ListResult<any>>;
+    function list(collectionId: string, options?: ListOptions): Promise<ListResult<any>>;
     /**
      * Create a new form for a collection (admin only).
      * @param collectionId – The collection identifier
@@ -47,4 +47,22 @@ export declare namespace form {
      * @param formId – The form identifier
      */
     function remove(collectionId: string, formId: string): Promise<Deleted>;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    namespace admin {
+        /** {@link forms.get} through the admin route. */
+        function get<T = any>(collectionId: string, formId: string): Promise<Form<T>>;
+        /** {@link forms.list} through the admin route. */
+        function list(collectionId: string, options?: ListOptions): Promise<ListResult<any>>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `forms.adminIf(isAdmin).get(…)`. Always admin is `forms.admin.get(…)`; always public is
+     * `forms.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof forms;
+    function adminIf(isAdmin: boolean): typeof admin | typeof forms;
 }

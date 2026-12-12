@@ -1,8 +1,8 @@
 // src/api/location.ts
 import { request, post } from "../http.js";
 import { listQuery } from "../list.js";
-export var location;
-(function (location) {
+export var locations;
+(function (locations) {
     /**
      * Platform: Create a global location (super admin; requires features.adminApps)
      * POST /platform/location
@@ -11,7 +11,7 @@ export var location;
         const path = `/platform/location`;
         return post(path, params);
     }
-    location.createGlobal = createGlobal;
+    locations.createGlobal = createGlobal;
     /**
      * Admin: Create a collection-scoped location
      * POST /admin/collection/:collectionId/location
@@ -20,7 +20,7 @@ export var location;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/location`;
         return post(path, params);
     }
-    location.create = create;
+    locations.create = create;
     /**
      * Admin: Search locations to pick during setup (combines collection + global). `q` is the search
      * text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's
@@ -29,7 +29,7 @@ export var location;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await location.search('coll_123', {
+     * const { items, nextCursor } = await locations.search('coll_123', {
      *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
      * })
      * ```
@@ -39,7 +39,7 @@ export var location;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/location/search${qs}`;
         return request(path);
     }
-    location.search = search;
+    locations.search = search;
     /**
      * Public: Fetch a global location by ID
      * GET /public/location/:locationId
@@ -48,7 +48,7 @@ export var location;
         const path = `/public/location/${encodeURIComponent(locationId)}`;
         return request(path);
     }
-    location.publicGet = publicGet;
+    locations.publicGet = publicGet;
     /**
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId
@@ -57,5 +57,5 @@ export var location;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/location/${encodeURIComponent(locationId)}`;
         return request(path);
     }
-    location.getPublicForCollection = getPublicForCollection;
-})(location || (location = {}));
+    locations.getPublicForCollection = getPublicForCollection;
+})(locations || (locations = {}));

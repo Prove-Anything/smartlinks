@@ -1,5 +1,6 @@
 /// <reference types="node" />
 /// <reference types="node" />
+import type { AppRole } from './roles.js';
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
 import type { AppManifestAdminCards } from './adminCards.js';
@@ -65,6 +66,12 @@ export interface AppWidgetComponent {
      * See docs/widgets.md → "Style support".
      */
     styleSupport?: WidgetStyleSupport;
+    /**
+     * The role this component fills, when the app provides one (listed in the manifest's
+     * {@link AppManifest.provides}). A host showing `<EmbeddedWidget role="membership.join" />` picks the
+     * component marked with that role. See docs/widgets.md → "Embedding by role".
+     */
+    role?: AppRole;
 }
 /** A widget's declared styling support — see {@link AppWidgetComponent.styleSupport}. */
 export interface WidgetStyleSupport {
@@ -1227,6 +1234,14 @@ export interface AdminView {
 }
 export interface AppManifest {
     $schema?: string;
+    /**
+     * The roles this app provides for other apps, from the fixed published list ({@link APP_ROLES}):
+     * `["membership.status", "membership.join", "membership.gate", "membership.manage"]`. Other apps embed
+     * them by role (`<EmbeddedWidget role="membership.join" />`) without naming this app, and the business
+     * picks which installed app provides a role when two do. Mark the widget component that fills each
+     * role with `widgets.components[].role`. Unknown names are ignored. See docs/widgets.md → "Embedding by role".
+     */
+    provides?: AppRole[];
     meta?: {
         name: string;
         description?: string;
@@ -1341,8 +1356,10 @@ export interface AppManifest {
     /**
      * What the app needs before it can do its job. Installing the app turns on what can be turned on
      * (signIn: the standard customer sign-in; crm / products: switched back on); the rest shows in the
-     * collection's readiness list (`collection.readiness`). @see AppRequirement
+     * collection's readiness list (`collections.readiness`). An app that takes money says `payments`:
+     * Studio → Payments then lists it. @see AppRequirement
      * @example requires: ["signIn", { need: "crm", optional: true, why: "to keep a customer list" }]
+     * @example requires: [{ need: "payments", optional: true, why: "to charge for tickets" }]
      */
     requires?: AppRequirement[];
     /**
@@ -1586,6 +1603,28 @@ export interface ConnectorAction {
     input?: Record<string, unknown>;
     /** JSON Schema for the result (documentation; not enforced). */
     output?: Record<string, unknown>;
+    /**
+     * Offer this action to AI agents as a tool (toolbelt `connectors`), named `<appId>__<name>`.
+     * `approval: 'require'` for anything that changes something outside SmartLinks: such actions are held
+     * back from agent runs that cannot ask the admin. Visibility still decides who may use it.
+     */
+    agent?: {
+        tool: true;
+        approval?: 'auto' | 'require';
+        description?: string;
+    };
+}
+/**
+ * How a connector's connection signs in. `oauth2`: the admin connects an account ("Connect Xero")
+ * instead of pasting a key; `provider` is the sign-in service's integration key (e.g. 'xero',
+ * 'hubspot', 'slack'). Connector functions read the access token with `ctx.secrets.get('oauth')`
+ * (declare the `secrets:oauth` capability); `ctx.secrets.get('oauth:raw')` gives
+ * `{ accessToken, expiresAt, connectionConfig }` for providers that need extra values (Xero's tenant).
+ */
+export interface ConnectorAuth {
+    method: 'oauth2';
+    provider: string;
+    scopes?: string[];
 }
 /**
  * The connector contract. Every function named here is one of this app's server functions
@@ -1603,9 +1642,10 @@ export interface AppConnectorDeclaration {
     directions: Array<'inbound' | 'outbound'>;
     /** SmartLinks entities it maps, e.g. ['product']. */
     entities: string[];
-    /** The console's "Connect" form. */
+    /** The console's "Connect" form, and how the connection signs in (`auth`; keys when absent). */
     connection?: {
         fields: ConnectorConnectionField[];
+        auth?: ConnectorAuth;
     };
     /** Per-installation settings: a JSON Schema the console renders as a form. */
     settings?: Record<string, unknown>;
@@ -1685,6 +1725,17 @@ export interface ConnectorInstallation {
     connection: Record<string, unknown>;
     /** Installation settings, overridden per flow. */
     settings: Record<string, unknown>;
+    /** Present when an account is connected (OAuth connectors). Never an id or a token. */
+    oauth?: ConnectorOAuthStatus;
+}
+/** Whether an account is connected to an OAuth connector, and who connected it when. */
+export interface ConnectorOAuthStatus {
+    connected: boolean;
+    /** The sign-in service's integration key, e.g. 'xero'. */
+    integration?: string | null;
+    connectedAt?: string | null;
+    /** Email (or user id) of the admin who connected it. */
+    connectedBy?: string | null;
 }
 export interface ConnectorTestResult {
     ok: boolean;
@@ -1804,8 +1855,11 @@ export interface GetCollectionWidgetsOptions {
  * - `crm` — the customer list (switched back on if off; needs a plan with customers)
  * - `products` — products (switched back on if off)
  * - `claimableItems` — something customers can claim (claim codes, or claiming on scan; not automatic)
+ * - `payments` — takes money on the business's SmartLinks Payments account (`payments.*`). Not automatic:
+ *   someone connects Stripe in Studio → Payments, which lists the app and what SmartLinks takes from it;
+ *   readiness says when it isn't connected. Optional (with a `why`) for an app that can also run free.
  */
-export type AppNeed = 'signIn' | 'crm' | 'products' | 'claimableItems';
+export type AppNeed = 'signIn' | 'crm' | 'products' | 'claimableItems' | 'payments';
 /** A need, or a need with detail. Optional needs aren't turned on automatically and only warn when missing. */
 export type AppRequirement = AppNeed | {
     need: AppNeed;

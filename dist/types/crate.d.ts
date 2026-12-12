@@ -28,7 +28,7 @@ export interface Crate {
     deletedAt?: string | null;
 }
 /**
- * `crate.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include
+ * `crates.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include
  * soft-deleted crates.
  */
 export interface ListCratesRequest extends ListOptions {

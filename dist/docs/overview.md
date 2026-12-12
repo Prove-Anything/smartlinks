@@ -105,6 +105,7 @@ The SmartLinks SDK (`@proveanything/smartlinks`) includes comprehensive document
 | **Comms & Broadcasts** | `docs/comms.md` | Transactional comms, campaigns, consent, push |
 | **Container Tracking** | `docs/container-tracking.md` | Physical/logical **item** container groupings — *not* app containers (see containers.md) |
 | **Lots** | `docs/lots.md` | Cross-SKU production "Lot" entity |
+| **Versions** | `docs/versions.md` | More than one GS1 Digital Link for one product (`?v=<code>`): defining versions, building the links, reading the version, Version rules |
 | **Loyalty** | `docs/loyalty.md` | Points, members, earning rules |
 | **Integrations** | `docs/integrations.md` | Inbound/outbound external-system integration flows |
 | **Connectors** | `docs/connectors.md` | Connector apps: the manifest `connector` block + the functions the integration engine calls |
@@ -185,37 +186,37 @@ SmartLinks apps do **not** implement their own authentication. The parent platfo
 
 ## Data Storage Patterns
 
-### ⚠️ Critical: Admin Mode Flag
+### ⚠️ Critical: Admin Reads Are in `.admin`
 
-**When building admin interfaces, you MUST pass `admin: true` in API options.**
+**When building admin interfaces, read through the `.admin` calls: `SL.appConfiguration.admin.getConfig`, `admin.getWidgetInstance`, `admin.listWidgetInstances`, `admin.listData`, `admin.getDataItem`.**
 
-Without this flag, API calls use the public endpoint and will fail to write data:
+The plain calls are the public reads: they leave out the config's `admin` block and anything the public can't see. Writes (`setConfig`, `removeConfig`, `setDataItem`, `removeDataItem`) always go as the business — there is no flag to pass:
 
 ```typescript
-// ❌ WRONG — will fail in admin interface
+// ❌ WRONG in an admin interface — the public read, without the admin block
+const config = await SL.appConfiguration.getConfig({ collectionId, appId });
+
+// ✅ CORRECT — the admin read
+const config = await SL.appConfiguration.admin.getConfig({ collectionId, appId });
+
+// Writes always go as the business
 await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig });
-
-// ✅ CORRECT — include admin: true
-await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig, admin: true });
 ```
-
-This applies to all write operations: `setConfig`, `setDataItem`, `updateDataItem`, etc.
 
 ### Endpoint Auth vs Data Visibility
 
-`admin: true` is an endpoint selector, not a privacy marker.
+`appConfiguration.admin` is an endpoint selector, not a privacy marker.
 
-- It tells the SDK to call the admin endpoint.
-- It allows writes and admin reads.
-- It does **not** mean every root-level field you save becomes admin-only.
+- Its calls go to the admin endpoint and return the admin reads.
+- Writes always go as the business.
+- Saving as the business does **not** mean every root-level field you save becomes admin-only.
 
-For `appConfiguration` config blobs and `collection.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
+For `appConfiguration` config blobs and `collections.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
 
 ```typescript
 await SL.appConfiguration.setConfig({
   collectionId,
   appId,
-  admin: true,
   config: {
     publicLabel: 'Warranty Portal',
     color: '#B68C2A',
@@ -244,10 +245,10 @@ Prefer `app.records` over `setDataItem` when the data is becoming a real entity 
 
 ### Feature Flags & Entitlements (`appConfig`)
 
-The platform-owned `appConfig` settings group (`system.features`, `system.meters`, `system.entitledAppGroups`, installed `apps[]`) tells a microapp what's installed and entitled for a collection. Use `SL.appConfiguration.isFeatureEnabled(collectionId, flag)` to gate a feature — it's the standard, cache-backed way to do this rather than hand-rolling a `getConfig` call:
+The platform-owned `appConfig` settings group (`system.features`, `system.meters`, `system.entitledAppGroups`, installed `apps[]`) tells a microapp what's installed and entitled for a collection. Use `SL.appConfiguration.isFeatureEnabled(flag, { collectionId })` to gate a feature — it's the standard, cache-backed way to do this rather than hand-rolling a `getConfig` call:
 
 ```ts
-if (await SL.appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) {
+if (await SL.appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) {
   enableCustomDomainUI();
 }
 ```
@@ -260,7 +261,7 @@ For data attached to specific proof instances, use `SL.attestation.create()` and
 
 ### Custom Data Scoping (Product & Proof)
 
-`product.data`/`product.admin` and `proof.data`/`proof.admin`/`proof.values` are the canonical buckets for custom fields on products and proofs — `data` is public and business-writable, `admin` is business-only, and `proof.values` additionally supports owner-scoped (`values.owner`) and per-user (`values.personal[userId]`) sub-keys. This is a different mechanism from the app-scoped storage in `docs/app-data-storage.md` (which is for app-owned config/records, not the product/proof documents themselves).
+`product.data`/`product.admin` and `proof.data`/`proofs.admin`/`proof.values` are the canonical buckets for custom fields on products and proofs — `data` is public and business-writable, `admin` is business-only, and `proof.values` additionally supports owner-scoped (`values.owner`) and per-user (`values.personal[userId]`) sub-keys. This is a different mechanism from the app-scoped storage in `docs/app-data-storage.md` (which is for app-owned config/records, not the product/proof documents themselves).
 
 See `docs/proof-product-data-scoping.md` for the full read/write authority matrix, worked examples, and the `productFields`/`proofFields` collection-settings schemas that drive field-config editors.
 
@@ -372,7 +373,7 @@ The SmartLinks SDK is organised into namespaces. See `docs/API_SUMMARY.md` for t
 - `contact` — Customer contact management
 - `comms` / `broadcasts` — Notifications and campaigns
 - `asset` — File/image uploads
-- `adminCards` — the collection's dashboard: `list`, `refresh`, `saveLayout` (see `docs/admin-cards.md`)
+- `adminCards` — the collection's dashboard: `list`, `refresh`, `setLayout` (see `docs/admin-cards.md`)
 - `realtime` — SmartLinks Realtime: `onChange`, `channel`, `onMine` (see `docs/realtime.md`)
 
 ---
@@ -430,7 +431,7 @@ The SmartLinks SDK is organised into namespaces. See `docs/API_SUMMARY.md` for t
 
 ❌ **Don't use external AI services** — Use SmartLinks AI via `SL.ai`, not OpenAI/Anthropic/Lovable Cloud AI directly
 
-❌ **Don't forget `admin: true`** — All admin write operations require this flag
+❌ **Don't read with the public call in admin screens** — Admin reads are `SL.appConfiguration.admin.getConfig` and the other `.admin` calls
 
 ---
 
@@ -462,9 +463,8 @@ const isAdmin = account?.admin === true;
 ```typescript
 await SL.appConfiguration.setConfig({
   collectionId, appId,
-  config: { myKey: 'myValue' },
-  admin: true  // Required!
-});
+  config: { myKey: 'myValue' }
+});  // always saves as the business
 ```
 
 ### Handle Dark Mode + Theming

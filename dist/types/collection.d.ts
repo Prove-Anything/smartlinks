@@ -1,6 +1,18 @@
 import { AssetRef } from "./asset.js";
 import type { AppConfigSettings } from "./appConfiguration.js";
 /**
+ * One version of a collection: one more link into the same products, for when a product
+ * needs two GS1 Digital Links that open different things (see docs/versions.md).
+ */
+export interface CollectionVersion {
+    /** The name people see ("Plain", "Trade") */
+    title: string;
+    /** The code a link for this version carries: `?v=<code>` */
+    code: string;
+    /** What the version is for */
+    description?: string;
+}
+/**
  * Represents a Collection object.
  */
 export interface Collection {
@@ -34,8 +46,11 @@ export interface Collection {
         /** Whether this language is supported */
         supported: boolean;
     }[];
-    /** User roles mapping with user IDs as keys and role names as values */
-    roles: {
+    /**
+     * Who has a role in the business, by user id. Not in a visitor's read: it is there when the signed-in
+     * person has a role (how a host tells an admin from a visitor). Always there in `collections.admin.get`.
+     */
+    roles?: {
         [userId: string]: string;
     };
     /** Array of group tag names */
@@ -62,10 +77,22 @@ export interface Collection {
     /** Secondary theme color */
     secondaryColor?: string;
     portalUrl?: string;
+    /**
+     * Versions: more links into the same products, each with its own code. A link for one
+     * carries `?v=<code>`; a link with no `v` is the default version (docs/versions.md).
+     */
+    versions?: CollectionVersion[];
     /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
     allowAutoGenerateClaims?: boolean;
     defaultAuthKitId: string;
-    /** Admin-configured collection behavior not exposed on public reads */
+}
+/** A collection as the business sees it (`collections.admin.*`): the public collection, plus its roles and business-only settings. */
+export interface AdminCollection extends Collection {
+    /** Who has a role in the business, by user id. */
+    roles: {
+        [userId: string]: string;
+    };
+    /** Business-only collection behaviour, never in public reads. */
     admin?: {
         /**
          * Redirect behavior for plain collection-level scans (a short link with
@@ -89,7 +116,6 @@ export interface CollectionRedirectConfig {
     /** Mustache template, required when mode === 'dynamic' */
     template?: string;
 }
-export type CollectionResponse = Collection;
 export type CollectionCreateRequest = Omit<Collection, 'id' | 'shortId'>;
 export type CollectionUpdateRequest = Partial<Omit<Collection, 'id' | 'shortId'>>;
 /**
@@ -168,7 +194,7 @@ export interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps
  * are legacy values still accepted but not part of the enforced hierarchy. `None` removes access.
  */
 export type CollectionAccessLevel = 'Owner' | 'Admin' | 'Assigner' | 'Reporter' | 'User' | 'None';
-/** A user who has access to a collection (as returned by {@link collection.listUsers}). */
+/** A user who has access to a collection (as returned by {@link collections.listUsers}). */
 export interface CollectionUser {
     /** The user's id (auth uid). */
     uid: string;
@@ -179,13 +205,13 @@ export interface CollectionUser {
     /** Email address, if known. */
     email?: string;
 }
-/** Input for {@link collection.inviteUser}. */
+/** Input for {@link collections.inviteUser}. */
 export interface InviteUserInput {
     /** Email address to invite. */
     email: string;
     /** Optional display name (used when creating a brand-new account). */
     name?: string;
-    /** Access level to grant on the collection. Apply it with {@link collection.setUserAccess} after inviting. */
+    /** Access level to grant on the collection. Apply it with {@link collections.setUserAccess} after inviting. */
     access: CollectionAccessLevel | string;
     /** The login / auth-kit collection the account lives in (for branding + where the login is created). Default `'global'`. */
     loginCollectionId?: string;
@@ -196,14 +222,17 @@ export interface InviteUserInput {
 export interface ReadinessItem {
     /** 'problem': something won't work; 'warning': works, probably not what's meant; 'info': worth knowing. */
     level: 'problem' | 'warning' | 'info';
-    /** e.g. SIGN_IN_MISSING, SIGN_IN_STANDARD, CRM_NOT_IN_PLAN, CRM_OFF, PRODUCTS_OFF, NO_CLAIM_CODES */
+    /** e.g. SIGN_IN_MISSING, SIGN_IN_STANDARD, CRM_NOT_IN_PLAN, CRM_OFF, PRODUCTS_OFF, NO_CLAIM_CODES, PAYMENTS_NOT_CONNECTED, PAYMENTS_UNFINISHED */
     code: string;
     /** Plain words for the business. */
     message: string;
     /** The app that needs it (master id) and its name. */
     app?: string;
     appName?: string;
-    /** The screen that fixes it: `open` is the adminViews.openApp payload; studioPath a plain link. */
+    /**
+     * The screen that fixes it: `open` is the adminViews.openApp payload; studioPath a plain link.
+     * `open.appId: 'payments'` is Studio's own Payments page, not an app.
+     */
     fix?: {
         label: string;
         open: {
@@ -246,7 +275,7 @@ export interface DomainOtherHalf {
     reason?: 'DOMAIN_TAKEN' | 'DOMAIN_IN_USE' | 'ERROR';
 }
 /**
- * `collection.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
+ * `collections.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
  * there is one. A site subdomain: its CustomHostnameStatus, with `other` when its other half exists.
  */
 export type RegisterDomainResponse = Partial<CustomHostnameStatus> & {
@@ -268,17 +297,22 @@ export interface GoogleManagedCertificate {
     [key: string]: any;
 }
 /**
- * `collection.getDomainStatus`. A site subdomain answers CustomHostnameStatus (`provider: 'cloudflare'`);
+ * `collections.getDomainStatus`. A site subdomain answers CustomHostnameStatus (`provider: 'cloudflare'`);
  * a links domain or a bare site domain answers Google's certificate. Both carry `managed.state`.
  */
 export type DomainStatus = CustomHostnameStatus | GoogleManagedCertificate;
 /**
  * One settings group of a collection. Each feature shapes its own group, so say what yours holds:
- * `collection.getSettings<MyGroup>(…)`. `id` (the group's name) is always there. Top-level strings whose
+ * `collections.getSettings<MyGroup>(…)`. `id` (the group's name) is always there. Top-level strings whose
  * key starts with "secret" come back masked; the public read leaves out the top-level `admin`, `owner` and
  * `systemPrivate` blocks.
  */
-export type SettingsGroup<T = any> = T & {
+export type SettingsGroup<T = any> = Omit<T, 'admin' | 'owner' | 'systemPrivate'> & {
+    /** The group's name, as in the address */
+    id: string;
+};
+/** A settings group as the business sees it (`collections.admin.getSettings`): with its `admin`, `owner` and `systemPrivate` blocks. */
+export type AdminSettingsGroup<T = any> = T & {
     /** The group's name, as in the address */
     id: string;
 };

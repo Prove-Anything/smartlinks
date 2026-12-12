@@ -86,7 +86,7 @@ GS1 gives batch and lot a **single** slot: AI(10) ("Batch or Lot Number"), in a 
 as `/01/{gtin}/10/{value}`. A physical code carries exactly one value there, so the server
 decides which namespace it belongs to, driven by two **feature flags** — `batches` and `lots`
 — in the platform feature-flag system (`appConfig.system.features`), resolved the standard way
-(`appConfiguration.isFeatureEnabled(collectionId, 'lots')`):
+(`appConfiguration.isFeatureEnabled('lots', { collectionId })`):
 
 - Explicit `true`/`false` in `system.features` wins; otherwise **enterprise** accounts default
   a flag on and everyone else defaults off. So AI(10) batch/lot resolution is opt-in — no

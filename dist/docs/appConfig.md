@@ -110,7 +110,7 @@ export interface AppliedOverridesSummary {
 Per SmartLinks collection, in the `appConfig` settings group — but for
 public (non-admin) reads, **don't call the settings-group endpoint
 directly.** As of 2026-07-18, `/public/collection/:id/app/config`
-(`collection.getAppsConfig()`) returns the same entitlements data merged
+(`collections.getAppsConfig()`) returns the same entitlements data merged
 into its response alongside the app catalog, so one call gets both:
 
 ```ts
@@ -122,17 +122,16 @@ console.log(cfg.apps);            // app catalog (AppConfig[]) — see §3.1
 console.log(cfg.system?.features); // entitlements — see §4
 
 // Equivalent low-level call — getAppConfig() is a thin, cached wrapper over this
-const cfgRaw = await SL.collection.getAppsConfig(collectionId);
+const cfgRaw = await SL.collections.getAppsConfig(collectionId);
 ```
 
 `systemPrivate` (§5) is **never** returned by this endpoint — it's public-only.
 If you need it (admin surfaces), call the settings-group endpoint directly:
 
 ```ts
-const cfgAdmin = await SL.appConfiguration.getConfig({
+const cfgAdmin = await SL.appConfiguration.admin.getConfig({   // admin read: required for systemPrivate
   collectionId,
   appId: 'appConfig',            // group id
-  admin: true,                   // required for systemPrivate
 });
 ```
 
@@ -173,7 +172,7 @@ See `AppEntry` in §0. Notes:
 This settings document's own `apps` field is `AppEntry[]` — installed
 *instances* (`uniqueName`, `customName`, `active`, `reason`).
 
-`collection.getAppsConfig()` / `appConfiguration.getAppConfig()` (§1, §6.0)
+`collections.getAppsConfig()` / `appConfiguration.getAppConfig()` (§1, §6.0)
 return a **different** `apps` field: `AppConfig[]`, the module *catalog*
 definitions (`srcAppId`, `category`, `usage`, iframe/manifest URLs — see
 `src/types/collection.ts`), used for resolving which bundle to load. The
@@ -269,7 +268,7 @@ for enterprise accounts — an absent key there does NOT mean disabled:
 if (cfg.system.features.customDomain) enableCustomDomainUI();
 
 // ✅ CORRECT — applies the enterprise default
-if (await appConfiguration.isFeatureEnabled(collectionId, 'customDomain')) {
+if (await appConfiguration.isFeatureEnabled('customDomain', { collectionId })) {
   enableCustomDomainUI();
 }
 ```
@@ -281,7 +280,7 @@ e.g. `crm.broadcasts`, `crm.segments` — this is a plain string key in
 `features`, not a nested object, so resolve it the same way:
 `isFeatureEnabled(collectionId, 'crm.broadcasts')`.
 
-Always resolve flags through `appConfiguration.isFeatureEnabled(collectionId, flag)`
+Always resolve flags through `appConfiguration.isFeatureEnabled(flag, { collectionId })`
 / `isFeatureEnabledSync()` (§6.0), or `appConfiguration.resolveFeature(cfg.system, flag)`
 if you already have a `system` block from elsewhere — never read
 `cfg.system.features[flag]` directly.
@@ -375,7 +374,7 @@ every subsequent call — so calling it once per component, or once per
 render, doesn't cause repeat network requests.
 
 ```ts
-if (await SL.appConfiguration.isFeatureEnabled(collectionId, 'customDomain')) {
+if (await SL.appConfiguration.isFeatureEnabled('customDomain', { collectionId })) {
   enableCustomDomainUI();
 }
 ```
@@ -388,11 +387,11 @@ cache once during app init and use the sync variant afterwards:
 ```ts
 // Once, e.g. in a top-level effect or before first render:
 useEffect(() => {
-  SL.appConfiguration.isFeatureEnabled(collectionId, 'customDomain')
+  SL.appConfiguration.isFeatureEnabled('customDomain', { collectionId })
 }, [collectionId]);
 
 // Anywhere else, read synchronously — no await:
-const enabled = SL.appConfiguration.isFeatureEnabledSync(collectionId, 'customDomain');
+const enabled = SL.appConfiguration.isFeatureEnabledSync('customDomain', { collectionId });
 if (enabled === undefined) {
   // not warmed yet this page load — treat as "not yet known", not "off"
 }
@@ -408,7 +407,7 @@ to bypass it — e.g. immediately after your own code calls
 `entitlements-reconcile` and the flags may have changed:
 
 ```ts
-await SL.appConfiguration.isFeatureEnabled(collectionId, 'customDomain', { force: true });
+await SL.appConfiguration.isFeatureEnabled('customDomain', { collectionId, force: true });
 ```
 
 ### 6.1 Reading the raw config
@@ -527,7 +526,7 @@ Known keys: `products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`. The 
 may define its own key.
 
 ```ts
-if (await SL.appConfiguration.isEnabled(collectionId, 'products')) showProducts()
+if (await SL.appConfiguration.isEnabled('products', { collectionId })) showProducts()
 // already have the config:
 SL.appConfiguration.resolveEnabled(cfg, 'crm')
 ```
@@ -535,8 +534,8 @@ SL.appConfiguration.resolveEnabled(cfg, 'crm')
 For something a plan gates, show it only when both hold: `resolveEnabled(cfg, key)` **and**
 `resolveFeature(cfg.system, flag)`.
 
-Write it through the admin settings route (`collection.updateSettings(collectionId, 'appConfig',
-{ enabled: { products: true } })`) — keys merge, so set only the ones you change.
+Write it through the admin settings route (`collections.updateSettings(collectionId, {
+settingGroup: 'appConfig', settings: { enabled: { products: true } } })`) — keys merge, so set only the ones you change.
 
 ## 9. Migration notes
 

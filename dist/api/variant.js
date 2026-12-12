@@ -1,8 +1,8 @@
 // src/api/variant.ts
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
-export var variant;
-(function (variant) {
+export var variants;
+(function (variants) {
     // Admin CRUD operations
     /**
      * Get a single variant by ID for a collection and product (admin only).
@@ -16,7 +16,7 @@ export var variant;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return request(path);
     }
-    variant.get = get;
+    variants.get = get;
     /**
      * List the variants for a collection and product (admin only), 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -29,16 +29,16 @@ export var variant;
      *
      * @example
      * ```typescript
-     * let page = await variant.list('coll_123', 'prod_456', { limit: 100 })
+     * let page = await variants.list('coll_123', 'prod_456', { limit: 100 })
      * page.items.map((v) => v.name)
-     * while (page.nextCursor) page = await variant.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
      * ```
      */
     async function list(collectionId, productId, options = {}) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    variant.list = list;
+    variants.list = list;
     /**
      * Create a new variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -51,7 +51,7 @@ export var variant;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant`;
         return post(path, data);
     }
-    variant.create = create;
+    variants.create = create;
     /**
      * Update a variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -65,7 +65,7 @@ export var variant;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return put(path, data);
     }
-    variant.update = update;
+    variants.update = update;
     /**
      * Delete a variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -78,7 +78,7 @@ export var variant;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return del(path);
     }
-    variant.remove = remove;
+    variants.remove = remove;
     // Public read-only operation
     /**
      * Get a single variant by ID for a collection and product (public endpoint).
@@ -92,7 +92,7 @@ export var variant;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return request(path);
     }
-    variant.publicGet = publicGet;
+    variants.publicGet = publicGet;
     /**
      * Get serial numbers for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -103,7 +103,7 @@ export var variant;
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    async function getSN(collectionId, productId, variantId, startIndex = 0, count = 10) {
+    async function listSerials(collectionId, productId, variantId, startIndex = 0, count = 10) {
         const queryParams = new URLSearchParams({
             startIndex: startIndex.toString(),
             count: count.toString()
@@ -111,7 +111,7 @@ export var variant;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}/getSN?${queryParams}`;
         return request(path);
     }
-    variant.getSN = getSN;
+    variants.listSerials = listSerials;
     /**
      * Look up a serial number by code for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -122,9 +122,9 @@ export var variant;
      *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
-    async function lookupSN(collectionId, productId, variantId, codeId) {
+    async function getBySerial(collectionId, productId, variantId, codeId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}/lookupSN/${encodeURIComponent(codeId)}`;
         return request(path);
     }
-    variant.lookupSN = lookupSN;
-})(variant || (variant = {}));
+    variants.getBySerial = getBySerial;
+})(variants || (variants = {}));

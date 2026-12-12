@@ -2,7 +2,7 @@
 // IframeResponder - Parent-side iframe communication handler
 // =============================================================================
 import * as cache from './cache.js';
-import { collection } from './api/collection.js';
+import { collections } from './api/collection.js';
 import { getBaseURL, hasAuthCredentials } from './http.js';
 import { trackTranslation } from './translationActivity.js';
 import { postDataChanged } from './dataChanged.js';
@@ -169,7 +169,7 @@ export class IframeResponder {
         }
         // Fetch from API with caching
         try {
-            const appsConfig = await cache.getOrFetch(`apps:${this.options.collectionId}`, () => collection.getAppsConfig(this.options.collectionId), { ttl: 5 * 60 * 1000, storage: 'session' });
+            const appsConfig = await cache.getOrFetch(`apps:${this.options.collectionId}`, () => collections.getAppsConfig(this.options.collectionId), { ttl: 5 * 60 * 1000, storage: 'session' });
             const apps = appsConfig.apps;
             const app = apps.find(a => a.id === this.options.appId);
             if (!app) {

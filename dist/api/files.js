@@ -43,10 +43,10 @@ export var files;
     }
     files.list = list;
     /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-    async function put(collectionId, body) {
+    async function create(collectionId, body) {
         return post(adm(collectionId), body);
     }
-    files.put = put;
+    files.create = create;
     /**
      * A web address's contents as a file, cached by address.
      * @throws `BAD_URL`, `PRIVATE_ADDRESS`, `FETCH_FAILED`, `TOO_LARGE` (over 50 MB)

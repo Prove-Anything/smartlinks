@@ -104,7 +104,7 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const { containers: holding, nextCursor } = await containers.findForItem('coll_123', {
+     * const { containers: holding, nextCursor } = await containers.listForItem('coll_123', {
      *   itemType: 'proof',
      *   itemId:   'unit-0007',
      *   productId: 'drill',
@@ -112,12 +112,12 @@ export var containers;
      * })
      * ```
      */
-    async function findForItem(collectionId, params) {
+    async function listForItem(collectionId, params) {
         const qs = listQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/find-for-item${qs}`;
         return request(path);
     }
-    containers.findForItem = findForItem;
+    containers.listForItem = listForItem;
     /**
      * Get a single container by ID (admin).
      *

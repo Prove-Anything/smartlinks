@@ -688,7 +688,7 @@ Knowledge search makes a collection's own content (product manuals, help article
 import { knowledge } from '@proveanything/smartlinks';
 
 // Create the set (or update the one with this key)
-await knowledge.saveSet('my-collection', {
+await knowledge.upsertSet('my-collection', {
   key: 'manuals',
   name: 'Product manuals',
   visibility: 'public'
@@ -1002,7 +1002,7 @@ import { knowledge } from '@proveanything/smartlinks';
 
 // Admin, once: a public set with the manual pushed into it
 async function setUpManual(collectionId: string) {
-  await knowledge.saveSet(collectionId, { key: 'manuals', name: 'Product manuals', visibility: 'public' });
+  await knowledge.upsertSet(collectionId, { key: 'manuals', name: 'Product manuals', visibility: 'public' });
   const source = await knowledge.addSource(collectionId, 'manuals', { kind: 'documents' });
   await knowledge.upsertDocuments(collectionId, source.id, [{
     ref: 'coffee-maker-deluxe',

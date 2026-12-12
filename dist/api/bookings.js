@@ -1,13 +1,15 @@
 // src/api/bookings.ts
 // Generic booking objects — see docs/bookings.md.
 //
-// Every function takes `admin` last (default false), like app.cases / app.records:
-//   admin = true  → /admin/... — unconditional (Studio users, your app's own server functions)
-//   admin = false → /public/... — governed by the app's config: publicCreate.bookings (who may book,
+// A call that can be made either way has a plain (public) function and a twin in `bookings.admin`, like
+// app.cases / app.records:
+//   bookings.admin.get(…) → /admin/... — unconditional (Studio users, your app's own server functions)
+//   bookings.get(…)       → /public/... — governed by the app's config: publicCreate.bookings (who may book,
 //                   as what status, limits, time rules), ownerActions.bookings (cancel / move /
 //                   confirm afterwards) and publicRead.bookings.freebusy.
 import { request, post, patch, del, requestWithOptions } from '../http.js';
 import { listQuery } from '../list.js';
+import { pickAdmin } from "../adminIf.js";
 function basePath(collectionId, appId, admin) {
     const zone = admin ? 'admin' : 'public';
     return `/${zone}/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/bookings`;
@@ -37,15 +39,18 @@ export var bookings;
      * (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never
      * books twice.
      *
-     * Public (admin = false): the app's `publicCreate.bookings` rules decide the status and limits; an
+     * Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an
      * anonymous guest may get `editToken` back (once) to manage the booking later.
      *
      * POST /bookings
      */
-    async function create(collectionId, appId, input, admin = false) {
-        return post(basePath(collectionId, appId, admin), input);
+    async function create(collectionId, appId, input) {
+        return _create(false, collectionId, appId, input);
     }
     bookings.create = create;
+    async function _create(admin, collectionId, appId, input) {
+        return post(basePath(collectionId, appId, admin), input);
+    }
     /**
      * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
      * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
@@ -62,8 +67,8 @@ export var bookings;
      * }
      * ```
      */
-    async function list(collectionId, appId, params, admin = true) {
-        return request(`${basePath(collectionId, appId, admin)}${listQuery(params)}`);
+    async function list(collectionId, appId, params) {
+        return request(`${basePath(collectionId, appId, true)}${listQuery(params)}`);
     }
     bookings.list = list;
     /**
@@ -83,15 +88,18 @@ export var bookings;
      * Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`.
      * GET /bookings/:bookingId
      */
-    async function get(collectionId, appId, bookingId, admin = false, opts) {
+    async function get(collectionId, appId, bookingId, opts) {
+        return _get(false, collectionId, appId, bookingId, opts);
+    }
+    bookings.get = get;
+    async function _get(admin, collectionId, appId, bookingId, opts) {
         const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}`;
         const headers = tokenHeaders(opts);
         return headers ? requestWithOptions(path, { method: 'GET', headers }) : request(path);
     }
-    bookings.get = get;
     /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-    async function update(collectionId, appId, bookingId, input, admin = true) {
-        return patch(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}`, input);
+    async function update(collectionId, appId, bookingId, input) {
+        return patch(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input);
     }
     bookings.update = update;
     /**
@@ -104,10 +112,13 @@ export var bookings;
      * without payment (paid in cash, a free place).
      * POST /bookings/:bookingId/confirm
      */
-    async function confirm(collectionId, appId, bookingId, admin = false, opts) {
-        return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, (opts === null || opts === void 0 ? void 0 : opts.payment) ? { payment: opts.payment } : {}, tokenHeaders(opts));
+    async function confirm(collectionId, appId, bookingId, opts) {
+        return _confirm(false, collectionId, appId, bookingId, opts);
     }
     bookings.confirm = confirm;
+    async function _confirm(admin, collectionId, appId, bookingId, opts) {
+        return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, (opts === null || opts === void 0 ? void 0 : opts.payment) ? { payment: opts.payment } : {}, tokenHeaders(opts));
+    }
     /**
      * Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its
      * cutoff. `reason` is admin-only (public cancels record 'owner').
@@ -116,7 +127,11 @@ export var bookings;
      * (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units.
      * POST /bookings/:bookingId/cancel
      */
-    async function cancel(collectionId, appId, bookingId, admin = false, opts) {
+    async function cancel(collectionId, appId, bookingId, opts) {
+        return _cancel(false, collectionId, appId, bookingId, opts);
+    }
+    bookings.cancel = cancel;
+    async function _cancel(admin, collectionId, appId, bookingId, opts) {
         const body = {};
         if (opts === null || opts === void 0 ? void 0 : opts.reason)
             body.reason = opts.reason;
@@ -124,7 +139,6 @@ export var bookings;
             body.refund = opts.refund;
         return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/cancel`, body, tokenHeaders(opts));
     }
-    bookings.cancel = cancel;
     // ==================== PAID BOOKINGS (docs/bookings.md, "Paid bookings") ====================
     /**
      * Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide:
@@ -174,10 +188,13 @@ export var bookings;
      * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
      * POST /bookings/:bookingId/move
      */
-    async function move(collectionId, appId, bookingId, input, admin = false, opts) {
-        return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts));
+    async function move(collectionId, appId, bookingId, input, opts) {
+        return _move(false, collectionId, appId, bookingId, input, opts);
     }
     bookings.move = move;
+    async function _move(admin, collectionId, appId, bookingId, input, opts) {
+        return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts));
+    }
     /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
     async function extendHold(collectionId, appId, bookingId, holdMinutes) {
         return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/extend-hold`, { holdMinutes });
@@ -198,11 +215,14 @@ export var bookings;
      * Public only when the app sets `publicRead.bookings.freebusy: true`.
      * GET /bookings/freebusy
      */
-    async function freebusy(collectionId, appId, q, admin = false) {
+    async function freebusy(collectionId, appId, q) {
+        return _freebusy(false, collectionId, appId, q);
+    }
+    bookings.freebusy = freebusy;
+    async function _freebusy(admin, collectionId, appId, q) {
         const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to };
         return request(`${basePath(collectionId, appId, admin)}/freebusy${query(params)}`);
     }
-    bookings.freebusy = freebusy;
     /**
      * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
      * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
@@ -237,15 +257,21 @@ export var bookings;
          * })
          * ```
          */
-        async function list(collectionId, appId, params, admin = false) {
-            return request(`${basePath(collectionId, appId, admin)}/slots${listQuery(params)}`);
+        async function list(collectionId, appId, params) {
+            return _list(false, collectionId, appId, params);
         }
         slots_1.list = list;
+        async function _list(admin, collectionId, appId, params) {
+            return request(`${basePath(collectionId, appId, admin)}/slots${listQuery(params)}`);
+        }
         /** GET /bookings/slots/:slotId */
-        async function get(collectionId, appId, slotId, admin = false) {
-            return request(`${basePath(collectionId, appId, admin)}/slots/${encodeURIComponent(slotId)}`);
+        async function get(collectionId, appId, slotId) {
+            return _get(false, collectionId, appId, slotId);
         }
         slots_1.get = get;
+        async function _get(admin, collectionId, appId, slotId) {
+            return request(`${basePath(collectionId, appId, admin)}/slots/${encodeURIComponent(slotId)}`);
+        }
         /**
          * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
          * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
@@ -268,6 +294,27 @@ export var bookings;
             return del(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`);
         }
         slots_1.remove = remove;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        let admin;
+        (function (admin) {
+            /** {@link slots.list} through the admin route. */
+            async function list(collectionId, appId, params) {
+                return _list(true, collectionId, appId, params);
+            }
+            admin.list = list;
+            /** {@link slots.get} through the admin route. */
+            async function get(collectionId, appId, slotId) {
+                return _get(true, collectionId, appId, slotId);
+            }
+            admin.get = get;
+        })(admin = slots_1.admin || (slots_1.admin = {}));
+        function adminIf(isAdmin) {
+            return pickAdmin('bookings.slots', isAdmin, admin, slots);
+        }
+        slots_1.adminIf = adminIf;
     })(slots = bookings.slots || (bookings.slots = {}));
     // ==================== BLOCKS ====================
     /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
@@ -297,4 +344,45 @@ export var bookings;
         }
         blocks.remove = remove;
     })(blocks = bookings.blocks || (bookings.blocks = {}));
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    let admin;
+    (function (admin) {
+        /** {@link bookings.create} through the admin route. */
+        async function create(collectionId, appId, input) {
+            return _create(true, collectionId, appId, input);
+        }
+        admin.create = create;
+        /** {@link bookings.get} through the admin route. */
+        async function get(collectionId, appId, bookingId, opts) {
+            return _get(true, collectionId, appId, bookingId, opts);
+        }
+        admin.get = get;
+        /** {@link bookings.confirm} through the admin route. */
+        async function confirm(collectionId, appId, bookingId, opts) {
+            return _confirm(true, collectionId, appId, bookingId, opts);
+        }
+        admin.confirm = confirm;
+        /** {@link bookings.cancel} through the admin route. */
+        async function cancel(collectionId, appId, bookingId, opts) {
+            return _cancel(true, collectionId, appId, bookingId, opts);
+        }
+        admin.cancel = cancel;
+        /** {@link bookings.move} through the admin route. */
+        async function move(collectionId, appId, bookingId, input, opts) {
+            return _move(true, collectionId, appId, bookingId, input, opts);
+        }
+        admin.move = move;
+        /** {@link bookings.freebusy} through the admin route. */
+        async function freebusy(collectionId, appId, q) {
+            return _freebusy(true, collectionId, appId, q);
+        }
+        admin.freebusy = freebusy;
+    })(admin = bookings.admin || (bookings.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('bookings', isAdmin, admin, bookings);
+    }
+    bookings.adminIf = adminIf;
 })(bookings || (bookings = {}));

@@ -1,18 +1,31 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/collection.ts
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
-export var collection;
-(function (collection) {
+import { pickAdmin } from "../adminIf.js";
+export var collections;
+(function (collections) {
     /**
      * What the collection's installed apps need and whether it's there (sign-in, customers, products,
      * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a
      * part it can't read: that part is left out.
-     * @example const { ready, items } = await collection.readiness(collectionId)
+     * @example const { ready, items } = await collections.readiness(collectionId)
      */
     async function readiness(collectionId) {
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/readiness`);
     }
-    collection.readiness = readiness;
+    collections.readiness = readiness;
     /**
      * Retrieves a single Collection by its ID.
      * @param collectionId – Identifier of the collection
@@ -20,31 +33,34 @@ export var collection;
      * @returns Promise resolving to a CollectionResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function get(collectionId, admin) {
+    async function get(collectionId) {
+        return _get(false, collectionId);
+    }
+    collections.get = get;
+    async function _get(admin, collectionId) {
         const base = admin ? '/admin/collection' : '/public/collection';
         const path = `${base}/${encodeURIComponent(collectionId)}`;
         return request(path);
     }
-    collection.get = get;
     /**
      * The collections the signed-in user can work on (admin), a page at a time. Page with `limit`
      * (50 unless you say) and `cursor`. There is no public list of collections: read one with
-     * `collection.get`.
+     * `collections.get`.
      * @param options - `limit` and `cursor`
      * @returns Promise resolving to `{ items, nextCursor }`, where `items` are CollectionResponse objects
      * @throws ErrorResponse if the request fails
      *
      * @example
      * ```typescript
-     * let page = await collection.list({ limit: 50 })
+     * let page = await collections.list({ limit: 50 })
      * page.items.forEach(c => console.log(c.id, c.title))
-     * while (page.nextCursor) page = await collection.list({ limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor })
      * ```
      */
     async function list(options = {}) {
         return request(`/admin/collection${listQuery(options)}`);
     }
-    collection.list = list;
+    collections.list = list;
     /**
      * Retrieve a collection by its shortId (public endpoint).
      * @param shortId – The short identifier of the collection
@@ -54,7 +70,7 @@ export var collection;
         const path = `/public/collection/getShortId/${encodeURIComponent(shortId)}`;
         return request(path);
     }
-    collection.getShortId = getShortId;
+    collections.getShortId = getShortId;
     /**
      * Resolve the collection for the current Hub domain (public endpoint).
      *
@@ -71,7 +87,7 @@ export var collection;
         const path = `/public/collection/getByHub`;
         return request(path);
     }
-    collection.getByHub = getByHub;
+    collections.getByHub = getByHub;
     /**
      * Resolve the collection for an explicit Hub domain (public endpoint).
      *
@@ -87,7 +103,7 @@ export var collection;
         const path = `/public/collection/by-domain/${encodeURIComponent(domain)}`;
         return request(path);
     }
-    collection.getByDomain = getByDomain;
+    collections.getByDomain = getByDomain;
     /**
      * Check whether a Hub subdomain name is available to claim (admin only).
      * @param collectionId – Identifier of the collection making the request
@@ -95,12 +111,14 @@ export var collection;
      * @returns Promise resolving to { available, domain }
      * @throws ErrorResponse (400) if the name fails validation or is reserved
      */
-    async function checkHubAvailability(collectionId, name) {
+    async function checkHubAvailability(collectionId, params) {
+        checkArgs("collections.checkHubAvailability(collectionId, { name })", arguments, true);
+        const { name } = params;
         const queryParams = new URLSearchParams({ name });
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub/available?${queryParams}`;
         return request(path);
     }
-    collection.checkHubAvailability = checkHubAvailability;
+    collections.checkHubAvailability = checkHubAvailability;
     /**
      * Claim or rename the Hub subdomain for a collection (admin only).
      *
@@ -113,11 +131,13 @@ export var collection;
      * @returns Promise resolving to the updated CollectionResponse (with hubName set)
      * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
      */
-    async function claimHub(collectionId, hubName) {
+    async function claimHub(collectionId, params) {
+        checkArgs("collections.claimHub(collectionId, { hubName })", arguments, true);
+        const { hubName } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub`;
         return post(path, { hubName });
     }
-    collection.claimHub = claimHub;
+    collections.claimHub = claimHub;
     /**
      * Connect one of the collection's own domains and start its certificate (admin only).
      *
@@ -129,11 +149,13 @@ export var collection;
      *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
      * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
      */
-    async function registerDomain(collectionId, domain, target = "links") {
+    async function registerDomain(collectionId, params) {
+        checkArgs("collections.registerDomain(collectionId, { domain, target })", arguments, true);
+        const { domain, target = "links" } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain`;
         return post(path, { domain, target });
     }
-    collection.registerDomain = registerDomain;
+    collections.registerDomain = registerDomain;
     /**
      * Get the certificate status of the collection's own domain (admin only).
      * @param collectionId – Identifier of the collection
@@ -143,12 +165,14 @@ export var collection;
      *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
      * @throws ErrorResponse (404) if the relevant domain is not set
      */
-    async function getDomainStatus(collectionId, target = "links") {
+    async function getDomainStatus(collectionId, params = {}) {
+        checkArgs("collections.getDomainStatus(collectionId, { target })", arguments, true);
+        const { target = "links" } = params;
         const queryParams = new URLSearchParams({ target });
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain?${queryParams}`;
         return request(path);
     }
-    collection.getDomainStatus = getDomainStatus;
+    collections.getDomainStatus = getDomainStatus;
     /**
      * Remove the collection's links domain (admin only). It stops working straight away: QR codes,
      * GS1 Digital Links and short links printed with it no longer open. Its certificate goes and
@@ -158,11 +182,13 @@ export var collection;
      * @returns Promise resolving to `{ released }`
      * @throws ErrorResponse (409 SITE_DOMAIN) if the domain is a site's domain
      */
-    async function releaseDomain(collectionId, domain) {
+    async function releaseDomain(collectionId, params) {
+        checkArgs("collections.releaseDomain(collectionId, { domain })", arguments, true);
+        const { domain } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain/${encodeURIComponent(domain)}`;
         return del(path);
     }
-    collection.releaseDomain = releaseDomain;
+    collections.releaseDomain = releaseDomain;
     /**
      * Retrieve a specific settings group for a collection.
      * Public reads return the public view of the settings group. If the stored payload contains
@@ -172,15 +198,20 @@ export var collection;
      * @param settingGroup – The settings group name
      * @param admin – If true, use the admin endpoint and include the admin-only settings block
      * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-     *   holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects
+     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
      *   (the server answers nothing for it), so catch that where the group may be missing.
      */
-    async function getSettings(collectionId, settingGroup, admin) {
+    async function getSettings(collectionId, params) {
+        checkArgs("collections.getSettings(collectionId, { settingGroup })", arguments, true);
+        const { settingGroup } = params;
+        return _getSettings(false, collectionId, settingGroup);
+    }
+    collections.getSettings = getSettings;
+    async function _getSettings(admin, collectionId, settingGroup) {
         const base = admin ? '/admin/collection' : '/public/collection';
         const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`;
         return request(path);
     }
-    collection.getSettings = getSettings;
     /**
      * Retrieve all configured app module definitions for a collection (public endpoint),
      * plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`,
@@ -195,7 +226,7 @@ export var collection;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/app/config`;
         return request(path);
     }
-    collection.getAppsConfig = getAppsConfig;
+    collections.getAppsConfig = getAppsConfig;
     /**
      * Update a specific settings group for a collection (admin endpoint).
      * This writes through the admin endpoint, but root-level fields are still part of the public
@@ -207,11 +238,13 @@ export var collection;
      *   and plain values replace)
      * @returns Promise resolving to the whole group after the merge
      */
-    async function updateSettings(collectionId, settingGroup, settings) {
+    async function updateSettings(collectionId, params) {
+        checkArgs("collections.updateSettings(collectionId, { settingGroup, settings })", arguments, true);
+        const { settingGroup, settings } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`;
         return post(path, settings);
     }
-    collection.updateSettings = updateSettings;
+    collections.updateSettings = updateSettings;
     /**
      * Create a new collection (admin only).
      * @param data – Collection creation data
@@ -222,7 +255,7 @@ export var collection;
         const path = `/admin/collection`;
         return post(path, data);
     }
-    collection.create = create;
+    collections.create = create;
     /**
      * Update a collection (admin only).
      * @param collectionId – Identifier of the collection
@@ -234,7 +267,7 @@ export var collection;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}`;
         return put(path, data);
     }
-    collection.update = update;
+    collections.update = update;
     /**
      * Delete a collection (admin only).
      * @param collectionId – Identifier of the collection
@@ -245,7 +278,7 @@ export var collection;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}`;
         return del(path);
     }
-    collection.remove = remove;
+    collections.remove = remove;
     /**
      * Hand out new serial codes for a collection (admin only). Every call gives codes never given
      * before, carrying on from the collection's own counter: it is not a list to read twice.
@@ -255,7 +288,9 @@ export var collection;
      * @returns Promise resolving to the new codes, in order
      * @throws ErrorResponse if the request fails
      */
-    async function getSN(collectionId, startIndex = 0, count = 10) {
+    async function listSerials(params) {
+        checkArgs("collections.listSerials({ collectionId, startIndex, count })", arguments, false);
+        const { collectionId, startIndex = 0, count = 10 } = params;
         const queryParams = new URLSearchParams({
             startIndex: startIndex.toString(),
             count: count.toString()
@@ -263,7 +298,7 @@ export var collection;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/getSN?${queryParams}`;
         return request(path);
     }
-    collection.getSN = getSN;
+    collections.listSerials = listSerials;
     /**
      * Look up a serial number by code for a collection (admin only).
      * @param collectionId - Identifier of the collection
@@ -272,11 +307,13 @@ export var collection;
      *   null when it is not one of this collection's codes
      * @throws ErrorResponse if the request fails
      */
-    async function lookupSN(collectionId, codeId) {
+    async function getBySerial(codeId, params) {
+        checkArgs("collections.getBySerial(codeId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/lookupSN/${encodeURIComponent(codeId)}`;
         return request(path);
     }
-    collection.lookupSN = lookupSN;
+    collections.getBySerial = getBySerial;
     /**
      * Assign a value to a serial number for a collection (admin only).
      * @param collectionId - Identifier of the collection
@@ -285,11 +322,13 @@ export var collection;
      * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
      * @throws ErrorResponse if the request fails
      */
-    async function assignSN(collectionId, codeId, value) {
+    async function assignSN(codeId, params) {
+        checkArgs("collections.assignSN(codeId, { collectionId, value })", arguments, true);
+        const { collectionId, value } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/assignSN/${encodeURIComponent(codeId)}`;
         return post(path, { value });
     }
-    collection.assignSN = assignSN;
+    collections.assignSN = assignSN;
     /**
      * List the users with access to a collection, each with their access level (admin only). Access is
      * stored in the collection's `roles` map (userId → level); this resolves each to name/email.
@@ -301,15 +340,17 @@ export var collection;
      *
      * @example
      * ```typescript
-     * let page = await collection.listUsers('coll_123', { limit: 50 })
+     * let page = await collections.listUsers({ collectionId: 'coll_123', limit: 50 })
      * page.items.forEach(u => console.log(u.email, u.access))
-     * while (page.nextCursor) page = await collection.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await collections.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function listUsers(collectionId, options = {}) {
+    async function listUsers(params) {
+        checkArgs("collections.listUsers({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/getUsers${listQuery(options)}`);
     }
-    collection.listUsers = listUsers;
+    collections.listUsers = listUsers;
     /**
      * Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or
      * `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an
@@ -319,13 +360,15 @@ export var collection;
      * @param userId - The user (auth uid) whose access to change
      * @param access - The new access level, or `null` to remove access
      */
-    async function setUserAccess(collectionId, userId, access) {
+    async function setUserAccess(userId, params) {
+        checkArgs("collections.setUserAccess(userId, { collectionId, access })", arguments, true);
+        const { collectionId, access } = params;
         await post(`/admin/collection/${encodeURIComponent(collectionId)}/updateUserAccess`, {
             userId,
             access: access !== null && access !== void 0 ? access : 'None'
         });
     }
-    collection.setUserAccess = setUserAccess;
+    collections.setUserAccess = setUserAccess;
     /**
      * Invite a user to a collection by email (admin only). Creates or links their account in the login /
      * auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account)
@@ -348,5 +391,28 @@ export var collection;
             consoleOrigin
         });
     }
-    collection.inviteUser = inviteUser;
-})(collection || (collection = {}));
+    collections.inviteUser = inviteUser;
+    /**
+     * The same calls through the admin route: the business's own view and actions (Studio, an app's
+     * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+     */
+    let admin;
+    (function (admin) {
+        /** {@link collections.get} through the admin route. */
+        async function get(collectionId) {
+            return _get(true, collectionId);
+        }
+        admin.get = get;
+        /** {@link collections.getSettings} through the admin route. */
+        async function getSettings(collectionId, params) {
+            checkArgs("collections.admin.getSettings(collectionId, { settingGroup })", arguments, true);
+            const { settingGroup } = params;
+            return _getSettings(true, collectionId, settingGroup);
+        }
+        admin.getSettings = getSettings;
+    })(admin = collections.admin || (collections.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('collections', isAdmin, admin, collections);
+    }
+    collections.adminIf = adminIf;
+})(collections || (collections = {}));

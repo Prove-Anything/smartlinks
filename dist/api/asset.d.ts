@@ -1,7 +1,7 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AssetResponse, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace asset {
+export declare namespace assets {
     /**
      * Error type for asset uploads
      */
@@ -28,14 +28,14 @@ export declare namespace asset {
      * @example
      * ```typescript
      * // Upload AI-generated image
-     * const asset = await asset.uploadFromUrl({
+     * const asset = await assets.uploadFromUrl({
      *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
      *   scope: { type: 'collection', collectionId: 'my-collection' },
      *   metadata: { name: 'AI Generated Image', app: 'gallery' }
      * });
      *
      * // Upload stock photo
-     * const asset = await asset.uploadFromUrl({
+     * const asset = await assets.uploadFromUrl({
      *   url: 'https://images.unsplash.com/photo-...',
      *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
      *   folder: 'images',
@@ -44,7 +44,9 @@ export declare namespace asset {
      * ```
      */
     function uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset>;
-    function getForCollection(collectionId: string, assetId: string): Promise<AssetResponse>;
+    function getForCollection(assetId: string, params: {
+        collectionId: string;
+    }): Promise<Asset>;
     /**
      * The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in
      * `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor`
@@ -52,12 +54,17 @@ export declare namespace asset {
      *
      * @example
      * ```typescript
-     * let page = await asset.listForCollection('my-collection', { limit: 100 })
-     * while (page.nextCursor) page = await asset.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor })
+     * let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 })
+     * while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function listForCollection(collectionId: string, options?: ListOptions): Promise<ListResult<AssetResponse>>;
-    function getForProduct(collectionId: string, productId: string, assetId: string): Promise<AssetResponse>;
+    function listForCollection(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<Asset>>;
+    function getForProduct(assetId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<Asset>;
     /**
      * A product's assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`,
      * 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the
@@ -65,11 +72,18 @@ export declare namespace asset {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await asset.listForProduct('my-collection', 'wine-bottle', { limit: 100 })
+     * const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 })
      * ```
      */
-    function listForProduct(collectionId: string, productId: string, options?: ListOptions): Promise<ListResult<AssetResponse>>;
-    function getForProof(collectionId: string, productId: string, proofId: string, assetId: string): Promise<AssetResponse>;
+    function listForProduct(params: {
+        collectionId: string;
+        productId: string;
+    } & ListOptions): Promise<ListResult<Asset>>;
+    function getForProof(assetId: string, params: {
+        collectionId: string;
+        productId: string;
+        proofId: string;
+    }): Promise<Asset>;
     /**
      * A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the
      * assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor`
@@ -77,10 +91,15 @@ export declare namespace asset {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await asset.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 })
+     * const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 })
      * ```
      */
-    function listForProof(collectionId: string, productId: string, proofId: string, appId?: string, options?: ListOptions): Promise<ListResult<AssetResponse>>;
+    function listForProof(params: {
+        collectionId: string;
+        productId: string;
+        proofId: string;
+        appId?: string;
+    } & ListOptions): Promise<ListResult<Asset>>;
     /**
      * List assets for a given scope (a collection, a product or a proof). Returns
      * `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit`
@@ -90,8 +109,8 @@ export declare namespace asset {
      * @example
      * ```typescript
      * const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const
-     * let page = await asset.list({ scope, appId: 'gallery', limit: 100 })
-     * while (page.nextCursor) page = await asset.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
+     * let page = await assets.list({ scope, appId: 'gallery', limit: 100 })
+     * while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
      * ```
      */
     function list(options: ListAssetsOptions): Promise<ListResult<Asset>>;
@@ -104,49 +123,17 @@ export declare namespace asset {
      */
     function remove(options: RemoveAssetOptions): Promise<Deleted>;
     /**
-     * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
-     * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
-     * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
-     * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
-     * `size` or `assetType`).
-     *
-     * @example
-     * ```typescript
-     * let page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
-     * console.log(`${page.count} images`)
-     * while (page.nextCursor) {
-     *   page = await asset.listAdmin({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
-     * }
-     * ```
-     */
-    function listAdmin(options: AdminListAssetsOptions): Promise<ListResult<Asset>>;
-    /**
-     * Get a single asset by ID (admin).
-     */
-    function getAdmin(collectionId: string, assetId: string): Promise<Asset>;
-    /**
-     * Update asset metadata (admin). Use `replaceFile` to swap the file.
-     */
-    function updateAdmin(options: UpdateAssetOptions): Promise<Asset>;
-    /**
      * Replace the file of an existing asset. The previous file URL is snapshotted
      * into `versions[]` on the asset.
      */
-    function replaceFile(options: ReplaceAssetFileOptions): Promise<Asset>;
-    /**
-     * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
-     * Recoverable via `restoreAdmin` until purge runs.
-     */
-    function removeAdmin(options: DeleteAssetOptions): Promise<Deleted>;
-    /**
-     * Restore a soft-deleted asset (clears `deletedAt`).
-     */
-    function restoreAdmin(collectionId: string, assetId: string): Promise<Asset>;
+    function replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset>;
     /**
      * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
      * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
      */
-    function ensureAssetUrl(collectionId: string, assetId: string): Promise<Asset>;
+    function ensureAssetUrl(assetId: string, params: {
+        collectionId: string;
+    }): Promise<AdminAsset>;
     /**
      * Soft-delete multiple assets in one request.
      */
@@ -163,12 +150,11 @@ export declare namespace asset {
      *
      * @example
      * ```typescript
-     * const { tokenId, policy } = await asset.requestUploadToken({
+     * const { tokenId, policy } = await assets.requestUploadToken({
      *   collectionId: 'my-collection',
-     *   appId: 'user-gallery',
-     *   contactId: contact.id,
+     *   appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own
      * })
-     * const uploaded = await asset.publicUploadWithToken({
+     * const uploaded = await assets.publicUploadWithToken({
      *   collectionId: 'my-collection',
      *   tokenId,
      *   file: selectedFile,
@@ -193,7 +179,7 @@ export declare namespace asset {
      *
      * @example
      * ```ts
-     * const handle = await asset.createResumableUpload({ file, scope, appId })
+     * const handle = await assets.createResumableUpload({ file, scope, appId })
      * localStorage.setItem('pendingUpload', handle.id)   // survives reload
      * const uploaded = await handle.start({ onProgress: p => setPct(p) })
      * ```
@@ -205,4 +191,74 @@ export declare namespace asset {
      * from the offset storage already holds rather than restarting.
      */
     function resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>;
+    /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
+    namespace admin {
+        /** Upload a file as the business (the admin route). Takes what {@link upload} takes. */
+        function upload(options: UploadAssetOptions): Promise<AdminAsset>;
+        /** Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes. */
+        function uploadFromUrl(options: UploadFromUrlOptions): Promise<AdminAsset>;
+        /** Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes. */
+        function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>;
+        /**
+         * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
+         * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
+         * back as `cursor` for the next page; `null` means that was the last one. `count` (how many match in
+         * all) is there when you gave a `limit` or a `cursor`. Sort with `orderBy` (`createdAt`, `name`,
+         * `size` or `assetType`).
+         *
+         * @example
+         * ```typescript
+         * let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
+         * console.log(`${page.count} images`)
+         * while (page.nextCursor) {
+         *   page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
+         * }
+         * ```
+         */
+        function list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>>;
+        /**
+         * Get a single asset by ID (admin).
+         */
+        function get(assetId: string, params: {
+            collectionId: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Update asset metadata (admin). Use `replaceFile` to swap the file.
+         */
+        function update(options: UpdateAssetOptions): Promise<AdminAsset>;
+        /**
+         * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
+         * Recoverable via `assets.admin.restore` until purge runs.
+         */
+        function remove(options: DeleteAssetOptions): Promise<Deleted>;
+        /**
+         * Approve a public upload that is waiting for review: it shows in public lists from now on, and its
+         * asset address works again. A decision can be changed later. An asset that was never under review
+         * answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
+         */
+        function approve(assetId: string, params: {
+            collectionId: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Reject a public upload that is waiting for review: it stays out of public lists and its asset address
+         * is withdrawn. Its file's versioned `url` still works for anyone who has it.
+         */
+        function reject(assetId: string, params: {
+            collectionId: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Restore a soft-deleted asset (clears `deletedAt`).
+         */
+        function restore(assetId: string, params: {
+            collectionId: string;
+        }): Promise<AdminAsset>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is
+     * `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof assets;
+    function adminIf(isAdmin: boolean): typeof admin | typeof assets;
 }

@@ -4,21 +4,21 @@ import type { ListResult, ListOptions } from "../types/list.js";
  * Wallet passes: an event ticket, booking, membership card or loyalty card in the person's Apple Wallet or
  * Google Wallet, branded from the site (docs/wallet-passes.md).
  *
- * - In a page: `wallet.addLinks(collectionId, ref)` gives the signed-in person "Add to Wallet" links for their own
+ * - In a page: `walletPasses.addLinks(collectionId, ref)` gives the signed-in person "Add to Wallet" links for their own
  *   booking (`{ type: 'booking', id }`), their membership card (`{ type: 'contact', id: 'me' }`), or a pass your app
  *   already issued them.
- * - In a server function: `ctx.sl.wallet.issue / update / void / message` (needs `sl:wallet:write`). Passes follow
+ * - In a server function: `ctx.sl.walletPasses.issue / update / void / message` (needs `sl:walletPasses:write`). Passes follow
  *   their booking: a move changes the date on the pass, a cancellation voids it.
  * - Admin: list, look up by QR code at the door, issue, change, void, message.
  */
-export declare namespace wallet {
+export declare namespace walletPasses {
     /**
      * "Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a
      * membership card).
      *
      * @example
      * ```typescript
-     * const { pass } = await wallet.addLinks('coll_123', { type: 'booking', id: booking.id })
+     * const { pass } = await walletPasses.addLinks('coll_123', { type: 'booking', id: booking.id })
      * if (pass.links.apple) appleButton.href = pass.links.apple
      * if (pass.links.google) googleButton.href = pass.links.google
      * ```
@@ -40,9 +40,9 @@ export declare namespace wallet {
      *
      * @example
      * ```typescript
-     * let page = await wallet.mine('coll_123')
+     * let page = await walletPasses.mine('coll_123')
      * page.items.map((pass) => pass.links.google)
-     * while (page.nextCursor) page = await wallet.mine('coll_123', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await walletPasses.mine('coll_123', { cursor: page.nextCursor })
      * ```
      */
     function mine(collectionId: string, options?: ListOptions): Promise<ListResult<WalletPassSummary>>;
@@ -59,9 +59,9 @@ export declare namespace wallet {
      *
      * @example
      * ```typescript
-     * let page = await wallet.list('coll_123', { refType: 'event', refId: eventId, limit: 50 })
+     * let page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50 })
      * page.items // WalletPass[]
-     * while (page.nextCursor) page = await wallet.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
      * ```
      */
     function list(collectionId: string, query: ListOptions & {
@@ -80,7 +80,7 @@ export declare namespace wallet {
      *
      * @example
      * ```typescript
-     * const { pass, valid } = await wallet.byCode('coll_123', scannedValue)
+     * const { pass, valid } = await walletPasses.byCode('coll_123', scannedValue)
      * ```
      */
     function byCode(collectionId: string, code: string): Promise<{
@@ -109,7 +109,7 @@ export declare namespace wallet {
      *
      * @example
      * ```typescript
-     * await wallet.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' })
+     * await walletPasses.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' })
      * ```
      */
     function messageAll(collectionId: string, ref: WalletPassRef, msg: {

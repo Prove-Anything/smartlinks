@@ -1,5 +1,19 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+// src/api/appObjects.ts
+import { checkArgs } from "../args.js";
 import { request, post, patch, del, put } from '../http.js';
 import { listQuery } from '../list.js';
+import { pickAdmin } from "../adminIf.js";
 // ==================== APP NAMESPACE ====================
 export var app;
 (function (app) {
@@ -11,7 +25,7 @@ export var app;
     let options;
     (function (options) {
         /**
-         * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`admin: true`)
+         * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.list`)
          * see every entry; the public API lists public records and lists the app declares public. Hold on
          * to `version` and pass it back to get `{ unchanged: true }` when nothing changed.
          *
@@ -21,27 +35,48 @@ export var app;
          *
          * @example
          * ```typescript
-         * const res = await app.options.get(collectionId, appId, 'type:machine', { admin: true, limit: 200 })
+         * const res = await app.options.admin.list({ collectionId, appId, source: 'type:machine', limit: 200 })
          * if (!res.unchanged) { options = res.items; version = res.version }
          *
          * // A type too large to send whole: search it
-         * const found = await app.options.get(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 })
+         * const found = await app.options.list({ collectionId, appId, source: 'type:machine', q: 'mix', limit: 20 })
          * ```
          */
-        async function get(collectionId, appId, source, opts = {}) {
-            const zone = opts.admin ? 'admin' : 'public';
+        async function list(params) {
+            checkArgs("app.options.list({ collectionId, appId, source, … })", arguments, false);
+            const { collectionId, appId, source } = params, opts = __rest(params, ["collectionId", "appId", "source"]);
+            return optionsVia('public', collectionId, appId, source, opts);
+        }
+        options.list = list;
+        function optionsVia(zone, collectionId, appId, source, opts) {
             const query = listQuery({ q: opts.q, version: opts.version, limit: opts.limit, cursor: opts.cursor });
             return request(`/${zone}/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/options/${encodeURIComponent(source)}${query}`);
         }
-        options.get = get;
         /**
          * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
          * out stays, switched off, at the end. → the list as saved.
          */
-        async function saveList(collectionId, appId, listId, values) {
+        async function setList(listId, params) {
+            checkArgs("app.options.setList(listId, { collectionId, appId, values })", arguments, true);
+            const { collectionId, appId, values } = params;
             return put(`/admin/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/options/${encodeURIComponent(`list:${listId}`)}`, { values });
         }
-        options.saveList = saveList;
+        options.setList = setList;
+        /** The business's reads of value lists: every value, retired ones included. */
+        let admin;
+        (function (admin) {
+            /** A value list as the business sees it. Takes what {@link list} takes. */
+            async function list(params) {
+                checkArgs("app.options.admin.list({ collectionId, appId, source, … })", arguments, false);
+                const { collectionId, appId, source } = params, opts = __rest(params, ["collectionId", "appId", "source"]);
+                return optionsVia('admin', collectionId, appId, source, opts);
+            }
+            admin.list = list;
+        })(admin = options.admin || (options.admin = {}));
+        function adminIf(isAdmin) {
+            return pickAdmin('app.options', isAdmin, admin, options);
+        }
+        options.adminIf = adminIf;
     })(options = app.options || (app.options = {}));
     // ==================== CASES ====================
     let cases;
@@ -57,11 +92,16 @@ export var app;
          * Create a new case
          * POST /cases
          */
-        async function create(collectionId, appId, input, admin = false) {
+        async function create(params) {
+            checkArgs("app.cases.create({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _create(false, collectionId, appId, input);
+        }
+        cases.create = create;
+        async function _create(admin, collectionId, appId, input) {
             const path = basePath(collectionId, appId, admin);
             return post(path, input);
         }
-        cases.create = create;
         /**
          * List cases with optional query parameters
          * GET /cases
@@ -69,54 +109,73 @@ export var app;
          * Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in
          * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
          * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`.
-         * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`admin = true`) only: the
+         * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the
          * public list refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50 })
+         * let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50, cursor: page.nextCursor })
+         *   page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor })
          * }
          *
          * // This month's cases, most urgent first
-         * await app.cases.list(collectionId, appId, {
+         * await app.cases.list({
+         *   collectionId,
+         *   appId,
          *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
          *   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
          * })
          * ```
          */
-        async function list(collectionId, appId, params, admin = false) {
+        async function list(named) {
+            checkArgs("app.cases.list({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+            return _list(false, collectionId, appId, params);
+        }
+        cases.list = list;
+        async function _list(admin, collectionId, appId, params) {
             const path = basePath(collectionId, appId, admin);
             return request(`${path}${appListQuery(params)}`);
         }
-        cases.list = list;
         /**
          * Get a single case by ID
          * GET /cases/:caseId
          */
-        async function get(collectionId, appId, caseId, admin = false) {
+        async function get(caseId, params) {
+            checkArgs("app.cases.get(caseId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return _get(false, collectionId, appId, caseId);
+        }
+        cases.get = get;
+        async function _get(admin, collectionId, appId, caseId) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`;
             return request(path);
         }
-        cases.get = get;
         /**
          * Update a case
          * PATCH /cases/:caseId
          * Admin can update any field, public (owner) can only update data and owner zones
          */
-        async function update(collectionId, appId, caseId, input, admin = false) {
+        async function update(caseId, params) {
+            checkArgs("app.cases.update(caseId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _update(false, collectionId, appId, caseId, input);
+        }
+        cases.update = update;
+        async function _update(admin, collectionId, appId, caseId, input) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`;
             return patch(path, input);
         }
-        cases.update = update;
         /**
          * Soft delete a case
          * DELETE /cases/:caseId
          */
-        async function remove(collectionId, appId, caseId, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`;
+        async function remove(caseId, params) {
+            checkArgs("app.cases.remove(caseId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}`;
             return del(path);
         }
         cases.remove = remove;
@@ -124,8 +183,10 @@ export var app;
          * Get aggregate statistics for cases
          * POST /cases/aggregate
          */
-        async function aggregate(collectionId, appId, request, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/aggregate`;
+        async function aggregate(params) {
+            checkArgs("app.cases.aggregate({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, request = __rest(params, ["collectionId", "appId"]);
+            const path = `${basePath(collectionId, appId, true)}/aggregate`;
             return post(path, request);
         }
         cases.aggregate = aggregate;
@@ -133,7 +194,9 @@ export var app;
          * Get case summary (admin only)
          * POST /cases/summary
          */
-        async function summary(collectionId, appId, request) {
+        async function summary(params) {
+            checkArgs("app.cases.summary({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, request = __rest(params, ["collectionId", "appId"]);
             const path = `${basePath(collectionId, appId, true)}/summary`;
             return post(path, request || {});
         }
@@ -142,7 +205,9 @@ export var app;
          * Append an entry to case history (admin only)
          * POST /cases/:caseId/history
          */
-        async function appendHistory(collectionId, appId, caseId, input) {
+        async function appendHistory(caseId, params) {
+            checkArgs("app.cases.appendHistory(caseId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
             const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/history`;
             return post(path, input);
         }
@@ -152,11 +217,52 @@ export var app;
          * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
          * GET /cases/:caseId/related
          */
-        async function related(collectionId, appId, caseId) {
+        async function related(caseId, params) {
+            checkArgs("app.cases.related(caseId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
             const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/related`;
             return request(path);
         }
         cases.related = related;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        let admin;
+        (function (admin) {
+            /** {@link cases.create} through the admin route. */
+            async function create(params) {
+                checkArgs("app.cases.admin.create({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _create(true, collectionId, appId, input);
+            }
+            admin.create = create;
+            /** {@link cases.list} through the admin route. */
+            async function list(named) {
+                checkArgs("app.cases.admin.list({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+                return _list(true, collectionId, appId, params);
+            }
+            admin.list = list;
+            /** {@link cases.get} through the admin route. */
+            async function get(caseId, params) {
+                checkArgs("app.cases.admin.get(caseId, { collectionId, appId })", arguments, true);
+                const { collectionId, appId } = params;
+                return _get(true, collectionId, appId, caseId);
+            }
+            admin.get = get;
+            /** {@link cases.update} through the admin route. */
+            async function update(caseId, params) {
+                checkArgs("app.cases.admin.update(caseId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _update(true, collectionId, appId, caseId, input);
+            }
+            admin.update = update;
+        })(admin = cases.admin || (cases.admin = {}));
+        function adminIf(isAdmin) {
+            return pickAdmin('app.cases', isAdmin, admin, cases);
+        }
+        cases.adminIf = adminIf;
     })(cases = app.cases || (app.cases = {}));
     // ==================== THREADS ====================
     let threads;
@@ -172,11 +278,16 @@ export var app;
          * Create a new thread
          * POST /threads
          */
-        async function create(collectionId, appId, input, admin = false) {
+        async function create(params) {
+            checkArgs("app.threads.create({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _create(false, collectionId, appId, input);
+        }
+        threads.create = create;
+        async function _create(admin, collectionId, appId, input) {
             const path = basePath(collectionId, appId, admin);
             return post(path, input);
         }
-        threads.create = create;
         /**
          * List threads with optional query parameters
          * GET /threads
@@ -184,54 +295,73 @@ export var app;
          * Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in
          * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
          * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`.
-         * `includeDeleted` and `contactId` are for admin calls (`admin = true`) only: the public list
+         * `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list
          * refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50 })
+         * let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
+         *   page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
          * }
          *
          * // The threads with the newest replies, started this month
-         * await app.threads.list(collectionId, appId, {
+         * await app.threads.list({
+         *   collectionId,
+         *   appId,
          *   createdAt: { gte: '2026-11-01T00:00:00Z' },
          *   orderBy: [{ lastReplyAt: 'desc' }],
          * })
          * ```
          */
-        async function list(collectionId, appId, params, admin = false) {
+        async function list(named) {
+            checkArgs("app.threads.list({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+            return _list(false, collectionId, appId, params);
+        }
+        threads.list = list;
+        async function _list(admin, collectionId, appId, params) {
             const path = basePath(collectionId, appId, admin);
             return request(`${path}${appListQuery(params)}`);
         }
-        threads.list = list;
         /**
          * Get a single thread by ID
          * GET /threads/:threadId
          */
-        async function get(collectionId, appId, threadId, admin = false) {
+        async function get(threadId, params) {
+            checkArgs("app.threads.get(threadId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return _get(false, collectionId, appId, threadId);
+        }
+        threads.get = get;
+        async function _get(admin, collectionId, appId, threadId) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`;
             return request(path);
         }
-        threads.get = get;
         /**
          * Update a thread
          * PATCH /threads/:threadId
          * Admin can update any field, public (owner) can only update body, tags, data, owner
          */
-        async function update(collectionId, appId, threadId, input, admin = false) {
+        async function update(threadId, params) {
+            checkArgs("app.threads.update(threadId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _update(false, collectionId, appId, threadId, input);
+        }
+        threads.update = update;
+        async function _update(admin, collectionId, appId, threadId, input) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`;
             return patch(path, input);
         }
-        threads.update = update;
         /**
          * Soft delete a thread
          * DELETE /threads/:threadId
          */
-        async function remove(collectionId, appId, threadId, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`;
+        async function remove(threadId, params) {
+            checkArgs("app.threads.remove(threadId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(threadId)}`;
             return del(path);
         }
         threads.remove = remove;
@@ -240,18 +370,25 @@ export var app;
          * POST /threads/:threadId/reply
          * Atomically appends to replies array, increments replyCount, updates lastReplyAt
          */
-        async function reply(collectionId, appId, threadId, input, admin = false) {
+        async function reply(threadId, params) {
+            checkArgs("app.threads.reply(threadId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _reply(false, collectionId, appId, threadId, input);
+        }
+        threads.reply = reply;
+        async function _reply(admin, collectionId, appId, threadId, input) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply`;
             return post(path, input);
         }
-        threads.reply = reply;
         /**
          * Delete a single reply from a thread by its reply id (moderation).
          * DELETE /threads/:threadId/reply/:replyId
          * Authorised for the reply's author, the proof owner, or a collection admin.
          */
-        async function removeReply(collectionId, appId, threadId, replyId, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`;
+        async function removeReply(replyId, params) {
+            checkArgs("app.threads.removeReply(replyId, { collectionId, appId, threadId })", arguments, true);
+            const { collectionId, appId, threadId } = params;
+            const path = `${basePath(collectionId, appId, false)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`;
             return del(path);
         }
         threads.removeReply = removeReply;
@@ -259,11 +396,59 @@ export var app;
          * Get aggregate statistics for threads
          * POST /threads/aggregate
          */
-        async function aggregate(collectionId, appId, request, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/aggregate`;
+        async function aggregate(params) {
+            checkArgs("app.threads.aggregate({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, request = __rest(params, ["collectionId", "appId"]);
+            const path = `${basePath(collectionId, appId, true)}/aggregate`;
             return post(path, request);
         }
         threads.aggregate = aggregate;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        let admin;
+        (function (admin) {
+            /** {@link threads.create} through the admin route. */
+            async function create(params) {
+                checkArgs("app.threads.admin.create({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _create(true, collectionId, appId, input);
+            }
+            admin.create = create;
+            /** {@link threads.list} through the admin route. */
+            async function list(named) {
+                checkArgs("app.threads.admin.list({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+                return _list(true, collectionId, appId, params);
+            }
+            admin.list = list;
+            /** {@link threads.get} through the admin route. */
+            async function get(threadId, params) {
+                checkArgs("app.threads.admin.get(threadId, { collectionId, appId })", arguments, true);
+                const { collectionId, appId } = params;
+                return _get(true, collectionId, appId, threadId);
+            }
+            admin.get = get;
+            /** {@link threads.update} through the admin route. */
+            async function update(threadId, params) {
+                checkArgs("app.threads.admin.update(threadId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _update(true, collectionId, appId, threadId, input);
+            }
+            admin.update = update;
+            /** {@link threads.reply} through the admin route. */
+            async function reply(threadId, params) {
+                checkArgs("app.threads.admin.reply(threadId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _reply(true, collectionId, appId, threadId, input);
+            }
+            admin.reply = reply;
+        })(admin = threads.admin || (threads.admin = {}));
+        function adminIf(isAdmin) {
+            return pickAdmin('app.threads', isAdmin, admin, threads);
+        }
+        threads.adminIf = adminIf;
     })(threads = app.threads || (app.threads = {}));
     // ==================== RECORDS ====================
     let records;
@@ -279,18 +464,23 @@ export var app;
          * Create a new record
          * POST /records
          *
-         * When called on the public endpoint (admin = false) with an anonymous
+         * When called on the public endpoint (not `app.records.admin.create`) with an anonymous
          * caller, and the app's `publicCreate.records.anonymous.edit.editToken`
          * policy is enabled, the response includes a one-time `editToken` string.
          * Store it immediately — it is never returned again.
          *
          * @see {@link updateWithToken} — use the edit token for a follow-up amendment
          */
-        async function create(collectionId, appId, input, admin = false) {
+        async function create(params) {
+            checkArgs("app.records.create({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _create(false, collectionId, appId, input);
+        }
+        records_1.create = create;
+        async function _create(admin, collectionId, appId, input) {
             const path = basePath(collectionId, appId, admin);
             return post(path, input);
         }
-        records_1.create = create;
         /**
          * The standard query on an app's records (admin only): filter, sort, page, count and total in one
          * call, reaching into a record's own fields by path, and following a record to its `product` and
@@ -303,14 +493,18 @@ export var app;
          *
          * ```typescript
          * // How many work orders by status, and how many units on each
-         * await app.records.query(collectionId, appId, {
+         * await app.records.query({
+         *   collectionId,
+         *   appId,
          *   where: { recordType: 'work_order' },
          *   groupBy: ['data.status'],
          *   aggregates: { orders: { count: true }, units: { sum: 'data.qty' } },
          * })
          * ```
          */
-        async function query(collectionId, appId, body = {}) {
+        async function query(params) {
+            checkArgs("app.records.query({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, body = __rest(params, ["collectionId", "appId"]);
             return post(`${basePath(collectionId, appId, true)}/query`, body);
         }
         records_1.query = query;
@@ -318,7 +512,9 @@ export var app;
          * What a records query can use: its fields, what each can filter, sort, group or total, and its links.
          * GET /admin/collection/:collectionId/app/:appId/records/query
          */
-        async function queryFields(collectionId, appId) {
+        async function queryFields(params) {
+            checkArgs("app.records.queryFields({ collectionId, appId })", arguments, false);
+            const { collectionId, appId } = params;
             return request(`${basePath(collectionId, appId, true)}/query`);
         }
         records_1.queryFields = queryFields;
@@ -333,19 +529,21 @@ export var app;
          *
          * Public/owner callers only receive records with `status: "active"`.
          * Admin callers can query all statuses (for example `draft`/`archived`).
-         * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`admin = true`)
+         * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`app.records.admin.list`)
          * only: the public list refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100 })
+         * let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100, cursor: page.nextCursor })
+         *   page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor })
          * }
          *
          * // Tips about watering, changed this month, newest change first
-         * await app.records.list(collectionId, appId, {
+         * await app.records.list({
+         *   collectionId,
+         *   appId,
          *   recordType: 'tip',
          *   q: 'watering',
          *   updatedAt: { gte: '2026-11-01T00:00:00Z' },
@@ -353,30 +551,45 @@ export var app;
          * })
          * ```
          */
-        async function list(collectionId, appId, params, admin = false) {
+        async function list(named) {
+            checkArgs("app.records.list({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+            return _list(false, collectionId, appId, params);
+        }
+        records_1.list = list;
+        async function _list(admin, collectionId, appId, params) {
             const path = basePath(collectionId, appId, admin);
             return request(`${path}${appListQuery(params)}`);
         }
-        records_1.list = list;
         /**
          * Get a single record by ID
          * GET /records/:recordId
          */
-        async function get(collectionId, appId, recordId, admin = false) {
+        async function get(recordId, params) {
+            checkArgs("app.records.get(recordId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return _get(false, collectionId, appId, recordId);
+        }
+        records_1.get = get;
+        async function _get(admin, collectionId, appId, recordId) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`;
             return request(path);
         }
-        records_1.get = get;
         /**
          * Update a record
          * PATCH /records/:recordId
          * Admin can update any field, public (owner) can only update data and owner
          */
-        async function update(collectionId, appId, recordId, input, admin = false) {
+        async function update(recordId, params) {
+            checkArgs("app.records.update(recordId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _update(false, collectionId, appId, recordId, input);
+        }
+        records_1.update = update;
+        async function _update(admin, collectionId, appId, recordId, input) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`;
             return patch(path, input);
         }
-        records_1.update = update;
         /**
          * Amend the `data` zone of a record using an anonymous edit token.
          * PATCH /records/:recordId  (public endpoint, no auth)
@@ -398,7 +611,9 @@ export var app;
          *
          * @example
          * ```ts
-         * const record = await app.records.create(collectionId, appId, {
+         * const record = await app.records.create({
+         *   collectionId,
+         *   appId,
          *   recordType: 'payment',
          *   visibility: 'public',
          *   data: { amount: 9900, currency: 'USD' },
@@ -407,11 +622,12 @@ export var app;
          *
          * // Later, once the payment gateway confirms:
          * const updated = await app.records.updateWithToken(
+         *   record.id, {
          *   collectionId,
          *   appId,
-         *   record.id,
-         *   { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
+         *   data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
          *   editToken,
+         * },
          * )
          * ```
          *
@@ -423,7 +639,9 @@ export var app;
          * | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     |
          * | 404  | `NOT_FOUND`           | Record does not exist                             |
          */
-        async function updateWithToken(collectionId, appId, recordId, data, editToken) {
+        async function updateWithToken(recordId, params) {
+            checkArgs("app.records.updateWithToken(recordId, { collectionId, appId, data, editToken })", arguments, true);
+            const { collectionId, appId, data, editToken } = params;
             const path = `${basePath(collectionId, appId, false)}/${encodeURIComponent(recordId)}`;
             return patch(path, { data }, { 'X-Edit-Token': editToken });
         }
@@ -432,8 +650,10 @@ export var app;
          * Soft delete a record
          * DELETE /records/:recordId
          */
-        async function remove(collectionId, appId, recordId, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`;
+        async function remove(recordId, params) {
+            checkArgs("app.records.remove(recordId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(recordId)}`;
             return del(path);
         }
         records_1.remove = remove;
@@ -441,8 +661,10 @@ export var app;
          * Get aggregate statistics for records
          * POST /records/aggregate
          */
-        async function aggregate(collectionId, appId, request, admin = false) {
-            const path = `${basePath(collectionId, appId, admin)}/aggregate`;
+        async function aggregate(params) {
+            checkArgs("app.records.aggregate({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, request = __rest(params, ["collectionId", "appId"]);
+            const path = `${basePath(collectionId, appId, true)}/aggregate`;
             return post(path, request);
         }
         records_1.aggregate = aggregate;
@@ -450,7 +672,9 @@ export var app;
          * Restore a soft-deleted record.
          * POST /records/:recordId/restore (admin only)
          */
-        async function restore(collectionId, appId, recordId) {
+        async function restore(recordId, params) {
+            checkArgs("app.records.restore(recordId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
             const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(recordId)}/restore`;
             return post(path, {});
         }
@@ -460,7 +684,9 @@ export var app;
          * otherwise updates. Scope, specificity, and ref are canonicalized on write.
          * POST /records/upsert (admin only)
          */
-        async function upsert(collectionId, appId, input) {
+        async function upsert(params) {
+            checkArgs("app.records.upsert({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
             const path = `${basePath(collectionId, appId, true)}/upsert`;
             return post(path, input);
         }
@@ -477,33 +703,42 @@ export var app;
          *
          * @example
          * ```ts
-         * const { items } = await app.records.match(collectionId, appId, {
+         * const { items } = await app.records.admin.match({
+         *   collectionId,
+         *   appId,
          *   target: { productId: 'prod_abc', facets: { tier: ['gold'] } },
          *   strategy: 'best',
          *   recordType: 'nutrition',
-         * }, true);
+         * });
          * const best = items[0] // the single highest-specificity nutrition record
          *
          * // 50 at a time
          * const target = { productId: 'prod_abc' }
-         * let page = await app.records.match(collectionId, appId, { target, limit: 50 })
+         * let page = await app.records.match({ collectionId, appId, target, limit: 50 })
          * while (page.nextCursor) {
-         *   page = await app.records.match(collectionId, appId, { target, limit: 50, cursor: page.nextCursor })
+         *   page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function match(collectionId, appId, input, admin = false) {
+        async function match(params) {
+            checkArgs("app.records.match({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _match(false, collectionId, appId, input);
+        }
+        records_1.match = match;
+        async function _match(admin, collectionId, appId, input) {
             const path = `${basePath(collectionId, appId, admin)}/match`;
             return post(path, input);
         }
-        records_1.match = match;
         /**
          * Upsert up to 500 records in a single transaction.
          * Each row is individually error-isolated — a failure on one row does not
          * abort the others.
          * POST /records/bulk-upsert (admin only)
          */
-        async function bulkUpsert(collectionId, appId, records) {
+        async function bulkUpsert(params) {
+            checkArgs("app.records.bulkUpsert({ collectionId, appId, records })", arguments, false);
+            const { collectionId, appId, records } = params;
             const path = `${basePath(collectionId, appId, true)}/bulk-upsert`;
             return post(path, { records });
         }
@@ -519,18 +754,24 @@ export var app;
          * @example
          * ```ts
          * // Refs mode
-         * await app.records.bulkDelete(collectionId, appId, {
+         * await app.records.bulkDelete({
+         *   collectionId,
+         *   appId,
          *   refs: ['product:prod_abc', 'product:prod_xyz'],
          *   recordType: 'nutrition',
          * });
          *
          * // Scope mode
-         * await app.records.bulkDelete(collectionId, appId, {
+         * await app.records.bulkDelete({
+         *   collectionId,
+         *   appId,
          *   scope: { productId: 'prod_abc' },
          * });
          * ```
          */
-        async function bulkDelete(collectionId, appId, input) {
+        async function bulkDelete(params) {
+            checkArgs("app.records.bulkDelete({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
             const path = `${basePath(collectionId, appId, true)}/bulk-delete`;
             return post(path, input);
         }
@@ -548,7 +789,9 @@ export var app;
          *
          * @example
          * ```ts
-         * const { items } = await app.records.resolveAll(collectionId, appId, {
+         * const { items } = await app.records.resolveAll({
+         *   collectionId,
+         *   appId,
          *   context: { productId: 'prod_abc' },
          *   recordType: 'nutrition',
          * })
@@ -556,27 +799,87 @@ export var app;
          *
          * // 100 at a time
          * const context = { productId: 'prod_abc' }
-         * let page = await app.records.resolveAll(collectionId, appId, { context, limit: 100 })
+         * let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 })
          * while (page.nextCursor) {
-         *   page = await app.records.resolveAll(collectionId, appId, { context, limit: 100, cursor: page.nextCursor })
+         *   page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function resolveAll(collectionId, appId, input, admin = false) {
+        async function resolveAll(params) {
+            checkArgs("app.records.resolveAll({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return _resolveAll(false, collectionId, appId, input);
+        }
+        records_1.resolveAll = resolveAll;
+        async function _resolveAll(admin, collectionId, appId, input) {
             const path = `${basePath(collectionId, appId, admin)}/resolve-all`;
             return post(path, input);
         }
-        records_1.resolveAll = resolveAll;
         /**
          * Preview which products in the collection match a given facetRule.
          * Admin only. Use for live "matches N products" feedback while authoring a rule.
          * POST /records/preview-rule
          */
-        async function previewRule(collectionId, appId, input) {
+        async function previewRule(params) {
+            checkArgs("app.records.previewRule({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
             const path = `${basePath(collectionId, appId, true)}/preview-rule`;
             return post(path, input);
         }
         records_1.previewRule = previewRule;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        let admin;
+        (function (admin) {
+            /** {@link records.create} through the admin route. */
+            async function create(params) {
+                checkArgs("app.records.admin.create({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _create(true, collectionId, appId, input);
+            }
+            admin.create = create;
+            /** {@link records.list} through the admin route. */
+            async function list(named) {
+                checkArgs("app.records.admin.list({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+                return _list(true, collectionId, appId, params);
+            }
+            admin.list = list;
+            /** {@link records.get} through the admin route. */
+            async function get(recordId, params) {
+                checkArgs("app.records.admin.get(recordId, { collectionId, appId })", arguments, true);
+                const { collectionId, appId } = params;
+                return _get(true, collectionId, appId, recordId);
+            }
+            admin.get = get;
+            /** {@link records.update} through the admin route. */
+            async function update(recordId, params) {
+                checkArgs("app.records.admin.update(recordId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _update(true, collectionId, appId, recordId, input);
+            }
+            admin.update = update;
+            /** {@link records.match} through the admin route. */
+            async function match(params) {
+                checkArgs("app.records.admin.match({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _match(true, collectionId, appId, input);
+            }
+            admin.match = match;
+            /** {@link records.resolveAll} through the admin route. */
+            async function resolveAll(params) {
+                checkArgs("app.records.admin.resolveAll({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return _resolveAll(true, collectionId, appId, input);
+            }
+            admin.resolveAll = resolveAll;
+        })(admin = records_1.admin || (records_1.admin = {}));
+        function adminIf(isAdmin) {
+            return pickAdmin('app.records', isAdmin, admin, records);
+        }
+        records_1.adminIf = adminIf;
     })(records = app.records || (app.records = {}));
 })(app || (app = {})); // end namespace app
 // ==================== HELPERS ====================

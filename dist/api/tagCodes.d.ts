@@ -6,7 +6,7 @@ import { TagCodeRef, TagCodeAttachRequest, TagCodeState } from "../types/index.j
  */
 export declare namespace tagCodes {
     /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
-    function lookup(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>;
+    function resolve(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>;
     /**
      * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
      * belongs to another organisation, or is already on another asset (detach it first).

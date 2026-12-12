@@ -20,16 +20,16 @@ You can use the data API without the UI package (e.g. in an executor), but the U
 The `form` namespace in the core SDK manages **form definitions** — the schema that describes fields, validation rules, and submission behaviour. This is an admin-side API.
 
 ```ts
-import { form } from '@proveanything/smartlinks';
+import { forms } from '@proveanything/smartlinks';
 
 // List all forms in a collection
-const { items: forms } = await form.list(collectionId, /* admin= */ true);
+const { items: forms } = await forms.admin.list(collectionId);
 
 // Get a specific form
-const myForm = await form.get(collectionId, formId);
+const myForm = await forms.get(collectionId, formId);
 
 // Create a form (admin)
-const created = await form.create(collectionId, {
+const created = await forms.create(collectionId, {
   name: 'Warranty Registration',
   fields: [
     { id: 'name',    type: 'text',  label: 'Full name',       required: true },
@@ -40,10 +40,10 @@ const created = await form.create(collectionId, {
 });
 
 // Update a form (admin)
-await form.update(collectionId, formId, { name: 'Warranty Registration v2' });
+await forms.update(collectionId, formId, { name: 'Warranty Registration v2' });
 
 // Delete a form (admin)
-await form.remove(collectionId, formId);
+await forms.remove(collectionId, formId);
 ```
 
 Form definitions are stored per-collection and referenced by `formId`.
@@ -91,7 +91,9 @@ Define the form in `app.admin.json` setup or via the admin API. On the public wi
 
 ```ts
 onSubmit={async (values) => {
-  await app.records.create(collectionId, appId, {
+  await app.records.create({
+    collectionId,
+    appId,
     recordType: 'warranty_registration',
     ref: `proof:${proofId}`,
     data: values,

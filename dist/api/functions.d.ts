@@ -47,11 +47,11 @@ export declare namespace functions {
      * `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`.
      * Every HTTP method the function declares works there, with the raw body for signature checks.
      * Pass the collection (or its siteHost). This address is for public/integration calls; signed-in
-     * calls from your app keep using {@link call} / {@link callAdmin}, so the user's SmartLinks session
+     * calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session
      * never goes to a tenant hostname.
      *
      * @example
-     * const col = await SL.collection.get(collectionId)
+     * const col = await SL.collections.get(collectionId)
      * const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' })
      * // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
      */
@@ -72,14 +72,25 @@ export declare namespace functions {
      */
     function call<T = FunctionCallResult>(collectionId: string, name: string, body?: Record<string, any>, opts?: FunctionCallOptions): Promise<T>;
     /**
-     * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
-     * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
-     */
-    function callAdmin<T = FunctionCallResult>(collectionId: string, name: string, body?: Record<string, any>, opts?: FunctionCallOptions): Promise<T>;
-    /**
      * List the public functions available for a collection (discovery). Scoped to one app when an
      * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
      * Always whole: it takes no `limit` or `cursor`.
      */
     function list(collectionId: string, opts?: FunctionCallOptions): Promise<FunctionListResponse>;
+    /** The business's server functions: surface `'admin'`, called with an admin session. */
+    namespace admin {
+        /**
+         * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
+         * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
+         */
+        function call<T = FunctionCallResult>(collectionId: string, name: string, body?: Record<string, any>, opts?: FunctionCallOptions): Promise<T>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `functions.adminIf(isAdmin).get(…)`. Always admin is `functions.admin.get(…)`; always public is
+     * `functions.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof functions;
+    function adminIf(isAdmin: boolean): typeof admin | typeof functions;
 }

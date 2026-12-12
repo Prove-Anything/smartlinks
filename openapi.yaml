@@ -42,8 +42,10 @@ tags:
     description: Message threads within cases.
   - name: records
     description: Application record objects.
-  - name: asset
-    description: Asset upload and media management.
+  - name: assets
+    description: assets API
+  - name: admin
+    description: admin API
   - name: attestation
     description: Single attestation operations.
   - name: attestations
@@ -52,8 +54,8 @@ tags:
     description: Authentication and token management.
   - name: authKit
     description: AuthKit hosted authentication flows.
-  - name: batch
-    description: Batch (production run) management.
+  - name: batches
+    description: batches API
   - name: bookings
     description: bookings API
   - name: slots
@@ -64,24 +66,22 @@ tags:
     description: Broadcast messaging campaigns.
   - name: ranges
     description: ranges API
-  - name: collection
-    description: Collection (tenant) configuration and resources.
+  - name: collections
+    description: collections API
   - name: comms
     description: Communications preferences, consent and delivery.
-  - name: conditions
-    description: conditions API
-  - name: contact
-    description: Contact (CRM) records.
+  - name: contacts
+    description: contacts API
   - name: containers
     description: Container and item tracking.
-  - name: crate
-    description: Crate packaging and logistics.
+  - name: crates
+    description: crates API
   - name: dpp
     description: dpp API
   - name: facets
     description: Product facet querying and aggregation.
-  - name: form
-    description: Form definitions and submissions.
+  - name: forms
+    description: forms API
   - name: integrations
     description: Third-party integration flows and imports.
   - name: interactions
@@ -92,24 +92,24 @@ tags:
     description: Customer journey definitions.
   - name: journeysAnalytics
     description: Journey analytics and reporting.
-  - name: location
-    description: Physical location management.
+  - name: locations
+    description: locations API
   - name: lots
     description: Lot management and lookup.
   - name: loyalty
     description: Loyalty programs and points.
   - name: nfc
     description: NFC tag encoding and lookup.
-  - name: order
-    description: Order records and line items.
-  - name: partner
-    description: partner API
+  - name: orders
+    description: orders API
+  - name: partners
+    description: partners API
   - name: places
     description: places API
   - name: products
     description: Product collections and bulk operations.
-  - name: proof
-    description: Proof (ownership ledger) operations.
+  - name: proofs
+    description: proofs API
   - name: qr
     description: QR code generation and resolution.
   - name: realtime
@@ -122,14 +122,14 @@ tags:
     description: Contact segmentation rules.
   - name: tags
     description: Tagging and tag analytics.
-  - name: template
-    description: Message and document templates.
+  - name: templates
+    description: templates API
   - name: translations
     description: Localization and translation lookup.
   - name: userGroups
     description: userGroups API
-  - name: variant
-    description: Product variant management.
+  - name: variants
+    description: variants API
 security:
   - bearerAuth: []
 paths:
@@ -157,9 +157,9 @@ paths:
   /admin/collection:
     post:
       tags:
-        - collection
+        - collections
       summary: Create a new collection (admin only).
-      operationId: collection_create
+      operationId: collections_create
       security:
         - bearerAuth: []
       responses:
@@ -168,7 +168,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/AdminCollection"
         400:
           description: Bad request
         401:
@@ -184,9 +184,9 @@ paths:
   /admin/collection/asset:
     get:
       tags:
-        - asset
+        - admin
       summary: List assets for a collection with full filtering options (admin).
-      operationId: asset_listAdmin
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -245,6 +245,13 @@ paths:
               enum:
                 - temporary
                 - derived
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/AssetStatus"
       responses:
         200:
           description: Success
@@ -261,9 +268,9 @@ paths:
           description: Not found
     put:
       tags:
-        - asset
+        - admin
       summary: Update asset metadata (admin).
-      operationId: asset_updateAdmin
+      operationId: admin_update
       security:
         - bearerAuth: []
       responses:
@@ -272,7 +279,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
+                $ref: "#/components/schemas/AdminAsset"
         400:
           description: Bad request
         401:
@@ -287,9 +294,9 @@ paths:
               $ref: "#/components/schemas/UpdateAssetOptions"
     delete:
       tags:
-        - asset
+        - admin
       summary: Soft-delete an asset.
-      operationId: asset_removeAdmin
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -314,9 +321,9 @@ paths:
   /admin/collection/asset/replace:
     post:
       tags:
-        - asset
+        - assets
       summary: Replace the file of an existing asset.
-      operationId: asset_replaceFile
+      operationId: assets_replaceFile
       security:
         - bearerAuth: []
       responses:
@@ -325,7 +332,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
+                $ref: "#/components/schemas/AdminAsset"
         400:
           description: Bad request
         401:
@@ -338,12 +345,80 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ReplaceAssetFileOptions"
+  /admin/collection/asset/{assetId}/approve:
+    post:
+      tags:
+        - admin
+      summary: "Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again."
+      operationId: admin_approve
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /admin/collection/asset/{assetId}/reject:
+    post:
+      tags:
+        - admin
+      summary: "Reject a public upload that is waiting for review: it stays out of public lists and its asset address is withdrawn."
+      operationId: admin_reject
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/product/batch/{batchId}:
     get:
       tags:
-        - batch
+        - batches
       summary: Get a single batch by ID for a collection and product (admin only).
-      operationId: batch_get
+      operationId: batches_get
       security:
         - bearerAuth: []
       parameters:
@@ -367,9 +442,9 @@ paths:
           description: Not found
     put:
       tags:
-        - batch
+        - batches
       summary: Update a batch for a collection and product (admin only).
-      operationId: batch_update
+      operationId: batches_update
       security:
         - bearerAuth: []
       parameters:
@@ -399,9 +474,9 @@ paths:
               $ref: "#/components/schemas/BatchUpdateRequest"
     delete:
       tags:
-        - batch
+        - batches
       summary: Delete a batch for a collection and product (admin only).
-      operationId: batch_remove
+      operationId: batches_remove
       security:
         - bearerAuth: []
       parameters:
@@ -426,9 +501,9 @@ paths:
   /admin/collection/product/variant/{variantId}:
     get:
       tags:
-        - variant
+        - variants
       summary: Get a single variant by ID for a collection and product (admin only).
-      operationId: variant_get
+      operationId: variants_get
       security:
         - bearerAuth: []
       parameters:
@@ -452,9 +527,9 @@ paths:
           description: Not found
     put:
       tags:
-        - variant
+        - variants
       summary: Update a variant for a collection and product (admin only).
-      operationId: variant_update
+      operationId: variants_update
       security:
         - bearerAuth: []
       parameters:
@@ -484,9 +559,9 @@ paths:
               $ref: "#/components/schemas/VariantUpdateRequest"
     delete:
       tags:
-        - variant
+        - variants
       summary: Delete a variant for a collection and product (admin only).
-      operationId: variant_remove
+      operationId: variants_remove
       security:
         - bearerAuth: []
       parameters:
@@ -511,9 +586,9 @@ paths:
   /admin/collection/product/{productId}/batch:
     get:
       tags:
-        - batch
+        - batches
       summary: "List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: batch_list
+      operationId: batches_list
       security:
         - bearerAuth: []
       parameters:
@@ -538,9 +613,9 @@ paths:
           description: Not found
     post:
       tags:
-        - batch
+        - batches
       summary: Create a new batch for a collection and product (admin only).
-      operationId: batch_create
+      operationId: batches_create
       security:
         - bearerAuth: []
       parameters:
@@ -571,9 +646,9 @@ paths:
   /admin/collection/product/{productId}/variant:
     get:
       tags:
-        - variant
+        - variants
       summary: "List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: variant_list
+      operationId: variants_list
       security:
         - bearerAuth: []
       parameters:
@@ -598,9 +673,9 @@ paths:
           description: Not found
     post:
       tags:
-        - variant
+        - variants
       summary: Create a new variant for a collection and product (admin only).
-      operationId: variant_create
+      operationId: variants_create
       security:
         - bearerAuth: []
       parameters:
@@ -631,9 +706,9 @@ paths:
   /admin/collection/{collectionId}:
     put:
       tags:
-        - collection
+        - collections
       summary: Update a collection (admin only).
-      operationId: collection_update
+      operationId: collections_update
       security:
         - bearerAuth: []
       parameters:
@@ -648,7 +723,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/AdminCollection"
         400:
           description: Bad request
         401:
@@ -663,9 +738,9 @@ paths:
               $ref: "#/components/schemas/CollectionUpdateRequest"
     delete:
       tags:
-        - collection
+        - collections
       summary: Delete a collection (admin only).
-      operationId: collection_remove
+      operationId: collections_remove
       security:
         - bearerAuth: []
       parameters:
@@ -1410,9 +1485,9 @@ paths:
   /admin/collection/{collectionId}/asset/{assetId}:
     get:
       tags:
-        - asset
+        - admin
       summary: Get a single asset by ID (admin).
-      operationId: asset_getAdmin
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -1432,7 +1507,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
+                $ref: "#/components/schemas/AdminAsset"
         400:
           description: Bad request
         401:
@@ -1442,9 +1517,9 @@ paths:
   /admin/collection/{collectionId}/asset/{assetId}/asset-url:
     post:
       tags:
-        - asset
+        - assets
       summary: "Give an existing asset its own address (`assetUrl`)."
-      operationId: asset_ensureAssetUrl
+      operationId: assets_ensureAssetUrl
       security:
         - bearerAuth: []
       parameters:
@@ -1464,19 +1539,26 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
+                $ref: "#/components/schemas/AdminAsset"
         400:
           description: Bad request
         401:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/asset/{assetId}/restore:
     post:
       tags:
-        - asset
+        - admin
       summary: "Restore a soft-deleted asset (clears `deletedAt`)."
-      operationId: asset_restoreAdmin
+      operationId: admin_restore
       security:
         - bearerAuth: []
       parameters:
@@ -1496,19 +1578,26 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Asset"
+                $ref: "#/components/schemas/AdminAsset"
         400:
           description: Bad request
         401:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/assignSN/{codeId}:
     post:
       tags:
-        - collection
+        - collections
       summary: Assign a value to a serial number for a collection (admin only).
-      operationId: collection_assignSN
+      operationId: collections_assignSN
       security:
         - bearerAuth: []
       parameters:
@@ -1541,7 +1630,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SerialAssignment"
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/async/jobs:
     post:
       tags:
@@ -1611,7 +1701,7 @@ paths:
     get:
       tags:
         - attestations
-      summary: attestations.list
+      summary: List attestations for a subject (admin).
       operationId: attestations_list
       security:
         - bearerAuth: []
@@ -2419,9 +2509,9 @@ paths:
   /admin/collection/{collectionId}/batch:
     get:
       tags:
-        - batch
-      summary: batch.searchInCollection
-      operationId: batch_searchInCollection
+        - batches
+      summary: batches.searchInCollection
+      operationId: batches_searchInCollection
       security:
         - bearerAuth: []
       parameters:
@@ -2457,9 +2547,9 @@ paths:
   /admin/collection/{collectionId}/batch/{batchId}:
     get:
       tags:
-        - batch
+        - batches
       summary: Find a specific batch by ID across all products in a collection.
-      operationId: batch_findInCollection
+      operationId: batches_resolve
       security:
         - bearerAuth: []
       parameters:
@@ -2489,9 +2579,9 @@ paths:
   /admin/collection/{collectionId}/batch/{batchId}/tags:
     get:
       tags:
-        - batch
-      summary: batch.listTags
-      operationId: batch_listTags
+        - batches
+      summary: batches.listTags
+      operationId: batches_listTags
       security:
         - bearerAuth: []
       parameters:
@@ -2953,7 +3043,7 @@ paths:
       tags:
         - comms
       summary: "Admin: Patch comms settings for a collection."
-      operationId: comms_patchSettings
+      operationId: comms_updateSettings
       security:
         - bearerAuth: []
       parameters:
@@ -3189,9 +3279,9 @@ paths:
   /admin/collection/{collectionId}/contacts:
     get:
       tags:
-        - contact
+        - contacts
       summary: "The collection's contacts, a page at a time (admin only)."
-      operationId: contact_list
+      operationId: contacts_list
       security:
         - bearerAuth: []
       parameters:
@@ -3216,9 +3306,9 @@ paths:
           description: Not found
     post:
       tags:
-        - contact
-      summary: contact.create
-      operationId: contact_create
+        - contacts
+      summary: contacts.create
+      operationId: contacts_create
       security:
         - bearerAuth: []
       parameters:
@@ -3249,9 +3339,9 @@ paths:
   /admin/collection/{collectionId}/contacts/duplicates:
     get:
       tags:
-        - contact
-      summary: contact.findDuplicates
-      operationId: contact_findDuplicates
+        - contacts
+      summary: contacts.listDuplicates
+      operationId: contacts_listDuplicates
       security:
         - bearerAuth: []
       parameters:
@@ -3276,9 +3366,9 @@ paths:
   /admin/collection/{collectionId}/contacts/link-login:
     post:
       tags:
-        - contact
+        - contacts
       summary: "Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone."
-      operationId: contact_linkLogin
+      operationId: contacts_linkLogin
       security:
         - bearerAuth: []
       parameters:
@@ -3303,9 +3393,9 @@ paths:
   /admin/collection/{collectionId}/contacts/lookup:
     get:
       tags:
-        - contact
-      summary: contact.lookup
-      operationId: contact_lookup
+        - contacts
+      summary: contacts.resolve
+      operationId: contacts_resolve
       security:
         - bearerAuth: []
       parameters:
@@ -3340,9 +3430,9 @@ paths:
   /admin/collection/{collectionId}/contacts/query:
     get:
       tags:
-        - contact
+        - contacts
       summary: "What a contacts query can use: its fields and what each can filter, sort, group or total."
-      operationId: contact_queryFields
+      operationId: contacts_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -3366,9 +3456,9 @@ paths:
           description: Not found
     post:
       tags:
-        - contact
+        - contacts
       summary: "The standard query on contacts (admin only): filter, sort, page, count and total in one call."
-      operationId: contact_query
+      operationId: contacts_query
       security:
         - bearerAuth: []
       parameters:
@@ -3399,9 +3489,9 @@ paths:
   /admin/collection/{collectionId}/contacts/search:
     get:
       tags:
-        - contact
+        - contacts
       summary: "Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields."
-      operationId: contact_search
+      operationId: contacts_search
       security:
         - bearerAuth: []
       parameters:
@@ -3427,9 +3517,9 @@ paths:
   /admin/collection/{collectionId}/contacts/upsert:
     post:
       tags:
-        - contact
-      summary: contact.upsert
-      operationId: contact_upsert
+        - contacts
+      summary: contacts.upsert
+      operationId: contacts_upsert
       security:
         - bearerAuth: []
       parameters:
@@ -3460,9 +3550,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{contactId}:
     get:
       tags:
-        - contact
-      summary: contact.get
-      operationId: contact_get
+        - contacts
+      summary: contacts.get
+      operationId: contacts_get
       security:
         - bearerAuth: []
       parameters:
@@ -3496,9 +3586,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - contact
-      summary: contact.update
-      operationId: contact_update
+        - contacts
+      summary: contacts.update
+      operationId: contacts_update
       security:
         - bearerAuth: []
       parameters:
@@ -3533,9 +3623,9 @@ paths:
               $ref: "#/components/schemas/ContactUpdateRequest"
     delete:
       tags:
-        - contact
-      summary: contact.remove
-      operationId: contact_remove
+        - contacts
+      summary: contacts.remove
+      operationId: contacts_remove
       security:
         - bearerAuth: []
       parameters:
@@ -3565,9 +3655,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{contactId}/erase:
     post:
       tags:
-        - contact
-      summary: contact.erase
-      operationId: contact_erase
+        - contacts
+      summary: contacts.erase
+      operationId: contacts_erase
       security:
         - bearerAuth: []
       parameters:
@@ -3597,9 +3687,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{keepContactId}/merge:
     post:
       tags:
-        - contact
+        - contacts
       summary: "Admin: fold contact `fromContactId` INTO contact `keepContactId`."
-      operationId: contact_merge
+      operationId: contacts_merge
       security:
         - bearerAuth: []
       parameters:
@@ -3716,7 +3806,7 @@ paths:
       tags:
         - containers
       summary: Reverse lookup — find all containers currently holding a specific item (admin).
-      operationId: containers_findForItem
+      operationId: containers_listForItem
       security:
         - bearerAuth: []
       parameters:
@@ -3946,9 +4036,9 @@ paths:
   /admin/collection/{collectionId}/crate:
     get:
       tags:
-        - crate
+        - crates
       summary: List crates for a collection, a page at a time.
-      operationId: crate_list
+      operationId: crates_list
       security:
         - bearerAuth: []
       parameters:
@@ -3978,9 +4068,9 @@ paths:
           description: Not found
     post:
       tags:
-        - crate
+        - crates
       summary: Create a new crate for a collection (admin only).
-      operationId: crate_create
+      operationId: crates_create
       security:
         - bearerAuth: []
       parameters:
@@ -4011,9 +4101,9 @@ paths:
   /admin/collection/{collectionId}/crate/{crateId}:
     get:
       tags:
-        - crate
+        - crates
       summary: Get a single crate by ID for a collection (admin only).
-      operationId: crate_get
+      operationId: crates_get
       security:
         - bearerAuth: []
       parameters:
@@ -4042,9 +4132,9 @@ paths:
           description: Not found
     put:
       tags:
-        - crate
+        - crates
       summary: Update a crate for a collection (admin only).
-      operationId: crate_update
+      operationId: crates_update
       security:
         - bearerAuth: []
       parameters:
@@ -4079,9 +4169,9 @@ paths:
               $ref: "#/components/schemas/UpdateCrateRequest"
     delete:
       tags:
-        - crate
+        - crates
       summary: Delete a crate for a collection (admin only).
-      operationId: crate_remove
+      operationId: crates_remove
       security:
         - bearerAuth: []
       parameters:
@@ -4111,9 +4201,9 @@ paths:
   /admin/collection/{collectionId}/domain:
     get:
       tags:
-        - collection
+        - collections
       summary: "Get the certificate status of the collection's own domain (admin only)."
-      operationId: collection_getDomainStatus
+      operationId: collections_getDomainStatus
       security:
         - bearerAuth: []
       parameters:
@@ -4137,9 +4227,9 @@ paths:
           description: Not found
     post:
       tags:
-        - collection
+        - collections
       summary: "Connect one of the collection's own domains and start its certificate (admin only)."
-      operationId: collection_registerDomain
+      operationId: collections_registerDomain
       security:
         - bearerAuth: []
       parameters:
@@ -4166,7 +4256,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DomainTarget"
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/facets:
     get:
       tags:
@@ -4573,9 +4664,9 @@ paths:
   /admin/collection/{collectionId}/form/{formId}:
     delete:
       tags:
-        - form
+        - forms
       summary: Delete a form for a collection (admin only).
-      operationId: form_remove
+      operationId: forms_remove
       security:
         - bearerAuth: []
       parameters:
@@ -4605,9 +4696,9 @@ paths:
   /admin/collection/{collectionId}/getSN:
     get:
       tags:
-        - collection
+        - collections
       summary: Hand out new serial codes for a collection (admin only).
-      operationId: collection_getSN
+      operationId: collections_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -4634,9 +4725,9 @@ paths:
   /admin/collection/{collectionId}/hub:
     post:
       tags:
-        - collection
+        - collections
       summary: Claim or rename the Hub subdomain for a collection (admin only).
-      operationId: collection_claimHub
+      operationId: collections_claimHub
       security:
         - bearerAuth: []
       parameters:
@@ -4651,19 +4742,26 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/AdminCollection"
         400:
           description: Bad request
         401:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/hub/available:
     get:
       tags:
-        - collection
+        - collections
       summary: Check whether a Hub subdomain name is available to claim (admin only).
-      operationId: collection_checkHubAvailability
+      operationId: collections_checkHubAvailability
       security:
         - bearerAuth: []
       parameters:
@@ -5392,9 +5490,9 @@ paths:
   /admin/collection/{collectionId}/location:
     post:
       tags:
-        - location
+        - locations
       summary: "Admin: Create a collection-scoped location POST /admin/collection/:collectionId/location"
-      operationId: location_create
+      operationId: locations_create
       security:
         - bearerAuth: []
       parameters:
@@ -5425,9 +5523,9 @@ paths:
   /admin/collection/{collectionId}/location/search:
     get:
       tags:
-        - location
+        - locations
       summary: "Admin: Search locations to pick during setup (combines collection + global)."
-      operationId: location_search
+      operationId: locations_search
       security:
         - bearerAuth: []
       parameters:
@@ -5487,9 +5585,9 @@ paths:
   /admin/collection/{collectionId}/lookupSN/{codeId}:
     get:
       tags:
-        - collection
+        - collections
       summary: Look up a serial number by code for a collection (admin only).
-      operationId: collection_lookupSN
+      operationId: collections_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -6081,9 +6179,9 @@ paths:
   /admin/collection/{collectionId}/orders:
     get:
       tags:
-        - order
-      summary: order.list
-      operationId: order_list
+        - orders
+      summary: orders.list
+      operationId: orders_list
       security:
         - bearerAuth: []
       parameters:
@@ -6108,9 +6206,9 @@ paths:
           description: Not found
     post:
       tags:
-        - order
+        - orders
       summary: Create a new order with items.
-      operationId: order_create
+      operationId: orders_create
       security:
         - bearerAuth: []
       parameters:
@@ -6141,9 +6239,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/bulk:
     post:
       tags:
-        - order
+        - orders
       summary: Get analytics summary for multiple orders at once.
-      operationId: order_getBulkAnalytics
+      operationId: orders_getBulkAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6174,9 +6272,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/summary:
     post:
       tags:
-        - order
+        - orders
       summary: Get collection-wide analytics summary across all orders.
-      operationId: order_getCollectionSummary
+      operationId: orders_getCollectionSummary
       security:
         - bearerAuth: []
       parameters:
@@ -6207,9 +6305,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/{orderId}:
     post:
       tags:
-        - order
+        - orders
       summary: Get comprehensive scan analytics for all tags in an order.
-      operationId: order_getAnalytics
+      operationId: orders_getAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6239,9 +6337,9 @@ paths:
   /admin/collection/{collectionId}/orders/query:
     post:
       tags:
-        - order
-      summary: order.query
-      operationId: order_query
+        - orders
+      summary: orders.query
+      operationId: orders_query
       security:
         - bearerAuth: []
       parameters:
@@ -6273,9 +6371,9 @@ paths:
   /admin/collection/{collectionId}/orders/reports:
     get:
       tags:
-        - order
-      summary: order.reports
-      operationId: order_reports
+        - orders
+      summary: orders.reports
+      operationId: orders_reports
       security:
         - bearerAuth: []
       parameters:
@@ -6360,9 +6458,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}:
     get:
       tags:
-        - order
+        - orders
       summary: Get a single order by ID.
-      operationId: order_get
+      operationId: orders_get
       security:
         - bearerAuth: []
       parameters:
@@ -6396,9 +6494,9 @@ paths:
           description: Not found
     put:
       tags:
-        - order
+        - orders
       summary: Update order status or metadata.
-      operationId: order_update
+      operationId: orders_update
       security:
         - bearerAuth: []
       parameters:
@@ -6433,9 +6531,9 @@ paths:
               $ref: "#/components/schemas/UpdateOrderRequest"
     delete:
       tags:
-        - order
+        - orders
       summary: Delete an order and all its items (cascade delete).
-      operationId: order_remove
+      operationId: orders_remove
       security:
         - bearerAuth: []
       parameters:
@@ -6465,9 +6563,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}/items:
     get:
       tags:
-        - order
+        - orders
       summary: Get items from an order with pagination support.
-      operationId: order_listItems
+      operationId: orders_listItems
       security:
         - bearerAuth: []
       parameters:
@@ -6497,9 +6595,9 @@ paths:
           description: Not found
     post:
       tags:
-        - order
+        - orders
       summary: Add additional items to an existing order.
-      operationId: order_addItems
+      operationId: orders_addItems
       security:
         - bearerAuth: []
       parameters:
@@ -6535,9 +6633,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}/items/{itemId}/done:
     post:
       tags:
-        - order
+        - orders
       summary: Add to (or take from) how much of a line has been shipped or received.
-      operationId: order_lineDone
+      operationId: orders_lineDone
       security:
         - bearerAuth: []
       parameters:
@@ -6572,9 +6670,9 @@ paths:
   /admin/collection/{collectionId}/owner/{userId}:
     get:
       tags:
-        - contact
-      summary: contact.getUser
-      operationId: contact_getUser
+        - contacts
+      summary: contacts.getUser
+      operationId: contacts_getUser
       security:
         - bearerAuth: []
       parameters:
@@ -6638,9 +6736,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/getSN:
     get:
       tags:
-        - batch
+        - batches
       summary: Get serial numbers for a batch (admin only).
-      operationId: batch_getSN
+      operationId: batches_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -6677,9 +6775,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/lookupSN/{codeId}:
     get:
       tags:
-        - batch
+        - batches
       summary: Look up a serial number by code for a batch (admin only).
-      operationId: batch_lookupSN
+      operationId: batches_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -6719,9 +6817,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/proof:
     get:
       tags:
-        - proof
+        - proofs
       summary: Get proofs for a batch (admin only), a page at a time.
-      operationId: proof_listByBatch
+      operationId: proofs_listByBatch
       security:
         - bearerAuth: []
       parameters:
@@ -6757,9 +6855,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof:
     get:
       tags:
-        - proof
+        - proofs
       summary: Get proofs for a product (admin only), a page at a time.
-      operationId: proof_listByProduct
+      operationId: proofs_listByProduct
       security:
         - bearerAuth: []
       parameters:
@@ -6789,9 +6887,9 @@ paths:
           description: Not found
     post:
       tags:
-        - proof
+        - proofs
       summary: Create a proof for a product (admin only).
-      operationId: proof_create
+      operationId: proofs_create
       security:
         - bearerAuth: []
       parameters:
@@ -6811,7 +6909,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/AdminProof"
         400:
           description: Bad request
         401:
@@ -6827,9 +6925,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof/find:
     post:
       tags:
-        - proof
+        - proofs
       summary: "Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`."
-      operationId: proof_findByProduct
+      operationId: proofs_listForProduct
       security:
         - bearerAuth: []
       parameters:
@@ -6866,9 +6964,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof/{proofId}:
     put:
       tags:
-        - proof
+        - proofs
       summary: Update a proof for a product (admin only).
-      operationId: proof_update
+      operationId: proofs_update
       security:
         - bearerAuth: []
       parameters:
@@ -6893,7 +6991,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/AdminProof"
         400:
           description: Bad request
         401:
@@ -6908,9 +7006,9 @@ paths:
               $ref: "#/components/schemas/ProofUpdateRequest"
     delete:
       tags:
-        - proof
+        - proofs
       summary: Delete a proof for a product (admin only).
-      operationId: proof_remove
+      operationId: proofs_remove
       security:
         - bearerAuth: []
       parameters:
@@ -6945,9 +7043,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/variant/{variantId}/getSN:
     get:
       tags:
-        - variant
+        - variants
       summary: Get serial numbers for a variant (admin only).
-      operationId: variant_getSN
+      operationId: variants_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -6984,9 +7082,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/variant/{variantId}/lookupSN/{codeId}:
     get:
       tags:
-        - variant
+        - variants
       summary: Look up a serial number by code for a variant (admin only).
-      operationId: variant_lookupSN
+      operationId: variants_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -7043,7 +7141,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductResponse"
+                $ref: "#/components/schemas/AdminProduct"
         400:
           description: Bad request
         401:
@@ -7140,7 +7238,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductResponse"
+                $ref: "#/components/schemas/AdminProduct"
         400:
           description: Bad request
         401:
@@ -7221,8 +7319,7 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+              additionalProperties: true
   /admin/collection/{collectionId}/products/{productId}/claimWindow/{claimId}:
     put:
       tags:
@@ -7265,8 +7362,7 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+              additionalProperties: true
   /admin/collection/{collectionId}/products/{productId}/clone:
     post:
       tags:
@@ -7292,7 +7388,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductResponse"
+                $ref: "#/components/schemas/AdminProduct"
         400:
           description: Bad request
         401:
@@ -7305,14 +7401,13 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties:
-                $ref: "#/components/schemas/JsonValue"
+              additionalProperties: true
   /admin/collection/{collectionId}/products/{productId}/getSN:
     get:
       tags:
         - products
-      summary: products.getSN
-      operationId: products_getSN
+      summary: products.listSerials
+      operationId: products_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -7345,8 +7440,8 @@ paths:
     get:
       tags:
         - products
-      summary: products.lookupSN
-      operationId: products_lookupSN
+      summary: products.getBySerial
+      operationId: products_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -7381,9 +7476,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/proofs/{proofId}/migrate:
     post:
       tags:
-        - proof
-      summary: proof.migrate
-      operationId: proof_migrate
+        - proofs
+      summary: proofs.migrate
+      operationId: proofs_migrate
       security:
         - bearerAuth: []
       parameters:
@@ -7408,7 +7503,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/AdminProof"
         400:
           description: Bad request
         401:
@@ -7447,7 +7542,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductResponse"
+                $ref: "#/components/schemas/AdminProduct"
         400:
           description: Bad request
         401:
@@ -7457,9 +7552,9 @@ paths:
   /admin/collection/{collectionId}/proof/findByUser/{userId}:
     get:
       tags:
-        - proof
+        - proofs
       summary: Get proofs for a user in a collection (admin only), a page at a time.
-      operationId: proof_listByUser
+      operationId: proofs_listByUser
       security:
         - bearerAuth: []
       parameters:
@@ -7490,9 +7585,9 @@ paths:
   /admin/collection/{collectionId}/proof/query:
     get:
       tags:
-        - proof
+        - proofs
       summary: "What a proofs query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: proof_queryFields
+      operationId: proofs_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -7516,9 +7611,9 @@ paths:
           description: Not found
     post:
       tags:
-        - proof
-      summary: "The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs in one call, and follow a proof to its `product` and its `owner` (the owner's contact)."
-      operationId: proof_query
+        - proofs
+      summary: proofs.query
+      operationId: proofs_query
       security:
         - bearerAuth: []
       parameters:
@@ -7549,9 +7644,9 @@ paths:
   /admin/collection/{collectionId}/readiness:
     get:
       tags:
-        - collection
+        - collections
       summary: "What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it."
-      operationId: collection_readiness
+      operationId: collections_readiness
       security:
         - bearerAuth: []
       parameters:
@@ -8117,9 +8212,9 @@ paths:
   /admin/collection/{collectionId}/template:
     get:
       tags:
-        - template
+        - templates
       summary: "The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_list
+      operationId: templates_list
       security:
         - bearerAuth: []
       parameters:
@@ -8144,9 +8239,9 @@ paths:
           description: Not found
     post:
       tags:
-        - template
-      summary: template.create
-      operationId: template_create
+        - templates
+      summary: templates.create
+      operationId: templates_create
       security:
         - bearerAuth: []
       parameters:
@@ -8177,9 +8272,9 @@ paths:
   /admin/collection/{collectionId}/template/render/source:
     post:
       tags:
-        - template
-      summary: template.renderSource
-      operationId: template_renderSource
+        - templates
+      summary: templates.renderSource
+      operationId: templates_renderSource
       security:
         - bearerAuth: []
       parameters:
@@ -8210,9 +8305,9 @@ paths:
   /admin/collection/{collectionId}/template/{templateId}:
     get:
       tags:
-        - template
-      summary: template.get
-      operationId: template_get
+        - templates
+      summary: templates.get
+      operationId: templates_get
       security:
         - bearerAuth: []
       parameters:
@@ -8241,9 +8336,9 @@ paths:
           description: Not found
     put:
       tags:
-        - template
-      summary: template.update
-      operationId: template_update
+        - templates
+      summary: templates.update
+      operationId: templates_update
       security:
         - bearerAuth: []
       parameters:
@@ -8279,9 +8374,9 @@ paths:
   /admin/collection/{collectionId}/template/{templateId}/render:
     post:
       tags:
-        - template
-      summary: template.render
-      operationId: template_render
+        - templates
+      summary: templates.render
+      operationId: templates_render
       security:
         - bearerAuth: []
       parameters:
@@ -8373,7 +8468,7 @@ paths:
       tags:
         - translations
       summary: "Admin: replace the site's translation rules."
-      operationId: translations_saveRules
+      operationId: translations_setRules
       security:
         - bearerAuth: []
       parameters:
@@ -8505,9 +8600,9 @@ paths:
   /admin/collection/{collectionId}/updateUserAccess:
     post:
       tags:
-        - collection
+        - collections
       summary: "Grant, change, or remove a user's access level on a collection (admin only)."
-      operationId: collection_setUserAccess
+      operationId: collections_setUserAccess
       security:
         - bearerAuth: []
       parameters:
@@ -8533,7 +8628,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CollectionAccessLevel"
+              type: object
+              additionalProperties: true
   /admin/collection/{encodedCollectionId}/comm/send:
     post:
       tags:
@@ -8570,9 +8666,9 @@ paths:
   /admin/partner/{partnerId}:
     get:
       tags:
-        - partner
+        - partners
       summary: One partner (owners also see its members).
-      operationId: partner_get
+      operationId: partners_get
       security:
         - bearerAuth: []
       parameters:
@@ -8597,9 +8693,9 @@ paths:
   /admin/partner/{partnerId}/claimSet:
     post:
       tags:
-        - partner
+        - partners
       summary: A new claim set for the partner, on one of its tap domains (owners and admins).
-      operationId: partner_createClaimSet
+      operationId: partners_createClaimSet
       security:
         - bearerAuth: []
       parameters:
@@ -8630,9 +8726,9 @@ paths:
   /admin/partner/{partnerId}/claimSet/{claimSetId}:
     get:
       tags:
-        - partner
+        - partners
       summary: "One of the partner's claim sets."
-      operationId: partner_getClaimSet
+      operationId: partners_getClaimSet
       security:
         - bearerAuth: []
       parameters:
@@ -8664,7 +8760,7 @@ paths:
       tags:
         - authKit
       summary: "Load the **public** AuthKit config for a client (no auth)."
-      operationId: authKit_load
+      operationId: authKit_publicGet
       security: []
       parameters:
         - name: authKitId
@@ -10020,26 +10116,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BookingCheckoutInput"
-  /freebusy:
-    get:
-      tags:
-        - bookings
-      summary: "Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details."
-      operationId: bookings_freebusy
-      security: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FreeBusyResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /message:
     post:
       tags:
@@ -10069,9 +10145,9 @@ paths:
   /platform/location:
     post:
       tags:
-        - location
+        - locations
       summary: "Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location"
-      operationId: location_createGlobal
+      operationId: locations_createGlobal
       security: []
       responses:
         200:
@@ -10133,8 +10209,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
@@ -10315,9 +10390,9 @@ paths:
   /public/collection/asset/token:
     post:
       tags:
-        - asset
+        - assets
       summary: Request a single-use upload token for a public (unauthenticated) upload.
-      operationId: asset_requestUploadToken
+      operationId: assets_requestUploadToken
       security: []
       responses:
         200:
@@ -10341,9 +10416,9 @@ paths:
   /public/collection/by-domain/{domain}:
     get:
       tags:
-        - collection
+        - collections
       summary: Resolve the collection for an explicit Hub domain (public endpoint).
-      operationId: collection_getByDomain
+      operationId: collections_getByDomain
       security: []
       parameters:
         - name: domain
@@ -10357,7 +10432,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/Collection"
         400:
           description: Bad request
         401:
@@ -10367,9 +10442,9 @@ paths:
   /public/collection/getByHub:
     get:
       tags:
-        - collection
+        - collections
       summary: Resolve the collection for the current Hub domain (public endpoint).
-      operationId: collection_getByHub
+      operationId: collections_getByHub
       security: []
       responses:
         200:
@@ -10377,7 +10452,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/Collection"
         400:
           description: Bad request
         401:
@@ -10387,9 +10462,9 @@ paths:
   /public/collection/getShortId/{shortId}:
     get:
       tags:
-        - collection
+        - collections
       summary: Retrieve a collection by its shortId (public endpoint).
-      operationId: collection_getShortId
+      operationId: collections_getShortId
       security: []
       parameters:
         - name: shortId
@@ -10403,7 +10478,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionResponse"
+                $ref: "#/components/schemas/Collection"
         400:
           description: Bad request
         401:
@@ -10413,9 +10488,9 @@ paths:
   /public/collection/product/batch/{batchId}:
     get:
       tags:
-        - batch
+        - batches
       summary: Get a single batch by ID for a collection and product (public endpoint).
-      operationId: batch_publicGet
+      operationId: batches_publicGet
       security: []
       parameters:
         - name: batchId
@@ -10439,9 +10514,9 @@ paths:
   /public/collection/product/variant/{variantId}:
     get:
       tags:
-        - variant
+        - variants
       summary: Get a single variant by ID for a collection and product (public endpoint).
-      operationId: variant_publicGet
+      operationId: variants_publicGet
       security: []
       parameters:
         - name: variantId
@@ -10746,9 +10821,9 @@ paths:
   /public/collection/{collectionId}/app/config:
     get:
       tags:
-        - collection
+        - collections
       summary: "Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response."
-      operationId: collection_getAppsConfig
+      operationId: collections_getAppsConfig
       security: []
       parameters:
         - name: collectionId
@@ -10803,9 +10878,9 @@ paths:
   /public/collection/{collectionId}/asset:
     get:
       tags:
-        - asset
+        - assets
       summary: "The collection's own assets (public)."
-      operationId: asset_listForCollection
+      operationId: assets_listForCollection
       security: []
       parameters:
         - name: collectionId
@@ -10830,9 +10905,9 @@ paths:
   /public/collection/{collectionId}/asset/{assetId}:
     get:
       tags:
-        - asset
-      summary: asset.getForCollection
-      operationId: asset_getForCollection
+        - assets
+      summary: assets.getForCollection
+      operationId: assets_getForCollection
       security: []
       parameters:
         - name: collectionId
@@ -10851,7 +10926,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AssetResponse"
+                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -11563,9 +11638,9 @@ paths:
   /public/collection/{collectionId}/contact:
     post:
       tags:
-        - contact
-      summary: contact.publicUpsert
-      operationId: contact_publicUpsert
+        - contacts
+      summary: contacts.publicUpsert
+      operationId: contacts_publicUpsert
       security: []
       parameters:
         - name: collectionId
@@ -11595,9 +11670,9 @@ paths:
   /public/collection/{collectionId}/contact/me:
     get:
       tags:
-        - contact
-      summary: contact.publicGetMine
-      operationId: contact_publicGetMine
+        - contacts
+      summary: contacts.publicGetMine
+      operationId: contacts_publicGetMine
       security: []
       parameters:
         - name: collectionId
@@ -11620,9 +11695,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - contact
-      summary: contact.publicUpdateMine
-      operationId: contact_publicUpdateMine
+        - contacts
+      summary: contacts.publicUpdateMine
+      operationId: contacts_publicUpdateMine
       security: []
       parameters:
         - name: collectionId
@@ -11652,9 +11727,9 @@ paths:
   /public/collection/{collectionId}/contact/schema:
     get:
       tags:
-        - contact
-      summary: contact.publicGetSchema
-      operationId: contact_publicGetSchema
+        - contacts
+      summary: contacts.publicGetSchema
+      operationId: contacts_publicGetSchema
       security: []
       parameters:
         - name: collectionId
@@ -12399,9 +12474,9 @@ paths:
   /public/collection/{collectionId}/location/{locationId}:
     get:
       tags:
-        - location
+        - locations
       summary: "Public: Fetch a location for a collection; returns either a collection-owned or global fallback GET /public/collection/:"
-      operationId: location_getPublicForCollection
+      operationId: locations_getPublicForCollection
       security: []
       parameters:
         - name: collectionId
@@ -12554,9 +12629,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/asset:
     get:
       tags:
-        - asset
+        - assets
       summary: "A product's assets (public)."
-      operationId: asset_listForProduct
+      operationId: assets_listForProduct
       security: []
       parameters:
         - name: collectionId
@@ -12586,9 +12661,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/asset/{assetId}:
     get:
       tags:
-        - asset
-      summary: asset.getForProduct
-      operationId: asset_getForProduct
+        - assets
+      summary: assets.getForProduct
+      operationId: assets_getForProduct
       security: []
       parameters:
         - name: collectionId
@@ -12612,7 +12687,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AssetResponse"
+                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -12622,9 +12697,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/claim:
     put:
       tags:
-        - proof
+        - proofs
       summary: Claim a product without providing a proof ID.
-      operationId: proof_claimProduct
+      operationId: proofs_claimProduct
       security: []
       parameters:
         - name: collectionId
@@ -12643,7 +12718,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/Proof"
         400:
           description: Bad request
         401:
@@ -12659,9 +12734,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/asset:
     get:
       tags:
-        - asset
+        - assets
       summary: "A proof's assets (public), optionally only one app's."
-      operationId: asset_listForProof
+      operationId: assets_listForProof
       security: []
       parameters:
         - name: collectionId
@@ -12696,9 +12771,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/asset/{assetId}:
     get:
       tags:
-        - asset
-      summary: asset.getForProof
-      operationId: asset_getForProof
+        - assets
+      summary: assets.getForProof
+      operationId: assets_getForProof
       security: []
       parameters:
         - name: collectionId
@@ -12727,7 +12802,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AssetResponse"
+                $ref: "#/components/schemas/Asset"
         400:
           description: Bad request
         401:
@@ -12942,9 +13017,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/claim:
     put:
       tags:
-        - proof
+        - proofs
       summary: Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
-      operationId: proof_claim
+      operationId: proofs_claim
       security: []
       parameters:
         - name: collectionId
@@ -12968,7 +13043,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/Proof"
         400:
           description: Bad request
         401:
@@ -12984,9 +13059,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/grant/redeem:
     post:
       tags:
-        - proof
+        - proofs
       summary: Redeem a grant token (anonymous or signed-in).
-      operationId: proof_redeemGrant
+      operationId: proofs_redeemGrant
       security: []
       parameters:
         - name: collectionId
@@ -13026,9 +13101,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/grant/{grantId}:
     delete:
       tags:
-        - proof
+        - proofs
       summary: Revoke a grant by id (owner / collection admin only).
-      operationId: proof_revokeGrant
+      operationId: proofs_revokeGrant
       security: []
       parameters:
         - name: collectionId
@@ -13068,9 +13143,9 @@ paths:
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/values:
     put:
       tags:
-        - proof
-      summary: proof.updateValues
-      operationId: proof_updateValues
+        - proofs
+      summary: proofs.updateValues
+      operationId: proofs_updateValues
       security: []
       parameters:
         - name: collectionId
@@ -13094,7 +13169,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProofResponse"
+                $ref: "#/components/schemas/Proof"
         400:
           description: Bad request
         401:
@@ -13106,7 +13181,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProofValuesUpdateRequest"
+              type: object
+              additionalProperties: true
   /public/collection/{collectionId}/products/{productId}/createClaim:
     post:
       tags:
@@ -13181,9 +13257,9 @@ paths:
   /public/collection/{collectionId}/proof:
     get:
       tags:
-        - proof
+        - proofs
       summary: List all Proofs for a Collection, a page at a time.
-      operationId: proof_list
+      operationId: proofs_list
       security: []
       parameters:
         - name: collectionId
@@ -13282,7 +13358,7 @@ paths:
       tags:
         - tags
       summary: Batch tag lookup via GET (public).
-      operationId: tags_lookupTagsQuery
+      operationId: tags_resolveQuery
       security: []
       parameters:
         - name: collectionId
@@ -13317,7 +13393,7 @@ paths:
       tags:
         - tags
       summary: Batch tag lookup via POST (public).
-      operationId: tags_lookupTags
+      operationId: tags_resolve
       security: []
       parameters:
         - name: collectionId
@@ -13378,9 +13454,9 @@ paths:
   /public/collection/{collectionId}/template/getAllowed:
     get:
       tags:
-        - template
+        - templates
       summary: "The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_listAllowed
+      operationId: templates_listAllowed
       security: []
       parameters:
         - name: collectionId
@@ -13405,9 +13481,9 @@ paths:
   /public/collection/{collectionId}/template/{templateId}:
     get:
       tags:
-        - template
-      summary: template.publicGet
-      operationId: template_publicGet
+        - templates
+      summary: templates.publicGet
+      operationId: templates_publicGet
       security: []
       parameters:
         - name: collectionId
@@ -13525,9 +13601,9 @@ paths:
   /public/location/{locationId}:
     get:
       tags:
-        - location
+        - locations
       summary: "Public: Fetch a global location by ID GET /public/location/:locationId"
-      operationId: location_publicGet
+      operationId: locations_publicGet
       security: []
       parameters:
         - name: locationId
@@ -13605,7 +13681,7 @@ paths:
       tags:
         - qr
       summary: Resolve a short code to related resource identifiers.
-      operationId: qr_lookupShortCode
+      operationId: qr_resolveShortCode
       security: []
       parameters:
         - name: shortId
@@ -13687,9 +13763,9 @@ paths:
   /public/template/getAllowed/{collectionId}:
     get:
       tags:
-        - template
+        - templates
       summary: "The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: template_listAllowedGlobal
+      operationId: templates_listAllowedGlobal
       security: []
       parameters:
         - name: collectionId
@@ -13714,9 +13790,9 @@ paths:
   /public/template/{templateId}:
     get:
       tags:
-        - template
-      summary: template.getGlobal
-      operationId: template_getGlobal
+        - templates
+      summary: templates.getGlobal
+      operationId: templates_getGlobal
       security: []
       parameters:
         - name: templateId
@@ -13764,31 +13840,6 @@ paths:
             schema:
               $ref: "#/components/schemas/CreateSlotInput"
   /slots/{slotId}:
-    get:
-      tags:
-        - slots
-      summary: "GET /bookings/slots/:slotId"
-      operationId: slots_get
-      security: []
-      parameters:
-        - name: slotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BookingSlot"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     patch:
       tags:
         - slots
@@ -13878,31 +13929,6 @@ paths:
             schema:
               $ref: "#/components/schemas/CancelSlotInput"
   /{bookingId}:
-    get:
-      tags:
-        - bookings
-      summary: Get one booking.
-      operationId: bookings_get
-      security: []
-      parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Booking"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     patch:
       tags:
         - bookings
@@ -13934,38 +13960,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateBookingInput"
-  /{bookingId}/cancel:
-    post:
-      tags:
-        - bookings
-      summary: Cancel and give the places back (idempotent).
-      operationId: bookings_cancel
-      security: []
-      parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Booking"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BookingAccessOptions"
   /{bookingId}/complete:
     post:
       tags:
@@ -13992,38 +13986,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{bookingId}/confirm:
-    post:
-      tags:
-        - bookings
-      summary: held / pending / waitlisted → confirmed (idempotent).
-      operationId: bookings_confirm
-      security: []
-      parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Booking"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BookingAccessOptions"
   /{bookingId}/extend-hold:
     post:
       tags:
@@ -14050,38 +14012,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{bookingId}/move:
-    post:
-      tags:
-        - bookings
-      summary: Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was).
-      operationId: bookings_move
-      security: []
-      parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Booking"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MoveBookingInput"
   /{bookingId}/no-show:
     post:
       tags:
@@ -14167,32 +14097,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /{conditionId}:
-    get:
-      tags:
-        - conditions
-      summary: One saved condition.
-      operationId: conditions_get
-      security: []
-      parameters:
-        - name: conditionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SavedCondition"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /{groupId}/members:
     post:
       tags:
@@ -14524,84 +14428,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ClaimSetScope"
-  /{zone}/collection/{collectionId}/app/{appId}/cases:
-    get:
-      tags:
-        - cases
-      summary: cases.list
-      operationId: cases_list
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - cases
-      summary: Create a new case POST /cases
-      operationId: cases_create
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppCase"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateCaseInput"
   /{zone}/collection/{collectionId}/app/{appId}/cases/aggregate:
     post:
       tags:
@@ -14687,92 +14513,6 @@ paths:
             schema:
               $ref: "#/components/schemas/CaseSummaryRequest"
   /{zone}/collection/{collectionId}/app/{appId}/cases/{caseId}:
-    get:
-      tags:
-        - cases
-      summary: "Get a single case by ID GET /cases/:caseId"
-      operationId: cases_get
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: caseId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppCase"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    patch:
-      tags:
-        - cases
-      summary: "Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones"
-      operationId: cases_update
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: caseId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppCase"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateCaseInput"
     delete:
       tags:
         - cases
@@ -14901,84 +14641,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/records:
-    get:
-      tags:
-        - records
-      summary: records.list
-      operationId: records_list
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - records
-      summary: "Create a new record POST /records When called on the public endpoint (admin = false) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string."
-      operationId: records_create
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CreateRecordResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateRecordInput"
   /{zone}/collection/{collectionId}/app/{appId}/records/aggregate:
     post:
       tags:
@@ -15104,51 +14766,8 @@ paths:
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "#/components/schemas/BulkUpsertItem"
-  /{zone}/collection/{collectionId}/app/{appId}/records/match:
-    post:
-      tags:
-        - records
-      summary: records.match
-      operationId: records_match
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MatchResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MatchRecordsInput"
+              type: object
+              additionalProperties: true
   /{zone}/collection/{collectionId}/app/{appId}/records/preview-rule:
     post:
       tags:
@@ -15268,48 +14887,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/StandardQuery"
-  /{zone}/collection/{collectionId}/app/{appId}/records/resolve-all:
-    post:
-      tags:
-        - records
-      summary: records.resolveAll
-      operationId: records_resolveAll
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ResolveAllResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ResolveAllParams"
   /{zone}/collection/{collectionId}/app/{appId}/records/upsert:
     post:
       tags:
@@ -15353,51 +14930,11 @@ paths:
             schema:
               $ref: "#/components/schemas/UpsertRecordInput"
   /{zone}/collection/{collectionId}/app/{appId}/records/{recordId}:
-    get:
-      tags:
-        - records
-      summary: "Get a single record by ID GET /records/:recordId"
-      operationId: records_get
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: recordId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppRecord"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     patch:
       tags:
         - records
-      summary: "Update a record PATCH /records/:recordId Admin can update any field, public (owner) can only update data and owner"
-      operationId: records_update
+      summary: records.updateWithToken
+      operationId: records_updateWithToken
       security: []
       parameters:
         - name: zone
@@ -15438,7 +14975,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateRecordInput"
+              type: object
+              additionalProperties: true
     delete:
       tags:
         - records
@@ -15520,84 +15058,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/threads:
-    get:
-      tags:
-        - threads
-      summary: threads.list
-      operationId: threads_list
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - threads
-      summary: Create a new thread POST /threads
-      operationId: threads_create
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppThread"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateThreadInput"
+              type: object
+              additionalProperties: true
   /{zone}/collection/{collectionId}/app/{appId}/threads/aggregate:
     post:
       tags:
@@ -15641,92 +15108,6 @@ paths:
             schema:
               $ref: "#/components/schemas/AggregateRequest"
   /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}:
-    get:
-      tags:
-        - threads
-      summary: "Get a single thread by ID GET /threads/:threadId"
-      operationId: threads_get
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: threadId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppThread"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    patch:
-      tags:
-        - threads
-      summary: "Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, ow"
-      operationId: threads_update
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: threadId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppThread"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateThreadInput"
     delete:
       tags:
         - threads
@@ -15767,53 +15148,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}/reply:
-    post:
-      tags:
-        - threads
-      summary: "Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, update"
-      operationId: threads_reply
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: threadId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppThread"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReplyInput"
   /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}/reply/{replyId}:
     delete:
       tags:
@@ -17331,6 +16665,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AgentAppFunctionsOption"
+        connectors:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
         clientTools:
           type: array
           items:
@@ -19285,8 +18624,6 @@ components:
           type: string
         batchId:
           type: string
-        admin:
-          type: boolean
         widgetId:
           type: string
       required:
@@ -19521,6 +18858,8 @@ components:
           additionalProperties: true
         styleSupport:
           $ref: "#/components/schemas/WidgetStyleSupport"
+        role:
+          $ref: "#/components/schemas/AppRole"
       required:
         - name
     WidgetStyleSupport:
@@ -20478,6 +19817,10 @@ components:
     AppManifest:
       type: object
       properties:
+        provides:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppRole"
         meta:
           type: object
           additionalProperties: true
@@ -20788,9 +20131,28 @@ components:
         output:
           type: object
           additionalProperties: true
+        agent:
+          type: object
+          additionalProperties: true
       required:
         - name
         - function
+    ConnectorAuth:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+            - oauth2
+        provider:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+      required:
+        - method
+        - provider
     AppConnectorDeclaration:
       type: object
       properties:
@@ -20875,11 +20237,26 @@ components:
         settings:
           type: object
           additionalProperties: true
+        oauth:
+          $ref: "#/components/schemas/ConnectorOAuthStatus"
       required:
         - collectionId
         - appId
         - connection
         - settings
+    ConnectorOAuthStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        integration:
+          type: string
+        connectedAt:
+          type: string
+        connectedBy:
+          type: string
+      required:
+        - connected
     ConnectorTestResult:
       type: object
       properties:
@@ -21120,6 +20497,7 @@ components:
         - crm
         - products
         - claimableItems
+        - payments
     AppRequirement:
       type: object
       additionalProperties: true
@@ -21242,12 +20620,10 @@ components:
           $ref: "#/components/schemas/DateRange"
         updatedAt:
           $ref: "#/components/schemas/DateRange"
-    AppCase:
+    AppObject:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -21255,16 +20631,6 @@ components:
           type: string
         visibility:
           $ref: "#/components/schemas/Visibility"
-        ref:
-          type: string
-        status:
-          type: string
-        priority:
-          type: number
-        category:
-          type: string
-        assignedTo:
-          type: string
         productId:
           type: string
         proofId:
@@ -21275,8 +20641,6 @@ components:
           type: string
         updatedAt:
           type: string
-        closedAt:
-          type: string
         deletedAt:
           type: string
         data:
@@ -21285,30 +20649,52 @@ components:
         owner:
           type: object
           additionalProperties: true
+      required:
+        - id
+        - collectionId
+        - appId
+        - visibility
+        - productId
+        - createdAt
+        - updatedAt
+        - deletedAt
+        - data
+    AdminAppObject:
+      type: object
+      properties:
+        orgId:
+          type: string
         admin:
           type: object
           additionalProperties: true
       required:
-        - id
         - orgId
-        - collectionId
-        - appId
-        - visibility
+        - admin
+    AppCase:
+      type: object
+      properties:
+        ref:
+          type: string
+        status:
+          type: string
+        priority:
+          type: number
+        category:
+          type: string
+        closedAt:
+          type: string
+      required:
         - ref
         - status
-        - priority
         - category
-        - assignedTo
-        - productId
-        - proofId
-        - contactId
-        - createdAt
-        - updatedAt
         - closedAt
-        - deletedAt
-        - data
-        - owner
-        - admin
+    AdminAppCase:
+      type: object
+      properties:
+        assignedTo:
+          type: string
+      required:
+        - assignedTo
     CreateCaseInput:
       type: object
       properties:
@@ -21450,16 +20836,6 @@ components:
     AppThread:
       type: object
       properties:
-        id:
-          type: string
-        orgId:
-          type: string
-        collectionId:
-          type: string
-        appId:
-          type: string
-        visibility:
-          $ref: "#/components/schemas/Visibility"
         slug:
           type: string
         title:
@@ -21470,12 +20846,6 @@ components:
           type: string
         authorType:
           type: string
-        productId:
-          type: string
-        proofId:
-          type: string
-        contactId:
-          type: string
         parentType:
           type: string
         parentId:
@@ -21483,12 +20853,6 @@ components:
         replyCount:
           type: number
         lastReplyAt:
-          type: string
-        createdAt:
-          type: string
-        updatedAt:
-          type: string
-        deletedAt:
           type: string
         body:
           type: object
@@ -21501,42 +20865,21 @@ components:
           type: array
           items:
             type: string
-        data:
-          type: object
-          additionalProperties: true
-        owner:
-          type: object
-          additionalProperties: true
-        admin:
-          type: object
-          additionalProperties: true
       required:
-        - id
-        - orgId
-        - collectionId
-        - appId
-        - visibility
         - slug
         - title
         - status
-        - authorId
         - authorType
-        - productId
-        - proofId
-        - contactId
         - parentType
         - parentId
         - replyCount
         - lastReplyAt
-        - createdAt
-        - updatedAt
-        - deletedAt
         - body
         - replies
         - tags
-        - data
-        - owner
-        - admin
+    AdminAppThread:
+      type: object
+      properties: {}
     CreateThreadInput:
       type: object
       properties:
@@ -21760,6 +21103,18 @@ components:
             - best
       required:
         - strategy
+    AdminMatchEntry:
+      type: object
+      properties: {}
+    AdminMatchResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminMatchEntry"
+      required:
+        - items
     UpsertRecordInput:
       type: object
       properties:
@@ -21829,16 +21184,6 @@ components:
     AppRecord:
       type: object
       properties:
-        id:
-          type: string
-        orgId:
-          type: string
-        collectionId:
-          type: string
-        appId:
-          type: string
-        visibility:
-          $ref: "#/components/schemas/Visibility"
         recordType:
           type: string
         ref:
@@ -21855,15 +21200,9 @@ components:
           type: string
         status:
           type: string
-        productId:
-          type: string
         variantId:
           type: string
         batchId:
-          type: string
-        proofId:
-          type: string
-        contactId:
           type: string
         authorId:
           type: string
@@ -21873,15 +21212,9 @@ components:
           type: string
         parentId:
           type: string
-        createdAt:
-          type: string
-        updatedAt:
-          type: string
         startsAt:
           type: string
         expiresAt:
-          type: string
-        deletedAt:
           type: string
         specificity:
           type: number
@@ -21889,24 +21222,10 @@ components:
           $ref: "#/components/schemas/FacetRule"
         singletonKey:
           type: string
-        data:
-          type: object
-          additionalProperties: true
-        owner:
-          type: object
-          additionalProperties: true
-        admin:
-          type: object
-          additionalProperties: true
         metadata:
           type: object
           additionalProperties: true
       required:
-        - id
-        - orgId
-        - collectionId
-        - appId
-        - visibility
         - recordType
         - ref
         - scopeType
@@ -21915,27 +21234,21 @@ components:
         - customIdNormalized
         - sourceSystem
         - status
-        - productId
         - variantId
         - batchId
-        - proofId
-        - contactId
         - authorId
         - authorType
         - parentType
         - parentId
-        - createdAt
-        - updatedAt
         - startsAt
         - expiresAt
-        - deletedAt
         - specificity
         - facetRule
         - singletonKey
-        - data
-        - owner
-        - admin
         - metadata
+    AdminAppRecord:
+      type: object
+      properties: {}
     CreateRecordInput:
       type: object
       properties:
@@ -22150,6 +21463,22 @@ components:
       required:
         - context
         - truncated
+    AdminResolveAllResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminResolveAllEntry"
+      required:
+        - items
+    AdminResolveAllEntry:
+      type: object
+      properties:
+        record:
+          $ref: "#/components/schemas/AdminAppRecord"
+      required:
+        - record
     ResolveAllEntry:
       type: object
       properties:
@@ -22381,8 +21710,6 @@ components:
           type: string
         collectionId:
           type: string
-        site:
-          type: string
         productId:
           type: string
         proofId:
@@ -22433,14 +21760,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssetVersion"
-        uploadedBy:
-          type: string
-        uploaderContactId:
-          type: string
-        uploadTokenId:
-          type: string
-        uploaderIp:
-          type: string
         retention:
           type: string
           enum:
@@ -22462,11 +21781,7 @@ components:
         variant:
           type: string
         status:
-          type: string
-          enum:
-            - active
-            - pending_review
-            - deleted
+          $ref: "#/components/schemas/AssetStatus"
         createdAt:
           type: string
         updatedAt:
@@ -22476,7 +21791,6 @@ components:
       required:
         - id
         - collectionId
-        - site
         - productId
         - proofId
         - appId
@@ -22497,14 +21811,26 @@ components:
         - labels
         - metadata
         - versions
-        - uploadedBy
-        - uploaderContactId
-        - uploadTokenId
-        - uploaderIp
         - status
         - createdAt
         - updatedAt
         - deletedAt
+    AdminAsset:
+      type: object
+      properties:
+        uploadedBy:
+          type: string
+        uploaderContactId:
+          type: string
+        uploadTokenId:
+          type: string
+        uploaderIp:
+          type: string
+      required:
+        - uploadedBy
+        - uploaderContactId
+        - uploadTokenId
+        - uploaderIp
     UploadAssetOptions:
       type: object
       properties:
@@ -22518,8 +21844,6 @@ components:
           additionalProperties: true
         appId:
           type: string
-        admin:
-          type: boolean
         signal: {}
       required:
         - file
@@ -22539,8 +21863,6 @@ components:
           additionalProperties: true
         appId:
           type: string
-        admin:
-          type: boolean
       required:
         - url
     ListAssetsOptions:
@@ -22596,6 +21918,10 @@ components:
             enum:
               - temporary
               - derived
+        status:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetStatus"
       required:
         - collectionId
     UpdateAssetOptions:
@@ -22693,8 +22019,6 @@ components:
           type: string
         appId:
           type: string
-        contactId:
-          type: string
         productId:
           type: string
         proofId:
@@ -22775,8 +22099,6 @@ components:
           additionalProperties: true
         appId:
           type: string
-        admin:
-          type: boolean
         token:
           type: string
         replaceAssetId:
@@ -22797,8 +22119,14 @@ components:
       required:
         - id
         - size
-    AssetResponse:
-      $ref: "#/components/schemas/Asset"
+    AssetStatus:
+      type: string
+      enum:
+        - active
+        - pending_review
+        - approved
+        - rejected
+        - deleted
     AttestationResponse:
       type: object
       properties:
@@ -24832,9 +24160,6 @@ components:
         owner:
           type: object
           additionalProperties: true
-        admin:
-          type: object
-          additionalProperties: true
         allocations:
           type: array
           items:
@@ -24857,6 +24182,12 @@ components:
         - updatedAt
         - data
         - allocations
+    AdminBooking:
+      type: object
+      properties:
+        admin:
+          type: object
+          additionalProperties: true
     BookingSlot:
       type: object
       properties:
@@ -26886,6 +26217,18 @@ components:
         - user_id
         - labels
         - context
+    CollectionVersion:
+      type: object
+      properties:
+        title:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - code
     Collection:
       type: object
       properties:
@@ -26944,15 +26287,14 @@ components:
           type: string
         portalUrl:
           type: string
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionVersion"
         allowAutoGenerateClaims:
           type: boolean
         defaultAuthKitId:
           type: string
-        admin:
-          type: object
-          additionalProperties: true
-        redirect:
-          $ref: "#/components/schemas/CollectionRedirectConfig"
       required:
         - id
         - title
@@ -26964,9 +26306,21 @@ components:
         - code
         - lang
         - supported
-        - roles
         - shortId
         - defaultAuthKitId
+    AdminCollection:
+      type: object
+      properties:
+        roles:
+          type: object
+          additionalProperties: true
+        admin:
+          type: object
+          additionalProperties: true
+        redirect:
+          $ref: "#/components/schemas/CollectionRedirectConfig"
+      required:
+        - roles
     CollectionRedirectConfig:
       type: object
       properties:
@@ -27190,8 +26544,6 @@ components:
           type: string
       required:
         - name
-    CollectionResponse:
-      $ref: "#/components/schemas/Collection"
     CollectionCreateRequest:
       $ref: "#/components/schemas/Collection"
     CollectionUpdateRequest:
@@ -27217,6 +26569,9 @@ components:
     SettingsGroup:
       type: object
       additionalProperties: true
+    AdminSettingsGroup:
+      type: object
+      additionalProperties: true
     SerialAssignment:
       type: object
       additionalProperties: true
@@ -27236,6 +26591,9 @@ components:
       enum:
         - userId
         - contactId
+    Public:
+      type: object
+      additionalProperties: true
     NotificationSubjectTarget:
       type: object
       properties:
@@ -29682,7 +29040,7 @@ components:
           type: object
           additionalProperties: true
         file:
-          $ref: "#/components/schemas/FileRecord"
+          $ref: "#/components/schemas/AdminAsset"
         text:
           type: string
         data: {}
@@ -29725,8 +29083,6 @@ components:
       required:
         - ok
         - url
-    FileRecord:
-      $ref: "#/components/schemas/Asset"
     FileTtl:
       type: object
       additionalProperties: true
@@ -30777,11 +30133,22 @@ components:
         installation:
           type: object
           additionalProperties: true
+        connection:
+          type: object
+          additionalProperties: true
+        settings:
+          type: object
+          additionalProperties: true
+        oauth:
+          type: object
+          additionalProperties: true
         secrets:
           type: object
           additionalProperties:
             type: object
             additionalProperties: true
+        oauthApp:
+          $ref: "#/components/schemas/ConnectorOAuthApp"
       required:
         - appId
         - name
@@ -30789,7 +30156,66 @@ components:
         - version
         - connector
         - installation
+        - connection
+        - settings
+        - oauth
         - secrets
+    ConnectorOAuthApp:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+            - own
+            - platform
+            - none
+        provider:
+          type: string
+        redirectUrl:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        clientIdHint:
+          type: string
+        savedAt:
+          type: string
+        savedBy:
+          type: string
+      required:
+        - source
+        - provider
+        - redirectUrl
+        - scopes
+    SaveConnectorOAuthAppInput:
+      type: object
+      properties:
+        clientId:
+          type: string
+        clientSecret:
+          type: string
+        scopes:
+          type: object
+          additionalProperties: true
+      required:
+        - clientId
+    ConnectorConnectSession:
+      type: object
+      properties:
+        sessionToken:
+          type: string
+        expiresAt:
+          type: string
+        integration:
+          type: string
+        host:
+          type: string
+      required:
+        - sessionToken
+        - expiresAt
+        - integration
+        - host
     SaveConnectorInstallationInput:
       type: object
       properties:
@@ -33043,6 +32469,58 @@ components:
           items:
             type: object
             additionalProperties: true
+    PlanRenewal:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - auto
+            - invite
+            - none
+        renewsOn:
+          type: object
+          additionalProperties: true
+        remindDays:
+          type: array
+          items:
+            type: number
+        graceDays:
+          type: number
+        firstTerm:
+          type: string
+          enum:
+            - part
+            - full
+        lateJoinMonths:
+          type: number
+      required:
+        - mode
+        - renewsOn
+    PlanRenewalInput:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - invite
+            - none
+        renewsOn:
+          type: object
+          additionalProperties: true
+        remindDays:
+          type: array
+          items:
+            type: number
+        graceDays:
+          type: number
+        firstTerm:
+          type: string
+          enum:
+            - part
+            - full
+        lateJoinMonths:
+          type: number
     Plan:
       type: object
       properties:
@@ -33064,6 +32542,8 @@ components:
           $ref: "#/components/schemas/PlanGrants"
         includes:
           $ref: "#/components/schemas/PlanIncludes"
+        renewal:
+          $ref: "#/components/schemas/PlanRenewal"
         active:
           type: boolean
         sort:
@@ -33085,6 +32565,7 @@ components:
         - length
         - grants
         - includes
+        - renewal
         - active
         - sort
         - metadata
@@ -33107,6 +32588,8 @@ components:
           $ref: "#/components/schemas/PlanGrants"
         includes:
           $ref: "#/components/schemas/PlanIncludes"
+        renewal:
+          $ref: "#/components/schemas/PlanRenewalInput"
         active:
           type: boolean
         sort:
@@ -33188,6 +32671,17 @@ components:
           type: number
       required:
         - prices
+    PlanFirstTerm:
+      type: object
+      properties:
+        amount:
+          type: number
+        endsAt:
+          type: string
+        billedFrom:
+          type: string
+        prorated:
+          type: boolean
     PublicPlan:
       type: object
       properties:
@@ -33205,6 +32699,8 @@ components:
           $ref: "#/components/schemas/PlanLength"
         level:
           type: string
+        renewal:
+          $ref: "#/components/schemas/PlanRenewal"
         prices:
           type: array
           items:
@@ -33217,6 +32713,7 @@ components:
         - term
         - length
         - level
+        - renewal
         - prices
     PlanSubscription:
       type: object
@@ -33323,6 +32820,33 @@ components:
         - endsAt
         - pendingPriceId
         - plan
+    RenewalOffer:
+      type: object
+      properties:
+        price:
+          type: object
+          additionalProperties: true
+        endsAt:
+          type: string
+      required:
+        - price
+        - endsAt
+    SubscriptionRenewInput:
+      type: object
+      properties:
+        priceId:
+          type: string
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+    SubscriptionExtendInput:
+      type: object
+      properties:
+        endsAt:
+          type: string
+        note:
+          type: string
     SubscriptionStartInput:
       type: object
       properties:
@@ -33357,6 +32881,10 @@ components:
           type: string
         userId:
           type: string
+        endsAfter:
+          type: string
+        endsBefore:
+          type: string
     SubscriptionListParams:
       type: object
       properties:
@@ -33369,6 +32897,10 @@ components:
         contactId:
           type: string
         userId:
+          type: string
+        endsAfter:
+          type: string
+        endsBefore:
           type: string
         limit:
           type: number
@@ -34995,13 +34527,138 @@ components:
           items:
             type: object
             additionalProperties: true
+        apps:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentsApp"
         setupRequest:
           $ref: "#/components/schemas/PaymentSetupRequest"
+        wallets:
+          type: object
+          additionalProperties: true
+        methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentMethodSetting"
+        walletDomains:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentWalletDomain"
       required:
         - connected
         - platformReady
         - publishableKeySet
         - fees
+    PaymentWalletSetting:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - on
+            - off
+            - pending
+        canChange:
+          type: boolean
+      required:
+        - state
+        - canChange
+    PaymentMethodSetting:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+          enum:
+            - on
+            - off
+            - pending
+        canChange:
+          type: boolean
+        choice:
+          type: string
+          enum:
+            - on
+            - off
+            - default
+        needs:
+          type: string
+          enum:
+            - card
+      required:
+        - id
+        - name
+        - state
+        - canChange
+        - choice
+    PaymentMethodsResult:
+      type: object
+      properties:
+        configurationId:
+          type: string
+        methods:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentMethodSetting"
+      required:
+        - configurationId
+        - methods
+    PaymentMethodsChangeResult:
+      type: object
+      properties:
+        notChanged:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - notChanged
+    PaymentsApp:
+      type: object
+      properties:
+        appId:
+          type: string
+        name:
+          type: string
+        optional:
+          type: boolean
+        why:
+          type: string
+        core:
+          type: boolean
+        bps:
+          type: number
+        percent:
+          type: number
+      required:
+        - appId
+        - name
+        - optional
+        - bps
+        - percent
+    PaymentWalletDomain:
+      type: object
+      properties:
+        host:
+          type: string
+        applePay:
+          type: string
+        googlePay:
+          type: string
+        error:
+          type: string
+        at:
+          type: string
+        byHand:
+          type: boolean
+      required:
+        - host
+        - applePay
+        - googlePay
+        - at
     PaymentSetupRequest:
       type: object
       properties:
@@ -35186,6 +34843,14 @@ components:
         - domain
         - applePay
         - googlePay
+    PaymentMethodChoices:
+      type: object
+      additionalProperties:
+        type: string
+        enum:
+          - on
+          - off
+          - default
     AppPaymentStatus:
       type: string
       enum:
@@ -35333,10 +34998,6 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/JsonValue"
-        admin:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
         extra:
           type: object
           additionalProperties:
@@ -35357,10 +35018,13 @@ components:
           $ref: "#/components/schemas/ISODateString"
       required:
         - name
-    PublicProduct:
+    AdminProduct:
       type: object
       properties:
-        admin: {}
+        admin:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/JsonValue"
     ProductWriteInput:
       type: object
       properties:
@@ -35543,8 +35207,6 @@ components:
           type: string
     ProductClaimCreateRequestBody:
       $ref: "#/components/schemas/ProductClaimCreateInput"
-    ProductResponse:
-      $ref: "#/components/schemas/Product"
     ProductCreateRequest:
       $ref: "#/components/schemas/ProductWriteInput"
     ProductUpdateRequest:
@@ -35610,10 +35272,6 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/JsonValue"
-        admin:
-          type: object
-          additionalProperties:
-            $ref: "#/components/schemas/JsonValue"
         values:
           $ref: "#/components/schemas/ProofValues"
       required:
@@ -35624,6 +35282,13 @@ components:
         - tokenId
         - userId
         - values
+    AdminProof:
+      type: object
+      properties:
+        admin:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/JsonValue"
     ProofWrite:
       type: object
       properties:
@@ -35902,8 +35567,6 @@ components:
           $ref: "#/components/schemas/CommsTriggerMap"
         notify:
           type: boolean
-    ProofResponse:
-      $ref: "#/components/schemas/Proof"
     ProofUpdateRequest:
       $ref: "#/components/schemas/ProofWrite"
     ProofFieldScope:
@@ -36213,6 +35876,9 @@ components:
         - schemas
         - url
         - cached
+    AppRole:
+      type: object
+      additionalProperties: true
     InteractionFilterValue:
       type: object
       properties:
@@ -38156,6 +37822,8 @@ components:
       properties:
         appId:
           type: string
+        role:
+          $ref: "#/components/schemas/AppRole"
         component:
           type: string
         size:
@@ -38173,8 +37841,6 @@ components:
           type: string
         fallback: {}
         loading: {}
-      required:
-        - appId
     GuideInfo:
       type: object
       properties:
@@ -38290,8 +37956,6 @@ components:
           type: string
         itemId:
           type: string
-        admin:
-          type: boolean
         config: {}
         data: {}
       required:

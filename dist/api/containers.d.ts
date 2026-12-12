@@ -79,7 +79,7 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const { containers: holding, nextCursor } = await containers.findForItem('coll_123', {
+     * const { containers: holding, nextCursor } = await containers.listForItem('coll_123', {
      *   itemType: 'proof',
      *   itemId:   'unit-0007',
      *   productId: 'drill',
@@ -87,7 +87,7 @@ export declare namespace containers {
      * })
      * ```
      */
-    function findForItem(collectionId: string, params: FindContainersForItemParams): Promise<FindContainersForItemResponse>;
+    function listForItem(collectionId: string, params: FindContainersForItemParams): Promise<FindContainersForItemResponse>;
     /**
      * Get a single container by ID (admin).
      *

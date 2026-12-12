@@ -10,10 +10,12 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 // src/api/appConfiguration.ts
+import { checkArgs } from "../args.js";
 import { request, post, del } from "../http.js";
 import * as cache from "../cache.js";
-import { collection as collectionApi } from "./collection.js";
+import { collections as collectionApi } from "./collection.js";
 import { listQuery } from "../list.js";
+import { pickAdmin } from "../adminIf.js";
 function getWidgetsMap(config) {
     if (!config || typeof config !== 'object' || Array.isArray(config))
         return {};
@@ -22,8 +24,8 @@ function getWidgetsMap(config) {
         return {};
     return widgets;
 }
-function buildAppPath(opts, type) {
-    const base = opts.admin ? "admin" : "public";
+function buildAppPath(opts, type, admin) {
+    const base = admin ? "admin" : "public";
     let path = `/${base}`;
     if (opts.collectionId) {
         path += `/collection/${encodeURIComponent(opts.collectionId)}`;
@@ -221,7 +223,6 @@ export var userAppData;
  *   appId: 'warranty-portal',
  *   collectionId: 'my-collection',
  *   productId: 'product-123',
- *   admin: true,
  *   config: { warrantyPeriod: 24 }
  * });
  *
@@ -239,7 +240,7 @@ export var appConfiguration;
     * Get app configuration for a collection/product scope.
     * Public reads return the public view of the config. If the stored config contains a
     * top-level `admin` object, that block is omitted from public responses and included
-    * when `opts.admin === true`.
+    * when read with `appConfiguration.admin.getConfig`.
      *
      * @param opts - Configuration options including appId and scope (collectionId, productId, etc.)
      * @returns The configuration object
@@ -253,8 +254,7 @@ export var appConfiguration;
      * ```
      */
     async function getConfig(opts) {
-        const path = buildAppPath(opts, "config");
-        return request(path);
+        return request(buildAppPath(opts, "config", false));
     }
     appConfiguration.getConfig = getConfig;
     /**
@@ -274,16 +274,21 @@ export var appConfiguration;
      * ```
      */
     async function getWidgetInstance(opts) {
-        const { widgetId } = opts, configOpts = __rest(opts, ["widgetId"]);
-        const config = await getConfig(configOpts);
+        return widgetInstanceOf(opts, await getConfig(widgetScope(opts)));
+    }
+    appConfiguration.getWidgetInstance = getWidgetInstance;
+    function widgetScope(opts) {
+        const { widgetId: _widgetId } = opts, configOpts = __rest(opts, ["widgetId"]);
+        return configOpts;
+    }
+    function widgetInstanceOf(opts, config) {
         const widgets = getWidgetsMap(config);
-        const instance = widgets[widgetId];
+        const instance = widgets[opts.widgetId];
         if (!instance || typeof instance !== 'object' || Array.isArray(instance)) {
-            throw new Error(`Widget instance \"${widgetId}\" not found for app \"${opts.appId}\"`);
+            throw new Error(`Widget instance \"${opts.widgetId}\" not found for app \"${opts.appId}\"`);
         }
         return instance;
     }
-    appConfiguration.getWidgetInstance = getWidgetInstance;
     /**
      * List configured widget instances for an app.
      * Useful for picker UIs, setup schemas, and widget-to-widget references.
@@ -300,7 +305,10 @@ export var appConfiguration;
      * ```
      */
     async function listWidgetInstances(opts) {
-        const config = await getConfig(opts);
+        return widgetSummaries(await getConfig(opts));
+    }
+    appConfiguration.listWidgetInstances = listWidgetInstances;
+    function widgetSummaries(config) {
         const widgets = getWidgetsMap(config);
         return Object.entries(widgets).map(([id, instance]) => {
             var _a;
@@ -317,7 +325,6 @@ export var appConfiguration;
                     : undefined });
         });
     }
-    appConfiguration.listWidgetInstances = listWidgetInstances;
     /**
     * Set app configuration for a collection/product scope.
     * Requires admin authentication.
@@ -332,13 +339,12 @@ export var appConfiguration;
      * await appConfiguration.setConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
-     *   admin: true,
      *   config: { warrantyPeriod: 24, supportEmail: 'support@example.com' }
      * });
      * ```
      */
     async function setConfig(opts) {
-        const path = buildAppPath(opts, "config");
+        const path = buildAppPath(opts, "config", true);
         return post(path, opts.config);
     }
     appConfiguration.setConfig = setConfig;
@@ -353,12 +359,11 @@ export var appConfiguration;
      * await appConfiguration.removeConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
-     *   admin: true
      * });
      * ```
      */
     async function removeConfig(opts) {
-        const path = buildAppPath(opts, "config");
+        const path = buildAppPath(opts, "config", true);
         return del(path);
     }
     appConfiguration.removeConfig = removeConfig;
@@ -387,7 +392,7 @@ export var appConfiguration;
      * ```
      */
     async function listData(opts) {
-        const path = buildAppPath(opts, "data");
+        const path = buildAppPath(opts, "data", false);
         return request(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`);
     }
     appConfiguration.listData = listData;
@@ -414,7 +419,7 @@ export var appConfiguration;
     async function getDataItem(opts) {
         if (!opts.itemId)
             throw new Error("itemId is required for getDataItem");
-        const path = buildAppPath(opts, "dataItem");
+        const path = buildAppPath(opts, "dataItem", false);
         return request(path);
     }
     appConfiguration.getDataItem = getDataItem;
@@ -438,13 +443,12 @@ export var appConfiguration;
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
-     *   admin: true,
      *   data: { id: 'manual-1', title: 'User Manual', url: 'https://...' }
      * });
      * ```
      */
     async function setDataItem(opts) {
-        const path = buildAppPath(opts, "data");
+        const path = buildAppPath(opts, "data", true);
         return post(path, opts.data);
     }
     appConfiguration.setDataItem = setDataItem;
@@ -460,7 +464,6 @@ export var appConfiguration;
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
-     *   admin: true,
      *   itemId: 'manual-1'
      * });
      * ```
@@ -468,10 +471,50 @@ export var appConfiguration;
     async function removeDataItem(opts) {
         if (!opts.itemId)
             throw new Error("itemId is required for removeDataItem");
-        const path = buildAppPath(opts, "dataItem");
+        const path = buildAppPath(opts, "dataItem", true);
         return del(path);
     }
     appConfiguration.removeDataItem = removeDataItem;
+    /**
+     * The business's reads of app configuration: the admin route, which also returns the config's `admin`
+     * block (left out of the public read) and data items the public can't see. Writing and deleting are always
+     * the business's: {@link setConfig}, {@link removeConfig}, {@link setDataItem}, {@link removeDataItem}.
+     */
+    let admin;
+    (function (admin) {
+        /** The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. */
+        async function getConfig(opts) {
+            return request(buildAppPath(opts, "config", true));
+        }
+        admin.getConfig = getConfig;
+        /** One widget instance from the business's view of the config. Takes what the public call takes. */
+        async function getWidgetInstance(opts) {
+            return widgetInstanceOf(opts, await getConfig(widgetScope(opts)));
+        }
+        admin.getWidgetInstance = getWidgetInstance;
+        /** Every widget instance in the business's view of the config. */
+        async function listWidgetInstances(opts) {
+            return widgetSummaries(await getConfig(opts));
+        }
+        admin.listWidgetInstances = listWidgetInstances;
+        /** The app's data items as the business sees them. Takes what {@link listData} takes. */
+        async function listData(opts) {
+            const path = buildAppPath(opts, "data", true);
+            return request(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`);
+        }
+        admin.listData = listData;
+        /** One data item as the business sees it. Takes what {@link getDataItem} takes. */
+        async function getDataItem(opts) {
+            if (!opts.itemId)
+                throw new Error("itemId is required for getDataItem");
+            return request(buildAppPath(opts, "dataItem", true));
+        }
+        admin.getDataItem = getDataItem;
+    })(admin = appConfiguration.admin || (appConfiguration.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('appConfiguration', isAdmin, admin, appConfiguration);
+    }
+    appConfiguration.adminIf = adminIf;
     /**
      * Fetches ALL widget data (manifests + bundle files) for a collection in one call.
      * Returns everything needed to render widgets with zero additional requests.
@@ -505,7 +548,9 @@ export var appConfiguration;
      * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
      * ```
      */
-    async function listWidgets(collectionId, options) {
+    async function listWidgets(params) {
+        checkArgs("appConfiguration.listWidgets({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         let path = `/public/collection/${encodeURIComponent(collectionId)}/app/widgets`;
         if (options === null || options === void 0 ? void 0 : options.force) {
             path += '?force=true';
@@ -553,14 +598,14 @@ export var appConfiguration;
      * Fetch the collection's app catalog + `appConfig` entitlements data in one
      * call — installed modules (`apps`), resolved entitlements (`system.features`,
      * `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config`
-     * (`collection.getAppsConfig()`), which now carries both; there's no need to
+     * (`collections.getAppsConfig()`), which now carries both; there's no need to
      * separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for
      * public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated
      * calls across a page/session are cheap; pass `force` to bypass the cache
      * after a mutation (e.g. after `entitlements-reconcile`).
      *
      * For admin-only data (`systemPrivate`), use
-     * `appConfiguration.getConfig({ collectionId, appId: 'appConfig', admin: true })`
+     * `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })`
      * directly — this endpoint is public-only and never returns it.
      *
      * See docs/appConfig.md for the full contract.
@@ -593,12 +638,14 @@ export var appConfiguration;
      *
      * @example
      * ```typescript
-     * if (await appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) {
+     * if (await appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) {
      *   enableCustomDomainUI();
      * }
      * ```
      */
-    async function isFeatureEnabled(collectionId, flag, options) {
+    async function isFeatureEnabled(flag, params) {
+        checkArgs("appConfiguration.isFeatureEnabled(flag, { collectionId, … })", arguments, true);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const cfg = await getAppConfig(collectionId, options);
         return resolveFeature(cfg === null || cfg === void 0 ? void 0 : cfg.system, flag);
     }
@@ -612,16 +659,18 @@ export var appConfiguration;
      * @example
      * ```typescript
      * // Warm the cache once, e.g. in a top-level effect:
-     * useEffect(() => { appConfiguration.isFeatureEnabled(collectionId, 'custom_domain') }, [collectionId]);
+     * useEffect(() => { appConfiguration.isFeatureEnabled('custom_domain', { collectionId }) }, [collectionId]);
      *
      * // Elsewhere, read synchronously without an await:
-     * const enabled = appConfiguration.isFeatureEnabledSync(collectionId, 'custom_domain');
+     * const enabled = appConfiguration.isFeatureEnabledSync('custom_domain', { collectionId });
      * if (enabled === undefined) {
      *   // not warmed yet — fall back to a loading state or the async version
      * }
      * ```
      */
-    function isFeatureEnabledSync(collectionId, flag) {
+    function isFeatureEnabledSync(flag, params) {
+        checkArgs("appConfiguration.isFeatureEnabledSync(flag, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const cfg = cache.peek(appConfigCacheKey(collectionId));
         if (!cfg)
             return undefined;
@@ -645,15 +694,19 @@ export var appConfiguration;
      *
      * @example
      * ```typescript
-     * if (await appConfiguration.isEnabled(collectionId, 'products')) showProductsMenu();
+     * if (await appConfiguration.isEnabled('products', { collectionId })) showProductsMenu();
      * ```
      */
-    async function isEnabled(collectionId, key, options) {
+    async function isEnabled(key, params) {
+        checkArgs("appConfiguration.isEnabled(key, { collectionId, … })", arguments, true);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return resolveEnabled(await getAppConfig(collectionId, options), key);
     }
     appConfiguration.isEnabled = isEnabled;
     /** Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load. */
-    function isEnabledSync(collectionId, key) {
+    function isEnabledSync(key, params) {
+        checkArgs("appConfiguration.isEnabledSync(key, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const cfg = cache.peek(appConfigCacheKey(collectionId));
         if (!cfg)
             return undefined;

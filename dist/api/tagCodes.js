@@ -8,10 +8,10 @@ export var tagCodes;
 (function (tagCodes) {
     const base = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/tagCodes`;
     /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
-    async function lookup(collectionId, tag) {
+    async function resolve(collectionId, tag) {
         return post(`${base(collectionId)}/lookup`, tag);
     }
-    tagCodes.lookup = lookup;
+    tagCodes.resolve = resolve;
     /**
      * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
      * belongs to another organisation, or is already on another asset (detach it first).

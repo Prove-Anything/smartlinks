@@ -5,8 +5,8 @@ import { listQuery } from "../list.js";
  *
  * Manage crates (containers for tags/products) within collections.
  */
-export var crate;
-(function (crate) {
+export var crates;
+(function (crates) {
     /**
      * List crates for a collection, a page at a time.
      * Soft-deleted crates are left out unless `includeDeleted` is set.
@@ -19,19 +19,19 @@ export var crate;
      * @example
      * ```typescript
      * // Get first page
-     * const page1 = await crate.list('coll_123', { limit: 100 })
+     * const page1 = await crates.list('coll_123', { limit: 100 })
      * console.log(`Found ${page1.items.length} crates`)
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await crate.list('coll_123', {
+     *   const page2 = await crates.list('coll_123', {
      *     limit: 100,
      *     cursor: page1.nextCursor
      *   })
      * }
      *
      * // Include soft-deleted crates
-     * const withDeleted = await crate.list('coll_123', {
+     * const withDeleted = await crates.list('coll_123', {
      *   includeDeleted: true
      * })
      * ```
@@ -45,7 +45,7 @@ export var crate;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate${query}`;
         return request(path);
     }
-    crate.list = list;
+    crates.list = list;
     /**
      * Get a single crate by ID for a collection (admin only).
      *
@@ -56,7 +56,7 @@ export var crate;
      *
      * @example
      * ```typescript
-     * const crate = await crate.get('coll_123', 'crate_abc123')
+     * const crate = await crates.get('coll_123', 'crate_abc123')
      * console.log(`Crate has ${crate.items?.length ?? 0} items`)
      * ```
      */
@@ -64,7 +64,7 @@ export var crate;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return request(path);
     }
-    crate.get = get;
+    crates.get = get;
     /**
      * Create a new crate for a collection (admin only).
      *
@@ -75,7 +75,7 @@ export var crate;
      *
      * @example
      * ```typescript
-     * const newCrate = await crate.create('coll_123', {
+     * const newCrate = await crates.create('coll_123', {
      *   items: [
      *     {
      *       id: 'tag_001',
@@ -92,7 +92,7 @@ export var crate;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate`;
         return post(path, data);
     }
-    crate.create = create;
+    crates.create = create;
     /**
      * Update a crate for a collection (admin only).
      *
@@ -104,7 +104,7 @@ export var crate;
      *
      * @example
      * ```typescript
-     * const updated = await crate.update('coll_123', 'crate_abc123', {
+     * const updated = await crates.update('coll_123', 'crate_abc123', {
      *   items: [
      *     { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' }
      *   ]
@@ -115,7 +115,7 @@ export var crate;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return put(path, data);
     }
-    crate.update = update;
+    crates.update = update;
     /**
      * Delete a crate for a collection (admin only).
      * This performs a soft delete.
@@ -127,12 +127,12 @@ export var crate;
      *
      * @example
      * ```typescript
-     * await crate.remove('coll_123', 'crate_abc123')
+     * await crates.remove('coll_123', 'crate_abc123')
      * ```
      */
     async function remove(collectionId, crateId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return del(path);
     }
-    crate.remove = remove;
-})(crate || (crate = {}));
+    crates.remove = remove;
+})(crates || (crates = {}));

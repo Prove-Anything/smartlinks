@@ -369,7 +369,7 @@ pharmaceutical company whose leaflets must use regulatory wording. They apply to
 translation for that collection; existing translations are not changed.
 
 ```ts
-await translations.saveRules(collectionId, {
+await translations.setRules(collectionId, {
   guidance: 'Patient information for prescription medicines. Formal register.',
   languages: { de: { guidance: 'Address the reader with Sie.' } },
   terms: [

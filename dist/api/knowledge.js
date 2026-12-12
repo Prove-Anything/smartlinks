@@ -8,14 +8,14 @@ import { listQuery } from "../list.js";
  * The platform splits them into passages along their headings, keeps them in step as the sources change, and
  * searches with meaning and keywords together, so exact terms (model numbers, error codes) are found too.
  *
- * - Admin calls (`listSets`, `saveSet`, `addSource`, `upsertDocuments`, `search`) need a collection admin.
+ * - Admin calls (`listSets`, `upsertSet`, `addSource`, `upsertDocuments`, `search`) need a collection admin.
  * - `publicSearch` works from a website, Portal or Hub: anyone sees public sets, a signed-in person customer
  *   sets too. Staff sets are never searchable there.
  * - AI agents get the `knowledge.search` tool.
  *
  * @example
  * ```typescript
- * await knowledge.saveSet('coll_123', { key: 'manuals', name: 'Product manuals', visibility: 'public' })
+ * await knowledge.upsertSet('coll_123', { key: 'manuals', name: 'Product manuals', visibility: 'public' })
  * const src = await knowledge.addSource('coll_123', 'manuals', { kind: 'documents' })
  * await knowledge.upsertDocuments('coll_123', src.id, [
  *   { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
@@ -43,10 +43,10 @@ export var knowledge;
     }
     knowledge.listSets = listSets;
     /** Create a set, or update the one with this key (admin). */
-    async function saveSet(collectionId, body) {
+    async function upsertSet(collectionId, body) {
         return post(`${adm(collectionId)}/sets`, body);
     }
-    knowledge.saveSet = saveSet;
+    knowledge.upsertSet = upsertSet;
     /** One set, by id or key (admin). */
     async function getSet(collectionId, set) {
         return request(`${adm(collectionId)}/sets/${enc(set)}`);

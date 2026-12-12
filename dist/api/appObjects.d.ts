@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { AppCase, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse } from '../types/appObjects.js';
+import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 export declare namespace app {
     /**
@@ -9,7 +9,7 @@ export declare namespace app {
      */
     namespace options {
         /**
-         * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`admin: true`)
+         * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.list`)
          * see every entry; the public API lists public records and lists the app declares public. Hold on
          * to `version` and pass it back to get `{ unchanged: true }` when nothing changed.
          *
@@ -19,30 +19,60 @@ export declare namespace app {
          *
          * @example
          * ```typescript
-         * const res = await app.options.get(collectionId, appId, 'type:machine', { admin: true, limit: 200 })
+         * const res = await app.options.admin.list({ collectionId, appId, source: 'type:machine', limit: 200 })
          * if (!res.unchanged) { options = res.items; version = res.version }
          *
          * // A type too large to send whole: search it
-         * const found = await app.options.get(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 })
+         * const found = await app.options.list({ collectionId, appId, source: 'type:machine', q: 'mix', limit: 20 })
          * ```
          */
-        function get(collectionId: string, appId: string, source: string, opts?: ListOptions & {
+        function list(params: {
+            collectionId: string;
+            appId: string;
+            source: string;
+        } & (ListOptions & {
             q?: string;
             version?: string;
-            admin?: boolean;
-        }): Promise<import('../types/appOptions.js').AppOptionsList>;
+        })): Promise<import('../types/appOptions.js').AppOptionsList>;
         /**
          * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
          * out stays, switched off, at the end. → the list as saved.
          */
-        function saveList(collectionId: string, appId: string, listId: string, values: import('../types/appOptions.js').AppOptionValueInput[]): Promise<import('../types/appOptions.js').AppOptionsResponse>;
+        function setList(listId: string, params: {
+            collectionId: string;
+            appId: string;
+            values: import('../types/appOptions.js').AppOptionValueInput[];
+        }): Promise<import('../types/appOptions.js').AppOptionsResponse>;
+        /** The business's reads of value lists: every value, retired ones included. */
+        namespace admin {
+            /** A value list as the business sees it. Takes what {@link list} takes. */
+            function list(params: {
+                collectionId: string;
+                appId: string;
+                source: string;
+            } & (ListOptions & {
+                q?: string;
+                version?: string;
+            })): Promise<import('../types/appOptions.js').AppOptionsList>;
+        }
+        /**
+         * The admin functions or the public ones, by the `isAdmin` the host passed in:
+         * `app.options.adminIf(isAdmin).get(…)`. Always admin is `app.options.admin.get(…)`; always public is
+         * `app.options.get(…)`. Only functions both have can be called through it. It makes no request.
+         */
+        function adminIf(isAdmin: true): typeof admin;
+        function adminIf(isAdmin: false): typeof options;
+        function adminIf(isAdmin: boolean): typeof admin | typeof options;
     }
     namespace cases {
         /**
          * Create a new case
          * POST /cases
          */
-        function create(collectionId: string, appId: string, input: CreateCaseInput, admin?: boolean): Promise<AppCase>;
+        function create(params: {
+            collectionId: string;
+            appId: string;
+        } & CreateCaseInput): Promise<AppCase>;
         /**
          * List cases with optional query parameters
          * GET /cases
@@ -50,69 +80,132 @@ export declare namespace app {
          * Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in
          * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
          * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`.
-         * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`admin = true`) only: the
+         * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the
          * public list refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50 })
+         * let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50, cursor: page.nextCursor })
+         *   page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor })
          * }
          *
          * // This month's cases, most urgent first
-         * await app.cases.list(collectionId, appId, {
+         * await app.cases.list({
+         *   collectionId,
+         *   appId,
          *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
          *   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
          * })
          * ```
          */
-        function list(collectionId: string, appId: string, params?: CaseListQueryParams, admin?: boolean): Promise<ListResult<AppCase>>;
+        function list(named: {
+            collectionId: string;
+            appId: string;
+        } & CaseListQueryParams): Promise<ListResult<AppCase>>;
         /**
          * Get a single case by ID
          * GET /cases/:caseId
          */
-        function get(collectionId: string, appId: string, caseId: string, admin?: boolean): Promise<AppCase>;
+        function get(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<AppCase>;
         /**
          * Update a case
          * PATCH /cases/:caseId
          * Admin can update any field, public (owner) can only update data and owner zones
          */
-        function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput, admin?: boolean): Promise<AppCase>;
+        function update(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & UpdateCaseInput): Promise<AppCase>;
         /**
          * Soft delete a case
          * DELETE /cases/:caseId
          */
-        function remove(collectionId: string, appId: string, caseId: string, admin?: boolean): Promise<Deleted>;
+        function remove(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<Deleted>;
         /**
          * Get aggregate statistics for cases
          * POST /cases/aggregate
          */
-        function aggregate(collectionId: string, appId: string, request: AggregateRequest, admin?: boolean): Promise<AggregateResponse>;
+        function aggregate(params: {
+            collectionId: string;
+            appId: string;
+        } & AggregateRequest): Promise<AggregateResponse>;
         /**
          * Get case summary (admin only)
          * POST /cases/summary
          */
-        function summary(collectionId: string, appId: string, request?: CaseSummaryRequest): Promise<CaseSummaryResponse>;
+        function summary(params: {
+            collectionId: string;
+            appId: string;
+        } & CaseSummaryRequest): Promise<CaseSummaryResponse>;
         /**
          * Append an entry to case history (admin only)
          * POST /cases/:caseId/history
          */
-        function appendHistory(collectionId: string, appId: string, caseId: string, input: AppendHistoryInput): Promise<AppCase>;
+        function appendHistory(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & AppendHistoryInput): Promise<AppCase>;
         /**
          * Get related threads and records for a case (admin only), both whole in one answer.
          * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
          * GET /cases/:caseId/related
          */
-        function related(collectionId: string, appId: string, caseId: string): Promise<RelatedResponse>;
+        function related(caseId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<RelatedResponse>;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        namespace admin {
+            /** {@link cases.create} through the admin route. */
+            function create(params: {
+                collectionId: string;
+                appId: string;
+            } & CreateCaseInput): Promise<AdminAppCase>;
+            /** {@link cases.list} through the admin route. */
+            function list(named: {
+                collectionId: string;
+                appId: string;
+            } & CaseListQueryParams): Promise<ListResult<AdminAppCase>>;
+            /** {@link cases.get} through the admin route. */
+            function get(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<AdminAppCase>;
+            /** {@link cases.update} through the admin route. */
+            function update(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & UpdateCaseInput): Promise<AdminAppCase>;
+        }
+        /**
+         * The admin functions or the public ones, by the `isAdmin` the host passed in:
+         * `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is
+         * `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
+         */
+        function adminIf(isAdmin: true): typeof admin;
+        function adminIf(isAdmin: false): typeof cases;
+        function adminIf(isAdmin: boolean): typeof admin | typeof cases;
     }
     namespace threads {
         /**
          * Create a new thread
          * POST /threads
          */
-        function create(collectionId: string, appId: string, input: CreateThreadInput, admin?: boolean): Promise<AppThread>;
+        function create(params: {
+            collectionId: string;
+            appId: string;
+        } & CreateThreadInput): Promise<AppThread>;
         /**
          * List threads with optional query parameters
          * GET /threads
@@ -120,72 +213,138 @@ export declare namespace app {
          * Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in
          * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
          * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`.
-         * `includeDeleted` and `contactId` are for admin calls (`admin = true`) only: the public list
+         * `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list
          * refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50 })
+         * let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
+         *   page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
          * }
          *
          * // The threads with the newest replies, started this month
-         * await app.threads.list(collectionId, appId, {
+         * await app.threads.list({
+         *   collectionId,
+         *   appId,
          *   createdAt: { gte: '2026-11-01T00:00:00Z' },
          *   orderBy: [{ lastReplyAt: 'desc' }],
          * })
          * ```
          */
-        function list(collectionId: string, appId: string, params?: ThreadListQueryParams, admin?: boolean): Promise<ListResult<AppThread>>;
+        function list(named: {
+            collectionId: string;
+            appId: string;
+        } & ThreadListQueryParams): Promise<ListResult<AppThread>>;
         /**
          * Get a single thread by ID
          * GET /threads/:threadId
          */
-        function get(collectionId: string, appId: string, threadId: string, admin?: boolean): Promise<AppThread>;
+        function get(threadId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<AppThread>;
         /**
          * Update a thread
          * PATCH /threads/:threadId
          * Admin can update any field, public (owner) can only update body, tags, data, owner
          */
-        function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput, admin?: boolean): Promise<AppThread>;
+        function update(threadId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & UpdateThreadInput): Promise<AppThread>;
         /**
          * Soft delete a thread
          * DELETE /threads/:threadId
          */
-        function remove(collectionId: string, appId: string, threadId: string, admin?: boolean): Promise<Deleted>;
+        function remove(threadId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<Deleted>;
         /**
          * Add a reply to a thread
          * POST /threads/:threadId/reply
          * Atomically appends to replies array, increments replyCount, updates lastReplyAt
          */
-        function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput, admin?: boolean): Promise<AppThread>;
+        function reply(threadId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & ReplyInput): Promise<AppThread>;
         /**
          * Delete a single reply from a thread by its reply id (moderation).
          * DELETE /threads/:threadId/reply/:replyId
          * Authorised for the reply's author, the proof owner, or a collection admin.
          */
-        function removeReply(collectionId: string, appId: string, threadId: string, replyId: string, admin?: boolean): Promise<AppThread>;
+        function removeReply(replyId: string, params: {
+            collectionId: string;
+            appId: string;
+            threadId: string;
+        }): Promise<AppThread>;
         /**
          * Get aggregate statistics for threads
          * POST /threads/aggregate
          */
-        function aggregate(collectionId: string, appId: string, request: AggregateRequest, admin?: boolean): Promise<AggregateResponse>;
+        function aggregate(params: {
+            collectionId: string;
+            appId: string;
+        } & AggregateRequest): Promise<AggregateResponse>;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        namespace admin {
+            /** {@link threads.create} through the admin route. */
+            function create(params: {
+                collectionId: string;
+                appId: string;
+            } & CreateThreadInput): Promise<AdminAppThread>;
+            /** {@link threads.list} through the admin route. */
+            function list(named: {
+                collectionId: string;
+                appId: string;
+            } & ThreadListQueryParams): Promise<ListResult<AdminAppThread>>;
+            /** {@link threads.get} through the admin route. */
+            function get(threadId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<AdminAppThread>;
+            /** {@link threads.update} through the admin route. */
+            function update(threadId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & UpdateThreadInput): Promise<AdminAppThread>;
+            /** {@link threads.reply} through the admin route. */
+            function reply(threadId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & ReplyInput): Promise<AdminAppThread>;
+        }
+        /**
+         * The admin functions or the public ones, by the `isAdmin` the host passed in:
+         * `app.threads.adminIf(isAdmin).get(…)`. Always admin is `app.threads.admin.get(…)`; always public is
+         * `app.threads.get(…)`. Only functions both have can be called through it. It makes no request.
+         */
+        function adminIf(isAdmin: true): typeof admin;
+        function adminIf(isAdmin: false): typeof threads;
+        function adminIf(isAdmin: boolean): typeof admin | typeof threads;
     }
     namespace records {
         /**
          * Create a new record
          * POST /records
          *
-         * When called on the public endpoint (admin = false) with an anonymous
+         * When called on the public endpoint (not `app.records.admin.create`) with an anonymous
          * caller, and the app's `publicCreate.records.anonymous.edit.editToken`
          * policy is enabled, the response includes a one-time `editToken` string.
          * Store it immediately — it is never returned again.
          *
          * @see {@link updateWithToken} — use the edit token for a follow-up amendment
          */
-        function create(collectionId: string, appId: string, input: CreateRecordInput, admin?: boolean): Promise<CreateRecordResponse>;
+        function create(params: {
+            collectionId: string;
+            appId: string;
+        } & CreateRecordInput): Promise<CreateRecordResponse>;
         /**
          * The standard query on an app's records (admin only): filter, sort, page, count and total in one
          * call, reaching into a record's own fields by path, and following a record to its `product` and
@@ -198,19 +357,27 @@ export declare namespace app {
          *
          * ```typescript
          * // How many work orders by status, and how many units on each
-         * await app.records.query(collectionId, appId, {
+         * await app.records.query({
+         *   collectionId,
+         *   appId,
          *   where: { recordType: 'work_order' },
          *   groupBy: ['data.status'],
          *   aggregates: { orders: { count: true }, units: { sum: 'data.qty' } },
          * })
          * ```
          */
-        function query(collectionId: string, appId: string, body?: StandardQuery): Promise<QueryResult>;
+        function query(params: {
+            collectionId: string;
+            appId: string;
+        } & StandardQuery): Promise<QueryResult>;
         /**
          * What a records query can use: its fields, what each can filter, sort, group or total, and its links.
          * GET /admin/collection/:collectionId/app/:appId/records/query
          */
-        function queryFields(collectionId: string, appId: string): Promise<QueryDescription>;
+        function queryFields(params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<QueryDescription>;
         /**
          * List records with optional query parameters
          * GET /records
@@ -222,19 +389,21 @@ export declare namespace app {
          *
          * Public/owner callers only receive records with `status: "active"`.
          * Admin callers can query all statuses (for example `draft`/`archived`).
-         * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`admin = true`)
+         * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`app.records.admin.list`)
          * only: the public list refuses a parameter it does not read.
          *
          * @example
          * ```typescript
-         * let page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100 })
+         * let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 })
          * console.log(page.items, page.count)
          * while (page.nextCursor) {
-         *   page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100, cursor: page.nextCursor })
+         *   page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor })
          * }
          *
          * // Tips about watering, changed this month, newest change first
-         * await app.records.list(collectionId, appId, {
+         * await app.records.list({
+         *   collectionId,
+         *   appId,
          *   recordType: 'tip',
          *   q: 'watering',
          *   updatedAt: { gte: '2026-11-01T00:00:00Z' },
@@ -242,18 +411,27 @@ export declare namespace app {
          * })
          * ```
          */
-        function list(collectionId: string, appId: string, params?: RecordListQueryParams, admin?: boolean): Promise<ListResult<AppRecord>>;
+        function list(named: {
+            collectionId: string;
+            appId: string;
+        } & RecordListQueryParams): Promise<ListResult<AppRecord>>;
         /**
          * Get a single record by ID
          * GET /records/:recordId
          */
-        function get(collectionId: string, appId: string, recordId: string, admin?: boolean): Promise<AppRecord>;
+        function get(recordId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<AppRecord>;
         /**
          * Update a record
          * PATCH /records/:recordId
          * Admin can update any field, public (owner) can only update data and owner
          */
-        function update(collectionId: string, appId: string, recordId: string, input: UpdateRecordInput, admin?: boolean): Promise<AppRecord>;
+        function update(recordId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & UpdateRecordInput): Promise<AppRecord>;
         /**
          * Amend the `data` zone of a record using an anonymous edit token.
          * PATCH /records/:recordId  (public endpoint, no auth)
@@ -275,7 +453,9 @@ export declare namespace app {
          *
          * @example
          * ```ts
-         * const record = await app.records.create(collectionId, appId, {
+         * const record = await app.records.create({
+         *   collectionId,
+         *   appId,
          *   recordType: 'payment',
          *   visibility: 'public',
          *   data: { amount: 9900, currency: 'USD' },
@@ -284,11 +464,12 @@ export declare namespace app {
          *
          * // Later, once the payment gateway confirms:
          * const updated = await app.records.updateWithToken(
+         *   record.id, {
          *   collectionId,
          *   appId,
-         *   record.id,
-         *   { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
+         *   data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
          *   editToken,
+         * },
          * )
          * ```
          *
@@ -300,28 +481,45 @@ export declare namespace app {
          * | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     |
          * | 404  | `NOT_FOUND`           | Record does not exist                             |
          */
-        function updateWithToken(collectionId: string, appId: string, recordId: string, data: Record<string, unknown>, editToken: string): Promise<AppRecord>;
+        function updateWithToken(recordId: string, params: {
+            collectionId: string;
+            appId: string;
+            data: Record<string, unknown>;
+            editToken: string;
+        }): Promise<AppRecord>;
         /**
          * Soft delete a record
          * DELETE /records/:recordId
          */
-        function remove(collectionId: string, appId: string, recordId: string, admin?: boolean): Promise<Deleted>;
+        function remove(recordId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<Deleted>;
         /**
          * Get aggregate statistics for records
          * POST /records/aggregate
          */
-        function aggregate(collectionId: string, appId: string, request: AggregateRequest, admin?: boolean): Promise<AggregateResponse>;
+        function aggregate(params: {
+            collectionId: string;
+            appId: string;
+        } & AggregateRequest): Promise<AggregateResponse>;
         /**
          * Restore a soft-deleted record.
          * POST /records/:recordId/restore (admin only)
          */
-        function restore(collectionId: string, appId: string, recordId: string): Promise<AppRecord>;
+        function restore(recordId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<AppRecord>;
         /**
          * Upsert a record by ref — creates if no record with that ref exists,
          * otherwise updates. Scope, specificity, and ref are canonicalized on write.
          * POST /records/upsert (admin only)
          */
-        function upsert(collectionId: string, appId: string, input: UpsertRecordInput): Promise<UpsertRecordResponse>;
+        function upsert(params: {
+            collectionId: string;
+            appId: string;
+        } & UpsertRecordInput): Promise<UpsertRecordResponse>;
         /**
          * Match records against a runtime target scope.
          * Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied
@@ -334,29 +532,38 @@ export declare namespace app {
          *
          * @example
          * ```ts
-         * const { items } = await app.records.match(collectionId, appId, {
+         * const { items } = await app.records.admin.match({
+         *   collectionId,
+         *   appId,
          *   target: { productId: 'prod_abc', facets: { tier: ['gold'] } },
          *   strategy: 'best',
          *   recordType: 'nutrition',
-         * }, true);
+         * });
          * const best = items[0] // the single highest-specificity nutrition record
          *
          * // 50 at a time
          * const target = { productId: 'prod_abc' }
-         * let page = await app.records.match(collectionId, appId, { target, limit: 50 })
+         * let page = await app.records.match({ collectionId, appId, target, limit: 50 })
          * while (page.nextCursor) {
-         *   page = await app.records.match(collectionId, appId, { target, limit: 50, cursor: page.nextCursor })
+         *   page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor })
          * }
          * ```
          */
-        function match(collectionId: string, appId: string, input: MatchRecordsInput, admin?: boolean): Promise<MatchResult>;
+        function match(params: {
+            collectionId: string;
+            appId: string;
+        } & MatchRecordsInput): Promise<MatchResult>;
         /**
          * Upsert up to 500 records in a single transaction.
          * Each row is individually error-isolated — a failure on one row does not
          * abort the others.
          * POST /records/bulk-upsert (admin only)
          */
-        function bulkUpsert(collectionId: string, appId: string, records: BulkUpsertItem[]): Promise<BulkUpsertResult>;
+        function bulkUpsert(params: {
+            collectionId: string;
+            appId: string;
+            records: BulkUpsertItem[];
+        }): Promise<BulkUpsertResult>;
         /**
          * Soft-delete records in bulk.
          * Supports two modes:
@@ -368,18 +575,25 @@ export declare namespace app {
          * @example
          * ```ts
          * // Refs mode
-         * await app.records.bulkDelete(collectionId, appId, {
+         * await app.records.bulkDelete({
+         *   collectionId,
+         *   appId,
          *   refs: ['product:prod_abc', 'product:prod_xyz'],
          *   recordType: 'nutrition',
          * });
          *
          * // Scope mode
-         * await app.records.bulkDelete(collectionId, appId, {
+         * await app.records.bulkDelete({
+         *   collectionId,
+         *   appId,
          *   scope: { productId: 'prod_abc' },
          * });
          * ```
          */
-        function bulkDelete(collectionId: string, appId: string, input: BulkDeleteInput): Promise<BulkDeleteResult>;
+        function bulkDelete(params: {
+            collectionId: string;
+            appId: string;
+        } & BulkDeleteInput): Promise<BulkDeleteResult>;
         /**
          * Resolve every applicable record for a product context in one call.
          * Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all
@@ -393,7 +607,9 @@ export declare namespace app {
          *
          * @example
          * ```ts
-         * const { items } = await app.records.resolveAll(collectionId, appId, {
+         * const { items } = await app.records.resolveAll({
+         *   collectionId,
+         *   appId,
          *   context: { productId: 'prod_abc' },
          *   recordType: 'nutrition',
          * })
@@ -401,18 +617,68 @@ export declare namespace app {
          *
          * // 100 at a time
          * const context = { productId: 'prod_abc' }
-         * let page = await app.records.resolveAll(collectionId, appId, { context, limit: 100 })
+         * let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 })
          * while (page.nextCursor) {
-         *   page = await app.records.resolveAll(collectionId, appId, { context, limit: 100, cursor: page.nextCursor })
+         *   page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor })
          * }
          * ```
          */
-        function resolveAll(collectionId: string, appId: string, input: ResolveAllParams, admin?: boolean): Promise<ResolveAllResult>;
+        function resolveAll(params: {
+            collectionId: string;
+            appId: string;
+        } & ResolveAllParams): Promise<ResolveAllResult>;
         /**
          * Preview which products in the collection match a given facetRule.
          * Admin only. Use for live "matches N products" feedback while authoring a rule.
          * POST /records/preview-rule
          */
-        function previewRule(collectionId: string, appId: string, input: PreviewRuleParams): Promise<PreviewRuleResult>;
+        function previewRule(params: {
+            collectionId: string;
+            appId: string;
+        } & PreviewRuleParams): Promise<PreviewRuleResult>;
+        /**
+         * The same calls through the admin route: the business's own view and actions (Studio, an app's
+         * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
+         */
+        namespace admin {
+            /** {@link records.create} through the admin route. */
+            function create(params: {
+                collectionId: string;
+                appId: string;
+            } & CreateRecordInput): Promise<AdminAppRecord>;
+            /** {@link records.list} through the admin route. */
+            function list(named: {
+                collectionId: string;
+                appId: string;
+            } & RecordListQueryParams): Promise<ListResult<AdminAppRecord>>;
+            /** {@link records.get} through the admin route. */
+            function get(recordId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<AdminAppRecord>;
+            /** {@link records.update} through the admin route. */
+            function update(recordId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & UpdateRecordInput): Promise<AdminAppRecord>;
+            /** {@link records.match} through the admin route. */
+            function match(params: {
+                collectionId: string;
+                appId: string;
+            } & MatchRecordsInput): Promise<AdminMatchResult>;
+            /** {@link records.resolveAll} through the admin route. */
+            function resolveAll(params: {
+                collectionId: string;
+                appId: string;
+            } & ResolveAllParams): Promise<AdminResolveAllResult>;
+        }
+        /**
+         * The admin functions or the public ones, by the `isAdmin` the host passed in:
+         * `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is
+         * `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
+         */
+        function adminIf(isAdmin: true): typeof admin;
+        function adminIf(isAdmin: false): typeof records;
+        function adminIf(isAdmin: boolean): typeof admin | typeof records;
     }
 }

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.5  |  Generated: 2026-12-12T16:43:14.667Z
+Version: 3.0.0-alpha.6  |  Generated: 2026-12-12T16:49:53.108Z
 
 This is a concise summary of all available API functions and types.
 
@@ -10199,6 +10199,30 @@ interface PlanIncludes {
 }
 ```
 
+**PlanRenewal** (interface)
+```typescript
+interface PlanRenewal {
+  mode: 'auto' | 'invite' | 'none'
+  renewsOn: { month: number; day: number } | null
+  remindDays?: number[]
+  graceDays?: number
+  firstTerm?: 'part' | 'full'
+  lateJoinMonths?: number
+}
+```
+
+**PlanRenewalInput** (interface)
+```typescript
+interface PlanRenewalInput {
+  mode?: 'invite' | 'none'
+  renewsOn?: { month: number; day: number } | null
+  remindDays?: number[]
+  graceDays?: number
+  firstTerm?: 'part' | 'full'
+  lateJoinMonths?: number
+}
+```
+
 **Plan** (interface)
 ```typescript
 interface Plan {
@@ -10211,6 +10235,7 @@ interface Plan {
   length: PlanLength | null
   grants: PlanGrants
   includes: PlanIncludes
+  renewal: PlanRenewal
   active: boolean
   sort: number
   metadata: Record<string, any>
@@ -10229,6 +10254,7 @@ interface PlanInput {
   length?: PlanLength
   grants?: PlanGrants
   includes?: PlanIncludes
+  renewal?: PlanRenewalInput | null
   active?: boolean
   sort?: number
   metadata?: Record<string, any>
@@ -10265,6 +10291,16 @@ interface PlanPriceInput {
 }
 ```
 
+**PlanFirstTerm** (interface)
+```typescript
+interface PlanFirstTerm {
+  amount?: number
+  endsAt?: string
+  billedFrom?: string
+  prorated?: boolean
+}
+```
+
 **PublicPlan** (interface)
 ```typescript
 interface PublicPlan {
@@ -10275,7 +10311,8 @@ interface PublicPlan {
   term: PlanTerm
   length: PlanLength | null
   level: string | null
-  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>
+  renewal: Pick<PlanRenewal, 'mode' | 'renewsOn'> | null
+  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'> & { firstTerm?: PlanFirstTerm }>
 }
 ```
 
@@ -10317,7 +10354,32 @@ interface MySubscription {
   currentPeriodEnd: string | null
   endsAt: string | null
   pendingPriceId: string | null
-  plan: { id: string; name: string; level: string | null } | null
+  plan: { id: string; name: string; level: string | null; term: PlanTerm } | null
+}
+```
+
+**RenewalOffer** (interface)
+```typescript
+interface RenewalOffer {
+  price: { id: string; amount: number; currency: string; display: string }
+  endsAt: string
+}
+```
+
+**SubscriptionRenewInput** (interface)
+```typescript
+interface SubscriptionRenewInput {
+  priceId?: string
+  successUrl?: string
+  cancelUrl?: string
+}
+```
+
+**SubscriptionExtendInput** (interface)
+```typescript
+interface SubscriptionExtendInput {
+  endsAt?: string
+  note?: string
 }
 ```
 
@@ -10346,6 +10408,8 @@ interface SubscriptionListParams {
   planId?: string
   contactId?: string
   userId?: string
+  endsAfter?: string
+  endsBefore?: string
   limit?: number
   offset?: number
 }
@@ -15588,6 +15652,12 @@ Undo a cancel before the period ends. @throws `NOT_CANCELLING`
 **change**(collectionId: string, subscriptionId: string, priceId: string) → `Promise<MySubscription>`
 Move to another plan's price. Up (a higher-ranked or dearer plan): at once, charging the difference. Down: from the next renewal (`pendingPriceId` until then). @throws `CANNOT_CHANGE`, `NOT_FOUND`
 
+**renewal**(collectionId: string, subscriptionId: string) → `Promise<RenewalOffer | null>`
+What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be renewed (it renews by itself, is a one-off, or ended too long ago). For the manage page's Renew button.
+
+**renew**(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}) → `Promise<SubscriptionStartResult>`
+Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing is lost); after the end, within the plan's grace, it starts again. The membership is renewed once Stripe confirms the payment (`subscription.renewed`). ```typescript const offer = await memberships.renewal(collectionId, sub.id) if (offer) { const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` }) location.href = checkoutUrl } ```
+
 **billingLink**(collectionId: string, subscriptionId: string, returnUrl: string) → `Promise<`
 Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING`
 
@@ -15645,6 +15715,9 @@ Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`
 
 **end**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
 End now. A paid one is stopped in Stripe at once (no refund is made here).
+
+**extend**(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}) → `Promise<PlanSubscription>`
+Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its plan, or to `endsAt`. Not for one that renews by card. `subscription.renewed` goes out.
 
 **reapply**(collectionId: string, subscriptionId: string) → `Promise<`
 Re-apply what the plan grants now (after the plan's grants were changed).

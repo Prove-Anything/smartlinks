@@ -2,7 +2,7 @@ import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSea
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export declare namespace contact {
+export declare namespace contacts {
     /**
      * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
      * POST /admin/collection/:collectionId/contacts/query
@@ -12,11 +12,11 @@ export declare namespace contact {
      * contacts are never returned.
      *
      * ```typescript
-     * await contact.query(collectionId, {
+     * await contacts.query(collectionId, {
      *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
      *   select: ['contactId', 'firstName', 'email'], count: true,
      * })
-     * await contact.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
+     * await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
      * ```
      */
     function query(collectionId: string, body?: StandardQuery): Promise<QueryResult>;
@@ -28,14 +28,14 @@ export declare namespace contact {
     function create(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>;
     /**
      * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
-     * deleted contacts. For filters, sorting and totals use `contact.query` or `contact.search`.
+     * deleted contacts. For filters, sorting and totals use `contacts.query` or `contacts.search`.
      * GET /admin/collection/:collectionId/contacts
      *
      * @example
      * ```typescript
-     * let page = await contact.list('coll_123', { limit: 50 })
+     * let page = await contacts.list('coll_123', { limit: 50 })
      * page.items // Contact[]
-     * while (page.nextCursor) page = await contact.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
      * ```
      */
     function list(collectionId: string, params?: ListOptions & {
@@ -49,12 +49,12 @@ export declare namespace contact {
      *
      * @example
      * ```typescript
-     * let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
+     * let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
      * page.items // Contact[]
-     * if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
+     * if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
      *
      * // Contacts created in November
-     * await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
+     * await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
      * ```
      */
     function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>;
@@ -63,7 +63,7 @@ export declare namespace contact {
     }): Promise<ContactResponse>;
     function update(collectionId: string, contactId: string, data: ContactUpdateRequest): Promise<ContactResponse>;
     function remove(collectionId: string, contactId: string): Promise<Deleted>;
-    function lookup(collectionId: string, params: {
+    function resolve(collectionId: string, params: {
         email?: string;
         phone?: string;
     }): Promise<ContactResponse>;
@@ -86,9 +86,9 @@ export declare namespace contact {
      *
      * @example
      * ```typescript
-     * import { contact, evaluateConditions } from '@proveanything/smartlinks'
+     * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
      *
-     * const schema = await contact.publicGetSchema(collectionId)
+     * const schema = await contacts.publicGetSchema(collectionId)
      *
      * for (const fieldId of schema.fieldOrder) {
      *   const property = schema.schema.properties[fieldId]
@@ -116,13 +116,13 @@ export declare namespace contact {
      *
      * @example
      * ```typescript
-     * const { items: pairs } = await contact.findDuplicates(collectionId)
+     * const { items: pairs } = await contacts.listDuplicates(collectionId)
      * for (const pair of pairs) {
-     *   await contact.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
+     *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
      * }
      * ```
      */
-    function findDuplicates(collectionId: string, params?: ListOptions): Promise<ContactDuplicatesResponse>;
+    function listDuplicates(collectionId: string, params?: ListOptions): Promise<ContactDuplicatesResponse>;
     /**
      * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
      * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
@@ -150,10 +150,10 @@ export declare namespace contact {
      * ```typescript
      * let contactId: string
      * try {
-     *   contactId = (await contact.linkLogin(collectionId, userId)).contactId
+     *   contactId = (await contacts.linkLogin(collectionId, userId)).contactId
      * } catch (err) {
      *   if (err.statusCode !== 404) throw err
-     *   contactId = (await contact.create(collectionId, { userId, source: 'my-service' })).contactId
+     *   contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId
      * }
      * ```
      */

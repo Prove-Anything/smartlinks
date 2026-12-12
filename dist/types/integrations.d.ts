@@ -304,19 +304,66 @@ export interface InstalledConnector {
     channel: string;
     version: string | null;
     connector: import('./appManifest.js').AppConnectorDeclaration;
-    /** Non-secret Connect-form values + installation settings. */
+    /** Non-secret Connect-form values + installation settings, and the connected account (OAuth connectors). */
     installation: {
         connection: Record<string, unknown>;
         settings: Record<string, unknown>;
+        oauth: import('./appManifest.js').ConnectorOAuthStatus;
     };
     /** Each secret the Connect form declares: whether it is set (+ masked hint). Never a value. */
     secrets: Record<string, {
         set: boolean;
         hint?: string | null;
     }>;
+    /** For a connector that signs in with OAuth: which app signs people in. Absent otherwise. */
+    oauthApp?: ConnectorOAuthApp;
+}
+/**
+ * Which OAuth app signs people in to a connector's provider. A provider only issues sign-ins to an app
+ * registered with it:
+ * - `own`: the business's own app (client id + secret it registered with the provider, saved with
+ *   `setConnectorOAuthApp`). Wins over SmartLinks' app.
+ * - `platform`: SmartLinks' own app for the provider.
+ * - `none`: connecting needs the business's own app first; register one with the provider using
+ *   `redirectUrl`, then save it. `startConnectorConnect` answers 409 `OAUTH_APP_REQUIRED` until then.
+ */
+export interface ConnectorOAuthApp {
+    source: 'own' | 'platform' | 'none';
+    /** The provider, e.g. 'xero'. */
+    provider: string;
+    /** The redirect (callback) address to register with the provider. */
+    redirectUrl: string | null;
+    /** The scopes sign-in asks for (the business's own, else the connector's). */
+    scopes: string[];
+    /** A masked hint of the saved client id (own apps only). Never the secret. */
+    clientIdHint?: string | null;
+    savedAt?: string | null;
+    savedBy?: string | null;
+}
+/** The business's own OAuth app for a connector's provider. */
+export interface SaveConnectorOAuthAppInput {
+    clientId: string;
+    /** Needed the first time; leave out later to keep the saved one. Never returned. */
+    clientSecret?: string;
+    /** Scopes to ask for; defaults to the connector's. A list or a comma/space separated string. */
+    scopes?: string[] | string;
+}
+/**
+ * A session to open the provider's sign-in with, for a connector whose `connection.auth.method` is
+ * 'oauth2'. Open it with the sign-in service's frontend SDK (`@nangohq/frontend`):
+ * `new Nango({ host, connectSessionToken: sessionToken }).auth(integration)`, then pass the
+ * connection id it returns to `completeConnectorConnect`.
+ */
+export interface ConnectorConnectSession {
+    sessionToken: string;
+    expiresAt: string | null;
+    /** The integration key to open, e.g. 'xero'. */
+    integration: string;
+    /** The public sign-in host (our own domain). */
+    host: string;
 }
 export interface SaveConnectorInstallationInput {
-    /** Non-secret fields only; secret fields are set with `secrets.put` for the connector's appId. */
+    /** Non-secret fields only; secret fields are set with `secrets.setValue` for the connector's appId. */
     connection?: Record<string, unknown>;
     settings?: Record<string, unknown>;
 }

@@ -1,4 +1,4 @@
-import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
+import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 export declare namespace integrations {
@@ -153,11 +153,48 @@ export declare namespace integrations {
      */
     function listConnectors(collectionId: string): Promise<ListResult<InstalledConnector>>;
     /** Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation */
-    function saveConnectorInstallation(collectionId: string, appId: string, input: SaveConnectorInstallationInput): Promise<{
+    function setConnectorInstallation(collectionId: string, appId: string, input: SaveConnectorInstallationInput): Promise<{
         installation: {
             connection: Record<string, unknown>;
             settings: Record<string, unknown>;
         };
+    }>;
+    /**
+     * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+     * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+     * on the existing connection. POST /integrations/connectors/:appId/connect
+     */
+    function startConnectorConnect(collectionId: string, appId: string, opts?: {
+        reconnect?: boolean;
+    }): Promise<ConnectorConnectSession>;
+    /**
+     * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+     * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+     */
+    function completeConnectorConnect(collectionId: string, appId: string, connectionId: string): Promise<{
+        installation: InstalledConnector['installation'];
+    }>;
+    /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+    function disconnectConnector(collectionId: string, appId: string): Promise<{
+        installation: InstalledConnector['installation'];
+    }>;
+    /**
+     * Save the business's own OAuth app for a connector's provider: the client id and secret it
+     * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+     * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+     * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+     */
+    function setConnectorOAuthApp(collectionId: string, appId: string, input: SaveConnectorOAuthAppInput): Promise<{
+        installation: InstalledConnector['installation'];
+        oauthApp: ConnectorOAuthApp;
+    }>;
+    /**
+     * Remove the business's own OAuth app (and an account connected through it).
+     * DELETE /integrations/connectors/:appId/oauth-app
+     */
+    function removeConnectorOAuthApp(collectionId: string, appId: string): Promise<{
+        installation: InstalledConnector['installation'];
+        oauthApp: ConnectorOAuthApp;
     }>;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →

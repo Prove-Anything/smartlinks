@@ -75,6 +75,9 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
   
 - `queryParams` (optional) - Additional query parameters object
 
+- `version` (optional) - A collection version's code. Adds `?v=<code>`, for a second link to the same
+  product that opens something different (see [versions.md](versions.md)). Leave out for the default version
+
 - `pathOnly` (optional, default: `false`) - Return only the path without domain  
   Set to `true` to get `/c/abc/prod` instead of `https://domain.com/c/abc/prod`
 - `customDomain` (optional) - Override custom-domain detection. When a collection is
@@ -609,7 +612,7 @@ Status types:
   - `isAuthentic` is true for both a fresh tap and a rescan. Use `isRescan` (authentic but `status === 'rescan'`) to suppress "first scan" celebration UX without treating the tag as fake
 
 #### Version Conditions
-Show different things for different links to the same product: for example one QR code that shows the marketing page and one that doesn't.
+Show different things for different links to the same product: for example two GS1 Digital Links for one bottle, one that shows the marketing page and one that doesn't. The whole feature (why, defining versions, building the links) is in [versions.md](versions.md).
 
 A collection defines its **versions** (`collection.versions`, a `title` and a `code` each). A link or QR code made for a version carries the code as `?v=<code>`; a link with no `v` is the **default version**. A version rule passes or fails by the version on the link the visitor arrived on.
 
@@ -694,7 +697,7 @@ const show = await utils.validateCondition({
 })
 
 // Admin: list, create, change, remove
-const { items: all } = await conditions.list('col1', true)
+const { items: all } = await conditions.admin.list('col1')
 await conditions.create('col1', { title: 'UK only', type: 'and', conditions: [{ type: 'country', countries: ['GB'], contains: true }] })
 ```
 

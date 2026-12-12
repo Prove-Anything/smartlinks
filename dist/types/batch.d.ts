@@ -37,7 +37,7 @@ export interface BatchUpdateRequest {
     [key: string]: any;
 }
 /**
- * Options for `batch.searchInCollection`. `limit` is how many it returns (100 unless you say); when
+ * Options for `batches.searchInCollection`. `limit` is how many it returns (100 unless you say); when
  * there are more, pass the answer's `nextCursor` back as `cursor`.
  */
 export interface SearchBatchesRequest extends ListOptions {

@@ -2,7 +2,7 @@ import { CollectionWidgetsResponse, GetCollectionWidgetsOptions } from "../types
 import type { AppsConfigResponse } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { GetWidgetInstanceOptions, WidgetInstance, WidgetInstanceSummary, SystemBlock } from "../types/appConfiguration.js";
-import type { Deleted } from "../types/common.js";
+import type { Deleted, Public } from "../types/common.js";
 /**
  * Options for collection/product-scoped app configuration.
  * This data is set by admins and applies to all users within the scope.
@@ -20,11 +20,6 @@ export type AppConfigOptions = {
     batchId?: string;
     /** Item ID - required for getDataItem/removeDataItem */
     itemId?: string;
-    /**
-     * Use admin endpoints instead of public.
-     * This selects which endpoint is called; it does not by itself make root-level config fields private.
-     */
-    admin?: boolean;
     /**
      * Configuration object for setConfig.
      * For admin-only values in app config, store them under a top-level `admin` object.
@@ -98,7 +93,7 @@ export declare namespace userAppData {
      * await userAppData.removeConfig('allergy-tracker');
      * ```
      */
-    function removeConfig(appId: string): Promise<void>;
+    function removeConfig(appId: string): Promise<Deleted>;
     /**
      * List the user's data items for an app, a page at a time.
      *
@@ -180,7 +175,6 @@ export declare namespace userAppData {
  *   appId: 'warranty-portal',
  *   collectionId: 'my-collection',
  *   productId: 'product-123',
- *   admin: true,
  *   config: { warrantyPeriod: 24 }
  * });
  *
@@ -197,7 +191,7 @@ export declare namespace appConfiguration {
     * Get app configuration for a collection/product scope.
     * Public reads return the public view of the config. If the stored config contains a
     * top-level `admin` object, that block is omitted from public responses and included
-    * when `opts.admin === true`.
+    * when read with `appConfiguration.admin.getConfig`.
      *
      * @param opts - Configuration options including appId and scope (collectionId, productId, etc.)
      * @returns The configuration object
@@ -210,7 +204,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function getConfig<T = any>(opts: AppConfigOptions): Promise<T>;
+    function getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>>;
     /**
      * Resolve a configured widget instance by ID from an app's stored config.
      * This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`.
@@ -258,7 +252,6 @@ export declare namespace appConfiguration {
      * await appConfiguration.setConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
-     *   admin: true,
      *   config: { warrantyPeriod: 24, supportEmail: 'support@example.com' }
      * });
      * ```
@@ -275,7 +268,6 @@ export declare namespace appConfiguration {
      * await appConfiguration.removeConfig({
      *   appId: 'warranty-portal',
      *   collectionId: 'my-collection',
-     *   admin: true
      * });
      * ```
      */
@@ -325,7 +317,7 @@ export declare namespace appConfiguration {
      * });
      * ```
      */
-    function getDataItem<T = any>(opts: AppConfigOptions): Promise<T>;
+    function getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>;
     /**
       * Set/create a keyed data item within a scope.
      * Requires admin authentication.
@@ -346,7 +338,6 @@ export declare namespace appConfiguration {
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
-     *   admin: true,
      *   data: { id: 'manual-1', title: 'User Manual', url: 'https://...' }
      * });
      * ```
@@ -364,12 +355,36 @@ export declare namespace appConfiguration {
      *   appId: 'product-docs',
      *   collectionId: 'my-collection',
      *   productId: 'product-123',
-     *   admin: true,
      *   itemId: 'manual-1'
      * });
      * ```
      */
     function removeDataItem(opts: AppConfigOptions): Promise<Deleted>;
+    /**
+     * The business's reads of app configuration: the admin route, which also returns the config's `admin`
+     * block (left out of the public read) and data items the public can't see. Writing and deleting are always
+     * the business's: {@link setConfig}, {@link removeConfig}, {@link setDataItem}, {@link removeDataItem}.
+     */
+    namespace admin {
+        /** The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. */
+        function getConfig<T = any>(opts: AppConfigOptions): Promise<T>;
+        /** One widget instance from the business's view of the config. Takes what the public call takes. */
+        function getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>;
+        /** Every widget instance in the business's view of the config. */
+        function listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>;
+        /** The app's data items as the business sees them. Takes what {@link listData} takes. */
+        function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>;
+        /** One data item as the business sees it. Takes what {@link getDataItem} takes. */
+        function getDataItem<T = any>(opts: AppConfigOptions): Promise<T>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is
+     * `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof appConfiguration;
+    function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration;
     /**
      * Fetches ALL widget data (manifests + bundle files) for a collection in one call.
      * Returns everything needed to render widgets with zero additional requests.
@@ -403,7 +418,9 @@ export declare namespace appConfiguration {
      * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
      * ```
      */
-    function listWidgets(collectionId: string, options?: GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>;
+    function listWidgets(params: {
+        collectionId: string;
+    } & GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>;
     /**
      * Resolve whether a feature flag is on, applying the `accountType` default:
      * `enterprise` accounts default every flag to **on** unless `features[flag]`
@@ -429,14 +446,14 @@ export declare namespace appConfiguration {
      * Fetch the collection's app catalog + `appConfig` entitlements data in one
      * call — installed modules (`apps`), resolved entitlements (`system.features`,
      * `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config`
-     * (`collection.getAppsConfig()`), which now carries both; there's no need to
+     * (`collections.getAppsConfig()`), which now carries both; there's no need to
      * separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for
      * public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated
      * calls across a page/session are cheap; pass `force` to bypass the cache
      * after a mutation (e.g. after `entitlements-reconcile`).
      *
      * For admin-only data (`systemPrivate`), use
-     * `appConfiguration.getConfig({ collectionId, appId: 'appConfig', admin: true })`
+     * `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })`
      * directly — this endpoint is public-only and never returns it.
      *
      * See docs/appConfig.md for the full contract.
@@ -465,12 +482,14 @@ export declare namespace appConfiguration {
      *
      * @example
      * ```typescript
-     * if (await appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) {
+     * if (await appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) {
      *   enableCustomDomainUI();
      * }
      * ```
      */
-    function isFeatureEnabled(collectionId: string, flag: string, options?: {
+    function isFeatureEnabled(flag: string, params: {
+        collectionId: string;
+    } & {
         force?: boolean;
     }): Promise<boolean>;
     /**
@@ -482,16 +501,18 @@ export declare namespace appConfiguration {
      * @example
      * ```typescript
      * // Warm the cache once, e.g. in a top-level effect:
-     * useEffect(() => { appConfiguration.isFeatureEnabled(collectionId, 'custom_domain') }, [collectionId]);
+     * useEffect(() => { appConfiguration.isFeatureEnabled('custom_domain', { collectionId }) }, [collectionId]);
      *
      * // Elsewhere, read synchronously without an await:
-     * const enabled = appConfiguration.isFeatureEnabledSync(collectionId, 'custom_domain');
+     * const enabled = appConfiguration.isFeatureEnabledSync('custom_domain', { collectionId });
      * if (enabled === undefined) {
      *   // not warmed yet — fall back to a loading state or the async version
      * }
      * ```
      */
-    function isFeatureEnabledSync(collectionId: string, flag: string): boolean | undefined;
+    function isFeatureEnabledSync(flag: string, params: {
+        collectionId: string;
+    }): boolean | undefined;
     /**
      * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
      * key is on — only an explicit `false` is off. This is "does this business use it", not "does the
@@ -507,12 +528,16 @@ export declare namespace appConfiguration {
      *
      * @example
      * ```typescript
-     * if (await appConfiguration.isEnabled(collectionId, 'products')) showProductsMenu();
+     * if (await appConfiguration.isEnabled('products', { collectionId })) showProductsMenu();
      * ```
      */
-    function isEnabled(collectionId: string, key: string, options?: {
+    function isEnabled(key: string, params: {
+        collectionId: string;
+    } & {
         force?: boolean;
     }): Promise<boolean>;
     /** Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load. */
-    function isEnabledSync(collectionId: string, key: string): boolean | undefined;
+    function isEnabledSync(key: string, params: {
+        collectionId: string;
+    }): boolean | undefined;
 }

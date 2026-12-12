@@ -7,8 +7,8 @@ import { listQuery } from "../list.js";
  * Group scanned tags, proofs, or serial numbers into orders with flexible metadata.
  * Designed for fulfillment, shipping, batch processing, and audit trails.
  */
-export var order;
-(function (order) {
+export var orders;
+(function (orders) {
     /**
      * Create a new order with items.
      *
@@ -19,7 +19,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const order = await order.create('coll_123', {
+     * const order = await orders.create('coll_123', {
      *   orderRef: 'ORD-12345',
      *   customerId: 'CUST-789',
      *   items: [
@@ -39,7 +39,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders`;
         return post(path, data);
     }
-    order.create = create;
+    orders.create = create;
     /**
      * Get a single order by ID.
      *
@@ -52,11 +52,11 @@ export var order;
      * @example
      * ```typescript
      * // Get order without items (faster)
-     * const order = await order.get('coll_123', 'order_abc123')
+     * const order = await orders.get('coll_123', 'order_abc123')
      * console.log(`Order has ${order.itemCount} items`)
      *
      * // Get order with items
-     * const orderWithItems = await order.get('coll_123', 'order_abc123', { includeItems: true })
+     * const orderWithItems = await orders.get('coll_123', 'order_abc123', { includeItems: true })
      * console.log(orderWithItems.items) // Items array available
      * ```
      */
@@ -68,7 +68,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}${query ? `?${query}` : ''}`;
         return request(path);
     }
-    order.get = get;
+    orders.get = get;
     /**
      * Update order status or metadata.
      * Items are managed separately via addItems/removeItems.
@@ -81,7 +81,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const updated = await order.update('coll_123', 'order_abc123', {
+     * const updated = await orders.update('coll_123', 'order_abc123', {
      *   status: 'shipped',
      *   metadata: {
      *     trackingNumber: '1Z999AA10123456784',
@@ -94,7 +94,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`;
         return put(path, data);
     }
-    order.update = update;
+    orders.update = update;
     /**
      * Delete an order and all its items (cascade delete).
      *
@@ -105,14 +105,14 @@ export var order;
      *
      * @example
      * ```typescript
-     * await order.remove('coll_123', 'order_abc123')
+     * await orders.remove('coll_123', 'order_abc123')
      * ```
      */
     async function remove(collectionId, orderId) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`;
         return del(path);
     }
-    order.remove = remove;
+    orders.remove = remove;
     /**
      * List orders for a collection with optional filters, a page at a time (default 100).
      * Orders are returned in descending order by createdAt (newest first).
@@ -125,29 +125,29 @@ export var order;
      * @example
      * ```typescript
      * // The first page of orders (without items for better performance)
-     * const { items } = await order.list('coll_123')
+     * const { items } = await orders.list('coll_123')
      *
      * // List with filters, page by page
-     * let page = await order.list('coll_123', { status: 'pending', limit: 50 })
+     * let page = await orders.list('coll_123', { status: 'pending', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await order.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
+     *   page = await orders.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
      * }
      *
      * // Filter by customer with items
-     * const customerOrders = await order.list('coll_123', {
+     * const customerOrders = await orders.list('coll_123', {
      *   customerId: 'CUST-789',
      *   expand: ['items']
      * })
      *
      * // Purchase orders from one supplier
-     * const purchases = await order.list('coll_123', { direction: 'purchase', partyId: supplierId })
+     * const purchases = await orders.list('coll_123', { direction: 'purchase', partyId: supplierId })
      * ```
      */
     async function list(collectionId, params) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders${listQuery(params)}`;
         return request(path);
     }
-    order.list = list;
+    orders.list = list;
     /**
      * Get items from an order with pagination support.
      * Use this for orders with many items instead of `expand: ['items']`.
@@ -161,11 +161,11 @@ export var order;
      * @example
      * ```typescript
      * // Get first page of items
-     * const page1 = await order.listItems('coll_123', 'order_abc123', { limit: 100 })
+     * const page1 = await orders.listItems('coll_123', 'order_abc123', { limit: 100 })
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await order.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+     *   const page2 = await orders.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
      * }
      * ```
      */
@@ -173,7 +173,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items${listQuery(params)}`;
         return request(path);
     }
-    order.listItems = listItems;
+    orders.listItems = listItems;
     /**
      * Add additional items to an existing order.
      *
@@ -185,7 +185,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const updated = await order.addItems('coll_123', 'order_abc123', {
+     * const updated = await orders.addItems('coll_123', 'order_abc123', {
      *   items: [
      *     { itemType: 'tag', itemId: 'TAG003' },
      *     { itemType: 'proof', itemId: 'proof_xyz' }
@@ -198,7 +198,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`;
         return post(path, data);
     }
-    order.addItems = addItems;
+    orders.addItems = addItems;
     /**
      * Remove specific items from an order.
      *
@@ -210,7 +210,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const updated = await order.removeItems('coll_123', 'order_abc123', {
+     * const updated = await orders.removeItems('coll_123', 'order_abc123', {
      *   itemIds: ['item_001', 'item_002']
      * })
      * ```
@@ -222,14 +222,14 @@ export var order;
      * @example
      * ```typescript
      * // 20 more caps arrived against a purchase order line
-     * await order.lineDone('coll_123', orderId, lineId, 20)
+     * await orders.lineDone('coll_123', orderId, lineId, 20)
      * ```
      */
     async function lineDone(collectionId, orderId, itemId, by) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/done`;
         return post(path, { by });
     }
-    order.lineDone = lineDone;
+    orders.lineDone = lineDone;
     async function removeItems(collectionId, orderId, data) {
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`;
         // DELETE with body requires requestWithOptions since del() doesn't send body
@@ -239,7 +239,7 @@ export var order;
             body: JSON.stringify(data)
         });
     }
-    order.removeItems = removeItems;
+    orders.removeItems = removeItems;
     function validateOrderQuery(data) {
         const query = data.query;
         if (!query)
@@ -261,7 +261,7 @@ export var order;
      * @example
      * ```typescript
      * // Find pending orders created in January 2026, newest first
-     * const result = await order.query('coll_123', {
+     * const result = await orders.query('coll_123', {
      *   query: { status: 'pending' },
      *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
      *   orderBy: [{ createdAt: 'desc' }],
@@ -271,7 +271,7 @@ export var order;
      *
      * // The next page: the same query with the cursor
      * if (result.nextCursor) {
-     *   const next = await order.query('coll_123', {
+     *   const next = await orders.query('coll_123', {
      *     query: { status: 'pending' },
      *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
      *     orderBy: [{ createdAt: 'desc' }],
@@ -281,7 +281,7 @@ export var order;
      * }
      *
      * // Find orders with specific metadata and item count, with their items
-     * const highPriority = await order.query('coll_123', {
+     * const highPriority = await orders.query('coll_123', {
      *   query: {
      *     metadata: { priority: 'high' },
      *     minItemCount: 10,
@@ -291,7 +291,7 @@ export var order;
      * })
      *
      * // Find orders containing a specific product batch
-     * const batchOrders = await order.query('coll_123', {
+     * const batchOrders = await orders.query('coll_123', {
      *   query: {
      *     productId: 'prod_789',
      *     batchId: 'BATCH-2024-001'
@@ -300,7 +300,7 @@ export var order;
      * })
      *
      * // Find an order containing one of several specific items
-     * const matched = await order.query('coll_123', {
+     * const matched = await orders.query('coll_123', {
      *   query: {
      *     items: [
      *       { itemType: 'tag', itemId: 'TAG001' },
@@ -316,7 +316,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`;
         return post(path, data);
     }
-    order.query = query;
+    orders.query = query;
     /**
      * Get reports and aggregations for orders.
      * Provides analytics grouped by status, customer, product, date, etc.
@@ -329,14 +329,14 @@ export var order;
      * @example
      * ```typescript
      * // Get order counts by status
-     * const statusReport = await order.reports('coll_123', {
+     * const statusReport = await orders.reports('coll_123', {
      *   groupByStatus: true
      * })
      * console.log(statusReport.ordersByStatus)
      * // { pending: 45, shipped: 123, completed: 789 }
      *
      * // Get comprehensive analytics
-     * const fullReport = await order.reports('coll_123', {
+     * const fullReport = await orders.reports('coll_123', {
      *   groupByStatus: true,
      *   groupByProduct: true,
      *   includeItemStats: true,
@@ -345,7 +345,7 @@ export var order;
      * console.log(fullReport.itemStats?.avgItemsPerOrder)
      *
      * // Get top 10 customers by order count
-     * const topCustomers = await order.reports('coll_123', {
+     * const topCustomers = await orders.reports('coll_123', {
      *   groupByCustomer: true,
      *   topN: 10
      * })
@@ -381,7 +381,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/reports${query ? `?${query}` : ''}`;
         return request(path);
     }
-    order.reports = reports;
+    orders.reports = reports;
     /**
      * Get comprehensive scan analytics for all tags in an order.
      * Returns scan counts, timestamps, locations, devices, and per-tag summaries.
@@ -393,7 +393,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const analytics = await order.getAnalytics('coll_123', 'order_abc123')
+     * const analytics = await orders.getAnalytics('coll_123', 'order_abc123')
      *
      * if (analytics.analytics) {
      *   console.log(`Total scans: ${analytics.analytics.totalScans}`)
@@ -411,7 +411,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}`;
         return post(path, {});
     }
-    order.getAnalytics = getAnalytics;
+    orders.getAnalytics = getAnalytics;
     /**
      * Get chronological timeline of all scan events for an order's tags.
      * Supports filtering by date range and admin/customer scans.
@@ -426,17 +426,17 @@ export var order;
      * @example
      * ```typescript
      * // The first page of scan events
-     * let timeline = await order.listTimeline('coll_123', 'order_abc123')
+     * let timeline = await orders.listTimeline('coll_123', 'order_abc123')
      *
      * timeline.items.forEach(event => {
      *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
      * })
      *
      * // The next page
-     * if (timeline.nextCursor) timeline = await order.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+     * if (timeline.nextCursor) timeline = await orders.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
      *
      * // Get admin scans only from last week
-     * const adminScans = await order.listTimeline('coll_123', 'order_abc123', {
+     * const adminScans = await orders.listTimeline('coll_123', 'order_abc123', {
      *   isAdmin: true,
      *   from: '2026-02-01T00:00:00Z',
      *   limit: 500
@@ -447,7 +447,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/timeline`;
         return post(path, params || {});
     }
-    order.listTimeline = listTimeline;
+    orders.listTimeline = listTimeline;
     /**
      * Get location-based scan history for an order's tags.
      * Shows where the order's tags have been scanned.
@@ -461,7 +461,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * let locations = await order.listLocationHistory('coll_123', 'order_abc123', {
+     * let locations = await orders.listLocationHistory('coll_123', 'order_abc123', {
      *   limit: 100
      * })
      *
@@ -471,7 +471,7 @@ export var order;
      *
      * // The next page
      * if (locations.nextCursor) {
-     *   locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+     *   locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
      * }
      * ```
      */
@@ -479,7 +479,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/locations`;
         return post(path, params || {});
     }
-    order.listLocationHistory = listLocationHistory;
+    orders.listLocationHistory = listLocationHistory;
     /**
      * Get analytics summary for multiple orders at once.
      * Efficient way to retrieve scan data for many orders.
@@ -491,7 +491,7 @@ export var order;
      *
      * @example
      * ```typescript
-     * const bulk = await order.getBulkAnalytics('coll_123', {
+     * const bulk = await orders.getBulkAnalytics('coll_123', {
      *   orderIds: ['order_1', 'order_2', 'order_3'],
      *   from: '2026-01-01T00:00:00Z'
      * })
@@ -507,7 +507,7 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/bulk`;
         return post(path, data);
     }
-    order.getBulkAnalytics = getBulkAnalytics;
+    orders.getBulkAnalytics = getBulkAnalytics;
     /**
      * Get collection-wide analytics summary across all orders.
      * Returns daily scan counts and admin activity overview.
@@ -520,7 +520,7 @@ export var order;
      * @example
      * ```typescript
      * // Get all-time collection summary
-     * const summary = await order.getCollectionSummary('coll_123')
+     * const summary = await orders.getCollectionSummary('coll_123')
      *
      * console.log(`Admin activity count: ${summary.adminActivity.count}`)
      * console.log('Scans by day:')
@@ -529,7 +529,7 @@ export var order;
      * })
      *
      * // Get summary for last 30 days
-     * const recentSummary = await order.getCollectionSummary('coll_123', {
+     * const recentSummary = await orders.getCollectionSummary('coll_123', {
      *   from: '2026-01-08T00:00:00Z',
      *   to: '2026-02-08T00:00:00Z'
      * })
@@ -539,5 +539,5 @@ export var order;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/summary`;
         return post(path, params || {});
     }
-    order.getCollectionSummary = getCollectionSummary;
-})(order || (order = {}));
+    orders.getCollectionSummary = getCollectionSummary;
+})(orders || (orders = {}));

@@ -27,6 +27,7 @@
 // installed release regardless.
 import { post, request, getAppContext, getAppChannel } from "../http.js";
 import { readContext } from "../context.js";
+import { pickAdmin } from "../adminIf.js";
 // 'preview' = the app's in-progress server code inside Forge's preview (needs the preview pass Forge
 // puts in the context as `slPreview`; SmartLinks refuses preview calls without it).
 const CHANNELS = ['dev', 'alpha', 'beta', 'stable', 'preview'];
@@ -89,11 +90,11 @@ export var functions;
      * `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`.
      * Every HTTP method the function declares works there, with the raw body for signature checks.
      * Pass the collection (or its siteHost). This address is for public/integration calls; signed-in
-     * calls from your app keep using {@link call} / {@link callAdmin}, so the user's SmartLinks session
+     * calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session
      * never goes to a tenant hostname.
      *
      * @example
-     * const col = await SL.collection.get(collectionId)
+     * const col = await SL.collections.get(collectionId)
      * const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' })
      * // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
      */
@@ -101,7 +102,7 @@ export var functions;
         var _a, _b;
         const host = opts.host || (typeof collection === 'string' ? collection : collection && collection.siteHost);
         if (!host)
-            throw new Error('functions.siteUrl: the collection has no siteHost (fetch it with SL.collection.get)');
+            throw new Error('functions.siteUrl: the collection has no siteHost (fetch it with SL.collections.get)');
         const app = (_a = opts.appId) !== null && _a !== void 0 ? _a : getAppContext();
         if (!app)
             throw new Error('functions.siteUrl: appId required (pass it, or initializeApi({ appId }))');
@@ -126,14 +127,6 @@ export var functions;
     }
     functions.call = call;
     /**
-     * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
-     * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
-     */
-    async function callAdmin(collectionId, name, body = {}, opts = {}) {
-        return post(fnPath('admin', collectionId, name, opts), body);
-    }
-    functions.callAdmin = callAdmin;
-    /**
      * List the public functions available for a collection (discovery). Scoped to one app when an
      * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
      * Always whole: it takes no `limit` or `cursor`.
@@ -145,4 +138,20 @@ export var functions;
         return request(withPreviewPass(`${appBase('public', collectionId, opts)}/functions`, ch, app));
     }
     functions.list = list;
+    /** The business's server functions: surface `'admin'`, called with an admin session. */
+    let admin;
+    (function (admin) {
+        /**
+         * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
+         * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
+         */
+        async function call(collectionId, name, body = {}, opts = {}) {
+            return post(fnPath('admin', collectionId, name, opts), body);
+        }
+        admin.call = call;
+    })(admin = functions.admin || (functions.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('functions', isAdmin, admin, functions);
+    }
+    functions.adminIf = adminIf;
 })(functions || (functions = {}));

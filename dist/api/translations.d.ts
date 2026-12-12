@@ -60,6 +60,6 @@ export declare namespace translations {
     /** Admin: the site's translation rules (brief, notes per language, required terms). */
     function rules(collectionId: string): Promise<TranslationRules>;
     /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-    function saveRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules>;
+    function setRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules>;
     function clearLocalCache(collectionId?: string): Promise<void>;
 }

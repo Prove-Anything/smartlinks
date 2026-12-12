@@ -37,8 +37,8 @@ export var adminCards;
     }
     adminCards.refresh = refresh;
     /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
-    async function saveLayout(collectionId, layout) {
+    async function setLayout(collectionId, layout) {
         return put(`${base(collectionId)}/layout`, layout);
     }
-    adminCards.saveLayout = saveLayout;
+    adminCards.setLayout = setLayout;
 })(adminCards || (adminCards = {}));

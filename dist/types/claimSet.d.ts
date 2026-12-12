@@ -165,7 +165,7 @@ export interface ClaimSetCode {
     claimSetId?: string;
     [key: string]: any;
 }
-/** `claimSet.getReport`: code id to the number of taps counted on it. Codes never tapped are left out. */
+/** `claimSets.getReport`: code id to the number of taps counted on it. Codes never tapped are left out. */
 export type ClaimSetReport = Record<string, number>;
 /** How many of a claim set's codes are assigned to the collection, and to what. */
 export interface ClaimSetSummary {
@@ -181,7 +181,7 @@ export interface ClaimSetSummary {
     /** Only from `tagQuery`: the set's codes assigned to the product asked for */
     tags?: ClaimSetCode[];
 }
-/** `claimSet.getTagSummary` and `claimSet.tagQuery`. */
+/** `claimSets.getTagSummary` and `claimSets.tagQuery`. */
 export interface ClaimSetTagSummary {
     /** The collection's "claimSets" settings group (which sets it uses), or null when it has none */
     claimSets: {
@@ -201,11 +201,11 @@ export interface ClaimSetTagSummary {
     summaries: Record<string, ClaimSetSummary | null>;
 }
 /**
- * `claimSet.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
+ * `claimSets.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
  * One code: a single item, null when there is no such code.
  */
 export type AssignClaimsResponse = Array<ClaimSetCode | null>;
-/** `claimSet.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
+/** `claimSets.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
 export type UpdateClaimDataResponse = Array<ClaimSetCode | null>;
 /**
  * A single tag entry within an importTags request.
@@ -462,7 +462,7 @@ export interface Partner {
     status: 'active' | 'suspended';
     tapDomains: string[];
     features: Record<string, boolean>;
-    /** Your role (from partner.list / partner.get) */
+    /** Your role (from partners.list / partners.get) */
     role?: 'owner' | 'admin' | 'assigner';
     /** Owners only */
     members?: Array<{
@@ -496,7 +496,7 @@ export interface PartnerClaimSet {
     deleted: boolean;
     createdAt: string | null;
 }
-/** One hit from partner.lookupTags */
+/** One hit from partners.resolveTags */
 export interface PartnerTagHit {
     namespace: string;
     claimSetId: string;

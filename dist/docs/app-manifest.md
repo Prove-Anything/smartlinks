@@ -238,6 +238,27 @@ Declare it when the default is wrong. AuthKit (`core-account`) is the example: i
 
 Never move a public page off the root to make room for the admin: sign-in links and embeds point at the root.
 
+#### `requires`
+
+What the app needs before it can do its job. Installing it turns on what can be turned on; the rest shows
+in the business's readiness list (`collections.readiness`, Studio's home page), with the screen that fixes it.
+
+```json
+"requires": ["signIn", { "need": "payments", "optional": true, "why": "to charge for tickets" }]
+```
+
+| Need | Means | When it's missing |
+|------|-------|-------------------|
+| `signIn` | customers sign in | the standard sign-in is made |
+| `crm` | the customer list | switched back on (needs a plan with customers) |
+| `products` | products | switched back on |
+| `claimableItems` | something customers can claim | readiness says to add claim codes |
+| `payments` | takes money on the business's SmartLinks Payments account (see [payments.md](payments.md)) | readiness says to connect Stripe in Studio → Payments, which also lists your app and what SmartLinks takes from it |
+
+`optional: true` means the app works without it (only a note, never a problem); `why` finishes the
+sentence "connect Stripe …". Declare `payments` if your app calls `payments.*`, `shop.checkout` or the
+bookings checkout: otherwise Studio won't show it as using the business's account.
+
 #### `widgets`
 
 Declares the widget bundle. Omit if the app has no widget component.
@@ -249,7 +270,7 @@ Declares the widget bundle. Omit if the app has no widget component.
 | `files.css` | CSS bundle path — omit if the widget ships no styles |
 | `instanceResolution` | Optional boolean. When `true`, this app supports resolving configured widget instances by ID from app config |
 | `instanceParam` | Optional string. Query/hash param used for instance lookup. Defaults to `"widgetId"` |
-| `components[]` | One entry per exported widget component (see below) |
+| `components[]` | One entry per exported widget component (see below). A component may say which role it fills with `role` (see `provides`). |
 
 **Widget instance resolution**
 
@@ -287,6 +308,19 @@ This tells the platform and other apps that they can deep-link into a stored wid
 | `props.required` | string[] | Props that must be provided for the component to render |
 | `props.optional` | string[] | Props the component can use if provided |
 | `settings` | object | JSON-Schema-style settings the widget accepts from its host |
+
+#### `provides`
+
+The roles this app provides for other apps, from the fixed list the platform publishes (`APP_ROLES` in
+the SDK): `membership.status`, `membership.join`, `membership.gate`, `membership.manage`. Other apps then
+embed the job, not the app: `<EmbeddedWidget role="membership.join" />`, and the host shows whichever
+installed app provides it (the business picks in Studio when two do). Mark the widget component that
+fills each role with `widgets.components[].role`. Names not on the list are ignored (the doctor warns).
+See [widgets.md → Embedding by role](widgets.md#embedding-by-role).
+
+```json
+"provides": ["membership.status", "membership.join", "membership.gate", "membership.manage"]
+```
 
 #### `containers`
 
@@ -807,7 +841,7 @@ import { appObjects } from '@proveanything/smartlinks';
 import type { AppManifest, AppAdminConfig } from '@proveanything/smartlinks';
 
 // The manifest arrives inline in the widgets response
-const { items: apps } = await SL.appConfiguration.listWidgets(collectionId);
+const { items: apps } = await SL.appConfiguration.listWidgets({ collectionId });
 const { manifest, widget, container, admin: adminUrl } = apps[0];
 
 // manifest.meta.name, manifest.linkable, manifest.widgets.components, …

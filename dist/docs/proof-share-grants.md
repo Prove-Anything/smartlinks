@@ -41,10 +41,12 @@ commentable album, or `['read', 'contribute']` to let someone add photos.
 ## Owner flow — create, list, revoke
 
 ```typescript
-import { proof } from '@proveanything/smartlinks'
+import { proofs } from '@proveanything/smartlinks'
 
 // Create a read+comment grant that expires in 7 days.
-const grant = await proof.createGrant(collectionId, productId, proofId, {
+const grant = await proofs.createGrant(proofId, {
+  collectionId,
+  productId,
   scope: ['read', 'comment'],
   audience: { kind: 'public_link' },
   expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -54,10 +56,10 @@ const grant = await proof.createGrant(collectionId, productId, proofId, {
 const shareUrl = `https://app.example.com/album?proofId=${proofId}&shareToken=${grant.token}`
 
 // List active + past grants (tokens are never included).
-const { items: grants } = await proof.listGrants(collectionId, productId, proofId)
+const { items: grants } = await proofs.listGrants({ collectionId, productId, proofId })
 
 // Stop sharing — takes effect on the very next request from any client.
-await proof.revokeGrant(collectionId, productId, proofId, grant.grantId)
+await proofs.revokeGrant(grant.grantId, { collectionId, productId, proofId })
 ```
 
 `createGrant` / `listGrants` / `revokeGrant` require the caller to be the **proof
@@ -72,12 +74,15 @@ active grant token. From then on **every** SDK request carries the token
 (`X-Grant-Token`), so all proof reads/writes are evaluated against the grant.
 
 ```typescript
-import { proof, setGrantToken } from '@proveanything/smartlinks'
+import { proofs, setGrantToken } from '@proveanything/smartlinks'
 
-const shareToken = new URLSearchParams(location.search).get('shareToken')!
+const shareToken = new URLSearchParams(locations.search).get('shareToken')!
 
 // Redeem once (anonymous or signed-in). Records the redemption; optionally names the guest.
-await proof.redeemGrant(collectionId, productId, proofId, shareToken, {
+await proofs.redeemGrant(proofId, {
+  collectionId,
+  productId,
+  token: shareToken,
   guestName: 'Sam',            // stamped on guest activity when not signed in
 })
 
@@ -111,7 +116,9 @@ import { app } from '@proveanything/smartlinks'
 // setGrantToken(shareToken) has already been called.
 
 // One atomic call — no separate create-then-reply round trip.
-await app.threads.create(collectionId, 'photo-memory', {
+await app.threads.create({
+  collectionId,
+  appId: 'photo-memory',
   parentType: 'memory',
   parentId: memoryId,          // text — SmartLinks short ids are fine (not just UUIDs)
   proofId,                     // anchor to the proof so grant readers see it
@@ -136,7 +143,9 @@ on ownership transfer like every other grant.
 ```typescript
 // Owner issues a contribute grant that expires in 48h and holds contributions
 // for review before they go public.
-const grant = await proof.createGrant(collectionId, productId, proofId, {
+const grant = await proofs.createGrant(proofId, {
+  collectionId,
+  productId,
   scope: ['read', 'contribute'],
   moderate: true,                                   // contributions land 'pending'
   expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
@@ -192,12 +201,14 @@ publishes a shareable, verifiable **assertion** derived from that ownership, wit
 handing over the account:
 
 ```typescript
-const grant = await proof.createGrant(collectionId, productId, proofId, {
+const grant = await proofs.createGrant(proofId, {
+  collectionId,
+  productId,
   scope: ['verify_owner'],
 })
 
 // The recipient redeems it and gets the assertion — never the account:
-const result = await proof.redeemGrant(collectionId, productId, proofId, grant.token)
+const result = await proofs.redeemGrant(proofId, { collectionId, productId, token: grant.token })
 // { proofId, assertsOwnership: true, ownerDisplayName?, issuedAt, expiresAt }
 ```
 

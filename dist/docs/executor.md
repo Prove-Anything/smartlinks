@@ -103,7 +103,7 @@ This gives you:
 - **Read-before-write** — always operates on the latest config
 - **Pure transformations** — mutation functions are testable without API calls
 - **Validation gate** — invalid configs are rejected before saving
-- **`admin: true` encapsulated** — callers don't need to remember the flag
+- **Admin read encapsulated** — `getConfig` uses `appConfiguration.admin.getConfig`, so callers don't need to pick the route
 
 All transformation functions should be pure: `(Config) → Config`. Side effects (SL API calls) are isolated in the factory's `getConfig`/`saveConfig` wrappers.
 
@@ -462,7 +462,7 @@ export function createMyAppExecutor(ctx: ExecutorContext) {
 
   async function getConfig() {
     try {
-      return await SL.appConfiguration.getConfig({ collectionId, appId, admin: true });
+      return await SL.appConfiguration.admin.getConfig({ collectionId, appId });
     } catch {
       return DEFAULT_CONFIG;
     }
@@ -470,7 +470,7 @@ export function createMyAppExecutor(ctx: ExecutorContext) {
 
   async function saveConfig(config: MyConfig) {
     // Validate with Zod or similar, then save
-    await SL.appConfiguration.setConfig({ collectionId, appId, config, admin: true });
+    await SL.appConfiguration.setConfig({ collectionId, appId, config });
   }
 
   return {
@@ -530,7 +530,7 @@ All types live in `src/types/appManifest.ts`.
 | **Pre-fetched entities** | `getSEO()` and `getLLMContent()` receive data — they don't fetch it themselves |
 | **200ms SEO budget** | The server enforces a hard timeout. Keep `getSEO()` synchronous if possible |
 | **500ms LLM budget** | `getLLMContent()` may fetch app config, but should remain fast |
-| **`admin: true` encapsulated** | Write operations always include the flag — callers never need to remember |
+| **Admin read encapsulated** | Reads go through `appConfiguration.admin.getConfig`; writes are always the business's — callers never pick the route |
 | **Validate before save** | Use Zod or similar to reject invalid configs before writing |
 | **Idempotent mutations** | Repeated calls with the same input produce the same result |
 | **Externalise only the SDK** | Bundle everything else — keep the dependency contract minimal |
