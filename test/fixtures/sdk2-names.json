@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.25",
+ "sdk2": "2.2.26",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -1586,6 +1586,9 @@
   "GrantScope",
   "Gs1DigitalLinkParams",
   "GuideCard",
+  "GuideCardResult",
+  "GuideConfirm",
+  "GuideHandOver",
   "GuideInfo",
   "GuideNavigate",
   "GuideStartOptions",

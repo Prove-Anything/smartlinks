@@ -30,6 +30,11 @@ const chat = await SL.ai.guide.start(collectionId, {
   goTo: (productId) => openProduct(productId),                         // another product it found (find → go_to)
   onShow: (card) => showFound(card),                                    // what find found, rows with goTo
   offerPerson: (handoff) => showContact(handoff),
+  // A signed-in visitor: something that changes their own records (a customer tool). Show the title with
+  // Yes / No; the guide is told the answer and the result.
+  onConfirm: (card, { yes, no }) => showConfirm(card.title, yes, no),
+  // The hand-over is "Send to the inbox": the guide's message, for the visitor to check and send.
+  onHandOver: (form, send) => showMessageForm(form.summary, form.needEmail, send),
   onState: setState,                    // idle | connecting | listening | hearing | thinking | speaking | paused | error
   onCaption: setCaption,                // what it is saying or writing, as it goes
   onError: setError,
@@ -53,6 +58,42 @@ Register your pages there and the guide can open them by name.
   (402), with a plain message to show. Each reply's usage is passed back to SmartLinks for charging
   automatically (`ai.guide.start` does this; a custom client built on `startLive` should set
   `endpoints.usage`).
+
+## Customer tools
+
+For a signed-in visitor, the guide can use the apps' own functions for that visitor's records: "where is my
+order", "move my booking to Friday", "cancel my membership". An app offers one by marking an http function:
+
+```json
+{
+  "name": "cancelBooking",
+  "trigger": { "type": "http" },
+  "visibility": "public",
+  "authority": "caller",
+  "agent": {
+    "tool": true,
+    "audience": ["customer"],
+    "description": "Cancel one of the visitor's own bookings.",
+    "input": { "type": "object", "properties": { "bookingId": { "type": "string" }, "when": { "type": "string" } }, "required": ["bookingId"] },
+    "approval": "require",
+    "confirm": "Cancel your booking on {{when}}?"
+  }
+}
+```
+
+- Only for a signed-in visitor, and only on the apps on their page. It runs as them (public surface, their
+  identity), so your function's own checks decide what they may see and change. A function with
+  `authority: "collection"` is never offered.
+- `approval: "require"`: the guide can't run it on its own. The host shows `confirm` (your words, the
+  visitor's values) with Yes and No; only Yes runs it, once. A host without `onConfirm` isn't offered these
+  tools at all.
+
+## Handing over to a person
+
+With the business's hand-over set to "Send to the inbox" (Studio → Customer guide), the guide writes a short
+summary of what the visitor needs and the host shows it for them to check and send (`onHandOver`). It opens a
+conversation in that inbox in Messages, and the inbox's person is told; the reply goes out by email. Once per
+conversation. A host without `onHandOver` isn't offered it.
 
 ## For an app: say what your screen shows
 

@@ -64,7 +64,8 @@ export interface LiveOptions {
     /** A whole reply, once finished. */
     onReply?: (text: string) => void;
     /** A server tool's reply, for the page to act on (cards, screens to open…). */
-    onToolReply?: (name: string, reply: LiveToolReply) => void | Promise<void>;
+    /** A server tool's whole answer, with the arguments it was called with. */
+    onToolReply?: (name: string, reply: LiveToolReply, args?: Record<string, unknown>) => void | Promise<void>;
     onError?: (message: string) => void;
     /** The microphone was muted or unmuted (mute / unmute). */
     onMuted?: (muted: boolean) => void;

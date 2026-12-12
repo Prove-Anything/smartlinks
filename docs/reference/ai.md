@@ -690,6 +690,35 @@ interface GuideCard {
 }
 ```
 
+### GuideCardResult
+What happened when the visitor answered a card.
+
+```ts
+interface GuideCardResult {
+    ok: boolean;
+    message?: string;
+}
+```
+
+### GuideConfirm
+Something the guide wants to do for a signed-in visitor that changes something (cancel an order, book a slot).
+
+```ts
+interface GuideConfirm {
+    title: string;
+}
+```
+
+### GuideHandOver
+The guide's message to a person at the business, for the visitor to check and send.
+
+```ts
+interface GuideHandOver {
+    summary: string;
+    needEmail: boolean;
+}
+```
+
 ### GuideInfo
 What a page may know about a business's guide before starting one.
 
@@ -744,6 +773,15 @@ interface GuideStartOptions {
     goTo?: (productId: string) => Promise<void> | void;
     onShow?: (card: GuideCard) => void;
     offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void;
+    onConfirm?: (card: GuideConfirm, answer: {
+        yes: () => Promise<GuideCardResult>;
+        no: () => void;
+    }) => void;
+    onHandOver?: (form: GuideHandOver, send: (input: {
+        message: string;
+        email?: string;
+        name?: string;
+    }) => Promise<GuideCardResult>) => void;
     onState?: (s: LiveState) => void;
     onCaption?: (text: string) => void;
     onReply?: (text: string) => void;
@@ -956,7 +994,7 @@ interface LiveOptions {
     onState?: (s: LiveState) => void;
     onCaption?: (text: string) => void;
     onReply?: (text: string) => void;
-    onToolReply?: (name: string, reply: LiveToolReply) => void | Promise<void>;
+    onToolReply?: (name: string, reply: LiveToolReply, args?: Record<string, unknown>) => void | Promise<void>;
     onError?: (message: string) => void;
     onMuted?: (muted: boolean) => void;
     build?: string;

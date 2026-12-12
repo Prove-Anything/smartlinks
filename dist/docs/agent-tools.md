@@ -45,7 +45,7 @@ needs to call it — a description and an input schema:
           "description": "Add a question/answer to this collection's FAQ. Use when the user asks to add or draft an FAQ.",
           "input": { /* JSON Schema for the arguments the agent supplies as event.body */ },
           "approval": "auto",       // auto | require  (require = human confirmation before the call)
-          "audience": ["app"]       // optional: app | public | assistant — where it is offered (absent = everywhere)
+          "audience": ["app"]       // optional: app | public | assistant | customer — where it is offered (absent = everywhere but customer)
         }
       }
     ]
@@ -108,8 +108,14 @@ Identical to server functions — nothing new to reason about:
   `'public'` (public assistants), `'assistant'` (the Studio assistant, the admin's agent —
   [assistant-apps.md](assistant-apps.md)). Absent = everywhere the function's visibility allows. An
   assistant-only tool declares `["assistant"]` and never joins an in-app or public run.
+  `'customer'` (never implied by an absent audience) offers it to the business's customer guide for a
+  **signed-in** visitor: their own orders, bookings, membership. It must be `visibility: "public"` with
+  `authority: "caller"`, and it runs exactly as that visitor calling the function, so it reaches only what
+  they could. See [customer-guide.md](customer-guide.md#customer-tools).
 - **`agent.approval: "require"`** — the agent must get human confirmation before invoking (use for
-  destructive or public-facing actions).
+  destructive or public-facing actions). For a customer tool, the visitor taps Yes on a card first.
+- **`agent.confirm`** — the words on that card, with the input's values filled in:
+  `"Cancel your booking on {{date}}?"` (at most 200 characters). Always yours, never the AI's.
 
 Untrusted third-party tools run in the platform's isolated runner — the same boundary as untrusted
 server functions.

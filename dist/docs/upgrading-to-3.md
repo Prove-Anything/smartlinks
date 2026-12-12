@@ -793,7 +793,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-175 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+236 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -972,6 +972,67 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `walletPasses.voidPass(collectionId, passId, reason)` | `walletPasses.voidPass(passId, { collectionId, reason })` |
 | `walletPasses.messageAll(collectionId, ref, msg)` | `walletPasses.messageAll({ collectionId, ref, … })` |
 | `walletPasses.message(collectionId, passId, msg)` | `walletPasses.message(passId, { collectionId, … })` |
+| `bookings.create(collectionId, appId, input)` | `bookings.create({ collectionId, appId, … })` |
+| `bookings.list(collectionId, appId, params)` | `bookings.list({ collectionId, appId, … })` |
+| `bookings.mine(collectionId, appId, params)` | `bookings.mine({ collectionId, appId, … })` |
+| `bookings.get(collectionId, appId, bookingId, opts)` | `bookings.get(bookingId, { collectionId, appId, … })` |
+| `bookings.update(collectionId, appId, bookingId, input)` | `bookings.update(bookingId, { collectionId, appId, … })` |
+| `bookings.confirm(collectionId, appId, bookingId, opts)` | `bookings.confirm(bookingId, { collectionId, appId, … })` |
+| `bookings.cancel(collectionId, appId, bookingId, opts)` | `bookings.cancel(bookingId, { collectionId, appId, … })` |
+| `bookings.checkout(collectionId, appId, input)` | `bookings.checkout({ collectionId, appId, … })` |
+| `bookings.bySession(collectionId, appId, sessionId)` | `bookings.bySession(sessionId, { collectionId, appId })` |
+| `bookings.pay(collectionId, appId, bookingId, token)` | `bookings.pay(bookingId, { collectionId, appId, token })` |
+| `bookings.refund(collectionId, appId, bookingId, opts)` | `bookings.refund(bookingId, { collectionId, appId, … })` |
+| `bookings.extendHold(collectionId, appId, bookingId, holdMinutes)` | `bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })` |
+| `bookings.complete(collectionId, appId, bookingId)` | `bookings.complete(bookingId, { collectionId, appId })` |
+| `bookings.noShow(collectionId, appId, bookingId)` | `bookings.noShow(bookingId, { collectionId, appId })` |
+| `bookings.freebusy(collectionId, appId, q)` | `bookings.freebusy({ collectionId, appId, … })` |
+| `bookings.message(collectionId, appId, input)` | `bookings.message({ collectionId, appId, … })` |
+| `bookings.slots.create(collectionId, appId, input)` | `bookings.slots.create({ collectionId, appId, … })` |
+| `bookings.slots.createMany(collectionId, appId, slots, opts)` | `bookings.slots.createMany({ collectionId, appId, slots, … })` |
+| `bookings.slots.list(collectionId, appId, params)` | `bookings.slots.list({ collectionId, appId, … })` |
+| `bookings.slots.get(collectionId, appId, slotId)` | `bookings.slots.get(slotId, { collectionId, appId })` |
+| `bookings.slots.update(collectionId, appId, slotId, input)` | `bookings.slots.update(slotId, { collectionId, appId, … })` |
+| `bookings.slots.cancel(collectionId, appId, slotId, input)` | `bookings.slots.cancel(slotId, { collectionId, appId, … })` |
+| `bookings.slots.remove(collectionId, appId, slotId)` | `bookings.slots.remove(slotId, { collectionId, appId })` |
+| `bookings.slots.admin.list(collectionId, appId, params)` | `bookings.slots.admin.list({ collectionId, appId, … })` |
+| `bookings.slots.admin.get(collectionId, appId, slotId)` | `bookings.slots.admin.get(slotId, { collectionId, appId })` |
+| `bookings.blocks.create(collectionId, appId, input)` | `bookings.blocks.create({ collectionId, appId, … })` |
+| `bookings.blocks.list(collectionId, appId, params)` | `bookings.blocks.list({ collectionId, appId, … })` |
+| `bookings.blocks.remove(collectionId, appId, blockId)` | `bookings.blocks.remove(blockId, { collectionId, appId })` |
+| `bookings.admin.create(collectionId, appId, input)` | `bookings.admin.create({ collectionId, appId, … })` |
+| `bookings.admin.get(collectionId, appId, bookingId, opts)` | `bookings.admin.get(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.confirm(collectionId, appId, bookingId, opts)` | `bookings.admin.confirm(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.cancel(collectionId, appId, bookingId, opts)` | `bookings.admin.cancel(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.freebusy(collectionId, appId, q)` | `bookings.admin.freebusy({ collectionId, appId, … })` |
+| `memberships.plans(collectionId, options)` | `memberships.plans({ collectionId, … })` |
+| `memberships.start(collectionId, input)` | `memberships.start({ collectionId, … })` |
+| `memberships.mine(collectionId, options)` | `memberships.mine({ collectionId, … })` |
+| `memberships.cancel(collectionId, subscriptionId)` | `memberships.cancel(subscriptionId, { collectionId })` |
+| `memberships.resume(collectionId, subscriptionId)` | `memberships.resume(subscriptionId, { collectionId })` |
+| `memberships.change(collectionId, subscriptionId, priceId)` | `memberships.change(subscriptionId, { collectionId, priceId })` |
+| `memberships.renewal(collectionId, subscriptionId)` | `memberships.renewal(subscriptionId, { collectionId })` |
+| `memberships.renew(collectionId, subscriptionId, input)` | `memberships.renew(subscriptionId, { collectionId, … })` |
+| `memberships.billingLink(collectionId, subscriptionId, returnUrl)` | `memberships.billingLink(subscriptionId, { collectionId, returnUrl })` |
+| `memberships.admin.listPlans(collectionId, params)` | `memberships.admin.listPlans({ collectionId, … })` |
+| `memberships.admin.getPlan(collectionId, planId)` | `memberships.admin.getPlan(planId, { collectionId })` |
+| `memberships.admin.createPlan(collectionId, input)` | `memberships.admin.createPlan({ collectionId, … })` |
+| `memberships.admin.updatePlan(collectionId, planId, changes)` | `memberships.admin.updatePlan(planId, { collectionId, … })` |
+| `memberships.admin.removePlan(collectionId, planId)` | `memberships.admin.removePlan(planId, { collectionId })` |
+| `memberships.admin.setPrice(collectionId, planId, input)` | `memberships.admin.setPrice(planId, { collectionId, … })` |
+| `memberships.admin.updatePrice(collectionId, priceId, changes)` | `memberships.admin.updatePrice(priceId, { collectionId, … })` |
+| `memberships.admin.removePrice(collectionId, priceId)` | `memberships.admin.removePrice(priceId, { collectionId })` |
+| `memberships.admin.list(collectionId, params)` | `memberships.admin.list({ collectionId, … })` |
+| `memberships.admin.get(collectionId, subscriptionId)` | `memberships.admin.get(subscriptionId, { collectionId })` |
+| `memberships.admin.grant(collectionId, input)` | `memberships.admin.grant({ collectionId, … })` |
+| `memberships.admin.cancel(collectionId, subscriptionId, opts)` | `memberships.admin.cancel(subscriptionId, { collectionId, … })` |
+| `memberships.admin.resume(collectionId, subscriptionId)` | `memberships.admin.resume(subscriptionId, { collectionId })` |
+| `memberships.admin.change(collectionId, subscriptionId, priceId)` | `memberships.admin.change(subscriptionId, { collectionId, priceId })` |
+| `memberships.admin.end(collectionId, subscriptionId)` | `memberships.admin.end(subscriptionId, { collectionId })` |
+| `memberships.admin.extend(collectionId, subscriptionId, input)` | `memberships.admin.extend(subscriptionId, { collectionId, … })` |
+| `memberships.admin.reapply(collectionId, subscriptionId)` | `memberships.admin.reapply(subscriptionId, { collectionId })` |
+| `bookings.move(collectionId, appId, bookingId, input, opts)` | `bookings.move(bookingId, { collectionId, appId, editToken?, … })` |
+| `bookings.admin.move(collectionId, appId, bookingId, input, opts)` | `bookings.admin.move(bookingId, { collectionId, appId, editToken?, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

@@ -108,7 +108,7 @@ export async function startLive(opts) {
             }
             else {
                 const reply = await opts.endpoints.tool(call.name, args, sessionId);
-                await ((_a = opts.onToolReply) === null || _a === void 0 ? void 0 : _a.call(opts, call.name, reply));
+                await ((_a = opts.onToolReply) === null || _a === void 0 ? void 0 : _a.call(opts, call.name, reply, args));
                 output = reply.result;
             }
             if (output && typeof output === 'object' && 'error' in output)

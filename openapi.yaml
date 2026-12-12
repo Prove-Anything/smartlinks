@@ -13930,6 +13930,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{bookingId}/extend-hold:
     post:
       tags:
@@ -13956,6 +13963,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{bookingId}/no-show:
     post:
       tags:
@@ -13982,6 +13996,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{bookingId}/pay:
     post:
       tags:
@@ -14008,6 +14029,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{bookingId}/refund:
     post:
       tags:
@@ -37838,6 +37866,32 @@ components:
       required:
         - appId
         - path
+    GuideConfirm:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    GuideHandOver:
+      type: object
+      properties:
+        summary:
+          type: string
+        needEmail:
+          type: boolean
+      required:
+        - summary
+        - needEmail
+    GuideCardResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: string
+      required:
+        - ok
     GuideCard:
       type: object
       properties:
