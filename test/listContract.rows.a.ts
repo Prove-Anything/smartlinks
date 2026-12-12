@@ -28,21 +28,21 @@ export const ROWS_A: Row[] = [
   { name: 'appConfiguration.admin.listData (product)', call: (o) => SL.appConfiguration.admin.listData({ appId: A, collectionId: C, productId: 'p1', ...o }) },
   { name: 'appConfiguration.admin.listData (variant)', call: (o) => SL.appConfiguration.admin.listData({ appId: A, collectionId: C, productId: 'p1', variantId: 'v1', ...o }) },
   { name: 'appConfiguration.admin.listData (batch)', call: (o) => SL.appConfiguration.admin.listData({ appId: A, collectionId: C, productId: 'p1', batchId: 'b1', ...o }) },
-  { name: 'appConfiguration.listWidgets', whole: true, call: () => SL.appConfiguration.listWidgets(C, { force: true }) },
+  { name: 'appConfiguration.listWidgets', whole: true, call: () => SL.appConfiguration.listWidgets({ collectionId: C, force: true }) },
 
   // ── appObjects.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'app.cases.list', call: (o) => SL.app.cases.list(C, A, o), opts: CASES },
-  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list(C, A, o), opts: CASES },
-  { name: 'app.options.list', call: (o) => SL.app.options.list(C, A, 'type:machine', o), opts: { q: 'mix' } },
-  { name: 'app.options.admin.list', call: (o) => SL.app.options.admin.list(C, A, 'type:machine', o), opts: { q: 'mix' } },
+  { name: 'app.cases.list', call: (o) => SL.app.cases.list({ ...o, collectionId: C, appId: A }), opts: CASES },
+  { name: 'app.cases.admin.list', call: (o) => SL.app.cases.admin.list({ ...o, collectionId: C, appId: A }), opts: CASES },
+  { name: 'app.options.list', call: (o) => SL.app.options.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
+  { name: 'app.options.admin.list', call: (o) => SL.app.options.admin.list({ ...o, collectionId: C, appId: A, source: 'type:machine' }), opts: { q: 'mix' } },
   { name: 'app.records.list', call: (o) => SL.app.records.list({ ...o, collectionId: C, appId: A }), opts: RECORDS },
   { name: 'app.records.admin.list', call: (o) => SL.app.records.admin.list({ ...o, collectionId: C, appId: A }), opts: RECORDS },
   { name: 'app.records.match', call: (o) => SL.app.records.match({ collectionId: C, appId: A, target: TARGET, ...o }) },
   { name: 'app.records.admin.match', call: (o) => SL.app.records.admin.match({ collectionId: C, appId: A, target: TARGET, ...o }) },
   { name: 'app.records.resolveAll', call: (o) => SL.app.records.resolveAll({ collectionId: C, appId: A, context: TARGET, ...o }) },
   { name: 'app.records.admin.resolveAll', call: (o) => SL.app.records.admin.resolveAll({ collectionId: C, appId: A, context: TARGET, ...o }) },
-  { name: 'app.threads.list', call: (o) => SL.app.threads.list(C, A, o), opts: THREADS },
-  { name: 'app.threads.admin.list', call: (o) => SL.app.threads.admin.list(C, A, o), opts: THREADS },
+  { name: 'app.threads.list', call: (o) => SL.app.threads.list({ ...o, collectionId: C, appId: A }), opts: THREADS },
+  { name: 'app.threads.admin.list', call: (o) => SL.app.threads.admin.list({ ...o, collectionId: C, appId: A }), opts: THREADS },
 
   // ── asset.ts ───────────────────────────────────────────────────────────────────────────────────
   // asset.list: one route per scope.
@@ -50,9 +50,9 @@ export const ROWS_A: Row[] = [
   { name: 'assets.list (product)', call: (o) => SL.assets.list({ scope: { type: 'product', collectionId: C, productId: 'p1' }, appId: A, ...o }) },
   { name: 'assets.list (proof)', call: (o) => SL.assets.list({ scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' }, appId: A, ...o }) },
   { name: 'assets.admin.list', call: (o) => SL.assets.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
-  { name: 'assets.listForCollection', call: (o) => SL.assets.listForCollection(C, o) },
-  { name: 'assets.listForProduct', call: (o) => SL.assets.listForProduct(C, 'p1', o) },
-  { name: 'assets.listForProof', call: (o) => SL.assets.listForProof(C, 'p1', 'pr1', A, o) },
+  { name: 'assets.listForCollection', call: (o) => SL.assets.listForCollection({ ...o, collectionId: C }) },
+  { name: 'assets.listForProduct', call: (o) => SL.assets.listForProduct({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'assets.listForProof', call: (o) => SL.assets.listForProof({ ...o, collectionId: C, productId: 'p1', proofId: 'pr1', appId: A }) },
 
   // ── attestation.ts ─────────────────────────────────────────────────────────────────────────────
   { name: 'attestation.list', call: (o) => SL.attestation.list(C, 'p1', 'pr1', o) },

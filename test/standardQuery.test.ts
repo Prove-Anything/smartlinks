@@ -27,7 +27,7 @@ describe('the standard query', () => {
 
   test('each resource posts the body unchanged to its own address', async () => {
     const body = { where: { userId: { isNull: false }, 'data.status': 'released' }, orderBy: [{ createdAt: 'desc' as const }], limit: 5, count: true }
-    await proofs.query('c 1', body)
+    await proofs.query({ ...body, collectionId: 'c 1' })
     await contacts.query('c 1', body)
     await products.standardQuery({ ...body, collectionId: 'c 1' })
     await app.records.query({ ...body, collectionId: 'c 1', appId: 'my app' })
@@ -41,7 +41,7 @@ describe('the standard query', () => {
   })
 
   test('with no body it asks for the first page, and the answer comes back as sent', async () => {
-    const out = await proofs.query('c1')
+    const out = await proofs.query({ collectionId: 'c1' })
     assert.deepEqual(calls[0].body, {})
     assert.deepEqual(out, { items: [{ id: 'p1' }], nextCursor: null, count: 1 })
   })
@@ -53,7 +53,7 @@ describe('the standard query', () => {
   })
 
   test('what a query can use is a GET on the same address', async () => {
-    await proofs.queryFields('c1')
+    await proofs.queryFields({ collectionId: 'c1' })
     await contacts.queryFields('c1')
     await products.standardQueryFields({ collectionId: 'c1' })
     await app.records.queryFields({ collectionId: 'c1', appId: 'a1' })

@@ -368,6 +368,7 @@ The unified TOOLBELT for an agent run — one declaration spanning every tool KI
 interface AgentToolbelt {
     builtins?: boolean | AiToolName[];
     appFunctions?: AgentAppFunctionsOption | AgentAppFunctionsOption[];
+    connectors?: boolean | string[];
     clientTools?: ClientToolDeclaration[];
 }
 ```

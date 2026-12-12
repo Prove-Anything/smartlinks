@@ -68,19 +68,17 @@ export namespace options {
    *
    * @example
    * ```typescript
-   * const res = await app.options.admin.list(collectionId, appId, 'type:machine', { limit: 200 })
+   * const res = await app.options.admin.list({ collectionId, appId, source: 'type:machine', limit: 200 })
    * if (!res.unchanged) { options = res.items; version = res.version }
    *
    * // A type too large to send whole: search it
-   * const found = await app.options.list(collectionId, appId, 'type:machine', { q: 'mix', limit: 20 })
+   * const found = await app.options.list({ collectionId, appId, source: 'type:machine', q: 'mix', limit: 20 })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    appId: string,
-    source: string,
-    opts: ListOptions & { q?: string; version?: string } = {},
+  export async function list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })
   ): Promise<import('../types/appOptions').AppOptionsList> {
+    checkArgs("app.options.list({ collectionId, appId, source, … })", arguments, false)
+    const { collectionId, appId, source, ...opts } = params
     return optionsVia('public', collectionId, appId, source, opts)
   }
 
@@ -93,24 +91,20 @@ export namespace options {
    * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
    * out stays, switched off, at the end. → the list as saved.
    */
-  export async function setList(
-    collectionId: string,
-    appId: string,
-    listId: string,
-    values: import('../types/appOptions').AppOptionValueInput[],
+  export async function setList(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions').AppOptionValueInput[] }
   ): Promise<import('../types/appOptions').AppOptionsResponse> {
+    checkArgs("app.options.setList(listId, { collectionId, appId, values })", arguments, true)
+    const { collectionId, appId, values } = params
     return put(`/admin/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/options/${encodeURIComponent(`list:${listId}`)}`, { values })
   }
 
   /** The business's reads of value lists: every value, retired ones included. */
   export namespace admin {
     /** A value list as the business sees it. Takes what {@link list} takes. */
-    export async function list(
-      collectionId: string,
-      appId: string,
-      source: string,
-      opts: ListOptions & { q?: string; version?: string } = {},
+    export async function list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })
     ): Promise<import('../types/appOptions').AppOptionsList> {
+    checkArgs("app.options.admin.list({ collectionId, appId, source, … })", arguments, false)
+    const { collectionId, appId, source, ...opts } = params
       return optionsVia('admin', collectionId, appId, source, opts)
     }
   }
@@ -143,7 +137,9 @@ export namespace cases {
    * Create a new case
    * POST /cases
    */
-  export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
+  export async function create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AppCase> {
+    checkArgs("app.cases.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _create(false, collectionId, appId, input)
   }
 
@@ -164,20 +160,24 @@ export namespace cases {
    *
    * @example
    * ```typescript
-   * let page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50 })
+   * let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 })
    * console.log(page.items, page.count)
    * while (page.nextCursor) {
-   *   page = await app.cases.list(collectionId, appId, { status: 'open', limit: 50, cursor: page.nextCursor })
+   *   page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor })
    * }
    *
    * // This month's cases, most urgent first
-   * await app.cases.list(collectionId, appId, {
+   * await app.cases.list({
+   *   collectionId,
+   *   appId,
    *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
    *   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
    * })
    * ```
    */
-  export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
+  export async function list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AppCase>> {
+    checkArgs("app.cases.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
     return _list(false, collectionId, appId, params)
   }
 
@@ -190,7 +190,9 @@ export namespace cases {
    * Get a single case by ID
    * GET /cases/:caseId
    */
-  export async function get(collectionId: string, appId: string, caseId: string): Promise<AppCase> {
+  export async function get(caseId: string, params: { collectionId: string; appId: string }): Promise<AppCase> {
+    checkArgs("app.cases.get(caseId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return _get(false, collectionId, appId, caseId)
   }
 
@@ -204,7 +206,9 @@ export namespace cases {
    * PATCH /cases/:caseId
    * Admin can update any field, public (owner) can only update data and owner zones
    */
-  export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
+  export async function update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AppCase> {
+    checkArgs("app.cases.update(caseId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     return _update(false, collectionId, appId, caseId, input)
   }
 
@@ -217,11 +221,10 @@ export namespace cases {
    * Soft delete a case
    * DELETE /cases/:caseId
    */
-  export async function remove(
-    collectionId: string,
-    appId: string,
-    caseId: string
+  export async function remove(caseId: string, params: { collectionId: string; appId: string }
   ): Promise<Deleted> {
+    checkArgs("app.cases.remove(caseId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}`
     return del<Deleted>(path)
   }
@@ -230,11 +233,10 @@ export namespace cases {
    * Get aggregate statistics for cases
    * POST /cases/aggregate
    */
-  export async function aggregate(
-    collectionId: string,
-    appId: string,
-    request: AggregateRequest
+  export async function aggregate(params: { collectionId: string; appId: string } & AggregateRequest
   ): Promise<AggregateResponse> {
+    checkArgs("app.cases.aggregate({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...request } = params
     const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
   }
@@ -243,11 +245,10 @@ export namespace cases {
    * Get case summary (admin only)
    * POST /cases/summary
    */
-  export async function summary(
-    collectionId: string,
-    appId: string,
-    request?: CaseSummaryRequest
+  export async function summary(params: { collectionId: string; appId: string } & CaseSummaryRequest
   ): Promise<CaseSummaryResponse> {
+    checkArgs("app.cases.summary({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...request } = params
     const path = `${basePath(collectionId, appId, true)}/summary`
     return post<CaseSummaryResponse>(path, request || {})
   }
@@ -256,12 +257,10 @@ export namespace cases {
    * Append an entry to case history (admin only)
    * POST /cases/:caseId/history
    */
-  export async function appendHistory(
-    collectionId: string,
-    appId: string,
-    caseId: string,
-    input: AppendHistoryInput
+  export async function appendHistory(caseId: string, params: { collectionId: string; appId: string } & AppendHistoryInput
   ): Promise<AppCase> {
+    checkArgs("app.cases.appendHistory(caseId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/history`
     return post<AppCase>(path, input)
   }
@@ -271,11 +270,10 @@ export namespace cases {
    * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
    * GET /cases/:caseId/related
    */
-  export async function related(
-    collectionId: string,
-    appId: string,
-    caseId: string
+  export async function related(caseId: string, params: { collectionId: string; appId: string }
   ): Promise<RelatedResponse> {
+    checkArgs("app.cases.related(caseId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(caseId)}/related`
     return request<RelatedResponse>(path)
   }
@@ -286,22 +284,30 @@ export namespace cases {
    */
   export namespace admin {
     /** {@link cases.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase> {
+    export async function create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AdminAppCase> {
+    checkArgs("app.cases.admin.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link cases.list} through the admin route. */
-    export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AdminAppCase>> {
+    export async function list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AdminAppCase>> {
+    checkArgs("app.cases.admin.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link cases.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, caseId: string): Promise<AdminAppCase> {
+    export async function get(caseId: string, params: { collectionId: string; appId: string }): Promise<AdminAppCase> {
+    checkArgs("app.cases.admin.get(caseId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
       return _get(true, collectionId, appId, caseId)
     }
 
     /** {@link cases.update} through the admin route. */
-    export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AdminAppCase> {
+    export async function update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AdminAppCase> {
+    checkArgs("app.cases.admin.update(caseId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
       return _update(true, collectionId, appId, caseId, input)
     }
   }
@@ -334,7 +340,9 @@ export namespace threads {
    * Create a new thread
    * POST /threads
    */
-  export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
+  export async function create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AppThread> {
+    checkArgs("app.threads.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _create(false, collectionId, appId, input)
   }
 
@@ -355,20 +363,24 @@ export namespace threads {
    *
    * @example
    * ```typescript
-   * let page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50 })
+   * let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 })
    * console.log(page.items, page.count)
    * while (page.nextCursor) {
-   *   page = await app.threads.list(collectionId, appId, { parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
+   *   page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor })
    * }
    *
    * // The threads with the newest replies, started this month
-   * await app.threads.list(collectionId, appId, {
+   * await app.threads.list({
+   *   collectionId,
+   *   appId,
    *   createdAt: { gte: '2026-11-01T00:00:00Z' },
    *   orderBy: [{ lastReplyAt: 'desc' }],
    * })
    * ```
    */
-  export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
+  export async function list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AppThread>> {
+    checkArgs("app.threads.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
     return _list(false, collectionId, appId, params)
   }
 
@@ -381,7 +393,9 @@ export namespace threads {
    * Get a single thread by ID
    * GET /threads/:threadId
    */
-  export async function get(collectionId: string, appId: string, threadId: string): Promise<AppThread> {
+  export async function get(threadId: string, params: { collectionId: string; appId: string }): Promise<AppThread> {
+    checkArgs("app.threads.get(threadId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return _get(false, collectionId, appId, threadId)
   }
 
@@ -395,7 +409,9 @@ export namespace threads {
    * PATCH /threads/:threadId
    * Admin can update any field, public (owner) can only update body, tags, data, owner
    */
-  export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
+  export async function update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AppThread> {
+    checkArgs("app.threads.update(threadId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     return _update(false, collectionId, appId, threadId, input)
   }
 
@@ -408,11 +424,10 @@ export namespace threads {
    * Soft delete a thread
    * DELETE /threads/:threadId
    */
-  export async function remove(
-    collectionId: string,
-    appId: string,
-    threadId: string
+  export async function remove(threadId: string, params: { collectionId: string; appId: string }
   ): Promise<Deleted> {
+    checkArgs("app.threads.remove(threadId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(threadId)}`
     return del<Deleted>(path)
   }
@@ -422,7 +437,9 @@ export namespace threads {
    * POST /threads/:threadId/reply
    * Atomically appends to replies array, increments replyCount, updates lastReplyAt
    */
-  export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
+  export async function reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AppThread> {
+    checkArgs("app.threads.reply(threadId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     return _reply(false, collectionId, appId, threadId, input)
   }
 
@@ -436,12 +453,10 @@ export namespace threads {
    * DELETE /threads/:threadId/reply/:replyId
    * Authorised for the reply's author, the proof owner, or a collection admin.
    */
-  export async function removeReply(
-    collectionId: string,
-    appId: string,
-    threadId: string,
-    replyId: string
+  export async function removeReply(replyId: string, params: { collectionId: string; appId: string; threadId: string }
   ): Promise<AppThread> {
+    checkArgs("app.threads.removeReply(replyId, { collectionId, appId, threadId })", arguments, true)
+    const { collectionId, appId, threadId } = params
     const path = `${basePath(collectionId, appId, false)}/${encodeURIComponent(threadId)}/reply/${encodeURIComponent(replyId)}`
     return del<AppThread>(path)
   }
@@ -450,11 +465,10 @@ export namespace threads {
    * Get aggregate statistics for threads
    * POST /threads/aggregate
    */
-  export async function aggregate(
-    collectionId: string,
-    appId: string,
-    request: AggregateRequest
+  export async function aggregate(params: { collectionId: string; appId: string } & AggregateRequest
   ): Promise<AggregateResponse> {
+    checkArgs("app.threads.aggregate({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...request } = params
     const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
   }
@@ -465,27 +479,37 @@ export namespace threads {
    */
   export namespace admin {
     /** {@link threads.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread> {
+    export async function create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AdminAppThread> {
+    checkArgs("app.threads.admin.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link threads.list} through the admin route. */
-    export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AdminAppThread>> {
+    export async function list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AdminAppThread>> {
+    checkArgs("app.threads.admin.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link threads.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, threadId: string): Promise<AdminAppThread> {
+    export async function get(threadId: string, params: { collectionId: string; appId: string }): Promise<AdminAppThread> {
+    checkArgs("app.threads.admin.get(threadId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
       return _get(true, collectionId, appId, threadId)
     }
 
     /** {@link threads.update} through the admin route. */
-    export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AdminAppThread> {
+    export async function update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AdminAppThread> {
+    checkArgs("app.threads.admin.update(threadId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
       return _update(true, collectionId, appId, threadId, input)
     }
 
     /** {@link threads.reply} through the admin route. */
-    export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread> {
+    export async function reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AdminAppThread> {
+    checkArgs("app.threads.admin.reply(threadId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
       return _reply(true, collectionId, appId, threadId, input)
     }
   }

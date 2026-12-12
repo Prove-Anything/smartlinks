@@ -14,22 +14,22 @@
   `uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.getForCollection`
-  `getForCollection(collectionId: string, assetId: string): Promise<Asset>`
+  `getForCollection(assetId: string, params: { collectionId: string }): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.listForCollection`: The collection's own assets (public).
-  `listForCollection(collectionId: string, options: ListOptions = {}): Promise<ListResult<Asset>>`
+  `listForCollection(params: { collectionId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.getForProduct`
-  `getForProduct(collectionId: string, productId: string, assetId: string): Promise<Asset>`
+  `getForProduct(assetId: string, params: { collectionId: string; productId: string }): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.listForProduct`: A product's assets (public).
-  `listForProduct(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<Asset>>`
+  `listForProduct(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.getForProof`
-  `getForProof(collectionId: string, productId: string, proofId: string, assetId: string): Promise<Asset>`
+  `getForProof(assetId: string, params: { collectionId: string; productId: string; proofId: string }): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.listForProof`: A proof's assets (public), optionally only one app's.
-  `listForProof(collectionId: string, productId: string, proofId: string, appId?: string, options: ListOptions = {}): Promise<ListResult<Asset>>`
+  `listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `assets.list`: List assets for a given scope (a collection, a product or a proof).
   `list(options: ListAssetsOptions): Promise<ListResult<Asset>>`
@@ -44,7 +44,7 @@
   `replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.ensureAssetUrl`: Give an existing asset its own address (`assetUrl`).
-  `ensureAssetUrl(collectionId: string, assetId: string): Promise<AdminAsset>`
+  `ensureAssetUrl(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.bulkDelete`: Soft-delete multiple assets in one request.
   `bulkDelete(options: BulkDeleteAssetsOptions): Promise<{ deleted: number }>`
@@ -76,7 +76,7 @@
   `list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>>`
   Uses [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.get`: Get a single asset by ID (admin).
-  `get(collectionId: string, assetId: string): Promise<AdminAsset>`
+  `get(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.update`: Update asset metadata (admin).
   `update(options: UpdateAssetOptions): Promise<AdminAsset>`
@@ -91,7 +91,7 @@
   `reject(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.restore`: Restore a soft-deleted asset (clears `deletedAt`).
-  `restore(collectionId: string, assetId: string): Promise<AdminAsset>`
+  `restore(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 
 ## Types

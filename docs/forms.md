@@ -20,7 +20,7 @@ You can use the data API without the UI package (e.g. in an executor), but the U
 The `form` namespace in the core SDK manages **form definitions** — the schema that describes fields, validation rules, and submission behaviour. This is an admin-side API.
 
 ```ts
-import { form } from '@proveanything/smartlinks';
+import { forms } from '@proveanything/smartlinks';
 
 // List all forms in a collection
 const { items: forms } = await forms.admin.list(collectionId);

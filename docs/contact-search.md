@@ -113,7 +113,7 @@ Each `Contact` item follows the shape defined in `src/types/contact.ts`.
 ## SDK usage
 
 ```ts
-import { contact } from '@proveanything/smartlinks'
+import { contacts } from '@proveanything/smartlinks'
 
 const results = await contacts.search({
   collectionId: "my-collection",

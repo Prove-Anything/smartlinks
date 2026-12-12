@@ -14,7 +14,7 @@ colour, and your app decides what it says.
 ## In a page: "Add to Wallet"
 
 ```typescript
-import { wallet } from '@proveanything/smartlinks'
+import { walletPasses } from '@proveanything/smartlinks'
 
 // The signed-in person's booking, membership card, or a pass your app issued them
 const { pass } = await walletPasses.addLinks(collectionId, { type: 'booking', id: booking.id })

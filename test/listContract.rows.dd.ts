@@ -69,14 +69,14 @@ export const ROWS_D: Row[] = [
   // ── proof.ts ───────────────────────────────────────────────────────────────────────────────────
   {
     name: 'proofs.listForProduct',
-    call: (o) => SL.proofs.listForProduct(C, 'p1', { filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
+    call: (o) => SL.proofs.listForProduct({ collectionId: C, productId: 'p1', filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
     opts: { expand: ['assets'] },
   },
-  { name: 'proofs.listByBatch', call: (o) => SL.proofs.listByBatch(C, 'p1', 'b1', o) },
-  { name: 'proofs.listByProduct', call: (o) => SL.proofs.listByProduct(C, 'p1', o) },
-  { name: 'proofs.listByUser', call: (o) => SL.proofs.listByUser(C, 'u1', o) },
-  { name: 'proofs.list', call: (o) => SL.proofs.list(C, o), opts: { expand: ['product'] } },
-  { name: 'proofs.listGrants', call: (o) => SL.proofs.listGrants(C, 'p1', 'pr1', o) },
+  { name: 'proofs.listByBatch', call: (o) => SL.proofs.listByBatch({ ...o, collectionId: C, productId: 'p1', batchId: 'b1' }) },
+  { name: 'proofs.listByProduct', call: (o) => SL.proofs.listByProduct({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'proofs.listByUser', call: (o) => SL.proofs.listByUser({ ...o, collectionId: C, userId: 'u1' }) },
+  { name: 'proofs.list', call: (o) => SL.proofs.list({ ...o, collectionId: C }), opts: { expand: ['product'] } },
+  { name: 'proofs.listGrants', call: (o) => SL.proofs.listGrants({ ...o, collectionId: C, productId: 'p1', proofId: 'pr1' }) },
 
   // ── tags.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'tags.byRef', call: (o) => SL.tags.byRef(C, { refType: 'container', refId: 'k1', ...o }) },

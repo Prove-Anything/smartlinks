@@ -8,10 +8,10 @@
 ### app.options
 
 - `app.options.list`: `source` = `type:<record type or declared type id>` | `list:<list id>`.
-  `list(collectionId: string, appId: string, source: string, opts: ListOptions & { q?: string; version?: string } = {},): Promise<import('../types/appOptions').AppOptionsList>`
+  `list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })): Promise<import('../types/appOptions').AppOptionsList>`
   Uses [ListOptions](shared-types.md#listoptions).
 - `app.options.setList`: Save a value list's values, in order (admins).
-  `setList(collectionId: string, appId: string, listId: string, values: import('../types/appOptions').AppOptionValueInput[],): Promise<import('../types/appOptions').AppOptionsResponse>`
+  `setList(listId: string, params: { collectionId: string; appId: string; values: import('../types/appOptions').AppOptionValueInput[] }): Promise<import('../types/appOptions').AppOptionsResponse>`
 - `app.options.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.options.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof options`
@@ -20,31 +20,31 @@
 ### app.options.admin
 
 - `app.options.admin.list`: A value list as the business sees it.
-  `list(collectionId: string, appId: string, source: string, opts: ListOptions & { q?: string; version?: string } = {},): Promise<import('../types/appOptions').AppOptionsList>`
+  `list(params: { collectionId: string; appId: string; source: string } & (ListOptions & { q?: string; version?: string })): Promise<import('../types/appOptions').AppOptionsList>`
   Uses [ListOptions](shared-types.md#listoptions).
 
 ### app.cases
 
 - `app.cases.create`: Create a new case POST /cases
-  `create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase>`
+  `create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AppCase>`
 - `app.cases.list`: List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page.
-  `list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>>`
+  `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AppCase>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.cases.get`: Get a single case by ID GET /cases/:caseId
-  `get(collectionId: string, appId: string, caseId: string): Promise<AppCase>`
+  `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AppCase>`
 - `app.cases.update`: Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
-  `update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase>`
+  `update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AppCase>`
 - `app.cases.remove`: Soft delete a case DELETE /cases/:caseId
-  `remove(collectionId: string, appId: string, caseId: string): Promise<Deleted>`
+  `remove(caseId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `app.cases.aggregate`: Get aggregate statistics for cases POST /cases/aggregate
-  `aggregate(collectionId: string, appId: string, request: AggregateRequest): Promise<AggregateResponse>`
+  `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
 - `app.cases.summary`: Get case summary (admin only) POST /cases/summary
-  `summary(collectionId: string, appId: string, request?: CaseSummaryRequest): Promise<CaseSummaryResponse>`
+  `summary(params: { collectionId: string; appId: string } & CaseSummaryRequest): Promise<CaseSummaryResponse>`
 - `app.cases.appendHistory`: Append an entry to case history (admin only) POST /cases/:caseId/history
-  `appendHistory(collectionId: string, appId: string, caseId: string, input: AppendHistoryInput): Promise<AppCase>`
+  `appendHistory(caseId: string, params: { collectionId: string; appId: string } & AppendHistoryInput): Promise<AppCase>`
 - `app.cases.related`: Get related threads and records for a case (admin only), both whole in one answer.
-  `related(collectionId: string, appId: string, caseId: string): Promise<RelatedResponse>`
+  `related(caseId: string, params: { collectionId: string; appId: string }): Promise<RelatedResponse>`
 - `app.cases.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.cases.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof cases`
@@ -53,35 +53,35 @@
 ### app.cases.admin
 
 - `app.cases.admin.create`: {@link cases.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase>`
+  `create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.list`: {@link cases.list} through the admin route.
-  `list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AdminAppCase>>`
+  `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AdminAppCase>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.cases.admin.get`: {@link cases.get} through the admin route.
-  `get(collectionId: string, appId: string, caseId: string): Promise<AdminAppCase>`
+  `get(caseId: string, params: { collectionId: string; appId: string }): Promise<AdminAppCase>`
 - `app.cases.admin.update`: {@link cases.update} through the admin route.
-  `update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AdminAppCase>`
+  `update(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput): Promise<AdminAppCase>`
 
 ### app.threads
 
 - `app.threads.create`: Create a new thread POST /threads
-  `create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread>`
+  `create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AppThread>`
 - `app.threads.list`: List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page.
-  `list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>>`
+  `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AppThread>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.threads.get`: Get a single thread by ID GET /threads/:threadId
-  `get(collectionId: string, appId: string, threadId: string): Promise<AppThread>`
+  `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AppThread>`
 - `app.threads.update`: Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
-  `update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread>`
+  `update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AppThread>`
 - `app.threads.remove`: Soft delete a thread DELETE /threads/:threadId
-  `remove(collectionId: string, appId: string, threadId: string): Promise<Deleted>`
+  `remove(threadId: string, params: { collectionId: string; appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `app.threads.reply`: Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, updates lastReplyAt
-  `reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread>`
+  `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AppThread>`
 - `app.threads.removeReply`: Delete a single reply from a thread by its reply id (moderation).
-  `removeReply(collectionId: string, appId: string, threadId: string, replyId: string): Promise<AppThread>`
+  `removeReply(replyId: string, params: { collectionId: string; appId: string; threadId: string }): Promise<AppThread>`
 - `app.threads.aggregate`: Get aggregate statistics for threads POST /threads/aggregate
-  `aggregate(collectionId: string, appId: string, request: AggregateRequest): Promise<AggregateResponse>`
+  `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
 - `app.threads.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.threads.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof threads`
@@ -90,16 +90,16 @@
 ### app.threads.admin
 
 - `app.threads.admin.create`: {@link threads.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread>`
+  `create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.list`: {@link threads.list} through the admin route.
-  `list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AdminAppThread>>`
+  `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AdminAppThread>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.threads.admin.get`: {@link threads.get} through the admin route.
-  `get(collectionId: string, appId: string, threadId: string): Promise<AdminAppThread>`
+  `get(threadId: string, params: { collectionId: string; appId: string }): Promise<AdminAppThread>`
 - `app.threads.admin.update`: {@link threads.update} through the admin route.
-  `update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AdminAppThread>`
+  `update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.reply`: {@link threads.reply} through the admin route.
-  `reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread>`
+  `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AdminAppThread>`
 
 ### app.records
 

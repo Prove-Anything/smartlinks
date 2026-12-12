@@ -111,14 +111,18 @@ Each object has a `visibility` field that controls who can access it on **public
 
 ```typescript
 // Public discussion thread
-await app.threads.create(collectionId, appId, {
+await app.threads.create({
+  collectionId,
+  appId,
   visibility: 'public',
   title: 'How do I clean this product?',
   body: { text: 'Looking for cleaning instructions...' }
 });
 
 // Private support case
-await app.cases.create(collectionId, appId, {
+await app.cases.create({
+  collectionId,
+  appId,
   visibility: 'owner',  // Only this contact can see it
   category: 'warranty',
   data: { issue: 'Defective unit' },
@@ -200,7 +204,7 @@ async function fetchAllRecords(collectionId: string, appId: string) {
 ### Reading the count and checking for more
 
 ```typescript
-const page = await app.cases.list(collectionId, appId, { status: 'open', limit: 10 });
+const page = await app.cases.list({ collectionId, appId, status: 'open', limit: 10 });
 
 console.log(page.items);                  // array of AppCase objects
 console.log(page.count);                  // e.g. 142  — total open cases
@@ -237,7 +241,9 @@ console.log(page.nextCursor !== null);    // true when there are more pages
 import { app } from '@proveanything/smartlinks';
 
 // Customer submits a warranty claim (public endpoint)
-const claim = await app.cases.create(collectionId, appId, {
+const claim = await app.cases.create({
+  collectionId,
+  appId,
   visibility: 'owner',
   category: 'warranty',
   status: 'open',
@@ -257,7 +263,9 @@ const claim = await app.cases.create(collectionId, appId, {
 });
 
 // Admin reviews and assigns (admin endpoint)
-await app.cases.admin.update(collectionId, appId, claim.id, {
+await app.cases.admin.update(claim.id, {
+  collectionId,
+  appId,
   assignedTo: 'user_jane_support',
   priority: 3, // escalate
   admin: {
@@ -266,7 +274,9 @@ await app.cases.admin.update(collectionId, appId, claim.id, {
 }); // admin
 
 // Admin appends to history
-await app.cases.appendHistory(collectionId, appId, claim.id, {
+await app.cases.appendHistory(claim.id, {
+  collectionId,
+  appId,
   entry: {
     action: 'approved_replacement',
     agent: 'Jane',
@@ -277,7 +287,9 @@ await app.cases.appendHistory(collectionId, appId, claim.id, {
 });
 
 // Get case summary stats (admin)
-const summary = await app.cases.summary(collectionId, appId, {
+const summary = await app.cases.summary({
+  collectionId,
+  appId,
   period: { from: '2026-01-01', to: '2026-02-28' }
 });
 // Returns: { total: 142, byStatus: { open: 12, resolved: 130 }, ... }
@@ -313,7 +325,9 @@ const summary = await app.cases.summary(collectionId, appId, {
 import { app } from '@proveanything/smartlinks';
 
 // Customer asks a question (public endpoint)
-const question = await app.threads.create(collectionId, appId, {
+const question = await app.threads.create({
+  collectionId,
+  appId,
   visibility: 'public',
   slug: 'how-to-clean-leather',
   title: 'How do I clean leather without damaging it?',
@@ -328,14 +342,18 @@ const question = await app.threads.create(collectionId, appId, {
 });
 
 // Another customer replies
-await app.threads.reply(collectionId, appId, question.id, {
+await app.threads.reply(question.id, {
+  collectionId,
+  appId,
   authorId: otherUser.contactId,
   authorType: 'customer',
   text: 'I use a mild soap and water solution. Works great!'
 });
 
 // Admin (brand expert) replies
-await app.threads.admin.reply(collectionId, appId, question.id, {
+await app.threads.admin.reply(question.id, {
+  collectionId,
+  appId,
   authorId: 'user_expert_sarah',
   authorType: 'brand_expert',
   text: 'Our official leather care kit is perfect for this. Avoid harsh chemicals.',
@@ -343,7 +361,9 @@ await app.threads.admin.reply(collectionId, appId, question.id, {
 }); // admin
 
 // Admin marks as resolved
-await app.threads.admin.update(collectionId, appId, question.id, {
+await app.threads.admin.update(question.id, {
+  collectionId,
+  appId,
   status: 'resolved'
 });
 ```
@@ -355,7 +375,9 @@ free-form string (SmartLinks short ids, not just UUIDs), so you can use your app
 native ids directly — no need to stash them in `body` or a tag.
 
 ```typescript
-await app.threads.create(collectionId, appId, {
+await app.threads.create({
+  collectionId,
+  appId,
   parentType: 'memory',
   parentId: memoryId,          // e.g. "dVdthBQLAjQEnitU7aWy" — text, not a UUID
   proofId,                     // anchor to a proof (enables grant-tier reads)
@@ -373,7 +395,9 @@ List filters that pair with this (see `ThreadListQueryParams`):
 
 ```typescript
 // One request for the 30 memories currently on screen:
-const feed = await app.threads.list(collectionId, appId, {
+const feed = await app.threads.list({
+  collectionId,
+  appId,
   parentType: 'memory',
   parentIds: visibleMemoryIds,
   orderBy: [{ createdAt: 'desc' }],
@@ -387,7 +411,9 @@ could leave an orphan empty thread if the reply failed). Pass `firstReply` to cr
 the thread and its first reply in one atomic call:
 
 ```typescript
-await app.threads.create(collectionId, appId, {
+await app.threads.create({
+  collectionId,
+  appId,
   parentType: 'memory', parentId: memoryId, proofId,
   firstReply: { text: 'Lovely photo', authorName: 'Sam' },
 });
@@ -399,7 +425,7 @@ Replies carry a stable `id`. Remove a single one — authorised for the reply's 
 the proof owner, or a collection admin:
 
 ```typescript
-await app.threads.removeReply(collectionId, appId, threadId, replyId);
+await app.threads.removeReply(replyId, { collectionId, appId, threadId });
 ```
 
 ### Grant-tier access (private, shareable comments)
@@ -1314,7 +1340,9 @@ interface AggregateRequest {
 
 ```typescript
 // Average resolution time by category
-const metrics = await app.cases.aggregate(collectionId, appId, {
+const metrics = await app.cases.aggregate({
+  collectionId,
+  appId,
   filters: {
     closed_at: '__notnull__'
   },
@@ -1341,7 +1369,9 @@ const metrics = await app.cases.aggregate(collectionId, appId, {
 
 ```typescript
 // Most active discussion authors
-const authorStats = await app.threads.aggregate(collectionId, appId, {
+const authorStats = await app.threads.aggregate({
+  collectionId,
+  appId,
   groupBy: ['author_type'],
   metrics: ['count', 'reply_count']
 });
@@ -1374,7 +1404,9 @@ Generate time-based charts:
 
 ```typescript
 // Cases created per week
-const casesTrend = await app.cases.aggregate(collectionId, appId, {
+const casesTrend = await app.cases.aggregate({
+  collectionId,
+  appId,
   timeSeriesField: 'created_at',
   timeSeriesInterval: 'week',
   metrics: ['count']
@@ -1400,7 +1432,7 @@ Cases have a built-in `related()` endpoint to fetch associated threads and recor
 
 ```typescript
 // Get all related content for a case
-const related = await app.cases.related(collectionId, appId, caseId);
+const related = await app.cases.related(caseId, { collectionId, appId });
 // Returns: { threads: [...], records: [...] }
 ```
 
@@ -1408,14 +1440,18 @@ For threads and records, use parent linking:
 
 ```typescript
 // Create a thread about a case
-await app.threads.create(collectionId, appId, {
+await app.threads.create({
+  collectionId,
+  appId,
   parentType: 'case',
   parentId: caseId,
   body: { text: 'Follow-up discussion about this case' }
 });
 
 // List all threads for a case
-const caseThreads = await app.threads.list(collectionId, appId, {
+const caseThreads = await app.threads.list({
+  collectionId,
+  appId,
   parentType: 'case',
   parentId: caseId
 });
@@ -1491,7 +1527,7 @@ Combine with the realtime API to notify users of changes:
 import { app, realtime } from '@proveanything/smartlinks';
 
 // When a case is updated
-await app.cases.admin.update(collectionId, appId, caseId, { status: 'resolved' });
+await app.cases.admin.update(caseId, { collectionId, appId, status: 'resolved' });
 
 // Notify the contact
 await realtime.publish(collectionId, `contact:${contactId}`, {
@@ -1551,7 +1587,9 @@ Here's a full workflow combining all three object types:
 import { app } from '@proveanything/smartlinks';
 
 // 1. Customer submits a warranty claim (case)
-const claim = await app.cases.create(collectionId, appId, {
+const claim = await app.cases.create({
+  collectionId,
+  appId,
   visibility: 'owner',
   category: 'warranty',
   status: 'open',
@@ -1564,7 +1602,9 @@ const claim = await app.cases.create(collectionId, appId, {
 });
 
 // 2. Customer starts a discussion about the claim (thread)
-const discussion = await app.threads.create(collectionId, appId, {
+const discussion = await app.threads.create({
+  collectionId,
+  appId,
   visibility: 'owner',
   parentType: 'case',
   parentId: claim.id,
@@ -1573,7 +1613,9 @@ const discussion = await app.threads.create(collectionId, appId, {
 });
 
 // 3. Admin replies to the discussion
-await app.threads.admin.reply(collectionId, appId, discussion.id, {
+await app.threads.admin.reply(discussion.id, {
+  collectionId,
+  appId,
   authorId: 'admin_sarah',
   authorType: 'support_agent',
   text: 'We'll ship a replacement within 2 business days'
@@ -1601,7 +1643,9 @@ const shipment = await app.records.admin.create({
 });
 
 // 5. Admin updates case with history
-await app.cases.appendHistory(collectionId, appId, claim.id, {
+await app.cases.appendHistory(claim.id, {
+  collectionId,
+  appId,
   entry: {
     action: 'replacement_shipped',
     tracking: 'UPS-123456789'
@@ -1611,13 +1655,17 @@ await app.cases.appendHistory(collectionId, appId, claim.id, {
 });
 
 // 6. Customer receives item, admin closes case
-await app.cases.admin.update(collectionId, appId, claim.id, {
+await app.cases.admin.update(claim.id, {
+  collectionId,
+  appId,
   status: 'resolved',
   admin: { resolvedBy: 'admin_sarah', satisfactionScore: 5 }
 });
 
 // 7. Generate analytics
-const monthlyReport = await app.cases.summary(collectionId, appId, {
+const monthlyReport = await app.cases.summary({
+  collectionId,
+  appId,
   period: { from: '2026-02-01', to: '2026-02-28' }
 });
 ```
@@ -1637,15 +1685,15 @@ import {
 } from '@proveanything/smartlinks';
 
 // Fully typed
-const newCase: AppCase = await app.cases.create(collectionId, appId, {
+const newCase: AppCase = await app.cases.create({
+  collectionId,
+  appId,
   category: 'support',
   data: { issue: 'Login problem' }
 });
 
 const threadList: ListResult<AppThread> = await app.threads.list(
-  collectionId,
-  appId,
-  { limit: 50, orderBy: [{ createdAt: 'desc' }] }
+  { collectionId, appId, limit: 50, orderBy: [{ createdAt: 'desc' }] }
 );
 ```
 

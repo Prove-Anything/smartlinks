@@ -35,7 +35,7 @@ Collection/Product-scoped app configuration.
   `adminIf(isAdmin: false): typeof appConfiguration`
   `adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
 - `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call.
-  `listWidgets(collectionId: string, options?: GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>`
+  `listWidgets(params: { collectionId: string } & GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>`
 - `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) d
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
   Uses [SystemBlock](shared-types.md#systemblock).
@@ -43,15 +43,15 @@ Collection/Product-scoped app configuration.
   `getAppConfig(collectionId: string, options?: { force?: boolean }): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
 - `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set 
-  `isFeatureEnabled(collectionId: string, flag: string, options?: { force?: boolean }): Promise<boolean>`
+  `isFeatureEnabled(flag: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
 - `appConfiguration.isFeatureEnabledSync`: Synchronous, cache-only check for a feature flag.
-  `isFeatureEnabledSync(collectionId: string, flag: string): boolean | undefined`
+  `isFeatureEnabledSync(flag: string, params: { collectionId: string }): boolean | undefined`
 - `appConfiguration.resolveEnabled`: Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)?
   `resolveEnabled(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string): boolean`
 - `appConfiguration.isEnabled`: Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)?
-  `isEnabled(collectionId: string, key: string, options?: { force?: boolean }): Promise<boolean>`
+  `isEnabled(key: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
 - `appConfiguration.isEnabledSync`: Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load.
-  `isEnabledSync(collectionId: string, key: string): boolean | undefined`
+  `isEnabledSync(key: string, params: { collectionId: string }): boolean | undefined`
 
 ### appConfiguration.admin
 

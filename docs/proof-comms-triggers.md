@@ -80,7 +80,9 @@ nothing; a comms failure never breaks the action (best-effort).
 Directed transfer — notify the buyer, confirm to the seller:
 
 ```ts
-await proofs.transfer(collectionId, productId, proofId, {
+await proofs.transfer(proofId, {
+  collectionId,
+  productId,
   toEmail: 'buyer@example.com',
   comms: {
     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy the watch!' } },
@@ -92,7 +94,9 @@ await proofs.transfer(collectionId, productId, proofId, {
 Claim — confirm to the claimer:
 
 ```ts
-await proofs.claim(collectionId, productId, proofId, {
+await proofs.claim(proofId, {
+  collectionId,
+  productId,
   data: { purchaseStore: 'Regent St' },
   comms: {
     claimer: { templateId: 'welcome-owner', channel: 'preferred' },
@@ -103,7 +107,9 @@ await proofs.claim(collectionId, productId, proofId, {
 Accept — completion confirmation to both parties:
 
 ```ts
-await proofs.acceptTransfer(collectionId, productId, proofId, {
+await proofs.acceptTransfer(proofId, {
+  collectionId,
+  productId,
   comms: {
     recipient: { templateId: 'transfer-complete-owner' },
     sender:    { templateId: 'transfer-complete-previous' },

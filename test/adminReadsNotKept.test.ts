@@ -38,9 +38,9 @@ describe('admin reads are not kept', () => {
   })
 
   test('an admin proof read is not kept either', async () => {
-    await proofs.admin.get('c1', 'bed', 'p1')
+    await proofs.admin.get('p1', { collectionId: 'c1', productId: 'bed' })
     name = 'changed'
-    assert.equal(((await proofs.admin.get('c1', 'bed', 'p1')) as any).name, 'changed')
+    assert.equal(((await proofs.admin.get('p1', { collectionId: 'c1', productId: 'bed' })) as any).name, 'changed')
   })
 
   test('a public product read is still kept', async () => {

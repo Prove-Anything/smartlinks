@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http"
 import { SmartlinksApiError } from "../types/error"
 import type { ListResult, ListOptions } from "../types/list"
@@ -229,10 +230,10 @@ export namespace assets {
   }
 
   // Collection-level
-  export async function getForCollection(
-    collectionId: string,
-    assetId: string
+  export async function getForCollection(assetId: string, params: { collectionId: string }
   ): Promise<Asset> {
+    checkArgs("assets.getForCollection(assetId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
     return request<Asset>(path)
   }
@@ -244,24 +245,23 @@ export namespace assets {
    *
    * @example
    * ```typescript
-   * let page = await assets.listForCollection('my-collection', { limit: 100 })
-   * while (page.nextCursor) page = await assets.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor })
+   * let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 })
+   * while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function listForCollection(
-    collectionId: string,
-    options: ListOptions = {}
+  export async function listForCollection(params: { collectionId: string } & ListOptions
   ): Promise<ListResult<Asset>> {
+    checkArgs("assets.listForCollection({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<Asset>>(path)
   }
 
   // Product-level
-  export async function getForProduct(
-    collectionId: string,
-    productId: string,
-    assetId: string
+  export async function getForProduct(assetId: string, params: { collectionId: string; productId: string }
   ): Promise<Asset> {
+    checkArgs("assets.getForProduct(assetId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset/${encodeURIComponent(assetId)}`
     return request<Asset>(path)
   }
@@ -273,25 +273,22 @@ export namespace assets {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await assets.listForProduct('my-collection', 'wine-bottle', { limit: 100 })
+   * const { items, nextCursor } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'wine-bottle', limit: 100 })
    * ```
    */
-  export async function listForProduct(
-    collectionId: string,
-    productId: string,
-    options: ListOptions = {}
+  export async function listForProduct(params: { collectionId: string; productId: string } & ListOptions
   ): Promise<ListResult<Asset>> {
+    checkArgs("assets.listForProduct({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...options } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<Asset>>(path)
   }
 
   // Proof-level
-  export async function getForProof(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    assetId: string
+  export async function getForProof(assetId: string, params: { collectionId: string; productId: string; proofId: string }
   ): Promise<Asset> {
+    checkArgs("assets.getForProof(assetId, { collectionId, productId, proofId })", arguments, true)
+    const { collectionId, productId, proofId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset/${encodeURIComponent(assetId)}`
     return request<Asset>(path)
   }
@@ -303,16 +300,13 @@ export namespace assets {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await assets.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 })
+   * const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 })
    * ```
    */
-  export async function listForProof(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    appId?: string,
-    options: ListOptions = {}
+  export async function listForProof(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions
   ): Promise<ListResult<Asset>> {
+    checkArgs("assets.listForProof({ collectionId, productId, proofId, appId, … })", arguments, false)
+    const { collectionId, productId, proofId, appId, ...options } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset${listQuery({ appId, limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<Asset>>(path)
   }
@@ -402,7 +396,9 @@ export namespace assets {
    * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
    * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
    */
-  export async function ensureAssetUrl(collectionId: string, assetId: string): Promise<AdminAsset> {
+  export async function ensureAssetUrl(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+    checkArgs("assets.ensureAssetUrl(assetId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`
     return post<AdminAsset>(path, {})
   }
@@ -727,7 +723,9 @@ export namespace assets {
     /**
      * Get a single asset by ID (admin).
      */
-    export async function get(collectionId: string, assetId: string): Promise<AdminAsset> {
+    export async function get(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+    checkArgs("assets.admin.get(assetId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
       return request<AdminAsset>(path)
     }
@@ -775,7 +773,9 @@ export namespace assets {
     /**
      * Restore a soft-deleted asset (clears `deletedAt`).
      */
-    export async function restore(collectionId: string, assetId: string): Promise<AdminAsset> {
+    export async function restore(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+    checkArgs("assets.admin.restore(assetId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
       return post<AdminAsset>(path, {})
     }

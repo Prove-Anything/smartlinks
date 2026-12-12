@@ -61,6 +61,16 @@
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.setConnectorInstallation`: Save a connector's non-secret Connect-form values and/or settings.
   `setConnectorInstallation(collectionId: string, appId: string, input: SaveConnectorInstallationInput): Promise<{ installation: { connection: Record<string, unknown>; settings: Record<string, unknown> } }>`
+- `integrations.startConnectorConnect`: Start connecting an account to a connector that signs in with OAuth (`connection.auth.method` 'oauth2').
+  `startConnectorConnect(collectionId: string, appId: string, opts: { reconnect?: boolean } = {}): Promise<ConnectorConnectSession>`
+- `integrations.completeConnectorConnect`: Finish connecting: pass the connection id the sign-in returned.
+  `completeConnectorConnect(collectionId: string, appId: string, connectionId: string): Promise<{ installation: InstalledConnector['installation'] }>`
+- `integrations.disconnectConnector`: Disconnect the account signed in to a connector.
+  `disconnectConnector(collectionId: string, appId: string): Promise<{ installation: InstalledConnector['installation'] }>`
+- `integrations.setConnectorOAuthApp`: Save the business's own OAuth app for a connector's provider: the client id and secret it registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`).
+  `setConnectorOAuthApp(collectionId: string, appId: string, input: SaveConnectorOAuthAppInput): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
+- `integrations.removeConnectorOAuthApp`: Remove the business's own OAuth app (and an account connected through it).
+  `removeConnectorOAuthApp(collectionId: string, appId: string): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
 - `integrations.runConnectorStep`: Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` → ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) → ConnectorShapeResult and `seri
   `runConnectorStep<T = unknown>(collectionId: string, appId: string, step: ConnectorConsoleStep, input: Record<string, unknown> & { flowId?: string } = {}): Promise<T>`
 - `integrations.runConnectorAction`: Invoke a connector ACTION from the console (any visibility): redeem, enrol, adjust points, issue a coupon… The connector's function runs with its own credentials and is told who asked.
@@ -110,11 +120,50 @@ interface CapturedResponse {
 }
 ```
 
+### ConnectorConnectSession
+A session to open the provider's sign-in with, for a connector whose `connection.auth.method` is 'oauth2'.
+
+```ts
+interface ConnectorConnectSession {
+    sessionToken: string;
+    expiresAt: string | null;
+    integration: string;
+    host: string;
+}
+```
+
 ### ConnectorConsoleStep
 Steps the console may run directly (send and fetch only run inside a flow; shape/serialize as dry runs).
 
 ```ts
 type ConnectorConsoleStep = 'testConnection' | 'describeTarget' | 'sample' | 'shape' | 'serialize' | 'describeEvents' | 'lookup';
+```
+
+### ConnectorOAuthApp
+Which OAuth app signs people in to a connector's provider.
+
+```ts
+interface ConnectorOAuthApp {
+    source: 'own' | 'platform' | 'none';
+    provider: string;
+    redirectUrl: string | null;
+    scopes: string[];
+    clientIdHint?: string | null;
+    savedAt?: string | null;
+    savedBy?: string | null;
+}
+```
+
+### ConnectorOAuthStatus
+Whether an account is connected to an OAuth connector, and who connected it when.
+
+```ts
+interface ConnectorOAuthStatus {
+    connected: boolean;
+    integration?: string | null;
+    connectedAt?: string | null;
+    connectedBy?: string | null;
+}
 ```
 
 ### CreateFlowInput
@@ -381,11 +430,13 @@ interface InstalledConnector {
     installation: {
         connection: Record<string, unknown>;
         settings: Record<string, unknown>;
+        oauth: import('./appManifest').ConnectorOAuthStatus;
     };
     secrets: Record<string, {
         set: boolean;
         hint?: string | null;
     }>;
+    oauthApp?: ConnectorOAuthApp;
 }
 ```
 
@@ -615,6 +666,17 @@ type RunTrigger = 'manual' | 'event' | 'schedule' | 'test';
 interface SaveConnectorInstallationInput {
     connection?: Record<string, unknown>;
     settings?: Record<string, unknown>;
+}
+```
+
+### SaveConnectorOAuthAppInput
+The business's own OAuth app for a connector's provider.
+
+```ts
+interface SaveConnectorOAuthAppInput {
+    clientId: string;
+    clientSecret?: string;
+    scopes?: string[] | string;
 }
 ```
 

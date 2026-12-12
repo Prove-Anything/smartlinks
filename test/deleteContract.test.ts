@@ -51,8 +51,8 @@ const DELETES: Row[] = [
   { name: 'appConfiguration.removeDataItem (a product)', fn: 'appConfiguration.removeDataItem', call: () => SL.appConfiguration.removeDataItem({ collectionId: C, productId: 'p1', appId: 'a1', itemId: 'd1' }) },
   { name: 'appConfiguration.removeDataItem (a batch)', fn: 'appConfiguration.removeDataItem', call: () => SL.appConfiguration.removeDataItem({ collectionId: C, productId: 'p1', batchId: 'b1', appId: 'a1', itemId: 'd1' }) },
   { name: 'appConfiguration.removeDataItem (a variant)', fn: 'appConfiguration.removeDataItem', call: () => SL.appConfiguration.removeDataItem({ collectionId: C, productId: 'p1', variantId: 'v1', appId: 'a1', itemId: 'd1' }) },
-  { name: 'app.cases.remove', call: () => SL.app.cases.remove(C, 'a1', 'x1') },
-  { name: 'app.threads.remove', call: () => SL.app.threads.remove(C, 'a1', 'x1') },
+  { name: 'app.cases.remove', call: () => SL.app.cases.remove('x1', { collectionId: C, appId: 'a1' }) },
+  { name: 'app.threads.remove', call: () => SL.app.threads.remove('x1', { collectionId: C, appId: 'a1' }) },
   { name: 'app.records.remove', call: () => SL.app.records.remove('x1', { collectionId: C, appId: 'a1' }) },
   { name: 'assets.remove', call: () => SL.assets.remove({ assetId: 'as1', scope: { type: 'collection', collectionId: C } }) },
   { name: 'assets.admin.remove', call: () => SL.assets.admin.remove({ collectionId: C, assetId: 'as1' }) },
@@ -87,7 +87,7 @@ const DELETES: Row[] = [
   { name: 'loyalty.removeEarningRule', call: () => SL.loyalty.removeEarningRule(C, 'sch1', 'r1') },
   { name: 'orders.remove', call: () => SL.orders.remove(C, 'o1') },
   { name: 'products.remove', call: () => SL.products.remove('p1', { collectionId: C }) },
-  { name: 'proofs.remove', call: () => SL.proofs.remove(C, 'p1', 'pr1') },
+  { name: 'proofs.remove', call: () => SL.proofs.remove('pr1', { collectionId: C, productId: 'p1' }) },
   { name: 'secrets.removeOwn', call: () => SL.secrets.removeOwn(C, 'stripe', { appId: 'a1' }) },
   { name: 'secrets.remove', call: () => SL.secrets.remove(C, 'ref1') },
   { name: 'segments.remove', call: () => SL.segments.remove(C, 'seg1') },
@@ -103,16 +103,18 @@ const DELETES: Row[] = [
 
 // Functions that send a DELETE and do not delete a thing: they keep an answer of their own.
 const NOT_DELETES: (Row & { kind: 'parent' | 'other' })[] = [
-  { name: 'app.threads.removeReply', kind: 'parent', call: () => SL.app.threads.removeReply(C, 'a1', 't1', 'r1') },
+  { name: 'app.threads.removeReply', kind: 'parent', call: () => SL.app.threads.removeReply('r1', { collectionId: C, appId: 'a1', threadId: 't1' }) },
   { name: 'claimSets.ranges.removeMember', kind: 'parent', call: () => SL.claimSets.ranges.removeMember({ collectionId: C }, '12', 'g1', 'abc') },
   { name: 'claimSets.ranges.removeMember (a partner)', fn: 'claimSets.ranges.removeMember', kind: 'parent', call: () => SL.claimSets.ranges.removeMember({ partnerId: 'pt1' }, '12', 'g1', 'abc') },
   { name: 'orders.removeItems', kind: 'parent', call: () => SL.orders.removeItems(C, 'o1', { itemIds: ['i1'] }) },
   { name: 'userGroups.removeMember', kind: 'parent', call: () => SL.userGroups.removeMember(C, 'g1', 'u1') },
-  { name: 'collections.releaseDomain', kind: 'other', call: () => SL.collections.releaseDomain(C, 'id.acme.com') },
+  { name: 'collections.releaseDomain', kind: 'other', call: () => SL.collections.releaseDomain(C, { domain: 'id.acme.com' }) },
   { name: 'containers.removeItems', kind: 'other', call: () => SL.containers.removeItems(C, 'box1', { ids: ['i1'] }) },
   { name: 'integrations.cancelLogging', kind: 'other', call: () => SL.integrations.cancelLogging(C, 'conn1') },
+  { name: 'integrations.disconnectConnector', kind: 'other', call: () => SL.integrations.disconnectConnector(C, 'app1') },
+  { name: 'integrations.removeConnectorOAuthApp', kind: 'other', call: () => SL.integrations.removeConnectorOAuthApp(C, 'app1') },
   { name: 'payments.admin.cancelSetupRequest', kind: 'other', call: () => SL.payments.admin.cancelSetupRequest(C) },
-  { name: 'proofs.revokeGrant', kind: 'other', call: () => SL.proofs.revokeGrant(C, 'p1', 'pr1', 'gr1') },
+  { name: 'proofs.revokeGrant', kind: 'other', call: () => SL.proofs.revokeGrant('gr1', { collectionId: C, productId: 'p1', proofId: 'pr1' }) },
   { name: 'serviceAccounts.removeFrom', kind: 'other', call: () => SL.serviceAccounts.removeFrom(C, 'sa1', 'c2') },
 ]
 

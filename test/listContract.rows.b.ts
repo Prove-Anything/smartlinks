@@ -22,7 +22,7 @@ export const ROWS_B: Row[] = [
   { name: 'broadcasts.recipients', call: (o) => SL.broadcasts.recipients(C, 'b1', o) },
 
   // ── collection.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'collections.listUsers', call: (o) => SL.collections.listUsers(C, o) },
+  { name: 'collections.listUsers', call: (o) => SL.collections.listUsers({ ...o, collectionId: C }) },
   { name: 'collections.list', call: (o) => SL.collections.list(o) },
 
   // ── comms.ts ───────────────────────────────────────────────────────────────────────────────────

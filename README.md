@@ -334,7 +334,7 @@ Upload, list, get, and remove assets within a scope (collection/product/proof).
 #### Upload (new)
 
 ```ts
-import { asset } from '@proveanything/smartlinks'
+import { assets } from '@proveanything/smartlinks'
 
 const uploaded = await assets.upload({
   file, // File from an <input type="file">
@@ -624,7 +624,7 @@ The SDK works in modern browsers. Initialize once and call public endpoints with
 
 ```ts
 import { initializeApi } from '@proveanything/smartlinks'
-import { collection } from '@proveanything/smartlinks'
+import { collections } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
 const collections = await collections.list()

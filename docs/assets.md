@@ -284,7 +284,7 @@ restarts. For large files on flaky connections (e.g. phone video), use a
 resumed, and — crucially — **continued after a page reload or app restart**.
 
 ```typescript
-import { asset } from '@proveanything/smartlinks'
+import { assets } from '@proveanything/smartlinks'
 
 // 1. Open a resumable upload.
 const handle = await assets.createResumableUpload({

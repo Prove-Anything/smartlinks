@@ -25,22 +25,22 @@
   `getByDomain(domain: string): Promise<Collection>`
   Uses [Collection](shared-types.md#collection).
 - `collections.checkHubAvailability`: Check whether a Hub subdomain name is available to claim (admin only).
-  `checkHubAvailability(collectionId: string, name: string): Promise<HubAvailabilityResponse>`
+  `checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResponse>`
 - `collections.claimHub`: Claim or rename the Hub subdomain for a collection (admin only).
-  `claimHub(collectionId: string, hubName: string): Promise<AdminCollection>`
+  `claimHub(collectionId: string, params: { hubName: string }): Promise<AdminCollection>`
 - `collections.registerDomain`: Connect one of the collection's own domains and start its certificate (admin only).
-  `registerDomain(collectionId: string, domain: string, target: DomainTarget = "links"): Promise<RegisterDomainResponse>`
+  `registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResponse>`
 - `collections.getDomainStatus`: Get the certificate status of the collection's own domain (admin only).
-  `getDomainStatus(collectionId: string, target: DomainTarget = "links"): Promise<DomainStatus>`
+  `getDomainStatus(collectionId: string, params: { target?: DomainTarget } = {}): Promise<DomainStatus>`
 - `collections.releaseDomain`: Remove the collection's links domain (admin only).
-  `releaseDomain(collectionId: string, domain: string): Promise<{ released: string }>`
+  `releaseDomain(collectionId: string, params: { domain: string }): Promise<{ released: string }>`
 - `collections.getSettings`: Retrieve a specific settings group for a collection.
-  `getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>>`
+  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T>>`
 - `collections.getAppsConfig`: Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in 
   `getAppsConfig(collectionId: string): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
 - `collections.updateSettings`: Update a specific settings group for a collection (admin endpoint).
-  `updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<AdminSettingsGroup<T>>`
+  `updateSettings<T = any>(collectionId: string, params: { settingGroup: string; settings: Partial<T> }): Promise<AdminSettingsGroup<T>>`
 - `collections.create`: Create a new collection (admin only).
   `create(data: CollectionCreateRequest): Promise<AdminCollection>`
 - `collections.update`: Update a collection (admin only).
@@ -49,16 +49,16 @@
   `remove(collectionId: string): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `collections.listSerials`: Hand out new serial codes for a collection (admin only).
-  `listSerials(collectionId: string, startIndex: number = 0, count: number = 10): Promise<string[]>`
+  `listSerials(params: { collectionId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `collections.getBySerial`: Look up a serial number by code for a collection (admin only).
-  `getBySerial(collectionId: string, codeId: string): Promise<number | null>`
+  `getBySerial(codeId: string, params: { collectionId: string }): Promise<number | null>`
 - `collections.assignSN`: Assign a value to a serial number for a collection (admin only).
-  `assignSN(collectionId: string, codeId: string, value: SerialAssignment): Promise<true | null>`
+  `assignSN(codeId: string, params: { collectionId: string; value: SerialAssignment }): Promise<true | null>`
 - `collections.listUsers`: List the users with access to a collection, each with their access level (admin only).
-  `listUsers(collectionId: string, options: ListOptions = {}): Promise<ListResult<CollectionUser>>`
+  `listUsers(params: { collectionId: string } & ListOptions): Promise<ListResult<CollectionUser>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `collections.setUserAccess`: Grant, change, or remove a user's access level on a collection (admin only).
-  `setUserAccess(collectionId: string, userId: string, access: CollectionAccessLevel | null): Promise<void>`
+  `setUserAccess(userId: string, params: { collectionId: string; access: CollectionAccessLevel | null }): Promise<void>`
 - `collections.inviteUser`: Invite a user to a collection by email (admin only).
   `inviteUser(collectionId: string, input: InviteUserInput): Promise<{ uid: string }>`
 - `collections.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `collections.adminIf(isAdmin).get(…)`.
@@ -71,7 +71,7 @@
 - `collections.admin.get`: {@link collections.get} through the admin route.
   `get(collectionId: string): Promise<AdminCollection>`
 - `collections.admin.getSettings`: {@link collections.getSettings} through the admin route.
-  `getSettings<T = any>(collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>>`
+  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T>>`
 
 ## Types
 

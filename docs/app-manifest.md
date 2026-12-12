@@ -841,7 +841,7 @@ import { appObjects } from '@proveanything/smartlinks';
 import type { AppManifest, AppAdminConfig } from '@proveanything/smartlinks';
 
 // The manifest arrives inline in the widgets response
-const { items: apps } = await SL.appConfiguration.listWidgets(collectionId);
+const { items: apps } = await SL.appConfiguration.listWidgets({ collectionId });
 const { manifest, widget, container, admin: adminUrl } = apps[0];
 
 // manifest.meta.name, manifest.linkable, manifest.widgets.components, …

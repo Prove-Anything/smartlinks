@@ -27,7 +27,7 @@ Assigning always needs you to be an admin of the collection the tags go to.
 ## The flow
 
 ```ts
-import { partner, claimSet } from '@proveanything/smartlinks'
+import { partners, claimSets } from '@proveanything/smartlinks'
 
 const { items: [p] } = await partners.list()            // the partners you belong to
 const scope = { partnerId: p.id }

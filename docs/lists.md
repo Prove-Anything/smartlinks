@@ -48,7 +48,7 @@ do {
 `each` gives you every item, fetching pages as it goes. `all` collects them into one array.
 
 ```typescript
-import { each, all, contact, tags } from '@proveanything/smartlinks'
+import { each, all, contacts, tags } from '@proveanything/smartlinks'
 
 for await (const c of each((cursor) => contacts.list('coll_123', { limit: 100, cursor }))) {
   console.log(c.email)
@@ -103,9 +103,11 @@ every other list that can. Each function's options say which of these it has.
 | Bring related things along | `expand` | `{ expand: ['items'] }` |
 
 ```typescript
-import { app, contact, order } from '@proveanything/smartlinks'
+import { app, contacts, orders } from '@proveanything/smartlinks'
 
-const open = await app.cases.list('coll_123', 'support', {
+const open = await app.cases.list({
+  collectionId: 'coll_123',
+  appId: 'support',
   status: 'open',
   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
   createdAt: { gte: '2026-11-01T00:00:00Z' },

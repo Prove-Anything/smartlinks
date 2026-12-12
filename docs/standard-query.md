@@ -5,7 +5,7 @@ that takes it. Learn it once.
 
 | Resource | Function | Call |
 |---|---|---|
-| Proofs | `proofs.query(collectionId, body)` | `POST /admin/collection/:id/proof/query` |
+| Proofs | `proofs.query({ collectionId, …body })` | `POST /admin/collection/:id/proof/query` |
 | Contacts | `contacts.query(collectionId, body)` | `POST /admin/collection/:id/contacts/query` |
 | Products | `products.standardQuery({ collectionId, ...body })` | `POST /admin/collection/:id/products/standard/query` |
 | App records | `app.records.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
@@ -58,7 +58,8 @@ It answers in one of two shapes:
 Combine with `and`, `or` and `not`, nested up to 4 levels:
 
 ```typescript
-await proofs.query(collectionId, {
+await proofs.query({
+  collectionId,
   where: {
     createdAt: { gte: '2026-01-01', lt: '2026-02-01' },
     or: [{ productId: 'toaster' }, { and: [{ productId: 'kettle' }, { claimable: true }] }],
@@ -132,7 +133,8 @@ do {
 
 ```typescript
 // How many people own each product, and when the latest was registered
-await proofs.query(collectionId, {
+await proofs.query({
+  collectionId,
   where: { userId: { isNull: false } },
   groupBy: ['productId'],
   aggregates: { owners: { countDistinct: 'userId' }, latest: { max: 'createdAt' } },
@@ -151,7 +153,8 @@ await proofs.query(collectionId, {
 `expand` returns the thing a row points at, inside the row, under the link's name.
 
 ```typescript
-await proofs.query(collectionId, {
+await proofs.query({
+  collectionId,
   where: { productId: 'toaster' },
   select: ['id'],
   expand: { product: ['name', 'sku'], owner: ['firstName', 'email'] },
@@ -193,8 +196,9 @@ const found = await products.standardQuery({
 const ids = 'items' in found ? found.items.map((p) => String(p.id)) : []
 const where = { productId: { in: ids }, userId: { isNull: false } }
 
-const owners = await proofs.query(collectionId, { where, aggregates: { owners: { countDistinct: 'userId' } } })
-const latest = await proofs.query(collectionId, {
+const owners = await proofs.query({ collectionId, where, aggregates: { owners: { countDistinct: 'userId' } } })
+const latest = await proofs.query({
+  collectionId,
   where, orderBy: [{ createdAt: 'desc' }], limit: 1, expand: { owner: ['firstName', 'lastName'] },
 })
 ```

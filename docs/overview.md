@@ -245,10 +245,10 @@ Prefer `app.records` over `setDataItem` when the data is becoming a real entity 
 
 ### Feature Flags & Entitlements (`appConfig`)
 
-The platform-owned `appConfig` settings group (`system.features`, `system.meters`, `system.entitledAppGroups`, installed `apps[]`) tells a microapp what's installed and entitled for a collection. Use `SL.appConfiguration.isFeatureEnabled(collectionId, flag)` to gate a feature — it's the standard, cache-backed way to do this rather than hand-rolling a `getConfig` call:
+The platform-owned `appConfig` settings group (`system.features`, `system.meters`, `system.entitledAppGroups`, installed `apps[]`) tells a microapp what's installed and entitled for a collection. Use `SL.appConfiguration.isFeatureEnabled(flag, { collectionId })` to gate a feature — it's the standard, cache-backed way to do this rather than hand-rolling a `getConfig` call:
 
 ```ts
-if (await SL.appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) {
+if (await SL.appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) {
   enableCustomDomainUI();
 }
 ```

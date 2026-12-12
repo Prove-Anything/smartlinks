@@ -1,4 +1,5 @@
 // src/api/proof.ts
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import {
   Proof, AdminProof, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest,
@@ -24,23 +25,25 @@ export namespace proofs {
    *
    * ```typescript
    * // How many people own each product
-   * await proofs.query(collectionId, {
+   * await proofs.query({
+   *   collectionId,
    *   where: { userId: { isNull: false } },
    *   groupBy: ['productId'],
    *   aggregates: { owners: { countDistinct: 'userId' } },
    * })
    * // The most recent owner of a product, with their name
-   * await proofs.query(collectionId, {
+   * await proofs.query({
+   *   collectionId,
    *   where: { productId: 'toaster', userId: { isNull: false } },
    *   orderBy: [{ createdAt: 'desc' }], limit: 1,
    *   expand: { owner: ['firstName', 'lastName', 'email'] },
    * })
    * ```
    */
-  export async function query(
-    collectionId: string,
-    body: StandardQuery = {}
+  export async function query(params: { collectionId: string } & StandardQuery
   ): Promise<QueryResult> {
+    checkArgs("proofs.query({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
     return post<QueryResult>(path, body)
   }
@@ -49,7 +52,9 @@ export namespace proofs {
    * What a proofs query can use: its fields, what each can filter, sort, group or total, and its links.
    * GET /admin/collection/:collectionId/proof/query
    */
-  export async function queryFields(collectionId: string): Promise<QueryDescription> {
+  export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+    checkArgs("proofs.queryFields({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
     return request<QueryDescription>(path)
   }
@@ -57,7 +62,9 @@ export namespace proofs {
    * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
    * Both public and admin endpoints now include productId in the path.
    */
-  export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<Proof> {
+  export async function get(proofId: string, params: { collectionId: string; productId: string; include?: string[] }): Promise<Proof> {
+    checkArgs("proofs.get(proofId, { collectionId, productId, include })", arguments, true)
+    const { collectionId, productId, include } = params
     return _get(false, collectionId, productId, proofId, include)
   }
 
@@ -77,16 +84,16 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * let page = await proofs.list(collectionId, { limit: 50, expand: ['product'] })
+   * let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] })
    * while (page.nextCursor) {
-   *   page = await proofs.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor })
+   *   page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function list(
-    collectionId: string,
-    options: ListOptions & { expand?: Array<'product'> } = {}
+  export async function list(params: { collectionId: string } & (ListOptions & { expand?: Array<'product'> })
   ): Promise<ListResult<Proof>> {
+    checkArgs("proofs.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     const qp = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/proof${qp}`
     return request<ListResult<Proof>>(path)
@@ -100,7 +107,9 @@ export namespace proofs {
    *
    * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
    * ```ts
-   * proofs.create(collectionId, productId, {
+   * proofs.create({
+   *   collectionId,
+   *   productId,
    *   proof: {
    *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
    *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
@@ -112,11 +121,10 @@ export namespace proofs {
    * Note: a top-level `data`/`admin` on the request body is legacy — top-level
    * `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
    */
-  export async function create(
-    collectionId: string,
-    productId: string,
-    request: ProofCreateRequest
+  export async function create(params: { collectionId: string; productId: string } & ProofCreateRequest
   ): Promise<AdminProof> {
+    checkArgs("proofs.create({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...request } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof`
     return post<AdminProof>(path, request)
   }
@@ -127,19 +135,19 @@ export namespace proofs {
    *
    * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
    * ```ts
-   * proofs.update(collectionId, productId, proofId, {
+   * proofs.update(proofId, {
+   *   collectionId,
+   *   productId,
    *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
    *   values: { colour: 'blue' },   // → proof.values
    * })
    * ```
    * Object zones deep-merge, so you can change one field without wiping the rest.
    */
-  export async function update(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofUpdateRequest
+  export async function update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest
   ): Promise<AdminProof> {
+    checkArgs("proofs.update(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...values } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
     return put<AdminProof>(path, values)
   }
@@ -152,10 +160,14 @@ export namespace proofs {
    * admin) editing their own proof, no admin credentials required. Only owner-writable
    * zones are honoured (see {@link ProofValuesUpdateRequest}):
    * ```ts
-   * proofs.updateValues(collectionId, productId, proofId, {
-   *   colour:   'blue',            // → proof.values.colour   (public)
-   *   owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
-   *   personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+   * proofs.updateValues(proofId, {
+   *   collectionId,
+   *   productId,
+   *   values: {
+   *     colour:   'blue',            // → proof.values.colour   (public)
+   *     owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
+   *     personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
+   *   },
    * })
    * ```
    * `personal` always targets the caller's OWN slot — you cannot write another
@@ -164,12 +176,10 @@ export namespace proofs {
    * Business-only zones (`data`/`admin`/`private`) are not writable here — use the
    * admin `update` for those.
    */
-  export async function updateValues(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofValuesUpdateRequest
+  export async function updateValues(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateRequest }
   ): Promise<Proof> {
+    checkArgs("proofs.updateValues(proofId, { collectionId, productId, values })", arguments, true)
+    const { collectionId, productId, values } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/values`
     return put<Proof>(path, values)
   }
@@ -179,12 +189,10 @@ export namespace proofs {
    * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
    * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
    */
-  export async function claim(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    values: ProofClaimRequest
+  export async function claim(proofId: string, params: { collectionId: string; productId: string } & ProofClaimRequest
   ): Promise<Proof> {
+    checkArgs("proofs.claim(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...values } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/claim`
     return put<Proof>(path, values)
   }
@@ -198,18 +206,15 @@ export namespace proofs {
    * @example
    * ```typescript
    * const proof = await proofs.claimProduct(
-   *   'beauty-brand',
-   *   'moisturizer-pro',
-   *   { purchaseDate: '2026-02-17', store: 'Target' }
+   *   { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' }
    * );
    * console.log('Auto-generated ID:', proof.id);
    * ```
    */
-  export async function claimProduct(
-    collectionId: string,
-    productId: string,
-    values?: ProofClaimRequest
+  export async function claimProduct(params: { collectionId: string; productId: string } & ProofClaimRequest
   ): Promise<Proof> {
+    checkArgs("proofs.claimProduct({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...values } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/claim`
     return put<Proof>(path, values || {})
   }  
@@ -218,11 +223,10 @@ export namespace proofs {
    * Delete a proof for a product (admin only).
    * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
    */
-  export async function remove(
-    collectionId: string,
-    productId: string,
-    proofId: string
+  export async function remove(proofId: string, params: { collectionId: string; productId: string }
   ): Promise<Deleted> {
+    checkArgs("proofs.remove(proofId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
     return del<Deleted>(path)
   }
@@ -235,15 +239,14 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * let page = await proofs.listByUser(collectionId, userId, { limit: 50 })
-   * while (page.nextCursor) page = await proofs.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proofs.listByUser({ collectionId, userId, limit: 50 })
+   * while (page.nextCursor) page = await proofs.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function listByUser(
-    collectionId: string,
-    userId: string,
-    options: ListOptions = {}
+  export async function listByUser(params: { collectionId: string; userId: string } & ListOptions
   ): Promise<ListResult<AdminProof>> {
+    checkArgs("proofs.listByUser({ collectionId, userId, … })", arguments, false)
+    const { collectionId, userId, ...options } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<AdminProof>>(path)
   }
@@ -256,15 +259,14 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * let page = await proofs.listByProduct(collectionId, productId, { limit: 50 })
-   * while (page.nextCursor) page = await proofs.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proofs.listByProduct({ collectionId, productId, limit: 50 })
+   * while (page.nextCursor) page = await proofs.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function listByProduct(
-    collectionId: string,
-    productId: string,
-    options: ListOptions = {}
+  export async function listByProduct(params: { collectionId: string; productId: string } & ListOptions
   ): Promise<ListResult<AdminProof>> {
+    checkArgs("proofs.listByProduct({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...options } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<AdminProof>>(path)
   }
@@ -277,15 +279,14 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await proofs.listForProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
-   * const red = await proofs.listForProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
+   * const { items, nextCursor } = await proofs.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] })
+   * const red = await proofs.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] })
    * ```
    */
-  export async function listForProduct(
-    collectionId: string,
-    productId: string,
-    query: ProofFindQuery = {}
+  export async function listForProduct(params: { collectionId: string; productId: string } & ProofFindQuery
   ): Promise<ListResult<AdminProof>> {
+    checkArgs("proofs.listForProduct({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...query } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/find`
     return post<ListResult<AdminProof>>(path, query)
   }
@@ -298,18 +299,16 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * let page = await proofs.listByBatch(collectionId, productId, batchId, { limit: 50 })
+   * let page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50 })
    * while (page.nextCursor) {
-   *   page = await proofs.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+   *   page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function listByBatch(
-    collectionId: string,
-    productId: string,
-    batchId: string,
-    options: ListOptions = {}
+  export async function listByBatch(params: { collectionId: string; productId: string; batchId: string } & ListOptions
   ): Promise<ListResult<AdminProof>> {
+    checkArgs("proofs.listByBatch({ collectionId, productId, batchId, … })", arguments, false)
+    const { collectionId, productId, batchId, ...options } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<AdminProof>>(path)
   }
@@ -341,19 +340,18 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * const migrated = await proofs.migrate('coll_123', 'prod_old', 'proof_abc', {
+   * const migrated = await proofs.migrate('proof_abc', {
+   *   collectionId: 'coll_123',
+   *   productId: 'prod_old',
    *   targetProductId: 'prod_new',
    * })
    * console.log(migrated.productId) // 'prod_new'
    * ```
    */
-  export async function migrate(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    /** The destination product ID */
-    data: { targetProductId: string }
+  export async function migrate(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }
   ): Promise<AdminProof> {
+    checkArgs("proofs.migrate(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`
     return post<AdminProof>(path, data)
   }
@@ -372,12 +370,10 @@ export namespace proofs {
    * response. Embed it in a share link and hand recipients {@link redeemGrant} /
    * {@link setGrantToken}.
    */
-  export async function createGrant(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    options: CreateGrantOptions
+  export async function createGrant(proofId: string, params: { collectionId: string; productId: string } & CreateGrantOptions
   ): Promise<ProofGrant> {
+    checkArgs("proofs.createGrant(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...options } = params
     const body: Record<string, any> = { scope: options.scope }
     if (options.audience) body.audience = options.audience
     if (options.expiresAt) body.expiresAt = options.expiresAt instanceof Date ? options.expiresAt.toISOString() : options.expiresAt
@@ -394,25 +390,21 @@ export namespace proofs {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await proofs.listGrants(collectionId, productId, proofId, { limit: 50 })
+   * const { items, nextCursor } = await proofs.listGrants({ collectionId, productId, proofId, limit: 50 })
    * ```
    */
-  export async function listGrants(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    options: ListOptions = {}
+  export async function listGrants(params: { collectionId: string; productId: string; proofId: string } & ListOptions
   ): Promise<ListResult<ProofGrant>> {
+    checkArgs("proofs.listGrants({ collectionId, productId, proofId, … })", arguments, false)
+    const { collectionId, productId, proofId, ...options } = params
     return request<ListResult<ProofGrant>>(`${grantBase(collectionId, productId, proofId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`)
   }
 
   /** Revoke a grant by id (owner / collection admin only). Takes effect immediately. */
-  export async function revokeGrant(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    grantId: string
+  export async function revokeGrant(grantId: string, params: { collectionId: string; productId: string; proofId: string }
   ): Promise<void> {
+    checkArgs("proofs.revokeGrant(grantId, { collectionId, productId, proofId })", arguments, true)
+    const { collectionId, productId, proofId } = params
     return del<void>(`${grantBase(collectionId, productId, proofId)}/${encodeURIComponent(grantId)}`)
   }
 
@@ -422,13 +414,10 @@ export namespace proofs {
    * assertion (never the account). After redeeming, call
    * {@link setGrantToken} so subsequent data requests carry the token.
    */
-  export async function redeemGrant(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    token: string,
-    options?: RedeemGrantOptions
+  export async function redeemGrant(proofId: string, params: { collectionId: string; productId: string; token: string } & RedeemGrantOptions
   ): Promise<RedeemGrantResult> {
+    checkArgs("proofs.redeemGrant(proofId, { collectionId, productId, token, … })", arguments, true)
+    const { collectionId, productId, token, ...options } = params
     const body: Record<string, any> = { token }
     if (options?.guestName) body.guestName = options.guestName
     return post<RedeemGrantResult>(`${grantBase(collectionId, productId, proofId)}/redeem`, body)
@@ -452,15 +441,17 @@ export namespace proofs {
    *
    * Directed — hand it to a named recipient who then calls {@link acceptTransfer}:
    * ```ts
-   * await proofs.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' })
+   * await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com' })
    * ```
    * Open release — make the proof claimable by anyone:
    * ```ts
-   * await proofs.transfer(collectionId, productId, proofId, { release: true })
+   * await proofs.transfer(proofId, { collectionId, productId, release: true })
    * ```
    * Send comms by naming templates per role (server decides who receives each):
    * ```ts
-   * await proofs.transfer(collectionId, productId, proofId, {
+   * await proofs.transfer(proofId, {
+   *   collectionId,
+   *   productId,
    *   toEmail: 'buyer@example.com',
    *   comms: {
    *     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } },
@@ -470,18 +461,18 @@ export namespace proofs {
    * ```
    * Direct to an SMS recipient by phone (E.164) and notify them by text:
    * ```ts
-   * await proofs.transfer(collectionId, productId, proofId, {
+   * await proofs.transfer(proofId, {
+   *   collectionId,
+   *   productId,
    *   toPhone: '+14155551234',
    *   comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } },
    * })
    * ```
    */
-  export async function transfer(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    options: TransferProofOptions
+  export async function transfer(proofId: string, params: { collectionId: string; productId: string } & TransferProofOptions
   ): Promise<TransferProofResult> {
+    checkArgs("proofs.transfer(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...options } = params
     return post<TransferProofResult>(transferBase(collectionId, productId, proofId), { ...options })
   }
 
@@ -490,22 +481,18 @@ export namespace proofs {
    * move — the proof's `userId` becomes the caller and the previous owner's private
    * data and share grants are cleared/voided.
    */
-  export async function acceptTransfer(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    options: AcceptTransferOptions = {}
+  export async function acceptTransfer(proofId: string, params: { collectionId: string; productId: string } & AcceptTransferOptions
   ): Promise<{ ok: boolean; proof: Proof }> {
+    checkArgs("proofs.acceptTransfer(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...options } = params
     return post<{ ok: boolean; proof: Proof }>(`${transferBase(collectionId, productId, proofId)}/accept`, { ...options })
   }
 
   /** Cancel a pending push transfer (current owner / collection admin only). */
-  export async function cancelTransfer(
-    collectionId: string,
-    productId: string,
-    proofId: string,
-    options: CancelTransferOptions = {}
+  export async function cancelTransfer(proofId: string, params: { collectionId: string; productId: string } & CancelTransferOptions
   ): Promise<{ ok: boolean }> {
+    checkArgs("proofs.cancelTransfer(proofId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...options } = params
     return post<{ ok: boolean }>(`${transferBase(collectionId, productId, proofId)}/cancel`, { ...options })
   }
 
@@ -513,11 +500,10 @@ export namespace proofs {
    * Get the active transfer/status for a proof (owner, collection admin, or the
    * named recipient). Returns `{ transfer: null }` when nothing is in flight.
    */
-  export async function getTransfer(
-    collectionId: string,
-    productId: string,
-    proofId: string
+  export async function getTransfer(proofId: string, params: { collectionId: string; productId: string }
   ): Promise<{ transfer: ProofTransfer | null }> {
+    checkArgs("proofs.getTransfer(proofId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     return request<{ transfer: ProofTransfer | null }>(transferBase(collectionId, productId, proofId))
   }
 
@@ -527,7 +513,9 @@ export namespace proofs {
    */
   export namespace admin {
     /** {@link proofs.get} through the admin route. */
-    export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<AdminProof> {
+    export async function get(proofId: string, params: { collectionId: string; productId: string; include?: string[] }): Promise<AdminProof> {
+    checkArgs("proofs.admin.get(proofId, { collectionId, productId, include })", arguments, true)
+    const { collectionId, productId, include } = params
       return _get(true, collectionId, productId, proofId, include)
     }
   }

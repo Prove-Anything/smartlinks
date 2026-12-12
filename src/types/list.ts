@@ -38,7 +38,7 @@ export type SortDirection = 'asc' | 'desc'
  *
  * @example
  * ```typescript
- * await app.cases.list('coll_123', 'support', { orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }] })
+ * await app.cases.list({ collectionId: 'coll_123', appId: 'support', orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }] })
  * ```
  */
 export type OrderBy<Field extends string = string> = Array<Partial<Record<Field, SortDirection>>>

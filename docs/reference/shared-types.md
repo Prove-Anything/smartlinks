@@ -260,6 +260,7 @@ interface AppConnectorDeclaration {
     entities: string[];
     connection?: {
         fields: ConnectorConnectionField[];
+        auth?: ConnectorAuth;
     };
     settings?: Record<string, unknown>;
     presets?: ConnectorPreset[];
@@ -836,6 +837,22 @@ interface ConnectorAction {
     visibility?: 'admin' | 'member' | 'public';
     input?: Record<string, unknown>;
     output?: Record<string, unknown>;
+    agent?: {
+        tool: true;
+        approval?: 'auto' | 'require';
+        description?: string;
+    };
+}
+```
+
+### ConnectorAuth
+How a connector's connection signs in.
+
+```ts
+interface ConnectorAuth {
+    method: 'oauth2';
+    provider: string;
+    scopes?: string[];
 }
 ```
 

@@ -561,6 +561,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ProofResponse` | `Proof` | One name per thing. `proofs.admin.*` answers `AdminProof`, with the business-only `admin` block. |
 | `AssetResponse` | `Asset` | One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`. |
 | `FileRecord` | `AdminAsset` | Files are the business's own, so a file is an `AdminAsset`. |
+| `integrations.saveConnectorOAuthApp` | `integrations.setConnectorOAuthApp` | Verbs: `set` replaces one whole setting. |
 
 **Removed** (no like-for-like call):
 
@@ -792,7 +793,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-43 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+123 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -839,6 +840,86 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `app.records.admin.update(collectionId, appId, recordId, input)` | `app.records.admin.update(recordId, { collectionId, appId, … })` |
 | `app.records.admin.match(collectionId, appId, input)` | `app.records.admin.match({ collectionId, appId, … })` |
 | `app.records.admin.resolveAll(collectionId, appId, input)` | `app.records.admin.resolveAll({ collectionId, appId, … })` |
+| `proofs.query(collectionId, body)` | `proofs.query({ collectionId, … })` |
+| `proofs.queryFields(collectionId)` | `proofs.queryFields({ collectionId })` |
+| `proofs.get(collectionId, productId, proofId, include)` | `proofs.get(proofId, { collectionId, productId, include })` |
+| `proofs.list(collectionId, options)` | `proofs.list({ collectionId, … })` |
+| `proofs.create(collectionId, productId, request)` | `proofs.create({ collectionId, productId, … })` |
+| `proofs.update(collectionId, productId, proofId, values)` | `proofs.update(proofId, { collectionId, productId, … })` |
+| `proofs.updateValues(collectionId, productId, proofId, values)` | `proofs.updateValues(proofId, { collectionId, productId, values })` |
+| `proofs.claim(collectionId, productId, proofId, values)` | `proofs.claim(proofId, { collectionId, productId, … })` |
+| `proofs.claimProduct(collectionId, productId, values)` | `proofs.claimProduct({ collectionId, productId, … })` |
+| `proofs.remove(collectionId, productId, proofId)` | `proofs.remove(proofId, { collectionId, productId })` |
+| `proofs.listByUser(collectionId, userId, options)` | `proofs.listByUser({ collectionId, userId, … })` |
+| `proofs.listByProduct(collectionId, productId, options)` | `proofs.listByProduct({ collectionId, productId, … })` |
+| `proofs.listForProduct(collectionId, productId, query)` | `proofs.listForProduct({ collectionId, productId, … })` |
+| `proofs.listByBatch(collectionId, productId, batchId, options)` | `proofs.listByBatch({ collectionId, productId, batchId, … })` |
+| `proofs.migrate(collectionId, productId, proofId, data)` | `proofs.migrate(proofId, { collectionId, productId, … })` |
+| `proofs.createGrant(collectionId, productId, proofId, options)` | `proofs.createGrant(proofId, { collectionId, productId, … })` |
+| `proofs.listGrants(collectionId, productId, proofId, options)` | `proofs.listGrants({ collectionId, productId, proofId, … })` |
+| `proofs.revokeGrant(collectionId, productId, proofId, grantId)` | `proofs.revokeGrant(grantId, { collectionId, productId, proofId })` |
+| `proofs.redeemGrant(collectionId, productId, proofId, token, options)` | `proofs.redeemGrant(proofId, { collectionId, productId, token, … })` |
+| `proofs.transfer(collectionId, productId, proofId, options)` | `proofs.transfer(proofId, { collectionId, productId, … })` |
+| `proofs.acceptTransfer(collectionId, productId, proofId, options)` | `proofs.acceptTransfer(proofId, { collectionId, productId, … })` |
+| `proofs.cancelTransfer(collectionId, productId, proofId, options)` | `proofs.cancelTransfer(proofId, { collectionId, productId, … })` |
+| `proofs.getTransfer(collectionId, productId, proofId)` | `proofs.getTransfer(proofId, { collectionId, productId })` |
+| `proofs.admin.get(collectionId, productId, proofId, include)` | `proofs.admin.get(proofId, { collectionId, productId, include })` |
+| `collections.checkHubAvailability(collectionId, name)` | `collections.checkHubAvailability(collectionId, { name })` |
+| `collections.claimHub(collectionId, hubName)` | `collections.claimHub(collectionId, { hubName })` |
+| `collections.registerDomain(collectionId, domain, target)` | `collections.registerDomain(collectionId, { domain, target })` |
+| `collections.getDomainStatus(collectionId, target)` | `collections.getDomainStatus(collectionId, { target })` |
+| `collections.releaseDomain(collectionId, domain)` | `collections.releaseDomain(collectionId, { domain })` |
+| `collections.getSettings(collectionId, settingGroup)` | `collections.getSettings(collectionId, { settingGroup })` |
+| `collections.updateSettings(collectionId, settingGroup, settings)` | `collections.updateSettings(collectionId, { settingGroup, settings })` |
+| `collections.listSerials(collectionId, startIndex, count)` | `collections.listSerials({ collectionId, startIndex, count })` |
+| `collections.getBySerial(collectionId, codeId)` | `collections.getBySerial(codeId, { collectionId })` |
+| `collections.assignSN(collectionId, codeId, value)` | `collections.assignSN(codeId, { collectionId, value })` |
+| `collections.listUsers(collectionId, options)` | `collections.listUsers({ collectionId, … })` |
+| `collections.setUserAccess(collectionId, userId, access)` | `collections.setUserAccess(userId, { collectionId, access })` |
+| `collections.admin.getSettings(collectionId, settingGroup)` | `collections.admin.getSettings(collectionId, { settingGroup })` |
+| `assets.getForCollection(collectionId, assetId)` | `assets.getForCollection(assetId, { collectionId })` |
+| `assets.listForCollection(collectionId, options)` | `assets.listForCollection({ collectionId, … })` |
+| `assets.getForProduct(collectionId, productId, assetId)` | `assets.getForProduct(assetId, { collectionId, productId })` |
+| `assets.listForProduct(collectionId, productId, options)` | `assets.listForProduct({ collectionId, productId, … })` |
+| `assets.getForProof(collectionId, productId, proofId, assetId)` | `assets.getForProof(assetId, { collectionId, productId, proofId })` |
+| `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
+| `assets.ensureAssetUrl(collectionId, assetId)` | `assets.ensureAssetUrl(assetId, { collectionId })` |
+| `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
+| `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
+| `appConfiguration.listWidgets(collectionId, options)` | `appConfiguration.listWidgets({ collectionId, … })` |
+| `appConfiguration.isFeatureEnabled(collectionId, flag, options)` | `appConfiguration.isFeatureEnabled(flag, { collectionId, … })` |
+| `appConfiguration.isFeatureEnabledSync(collectionId, flag)` | `appConfiguration.isFeatureEnabledSync(flag, { collectionId })` |
+| `appConfiguration.isEnabled(collectionId, key, options)` | `appConfiguration.isEnabled(key, { collectionId, … })` |
+| `appConfiguration.isEnabledSync(collectionId, key)` | `appConfiguration.isEnabledSync(key, { collectionId })` |
+| `app.options.list(collectionId, appId, source, opts)` | `app.options.list({ collectionId, appId, source, … })` |
+| `app.options.setList(collectionId, appId, listId, values)` | `app.options.setList(listId, { collectionId, appId, values })` |
+| `app.options.admin.list(collectionId, appId, source, opts)` | `app.options.admin.list({ collectionId, appId, source, … })` |
+| `app.cases.create(collectionId, appId, input)` | `app.cases.create({ collectionId, appId, … })` |
+| `app.cases.list(collectionId, appId, params)` | `app.cases.list({ collectionId, appId, … })` |
+| `app.cases.get(collectionId, appId, caseId)` | `app.cases.get(caseId, { collectionId, appId })` |
+| `app.cases.update(collectionId, appId, caseId, input)` | `app.cases.update(caseId, { collectionId, appId, … })` |
+| `app.cases.remove(collectionId, appId, caseId)` | `app.cases.remove(caseId, { collectionId, appId })` |
+| `app.cases.aggregate(collectionId, appId, request)` | `app.cases.aggregate({ collectionId, appId, … })` |
+| `app.cases.summary(collectionId, appId, request)` | `app.cases.summary({ collectionId, appId, … })` |
+| `app.cases.appendHistory(collectionId, appId, caseId, input)` | `app.cases.appendHistory(caseId, { collectionId, appId, … })` |
+| `app.cases.related(collectionId, appId, caseId)` | `app.cases.related(caseId, { collectionId, appId })` |
+| `app.cases.admin.create(collectionId, appId, input)` | `app.cases.admin.create({ collectionId, appId, … })` |
+| `app.cases.admin.list(collectionId, appId, params)` | `app.cases.admin.list({ collectionId, appId, … })` |
+| `app.cases.admin.get(collectionId, appId, caseId)` | `app.cases.admin.get(caseId, { collectionId, appId })` |
+| `app.cases.admin.update(collectionId, appId, caseId, input)` | `app.cases.admin.update(caseId, { collectionId, appId, … })` |
+| `app.threads.create(collectionId, appId, input)` | `app.threads.create({ collectionId, appId, … })` |
+| `app.threads.list(collectionId, appId, params)` | `app.threads.list({ collectionId, appId, … })` |
+| `app.threads.get(collectionId, appId, threadId)` | `app.threads.get(threadId, { collectionId, appId })` |
+| `app.threads.update(collectionId, appId, threadId, input)` | `app.threads.update(threadId, { collectionId, appId, … })` |
+| `app.threads.remove(collectionId, appId, threadId)` | `app.threads.remove(threadId, { collectionId, appId })` |
+| `app.threads.reply(collectionId, appId, threadId, input)` | `app.threads.reply(threadId, { collectionId, appId, … })` |
+| `app.threads.removeReply(collectionId, appId, threadId, replyId)` | `app.threads.removeReply(replyId, { collectionId, appId, threadId })` |
+| `app.threads.aggregate(collectionId, appId, request)` | `app.threads.aggregate({ collectionId, appId, … })` |
+| `app.threads.admin.create(collectionId, appId, input)` | `app.threads.admin.create({ collectionId, appId, … })` |
+| `app.threads.admin.list(collectionId, appId, params)` | `app.threads.admin.list({ collectionId, appId, … })` |
+| `app.threads.admin.get(collectionId, appId, threadId)` | `app.threads.admin.get(threadId, { collectionId, appId })` |
+| `app.threads.admin.update(collectionId, appId, threadId, input)` | `app.threads.admin.update(threadId, { collectionId, appId, … })` |
+| `app.threads.admin.reply(collectionId, appId, threadId, input)` | `app.threads.admin.reply(threadId, { collectionId, appId, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

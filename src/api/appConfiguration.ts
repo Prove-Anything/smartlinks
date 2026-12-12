@@ -1,4 +1,5 @@
 // src/api/appConfiguration.ts
+import { checkArgs } from "../args"
 import { request, post, del } from "../http"
 import * as cache from "../cache"
 import { collections as collectionApi } from "./collection"
@@ -600,10 +601,10 @@ export namespace appConfiguration {
    * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
    * ```
    */
-  export async function listWidgets(
-    collectionId: string,
-    options?: GetCollectionWidgetsOptions
+  export async function listWidgets(params: { collectionId: string } & GetCollectionWidgetsOptions
   ): Promise<CollectionWidgetsResponse> {
+    checkArgs("appConfiguration.listWidgets({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     let path = `/public/collection/${encodeURIComponent(collectionId)}/app/widgets`;
     if (options?.force) {
       path += '?force=true';
@@ -696,16 +697,15 @@ export namespace appConfiguration {
    *
    * @example
    * ```typescript
-   * if (await appConfiguration.isFeatureEnabled(collectionId, 'custom_domain')) {
+   * if (await appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) {
    *   enableCustomDomainUI();
    * }
    * ```
    */
-  export async function isFeatureEnabled(
-    collectionId: string,
-    flag: string,
-    options?: { force?: boolean }
+  export async function isFeatureEnabled(flag: string, params: { collectionId: string } & { force?: boolean }
   ): Promise<boolean> {
+    checkArgs("appConfiguration.isFeatureEnabled(flag, { collectionId, … })", arguments, true)
+    const { collectionId, ...options } = params
     const cfg = await getAppConfig(collectionId, options)
     return resolveFeature(cfg?.system, flag)
   }
@@ -719,16 +719,18 @@ export namespace appConfiguration {
    * @example
    * ```typescript
    * // Warm the cache once, e.g. in a top-level effect:
-   * useEffect(() => { appConfiguration.isFeatureEnabled(collectionId, 'custom_domain') }, [collectionId]);
+   * useEffect(() => { appConfiguration.isFeatureEnabled('custom_domain', { collectionId }) }, [collectionId]);
    *
    * // Elsewhere, read synchronously without an await:
-   * const enabled = appConfiguration.isFeatureEnabledSync(collectionId, 'custom_domain');
+   * const enabled = appConfiguration.isFeatureEnabledSync('custom_domain', { collectionId });
    * if (enabled === undefined) {
    *   // not warmed yet — fall back to a loading state or the async version
    * }
    * ```
    */
-  export function isFeatureEnabledSync(collectionId: string, flag: string): boolean | undefined {
+  export function isFeatureEnabledSync(flag: string, params: { collectionId: string }): boolean | undefined {
+    checkArgs("appConfiguration.isFeatureEnabledSync(flag, { collectionId })", arguments, true)
+    const { collectionId } = params
     const cfg = cache.peek<AppsConfigResponse>(appConfigCacheKey(collectionId))
     if (!cfg) return undefined
     return resolveFeature(cfg.system, flag)
@@ -750,15 +752,19 @@ export namespace appConfiguration {
    *
    * @example
    * ```typescript
-   * if (await appConfiguration.isEnabled(collectionId, 'products')) showProductsMenu();
+   * if (await appConfiguration.isEnabled('products', { collectionId })) showProductsMenu();
    * ```
    */
-  export async function isEnabled(collectionId: string, key: string, options?: { force?: boolean }): Promise<boolean> {
+  export async function isEnabled(key: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean> {
+    checkArgs("appConfiguration.isEnabled(key, { collectionId, … })", arguments, true)
+    const { collectionId, ...options } = params
     return resolveEnabled(await getAppConfig(collectionId, options), key)
   }
 
   /** Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load. */
-  export function isEnabledSync(collectionId: string, key: string): boolean | undefined {
+  export function isEnabledSync(key: string, params: { collectionId: string }): boolean | undefined {
+    checkArgs("appConfiguration.isEnabledSync(key, { collectionId })", arguments, true)
+    const { collectionId } = params
     const cfg = cache.peek<AppsConfigResponse>(appConfigCacheKey(collectionId))
     if (!cfg) return undefined
     return resolveEnabled(cfg, key)

@@ -180,7 +180,7 @@ export namespace contacts {
    *
    * @example
    * ```typescript
-   * import { contact, evaluateConditions } from '@proveanything/smartlinks'
+   * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
    *
    * const schema = await contacts.publicGetSchema(collectionId)
    *

@@ -41,17 +41,17 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     await app.records.admin.list({ collectionId: 'c1', appId: 'faq', dataFilter: { zone: 'in:a,b' }, limit: 10 })
     assert.equal(path(), '/admin/collection/c1/app/faq/records?dataFilter%5Bzone%5D=in%3Aa%2Cb&limit=10')
 
-    const cases = await app.cases.admin.list('c1', 'faq', { status: 'open', cursor: 'cur-2' })
+    const cases = await app.cases.admin.list({ collectionId: 'c1', appId: 'faq', status: 'open', cursor: 'cur-2' })
     assert.equal(path(), '/admin/collection/c1/app/faq/cases?status=open&cursor=cur-2')
     assert.equal(cases.items.length, 1)
     assert.equal(cases.nextCursor, 'next-1')
     assert.equal(cases.count, 7)
 
-    const threads = await app.threads.list('c1', 'faq', { parentType: 'case', parentIds: ['x', 'y'], limit: 5 })
+    const threads = await app.threads.list({ collectionId: 'c1', appId: 'faq', parentType: 'case', parentIds: ['x', 'y'], limit: 5 })
     assert.equal(path(), '/public/collection/c1/app/faq/threads?parentType=case&parentIds=x%2Cy&limit=5')
     assert.equal(threads.items[0].id, 'a')
 
-    await app.cases.list('c1', 'faq')
+    await app.cases.list({ collectionId: 'c1', appId: 'faq' })
     assert.equal(path(), '/public/collection/c1/app/faq/cases')
   })
 
@@ -71,14 +71,14 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.deepEqual(resolved.context, { productId: 'p1' })
 
     answer = { items: [{ id: 'm1', label: 'Mixer', active: true, order: 1 }], nextCursor: null, count: 1, version: 'v2', mode: 'all' }
-    const options = await app.options.admin.list('c1', 'ops', 'type:machine', { version: 'v1' })
+    const options = await app.options.admin.list({ collectionId: 'c1', appId: 'ops', source: 'type:machine', version: 'v1' })
     assert.equal(path(), '/admin/collection/c1/app/ops/options/type%3Amachine?version=v1')
     if (options.unchanged) assert.fail('expected the entries')
     assert.equal(options.items[0].label, 'Mixer')
     assert.equal(options.version, 'v2')
 
     answer = { unchanged: true, version: 'v2' }
-    const same = await app.options.list('c1', 'ops', 'type:machine', { version: 'v2' })
+    const same = await app.options.list({ collectionId: 'c1', appId: 'ops', source: 'type:machine', version: 'v2' })
     assert.equal(same.unchanged, true)
   })
 
@@ -101,11 +101,11 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('asset lists return { items, nextCursor }', async () => {
     answer = { items: [{ id: 'as1', url: 'https://cdn.test/a.png' }], nextCursor: null }
-    assert.equal((await assets.listForCollection('c1')).items[0].id, 'as1')
+    assert.equal((await assets.listForCollection({ collectionId: 'c1' })).items[0].id, 'as1')
     assert.equal(path(), '/public/collection/c1/asset')
-    assert.equal((await assets.listForProduct('c1', 'p1')).items.length, 1)
+    assert.equal((await assets.listForProduct({ collectionId: 'c1', productId: 'p1' })).items.length, 1)
     assert.equal(path(), '/public/collection/c1/product/p1/asset')
-    assert.equal((await assets.listForProof('c1', 'p1', 'pr1', 'gallery')).nextCursor, null)
+    assert.equal((await assets.listForProof({ collectionId: 'c1', productId: 'p1', proofId: 'pr1', appId: 'gallery' })).nextCursor, null)
     assert.equal(path(), '/public/collection/c1/product/p1/proof/pr1/asset?appId=gallery')
     const listed = await assets.list({ scope: { type: 'product', collectionId: 'c1', productId: 'p1' }, appId: 'gallery' })
     assert.equal(path(), '/public/collection/c1/product/p1/asset?appId=gallery')
@@ -129,7 +129,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(data.items[0].id, 'manual-1')
 
     answer = { items: [{ appId: 'raffle' }], nextCursor: null }
-    const widgets = await appConfiguration.listWidgets('c1', { force: true })
+    const widgets = await appConfiguration.listWidgets({ collectionId: 'c1', force: true })
     assert.equal(path(), '/public/collection/c1/app/widgets?force=true')
     assert.equal(widgets.items[0].appId, 'raffle')
 

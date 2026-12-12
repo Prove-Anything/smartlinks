@@ -15,18 +15,6 @@
   },
   {
    "rule": "no-parent-positional",
-   "name": "appConfiguration.listWidgets",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "assets.listForCollection",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
    "name": "attestations.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -82,12 +70,6 @@
   {
    "rule": "no-parent-positional",
    "name": "claimSets.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "collections.listUsers",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -471,19 +453,7 @@
   },
   {
    "rule": "no-parent-positional",
-   "name": "proofs.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "proofs.query",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "proofs.queryFields",
+   "name": "proofs.createGrant",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -825,261 +795,15 @@
   },
   {
    "rule": "one-positional",
-   "name": "app.cases.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.admin.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.aggregate",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.appendHistory",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.related",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.summary",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.cases.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.options.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.options.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.options.setList",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.admin.reply",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.admin.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.aggregate",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.removeReply",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.reply",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "app.threads.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "appConfiguration.isEnabled",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "appConfiguration.isEnabledSync",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "appConfiguration.isFeatureEnabled",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "appConfiguration.isFeatureEnabledSync",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
    "name": "appConfiguration.resolveEnabled",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A pure helper over a config already in hand: it sends no request, and the two values read naturally in order."
   },
   {
    "rule": "one-positional",
    "name": "appConfiguration.resolveFeature",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.admin.restore",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.ensureAssetUrl",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.getForCollection",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.getForProduct",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.getForProof",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.listForProduct",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "assets.listForProof",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A pure helper over a config already in hand: it sends no request, and the two values read naturally in order."
   },
   {
    "rule": "one-positional",
@@ -1905,78 +1629,6 @@
   },
   {
    "rule": "one-positional",
-   "name": "collections.admin.getSettings",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.assignSN",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.checkHubAvailability",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.claimHub",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.getBySerial",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.getDomainStatus",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.getSettings",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.listSerials",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.registerDomain",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.releaseDomain",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.setUserAccess",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "collections.updateSettings",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
    "name": "comms.logBulkCommunicationEvents",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -2397,6 +2049,18 @@
   },
   {
    "rule": "one-positional",
+   "name": "integrations.completeConnectorConnect",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
+   "name": "integrations.disconnectConnector",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
    "name": "integrations.getFlow",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -2457,6 +2121,12 @@
   },
   {
    "rule": "one-positional",
+   "name": "integrations.removeConnectorOAuthApp",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
    "name": "integrations.removeFlow",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -2499,7 +2169,19 @@
   },
   {
    "rule": "one-positional",
+   "name": "integrations.setConnectorOAuthApp",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
    "name": "integrations.setLogging",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
+   "name": "integrations.startConnectorConnect",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -3004,132 +2686,6 @@
   {
    "rule": "one-positional",
    "name": "payments.admin.setMethods",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.acceptTransfer",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.cancelTransfer",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.claim",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.claimProduct",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.createGrant",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.getTransfer",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.listByBatch",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.listByProduct",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.listByUser",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.listForProduct",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.listGrants",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.migrate",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.redeemGrant",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.revokeGrant",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.transfer",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "proofs.updateValues",
    "status": "to-fix",
    "reason": "Not decided yet."
   },

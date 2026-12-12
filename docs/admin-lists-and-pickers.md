@@ -52,7 +52,7 @@ it with `list` instead of `options`:
 - `"editable": false` makes a list the app's alone (changed by a release). `"public": true` lets the
   public API read it; otherwise only admins and server code can.
 
-Save a list (admins): `SL.app.options.setList(collectionId, appId, 'hold-reasons', [{ code, label, active }])`.
+Save a list (admins): `SL.app.options.setList('hold-reasons', { collectionId, appId, values: [{ code, label, active }] })`.
 
 ## Set-up types
 
@@ -95,8 +95,8 @@ that aren't checked are never checked.
 
 ```ts
 // In any screen
-const res = await SL.app.options.admin.list(collectionId, appId, 'type:accord.machine')
-const res = await SL.app.options.admin.list(collectionId, appId, 'list:hold-reasons')
+const res = await SL.app.options.admin.list({ collectionId, appId, source: 'type:accord.machine' })
+const res = await SL.app.options.admin.list({ collectionId, appId, source: 'list:hold-reasons' })
 // → { items: [{ id, label, sublabel?, active, order }], nextCursor: null, version, mode: 'all' }
 
 // In server code (needs sl:records:read)

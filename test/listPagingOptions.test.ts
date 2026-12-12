@@ -120,7 +120,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(path(), `${C}/batch/b1/tags?claimSetId=000001`)
     assert.deepEqual(await collections.list(), whole)
     assert.equal(path(), '/admin/collection')
-    assert.deepEqual(await collections.listUsers('c1'), whole)
+    assert.deepEqual(await collections.listUsers({ collectionId: 'c1' }), whole)
     assert.deepEqual(await conditions.list('c1'), whole)
     assert.equal(path(), `${P}/condition`)
     assert.deepEqual(await conditions.admin.list('c1'), whole)

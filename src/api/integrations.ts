@@ -29,6 +29,9 @@ import type {
   ConnectorConsoleStep,
   FailedRecord,
   FlowDirection,
+  ConnectorConnectSession,
+  ConnectorOAuthApp,
+  SaveConnectorOAuthAppInput,
   FlowHealth,
   IntegrationHealth,
   ProductLineage,
@@ -293,6 +296,64 @@ export namespace integrations {
     input: SaveConnectorInstallationInput
   ): Promise<{ installation: { connection: Record<string, unknown>; settings: Record<string, unknown> } }> {
     return put(`${connectorsBase(collectionId)}/${enc(appId)}/installation`, input)
+  }
+
+  /**
+   * Start connecting an account to a connector that signs in with OAuth (`connection.auth.method`
+   * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
+   * on the existing connection. POST /integrations/connectors/:appId/connect
+   */
+  export async function startConnectorConnect(
+    collectionId: string,
+    appId: string,
+    opts: { reconnect?: boolean } = {}
+  ): Promise<ConnectorConnectSession> {
+    return post<ConnectorConnectSession>(`${connectorsBase(collectionId)}/${enc(appId)}/connect`, opts)
+  }
+
+  /**
+   * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
+   * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
+   */
+  export async function completeConnectorConnect(
+    collectionId: string,
+    appId: string,
+    connectionId: string
+  ): Promise<{ installation: InstalledConnector['installation'] }> {
+    return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect/complete`, { connectionId })
+  }
+
+  /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
+  export async function disconnectConnector(
+    collectionId: string,
+    appId: string
+  ): Promise<{ installation: InstalledConnector['installation'] }> {
+    return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`)
+  }
+
+  /**
+   * Save the business's own OAuth app for a connector's provider: the client id and secret it
+   * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+   * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+   * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+   */
+  export async function setConnectorOAuthApp(
+    collectionId: string,
+    appId: string,
+    input: SaveConnectorOAuthAppInput
+  ): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }> {
+    return put(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`, input)
+  }
+
+  /**
+   * Remove the business's own OAuth app (and an account connected through it).
+   * DELETE /integrations/connectors/:appId/oauth-app
+   */
+  export async function removeConnectorOAuthApp(
+    collectionId: string,
+    appId: string
+  ): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }> {
+    return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`)
   }
 
   /**

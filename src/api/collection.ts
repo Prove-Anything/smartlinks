@@ -1,4 +1,5 @@
 // src/api/collection.ts
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import {
   Collection,
@@ -120,7 +121,9 @@ export namespace collections {
    * @returns Promise resolving to { available, domain }
    * @throws ErrorResponse (400) if the name fails validation or is reserved
    */
-  export async function checkHubAvailability(collectionId: string, name: string): Promise<HubAvailabilityResponse> {
+  export async function checkHubAvailability(collectionId: string, params: { name: string }): Promise<HubAvailabilityResponse> {
+    checkArgs("collections.checkHubAvailability(collectionId, { name })", arguments, true)
+    const { name } = params
     const queryParams = new URLSearchParams({ name })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub/available?${queryParams}`
     return request<HubAvailabilityResponse>(path)
@@ -138,7 +141,9 @@ export namespace collections {
    * @returns Promise resolving to the updated CollectionResponse (with hubName set)
    * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
    */
-  export async function claimHub(collectionId: string, hubName: string): Promise<AdminCollection> {
+  export async function claimHub(collectionId: string, params: { hubName: string }): Promise<AdminCollection> {
+    checkArgs("collections.claimHub(collectionId, { hubName })", arguments, true)
+    const { hubName } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub`
     return post<AdminCollection>(path, { hubName })
   }
@@ -154,7 +159,9 @@ export namespace collections {
    *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
    * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
    */
-  export async function registerDomain(collectionId: string, domain: string, target: DomainTarget = "links"): Promise<RegisterDomainResponse> {
+  export async function registerDomain(collectionId: string, params: { domain: string; target?: DomainTarget }): Promise<RegisterDomainResponse> {
+    checkArgs("collections.registerDomain(collectionId, { domain, target })", arguments, true)
+    const { domain, target = "links" } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain`
     return post<RegisterDomainResponse>(path, { domain, target })
   }
@@ -168,7 +175,9 @@ export namespace collections {
    *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
    * @throws ErrorResponse (404) if the relevant domain is not set
    */
-  export async function getDomainStatus(collectionId: string, target: DomainTarget = "links"): Promise<DomainStatus> {
+  export async function getDomainStatus(collectionId: string, params: { target?: DomainTarget } = {}): Promise<DomainStatus> {
+    checkArgs("collections.getDomainStatus(collectionId, { target })", arguments, true)
+    const { target = "links" } = params
     const queryParams = new URLSearchParams({ target })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain?${queryParams}`
     return request<DomainStatus>(path)
@@ -183,7 +192,9 @@ export namespace collections {
    * @returns Promise resolving to `{ released }`
    * @throws ErrorResponse (409 SITE_DOMAIN) if the domain is a site's domain
    */
-  export async function releaseDomain(collectionId: string, domain: string): Promise<{ released: string }> {
+  export async function releaseDomain(collectionId: string, params: { domain: string }): Promise<{ released: string }> {
+    checkArgs("collections.releaseDomain(collectionId, { domain })", arguments, true)
+    const { domain } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/domain/${encodeURIComponent(domain)}`
     return del<{ released: string }>(path)
   }
@@ -200,7 +211,9 @@ export namespace collections {
    *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
    *   (the server answers nothing for it), so catch that where the group may be missing.
    */
-  export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
+  export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T>> {
+    checkArgs("collections.getSettings(collectionId, { settingGroup })", arguments, true)
+    const { settingGroup } = params
     return _getSettings<T>(false, collectionId, settingGroup)
   }
 
@@ -236,7 +249,9 @@ export namespace collections {
    *   and plain values replace)
    * @returns Promise resolving to the whole group after the merge
    */
-  export async function updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<AdminSettingsGroup<T>> {
+  export async function updateSettings<T = any>(collectionId: string, params: { settingGroup: string; settings: Partial<T> }): Promise<AdminSettingsGroup<T>> {
+    checkArgs("collections.updateSettings(collectionId, { settingGroup, settings })", arguments, true)
+    const { settingGroup, settings } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
     return post<AdminSettingsGroup<T>>(path, settings)
   }
@@ -284,11 +299,10 @@ export namespace collections {
    * @returns Promise resolving to the new codes, in order
    * @throws ErrorResponse if the request fails
    */
-  export async function listSerials(
-    collectionId: string,
-    startIndex: number = 0,
-    count: number = 10
+  export async function listSerials(params: { collectionId: string; startIndex?: number; count?: number }
   ): Promise<string[]> {
+    checkArgs("collections.listSerials({ collectionId, startIndex, count })", arguments, false)
+    const { collectionId, startIndex = 0, count = 10 } = params
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString()
@@ -305,10 +319,10 @@ export namespace collections {
    *   null when it is not one of this collection's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function getBySerial(
-    collectionId: string,
-    codeId: string
+  export async function getBySerial(codeId: string, params: { collectionId: string }
   ): Promise<number | null> {
+    checkArgs("collections.getBySerial(codeId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/lookupSN/${encodeURIComponent(codeId)}`
     return request<number | null>(path)
   }
@@ -321,11 +335,10 @@ export namespace collections {
    * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function assignSN(
-    collectionId: string,
-    codeId: string,
-    value: SerialAssignment
+  export async function assignSN(codeId: string, params: { collectionId: string; value: SerialAssignment }
   ): Promise<true | null> {
+    checkArgs("collections.assignSN(codeId, { collectionId, value })", arguments, true)
+    const { collectionId, value } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/assignSN/${encodeURIComponent(codeId)}`
     return post<true | null>(path, { value })
   }
@@ -341,12 +354,14 @@ export namespace collections {
    *
    * @example
    * ```typescript
-   * let page = await collections.listUsers('coll_123', { limit: 50 })
+   * let page = await collections.listUsers({ collectionId: 'coll_123', limit: 50 })
    * page.items.forEach(u => console.log(u.email, u.access))
-   * while (page.nextCursor) page = await collections.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await collections.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function listUsers(collectionId: string, options: ListOptions = {}): Promise<ListResult<CollectionUser>> {
+  export async function listUsers(params: { collectionId: string } & ListOptions): Promise<ListResult<CollectionUser>> {
+    checkArgs("collections.listUsers({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return request<ListResult<CollectionUser>>(`/admin/collection/${encodeURIComponent(collectionId)}/getUsers${listQuery(options)}`)
   }
 
@@ -359,11 +374,10 @@ export namespace collections {
    * @param userId - The user (auth uid) whose access to change
    * @param access - The new access level, or `null` to remove access
    */
-  export async function setUserAccess(
-    collectionId: string,
-    userId: string,
-    access: CollectionAccessLevel | null
+  export async function setUserAccess(userId: string, params: { collectionId: string; access: CollectionAccessLevel | null }
   ): Promise<void> {
+    checkArgs("collections.setUserAccess(userId, { collectionId, access })", arguments, true)
+    const { collectionId, access } = params
     await post<any>(`/admin/collection/${encodeURIComponent(collectionId)}/updateUserAccess`, {
       userId,
       access: access ?? 'None'
@@ -407,7 +421,9 @@ export namespace collections {
     }
 
     /** {@link collections.getSettings} through the admin route. */
-    export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>> {
+    export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T>> {
+    checkArgs("collections.admin.getSettings(collectionId, { settingGroup })", arguments, true)
+    const { settingGroup } = params
       return _getSettings<T>(true, collectionId, settingGroup)
     }
   }

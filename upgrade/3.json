@@ -6951,6 +6951,1062 @@
       "option": "contactId",
       "mechanical": false,
       "note": "The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token."
+    },
+    {
+      "kind": "renamed",
+      "name": "integrations.saveConnectorOAuthApp",
+      "to": "integrations.setConnectorOAuthApp",
+      "mechanical": true,
+      "note": "Verbs: `set` replaces one whole setting."
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.query",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "proofs.query({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.queryFields",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "proofs.queryFields({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.get",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "include"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "proofs.get(proofId, { collectionId, productId, include })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.create",
+      "from": [
+        "collectionId",
+        "productId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "proofs.create({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.update",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "values"
+      ],
+      "own": "proofId",
+      "spread": "values",
+      "usage": "proofs.update(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.updateValues",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "values"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "proofs.updateValues(proofId, { collectionId, productId, values })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.claim",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "values"
+      ],
+      "own": "proofId",
+      "spread": "values",
+      "usage": "proofs.claim(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.claimProduct",
+      "from": [
+        "collectionId",
+        "productId",
+        "values"
+      ],
+      "own": null,
+      "spread": "values",
+      "usage": "proofs.claimProduct({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.remove",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "proofs.remove(proofId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listByUser",
+      "from": [
+        "collectionId",
+        "userId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listByUser({ collectionId, userId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listByProduct",
+      "from": [
+        "collectionId",
+        "productId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listByProduct({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listForProduct",
+      "from": [
+        "collectionId",
+        "productId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "proofs.listForProduct({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listByBatch",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listByBatch({ collectionId, productId, batchId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.migrate",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "data"
+      ],
+      "own": "proofId",
+      "spread": "data",
+      "usage": "proofs.migrate(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.createGrant",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.createGrant(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.listGrants",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "proofs.listGrants({ collectionId, productId, proofId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.revokeGrant",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "grantId"
+      ],
+      "own": "grantId",
+      "spread": null,
+      "usage": "proofs.revokeGrant(grantId, { collectionId, productId, proofId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.redeemGrant",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "token",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.redeemGrant(proofId, { collectionId, productId, token, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.transfer",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.transfer(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.acceptTransfer",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.acceptTransfer(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.cancelTransfer",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "options"
+      ],
+      "own": "proofId",
+      "spread": "options",
+      "usage": "proofs.cancelTransfer(proofId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.getTransfer",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "proofs.getTransfer(proofId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "proofs.admin.get",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "include"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "proofs.admin.get(proofId, { collectionId, productId, include })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.checkHubAvailability",
+      "from": [
+        "collectionId",
+        "name"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.checkHubAvailability(collectionId, { name })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.claimHub",
+      "from": [
+        "collectionId",
+        "hubName"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.claimHub(collectionId, { hubName })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.registerDomain",
+      "from": [
+        "collectionId",
+        "domain",
+        "target"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.registerDomain(collectionId, { domain, target })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.getDomainStatus",
+      "from": [
+        "collectionId",
+        "target"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.getDomainStatus(collectionId, { target })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.releaseDomain",
+      "from": [
+        "collectionId",
+        "domain"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.releaseDomain(collectionId, { domain })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.getSettings",
+      "from": [
+        "collectionId",
+        "settingGroup"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.getSettings(collectionId, { settingGroup })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.updateSettings",
+      "from": [
+        "collectionId",
+        "settingGroup",
+        "settings"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.updateSettings(collectionId, { settingGroup, settings })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.listSerials",
+      "from": [
+        "collectionId",
+        "startIndex",
+        "count"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "collections.listSerials({ collectionId, startIndex, count })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.getBySerial",
+      "from": [
+        "collectionId",
+        "codeId"
+      ],
+      "own": "codeId",
+      "spread": null,
+      "usage": "collections.getBySerial(codeId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.assignSN",
+      "from": [
+        "collectionId",
+        "codeId",
+        "value"
+      ],
+      "own": "codeId",
+      "spread": null,
+      "usage": "collections.assignSN(codeId, { collectionId, value })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.listUsers",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "collections.listUsers({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.setUserAccess",
+      "from": [
+        "collectionId",
+        "userId",
+        "access"
+      ],
+      "own": "userId",
+      "spread": null,
+      "usage": "collections.setUserAccess(userId, { collectionId, access })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "collections.admin.getSettings",
+      "from": [
+        "collectionId",
+        "settingGroup"
+      ],
+      "own": "collectionId",
+      "spread": null,
+      "usage": "collections.admin.getSettings(collectionId, { settingGroup })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.getForCollection",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.getForCollection(assetId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.listForCollection",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.listForCollection({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.getForProduct",
+      "from": [
+        "collectionId",
+        "productId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.getForProduct(assetId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.listForProduct",
+      "from": [
+        "collectionId",
+        "productId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.listForProduct({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.getForProof",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.getForProof(assetId, { collectionId, productId, proofId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.listForProof",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId",
+        "appId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "assets.listForProof({ collectionId, productId, proofId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.ensureAssetUrl",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.ensureAssetUrl(assetId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.get",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.admin.get(assetId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.restore",
+      "from": [
+        "collectionId",
+        "assetId"
+      ],
+      "own": "assetId",
+      "spread": null,
+      "usage": "assets.admin.restore(assetId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.listWidgets",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "appConfiguration.listWidgets({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.isFeatureEnabled",
+      "from": [
+        "collectionId",
+        "flag",
+        "options"
+      ],
+      "own": "flag",
+      "spread": "options",
+      "usage": "appConfiguration.isFeatureEnabled(flag, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.isFeatureEnabledSync",
+      "from": [
+        "collectionId",
+        "flag"
+      ],
+      "own": "flag",
+      "spread": null,
+      "usage": "appConfiguration.isFeatureEnabledSync(flag, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.isEnabled",
+      "from": [
+        "collectionId",
+        "key",
+        "options"
+      ],
+      "own": "key",
+      "spread": "options",
+      "usage": "appConfiguration.isEnabled(key, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.isEnabledSync",
+      "from": [
+        "collectionId",
+        "key"
+      ],
+      "own": "key",
+      "spread": null,
+      "usage": "appConfiguration.isEnabledSync(key, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.options.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "source",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "app.options.list({ collectionId, appId, source, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.options.setList",
+      "from": [
+        "collectionId",
+        "appId",
+        "listId",
+        "values"
+      ],
+      "own": "listId",
+      "spread": null,
+      "usage": "app.options.setList(listId, { collectionId, appId, values })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.options.admin.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "source",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "app.options.admin.list({ collectionId, appId, source, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "app.cases.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "app.cases.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId"
+      ],
+      "own": "caseId",
+      "spread": null,
+      "usage": "app.cases.get(caseId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId",
+        "input"
+      ],
+      "own": "caseId",
+      "spread": "input",
+      "usage": "app.cases.update(caseId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.remove",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId"
+      ],
+      "own": "caseId",
+      "spread": null,
+      "usage": "app.cases.remove(caseId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.aggregate",
+      "from": [
+        "collectionId",
+        "appId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "app.cases.aggregate({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.summary",
+      "from": [
+        "collectionId",
+        "appId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "app.cases.summary({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.appendHistory",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId",
+        "input"
+      ],
+      "own": "caseId",
+      "spread": "input",
+      "usage": "app.cases.appendHistory(caseId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.related",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId"
+      ],
+      "own": "caseId",
+      "spread": null,
+      "usage": "app.cases.related(caseId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.admin.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "app.cases.admin.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.admin.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "app.cases.admin.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.admin.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId"
+      ],
+      "own": "caseId",
+      "spread": null,
+      "usage": "app.cases.admin.get(caseId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.cases.admin.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "caseId",
+        "input"
+      ],
+      "own": "caseId",
+      "spread": "input",
+      "usage": "app.cases.admin.update(caseId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "app.threads.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "app.threads.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId"
+      ],
+      "own": "threadId",
+      "spread": null,
+      "usage": "app.threads.get(threadId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId",
+        "input"
+      ],
+      "own": "threadId",
+      "spread": "input",
+      "usage": "app.threads.update(threadId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.remove",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId"
+      ],
+      "own": "threadId",
+      "spread": null,
+      "usage": "app.threads.remove(threadId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.reply",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId",
+        "input"
+      ],
+      "own": "threadId",
+      "spread": "input",
+      "usage": "app.threads.reply(threadId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.removeReply",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId",
+        "replyId"
+      ],
+      "own": "replyId",
+      "spread": null,
+      "usage": "app.threads.removeReply(replyId, { collectionId, appId, threadId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.aggregate",
+      "from": [
+        "collectionId",
+        "appId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "app.threads.aggregate({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.admin.create",
+      "from": [
+        "collectionId",
+        "appId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "app.threads.admin.create({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.admin.list",
+      "from": [
+        "collectionId",
+        "appId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "app.threads.admin.list({ collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.admin.get",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId"
+      ],
+      "own": "threadId",
+      "spread": null,
+      "usage": "app.threads.admin.get(threadId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.admin.update",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId",
+        "input"
+      ],
+      "own": "threadId",
+      "spread": "input",
+      "usage": "app.threads.admin.update(threadId, { collectionId, appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "app.threads.admin.reply",
+      "from": [
+        "collectionId",
+        "appId",
+        "threadId",
+        "input"
+      ],
+      "own": "threadId",
+      "spread": "input",
+      "usage": "app.threads.admin.reply(threadId, { collectionId, appId, … })",
+      "mechanical": true
     }
   ]
 }

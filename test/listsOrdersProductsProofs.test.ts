@@ -240,21 +240,21 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('proofs: every proof list returns items', async () => {
     const all = answer({ items: [{ id: 'pr1', productId: 'p1' }], nextCursor: null })
-    assert.deepEqual(await proofs.list('c1', { expand: ['product'] }), all)
+    assert.deepEqual(await proofs.list({ collectionId: 'c1', expand: ['product'] }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/proof?expand=product'])
-    assert.deepEqual(await proofs.listByUser('c1', 'u1'), all)
+    assert.deepEqual(await proofs.listByUser({ collectionId: 'c1', userId: 'u1' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/proof/findByUser/u1'])
-    assert.deepEqual(await proofs.listByProduct('c1', 'p1'), all)
+    assert.deepEqual(await proofs.listByProduct({ collectionId: 'c1', productId: 'p1' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/proof'])
-    assert.deepEqual(await proofs.listByBatch('c1', 'p1', 'b1'), all)
+    assert.deepEqual(await proofs.listByBatch({ collectionId: 'c1', productId: 'p1', batchId: 'b1' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/batch/b1/proof'])
 
-    assert.deepEqual(await proofs.listForProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)
+    assert.deepEqual(await proofs.listForProduct({ collectionId: 'c1', productId: 'p1', limit: 50, expand: ['assets'] }), all)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/product/p1/proof/find'])
     assert.deepEqual(last().body, { limit: 50, expand: ['assets'] })
 
     const grants = answer({ items: [{ id: 'g1', scope: ['read'] }], nextCursor: null })
-    assert.deepEqual(await proofs.listGrants('c1', 'p1', 'pr1'), grants)
+    assert.deepEqual(await proofs.listGrants({ collectionId: 'c1', productId: 'p1', proofId: 'pr1' }), grants)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/product/p1/proof/pr1/grant'])
   })
 })
