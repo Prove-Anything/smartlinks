@@ -85,6 +85,23 @@ describe('memberships', () => {
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/reapply', {}])
   })
 
+  test('a year paid once: what renewing costs, renewing, staff renewing, ending between dates', async () => {
+    const offer = answer({ price: { id: 'pr9', amount: 6000, currency: 'GBP', display: '£60.00' }, endsAt: '2028-04-01T00:00:00.000Z' })
+    assert.deepEqual(await memberships.renewal('c1', 's1'), offer)
+    assert.deepEqual(call(), ['GET', '/public/collection/c1/memberships/s1/renewal', undefined])
+    answer({ checkoutUrl: 'https://checkout.stripe.test/x', sessionId: 'cs_1' })
+    await memberships.renew('c1', 's1', { successUrl: 'https://club.test/welcome' })
+    assert.deepEqual(call(), ['POST', '/public/collection/c1/memberships/s1/renew', { successUrl: 'https://club.test/welcome' }])
+    await memberships.renew('c1', 's1')
+    assert.deepEqual(call(), ['POST', '/public/collection/c1/memberships/s1/renew', {}])
+    answer({ id: 's1' })
+    await memberships.admin.extend('c1', 's1', { note: 'Paid cash at the desk' })
+    assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/extend', { note: 'Paid cash at the desk' }])
+    answer({ items: [], nextCursor: null })
+    await memberships.admin.list('c1', { live: true, endsBefore: '2027-05-01T00:00:00.000Z' })
+    assert.deepEqual(call(), ['GET', '/admin/collection/c1/memberships/subscriptions?live=true&endsBefore=2027-05-01T00%3A00%3A00.000Z', undefined])
+  })
+
   test('describePrice says it the way people do', () => {
     assert.equal(memberships.describePrice({ amount: 1500, currency: 'GBP', interval: 'month' }, 'en-GB'), '£15 a month')
     assert.equal(memberships.describePrice({ amount: 15000, currency: 'GBP', interval: 'year' }, 'en-GB'), '£150 a year')

@@ -20,6 +20,9 @@ import type {
   SubscriptionListOptions,
   SubscriptionGrantInput,
   PlanGrants,
+  RenewalOffer,
+  SubscriptionRenewInput,
+  SubscriptionExtendInput,
 } from '../types/memberships'
 import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
@@ -99,6 +102,34 @@ export namespace memberships {
    */
   export async function change(collectionId: string, subscriptionId: string, priceId: string): Promise<MySubscription> {
     return post<MySubscription>(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/change`, { priceId })
+  }
+
+  /**
+   * What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be
+   * renewed (it renews by itself, is a one-off, or ended too long ago). For the manage page's Renew button.
+   */
+  export async function renewal(collectionId: string, subscriptionId: string): Promise<RenewalOffer | null> {
+    return request<RenewalOffer | null>(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/renewal`)
+  }
+
+  /**
+   * Renew a year paid once: Stripe's checkout for the next term at the full price. Send them to
+   * `checkoutUrl`. It continues the same membership: early, the term is added to the current end (nothing
+   * is lost); after the end, within the plan's grace, it starts again. The membership is renewed once
+   * Stripe confirms the payment (`subscription.renewed`).
+   *
+   * @example
+   * ```typescript
+   * const offer = await memberships.renewal(collectionId, sub.id)
+   * if (offer) {
+   *   const { checkoutUrl } = await memberships.renew(collectionId, sub.id, { successUrl: `${location.origin}/welcome` })
+   *   location.href = checkoutUrl
+   * }
+   * ```
+   * @throws `RENEWS_ITSELF`, `NOT_RENEWABLE` (a one-off), `RENEWAL_CLOSED`, `NOTHING_TO_RENEW`, `NO_RENEWAL_PRICE`, `PAYMENTS_NOT_READY`
+   */
+  export async function renew(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}): Promise<SubscriptionStartResult> {
+    return post<SubscriptionStartResult>(`${pub(collectionId)}/${encodeURIComponent(subscriptionId)}/renew`, input)
   }
 
   /** Stripe's page for the member's card, invoices and cancelling. Send them to `url`. @throws `NO_BILLING` */
@@ -205,6 +236,15 @@ export namespace memberships {
     /** End now. A paid one is stopped in Stripe at once (no refund is made here). */
     export async function end(collectionId: string, subscriptionId: string): Promise<PlanSubscription> {
       return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/end`, {})
+    }
+
+    /**
+     * Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its
+     * plan, or to `endsAt`. Not for one that renews by card. `subscription.renewed` goes out.
+     * @throws `RENEWS_ITSELF`, `NOTHING_TO_RENEW`, `INVALID_INPUT`
+     */
+    export async function extend(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}): Promise<PlanSubscription> {
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/extend`, input)
     }
 
     /** Re-apply what the plan grants now (after the plan's grants were changed). */

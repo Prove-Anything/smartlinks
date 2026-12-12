@@ -29,6 +29,36 @@ export interface PlanIncludes {
   items?: Array<{ productId: string; variantId?: string; quantity: number }>
 }
 
+/**
+ * How a plan renews. A `recurring` plan renews by card (`mode: 'auto'`) and takes only `renewsOn`. A `fixed`
+ * plan (a year paid once) doesn't renew by itself: members are invited to renew (`subscription.expiring`)
+ * and pay again with `memberships.renew`, which continues the same membership.
+ */
+export interface PlanRenewal {
+  /** `auto`: recurring. `invite`: a fixed plan members renew (the default). `none`: a one-off (a season). */
+  mode: 'auto' | 'invite' | 'none'
+  /** One renewal date for everyone (a club year from 1 April). A fixed plan with one lasts a year. */
+  renewsOn: { month: number; day: number } | null
+  /** Fixed: days before the end to send `subscription.expiring` ([30, 7]). */
+  remindDays?: number[]
+  /** Fixed: days after the end that renewing still continues the same membership (30). */
+  graceDays?: number
+  /** Fixed with `renewsOn`: `part` pays for the whole months left to the date (a part month counts), `full` the full price. */
+  firstTerm?: 'part' | 'full'
+  /** Fixed with `renewsOn`: joining with fewer whole months left runs on to the following date, at the full price (0: off). */
+  lateJoinMonths?: number
+}
+
+/** What a plan's renewal settings take (only what you give is stored; the rest keep their defaults). */
+export interface PlanRenewalInput {
+  mode?: 'invite' | 'none'
+  renewsOn?: { month: number; day: number } | null
+  remindDays?: number[]
+  graceDays?: number
+  firstTerm?: 'part' | 'full'
+  lateJoinMonths?: number
+}
+
 /** A plan as the business manages it. */
 export interface Plan {
   id: string
@@ -40,6 +70,8 @@ export interface Plan {
   length: PlanLength | null
   grants: PlanGrants
   includes: PlanIncludes
+  /** How it renews, with every default filled in. */
+  renewal: PlanRenewal
   /** Open to new members. */
   active: boolean
   sort: number
@@ -57,6 +89,8 @@ export interface PlanInput {
   length?: PlanLength
   grants?: PlanGrants
   includes?: PlanIncludes
+  /** How it renews: see `PlanRenewal`. A renewal date (`renewsOn`) on a fixed plan needs `length` of one year. */
+  renewal?: PlanRenewalInput | null
   active?: boolean
   sort?: number
   metadata?: Record<string, any>
@@ -100,6 +134,19 @@ export interface PlanWithPrices extends Plan {
   members?: number
 }
 
+/**
+ * What joining today costs and runs to, when it isn't simply the price and the plan's length (a plan with a
+ * renewal date for everyone). Show it before joining, as UK subscription rules ask.
+ * - fixed: `amount` charged now (the part year) and `endsAt`
+ * - recurring: billed from `billedFrom`, Stripe charging a prorated amount up to it now
+ */
+export interface PlanFirstTerm {
+  amount?: number
+  endsAt?: string
+  billedFrom?: string
+  prorated?: boolean
+}
+
 /** A plan as a join page shows it: no private fields. */
 export interface PublicPlan {
   id: string
@@ -109,7 +156,9 @@ export interface PublicPlan {
   term: PlanTerm
   length: PlanLength | null
   level: string | null
-  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>
+  renewal: Pick<PlanRenewal, 'mode' | 'renewsOn'> | null
+  /** `firstTerm` only when joining today differs from the price and length. A recurring plan on a renewal date has no free trial. */
+  prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'> & { firstTerm?: PlanFirstTerm }>
 }
 
 /**
@@ -163,7 +212,28 @@ export interface MySubscription {
   currentPeriodEnd: string | null
   endsAt: string | null
   pendingPriceId: string | null
-  plan: { id: string; name: string; level: string | null } | null
+  plan: { id: string; name: string; level: string | null; term: PlanTerm } | null
+}
+
+/** What renewing a fixed-term membership costs now and runs to (`memberships.renewal`). */
+export interface RenewalOffer {
+  price: { id: string; amount: number; currency: string; display: string }
+  endsAt: string
+}
+
+export interface SubscriptionRenewInput {
+  /** Renew onto another fixed plan's one-off price (it must be open). Default: their own. */
+  priceId?: string
+  /** https, on your site. Default: the shop's. */
+  successUrl?: string
+  cancelUrl?: string
+}
+
+/** Staff renew one paid another way: one more term of its plan, or to `endsAt`. */
+export interface SubscriptionExtendInput {
+  /** ISO date after the current end. Needed for a plan with no fixed term. */
+  endsAt?: string
+  note?: string
 }
 
 export interface SubscriptionStartInput {
@@ -186,6 +256,9 @@ export interface SubscriptionListOptions extends ListOptions {
   planId?: string
   contactId?: string
   userId?: string
+  /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
+  endsAfter?: string
+  endsBefore?: string
 }
 
 /**
@@ -199,6 +272,8 @@ export interface SubscriptionListParams {
   planId?: string
   contactId?: string
   userId?: string
+  endsAfter?: string
+  endsBefore?: string
   limit?: number
   offset?: number
 }
