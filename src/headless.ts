@@ -77,8 +77,8 @@ export function standardRecipe(type: AppDataType): { list: string; get?: string 
   switch (s && s.kind) {
     case 'record':
       return {
-        list: `SL.app.records.list(collectionId, appId, { recordType: '${(s as any).recordType}', limit: 50 })`,
-        get: 'SL.app.records.get(collectionId, appId, recordId)',
+        list: `SL.app.records.list({ collectionId, appId, recordType: '${(s as any).recordType}', limit: 50 })`,
+        get: 'SL.app.records.get(recordId, { collectionId, appId })',
       }
     case 'case':
       return { list: 'SL.app.cases.list(collectionId, appId, { limit: 50 })', get: 'SL.app.cases.get(collectionId, appId, caseId)' }

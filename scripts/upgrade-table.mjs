@@ -53,6 +53,14 @@ function admin() {
   return out
 }
 
+function args() {
+  const all = rows('arguments')
+  const out = [`${all.length} functions so far. \`smartlinks-upgrade --write\` moves each call; a call already written the SDK 3 way is left as it is.`, '',
+    '| SDK 2 | SDK 3 |', '|---|---|']
+  for (const c of all) out.push(`| ${code(c.name + '(' + c.from.join(', ') + ')')} | ${code(c.usage)} |`)
+  return out
+}
+
 function options() {
   const out = ['| Function | Option | Why, and what to do |', '|---|---|---|']
   for (const c of rows('option')) out.push(`| ${code(c.name)} | ${code(c.option)} | ${cell(c.note)} |`)
@@ -95,6 +103,7 @@ function fill(text, name, lines) {
 let after = before
 after = fill(after, 'names', names())
 after = fill(after, 'admin', admin())
+after = fill(after, 'arguments', args())
 after = fill(after, 'options', options())
 after = fill(after, 'lists', lists())
 after = fill(after, 'deletes', deletes())
@@ -104,5 +113,5 @@ if (check) {
   console.log(`docs/upgrading-to-${major}.md matches upgrade/${major}.json`)
 } else {
   fs.writeFileSync(guidePath, after)
-  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('admin').length} admin, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists, ${rows('delete').length} deletes`)
+  console.log(`docs/upgrading-to-${major}.md: ${rows('renamed').length} renamed, ${rows('admin').length} admin, ${rows('arguments').length} arguments, ${rows('removed').length} removed, ${rows('option').length} options, ${rows('list').length} lists, ${rows('delete').length} deletes`)
 }

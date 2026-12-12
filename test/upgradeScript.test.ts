@@ -38,8 +38,8 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n') })
     assert.equal(read('src/a.ts'), [
       "import { products, auth } from '@proveanything/smartlinks'",
-      'export const one = (c: string, id: string) => products.get(c, id)',
-      "export const make = (c: string) => products.create(c, { name: 'x' })",
+      'export const one = (c: string, id: string) => products.get(id, { collectionId: c })',
+      "export const make = (c: string) => products.create({ collectionId: c, name: 'x' })",
       '',
     ].join('\n'))
   })
@@ -71,7 +71,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/c.ts'), [
       "import { products as productsApi } from '@proveanything/smartlinks'",
       'export async function load(c: string) {',
-      '  const products = await productsApi.list(c)',
+      '  const products = await productsApi.list({ collectionId: c })',
       '  return products',
       '}',
       '',
@@ -83,15 +83,15 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       'src/d.ts': "import { product as p } from '@proveanything/smartlinks'\nexport const x = (c: string) => p.remove(c, 'id')\n",
       'src/e.tsx': "import * as SL from '@proveanything/smartlinks'\nexport const y = (host: any, c: string) => [SL.product.get(c, '1'), host.SL.product.update(c, '1', {}), window.SL.product.refresh(c, '1')]\n",
     })
-    assert.equal(read('src/d.ts'), "import { products as p } from '@proveanything/smartlinks'\nexport const x = (c: string) => p.remove(c, 'id')\n")
-    assert.match(read('src/e.tsx'), /SL\.products\.get\(c, '1'\), host\.SL\.products\.update\(c, '1', \{\}\), window\.SL\.products\.refresh/)
+    assert.equal(read('src/d.ts'), "import { products as p } from '@proveanything/smartlinks'\nexport const x = (c: string) => p.remove('id', { collectionId: c })\n")
+    assert.match(read('src/e.tsx'), /SL\.products\.get\('1', \{ collectionId: c \}\), host\.SL\.products\.update\('1', \{ collectionId: c \}\), window\.SL\.products\.refresh\('1', \{ collectionId: c \}\)/)
   })
 
   test('a call the table says is gone is left as it is and listed, with what replaces it', async () => {
     const src = "import { product, products } from '@proveanything/smartlinks'\nexport const a = (c: string) => product.find(c, {})\nexport const b = (c: string) => product.get(c, '1')\nexport const all = products\n"
     const { work } = await run({ 'src/f.ts': src })
     // product.get moves to the `products` already imported; product.find stays for a person to change.
-    assert.equal(read('src/f.ts'), "import { product, products } from '@proveanything/smartlinks'\nexport const a = (c: string) => product.find(c, {})\nexport const b = (c: string) => products.get(c, '1')\nexport const all = products\n")
+    assert.equal(read('src/f.ts'), "import { product, products } from '@proveanything/smartlinks'\nexport const a = (c: string) => product.find(c, {})\nexport const b = (c: string) => products.get('1', { collectionId: c })\nexport const all = products\n")
     const gone = work.filter((w) => w.kind === 'removed')
     assert.equal(gone.length, 1)
     assert.deepEqual([gone[0].name, gone[0].to, gone[0].file, gone[0].line], ['product.find', 'products.query', 'src/f.ts', 2])
@@ -225,7 +225,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n') }, { write: false })
     const { passesOf, leftToDo, formatReport } = await load
     const left = (r: any, write = false) => Object.fromEntries(passesOf(r, { write }).map((p: any) => [p.id, p.left.length]))
-    assert.deepEqual(left(before.result), { automatic: 1, replace: 1, lists: 1, pages: 2, errors: 1, deletes: 0 })
+    assert.deepEqual(left(before.result), { automatic: 1, replace: 1, lists: 1, pages: 2, errors: 1, deletes: 0, untyped: 0 })
     assert.match(before.report, /\| 4 \| \*\*One page, or all of them\*\* \(`pages`\) \| 2 to decide \|/)
     // One pass on its own: only its places.
     const only = formatReport(before.result, { only: 'pages' }) as string
@@ -235,14 +235,14 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     // The app after the move: every place dealt with.
     const after = await run({ 'src/n.ts': [
       "import { products, ai, variants, lots, all } from '@proveanything/smartlinks'",
-      'export const one = (c: string, id: string) => products.get(c, id)',
+      'export const one = (c: string, id: string) => products.get(id, { collectionId: c })',
       "export const gen = (c: string) => ai.chat.completions.create(c, { messages: [{ role: 'user', content: 'hi' }] })",
       'export const vs = (c: string, p: string) => all((cursor) => variants.list(c, p, { limit: 200, cursor }))',
       "export const ls = (c: string) => lots.list(c, { q: 'oak', limit: 20 })",
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
       '',
     ].join('\n') }, { write: false })
-    assert.deepEqual(left(after.result), { automatic: 0, replace: 0, lists: 0, pages: 0, errors: 0, deletes: 0 })
+    assert.deepEqual(left(after.result), { automatic: 0, replace: 0, lists: 0, pages: 0, errors: 0, deletes: 0, untyped: 0 })
     assert.equal(leftToDo(after.result), 0)
     assert.match(after.report, /\| 4 \| \*\*One page, or all of them\*\* \(`pages`\) \| 0 to decide, 2 decided \|/)
   })
@@ -365,7 +365,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/n.ts'), src)
   })
 
-  test('the admin flag: `true` is the function\'s twin in `.admin`, `false` goes, and a flag it cannot read is left to a person', async () => {
+  test('the admin flag: `true` is the function\'s twin in `.admin`, `false` goes, and a flag from elsewhere goes through `adminIf`', async () => {
     const { work } = await run({ 'src/o.ts': [
       "import { app, products, bookings, proof, asset } from '@proveanything/smartlinks'",
       'export async function f(c: string, a: string, id: string, isAdmin: boolean, opts: any, SL: any) {',
@@ -389,17 +389,17 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/o.ts'), [
       "import { app, products, bookings, proofs, assets } from '@proveanything/smartlinks'",
       'export async function f(c: string, a: string, id: string, isAdmin: boolean, opts: any, SL: any) {',
-      '  await app.records.admin.list(c, a, { limit: 10 })',
-      '  await app.records.get(c, a, id)',
-      '  await app.records.get(c, a, id)',
-      '  await app.records.update(c, a, id, { x: 1 }, isAdmin)',
-      '  await products.admin.list(c, { limit: 5 })',
-      '  await products.list(c, opts)',
-      '  await products.list(c, isAdmin)',
+      '  await app.records.admin.list({ collectionId: c, appId: a, limit: 10 })',
+      '  await app.records.get(id, { collectionId: c, appId: a })',
+      '  await app.records.get(id, { collectionId: c, appId: a })',
+      '  await app.records.adminIf(isAdmin).update(id, { collectionId: c, appId: a, x: 1 })',
+      '  await products.admin.list({ collectionId: c, limit: 5 })',
+      '  await products.list({ ...opts, collectionId: c })',
+      '  await products.adminIf(isAdmin).list({ collectionId: c })',
       "  await bookings.admin.get(c, a, id, { editToken: 't' })",
       "  await proofs.admin.get(c, 'p', id, ['data'])",
       '  await bookings.list(c, a, {})',
-      '  await app.records.remove(c, a, id)',
+      '  await app.records.remove(id, { collectionId: c, appId: a })',
       '  await assets.admin.list({ collectionId: c })',
       '  await assets.admin.remove({ collectionId: c, assetId: id })',
       '  await SL.app.cases.admin.create(c, a, {})',
@@ -407,14 +407,14 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '',
     ].join('\n'))
     const byHand = work.filter((w) => w.kind === 'by-hand').map((w) => [w.name, w.line, w.to])
-    assert.deepEqual(byHand, [['app.records.update', 6, 'app.records.admin.update'], ['products.list', 9, 'products.admin.list']])
+    assert.deepEqual(byHand, [])
     // Run again: nothing moves twice, and what is left for a person is still listed.
     const once = read('src/o.ts')
     const { upgradeApp } = await load
     const again = upgradeApp({ dir, major: '3', write: true })
     assert.equal(read('src/o.ts'), once)
     assert.equal(again.files.length, 0)
-    assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 2)
+    assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 0)
   })
 
   test('the admin option: `admin: true` in an options object is the twin in `.admin`, a write only the business makes just loses it, and untyped options are left to a person', async () => {
@@ -477,8 +477,8 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/v.ts'), [
       "import { products, tags, secrets, authKit, app, nfc } from '@proveanything/smartlinks'",
       "export async function f(c: string, p: string, a: string) {",
-      "  await products.getBySerial(c, p, 'SN-1')",
-      "  await products.listSerials(c, p, 0, 10)",
+      "  await products.getBySerial('SN-1', { collectionId: c, productId: p })",
+      "  await products.listSerials({ collectionId: c, productId: p, startIndex: 0, count: 10 })",
       "  await tags.resolve(c, { tagIds: ['T1'] })",
       "  await nfc.resolveTag('04A1')",
       "  await secrets.create(c, { name: 'k', value: 'v' })",
@@ -492,5 +492,105 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const { upgradeApp } = await load
     upgradeApp({ dir, major: '3', write: true })
     assert.equal(read('src/v.ts'), once)
+  })
+
+  test('arguments: the thing\'s own id first, then one named object; what the script can\'t move safely is left to a person', async () => {
+    const { work } = await run({ 'src/r.ts': [
+      "import { products, app } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, opts: any, args: any[], SL: any) {',
+      '  await products.get(c, id)',
+      "  await products.update(c, id, { name: 'x', description: 'y' })",
+      '  await products.list(c, opts)',
+      '  await products.list(c, { limit: 5 })',
+      '  await products.list(c)',
+      "  await app.records.create(c, a, { recordType: 'tip', data: { n: 1 } })",
+      '  await app.records.update(c, a, id, opts)',
+      '  await products.get(id, { collectionId: c })',
+      '  await products.list({ collectionId: c, limit: 5 })',
+      '  await products.get(...args)',
+      "  await products.update(c, id, { collectionId: 'other' })",
+      '  await products.get(c, products.get(c, id).then(() => id) as any)',
+      "  await products.clone(c, id, { name: 'copy', sku: 'S-2', description: 'A copy of the product with a long description' })",
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/r.ts'), [
+      "import { products, app } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, opts: any, args: any[], SL: any) {',
+      '  await products.get(id, { collectionId: c })',
+      "  await products.update(id, { collectionId: c, name: 'x', description: 'y' })",
+      '  await products.list({ ...opts, collectionId: c })',
+      '  await products.list({ collectionId: c, limit: 5 })',
+      '  await products.list({ collectionId: c })',
+      "  await app.records.create({ collectionId: c, appId: a, recordType: 'tip', data: { n: 1 } })",
+      '  await app.records.update(id, { ...opts, collectionId: c, appId: a })',
+      '  await products.get(id, { collectionId: c })',
+      '  await products.list({ collectionId: c, limit: 5 })',
+      '  await products.get(...args)',
+      "  await products.update(c, id, { collectionId: 'other' })",
+      '  await products.get(products.get(id, { collectionId: c }).then(() => id) as any, { collectionId: c })',
+      '  await products.clone(id, {',
+      '    collectionId: c,',
+      "    data: { name: 'copy', sku: 'S-2', description: 'A copy of the product with a long description' },",
+      '  })',
+      '}',
+      '',
+    ].join('\n'))
+    const byHand = work.filter((w) => w.kind === 'by-hand').map((w) => [w.name, w.line])
+    assert.deepEqual(byHand, [['products.get', 12], ['products.update', 13]])
+    assert.match(work.find((w) => w.line === 13).note, /already has \`collectionId\`/)
+    // Run again: a call already in the new shape is never moved twice.
+    const once = read('src/r.ts')
+    const { upgradeApp } = await load
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.equal(read('src/r.ts'), once)
+  })
+
+  test('adminIf: a flag in options goes through the switch too, and `adminIf(true)` / `adminIf(false)` are written as the direct calls', async () => {
+    const { work } = await run({ 'src/s.ts': [
+      "import { appConfiguration, products } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, isAdmin: boolean, admin: boolean, ctx: any) {',
+      '  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: isAdmin })',
+      '  await appConfiguration.getConfig({ collectionId: c, appId: a, admin })',
+      '  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: ctx.user.isAdmin })',
+      '  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: ctx.isAdmin() })',
+      '  await products.adminIf(true).get(id, { collectionId: c })',
+      '  await products.adminIf(false).get(id, { collectionId: c })',
+      '  await products.adminIf(isAdmin).get(id, { collectionId: c })',
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/s.ts'), [
+      "import { appConfiguration, products } from '@proveanything/smartlinks'",
+      'export async function f(c: string, a: string, id: string, isAdmin: boolean, admin: boolean, ctx: any) {',
+      '  await appConfiguration.adminIf(isAdmin).getConfig({ collectionId: c, appId: a })',
+      '  await appConfiguration.adminIf(admin).getConfig({ collectionId: c, appId: a })',
+      '  await appConfiguration.adminIf(ctx.user.isAdmin).getConfig({ collectionId: c, appId: a })',
+      '  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: ctx.isAdmin() })',
+      '  await products.admin.get(id, { collectionId: c })',
+      '  await products.get(id, { collectionId: c })',
+      '  await products.adminIf(isAdmin).get(id, { collectionId: c })',
+      '}',
+      '',
+    ].join('\n'))
+    assert.deepEqual(work.filter((w) => w.kind === 'by-hand').map((w) => w.line), [6])
+    const once = read('src/s.ts')
+    const { upgradeApp } = await load
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.equal(read('src/s.ts'), once)
+  })
+
+  test('calls reached through \`any\` are listed, since the type-check can\'t see them; a marked one is not', async () => {
+    const { result, report } = await run({ 'src/u.ts': [
+      "import { products } from '@proveanything/smartlinks'",
+      'export const a = (SL: any, c: string, id: string) => SL.products.get(id, { collectionId: c })',
+      'export const b = (c: string, id: string) => (products as any).get(id, { collectionId: c })',
+      'export const d = (c: string, id: string) => products.get(id, { collectionId: c })',
+      '// sl-upgrade: ok checked by hand',
+      'export const e = (SL: any, c: string, id: string) => SL.products.get(id, { collectionId: c })',
+      '',
+    ].join('\n') }, { write: false })
+    assert.deepEqual(result.work.filter((w: any) => w.kind === 'untyped').map((w: any) => [w.line, w.name]), [[2, 'products.get'], [3, 'products.get']])
+    assert.match(report, /## 7\. Calls the type-check can't see \(2 left\)/)
   })
 })

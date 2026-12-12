@@ -3,6 +3,7 @@ import type { ListResult, ListOptions } from "../types/list";
 import type { Form } from "../types/form";
 import { listQuery } from "../list";
 import type { Deleted } from "../types/common";
+import { pickAdmin } from "../adminIf"
 
 export namespace forms {
   /**
@@ -94,5 +95,17 @@ export namespace forms {
     export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
       return _list(true, collectionId, options)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `forms.adminIf(isAdmin).get(…)`. Always admin is `forms.admin.get(…)`; always public is
+   * `forms.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof forms
+  export function adminIf(isAdmin: boolean): typeof admin | typeof forms
+  export function adminIf(isAdmin: boolean): typeof admin | typeof forms {
+    return pickAdmin('forms', isAdmin, admin, forms)
   }
 }

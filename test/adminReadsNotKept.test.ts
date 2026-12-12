@@ -30,9 +30,9 @@ describe('admin reads are not kept', () => {
   afterEach(() => { globalThis.fetch = realFetch; invalidateCache() })
 
   test('an admin product read sees a change made behind the SDK\'s back', async () => {
-    assert.equal((await products.admin.get('c1', 'bed')).name, 'Bed')
+    assert.equal((await products.admin.get('bed', { collectionId: 'c1' })).name, 'Bed')
     name = 'Bed (renamed elsewhere)' // another app, another person, the assistant
-    assert.equal((await products.admin.get('c1', 'bed')).name, 'Bed (renamed elsewhere)')
+    assert.equal((await products.admin.get('bed', { collectionId: 'c1' })).name, 'Bed (renamed elsewhere)')
     assert.equal(calls.length, 2)
     assert.deepEqual(getHttpCacheDiagnostics().keys, [], 'nothing about the admin read stays in memory')
   })
@@ -44,22 +44,22 @@ describe('admin reads are not kept', () => {
   })
 
   test('a public product read is still kept', async () => {
-    assert.equal((await products.get('c1', 'bed')).name, 'Bed')
+    assert.equal((await products.get('bed', { collectionId: 'c1' })).name, 'Bed')
     name = 'Bed (renamed elsewhere)'
-    assert.equal((await products.get('c1', 'bed')).name, 'Bed')
+    assert.equal((await products.get('bed', { collectionId: 'c1' })).name, 'Bed')
     assert.equal(calls.length, 1)
   })
 
   test('five identical admin GETs at once make one network call, and the next one asks again', async () => {
     hold = true
-    const five = [1, 2, 3, 4, 5].map(() => products.admin.get('c1', 'bed'))
+    const five = [1, 2, 3, 4, 5].map(() => products.admin.get('bed', { collectionId: 'c1' }))
     await new Promise((r) => setTimeout(r, 5))
     assert.equal(calls.length, 1)
     release!()
     assert.deepEqual((await Promise.all(five)).map((p) => p.name), ['Bed', 'Bed', 'Bed', 'Bed', 'Bed'])
     hold = false
     name = 'Bed 2'
-    assert.equal((await products.admin.get('c1', 'bed')).name, 'Bed 2')
+    assert.equal((await products.admin.get('bed', { collectionId: 'c1' })).name, 'Bed 2')
     assert.equal(calls.length, 2)
   })
 

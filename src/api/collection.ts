@@ -19,6 +19,7 @@ import {
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 export namespace collections {
   /**
@@ -407,5 +408,17 @@ export namespace collections {
     export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
       return _getSettings<T>(true, collectionId, settingGroup)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `collections.adminIf(isAdmin).get(…)`. Always admin is `collections.admin.get(…)`; always public is
+   * `collections.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof collections
+  export function adminIf(isAdmin: boolean): typeof admin | typeof collections
+  export function adminIf(isAdmin: boolean): typeof admin | typeof collections {
+    return pickAdmin('collections', isAdmin, admin, collections)
   }
 }

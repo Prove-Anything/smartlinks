@@ -55,7 +55,8 @@ export type ProductFacetMap = Record<string, string[]>
  *
  * @example
  * ```typescript
- * await products.query(collectionId, {
+ * await products.query({
+ *   collectionId,
  *   q: 'cabernet',
  *   orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
  *   createdAt: { gte: '2026-11-01T00:00:00Z' },

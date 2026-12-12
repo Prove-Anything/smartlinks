@@ -44,13 +44,14 @@ describe('the SDK keeps to its conventions', () => {
 })
 
 describe('each rule finds what it is for', () => {
-  const rulesOf = async (fns: any[]) => {
-    const { breachesOf } = await load
-    return breachesOf(fns).map((b: any) => `${b.rule} ${b.name}`).sort()
+  // Each test looks at its own family; the synthetic functions don't all keep to the others.
+  const rulesOf = async (fns: any[], family?: string) => {
+    const { breachesOf, RULES } = await load
+    return breachesOf(fns).filter((b: any) => !family || RULES[b.rule].family === family).map((b: any) => `${b.rule} ${b.name}`).sort()
   }
 
   test('a namespace of stored things is plural; `admin` groups are not namespaces of their own', async () => {
-    assert.deepEqual(await rulesOf([fn('order.get', [{ name: 'collectionId' }, { name: 'orderId' }]), fn('orders.admin.list', [{ name: 'collectionId' }])]), ['plural-namespace order'])
+    assert.deepEqual(await rulesOf([fn('order.get', [{ name: 'collectionId' }, { name: 'orderId' }]), fn('orders.admin.list', [{ name: 'collectionId' }])], 'names'), ['plural-namespace order'])
   })
 
   test('a verb that says the same as a standard one, and a `get` that returns many', async () => {
@@ -60,16 +61,19 @@ describe('each rule finds what it is for', () => {
       fn('orders.getAll', [{ name: 'collectionId' }], true),
       fn('orders.list', [{ name: 'collectionId' }], true),
       fn('orders.search', [{ name: 'collectionId' }, { name: 'q' }], true),
-    ]), ['get-returns-one orders.getAll', 'standard-verb orders.fetch', 'standard-verb orders.lookupSN'])
+    ], 'verbs'), ['get-returns-one orders.getAll', 'standard-verb orders.fetch', 'standard-verb orders.lookupSN'])
   })
 
-  test('ids first and on their own; at most a body and options after them', async () => {
+  test('one positional argument, the thing\'s own id; everything else named in one object', async () => {
     assert.deepEqual(await rulesOf([
-      fn('orders.update', [{ name: 'orderId' }, { name: 'body', object: true }, { name: 'collectionId' }]),
-      fn('orders.list', [{ name: 'opts', object: true, props: ['collectionId', 'limit'] }]),
-      fn('orders.move', [{ name: 'collectionId' }, { name: 'orderId' }, { name: 'to' }, { name: 'when' }, { name: 'opts' }]),
-      fn('orders.create', [{ name: 'collectionId' }, { name: 'body', object: true, props: ['productId'] }, { name: 'opts', object: true }]),
-    ]), ['few-arguments orders.move', 'ids-first orders.update', 'ids-positional orders.list'])
+      fn('orders.get', [{ name: 'orderId' }, { name: 'params', object: true, props: ['collectionId'] }]),
+      fn('orders.list', [{ name: 'params', object: true, props: ['collectionId', 'limit'] }]),
+      fn('orders.update', [{ name: 'collectionId' }, { name: 'orderId' }, { name: 'body', object: true }]),
+      fn('orders.cancel', [{ name: 'params', object: true }, { name: 'orderId' }]),
+      fn('orders.create', [{ name: 'collectionId' }, { name: 'body', object: true, props: ['productId'] }]),
+      fn('orders.search', [{ name: 'params', object: true }, { name: 'opts', object: true }]),
+      fn('orders.remove', [{ name: 'orderId' }]),
+    ], 'arguments'), ['no-parent-positional orders.create', 'one-object orders.search', 'one-positional orders.cancel', 'one-positional orders.update'])
   })
 
   test('an admin flag, option or suffix; an `admin` block of data is not a flag', async () => {
@@ -78,6 +82,16 @@ describe('each rule finds what it is for', () => {
       fn('orders.list', [{ name: 'collectionId' }, { name: 'opts', object: true, props: ['admin'], flags: ['admin'] }]),
       fn('orders.removeAdmin', [{ name: 'collectionId' }, { name: 'orderId' }]),
       fn('orders.create', [{ name: 'collectionId' }, { name: 'body', object: true, props: ['admin', 'data'] }]),
-    ]), ['no-admin-flag orders.get', 'no-admin-flag orders.list', 'no-admin-flag orders.removeAdmin'])
+    ], 'admin'), ['no-admin-flag orders.get', 'no-admin-flag orders.list', 'no-admin-flag orders.removeAdmin'])
+  })
+
+  test('a namespace whose `.admin` shares functions with its public ones has `adminIf`, and no other does', async () => {
+    const id = [{ name: 'orderId' }, { name: 'params', object: true, props: ['collectionId'] }]
+    assert.deepEqual(await rulesOf([
+      fn('orders.get', id), fn('orders.admin.get', id),
+      fn('carts.get', id), fn('carts.admin.get', id), fn('carts.adminIf', [{ name: 'isAdmin' }]),
+      fn('tills.admin.open', id),
+      fn('tills.adminIf', [{ name: 'isAdmin' }]),
+    ], 'admin'), ['admin-switch orders', 'admin-switch tills.adminIf'])
   })
 })

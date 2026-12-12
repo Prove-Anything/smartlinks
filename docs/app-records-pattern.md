@@ -37,7 +37,9 @@ A microapp owns a typed **records table** keyed by `(appId, recordType, id)`. Ea
 ```ts
 import * as SL from '@proveanything/smartlinks';
 
-await SL.app.records.upsert(collectionId, appId, {
+await SL.app.records.upsert({
+  collectionId,
+  appId,
   recordType: 'ingredients',
   scope: { productId: 'prod_abc', variantId: 'var_500ml' }, // server derives the ref
   data: { /* domain payload */ },
@@ -47,7 +49,9 @@ await SL.app.records.upsert(collectionId, appId, {
 Or, for a rule-targeted record:
 
 ```ts
-await SL.app.records.upsert(collectionId, appId, {
+await SL.app.records.upsert({
+  collectionId,
+  appId,
   recordType: 'ingredients',
   facetRule: {
     all: [
@@ -213,7 +217,9 @@ Use when the widget shows **one** answer for the current product (ingredients, n
 ```ts
 import * as SL from '@proveanything/smartlinks';
 
-const result = await SL.app.records.match(collectionId, appId, {
+const result = await SL.app.records.match({
+  collectionId,
+  appId,
   target: { productId, variantId, batchId },  // pass whatever context you have
   strategy: 'best',
   recordType: 'ingredients',
@@ -231,7 +237,9 @@ The server walks `proof → batch → variant → product → rule → facet →
 Use when the widget shows **many** answers across the chain (FAQs, recipes, care tips, SOPs).
 
 ```ts
-const result = await SL.app.records.resolveAll(collectionId, appId, {
+const result = await SL.app.records.resolveAll({
+  collectionId,
+  appId,
   context: { productId },   // note: resolveAll uses 'context', not 'target'
   recordType: 'faq',        // singular — omit to return all record types
 });
@@ -245,7 +253,9 @@ const result = await SL.app.records.resolveAll(collectionId, appId, {
 When you need records of all types for a context in one call (rare; executors, SEO surfaces), omit `recordType`:
 
 ```ts
-const result = await SL.app.records.resolveAll(collectionId, appId, {
+const result = await SL.app.records.resolveAll({
+  collectionId,
+  appId,
   context: {
     productId,
     facets: { brand: ['acme'] },  // include facets to match rule records
@@ -275,7 +285,9 @@ Every record has a `status` field with three canonical values:
 
 ```ts
 // Create a record that is not yet publicly visible
-await SL.app.records.upsert(collectionId, appId, {
+await SL.app.records.upsert({
+  collectionId,
+  appId,
   recordType: 'ingredients',
   scope: { productId },
   data: { /* draft payload */ },
@@ -283,7 +295,9 @@ await SL.app.records.upsert(collectionId, appId, {
 });
 
 // Publish it
-await SL.app.records.upsert(collectionId, appId, {
+await SL.app.records.upsert({
+  collectionId,
+  appId,
   recordType: 'ingredients',
   scope: { productId },
   data: { /* final payload */ },

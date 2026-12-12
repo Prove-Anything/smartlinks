@@ -51,18 +51,18 @@ export const ROWS_D: Row[] = [
   { name: 'nfc.resolveTag', whole: true, call: () => SL.nfc.resolveTag('04A1B2C3D4E5F6') },
 
   // ── products.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'products.admin.list', call: (o) => SL.products.admin.list(C, o), opts: { expand: ['facets'] } },
-  { name: 'products.list', call: (o) => SL.products.list(C, o), opts: { expand: ['facets'] } },
-  { name: 'products.admin.listAssets', call: (o) => SL.products.admin.listAssets(C, 'p1', o) },
-  { name: 'products.listAssets', call: (o) => SL.products.listAssets(C, 'p1', o) },
+  { name: 'products.admin.list', call: (o) => SL.products.admin.list({ ...o, collectionId: C }), opts: { expand: ['facets'] } },
+  { name: 'products.list', call: (o) => SL.products.list({ ...o, collectionId: C }), opts: { expand: ['facets'] } },
+  { name: 'products.admin.listAssets', call: (o) => SL.products.admin.listAssets({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'products.listAssets', call: (o) => SL.products.listAssets({ ...o, collectionId: C, productId: 'p1' }) },
   {
     name: 'products.admin.query',
-    call: (o) => SL.products.admin.query(C, { query: { status: ['active'], sku: 'S1' }, ...o }),
+    call: (o) => SL.products.admin.query({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
   {
     name: 'products.query',
-    call: (o) => SL.products.query(C, { query: { status: ['active'], sku: 'S1' }, ...o }),
+    call: (o) => SL.products.query({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
 

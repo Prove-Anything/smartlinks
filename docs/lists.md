@@ -71,7 +71,7 @@ to: `all(page, { max: 50000 })`.
 absent where counting would cost a scan, and on a list that only ever returns "the newest N".
 
 ```typescript
-const { items, count } = await app.records.list('coll_123', 'my-app', { limit: 20 })
+const { items, count } = await app.records.list({ collectionId: 'coll_123', appId: 'my-app', limit: 20 })
 console.log(`showing ${items.length} of ${count}`)
 ```
 

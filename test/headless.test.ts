@@ -41,7 +41,7 @@ const good = () => ({
 test('a complete declaration is valid, with the standard read recipe filled in', () => {
   const r = validate(good())
   assert.equal(r.ok, true, JSON.stringify(r.errors))
-  assert.match(r.recipes['tip.item'].list, /SL\.app\.records\.list\(collectionId, appId, \{ recordType: 'tip'/)
+  assert.match(r.recipes['tip.item'].list, /SL\.app\.records\.list\(\{ collectionId, appId, recordType: 'tip'/)
   assert.ok(r.warnings.some((w) => w.path === 'data.types.tip.item.read'))
 })
 
@@ -106,7 +106,7 @@ test('standard recipes per storage kind', () => {
 
 test('every recipe says what the call returns and where the fields are — even a custom one', () => {
   const m: any = good()
-  m.data.types['tip.item'].read = { list: "SL.app.records.list(collectionId, appId, { recordType: 'tip', limit: 200 })" }
+  m.data.types['tip.item'].read = { list: "SL.app.records.list({ collectionId, appId, recordType: 'tip', limit: 200 })" }
   const r = validate(m).recipes['tip.item']
   assert.match(r.list, /limit: 200/) // the app's own recipe is kept…
   assert.match(r.returns, /items are in response\.items \(not response\.data/) // …and the platform's shape is added

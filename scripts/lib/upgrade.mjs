@@ -63,8 +63,10 @@ function indexTable(table) {
   const deletes = new Map() // name → entry: a delete whose answer is { id, deleted: true } now
   const fields = [] // entries about a field of a type: only a person or a type-check finds these
   const admin = new Map() // name → entry: an admin flag that went; `true` is now the function's twin in `.admin`
+  const args = new Map() // name → entry: ids in a row became (ownId?, { named… }) (docs/conventions.md)
   for (const c of table.changes) {
     if (c.kind === 'admin') admin.set(c.name, c)
+    else if (c.kind === 'arguments') args.set(c.name, c)
     else if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
     else if (c.kind === 'renamed' || c.kind === 'removed') {
       if (c.what === 'field') fields.push(c)
@@ -75,7 +77,8 @@ function indexTable(table) {
   }
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
-  return { renames, removed, lists, options, deletes, fields, hold, admin, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  const adminIf = new Set((table.adminIf && table.adminIf.namespaces) || []) // namespaces with adminIf(isAdmin)
+  return { renames, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -180,6 +183,9 @@ function analyseFile(ts, checker, sf, idx, rel) {
         const sym = symbolOf(n)
         const decl = sym && sym.valueDeclaration
         if (decl && ts.isVariableDeclaration(decl) && isAny(decl.type)) return true
+        // A parameter typed `any`, or not typed at all; or a name declared nowhere in the file (a global like `window`).
+        if (decl && ts.isParameter(decl) && (!decl.type || isAny(decl.type))) return true
+        if (!sym) return true
       }
       break
     }
@@ -189,6 +195,131 @@ function analyseFile(ts, checker, sf, idx, rel) {
     if (up && ts.isAsExpression(up) && isAny(up.type)) return true
     if (up && ts.isVariableDeclaration(up) && isAny(up.type)) return true
     return false
+  }
+
+  /** Is this argument an object (true), an id or other value (false), or can't the script tell (null)? */
+  const objectArg = (a) => {
+    if (ts.isObjectLiteralExpression(a)) return true
+    if (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a) || ts.isTemplateExpression(a) || ts.isNumericLiteral(a)) return false
+    const t = checker.getTypeAtLocation(a)
+    if (!t || (t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return null
+    if (t.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike)) return false
+    if (t.flags & ts.TypeFlags.Object) return true
+    return null
+  }
+  const colOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).character
+  const isUndefinedArg = (a) => (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
+  /**
+   * Rewrite an SDK 2-shaped call (ids in a row) as (ownId?, { named… }). A call already in the new shape is
+   * left alone, so a second run changes nothing; a call the script can't read safely goes to a person.
+   * Named values come after a spread object, so an id given here wins over one the object happens to hold.
+   */
+  const reshapes = [] // done after the whole file is read: see finishReshapes
+  const reshape = (call, node, name, shape, dropped, adm) => {
+    const args = [...call.arguments]
+    const line = lineOf(node)
+    const hand = (why) => { if (!markedAt(line)) push('by-hand', node, name, { to: shape.usage, note: `${why} Write it as \`${shape.usage}\`.` }) }
+    if (!args.length) return
+    if (args.some((a) => ts.isSpreadElement(a))) return hand('Its arguments are spread from an array, so the script can\'t move them.')
+    // Already the new shape.
+    if (shape.own && args.length === 2 && objectArg(args[1]) === true) return
+    if (!shape.own && args.length === 1 && objectArg(args[0]) === true) return
+    if (objectArg(args[0]) === true) return hand('Its first argument is an object, which is neither shape.')
+    // A trailing flag that the table drops (an admin flag on a call that has one route) isn't moved either.
+    const gone = new Set([dropped])
+    for (const opt of idx.options.get(name) || []) {
+      const at = typeof opt.argument === 'number' ? args[opt.argument] : null
+      if (at && opt.argument === args.length - 1 && (at.kind === ts.SyntaxKind.TrueKeyword || at.kind === ts.SyntaxKind.FalseKeyword || (!ts.isObjectLiteralExpression(at) && /admin/i.test(at.getText(sf))))) gone.add(opt.argument)
+    }
+    const used = args.filter((a, i) => !gone.has(i))
+    if (used.length > shape.from.length) return hand(`It passes ${used.length} arguments where the function took ${shape.from.length}.`)
+    const plan = { line, own: null, named: [], inline: [], spread: null, start: args[0].getStart(sf), end: args[args.length - 1].getEnd() }
+    let missingOwn = !!shape.own
+    shape.from.forEach((p, i) => {
+      const a = used[i]
+      if (!a || isUndefinedArg(a)) return
+      if (p === shape.own) { plan.own = a; missingOwn = false; return }
+      if (p === shape.spread) {
+        if (ts.isObjectLiteralExpression(a)) {
+          plan.literal = a // kept as written, comments and all: the named keys go in at its start
+          // An `admin` the admin step took out of these options doesn't come along.
+          plan.inline.push(...a.properties.filter((pr) => !(adm && adm.property && pr.name && pr.name.getText(sf) === adm.property && ts.isPropertyAssignment(pr)
+            && (pr.initializer.kind === ts.SyntaxKind.TrueKeyword || pr.initializer.kind === ts.SyntaxKind.FalseKeyword || isUndefinedArg(pr.initializer)))))
+        } else plan.spread = a
+        return
+      }
+      plan.named.push({ key: (shape.as && shape.as[p]) || p, node: a })
+    })
+    if (missingOwn) return hand(`It doesn't pass ${shape.own}.`)
+    const keys = new Set(plan.named.map((x) => x.key))
+    const clash = plan.inline.find((pr) => pr.name && keys.has(pr.name.getText(sf)))
+    if (clash) return hand(`Its object already has \`${clash.name.getText(sf)}\`.`)
+    reshapes.push(plan)
+  }
+
+  /**
+   * Write each moved call. Done last, so an edit inside an argument (a renamed call passed as an id) is
+   * carried into the new text, and an edit the move makes unneeded (a dropped flag) is dropped with it.
+   * Inner calls first, so a moved call inside another's argument is carried the same way.
+   */
+  const finishReshapes = () => {
+    reshapes.sort((a, b) => (a.end - a.start) - (b.end - b.start))
+    for (const r of reshapes) {
+      const nodes = [r.own, r.spread, ...r.named.map((x) => x.node), ...r.inline].filter(Boolean)
+      const inside = edits.filter((e) => e.start >= r.start && e.end <= r.end)
+      const textOf = (n) => {
+        const a = n.getStart(sf), b = n.getEnd()
+        const mine = inside.filter((e) => e.start >= a && e.end <= b).sort((x, y) => y.start - x.start)
+        let t = text.slice(a, b)
+        for (const e of mine) t = t.slice(0, e.start - a) + e.text + t.slice(e.end - a)
+        // Inner lines are laid out against the indent of the line the value starts on.
+        const ls = text.lastIndexOf("\n", a - 1) + 1
+        return { text: t, col: (/^[ \t]*/.exec(text.slice(ls, a)) || [""])[0].length }
+      }
+      for (const e of inside) edits.splice(edits.indexOf(e), 1)
+      const named = r.named.map((x) => { const v = textOf(x.node); return { text: v.text === x.key ? x.key : `${x.key}: ${v.text}`, col: v.col } })
+      if (r.literal) {
+        // Keep the caller's object as it is written (its comments, its layout) and put the named keys first.
+        const lt = textOf(r.literal).text
+        const inner = lt.slice(1, -1)
+        const ind = (/\n([ \t]*)\S/.exec(lt) || [])[1]
+        let obj
+        if (!named.length) obj = lt
+        else if (!inner.trim()) obj = `{ ${named.map((x) => x.text).join(', ')} }`
+        else if (ind != null && /^[ \t]*\n/.test(inner)) obj = '{\n' + named.map((x) => ind + x.text + ',').join('\n') + inner + '}'
+        else obj = '{ ' + named.map((x) => x.text).join(', ') + ', ' + inner.trimStart() + '}'
+        edits.push({ start: r.start, end: r.end, text: [r.own ? textOf(r.own).text : null, obj].filter((x) => x != null).join(', ') })
+        continue
+      }
+      const parts = r.spread ? [{ ...textOf(r.spread), text: '...' + textOf(r.spread).text }, ...named] : [...named, ...r.inline.map(textOf)]
+      const flat = parts.map((x) => x.text).join(', ')
+      let obj
+      if (flat.includes('\n') || flat.length > 90) {
+        const indent = (/^\s*/.exec(lines[r.line - 1] || '') || [''])[0]
+        // Each part keeps its own inner layout, moved to sit one step in from the call's line.
+        const rebase = (x) => x.text.split('\n').map((l, k) => k === 0 ? indent + '  ' + l : indent + '  ' + l.slice(Math.min(x.col, (/^ */.exec(l) || [''])[0].length))).join('\n')
+        obj = '{\n' + parts.map(rebase).join(',\n') + ',\n' + indent + '}'
+      } else obj = parts.length ? `{ ${flat} }` : '{}'
+      edits.push({ start: r.start, end: r.end, text: [r.own ? textOf(r.own).text : null, obj].filter((x) => x != null).join(', ') })
+    }
+  }
+
+  /** A flag simple enough to move into `adminIf(…)`: a name, a property of one, or either negated. */
+  const simpleFlag = (a) => {
+    let n = a
+    while (n && (ts.isParenthesizedExpression(n) || (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken))) n = ts.isParenthesizedExpression(n) ? n.expression : n.operand
+    for (let m = n; m; m = m.expression) {
+      if (ts.isIdentifier(m) || m.kind === ts.SyntaxKind.ThisKeyword) return a.getText(sf)
+      if (!ts.isPropertyAccessExpression(m)) return null
+    }
+    return null
+  }
+  /** `ns.fn(…, isAdmin)` → `ns.adminIf(isAdmin).fn(…)`, where the namespace has the switch. */
+  const switchTo = (node, adm, flag) => {
+    const ns = adm.to.split('.').slice(0, -2).join('.')
+    if (adm.adminOnly || !flag || !idx.adminIf.has(ns) || !ts.isPropertyAccessExpression(node)) return false
+    edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: `adminIf(${flag}).` })
+    return true
   }
 
   const sdkPath = (node, depth = 0) => {
@@ -257,6 +388,15 @@ function analyseFile(ts, checker, sf, idx, rel) {
       if (imp && node !== imp.spec.name && node !== imp.spec.propertyName) refs.set(sym, [...(refs.get(sym) || []), node])
     }
 
+    // `x.adminIf(true).fn` is `x.admin.fn`, and `x.adminIf(false).fn` is `x.fn`: the switch is for a flag that varies.
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'adminIf'
+      && node.arguments.length === 1 && node.parent && ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node
+      && sdkPath(node.expression.expression)) {
+      const v = node.arguments[0]
+      if (v.kind === ts.SyntaxKind.TrueKeyword) edits.push({ start: node.expression.name.getStart(sf), end: node.getEnd(), text: 'admin' })
+      else if (v.kind === ts.SyntaxKind.FalseKeyword) edits.push({ start: node.expression.expression.getEnd(), end: node.getEnd(), text: '' })
+    }
+
     const isChainTop = (ts.isPropertyAccessExpression(node) || ts.isIdentifier(node))
       && !(node.parent && ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)
       && !(node.parent && (ts.isImportSpecifier(node.parent) || ts.isExportSpecifier(node.parent) || ts.isImportClause(node.parent) || ts.isNamespaceImport(node.parent)))
@@ -300,6 +440,8 @@ function analyseFile(ts, checker, sf, idx, rel) {
         // The admin flag went. `true` is the function's twin in `.admin` (the flag dropped); `false` or nothing is
         // the plain function, which is the public one, as before. A flag the script can't read is left to a
         // person. Run again, a moved call is `x.admin.fn` and a plain one has no flag, so nothing changes twice.
+        let dropped = -1 // an argument the admin step took out
+        const workBefore = work.length
         const adm = call && idx.admin.get(name)
         if (adm && adm.property && call.arguments.length > adm.argument) {
           // The flag was `admin: true` in an options object. `true` is the twin in `.admin` (or, for a call
@@ -325,6 +467,11 @@ function analyseFile(ts, checker, sf, idx, rel) {
                   edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: 'admin.' })
                   name = adm.to
                 }
+              } else if (switchTo(node, adm, ts.isShorthandPropertyAssignment(pr) ? pr.name.getText(sf) : v && simpleFlag(v))) {
+                // A flag from somewhere else (isAdmin): the namespace's switch picks the function at run time.
+                if (k < props.length - 1) edits.push({ start: pr.getStart(sf), end: props[k + 1].getStart(sf), text: '' })
+                else if (k > 0) edits.push({ start: props[k - 1].getEnd(), end: pr.getEnd(), text: '' })
+                else edits.push({ start: pr.getStart(sf), end: pr.getEnd(), text: '' })
               } else if (!markedAt(lineOf(node))) {
                 push('by-hand', node, name, { to: adm.to, note: how })
               }
@@ -341,6 +488,7 @@ function analyseFile(ts, checker, sf, idx, rel) {
           const isFalse = a.kind === ts.SyntaxKind.FalseKeyword || (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
           const dropArg = () => {
             const k = adm.argument
+            dropped = k
             if (k === args.length - 1) edits.push({ start: k > 0 ? args[k - 1].getEnd() : a.getStart(sf), end: a.getEnd(), text: '' })
             else edits.push({ start: a.getStart(sf), end: args[k + 1].getStart(sf), text: '' })
           }
@@ -353,13 +501,24 @@ function analyseFile(ts, checker, sf, idx, rel) {
           } else if (adm.argument === adm.of - 1 || args.length >= adm.of || (!ts.isObjectLiteralExpression(a) && /admin/i.test(a.getText(sf))) || isTrue) {
             // The flag is the last parameter (nothing else can be there), the call passes more than the new
             // function takes, or it reads like a flag. Otherwise it is already the new call's next argument.
-            push('by-hand', node, name, { to: adm.to, note: `The admin flag went. Where this is the admin call, use \`${adm.to}(…)\` without the flag; the plain \`${name}(…)\` is the public one.` })
+            // A flag from somewhere else (isAdmin) moves into the namespace's switch; anything harder is a person's.
+            if (switchTo(node, adm, simpleFlag(a))) dropArg()
+            else push('by-hand', node, name, { to: adm.to, note: `The admin flag went. Where this is the admin call, use \`${adm.to}(…)\` without the flag; the plain \`${name}(…)\` is the public one.` })
           }
         }
+
+        // SDK 3's arguments: only the thing's own id comes first, the rest is named in one object.
+        const shape = call && idx.args.get(name)
+        // Where the admin step left the call to a person (a flag it can't read), its arguments are theirs to move too.
+        const adminLeft = work.slice(workBefore).filter((w) => w.kind === 'by-hand').pop()
+        if (shape && adminLeft) adminLeft.note += ` Its arguments move too: write it as \`${shape.usage}\`.`
+        else if (shape) reshape(call, node, name, shape, dropped, adm)
 
         const key = name + '@' + node.getStart(sf)
         if (!seen.has(key)) {
           seen.add(key)
+          // A call the type-check can't see: the SDK was cast to `any` on the way, or reached through a name declared `any`.
+          if (call && p.length > 1 && hiddenFromTypes(node) && !markedAt(lineOf(node))) push('untyped', node, name, { note: 'Reached through `any`, so the type-check can\'t check this call. Take the `any` away (import the SDK, or type the name), or check the call against docs/upgrading-to-3.md by hand and mark it `// sl-upgrade: ok`.' })
           if (idx.hold.has(name)) push('hold', node, name, { note: idx.hold.get(name).why })
           const gone = idx.removed.get(name)
           if (gone) push('removed', node, name, { to: gone.to || null, note: gone.note || '' })
@@ -545,6 +704,7 @@ function analyseFile(ts, checker, sf, idx, rel) {
     'Puts things on `window` for other bundles. `window.SL` belongs to the page\'s host and is SDK 2: an app on SDK 3 must never put its own SDK there, or every older app on the page gets SDK 3 and breaks. If this is a loader for embedded apps, use the host\'s `EmbeddedWidget` prop instead.')
   hint(/\bwindow\.SL\b(?!3)/, 'shared dependencies', 'Reads `window.SL`, which stays SDK 2. A component built on SDK 3 gets the SDK from its import (or `window.SL3`).')
 
+  finishReshapes()
   return { edits, work }
 }
 
@@ -604,6 +764,22 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) 
     result.manifest = { file: rel, from: m[2], to: contract.to }
     if (m[2] !== contract.to && write) { fs.writeFileSync(p, raw.replace(m[0], m[1] + contract.to + m[3])); result.changed.push(rel) }
     break
+  }
+
+  // SDK calls written as text in the manifest (a data type's `read` recipe, for site builders): no type-check
+  // sees them, so each one whose name or arguments changed is listed.
+  for (const rel of ['public/app.manifest.json', 'app.manifest.json']) {
+    const p = path.join(appDir, rel)
+    if (!fs.existsSync(p)) continue
+    const raw = fs.readFileSync(p, 'utf8')
+    for (const m of raw.matchAll(/\bSL\.([A-Za-z][\w.]*)\(/g)) {
+      const name = m[1]
+      const to = idx.renames.get(name) || name
+      const shape = idx.args.get(to)
+      if (to === name && !shape) continue
+      const line = raw.slice(0, m.index).split('\n').length
+      result.work.push({ kind: 'untyped', file: rel, line, name, note: `Written as text in the manifest, so no type-check sees it.${shape ? ` Write it as \`SL.${shape.usage}\`.` : ` It is \`${to}\` now.`}` })
+    }
   }
 
   // Other SmartLinks packages that use the SDK must be versions built for this major.
@@ -693,6 +869,11 @@ export function passesOf(result, { write = false } = {}) {
       left: of('delete').filter((w) => w.read && !w.marked),
       all: of('delete'),
       how: 'Every function that deletes a thing answers `{ id, deleted: true }` now, where it answered the record, `{ success: true }`, `{ ok: true }` or nothing. Each place below reads the answer: change what it reads (a delete that comes back has worked; one that fails throws). Where the place is right as it is, put `// sl-upgrade: ok <why>` on the line above.',
+    },
+    {
+      id: 'untyped', title: 'Calls the type-check can\'t see', judge: 'script',
+      left: of('untyped'),
+      how: 'The type-check is what finds a call still written the SDK 2 way. These calls reach the SDK through `any`, so it can\'t: take the `any` away, or check each by hand and mark it `// sl-upgrade: ok <why>`. (SDK 3 also refuses an SDK 2-shaped call at run time with `SdkArgumentsError`.)',
     },
   ]
 }
@@ -842,6 +1023,13 @@ export function formatReport(result, { write = false, only = null } = {}) {
     }
   }
 
+  if (show('untyped')) {
+    const p = pass('untyped')
+    out.push(`## 7. ${p.title} (${p.left.length} left)`, '')
+    if (!p.left.length) out.push('Every SDK call here is typed: the type-check sees them all.', '')
+    else { out.push(p.how, ''); for (const w of p.left) out.push(`- ${where(w)} \`${w.name}\`${w.file.endsWith('.json') ? ' ' + w.note : ''}`); out.push('') }
+  }
+
   if (!only) {
     out.push('## What no script can see', '')
     for (const b of result.behaviour) out.push(`- **${b.name}.** ${b.note}`)
@@ -858,6 +1046,6 @@ export function summary(result, { write = false } = {}) {
   const left = (id) => passes.find((p) => p.id === id).left.length
   return `${plural(result.files.reduce((a, f) => a + f.edits, 0), 'mechanical edit')} in ${plural(result.files.length, 'file')}; `
     + `left to do: ${plural(left('replace'), 'call or option', 'calls or options')} to replace, ${plural(n('list'), 'list call')} to go through, `
-    + `${plural(left('pages'), 'list')} to decide (one page or all), ${plural(left('errors'), 'check')}, ${plural(left('deletes'), 'delete answer')} to change`
+    + `${plural(left('pages'), 'list')} to decide (one page or all), ${plural(left('errors'), 'check')}, ${plural(left('deletes'), 'delete answer')} to change, ${plural(left('untyped'), 'untyped call')} to check`
     + (n('hold') ? `; ${plural(n('hold'), 'call')} to leave alone` : '')
 }

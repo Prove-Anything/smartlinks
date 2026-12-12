@@ -91,7 +91,9 @@ Define the form in `app.admin.json` setup or via the admin API. On the public wi
 
 ```ts
 onSubmit={async (values) => {
-  await app.records.create(collectionId, appId, {
+  await app.records.create({
+    collectionId,
+    appId,
     recordType: 'warranty_registration',
     ref: `proof:${proofId}`,
     data: values,

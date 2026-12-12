@@ -32,8 +32,8 @@ Site builders (the Forge agent included) read these declarations to decide "inst
       "listing": { "sort": ["order"], "filters": ["category"] },
       "examples": [ { "<key>": "realistic value" } ],
       "read": {                             // optional: defaults to the standard calls for the storage
-        "list": "SL.app.records.list(collectionId, appId, { recordType: '...', limit: 50 })",
-        "get":  "SL.app.records.get(collectionId, appId, recordId)",
+        "list": "SL.app.records.list({ collectionId, appId, recordType: '...', limit: 50 })",
+        "get":  "SL.app.records.get(recordId, { collectionId, appId })",
         "notes": "anything a site must know, e.g. 'sort by order, then title'"
       }
     }

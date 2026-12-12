@@ -31,15 +31,18 @@ export const RULES = {
   'plural-namespace': { family: 'names', says: 'A namespace of things that are stored is plural (`contacts`, `orders`); a service is singular (`auth`, `i18n`).' },
   'standard-verb': { family: 'verbs', says: 'Reads are `get`, `list`, `query`, `search` or `resolve`; writes `create`, `update`, `upsert`, `set`, `remove`. Not `fetch`, `find`, `lookup`, `load`, `retrieve`, `save`, `put`, `post` or `patch`.' },
   'get-returns-one': { family: 'verbs', says: '`get` returns one thing. Many things come from `list`, `query` or `search`.' },
-  'ids-first': { family: 'arguments', says: 'The ids come first, outermost first (`collectionId`, then the parent, then the thing itself); no id after another argument.' },
-  'ids-positional': { family: 'arguments', says: 'Ids are arguments of their own, not fields of an options object.' },
-  'few-arguments': { family: 'arguments', says: 'After the ids, at most two arguments: the body and the options.' },
+  'one-positional': { family: 'arguments', says: 'At most one positional argument, first: the id of the thing the call is about. Everything else is named, in one object.' },
+  'no-parent-positional': { family: 'arguments', says: 'A call about no one stored thing (list, create, query, search, resolve, upsert) takes no positional id: `collectionId` and the other parents are named.' },
+  'one-object': { family: 'arguments', says: 'One object for everything named: parent ids, the fields to write and the read options together, not a body and an options object.' },
+  'admin-switch': { family: 'admin', says: 'A namespace whose `.admin` shares functions with its public ones has `adminIf(isAdmin)`, and no other namespace has it.' },
   'no-admin-flag': { family: 'admin', says: 'No `admin` flag, option or name suffix: the admin call is the twin in `<namespace>.admin`.' },
 }
 
 /** Verbs that say the same as a standard one, so they may not lead a function's name. */
 const SYNONYMS = new Set(['fetch', 'find', 'lookup', 'load', 'retrieve', 'save', 'put', 'post', 'patch'])
 const ID = /^(id|ids|ref|idOrRef)$|Ids?$|IdOrRef$/
+/** Verbs whose call is about no one stored thing, so it has no own id to take positionally. */
+const NO_OWN = new Set(['list', 'create', 'query', 'search', 'resolve', 'upsert', 'count'])
 
 /** Every exported function, with its parameters and what it returns: [{ path, ns, fn, params, returnsMany }]. */
 export function readFunctions(ts, entryFile = ENTRY) {
@@ -105,20 +108,26 @@ export function breachesOf(fns) {
     if (seg === 'admin') continue
     if (!lastWord(seg).endsWith('s')) out.push({ rule: 'plural-namespace', name: ns, detail: `\`${seg}\` is singular` })
   }
+  // adminIf(isAdmin): the one switch between a namespace's admin functions and its public ones.
+  const paths = new Set(fns.map((f) => f.path))
+  const nsOf = (f) => f.path.slice(0, f.path.length - f.fn.length - 1)
+  const shared = new Set(fns.filter((f) => /\.admin$/.test(nsOf(f)) && paths.has(nsOf(f).slice(0, -6) + '.' + f.fn)).map((f) => nsOf(f).slice(0, -6)))
+  for (const ns of shared) if (!paths.has(ns + '.adminIf')) out.push({ rule: 'admin-switch', name: ns, detail: 'has shared admin functions but no `adminIf`' })
+  for (const f of fns.filter((f) => f.fn === 'adminIf')) if (!shared.has(nsOf(f))) out.push({ rule: 'admin-switch', name: f.path, detail: 'no admin functions to switch to' })
   for (const f of fns) {
+    if (f.fn === 'adminIf') continue // checked above: it is the switch, not a call
     const verb = verbOf(f.fn)
     if (SYNONYMS.has(verb)) out.push({ rule: 'standard-verb', name: f.path, detail: `leads with \`${verb}\`` })
     if (verb === 'get' && f.returnsMany) out.push({ rule: 'get-returns-one', name: f.path, detail: 'returns many' })
-    const isId = f.params.map((p) => ID.test(p.name))
-    const firstOther = isId.indexOf(false)
-    if (firstOther >= 0) {
-      const late = f.params.filter((p, i) => i > firstOther && isId[i]).map((p) => p.name)
-      if (late.length) out.push({ rule: 'ids-first', name: f.path, detail: `${late.join(', ')} after ${f.params[firstOther].name}` })
-      const after = f.params.length - firstOther
-      if (after > 2) out.push({ rule: 'few-arguments', name: f.path, detail: `${after} arguments after the ids` })
+    // Rule B: at most one positional (first, the thing's own id); everything else in one named object.
+    const positional = f.params.filter((p) => !p.object)
+    const objects = f.params.filter((p) => p.object)
+    if (positional.length > 1 || (positional.length === 1 && f.params[0] !== positional[0])) {
+      out.push({ rule: 'one-positional', name: f.path, detail: `positional: ${positional.map((p) => p.name).join(', ')}` })
+    } else if (positional.length === 1 && NO_OWN.has(verb) && ID.test(positional[0].name)) {
+      out.push({ rule: 'no-parent-positional', name: f.path, detail: `${positional[0].name} on a ${verb}` })
     }
-    const boxed = f.params.find((p, i) => !isId[i] && p.object && [...p.props].some((k) => ID.test(k) && k !== 'id' && k !== 'ids' && k !== 'ref'))
-    if (boxed && f.params.findIndex((p) => p === boxed) === 0) out.push({ rule: 'ids-positional', name: f.path, detail: `${[...boxed.props].filter((k) => ID.test(k)).join(', ')} inside ${boxed.name}` })
+    if (objects.length > 1) out.push({ rule: 'one-object', name: f.path, detail: `${objects.map((p) => p.name).join(' + ')}` })
     const flag = f.params.find((p) => p.name === 'admin' || p.name === 'isAdmin' || (p.object && p.flags && p.flags.has('admin')))
     if (flag) out.push({ rule: 'no-admin-flag', name: f.path, detail: flag.name === 'admin' || flag.name === 'isAdmin' ? `\`${flag.name}\` argument` : `\`admin\` in ${flag.name}` })
     else if (/.Admin$/.test(f.fn)) out.push({ rule: 'no-admin-flag', name: f.path, detail: '`Admin` in the name' })

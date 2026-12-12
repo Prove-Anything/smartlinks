@@ -895,7 +895,9 @@ export interface PublicCreateBranch {
  *
  * @example
  * ```ts
- * const response = await app.records.create(collectionId, appId, {
+ * const response = await app.records.create({
+ *   collectionId,
+ *   appId,
  *   recordType: 'payment',
  *   visibility: 'public',
  *   data: { amount: 9900, currency: 'USD' },

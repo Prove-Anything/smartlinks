@@ -16,6 +16,7 @@
 //   pages       a list that used to return everything: one page, or all of them?
 //   errors      error codes compared as text, the SDK read from window
 //   deletes     a delete whose answer is read: it is { id, deleted: true } now
+//   untyped     SDK calls reached through `any`, which the type-check can't see
 //
 // Usage (in the app, with this SDK major installed):
 //   npx smartlinks-upgrade                 # the passes, and every place left in each
@@ -38,7 +39,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { upgradeApp, formatReport, summary, passesOf, leftToDo } from './lib/upgrade.mjs'
 
-const PASSES = ['automatic', 'replace', 'lists', 'pages', 'errors', 'deletes']
+const PASSES = ['automatic', 'replace', 'lists', 'pages', 'errors', 'deletes', 'untyped']
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
 const value = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null }

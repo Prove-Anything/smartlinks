@@ -3,6 +3,7 @@ import type { ConditionSet } from "../utils/conditions"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 /** A saved condition: a named rule set pages, Hub blocks and apps refer to by id. */
 export interface SavedCondition extends ConditionSet {
@@ -105,5 +106,17 @@ export namespace conditions {
     export async function get(collectionId: string, conditionId: string): Promise<SavedCondition> {
       return _get(true, collectionId, conditionId)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `conditions.adminIf(isAdmin).get(…)`. Always admin is `conditions.admin.get(…)`; always public is
+   * `conditions.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof conditions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof conditions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof conditions {
+    return pickAdmin('conditions', isAdmin, admin, conditions)
   }
 }

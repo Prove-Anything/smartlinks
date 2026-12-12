@@ -126,7 +126,9 @@ await app.cases.create(collectionId, appId, {
 });
 
 // Admin-only internal record
-await app.records.admin.create(collectionId, appId, {
+await app.records.admin.create({
+  collectionId,
+  appId,
   visibility: 'admin',  // Never appears on public endpoints
   recordType: 'audit_log',
   admin: { action: 'manual_refund', amount: 50.00 }
@@ -184,9 +186,7 @@ async function fetchAllRecords(collectionId: string, appId: string) {
 
   do {
     const page: ListResult<AppRecord> = await app.records.list(
-      collectionId,
-      appId,
-      { limit: 100, cursor, orderBy: [{ createdAt: 'desc' }] }
+      { collectionId, appId, limit: 100, cursor, orderBy: [{ createdAt: 'desc' }] }
     );
 
     results.push(...page.items);
@@ -451,14 +451,18 @@ Records use flat anchor fields to declare what context they apply to. A record w
 import { app } from '@proveanything/smartlinks';
 
 // A nutrition record anchored to a specific product
-await app.records.admin.create(collectionId, appId, {
+await app.records.admin.create({
+  collectionId,
+  appId,
   recordType: 'nutrition',
   productId: 'prod_abc',
   data: { calories: 250, protein: 12.5 },
 });
 
 // A nutrition record for a specific variant, overriding the product-level record
-await app.records.admin.create(collectionId, appId, {
+await app.records.admin.create({
+  collectionId,
+  appId,
   recordType: 'nutrition',
   productId: 'prod_abc',
   variantId: 'var_500ml',
@@ -466,7 +470,9 @@ await app.records.admin.create(collectionId, appId, {
 });
 
 // A record matching products by facet rule (applies to all products with tier=gold)
-await app.records.admin.create(collectionId, appId, {
+await app.records.admin.create({
+  collectionId,
+  appId,
   recordType: 'loyalty_promo',
   facetRule: {
     all: [{ facetKey: 'tier', anyOf: ['gold', 'platinum'] }],
@@ -518,7 +524,9 @@ By default, `create` always inserts a new row — calling it twice produces two 
 
 ```typescript
 // Ensure only one active registration record per product per contact
-await app.records.create(collectionId, appId, {
+await app.records.create({
+  collectionId,
+  appId,
   recordType: 'product_registration',
   visibility: 'owner',
   contactId: user.contactId,
@@ -552,7 +560,9 @@ Use `app.records.match()` to find records whose scope is satisfied by a runtime 
 
 ```typescript
 // Find all nutrition records that apply for this product + facet context
-const { items } = await app.records.admin.match(collectionId, appId, {
+const { items } = await app.records.admin.match({
+  collectionId,
+  appId,
   target: {
     productId: 'prod_abc',
     facets: { tier: ['gold'] },
@@ -563,7 +573,9 @@ const { items } = await app.records.admin.match(collectionId, appId, {
 // each entry carries a `matchedAt` field indicating which dimension matched
 
 // Use strategy: 'best' to get only the single winner per recordType
-const { items: best } = await app.records.admin.match(collectionId, appId, {
+const { items: best } = await app.records.admin.match({
+  collectionId,
+  appId,
   target: { productId: 'prod_abc', variantId: 'var_500ml' },
   strategy: 'best',
 });
@@ -580,7 +592,7 @@ Facet matching rules:
 Every record in the response includes a `matchedAt` field indicating **which matching dimension caused the match**. Use it to render attribution labels:
 
 ```typescript
-const { items } = await app.records.admin.match(collectionId, appId, { target, recordType: 'nutrition' });
+const { items } = await app.records.admin.match({ collectionId, appId, target, recordType: 'nutrition' });
 
 for (const entry of items) {
   switch (entry.matchedAt) {
@@ -607,7 +619,9 @@ A record can declare a **multi-clause boolean rule** (`facetRule`) describing wh
 
 ```typescript
 // Create a record that matches all Samsung TVs and laptops
-await app.records.admin.create(collectionId, appId, {
+await app.records.admin.create({
+  collectionId,
+  appId,
   recordType: 'warranty',
   facetRule: {
     all: [
@@ -626,7 +640,9 @@ Specificity for rule records: `Σ (50 + clause.anyOf.length)` across all clauses
 Use `records.previewRule()` to see which products a rule would match before creating it:
 
 ```typescript
-const { matchingProducts, total } = await app.records.previewRule(collectionId, appId, {
+const { matchingProducts, total } = await app.records.previewRule({
+  collectionId,
+  appId,
   facetRule: {
     all: [{ facetKey: 'brand', anyOf: ['samsung'] }],
   },
@@ -640,7 +656,9 @@ Use `app.records.resolveAll()` to fetch **every applicable record for a product 
 
 ```typescript
 // All records that apply to this product context (admin)
-const { items, count, truncated } = await app.records.admin.resolveAll(collectionId, appId, {
+const { items, count, truncated } = await app.records.admin.resolveAll({
+  collectionId,
+  appId,
   context: {
     productId: 'prod_001',
     facets: { brand: 'samsung', type: 'tv' },
@@ -656,12 +674,16 @@ for (const entry of items) {
 }
 
 // Public endpoint — visibility-filtered (admin records excluded)
-const { items: publicRecords } = await app.records.resolveAll(collectionId, appId, {
+const { items: publicRecords } = await app.records.resolveAll({
+  collectionId,
+  appId,
   context: { productId: 'prod_001', facets: { brand: 'samsung' } },
 });
 
 // Filter to specific tiers
-const { items: ruleRecords } = await app.records.admin.resolveAll(collectionId, appId, {
+const { items: ruleRecords } = await app.records.admin.resolveAll({
+  collectionId,
+  appId,
   context: { productId: 'prod_001', facets: { brand: 'samsung', type: 'tv' } },
   tiers: ['product', 'rule', 'collection'],
 });
@@ -674,7 +696,9 @@ const { items: ruleRecords } = await app.records.admin.resolveAll(collectionId, 
 Create-or-update a record by `ref` in a single call:
 
 ```typescript
-const { created } = await app.records.upsert(collectionId, appId, {
+const { created } = await app.records.upsert({
+  collectionId,
+  appId,
   ref: 'product:prod_abc',
   recordType: 'nutrition',
   productId: 'prod_abc',
@@ -689,20 +713,28 @@ Upsert or delete large sets of records efficiently:
 
 ```typescript
 // Bulk upsert up to 500 records in one transaction
-const result = await app.records.bulkUpsert(collectionId, appId, [
-  { ref: 'product:prod_abc', recordType: 'nutrition', productId: 'prod_abc', data: { calories: 250 } },
-  { ref: 'product:prod_xyz', recordType: 'nutrition', productId: 'prod_xyz', data: { calories: 180 } },
-]);
+const result = await app.records.bulkUpsert({
+  collectionId,
+  appId,
+  records: [
+    { ref: 'product:prod_abc', recordType: 'nutrition', productId: 'prod_abc', data: { calories: 250 } },
+    { ref: 'product:prod_xyz', recordType: 'nutrition', productId: 'prod_xyz', data: { calories: 180 } },
+  ],
+});
 // result: { saved: 2, failed: 0, results: [...] }
 
 // Bulk delete by explicit refs
-await app.records.bulkDelete(collectionId, appId, {
+await app.records.bulkDelete({
+  collectionId,
+  appId,
   refs: ['product:prod_abc', 'product:prod_xyz'],
   recordType: 'nutrition',
 });
 
 // Bulk delete by anchor (all records under a product)
-await app.records.bulkDelete(collectionId, appId, {
+await app.records.bulkDelete({
+  collectionId,
+  appId,
   scope: { productId: 'prod_abc' },
 });
 ```
@@ -713,10 +745,12 @@ await app.records.bulkDelete(collectionId, appId, {
 
 ```typescript
 // Single-record restore
-const restored = await app.records.restore(collectionId, appId, recordId);
+const restored = await app.records.restore(recordId, { collectionId, appId });
 
 // List including deleted records (admin only)
-const all = await app.records.admin.list(collectionId, appId, {
+const all = await app.records.admin.list({
+  collectionId,
+  appId,
   recordType: 'nutrition',
   includeDeleted: true,
 });
@@ -730,7 +764,9 @@ const all = await app.records.admin.list(collectionId, appId, {
 The `q` parameter on `GET /records` performs a **case-insensitive substring match** (`ILIKE`) on `data->>'label'`. It works on both admin and public list endpoints today:
 
 ```typescript
-const results = await app.records.admin.list(collectionId, appId, {
+const results = await app.records.admin.list({
+  collectionId,
+  appId,
   recordType: 'product',
   q: 'premium',
 });
@@ -742,7 +778,9 @@ const results = await app.records.admin.list(collectionId, appId, {
 **Admin: search other data fields (`qFields`).** On the admin endpoint, `qFields` chooses which top-level `data` keys `q` searches (comma-separated, max 5; default `label`):
 
 ```typescript
-const page = await app.records.admin.list(collectionId, appId, {
+const page = await app.records.admin.list({
+  collectionId,
+  appId,
   recordType: 'packaging-field',
   q: 'best before',
   qFields: 'value,label',       // match data.value OR data.label
@@ -755,7 +793,9 @@ const page = await app.records.admin.list(collectionId, appId, {
 On the admin endpoint, `dataFilter` filters on **top-level `data` keys** — an exact match, an `in:a,b,c` list, or an array (any value matches). Up to 10 keys; combine freely with `recordType`, `status`, `q`/`qFields` and pagination:
 
 ```typescript
-const page = await app.records.admin.list(collectionId, appId, {
+const page = await app.records.admin.list({
+  collectionId,
+  appId,
   recordType: 'packaging-field',
   dataFilter: {
     versionId: 'ver_123',               // data.versionId = 'ver_123'
@@ -783,7 +823,9 @@ page.nextCursor   // pass it back as `cursor` for the next page; null on the las
 
 ```typescript
 // Idiomatic ETL upsert: ref is derived from the external key, customId carries it too
-await app.records.upsert(collectionId, appId, {
+await app.records.upsert({
+  collectionId,
+  appId,
   ref: `cms:${slug}`,          // stable find-or-create key
   customId: slug,
   sourceSystem: 'contentful',
@@ -801,7 +843,9 @@ Records also total the numbers in their `data`, grouped by top-level data keys, 
 numeric ranges. Stock per location, forecast per SKU:
 
 ```typescript
-const stock = await app.records.aggregate(collectionId, appId, {
+const stock = await app.records.aggregate({
+  collectionId,
+  appId,
   groupBy: ['data.location'],                       // up to 5: columns or 'data.<key>'
   metrics: ['count', 'sum:qty', 'min:qty'],         // count; sum: / avg: / min: / max: + a data key
   filters: {
@@ -823,7 +867,9 @@ counts), use a server function: `ctx.sl.appRecords.adjust` and `ctx.sl.transacti
 `aggregate()` returns counts grouped by `record_type` in a single round-trip — no separate endpoint needed:
 
 ```typescript
-const stats = await app.records.aggregate(collectionId, appId, {
+const stats = await app.records.aggregate({
+  collectionId,
+  appId,
   groupBy: ['record_type'],
   metrics: ['count'],
   // Optionally narrow the corpus:
@@ -837,7 +883,9 @@ You can also combine with other filters:
 
 ```typescript
 // Counts per type for a specific product
-await app.records.aggregate(collectionId, appId, {
+await app.records.aggregate({
+  collectionId,
+  appId,
   groupBy: ['record_type'],
   metrics: ['count'],
   filters: { product_id: 'prod_abc' },
@@ -868,13 +916,17 @@ Examples:
 
 ```typescript
 // Include future records and expired records
-await app.records.admin.list(collectionId, appId, {
+await app.records.admin.list({
+  collectionId,
+  appId,
   includeScheduled: true,
   includeExpired: true,
 });
 
 // Preview what records will be active at a future point in time
-await app.records.admin.match(collectionId, appId, {
+await app.records.admin.match({
+  collectionId,
+  appId,
   target: { productId: 'prod_abc' },
   at: '2026-06-01T00:00:00Z',
 });
@@ -886,7 +938,9 @@ await app.records.admin.match(collectionId, appId, {
 import { app } from '@proveanything/smartlinks';
 
 // Customer registers a product
-const registration = await app.records.create(collectionId, appId, {
+const registration = await app.records.create({
+  collectionId,
+  appId,
   recordType: 'product_registration',
   visibility: 'owner',
   status: 'active',
@@ -910,14 +964,18 @@ const registration = await app.records.create(collectionId, appId, {
 });
 
 // List active registrations for a customer
-const activeRegistrations = await app.records.list(collectionId, appId, {
+const activeRegistrations = await app.records.list({
+  collectionId,
+  appId,
   contactId: user.contactId,
   recordType: 'product_registration',
   status: 'active'
 });
 
 // Find expiring registrations (admin)
-const expiringSoon = await app.records.admin.list(collectionId, appId, {
+const expiringSoon = await app.records.admin.list({
+  collectionId,
+  appId,
   recordType: 'product_registration',
   expiresAt: { lte: new Date(Date.now() + 30*24*60*60*1000) } // next 30 days
 });
@@ -1145,7 +1203,9 @@ Designed for flows where a client needs to make a follow-up update before a serv
 import { app } from '@proveanything/smartlinks';
 
 // Step 1: Create the record (anonymous caller — no auth token)
-const response = await app.records.create(collectionId, appId, {
+const response = await app.records.create({
+  collectionId,
+  appId,
   recordType: 'payment',
   visibility: 'public',
   data: { amount: 9900, currency: 'USD' },
@@ -1156,11 +1216,12 @@ const { editToken } = response  // ⚠️ store immediately — returned once on
 
 // Step 2: After external confirmation (e.g. payment gateway callback)
 const updated = await app.records.updateWithToken(
+  response.id, {
   collectionId,
   appId,
-  response.id,
-  { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
+  data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
   editToken,
+},
 )
 ```
 
@@ -1296,7 +1357,9 @@ const authorStats = await app.threads.aggregate(collectionId, appId, {
 
 ```typescript
 // Bookings by status
-const bookingStats = await app.records.aggregate(collectionId, appId, {
+const bookingStats = await app.records.aggregate({
+  collectionId,
+  appId,
   filters: {
     record_type: 'service_appointment'
   },
@@ -1364,13 +1427,17 @@ Use `parentType` and `parentId` to build hierarchies:
 
 ```typescript
 // Parent record: subscription
-const subscription = await app.records.create(collectionId, appId, {
+const subscription = await app.records.create({
+  collectionId,
+  appId,
   recordType: 'subscription',
   data: { plan: 'premium', billingCycle: 'monthly' }
 });
 
 // Child records: invoices
-await app.records.create(collectionId, appId, {
+await app.records.create({
+  collectionId,
+  appId,
   recordType: 'invoice',
   parentType: 'subscription',
   parentId: subscription.id,
@@ -1378,7 +1445,9 @@ await app.records.create(collectionId, appId, {
 });
 
 // List all invoices for a subscription
-const invoices = await app.records.list(collectionId, appId, {
+const invoices = await app.records.list({
+  collectionId,
+  appId,
   recordType: 'invoice',
   parentType: 'subscription',
   parentId: subscription.id
@@ -1391,7 +1460,9 @@ Use admin-only records to log changes:
 
 ```typescript
 async function auditLog(action: string, details: any) {
-  await app.records.admin.create(collectionId, appId, {
+  await app.records.admin.create({
+    collectionId,
+    appId,
     recordType: 'audit_log',
     visibility: 'admin',
     authorId: currentUser.id,
@@ -1509,7 +1580,9 @@ await app.threads.admin.reply(collectionId, appId, discussion.id, {
 });
 
 // 4. Admin approves and creates a shipping record
-const shipment = await app.records.admin.create(collectionId, appId, {
+const shipment = await app.records.admin.create({
+  collectionId,
+  appId,
   recordType: 'shipment',
   parentType: 'case',
   parentId: claim.id,

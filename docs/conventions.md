@@ -42,15 +42,32 @@ Not used, because each says the same as one above: `fetch`, `find`, `lookup`, `l
 
 ## Arguments
 
-- **Ids first, outermost first:** `collectionId`, then the parent's id, then the thing's own.
-- **Ids are arguments of their own,** never fields of an options object.
-- **After the ids, at most two arguments:** the body (what to write) and the options (how to read or
-  write it), in that order.
+One rule: **at most one positional argument, and it is the id of the thing the call is about. Everything
+else is named, in one object.**
 
 ```ts
-await bookings.slots.update(collectionId, appId, slotId, { capacity: 12 })
-await app.records.list(collectionId, appId, { recordType: 'tip', limit: 20 })
+await products.get(productId, { collectionId })
+await products.update(productId, { collectionId, name: 'Rioja 2019', description })
+await products.list({ collectionId, limit: 20 })
+await app.records.update(recordId, { collectionId, appId, data: { stage: 'packed' } })
+await proofs.listForProduct({ collectionId, productId, limit: 50 })
 ```
+
+- **The thing's own id comes first, on its own:** `get`, `update`, `remove` and actions on one thing
+  (`cancel`, `confirm`). It is the only argument whose meaning comes from its place.
+- **A call about no one stored thing takes no positional id:** `list`, `create`, `query`, `search`,
+  `resolve`, `upsert`. Its `collectionId` and other parents are named like everything else.
+- **One object, flat:** the parents' ids (`collectionId`, `productId`, `appId`), the fields to write and
+  the read options (`limit`, `cursor`, `embed`) sit side by side. There is no separate body and
+  options object, so there is nothing to put in the wrong one.
+- **Data whose keys you choose goes under its own name:** custom fields, a stored item or a config are
+  `data`, `item` or `config`, never spread among the call's own names.
+- **Why:** two ids in a row are both strings, so swapping them type-checks and fails only at run time.
+  Named, they can't be swapped, and the object is the shape of the request and of an AI tool's input.
+  It is the convention of the most widely used API SDKs (OpenAI, Anthropic, Cloudflare).
+
+Helpers that make no request (`utils`, `i18n`, `cache`, `adminViews`, the raw `http` client) may take
+their one or two values positionally.
 
 ## Admin and public
 
@@ -61,12 +78,27 @@ Most calls go one way only. Where a call can be made both ways:
   an app's admin screens, server functions). It needs an admin sign-in.
 
 ```ts
-await products.get(collectionId, productId)        // public
-await products.admin.get(collectionId, productId)  // admin
+await products.get(productId, { collectionId })        // public
+await products.admin.get(productId, { collectionId })  // admin
 ```
 
 There is no `admin` flag, no `{ admin: true }` option and no `…Admin` name. In a namespace used mostly
 by staff, the less common public calls are named `public…` (`attestations.publicList`).
+
+**A screen that serves staff and visitors alike** passes on the `isAdmin` the host gave it, through the
+namespace's switch:
+
+```ts
+await products.adminIf(isAdmin).get(productId, { collectionId })  // admin if isAdmin is true, public if not
+```
+
+- **`adminIf` hands back `<namespace>.admin` or `<namespace>`.** It sends no request and keeps nothing,
+  and only functions both have can be called through it.
+- **It takes a variable.** A fixed choice is written directly: `products.admin.get`, or the plain
+  `products.get`, never `adminIf(true)` or `adminIf(false)`. Anything but `true` or `false` throws.
+- **Every namespace whose `.admin` shares functions with its public ones has it,** and no other does.
+- **Read an admin-only field only after checking it is there:** the same code runs for visitors, who
+  never get it.
 
 ## Answers
 
@@ -78,6 +110,26 @@ by staff, the less common public calls are named `public…` (`attestations.publ
 - **Nothing there** is not an error for a list (no items); for one thing it is a 404 `NOT_FOUND`.
 - **An error** is one shape: `{ error: { code, message, details?, requestId } }`, with `code` stable
   and `message` for people. The SDK throws it as `SmartlinksApiError`.
+
+## Types
+
+- **One name per thing.** `Product` is what a visitor gets; `AdminProduct extends Product` is what the
+  business gets, and exists only where admin really gets more. What you write is `ProductInput`; an update
+  takes `Partial<ProductInput>`. No second names (`ProductResponse`, `ProductCreateRequest`).
+- **Admin extends public, never copies it.** An admin type adds only the fields public answers leave out.
+- **Fields that depend on who is signed in are optional on the public type:** the owner part of a record
+  its owner sees, for example. That is the session's doing, not admin's.
+- **Derive, don't copy.** Kinds of thing with the same layout share one base (`extends`); a near-copy is
+  `Pick` or `Omit` of the original.
+- **`adminIf(isAdmin)` answers `Product | AdminProduct`,** so code that serves both has to check an
+  admin-only field is there before reading it.
+- **Every exported type is used** by a function, or is a contract callers implement (an app manifest, a
+  host facade), listed as such.
+
+The whole SDK is in [the reference](reference/index.md): one line per namespace, and a page for each with
+its functions and the types they use, each type written on one page. It is generated from the source
+(`npm run docs:reference`), and the index and every page have a size limit, so an agent can read the
+index whole and open only the branch it needs.
 
 ## The API underneath
 
@@ -92,6 +144,8 @@ by staff, the less common public calls are named `public…` (`attestations.publ
 ```sh
 npm run conventions                # what breaks a rule, by family, and what is left to fix
 npm run conventions -- --refresh   # after fixing: take fixed entries off the list
+npm run types                      # the type rules: second names, copies, unused types, admin types
+npm run types -- --refresh         # after fixing: take fixed entries off test/fixtures/types-exceptions.json
 ```
 
 Each entry in `test/fixtures/conventions-exceptions.json` is:

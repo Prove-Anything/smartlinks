@@ -34,11 +34,11 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
   const path = () => last().url.replace('https://api.test/api/v1', '')
 
   test('records, cases and threads page with limit and cursor and return the list as it is', async () => {
-    const records = await app.records.list('c1', 'faq', { recordType: 'tip', limit: 50, cursor: 'cur-1' })
+    const records = await app.records.list({ collectionId: 'c1', appId: 'faq', recordType: 'tip', limit: 50, cursor: 'cur-1' })
     assert.equal(path(), '/public/collection/c1/app/faq/records?recordType=tip&limit=50&cursor=cur-1')
     assert.deepEqual(records, { items: [{ id: 'a' }], nextCursor: 'next-1', count: 7 })
 
-    await app.records.admin.list('c1', 'faq', { dataFilter: { zone: 'in:a,b' }, limit: 10 })
+    await app.records.admin.list({ collectionId: 'c1', appId: 'faq', dataFilter: { zone: 'in:a,b' }, limit: 10 })
     assert.equal(path(), '/admin/collection/c1/app/faq/records?dataFilter%5Bzone%5D=in%3Aa%2Cb&limit=10')
 
     const cases = await app.cases.admin.list('c1', 'faq', { status: 'open', cursor: 'cur-2' })
@@ -57,14 +57,14 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('match, resolve-all and pickers keep their other fields beside items', async () => {
     answer = { items: [{ id: 'r1', matchedAt: 'product' }], nextCursor: null, count: 1, strategy: 'best' }
-    const matched = await app.records.match('c1', 'faq', { target: { productId: 'p1' }, strategy: 'best' })
+    const matched = await app.records.match({ collectionId: 'c1', appId: 'faq', target: { productId: 'p1' }, strategy: 'best' })
     assert.deepEqual([last().method, path()], ['POST', '/public/collection/c1/app/faq/records/match'])
     assert.equal(matched.items[0].matchedAt, 'product')
     assert.equal(matched.strategy, 'best')
     assert.equal(matched.nextCursor, null)
 
     answer = { items: [{ record: { id: 'r1' }, matchedAt: 'rule', specificity: 51 }], nextCursor: null, count: 1, context: { productId: 'p1' }, truncated: false }
-    const resolved = await app.records.admin.resolveAll('c1', 'faq', { context: { productId: 'p1' } })
+    const resolved = await app.records.admin.resolveAll({ collectionId: 'c1', appId: 'faq', context: { productId: 'p1' } })
     assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/app/faq/records/resolve-all'])
     assert.equal(resolved.items[0].record.id, 'r1')
     assert.equal(resolved.truncated, false)

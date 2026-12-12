@@ -484,13 +484,15 @@ When writing:
 
 ```typescript
 // Keep existing image
-await Api.products.update(collectionId, productId, {
+await Api.products.update(productId, {
+  collectionId,
   name: 'New name',
   heroImage: product.heroImage,  // AssetRef — not re-processed
 })
 
 // Import a new image
-await Api.products.update(collectionId, productId, {
+await Api.products.update(productId, {
+  collectionId,
   heroImage: 'https://example.com/new-image.jpg',
 })
 ```

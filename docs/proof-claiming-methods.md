@@ -132,7 +132,7 @@ console.log('You now own this product');
 Apps typically know which method to use based on product configuration:
 
 ```typescript
-const product = await products.get(collectionId, productId);
+const product = await products.get(productId, { collectionId });
 
 if (product.admin?.allowAutoGenerateClaims) {
   // Show simple registration button
@@ -646,7 +646,6 @@ Example: "a7Bx3", "K9mP2"
 
 **Admin: Enable auto-claim**
 ```typescript
-import { collection } from '@proveanything/smartlinks';
 
 // Enable at collection level
 await collections.update('my-collection', {
@@ -819,7 +818,7 @@ if (proofData.claimable && proofData.virtual) {
 ### Admin: Check Product Settings
 
 ```typescript
-const product = await products.get(collectionId, productId);
+const product = await products.get(productId, { collectionId });
 
 // Check what claiming methods are available
 const methods = {
@@ -839,11 +838,12 @@ console.log('Available claiming methods:', methods);
 
 ```typescript
 // Enable for all cosmetics products
-const { items } = await products.list('beauty-collection');
+const { items } = await products.list({ collectionId: 'beauty-collection' });
 
 for (const prod of items) {
   if (prod.category === 'cosmetics') {
-    await products.update('beauty-collection', prod.id, {
+    await products.update(prod.id, {
+      collectionId: 'beauty-collection',
       admin: {
         ...prod.admin,
         allowAutoGenerateClaims: true

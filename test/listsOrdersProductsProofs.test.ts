@@ -216,20 +216,20 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('products: list, query and assets return items; query pages by limit and cursor in the body', async () => {
     const all = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: null })
-    assert.deepEqual(await products.list('c1'), all)
+    assert.deepEqual(await products.list({ collectionId: 'c1' }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/products'])
-    await products.admin.list('c1')
+    await products.admin.list({ collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/products'])
 
     const found = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: 'next-1', count: 31, meta: { source: 'postgres' } })
-    const got = await products.query('c1', { q: 'gin', limit: 20, cursor: 'next-0' })
+    const got = await products.query({ collectionId: 'c1', q: 'gin', limit: 20, cursor: 'next-0' })
     assert.deepEqual(got, found)
     assert.equal(got.meta?.source, 'postgres')
     assert.deepEqual(call(), ['POST', '/public/collection/c1/products/query'])
     assert.deepEqual(last().body, { q: 'gin', limit: 20, cursor: 'next-0' })
 
     const assets = answer({ items: [{ id: 'a1', url: 'https://cdn.test/a1.jpg' }], nextCursor: null })
-    assert.deepEqual(await products.admin.listAssets('c1', 'p1'), assets)
+    assert.deepEqual(await products.admin.listAssets({ collectionId: 'c1', productId: 'p1' }), assets)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/products/p1/asset'])
   })
 

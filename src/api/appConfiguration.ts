@@ -16,6 +16,7 @@ import type {
   SystemBlock,
 } from "../types/appConfiguration"
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 /**
  * Options for collection/product-scoped app configuration.
@@ -552,6 +553,18 @@ export namespace appConfiguration {
       if (!opts.itemId) throw new Error("itemId is required for getDataItem")
       return request<T>(buildAppPath(opts, "dataItem", true))
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is
+   * `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof appConfiguration
+  export function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration
+  export function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration {
+    return pickAdmin('appConfiguration', isAdmin, admin, appConfiguration)
   }
 
   /**

@@ -27,6 +27,7 @@ import type {
 import type { ListResult, ListOptions } from '../types/list'
 import { listQuery } from '../list'
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/memberships`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/memberships`
@@ -251,6 +252,18 @@ export namespace memberships {
     export async function reapply(collectionId: string, subscriptionId: string): Promise<{ level?: string | null; groups: string[] }> {
       return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/reapply`, {})
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `memberships.adminIf(isAdmin).get(…)`. Always admin is `memberships.admin.get(…)`; always public is
+   * `memberships.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof memberships
+  export function adminIf(isAdmin: boolean): typeof admin | typeof memberships
+  export function adminIf(isAdmin: boolean): typeof admin | typeof memberships {
+    return pickAdmin('memberships', isAdmin, admin, memberships)
   }
 }
 

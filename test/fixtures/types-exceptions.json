@@ -1,0 +1,1781 @@
+{
+ "about": "Exceptions to the type rules (docs/conventions.md, \"Types\"), checked by scripts/types.mjs. \"allowed\": right as it is, for the reason given. \"to-fix\": a known fault, the backlog.",
+ "entries": [
+  {
+   "rule": "admin-not-extension",
+   "name": "memberships.admin.cancel",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "memberships.admin.change",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "memberships.admin.resume",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.cases.admin.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.cases.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.cases.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.cases.admin.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.options.admin.list",
+   "status": "allowed",
+   "reason": "Same fields both ways; public only sees the lists and records the app declares public."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.match",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.resolveAll",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.records.admin.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.threads.admin.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.threads.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.threads.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.threads.admin.reply",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "app.threads.admin.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "appConfiguration.admin.getConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "appConfiguration.admin.getDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "appConfiguration.admin.getWidgetInstance",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "appConfiguration.admin.listData",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "appConfiguration.admin.listWidgetInstances",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "assets.admin.createResumableUpload",
+   "status": "allowed",
+   "reason": "An upload handle: the same both ways."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "assets.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "assets.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "assets.admin.upload",
+   "status": "allowed",
+   "reason": "The uploader gets the asset they uploaded: the same both ways."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "assets.admin.uploadFromUrl",
+   "status": "allowed",
+   "reason": "The uploader gets the asset they uploaded: the same both ways."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.cancel",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.confirm",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.freebusy",
+   "status": "allowed",
+   "reason": "Same answer both ways; public needs publicRead.bookings.freebusy."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.admin.move",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.slots.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "bookings.slots.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "collections.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "collections.admin.getSettings",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "conditions.admin.get",
+   "status": "allowed",
+   "reason": "Same answer both ways; public answers 404 for a deleted condition."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "conditions.admin.list",
+   "status": "allowed",
+   "reason": "Same answer both ways; public only hides deleted conditions."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "forms.admin.get",
+   "status": "allowed",
+   "reason": "Same answer both ways: the public and admin routes run the same code (research for docs/design/sdk3-answer-types.md)."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "forms.admin.list",
+   "status": "allowed",
+   "reason": "Same answer both ways: the public and admin routes run the same code."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "functions.admin.call",
+   "status": "allowed",
+   "reason": "The function decides what it returns for each caller (it is told the caller role)."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "products.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "products.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "products.admin.listAssets",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "products.admin.query",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "proofs.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "AssetResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "CollectionResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "ContactResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "FacetValueDefinition",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "FileRecord",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "ProductCreateRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "ProductResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "ProofResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "alias",
+   "name": "TemplatePublic",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "AddItemsResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "AnalyticsCountryRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "AppendInteractionBody",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "CreateCrateResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "CreateOrderResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "GetCrateResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "GetOrderItemsParams",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "GetOrderResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "GetTagResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "LocationRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "LocationScan",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "MagicLinkVerifyResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "RemoveItemsResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "UpdateCrateResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "UpdateOrderResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "empty-extends",
+   "name": "UpdateTagResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "AISearchPhotosRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "AnalyticsLocation",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "AppOptionValueInput",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "BatchUpdateRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "BroadcastRecipientsResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "BroadcastSendTestRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "CancelTransferOptions",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "CollectionApp",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "CommsSettingsPatchBody",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "DestinationAbout",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "EmailVerificationActionResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "FacetValueListParams",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "FreeBusyInterval",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "ListInteractionTypesQuery",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "OcrWord",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "PasswordResetRequestResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "PdfBox",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "Recipient",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "RemoveAssetOptions",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "ResolveAllContext",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "ReverseTagLookupParams",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "ScopedFieldOption",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "TemplateRenderSourceResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "UpsertRecordInput",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "UserProfile",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "WalletPassRef",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AIGenerateContentCandidate",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AIGenerateContentRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AIGenerateContentResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileBundleManifest",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileComponentManifest",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileEvent",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileEventCallback",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileEventSubscriber",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileHostContext",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AdminMobileRfid",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AgentResponseCompletedEvent",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AgentStreamEvent",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AgentToolCallEvent",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AgentToolResultEvent",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AiUsageReport",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AiUsageTotals",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AnalyticsDeviceType",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AnalyticsSortOrder",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AppAdminConfig",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AppConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AppConfigurationResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AppDataHandle",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AppDataOpts",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AppHistoryEvent",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AppHistoryQuery",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AppPaymentRecordData",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AppPaymentStatus",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "AppRecordClaimResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "AuthFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "AuthKitErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BlockList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingInteractionsConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingPaymentsConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingPrice",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "BookingRemindersConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "CallerContact",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "CallerRole",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "CameraPhotoRequestOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ClientToolCall",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ClipboardFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "CommsSettingsPatchBody",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorEventsSchema",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorFetchInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorInstallation",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorLookupInput",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorLookupResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorRecords",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorSendInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorSendResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorSerializeInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorSerializeResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorShapeInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorShapeResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorTargetField",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorTargetSchema",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ConnectorTestResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ContactMergeErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ContactUpsertDetails",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "DataExtractResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "DestinationInfo",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "DeviceFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "DeviceInfo",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "DocumentReadResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EmbeddedWidgetComponent",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EmbeddedWidgetProps",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EphemeralTokenRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EphemeralTokenResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EventEnvelope",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "EventsFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ExecutorContext",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "FacetValueDefinition",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "HapticImpactStyle",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "HapticNotificationStyle",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "HapticsFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "HostedAssetResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "HttpRequestResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ImageDescribeResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ImageOcrResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "InteractionEventContext",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "LLMContentInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "LLMContentResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "LLMContentSection",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "LoginSecurityErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "LotResolutionResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "MembershipStatus",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "MfaErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "MfaRequiredDetails",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "NativeCapability",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NativeFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NavigationRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "NetworkFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NetworkStatus",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NfcFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NfcReadResult",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NfcTapRequestOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "NotificationSubjectTarget",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "OcrBox",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "OcrLine",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "OcrWord",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PaginatedResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PasswordPolicyErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfBarcode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfCreateResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfDecodeBarcodesResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfEditItemResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfEditResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfExtractResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfFieldMeta",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfGraphicsPage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfInspectGraphicsResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfInspectPage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfInspectResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfPreflightFinding",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfPreflightResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfPrintReadyResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfRenderResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PdfRenderTooLarge",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProductClaimLookupInput",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProductFacetValue",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProductFieldDef",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProductFieldScope",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProductFieldsConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProofFieldDef",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProofFieldScope",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProofFieldsConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProxyResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ProxyStreamMessage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PublicCreateBranch",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PublicCreateObjectRule",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PublicCreatePolicy",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PublicProduct",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "PushSubscriptionJSON",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "QrFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "QrScanOptions",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "QrScanRequestOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RealtimeChannelPattern",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "Recipient",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "RecipientsPage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "RecordTransactionOp",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "RefreshErrorCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "RequiresActionResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ResolvedTag",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidFilter",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidLocateOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidLocateSession",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidLocateUpdate",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidRead",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidReadOneOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidReadOptions",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidReadSession",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidReaderStatus",
+   "status": "allowed",
+   "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RfidScanOptions",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "SEOInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "SEOResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ScopedFieldDef",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ScopedFieldOption",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ScopedFieldType",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionAi",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionAiRequest",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionAsset",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionAssets",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionBookings",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCaller",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionContext",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionCounters",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionFileInput",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionHandler",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionHttpEvent",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionInputs",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionInteractionEvent",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionMessage",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionMessageResult",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ServerFunctionSl",
+   "status": "allowed",
+   "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
+  },
+  {
+   "rule": "unused",
+   "name": "ShareFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "SlotList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "SmartLinksWidgetProps",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "StorageFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "SubscriptionListParams",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "SubscriptionPage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "TranscriptionResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "TranslateResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "UploadAckMessage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "UploadDoneMessage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "UploadMessage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "UploadPolicyConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "VoiceSessionRequest",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "VoiceSessionResponse",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "WebFetchPageResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "WebSearchResult",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "WebSearchResultItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "WebSourceConfig",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "WebSourceFacade",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "WebSourceMode",
+   "status": "allowed",
+   "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  }
+ ]
+}

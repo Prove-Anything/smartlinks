@@ -648,13 +648,20 @@ In SDK 3 the plain function is the public one, and the admin one is its twin in 
 `memberships.admin` and `payments.admin` already were:
 
 ```ts
-await app.records.list(collectionId, appId, params)        // public: what a visitor may see
-await app.records.admin.list(collectionId, appId, params)  // the business's own view
+await app.records.list({ collectionId, appId, ...params })                 // public: what a visitor may see
+await app.records.admin.list({ collectionId, appId, ...params })           // the business's own view
+await app.records.adminIf(isAdmin).list({ collectionId, appId, ...params }) // whichever isAdmin says
 ```
 
+A screen that serves staff and visitors alike passes on the `isAdmin` the host gave it through
+`<namespace>.adminIf(isAdmin)`, which hands back `.admin` or the namespace itself. It sends no request,
+and only functions both have can be called through it. It is written with a variable only: a fixed
+choice is `.admin.list` or the plain `.list`.
+
 - `smartlinks-upgrade --write` moves every call that passes `true`, and drops a `false`. A call with no
-  flag was the public one and stays as it is. A flag passed as a variable (`list(…, isAdmin)`) it
-  lists, to choose by hand.
+  flag was the public one and stays as it is. A flag passed as a variable (`list(…, isAdmin)`, or
+  `{ admin: isAdmin }`) moves into the switch: `app.records.adminIf(isAdmin).list(…)`. A flag worked out
+  in the call itself (`{ admin: user.isAdmin() }`) it lists, to move by hand.
 - A call that was missed still works the way it did: the plain function is the public one, as the
   call without a flag always was. In TypeScript a `true` left behind is one argument too many, so the
   type-check finds it. In JavaScript it is ignored and the call goes to the public route: search for
@@ -729,6 +736,81 @@ await app.records.admin.list(collectionId, appId, params)  // the business's own
 | `appConfiguration.setDataItem({ …, admin: true })` | `appConfiguration.setDataItem({ … })` (always the business) |
 | `appConfiguration.removeDataItem({ …, admin: true })` | `appConfiguration.removeDataItem({ … })` (always the business) |
 <!-- upgrade-table:admin:end -->
+
+## Arguments: the thing's own id, then one named object
+
+Every call follows one rule ([docs/conventions.md](conventions.md)): **at most one positional argument, the
+id of the thing the call is about; everything else is named, in one object.** SDK 2's ids in a row are gone,
+so two ids can no longer be swapped without anyone noticing.
+
+```ts
+// SDK 2
+await products.get(collectionId, productId)
+await products.update(collectionId, productId, { name })
+await app.records.list(collectionId, appId, { recordType: 'tip', limit: 20 })
+// SDK 3
+await products.get(productId, { collectionId })
+await products.update(productId, { collectionId, name })
+await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
+```
+
+- **What moves:** `smartlinks-upgrade --write` rewrites each call. The body and options are merged into the
+  one object; data whose keys you choose stays under its own name (`data` on `products.clone`).
+- **What a person checks:** a call whose arguments are spread from an array, or passes more than the
+  function took, or an object that already holds one of the ids. The script lists each one.
+- **What can't slip through:** an SDK 2-shaped call doesn't type-check against SDK 3 (a string where an
+  object goes), and where the types are loose (`as any`), SDK 3 itself refuses it at once with
+  `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
+
+<!-- upgrade-table:arguments:start -->
+43 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+
+| SDK 2 | SDK 3 |
+|---|---|
+| `products.get(collectionId, productId)` | `products.get(productId, { collectionId })` |
+| `products.list(collectionId, options)` | `products.list({ collectionId, … })` |
+| `products.create(collectionId, data)` | `products.create({ collectionId, … })` |
+| `products.update(collectionId, productId, data)` | `products.update(productId, { collectionId, … })` |
+| `products.remove(collectionId, productId)` | `products.remove(productId, { collectionId })` |
+| `products.query(collectionId, body)` | `products.query({ collectionId, … })` |
+| `products.standardQuery(collectionId, body)` | `products.standardQuery({ collectionId, … })` |
+| `products.standardQueryFields(collectionId)` | `products.standardQueryFields({ collectionId })` |
+| `products.clone(collectionId, productId, body)` | `products.clone(productId, { collectionId, data })` |
+| `products.listAssets(collectionId, productId, options)` | `products.listAssets({ collectionId, productId, … })` |
+| `products.createClaimWindow(collectionId, productId, body)` | `products.createClaimWindow({ collectionId, productId, data })` |
+| `products.updateClaimWindow(collectionId, productId, claimId, body)` | `products.updateClaimWindow(claimId, { collectionId, productId, data })` |
+| `products.refresh(collectionId, productId)` | `products.refresh(productId, { collectionId })` |
+| `products.listSerials(collectionId, productId, startIndex, count)` | `products.listSerials({ collectionId, productId, startIndex, count })` |
+| `products.getBySerial(collectionId, productId, codeId)` | `products.getBySerial(codeId, { collectionId, productId })` |
+| `products.publicLookupClaim(collectionId, productId, claimId)` | `products.publicLookupClaim(claimId, { collectionId, productId })` |
+| `products.publicCreateClaim(collectionId, productId, body)` | `products.publicCreateClaim({ collectionId, productId, … })` |
+| `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
+| `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
+| `products.admin.query(collectionId, body)` | `products.admin.query({ collectionId, … })` |
+| `products.admin.listAssets(collectionId, productId, options)` | `products.admin.listAssets({ collectionId, productId, … })` |
+| `app.records.create(collectionId, appId, input)` | `app.records.create({ collectionId, appId, … })` |
+| `app.records.query(collectionId, appId, body)` | `app.records.query({ collectionId, appId, … })` |
+| `app.records.queryFields(collectionId, appId)` | `app.records.queryFields({ collectionId, appId })` |
+| `app.records.list(collectionId, appId, params)` | `app.records.list({ collectionId, appId, … })` |
+| `app.records.get(collectionId, appId, recordId)` | `app.records.get(recordId, { collectionId, appId })` |
+| `app.records.update(collectionId, appId, recordId, input)` | `app.records.update(recordId, { collectionId, appId, … })` |
+| `app.records.updateWithToken(collectionId, appId, recordId, data, editToken)` | `app.records.updateWithToken(recordId, { collectionId, appId, data, editToken })` |
+| `app.records.remove(collectionId, appId, recordId)` | `app.records.remove(recordId, { collectionId, appId })` |
+| `app.records.aggregate(collectionId, appId, request)` | `app.records.aggregate({ collectionId, appId, … })` |
+| `app.records.restore(collectionId, appId, recordId)` | `app.records.restore(recordId, { collectionId, appId })` |
+| `app.records.upsert(collectionId, appId, input)` | `app.records.upsert({ collectionId, appId, … })` |
+| `app.records.match(collectionId, appId, input)` | `app.records.match({ collectionId, appId, … })` |
+| `app.records.bulkUpsert(collectionId, appId, records)` | `app.records.bulkUpsert({ collectionId, appId, records })` |
+| `app.records.bulkDelete(collectionId, appId, input)` | `app.records.bulkDelete({ collectionId, appId, … })` |
+| `app.records.resolveAll(collectionId, appId, input)` | `app.records.resolveAll({ collectionId, appId, … })` |
+| `app.records.previewRule(collectionId, appId, input)` | `app.records.previewRule({ collectionId, appId, … })` |
+| `app.records.admin.create(collectionId, appId, input)` | `app.records.admin.create({ collectionId, appId, … })` |
+| `app.records.admin.list(collectionId, appId, params)` | `app.records.admin.list({ collectionId, appId, … })` |
+| `app.records.admin.get(collectionId, appId, recordId)` | `app.records.admin.get(recordId, { collectionId, appId })` |
+| `app.records.admin.update(collectionId, appId, recordId, input)` | `app.records.admin.update(recordId, { collectionId, appId, … })` |
+| `app.records.admin.match(collectionId, appId, input)` | `app.records.admin.match({ collectionId, appId, … })` |
+| `app.records.admin.resolveAll(collectionId, appId, input)` | `app.records.admin.resolveAll({ collectionId, appId, … })` |
+<!-- upgrade-table:arguments:end -->
 
 ## Options that went
 

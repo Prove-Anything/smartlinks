@@ -1,4 +1,5 @@
 // src/api/appObjects.ts
+import { checkArgs } from "../args"
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { ListResult, ListOptions } from "../types/list"
 import { request, post, patch, del, put } from '../http'
@@ -38,6 +39,7 @@ import type {
   RelatedResponse
 } from '../types/appObjects'
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 // ==================== APP NAMESPACE ====================
 
@@ -106,6 +108,18 @@ export namespace options {
     ): Promise<import('../types/appOptions').AppOptionsList> {
       return optionsVia('admin', collectionId, appId, source, opts)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `app.options.adminIf(isAdmin).get(…)`. Always admin is `app.options.admin.get(…)`; always public is
+   * `app.options.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof options
+  export function adminIf(isAdmin: boolean): typeof admin | typeof options
+  export function adminIf(isAdmin: boolean): typeof admin | typeof options {
+    return pickAdmin('app.options', isAdmin, admin, options)
   }
 }
 
@@ -286,6 +300,18 @@ export namespace cases {
       return _update(true, collectionId, appId, caseId, input)
     }
   }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `app.cases.adminIf(isAdmin).get(…)`. Always admin is `app.cases.admin.get(…)`; always public is
+   * `app.cases.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof cases
+  export function adminIf(isAdmin: boolean): typeof admin | typeof cases
+  export function adminIf(isAdmin: boolean): typeof admin | typeof cases {
+    return pickAdmin('app.cases', isAdmin, admin, cases)
+  }
 }
 
 // ==================== THREADS ====================
@@ -458,6 +484,18 @@ export namespace threads {
       return _reply(true, collectionId, appId, threadId, input)
     }
   }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `app.threads.adminIf(isAdmin).get(…)`. Always admin is `app.threads.admin.get(…)`; always public is
+   * `app.threads.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof threads
+  export function adminIf(isAdmin: boolean): typeof admin | typeof threads
+  export function adminIf(isAdmin: boolean): typeof admin | typeof threads {
+    return pickAdmin('app.threads', isAdmin, admin, threads)
+  }
 }
 
 // ==================== RECORDS ====================
@@ -482,7 +520,9 @@ export namespace records {
    *
    * @see {@link updateWithToken} — use the edit token for a follow-up amendment
    */
-  export async function create(collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
+  export async function create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse> {
+    checkArgs("app.records.create({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _create(false, collectionId, appId, input)
   }
 
@@ -503,18 +543,19 @@ export namespace records {
    *
    * ```typescript
    * // How many work orders by status, and how many units on each
-   * await app.records.query(collectionId, appId, {
+   * await app.records.query({
+   *   collectionId,
+   *   appId,
    *   where: { recordType: 'work_order' },
    *   groupBy: ['data.status'],
    *   aggregates: { orders: { count: true }, units: { sum: 'data.qty' } },
    * })
    * ```
    */
-  export async function query(
-    collectionId: string,
-    appId: string,
-    body: StandardQuery = {}
+  export async function query(params: { collectionId: string; appId: string } & StandardQuery
   ): Promise<QueryResult> {
+    checkArgs("app.records.query({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...body } = params
     return post<QueryResult>(`${basePath(collectionId, appId, true)}/query`, body)
   }
 
@@ -522,7 +563,9 @@ export namespace records {
    * What a records query can use: its fields, what each can filter, sort, group or total, and its links.
    * GET /admin/collection/:collectionId/app/:appId/records/query
    */
-  export async function queryFields(collectionId: string, appId: string): Promise<QueryDescription> {
+  export async function queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription> {
+    checkArgs("app.records.queryFields({ collectionId, appId })", arguments, false)
+    const { collectionId, appId } = params
     return request<QueryDescription>(`${basePath(collectionId, appId, true)}/query`)
   }
 
@@ -542,14 +585,16 @@ export namespace records {
    *
    * @example
    * ```typescript
-   * let page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100 })
+   * let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 })
    * console.log(page.items, page.count)
    * while (page.nextCursor) {
-   *   page = await app.records.list(collectionId, appId, { recordType: 'tip', limit: 100, cursor: page.nextCursor })
+   *   page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor })
    * }
    *
    * // Tips about watering, changed this month, newest change first
-   * await app.records.list(collectionId, appId, {
+   * await app.records.list({
+   *   collectionId,
+   *   appId,
    *   recordType: 'tip',
    *   q: 'watering',
    *   updatedAt: { gte: '2026-11-01T00:00:00Z' },
@@ -557,7 +602,9 @@ export namespace records {
    * })
    * ```
    */
-  export async function list(collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
+  export async function list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>> {
+    checkArgs("app.records.list({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...params } = named
     return _list(false, collectionId, appId, params)
   }
 
@@ -570,7 +617,9 @@ export namespace records {
    * Get a single record by ID
    * GET /records/:recordId
    */
-  export async function get(collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
+  export async function get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord> {
+    checkArgs("app.records.get(recordId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return _get(false, collectionId, appId, recordId)
   }
 
@@ -584,7 +633,9 @@ export namespace records {
    * PATCH /records/:recordId
    * Admin can update any field, public (owner) can only update data and owner
    */
-  export async function update(collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
+  export async function update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AppRecord> {
+    checkArgs("app.records.update(recordId, { collectionId, appId, … })", arguments, true)
+    const { collectionId, appId, ...input } = params
     return _update(false, collectionId, appId, recordId, input)
   }
 
@@ -614,7 +665,9 @@ export namespace records {
    *
    * @example
    * ```ts
-   * const record = await app.records.create(collectionId, appId, {
+   * const record = await app.records.create({
+   *   collectionId,
+   *   appId,
    *   recordType: 'payment',
    *   visibility: 'public',
    *   data: { amount: 9900, currency: 'USD' },
@@ -623,11 +676,12 @@ export namespace records {
    *
    * // Later, once the payment gateway confirms:
    * const updated = await app.records.updateWithToken(
+   *   record.id, {
    *   collectionId,
    *   appId,
-   *   record.id,
-   *   { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
+   *   data: { amount: 9900, currency: 'USD', transactionId: 'txn_abc123' },
    *   editToken,
+   * },
    * )
    * ```
    *
@@ -639,13 +693,10 @@ export namespace records {
    * | 403  | `EDIT_WINDOW_EXPIRED` | `windowMinutes` elapsed since record creation     |
    * | 404  | `NOT_FOUND`           | Record does not exist                             |
    */
-  export async function updateWithToken(
-    collectionId: string,
-    appId: string,
-    recordId: string,
-    data: Record<string, unknown>,
-    editToken: string
+  export async function updateWithToken(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }
   ): Promise<AppRecord> {
+    checkArgs("app.records.updateWithToken(recordId, { collectionId, appId, data, editToken })", arguments, true)
+    const { collectionId, appId, data, editToken } = params
     const path = `${basePath(collectionId, appId, false)}/${encodeURIComponent(recordId)}`
     return patch<AppRecord>(path, { data }, { 'X-Edit-Token': editToken })
   }
@@ -654,11 +705,10 @@ export namespace records {
    * Soft delete a record
    * DELETE /records/:recordId
    */
-  export async function remove(
-    collectionId: string,
-    appId: string,
-    recordId: string
+  export async function remove(recordId: string, params: { collectionId: string; appId: string }
   ): Promise<Deleted> {
+    checkArgs("app.records.remove(recordId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(recordId)}`
     return del<Deleted>(path)
   }
@@ -667,11 +717,10 @@ export namespace records {
    * Get aggregate statistics for records
    * POST /records/aggregate
    */
-  export async function aggregate(
-    collectionId: string,
-    appId: string,
-    request: AggregateRequest
+  export async function aggregate(params: { collectionId: string; appId: string } & AggregateRequest
   ): Promise<AggregateResponse> {
+    checkArgs("app.records.aggregate({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...request } = params
     const path = `${basePath(collectionId, appId, true)}/aggregate`
     return post<AggregateResponse>(path, request)
   }
@@ -680,11 +729,10 @@ export namespace records {
    * Restore a soft-deleted record.
    * POST /records/:recordId/restore (admin only)
    */
-  export async function restore(
-    collectionId: string,
-    appId: string,
-    recordId: string
+  export async function restore(recordId: string, params: { collectionId: string; appId: string }
   ): Promise<AppRecord> {
+    checkArgs("app.records.restore(recordId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     const path = `${basePath(collectionId, appId, true)}/${encodeURIComponent(recordId)}/restore`
     return post<AppRecord>(path, {})
   }
@@ -694,11 +742,10 @@ export namespace records {
    * otherwise updates. Scope, specificity, and ref are canonicalized on write.
    * POST /records/upsert (admin only)
    */
-  export async function upsert(
-    collectionId: string,
-    appId: string,
-    input: UpsertRecordInput
+  export async function upsert(params: { collectionId: string; appId: string } & UpsertRecordInput
   ): Promise<UpsertRecordResponse> {
+    checkArgs("app.records.upsert({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     const path = `${basePath(collectionId, appId, true)}/upsert`
     return post<UpsertRecordResponse>(path, input)
   }
@@ -715,7 +762,9 @@ export namespace records {
    *
    * @example
    * ```ts
-   * const { items } = await app.records.admin.match(collectionId, appId, {
+   * const { items } = await app.records.admin.match({
+   *   collectionId,
+   *   appId,
    *   target: { productId: 'prod_abc', facets: { tier: ['gold'] } },
    *   strategy: 'best',
    *   recordType: 'nutrition',
@@ -724,13 +773,15 @@ export namespace records {
    *
    * // 50 at a time
    * const target = { productId: 'prod_abc' }
-   * let page = await app.records.match(collectionId, appId, { target, limit: 50 })
+   * let page = await app.records.match({ collectionId, appId, target, limit: 50 })
    * while (page.nextCursor) {
-   *   page = await app.records.match(collectionId, appId, { target, limit: 50, cursor: page.nextCursor })
+   *   page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function match(collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
+  export async function match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult> {
+    checkArgs("app.records.match({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _match(false, collectionId, appId, input)
   }
 
@@ -745,11 +796,10 @@ export namespace records {
    * abort the others.
    * POST /records/bulk-upsert (admin only)
    */
-  export async function bulkUpsert(
-    collectionId: string,
-    appId: string,
-    records: BulkUpsertItem[]
+  export async function bulkUpsert(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }
   ): Promise<BulkUpsertResult> {
+    checkArgs("app.records.bulkUpsert({ collectionId, appId, records })", arguments, false)
+    const { collectionId, appId, records } = params
     const path = `${basePath(collectionId, appId, true)}/bulk-upsert`
     return post<BulkUpsertResult>(path, { records })
   }
@@ -765,22 +815,25 @@ export namespace records {
    * @example
    * ```ts
    * // Refs mode
-   * await app.records.bulkDelete(collectionId, appId, {
+   * await app.records.bulkDelete({
+   *   collectionId,
+   *   appId,
    *   refs: ['product:prod_abc', 'product:prod_xyz'],
    *   recordType: 'nutrition',
    * });
    *
    * // Scope mode
-   * await app.records.bulkDelete(collectionId, appId, {
+   * await app.records.bulkDelete({
+   *   collectionId,
+   *   appId,
    *   scope: { productId: 'prod_abc' },
    * });
    * ```
    */
-  export async function bulkDelete(
-    collectionId: string,
-    appId: string,
-    input: BulkDeleteInput
+  export async function bulkDelete(params: { collectionId: string; appId: string } & BulkDeleteInput
   ): Promise<BulkDeleteResult> {
+    checkArgs("app.records.bulkDelete({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     const path = `${basePath(collectionId, appId, true)}/bulk-delete`
     return post<BulkDeleteResult>(path, input)
   }
@@ -798,7 +851,9 @@ export namespace records {
    *
    * @example
    * ```ts
-   * const { items } = await app.records.resolveAll(collectionId, appId, {
+   * const { items } = await app.records.resolveAll({
+   *   collectionId,
+   *   appId,
    *   context: { productId: 'prod_abc' },
    *   recordType: 'nutrition',
    * })
@@ -806,13 +861,15 @@ export namespace records {
    *
    * // 100 at a time
    * const context = { productId: 'prod_abc' }
-   * let page = await app.records.resolveAll(collectionId, appId, { context, limit: 100 })
+   * let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 })
    * while (page.nextCursor) {
-   *   page = await app.records.resolveAll(collectionId, appId, { context, limit: 100, cursor: page.nextCursor })
+   *   page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function resolveAll(collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
+  export async function resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult> {
+    checkArgs("app.records.resolveAll({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     return _resolveAll(false, collectionId, appId, input)
   }
 
@@ -826,11 +883,10 @@ export namespace records {
    * Admin only. Use for live "matches N products" feedback while authoring a rule.
    * POST /records/preview-rule
    */
-  export async function previewRule(
-    collectionId: string,
-    appId: string,
-    input: PreviewRuleParams
+  export async function previewRule(params: { collectionId: string; appId: string } & PreviewRuleParams
   ): Promise<PreviewRuleResult> {
+    checkArgs("app.records.previewRule({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...input } = params
     const path = `${basePath(collectionId, appId, true)}/preview-rule`
     return post<PreviewRuleResult>(path, input)
   }
@@ -841,34 +897,58 @@ export namespace records {
    */
   export namespace admin {
     /** {@link records.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
+    export async function create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse> {
+      checkArgs("app.records.admin.create({ collectionId, appId, … })", arguments, false)
+      const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link records.list} through the admin route. */
-    export async function list(collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
+    export async function list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>> {
+      checkArgs("app.records.admin.list({ collectionId, appId, … })", arguments, false)
+      const { collectionId, appId, ...params } = named
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link records.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
+    export async function get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord> {
+      checkArgs("app.records.admin.get(recordId, { collectionId, appId })", arguments, true)
+      const { collectionId, appId } = params
       return _get(true, collectionId, appId, recordId)
     }
 
     /** {@link records.update} through the admin route. */
-    export async function update(collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
+    export async function update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AppRecord> {
+      checkArgs("app.records.admin.update(recordId, { collectionId, appId, … })", arguments, true)
+      const { collectionId, appId, ...input } = params
       return _update(true, collectionId, appId, recordId, input)
     }
 
     /** {@link records.match} through the admin route. */
-    export async function match(collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
+    export async function match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult> {
+      checkArgs("app.records.admin.match({ collectionId, appId, … })", arguments, false)
+      const { collectionId, appId, ...input } = params
       return _match(true, collectionId, appId, input)
     }
 
     /** {@link records.resolveAll} through the admin route. */
-    export async function resolveAll(collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
+    export async function resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult> {
+      checkArgs("app.records.admin.resolveAll({ collectionId, appId, … })", arguments, false)
+      const { collectionId, appId, ...input } = params
       return _resolveAll(true, collectionId, appId, input)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is
+   * `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof records
+  export function adminIf(isAdmin: boolean): typeof admin | typeof records
+  export function adminIf(isAdmin: boolean): typeof admin | typeof records {
+    return pickAdmin('app.records', isAdmin, admin, records)
   }
 }
 

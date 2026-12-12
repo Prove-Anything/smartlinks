@@ -11,6 +11,7 @@ import { listQuery } from "../list"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 export namespace proofs {
   /**
@@ -529,5 +530,17 @@ export namespace proofs {
     export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
       return _get(true, collectionId, productId, proofId, include)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `proofs.adminIf(isAdmin).get(…)`. Always admin is `proofs.admin.get(…)`; always public is
+   * `proofs.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof proofs
+  export function adminIf(isAdmin: boolean): typeof admin | typeof proofs
+  export function adminIf(isAdmin: boolean): typeof admin | typeof proofs {
+    return pickAdmin('proofs', isAdmin, admin, proofs)
   }
 }

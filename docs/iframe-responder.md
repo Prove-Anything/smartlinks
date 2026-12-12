@@ -323,8 +323,8 @@ class AppManager {
     document.getElementById(containerId)?.appendChild(iframe);
     
     // Fetch context data
-    const collection = await smartlinks.collection.get('acme-wines');
-    const product = await smartlinks.products.get('wine-123');
+    const collection = await smartlinks.collections.get('acme-wines');
+    const product = await smartlinks.products.get('wine-123', { collectionId: 'acme-wines' });
     
     // Determine admin status
     try {

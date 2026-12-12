@@ -45,9 +45,9 @@ If you're new to the SDK, this is the easiest path:
 - **Fetch collections/products** → see [Quick start](README.md#quick-start)
 - **Authenticate admins or end users** → see [Authentication](README.md#authentication)
 - **Upload and manage files** → see [Assets](README.md#assets)
-- **Browse the full surface area** → use [API_SUMMARY.md](docs/API_SUMMARY.md) as reference
+- **Browse the full surface area** → start at [the reference index](docs/reference/index.md): one line per namespace, a page for each
 
-For the full list of functions and types, see the API summary:
+For the full list of functions and types, start at [the reference index](docs/reference/index.md); everything in one file is the API summary:
 → [API Summary](docs/API_SUMMARY.md)
 
 **Documentation:**
@@ -87,10 +87,10 @@ initializeApi({
 Read a collection and list its products:
 
 ```ts
-import { collection, products } from '@proveanything/smartlinks'
+import { products } from '@proveanything/smartlinks'
 
 const site = await collections.get('collectionId')        // public endpoint
-const { items } = await products.list('collectionId')    // public endpoint
+const { items } = await products.list({ collectionId: 'collectionId' })    // public endpoint
 console.log(site.title, 'first product:', items[0])
 ```
 
@@ -102,12 +102,12 @@ the next page, or let `each` / `all` walk the pages for you (see [docs/lists.md]
 **Public storefront or portal experience**
 
 ```ts
-import { initializeApi, collection, products } from '@proveanything/smartlinks'
+import { initializeApi, products } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
 
 const site = await collections.get('collectionId')
-const { items } = await products.list('collectionId')
+const { items } = await products.list({ collectionId: 'collectionId' })
 ```
 
 **Server-side admin scripts or back office tools**
@@ -120,7 +120,7 @@ initializeApi({
   apiKey: process.env.SMARTLINKS_API_KEY,
 })
 
-const created = await products.create('collectionId', { name: 'New product' })
+const created = await products.create({ collectionId: 'collectionId', name: 'New product' })
 console.log(created.id)
 ```
 
@@ -136,10 +136,10 @@ SDK 3 asks for API version `2027-01`: every list returns `{ items, nextCursor, c
 ```ts
 import { products } from '@proveanything/smartlinks'
 
-await products.get(collectionId, productId)
-const { items } = await products.list(collectionId)
-await products.query(collectionId, { q: 'cabernet' }) // public
-await products.admin.query(collectionId, { q: 'cabernet' }) // admin
+await products.get(productId, { collectionId })
+const { items } = await products.list({ collectionId })
+await products.query({ collectionId, q: 'cabernet' }) // public
+await products.admin.query({ collectionId, q: 'cabernet' }) // admin
 ```
 
 **AI-powered assistant or setup flow**
@@ -214,7 +214,7 @@ The SDK automatically normalizes various server error response formats into a co
 import { SmartlinksApiError, products } from '@proveanything/smartlinks'
 
 try {
-  const item = await products.get('collectionId', 'productId')
+  const item = await products.get('productId', { collectionId: 'collectionId' })
 } catch (error) {
   if (error instanceof SmartlinksApiError) {
     console.error({
@@ -319,12 +319,12 @@ For complete documentation, see [docs/utils.md](docs/utils.md).
 import { products } from '@proveanything/smartlinks'
 
 // Public fetch
-const item = await products.get('collectionId', 'productId')
+const item = await products.get('productId', { collectionId: 'collectionId' })
 
 // Admin create/update/delete (requires auth)
-await products.create('collectionId', { name: 'New product' })
-await products.update('collectionId', 'productId', { description: 'Updated' })
-await products.remove('collectionId', 'productId')
+await products.create({ collectionId: 'collectionId', name: 'New product' })
+await products.update('productId', { collectionId: 'collectionId', description: 'Updated' })
+await products.remove('productId', { collectionId: 'collectionId' })
 ```
 
 ### Assets

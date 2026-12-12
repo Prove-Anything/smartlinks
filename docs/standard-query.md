@@ -7,8 +7,8 @@ that takes it. Learn it once.
 |---|---|---|
 | Proofs | `proofs.query(collectionId, body)` | `POST /admin/collection/:id/proof/query` |
 | Contacts | `contacts.query(collectionId, body)` | `POST /admin/collection/:id/contacts/query` |
-| Products | `products.standardQuery(collectionId, body)` | `POST /admin/collection/:id/products/standard/query` |
-| App records | `app.records.query(collectionId, appId, body)` | `POST /admin/collection/:id/app/:appId/records/query` |
+| Products | `products.standardQuery({ collectionId, ...body })` | `POST /admin/collection/:id/products/standard/query` |
+| App records | `app.records.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
 
 All are admin calls and read-only. Products also keep `products.query`, whose own body is unchanged;
 `standardQuery` sits beside it.
@@ -74,7 +74,8 @@ A product's `facets` are filtered by key. Name the facet by its key or its name,
 key or its name, in any letter case. Every facet given must match.
 
 ```typescript
-await products.standardQuery(collectionId, {
+await products.standardQuery({
+  collectionId,
   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } } },
 })
 ```
@@ -85,7 +86,9 @@ An app record keeps the app's own fields inside `data` (and `owner`, `admin`). R
 field name:
 
 ```typescript
-await app.records.query(collectionId, appId, {
+await app.records.query({
+  collectionId,
+  appId,
   where: { recordType: 'work_order', 'data.status': 'released', 'data.qty': { gt: 10 } },
   select: ['ref', 'data.status', 'data.line.name'],
 })
@@ -108,7 +111,7 @@ a different query is refused.
 
 ```typescript
 // An app's events, latest first; any without a date at the end
-await app.records.query(collectionId, appId, { where: { recordType: 'event' }, orderBy: [{ startsAt: 'desc' }], limit: 100 })
+await app.records.query({ collectionId, appId, where: { recordType: 'event' }, orderBy: [{ startsAt: 'desc' }], limit: 100 })
 ```
 
 A page holds at most 200 rows (`limit` 1–200). To read more, follow `nextCursor`.
@@ -183,7 +186,8 @@ that runs for more than 5 seconds is stopped with `QUERY_TOO_SLOW`: narrow `wher
 "How many people own a Breville toaster, and who registered one most recently?"
 
 ```typescript
-const found = await products.standardQuery(collectionId, {
+const found = await products.standardQuery({
+  collectionId,
   where: { facets: { brand: 'Breville', category: 'Toasters' } }, select: ['id'],
 })
 const ids = 'items' in found ? found.items.map((p) => String(p.id)) : []

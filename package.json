@@ -57,6 +57,8 @@
     "docs:openapi:check": "node generate-openapi.cjs && npx --yes @redocly/cli@latest lint openapi.yaml",
     "build:docs": "tsc build-docs.ts --outDir dist && node dist/build-docs.js",
     "conventions": "node scripts/conventions.mjs",
+    "types": "node scripts/types.mjs",
+    "docs:reference": "node scripts/sdk-index.mjs",
     "sdk2:check": "node scripts/sdk2-parity.mjs",
     "sdk2:refresh": "node scripts/sdk2-parity.mjs --refresh",
     "prepublishOnly": "node scripts/sdk2-parity.mjs --latest && npm run build",

@@ -23,6 +23,7 @@ import {
   ResumableUploadHandle,
 } from "../types/asset"
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 export namespace assets {
   function resolveApiUrl(path: string): string {
@@ -760,5 +761,17 @@ export namespace assets {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
       return post<Asset>(path, {})
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `assets.adminIf(isAdmin).get(…)`. Always admin is `assets.admin.get(…)`; always public is
+   * `assets.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof assets
+  export function adminIf(isAdmin: boolean): typeof admin | typeof assets
+  export function adminIf(isAdmin: boolean): typeof admin | typeof assets {
+    return pickAdmin('assets', isAdmin, admin, assets)
   }
 }

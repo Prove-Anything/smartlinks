@@ -37,6 +37,7 @@ import type {
 import type { ListResult } from '../types/list'
 import { listQuery } from '../list'
 import type { Deleted } from "../types/common"
+import { pickAdmin } from "../adminIf"
 
 function basePath(collectionId: string, appId: string, admin: boolean): string {
   const zone = admin ? 'admin' : 'public'
@@ -345,6 +346,18 @@ export namespace bookings {
         return _get(true, collectionId, appId, slotId)
       }
     }
+
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `bookings.slots.adminIf(isAdmin).get(…)`. Always admin is `bookings.slots.admin.get(…)`; always public is
+     * `bookings.slots.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    export function adminIf(isAdmin: true): typeof admin
+    export function adminIf(isAdmin: false): typeof slots
+    export function adminIf(isAdmin: boolean): typeof admin | typeof slots
+    export function adminIf(isAdmin: boolean): typeof admin | typeof slots {
+      return pickAdmin('bookings.slots', isAdmin, admin, slots)
+    }
   }
 
   // ==================== BLOCKS ====================
@@ -409,5 +422,17 @@ export namespace bookings {
     export async function freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
       return _freebusy(true, collectionId, appId, q)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `bookings.adminIf(isAdmin).get(…)`. Always admin is `bookings.admin.get(…)`; always public is
+   * `bookings.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof bookings
+  export function adminIf(isAdmin: boolean): typeof admin | typeof bookings
+  export function adminIf(isAdmin: boolean): typeof admin | typeof bookings {
+    return pickAdmin('bookings', isAdmin, admin, bookings)
   }
 }

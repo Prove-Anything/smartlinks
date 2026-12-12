@@ -28,6 +28,7 @@
 import { post, request, getAppContext, getAppChannel } from "../http"
 import { readContext } from "../context"
 import type { ListResult } from "../types/list"
+import { pickAdmin } from "../adminIf"
 
 /** A server function's returned value — shape is app-defined, so untyped by default. */
 export type FunctionCallResult = any
@@ -180,5 +181,17 @@ export namespace functions {
     ): Promise<T> {
       return post<T>(fnPath('admin', collectionId, name, opts), body)
     }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `functions.adminIf(isAdmin).get(…)`. Always admin is `functions.admin.get(…)`; always public is
+   * `functions.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof functions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof functions
+  export function adminIf(isAdmin: boolean): typeof admin | typeof functions {
+    return pickAdmin('functions', isAdmin, admin, functions)
   }
 }
