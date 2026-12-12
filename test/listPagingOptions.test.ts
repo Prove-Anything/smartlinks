@@ -112,18 +112,18 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
   test('lists that come back whole are returned as the API sends them', async () => {
     reply = { items: [{ id: 'x' }], nextCursor: null }
     const whole = { items: [{ id: 'x' }], nextCursor: null }
-    assert.deepEqual(await batches.list('c1', 'p1'), whole)
+    assert.deepEqual(await batches.list({ collectionId: 'c1', productId: 'p1' }), whole)
     assert.equal(path(), `${C}/product/p1/batch`)
-    assert.deepEqual(await batches.searchInCollection('c1', { q: 'B-1', limit: 5 }), whole)
+    assert.deepEqual(await batches.searchInCollection({ collectionId: 'c1', q: 'B-1', limit: 5 }), whole)
     assert.equal(path(), `${C}/batch?q=B-1&limit=5`)
-    assert.deepEqual(await batches.listTags('c1', 'b1', '000001'), whole)
+    assert.deepEqual(await batches.listTags({ collectionId: 'c1', batchId: 'b1', claimSetId: '000001' }), whole)
     assert.equal(path(), `${C}/batch/b1/tags?claimSetId=000001`)
     assert.deepEqual(await collections.list(), whole)
     assert.equal(path(), '/admin/collection')
     assert.deepEqual(await collections.listUsers({ collectionId: 'c1' }), whole)
-    assert.deepEqual(await conditions.list('c1'), whole)
+    assert.deepEqual(await conditions.list({ collectionId: 'c1' }), whole)
     assert.equal(path(), `${P}/condition`)
-    assert.deepEqual(await conditions.admin.list('c1'), whole)
+    assert.deepEqual(await conditions.admin.list({ collectionId: 'c1' }), whole)
     assert.equal(path(), `${C}/condition`)
     assert.deepEqual(await config.listFields(), whole)
     assert.deepEqual(await config.listProofTypes(), whole)
@@ -140,14 +140,14 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
 
   test('facets keep what the route says beside the list', async () => {
     reply = { items: [{ key: 'brand' }], nextCursor: null }
-    assert.equal((await facets.list('c1', { kind: 'custom' })).items[0].key, 'brand')
+    assert.equal((await facets.list({ collectionId: 'c1', kind: 'custom' })).items[0].key, 'brand')
     assert.equal(path(), `${C}/facets?kind=custom`)
     reply = { items: [{ key: 'acme' }], nextCursor: null, facet: { key: 'brand' } }
-    const values = await facets.publicListValues('c1', 'brand')
+    const values = await facets.publicListValues({ collectionId: 'c1', facetKey: 'brand' })
     assert.equal(values.facet.key, 'brand')
     assert.equal(values.items[0].key, 'acme')
     reply = { items: [], nextCursor: null, buckets: [{ facetKey: 'brand', valueKey: 'acme', count: 3 }], meta: { matchedProducts: 3 } }
-    const counted = await facets.query('c1', { facetKeys: ['brand'] })
+    const counted = await facets.query({ collectionId: 'c1', facetKeys: ['brand'] })
     assert.equal(counted.buckets[0].count, 3)
     assert.equal(counted.meta?.matchedProducts, 3)
     reply = { items: ['catalog'], nextCursor: null }

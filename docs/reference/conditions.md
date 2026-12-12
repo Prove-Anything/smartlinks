@@ -10,16 +10,16 @@ Saved conditions: named rule sets kept per collection (e.g.
 ### conditions
 
 - `conditions.list`: The collection's saved conditions (removed ones left out), a page at a time.
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `conditions.get`: One saved condition.
-  `get(collectionId: string, conditionId: string): Promise<SavedCondition>`
+  `get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition>`
 - `conditions.create`: Save a new condition (admin).
-  `create(collectionId: string, data: SaveConditionRequest): Promise<SavedCondition>`
+  `create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition>`
 - `conditions.update`: Change a saved condition (admin).
-  `update(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>): Promise<SavedCondition>`
+  `update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition>`
 - `conditions.remove`: Remove a saved condition (admin).
-  `remove(collectionId: string, conditionId: string): Promise<Deleted>`
+  `remove(conditionId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `conditions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `conditions.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
@@ -29,8 +29,8 @@ Saved conditions: named rule sets kept per collection (e.g.
 ### conditions.admin
 
 - `conditions.admin.list`: {@link conditions.list} through the admin route.
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `conditions.admin.get`: {@link conditions.get} through the admin route.
-  `get(collectionId: string, conditionId: string): Promise<SavedCondition>`
+  `get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition>`
 

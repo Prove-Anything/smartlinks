@@ -6,35 +6,35 @@
 ## Functions
 
 - `batches.get`: Get a single batch by ID for a collection and product (admin only).
-  `get(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>`
+  `get(batchId: string, params: { collectionId: string; productId: string }): Promise<BatchResponse>`
   Uses [BatchResponse](shared-types.md#batchresponse).
 - `batches.list`: List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000).
-  `list(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<BatchResponse>>`
+  `list(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<BatchResponse>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [BatchResponse](shared-types.md#batchresponse).
 - `batches.create`: Create a new batch for a collection and product (admin only).
-  `create(collectionId: string, productId: string, data: BatchCreateRequest): Promise<BatchResponse>`
+  `create(params: { collectionId: string; productId: string } & BatchCreateRequest): Promise<BatchResponse>`
   Uses [BatchResponse](shared-types.md#batchresponse).
 - `batches.update`: Update a batch for a collection and product (admin only).
-  `update(collectionId: string, productId: string, batchId: string, data: BatchUpdateRequest): Promise<BatchResponse>`
+  `update(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest): Promise<BatchResponse>`
   Uses [BatchResponse](shared-types.md#batchresponse).
 - `batches.remove`: Delete a batch for a collection and product (admin only).
-  `remove(collectionId: string, productId: string, batchId: string): Promise<Deleted>`
+  `remove(batchId: string, params: { collectionId: string; productId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `batches.publicGet`: Get a single batch by ID for a collection and product (public endpoint).
-  `publicGet(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>`
+  `publicGet(batchId: string, params: { collectionId: string; productId: string }): Promise<BatchResponse>`
   Uses [BatchResponse](shared-types.md#batchresponse).
 - `batches.listSerials`: Get serial numbers for a batch (admin only).
-  `listSerials(collectionId: string, productId: string, batchId: string, startIndex: number = 0, count: number = 10): Promise<string[]>`
+  `listSerials(params: { collectionId: string; productId: string; batchId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `batches.getBySerial`: Look up a serial number by code for a batch (admin only).
-  `getBySerial(collectionId: string, productId: string, batchId: string, codeId: string): Promise<number | null>`
+  `getBySerial(codeId: string, params: { collectionId: string; productId: string; batchId: string }): Promise<number | null>`
 - `batches.searchInCollection`: Search for batches across all products in a collection.
-  `searchInCollection(collectionId: string, params?: SearchBatchesRequest): Promise<ListResult<BatchResponse>>`
+  `searchInCollection(named: { collectionId: string } & SearchBatchesRequest): Promise<ListResult<BatchResponse>>`
   Uses [ListResult](shared-types.md#listresult), [BatchResponse](shared-types.md#batchresponse).
 - `batches.resolve`: Find a specific batch by ID across all products in a collection.
-  `resolve(collectionId: string, batchId: string): Promise<BatchResponse>`
+  `resolve(params: { collectionId: string; batchId: string }): Promise<BatchResponse>`
   Uses [BatchResponse](shared-types.md#batchresponse).
 - `batches.listTags`: Get all tags/codes assigned to a specific batch.
-  `listTags(collectionId: string, batchId: string, claimSetId?: string, options: ListOptions = {}): Promise<ListResult<BatchTag>>`
+  `listTags(params: { collectionId: string; batchId: string; claimSetId?: string } & ListOptions): Promise<ListResult<BatchTag>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

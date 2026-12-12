@@ -8,42 +8,42 @@ Facet management and aggregation endpoints.
 ## Functions
 
 - `facets.list`: The collection's facets (admin).
-  `list(collectionId: string, params?: FacetListParams): Promise<FacetListResponse>`
+  `list(named: { collectionId: string } & FacetListParams): Promise<FacetListResponse>`
 - `facets.create`
-  `create(collectionId: string, data: FacetDefinitionWriteInput): Promise<FacetDefinition>`
+  `create(params: { collectionId: string } & FacetDefinitionWriteInput): Promise<FacetDefinition>`
 - `facets.get`
-  `get(collectionId: string, facetKey: string, params?: FacetGetParams): Promise<FacetDefinition>`
+  `get(facetKey: string, named: { collectionId: string } & FacetGetParams): Promise<FacetDefinition>`
 - `facets.update`
-  `update(collectionId: string, facetKey: string, data: FacetDefinitionWriteInput): Promise<FacetDefinition>`
+  `update(facetKey: string, params: { collectionId: string } & FacetDefinitionWriteInput): Promise<FacetDefinition>`
 - `facets.remove`
-  `remove(collectionId: string, facetKey: string): Promise<Deleted>`
+  `remove(facetKey: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `facets.listValues`: One facet and its values (admin), a page at a time.
-  `listValues(collectionId: string, facetKey: string, params?: FacetValueListParams): Promise<FacetValueListResponse>`
+  `listValues(named: { collectionId: string; facetKey: string } & FacetValueListParams): Promise<FacetValueListResponse>`
 - `facets.createValue`
-  `createValue(collectionId: string, facetKey: string, data: FacetValueWriteInput): Promise<FacetValueResponse>`
+  `createValue(params: { collectionId: string; facetKey: string } & FacetValueWriteInput): Promise<FacetValueResponse>`
 - `facets.getValue`
-  `getValue(collectionId: string, facetKey: string, valueKey: string, params?: FacetValueGetParams): Promise<FacetValueResponse>`
+  `getValue(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetParams): Promise<FacetValueResponse>`
 - `facets.updateValue`
-  `updateValue(collectionId: string, facetKey: string, valueKey: string, data: FacetValueWriteInput): Promise<FacetValueResponse>`
+  `updateValue(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput): Promise<FacetValueResponse>`
 - `facets.removeValue`
-  `removeValue(collectionId: string, facetKey: string, valueKey: string): Promise<Deleted & { facetKey: string }>`
+  `removeValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<Deleted & { facetKey: string }>`
   Uses [Deleted](shared-types.md#deleted).
 - `facets.query`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`.
-  `query(collectionId: string, body: FacetQueryRequest): Promise<FacetQueryResponse>`
+  `query(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
 - `facets.namespaces`: The facet namespaces in use (admin).
   `namespaces(collectionId: string): Promise<FacetNamespaceListResponse>`
 - `facets.publicList`: The collection's facets (public).
-  `publicList(collectionId: string, params?: PublicFacetListParams): Promise<FacetListResponse>`
+  `publicList(named: { collectionId: string } & PublicFacetListParams): Promise<FacetListResponse>`
 - `facets.publicGet`
-  `publicGet(collectionId: string, facetKey: string, params?: PublicFacetListParams): Promise<FacetDefinition>`
+  `publicGet(facetKey: string, named: { collectionId: string } & PublicFacetListParams): Promise<FacetDefinition>`
 - `facets.publicListValues`: One facet and its values (public), a page at a time.
-  `publicListValues(collectionId: string, facetKey: string, options: ListOptions = {}): Promise<FacetValueListResponse>`
+  `publicListValues(params: { collectionId: string; facetKey: string } & ListOptions): Promise<FacetValueListResponse>`
   Uses [ListOptions](shared-types.md#listoptions).
 - `facets.publicGetValue`
-  `publicGetValue(collectionId: string, facetKey: string, valueKey: string): Promise<FacetValueResponse>`
+  `publicGetValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<FacetValueResponse>`
 - `facets.publicQuery`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`.
-  `publicQuery(collectionId: string, body: FacetQueryRequest): Promise<FacetQueryResponse>`
+  `publicQuery(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
 - `facets.publicNamespaces`: The facet namespaces in use (public).
   `publicNamespaces(collectionId: string): Promise<FacetNamespaceListResponse>`
 

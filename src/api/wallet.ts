@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, patch } from "../http"
 import type { WalletPass, WalletPassRef, WalletPassSummary, WalletPassContent, IssueWalletPassRequest } from "../types/wallet"
 import type { ListResult, ListOptions } from "../types/list"
@@ -7,7 +8,7 @@ import { listQuery } from "../list"
  * Wallet passes: an event ticket, booking, membership card or loyalty card in the person's Apple Wallet or
  * Google Wallet, branded from the site (docs/wallet-passes.md).
  *
- * - In a page: `walletPasses.addLinks(collectionId, ref)` gives the signed-in person "Add to Wallet" links for their own
+ * - In a page: `walletPasses.addLinks({ collectionId, ref })` gives the signed-in person "Add to Wallet" links for their own
  *   booking (`{ type: 'booking', id }`), their membership card (`{ type: 'contact', id: 'me' }`), or a pass your app
  *   already issued them.
  * - In a server function: `ctx.sl.walletPasses.issue / update / void / message` (needs `sl:walletPasses:write`). Passes follow
@@ -24,7 +25,7 @@ export namespace walletPasses {
    *
    * @example
    * ```typescript
-   * const { pass } = await walletPasses.addLinks('coll_123', { type: 'booking', id: booking.id })
+   * const { pass } = await walletPasses.addLinks({ collectionId: 'coll_123', ref: { type: 'booking', id: booking.id } })
    * if (pass.links.apple) appleButton.href = pass.links.apple
    * if (pass.links.google) googleButton.href = pass.links.google
    * ```
@@ -34,7 +35,9 @@ export namespace walletPasses {
    *
    * @throws `SIGN_IN_REQUIRED`, `NOT_FOUND` (not theirs, or nothing issued yet), `BOOKING_NOT_ACTIVE`, `WALLET_OFF`
    */
-  export async function addLinks(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }> {
+  export async function addLinks(params: { collectionId: string; ref: WalletPassRef } & { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }> {
+    checkArgs("walletPasses.addLinks({ collectionId, ref, … })", arguments, false)
+    const { collectionId, ref, ...opts } = params
     return post(`${pub(collectionId)}/links`, { ref, ...(opts?.editToken ? { editToken: opts.editToken } : {}) })
   }
 
@@ -44,12 +47,14 @@ export namespace walletPasses {
    *
    * @example
    * ```typescript
-   * let page = await walletPasses.mine('coll_123')
+   * let page = await walletPasses.mine({ collectionId: 'coll_123' })
    * page.items.map((pass) => pass.links.google)
-   * while (page.nextCursor) page = await walletPasses.mine('coll_123', { cursor: page.nextCursor })
+   * while (page.nextCursor) page = await walletPasses.mine({ collectionId: 'coll_123', cursor: page.nextCursor })
    * ```
    */
-  export async function mine(collectionId: string, options: ListOptions = {}): Promise<ListResult<WalletPassSummary>> {
+  export async function mine(params: { collectionId: string } & ListOptions): Promise<ListResult<WalletPassSummary>> {
+    checkArgs("walletPasses.mine({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return request(`${pub(collectionId)}/mine${listQuery(options)}`)
   }
 
@@ -65,17 +70,21 @@ export namespace walletPasses {
    *
    * @example
    * ```typescript
-   * let page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50 })
+   * let page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50 })
    * page.items // WalletPass[]
-   * while (page.nextCursor) page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, query: ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean }): Promise<ListResult<WalletPass>> {
+  export async function list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>> {
+    checkArgs("walletPasses.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
     return request(`${adm(collectionId)}/passes${listQuery(query)}`)
   }
 
   /** One pass, with its links (admin). */
-  export async function get(collectionId: string, passId: string): Promise<{ ok: true; pass: WalletPass }> {
+  export async function get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }> {
+    checkArgs("walletPasses.get(passId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`)
   }
 
@@ -84,25 +93,33 @@ export namespace walletPasses {
    *
    * @example
    * ```typescript
-   * const { pass, valid } = await walletPasses.byCode('coll_123', scannedValue)
+   * const { pass, valid } = await walletPasses.byCode(scannedValue, { collectionId: 'coll_123' })
    * ```
    */
-  export async function byCode(collectionId: string, code: string): Promise<{ ok: true; pass: WalletPass; valid: boolean }> {
+  export async function byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }> {
+    checkArgs("walletPasses.byCode(code, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request(`${adm(collectionId)}/code/${encodeURIComponent(code)}`)
   }
 
   /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
-  export async function issue(collectionId: string, input: IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }> {
+  export async function issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }> {
+    checkArgs("walletPasses.issue({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
     return post(`${adm(collectionId)}/passes`, input)
   }
 
   /** Change what a pass shows; both wallets follow (admin). */
-  export async function update(collectionId: string, passId: string, fields: Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }> {
+  export async function update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }> {
+    checkArgs("walletPasses.update(passId, { collectionId, … })", arguments, true)
+    const { collectionId, ...fields } = params
     return patch(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`, fields)
   }
 
   /** The pass no longer counts: shown as void on the phone (admin). */
-  export async function voidPass(collectionId: string, passId: string, reason?: string): Promise<{ ok: true; pass: WalletPass }> {
+  export async function voidPass(passId: string, params: { collectionId: string; reason?: string }): Promise<{ ok: true; pass: WalletPass }> {
+    checkArgs("walletPasses.voidPass(passId, { collectionId, reason })", arguments, true)
+    const { collectionId, reason } = params
     return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/void`, { reason })
   }
 
@@ -112,15 +129,19 @@ export namespace walletPasses {
    *
    * @example
    * ```typescript
-   * await walletPasses.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' })
+   * await walletPasses.messageAll({ collectionId: 'coll_123', ref: { type: 'event', id: eventId }, header: 'Doors open', body: 'Doors open at 7pm' })
    * ```
    */
-  export async function messageAll(collectionId: string, ref: WalletPassRef, msg: { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }> {
+  export async function messageAll(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }> {
+    checkArgs("walletPasses.messageAll({ collectionId, ref, … })", arguments, false)
+    const { collectionId, ref, ...msg } = params
     return post(`${adm(collectionId)}/message`, { ref, ...msg })
   }
 
   /** A lock-screen message on the pass (admin). */
-  export async function message(collectionId: string, passId: string, msg: { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }> {
+  export async function message(passId: string, params: { collectionId: string } & { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }> {
+    checkArgs("walletPasses.message(passId, { collectionId, … })", arguments, true)
+    const { collectionId, ...msg } = params
     return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/message`, msg)
   }
 }

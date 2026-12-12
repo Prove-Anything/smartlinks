@@ -237,7 +237,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "import { products, ai, variants, lots, all } from '@proveanything/smartlinks'",
       'export const one = (c: string, id: string) => products.get(id, { collectionId: c })',
       "export const gen = (c: string) => ai.chat.completions.create(c, { messages: [{ role: 'user', content: 'hi' }] })",
-      'export const vs = (c: string, p: string) => all((cursor) => variants.list(c, p, { limit: 200, cursor }))',
+      'export const vs = (c: string, p: string) => all((cursor) => variants.list({ collectionId: c, productId: p, limit: 200, cursor }))',
       "export const ls = (c: string) => lots.list(c, { q: 'oak', limit: 20 })",
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
       '',

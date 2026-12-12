@@ -8007,6 +8007,674 @@
       "spread": "input",
       "usage": "app.threads.admin.reply(threadId, { collectionId, appId, … })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "facets.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "facets.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.get",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "params"
+      ],
+      "own": "facetKey",
+      "spread": "params",
+      "usage": "facets.get(facetKey, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.update",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "data"
+      ],
+      "own": "facetKey",
+      "spread": "data",
+      "usage": "facets.update(facetKey, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.remove",
+      "from": [
+        "collectionId",
+        "facetKey"
+      ],
+      "own": "facetKey",
+      "spread": null,
+      "usage": "facets.remove(facetKey, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.listValues",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "facets.listValues({ collectionId, facetKey, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.createValue",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "facets.createValue({ collectionId, facetKey, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.getValue",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "valueKey",
+        "params"
+      ],
+      "own": "valueKey",
+      "spread": "params",
+      "usage": "facets.getValue(valueKey, { collectionId, facetKey, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.updateValue",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "valueKey",
+        "data"
+      ],
+      "own": "valueKey",
+      "spread": "data",
+      "usage": "facets.updateValue(valueKey, { collectionId, facetKey, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.removeValue",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "valueKey"
+      ],
+      "own": "valueKey",
+      "spread": null,
+      "usage": "facets.removeValue(valueKey, { collectionId, facetKey })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.query",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "facets.query({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicList",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "facets.publicList({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicGet",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "params"
+      ],
+      "own": "facetKey",
+      "spread": "params",
+      "usage": "facets.publicGet(facetKey, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicListValues",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "facets.publicListValues({ collectionId, facetKey, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicGetValue",
+      "from": [
+        "collectionId",
+        "facetKey",
+        "valueKey"
+      ],
+      "own": "valueKey",
+      "spread": null,
+      "usage": "facets.publicGetValue(valueKey, { collectionId, facetKey })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicQuery",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "facets.publicQuery({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.get",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId"
+      ],
+      "own": "batchId",
+      "spread": null,
+      "usage": "batches.get(batchId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.list",
+      "from": [
+        "collectionId",
+        "productId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "batches.list({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.create",
+      "from": [
+        "collectionId",
+        "productId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "batches.create({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.update",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId",
+        "data"
+      ],
+      "own": "batchId",
+      "spread": "data",
+      "usage": "batches.update(batchId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.remove",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId"
+      ],
+      "own": "batchId",
+      "spread": null,
+      "usage": "batches.remove(batchId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.publicGet",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId"
+      ],
+      "own": "batchId",
+      "spread": null,
+      "usage": "batches.publicGet(batchId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.listSerials",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId",
+        "startIndex",
+        "count"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "batches.listSerials({ collectionId, productId, batchId, startIndex, count })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.getBySerial",
+      "from": [
+        "collectionId",
+        "productId",
+        "batchId",
+        "codeId"
+      ],
+      "own": "codeId",
+      "spread": null,
+      "usage": "batches.getBySerial(codeId, { collectionId, productId, batchId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.searchInCollection",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "batches.searchInCollection({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.resolve",
+      "from": [
+        "collectionId",
+        "batchId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "batches.resolve({ collectionId, batchId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "batches.listTags",
+      "from": [
+        "collectionId",
+        "batchId",
+        "claimSetId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "batches.listTags({ collectionId, batchId, claimSetId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.get",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId"
+      ],
+      "own": "variantId",
+      "spread": null,
+      "usage": "variants.get(variantId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.list",
+      "from": [
+        "collectionId",
+        "productId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "variants.list({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.create",
+      "from": [
+        "collectionId",
+        "productId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "variants.create({ collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.update",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId",
+        "data"
+      ],
+      "own": "variantId",
+      "spread": "data",
+      "usage": "variants.update(variantId, { collectionId, productId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.remove",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId"
+      ],
+      "own": "variantId",
+      "spread": null,
+      "usage": "variants.remove(variantId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.publicGet",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId"
+      ],
+      "own": "variantId",
+      "spread": null,
+      "usage": "variants.publicGet(variantId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.listSerials",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId",
+        "startIndex",
+        "count"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "variants.listSerials({ collectionId, productId, variantId, startIndex, count })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "variants.getBySerial",
+      "from": [
+        "collectionId",
+        "productId",
+        "variantId",
+        "codeId"
+      ],
+      "own": "codeId",
+      "spread": null,
+      "usage": "variants.getBySerial(codeId, { collectionId, productId, variantId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "conditions.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.get",
+      "from": [
+        "collectionId",
+        "conditionId"
+      ],
+      "own": "conditionId",
+      "spread": null,
+      "usage": "conditions.get(conditionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "conditions.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.update",
+      "from": [
+        "collectionId",
+        "conditionId",
+        "data"
+      ],
+      "own": "conditionId",
+      "spread": "data",
+      "usage": "conditions.update(conditionId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.remove",
+      "from": [
+        "collectionId",
+        "conditionId"
+      ],
+      "own": "conditionId",
+      "spread": null,
+      "usage": "conditions.remove(conditionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.admin.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "conditions.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "conditions.admin.get",
+      "from": [
+        "collectionId",
+        "conditionId"
+      ],
+      "own": "conditionId",
+      "spread": null,
+      "usage": "conditions.admin.get(conditionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.addLinks",
+      "from": [
+        "collectionId",
+        "ref",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "walletPasses.addLinks({ collectionId, ref, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.mine",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "walletPasses.mine({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "walletPasses.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.get",
+      "from": [
+        "collectionId",
+        "passId"
+      ],
+      "own": "passId",
+      "spread": null,
+      "usage": "walletPasses.get(passId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.byCode",
+      "from": [
+        "collectionId",
+        "code"
+      ],
+      "own": "code",
+      "spread": null,
+      "usage": "walletPasses.byCode(code, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.issue",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "walletPasses.issue({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.update",
+      "from": [
+        "collectionId",
+        "passId",
+        "fields"
+      ],
+      "own": "passId",
+      "spread": "fields",
+      "usage": "walletPasses.update(passId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.voidPass",
+      "from": [
+        "collectionId",
+        "passId",
+        "reason"
+      ],
+      "own": "passId",
+      "spread": null,
+      "usage": "walletPasses.voidPass(passId, { collectionId, reason })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.messageAll",
+      "from": [
+        "collectionId",
+        "ref",
+        "msg"
+      ],
+      "own": null,
+      "spread": "msg",
+      "usage": "walletPasses.messageAll({ collectionId, ref, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.message",
+      "from": [
+        "collectionId",
+        "passId",
+        "msg"
+      ],
+      "own": "passId",
+      "spread": "msg",
+      "usage": "walletPasses.message(passId, { collectionId, … })",
+      "mechanical": true
     }
   ]
 }

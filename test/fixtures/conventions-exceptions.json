@@ -27,6 +27,18 @@
   },
   {
    "rule": "no-parent-positional",
+   "name": "attestations.publicCreate",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
+   "name": "attestations.publicList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
    "name": "authKit.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -46,12 +58,6 @@
   {
    "rule": "no-parent-positional",
    "name": "authKit.upsertContact",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "batches.searchInCollection",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -123,18 +129,6 @@
   },
   {
    "rule": "no-parent-positional",
-   "name": "conditions.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "conditions.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
    "name": "contacts.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -148,6 +142,12 @@
   {
    "rule": "no-parent-positional",
    "name": "contacts.listDuplicates",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
+   "name": "contacts.publicUpsert",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -195,6 +195,12 @@
   },
   {
    "rule": "no-parent-positional",
+   "name": "containers.publicList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
    "name": "crates.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -226,24 +232,6 @@
   {
    "rule": "no-parent-positional",
    "name": "dpp.registry.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "facets.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "facets.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "facets.query",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -315,6 +303,12 @@
   },
   {
    "rule": "no-parent-positional",
+   "name": "interactions.publicList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
    "name": "interactions.query",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -340,6 +334,12 @@
   {
    "rule": "no-parent-positional",
    "name": "knowledge.listSets",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
+   "name": "knowledge.publicSearch",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -381,6 +381,12 @@
   },
   {
    "rule": "no-parent-positional",
+   "name": "lots.publicList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
    "name": "loyalty.create",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -388,6 +394,18 @@
   {
    "rule": "no-parent-positional",
    "name": "loyalty.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
+   "name": "loyalty.publicList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-parent-positional",
+   "name": "loyalty.publicListMine",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -596,12 +614,6 @@
    "reason": "Not decided yet."
   },
   {
-   "rule": "no-parent-positional",
-   "name": "walletPasses.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
    "rule": "one-object",
    "name": "adminViews.postNavigate",
    "status": "allowed",
@@ -694,18 +706,6 @@
   {
    "rule": "one-object",
    "name": "realtime.onStaffChange",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "walletPasses.addLinks",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "walletPasses.messageAll",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1155,66 +1155,6 @@
   },
   {
    "rule": "one-positional",
-   "name": "batches.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.getBySerial",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.listSerials",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.listTags",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.publicGet",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.resolve",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "batches.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
    "name": "bookings.admin.cancel",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -1635,36 +1575,6 @@
   },
   {
    "rule": "one-positional",
-   "name": "conditions.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "conditions.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "conditions.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "conditions.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "conditions.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
    "name": "contacts.erase",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -1852,72 +1762,6 @@
   {
    "rule": "one-positional",
    "name": "dpp.tasks.refresh",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.createValue",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.getValue",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.listValues",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.publicGet",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.publicGetValue",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.publicListValues",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.removeValue",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "facets.updateValue",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -3104,84 +2948,6 @@
    "reason": "A local helper that makes no request."
   },
   {
-   "rule": "one-positional",
-   "name": "variants.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.getBySerial",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.listSerials",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.publicGet",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.remove",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "variants.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "walletPasses.byCode",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "walletPasses.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "walletPasses.message",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "walletPasses.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "walletPasses.voidPass",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
    "rule": "plural-namespace",
    "name": "analytics.browser",
    "status": "allowed",
@@ -3378,6 +3144,12 @@
    "name": "http.put",
    "status": "allowed",
    "reason": "The raw HTTP client: these are HTTP methods."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "products.publicLookupClaim",
+   "status": "to-fix",
+   "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",

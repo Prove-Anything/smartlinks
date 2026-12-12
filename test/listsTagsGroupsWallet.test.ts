@@ -122,17 +122,17 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('variants: a product\'s variants are a list', async () => {
     const all = answer({ items: [{ id: 'v1', name: 'Large' }], nextCursor: null })
-    assert.deepEqual(await variants.list('c1', 'p1'), all)
+    assert.deepEqual(await variants.list({ collectionId: 'c1', productId: 'p1' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/variant'])
   })
 
   test('wallet: my passes and the admin list answer with items', async () => {
     const mine = answer({ items: [{ id: 'wp1', links: { google: 'https://pay.google.test/save/1' } }], nextCursor: null })
-    assert.deepEqual(await walletPasses.mine('c1'), mine)
+    assert.deepEqual(await walletPasses.mine({ collectionId: 'c1' }), mine)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/wallet/mine'])
 
     const passes = answer({ items: [{ id: 'wp1', status: 'active' }], nextCursor: null })
-    assert.deepEqual(await walletPasses.list('c1', { refType: 'event', refId: 'e1', includeVoided: true }), passes)
+    assert.deepEqual(await walletPasses.list({ collectionId: 'c1', refType: 'event', refId: 'e1', includeVoided: true }), passes)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/wallet/passes?refType=event&refId=e1&includeVoided=true'])
   })
 })

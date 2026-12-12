@@ -93,7 +93,7 @@ export function readFunctions(ts, entryFile = ENTRY) {
 }
 
 const lastWord = (name) => (name.match(/[A-Z]?[a-z0-9]+$/) || [name])[0].toLowerCase()
-const verbOf = (fn) => (fn.match(/^[a-z]+/) || [''])[0]
+const verbOf = (fn) => { const f = fn.replace(/^public(?=[A-Z])/, ''); return ((f[0] || '').toLowerCase() + f.slice(1)).match(/^[a-z]+/)?.[0] ?? '' }
 
 /** What breaks a rule: [{ rule, name, detail }], `name` a function (`ns.fn`) or a namespace (`ns`). */
 export function breachesOf(fns) {

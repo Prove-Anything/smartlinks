@@ -32,14 +32,14 @@ export const ROWS_D: Row[] = [
   { name: 'crates.list', call: (o) => SL.crates.list(C, { includeDeleted: true, ...o }) },
 
   // ── facets.ts ──────────────────────────────────────────────────────────────────────────────────
-  { name: 'facets.list', whole: true, call: () => SL.facets.list(C, { includeDeleted: true, kind: 'custom', reserved: false, namespace: 'catalog' }) },
-  { name: 'facets.listValues', call: (o) => SL.facets.listValues(C, 'brand', { includeDeleted: true, ...o }) },
+  { name: 'facets.list', whole: true, call: () => SL.facets.list({ collectionId: C, includeDeleted: true, kind: 'custom', reserved: false, namespace: 'catalog' }) },
+  { name: 'facets.listValues', call: (o) => SL.facets.listValues({ collectionId: C, facetKey: 'brand', includeDeleted: true, ...o }) },
   { name: 'facets.namespaces', whole: true, call: () => SL.facets.namespaces(C) },
-  { name: 'facets.publicList', whole: true, call: () => SL.facets.publicList(C, { namespace: 'catalog' }) },
-  { name: 'facets.publicListValues', call: (o) => SL.facets.publicListValues(C, 'brand', o) },
+  { name: 'facets.publicList', whole: true, call: () => SL.facets.publicList({ collectionId: C, namespace: 'catalog' }) },
+  { name: 'facets.publicListValues', call: (o) => SL.facets.publicListValues({ ...o, collectionId: C, facetKey: 'brand' }) },
   { name: 'facets.publicNamespaces', whole: true, call: () => SL.facets.publicNamespaces(C) },
-  { name: 'facets.publicQuery', whole: true, call: () => SL.facets.publicQuery(C, { facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
-  { name: 'facets.query', whole: true, call: () => SL.facets.query(C, { facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.publicQuery', whole: true, call: () => SL.facets.publicQuery({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.query', whole: true, call: () => SL.facets.query({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
 
   // ── lots.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'lots.list', call: (o) => SL.lots.list(C, { status: 'open', productId: 'p1', includeDeleted: true, ...o }), opts: { q: 'jo' } },

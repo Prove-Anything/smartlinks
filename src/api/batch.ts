@@ -1,4 +1,5 @@
 // src/api/batch.ts
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import { 
   BatchResponse, 
@@ -21,11 +22,10 @@ export namespace batches {
    * @returns Promise resolving to a BatchResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function get(
-    collectionId: string,
-    productId: string,
-    batchId: string
+  export async function get(batchId: string, params: { collectionId: string; productId: string }
   ): Promise<BatchResponse> {
+    checkArgs("batches.get(batchId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
@@ -46,16 +46,15 @@ export namespace batches {
    *
    * @example
    * ```typescript
-   * let page = await batches.list('coll_123', 'prod_abc', { limit: 100 })
+   * let page = await batches.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100 })
    * console.log(`${page.count} batches`)
-   * while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await batches.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    productId: string,
-    options: ListOptions = {}
+  export async function list(params: { collectionId: string; productId: string } & ListOptions
   ): Promise<ListResult<BatchResponse>> {
+    checkArgs("batches.list({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...options } = params
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/batch${listQuery({ limit: options.limit, cursor: options.cursor })}`
@@ -70,11 +69,10 @@ export namespace batches {
    * @returns Promise resolving to a BatchResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function create(
-    collectionId: string,
-    productId: string,
-    data: BatchCreateRequest
+  export async function create(params: { collectionId: string; productId: string } & BatchCreateRequest
   ): Promise<BatchResponse> {
+    checkArgs("batches.create({ collectionId, productId, … })", arguments, false)
+    const { collectionId, productId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(productId)}/batch`
@@ -90,12 +88,10 @@ export namespace batches {
    * @returns Promise resolving to a BatchResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function update(
-    collectionId: string,
-    productId: string,
-    batchId: string,
-    data: BatchUpdateRequest
+  export async function update(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest
   ): Promise<BatchResponse> {
+    checkArgs("batches.update(batchId, { collectionId, productId, … })", arguments, true)
+    const { collectionId, productId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
@@ -112,11 +108,10 @@ export namespace batches {
    * @returns Promise resolving to `{ id, deleted: true }`
    * @throws ErrorResponse if the request fails
    */
-  export async function remove(
-    collectionId: string,
-    productId: string,
-    batchId: string
+  export async function remove(batchId: string, params: { collectionId: string; productId: string }
   ): Promise<Deleted> {
+    checkArgs("batches.remove(batchId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     const path = `/admin/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
@@ -134,11 +129,10 @@ export namespace batches {
    * @returns Promise resolving to a BatchResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function publicGet(
-    collectionId: string,
-    productId: string,
-    batchId: string
+  export async function publicGet(batchId: string, params: { collectionId: string; productId: string }
   ): Promise<BatchResponse> {
+    checkArgs("batches.publicGet(batchId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     const path = `/public/collection/${encodeURIComponent(
       collectionId
     )}/product/${encodeURIComponent(
@@ -157,13 +151,10 @@ export namespace batches {
    * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
    * @throws ErrorResponse if the request fails
    */
-  export async function listSerials(
-    collectionId: string,
-    productId: string,
-    batchId: string,
-    startIndex: number = 0,
-    count: number = 10
+  export async function listSerials(params: { collectionId: string; productId: string; batchId: string; startIndex?: number; count?: number }
   ): Promise<string[]> {
+    checkArgs("batches.listSerials({ collectionId, productId, batchId, startIndex, count })", arguments, false)
+    const { collectionId, productId, batchId, startIndex = 0, count = 10 } = params
     const queryParams = new URLSearchParams({
       startIndex: startIndex.toString(),
       count: count.toString()
@@ -182,12 +173,10 @@ export namespace batches {
    *   null when it is not one of this batch's codes
    * @throws ErrorResponse if the request fails
    */
-  export async function getBySerial(
-    collectionId: string,
-    productId: string,
-    batchId: string,
-    codeId: string
+  export async function getBySerial(codeId: string, params: { collectionId: string; productId: string; batchId: string }
   ): Promise<number | null> {
+    checkArgs("batches.getBySerial(codeId, { collectionId, productId, batchId })", arguments, true)
+    const { collectionId, productId, batchId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/lookupSN/${encodeURIComponent(codeId)}`
     return request<number | null>(path)
   }
@@ -206,21 +195,22 @@ export namespace batches {
    * @example
    * ```typescript
    * // Search for batches containing "2024", 50 at a time
-   * let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
+   * let page = await batches.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50 })
    * const batches = [...page.items]
    * while (page.nextCursor) {
-   *   page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
+   *   page = await batches.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
    *   batches.push(...page.items)
    * }
    *
    * // Filter batches for a specific product
-   * const productBatches = await batches.searchInCollection('coll_123', {
+   * const productBatches = await batches.searchInCollection({
+   *   collectionId: 'coll_123',
    *   productId: 'prod_abc',
    *   limit: 100
    * })
    *
    * // The first batches in the collection
-   * const firstBatches = await batches.searchInCollection('coll_123')
+   * const firstBatches = await batches.searchInCollection({ collectionId: 'coll_123' })
    *
    * // Check for expired batches (expiryDate is an ISO 8601 string)
    * batches.forEach(batch => {
@@ -230,10 +220,10 @@ export namespace batches {
    * })
    * ```
    */
-  export async function searchInCollection(
-    collectionId: string,
-    params?: SearchBatchesRequest
+  export async function searchInCollection(named: { collectionId: string } & SearchBatchesRequest
   ): Promise<ListResult<BatchResponse>> {
+    checkArgs("batches.searchInCollection({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const query = listQuery({
       q: params?.q,
       productId: params?.productId,
@@ -256,15 +246,15 @@ export namespace batches {
    * @example
    * ```typescript
    * // Find which product contains a specific batch
-   * const batch = await batches.resolve('coll_123', 'BATCH-2024-001')
+   * const batch = await batches.resolve({ collectionId: 'coll_123', batchId: 'BATCH-2024-001' })
    * console.log(`Batch found in product: ${batch.productId}`)
    * console.log(`Expires: ${batch.expiryDate}`)
    * ```
    */
-  export async function resolve(
-    collectionId: string,
-    batchId: string
+  export async function resolve(params: { collectionId: string; batchId: string }
   ): Promise<BatchResponse> {
+    checkArgs("batches.resolve({ collectionId, batchId })", arguments, false)
+    const { collectionId, batchId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}`
     return request<BatchResponse>(path)
   }
@@ -285,25 +275,23 @@ export namespace batches {
    * @example
    * ```typescript
    * // The tags assigned to a batch, 200 at a time
-   * let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+   * let page = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', limit: 200 })
    * console.log(`Batch has ${page.count} tags assigned`)
    * page.items.forEach(tag => {
    *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
    * })
    * while (page.nextCursor) {
-   *   page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+   *   page = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', limit: 200, cursor: page.nextCursor })
    * }
    *
    * // Get tags from a specific claim set
-   * const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001')
+   * const claimSetTags = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', claimSetId: '000001' })
    * ```
    */
-  export async function listTags(
-    collectionId: string,
-    batchId: string,
-    claimSetId?: string,
-    options: ListOptions = {}
+  export async function listTags(params: { collectionId: string; batchId: string; claimSetId?: string } & ListOptions
   ): Promise<ListResult<BatchTag>> {
+    checkArgs("batches.listTags({ collectionId, batchId, claimSetId, … })", arguments, false)
+    const { collectionId, batchId, claimSetId, ...options } = params
     const query = listQuery({ claimSetId, limit: options.limit, cursor: options.cursor })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/batch/${encodeURIComponent(batchId)}/tags${query}`
     return request<ListResult<BatchTag>>(path)

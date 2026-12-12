@@ -8,29 +8,29 @@ Wallet passes: an event ticket, booking, membership card or loyalty card in the 
 ## Functions
 
 - `walletPasses.addLinks`: "Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card).
-  `addLinks(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }>`
+  `addLinks(params: { collectionId: string; ref: WalletPassRef } & { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }>`
 - `walletPasses.mine`: The signed-in person's active passes on this site, with their links, a page at a time.
-  `mine(collectionId: string, options: ListOptions = {}): Promise<ListResult<WalletPassSummary>>`
+  `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<WalletPassSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `walletPasses.status`: Which wallets are switched on (admin).
   `status(collectionId: string): Promise<{ ok: true; google: boolean; apple: boolean }>`
 - `walletPasses.list`: Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
-  `list(collectionId: string, query: ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean }): Promise<ListResult<WalletPass>>`
+  `list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `walletPasses.get`: One pass, with its links (admin).
-  `get(collectionId: string, passId: string): Promise<{ ok: true; pass: WalletPass }>`
+  `get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.byCode`: The pass whose QR this is, for checking a ticket at the door (admin).
-  `byCode(collectionId: string, code: string): Promise<{ ok: true; pass: WalletPass; valid: boolean }>`
+  `byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }>`
 - `walletPasses.issue`: Issue a pass (admin).
-  `issue(collectionId: string, input: IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }>`
+  `issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.update`: Change what a pass shows; both wallets follow (admin).
-  `update(collectionId: string, passId: string, fields: Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }>`
+  `update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.voidPass`: The pass no longer counts: shown as void on the phone (admin).
-  `voidPass(collectionId: string, passId: string, reason?: string): Promise<{ ok: true; pass: WalletPass }>`
+  `voidPass(passId: string, params: { collectionId: string; reason?: string }): Promise<{ ok: true; pass: WalletPass }>`
 - `walletPasses.messageAll`: The same lock-screen message on every active pass for one thing, e.g.
-  `messageAll(collectionId: string, ref: WalletPassRef, msg: { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }>`
+  `messageAll(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }>`
 - `walletPasses.message`: A lock-screen message on the pass (admin).
-  `message(collectionId: string, passId: string, msg: { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }>`
+  `message(passId: string, params: { collectionId: string } & { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }>`
 
 ## Types
 

@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import type { ConditionSet } from "../utils/conditions"
 import type { ListResult, ListOptions } from "../types/list"
@@ -37,12 +38,14 @@ export namespace conditions {
    *
    * @example
    * ```typescript
-   * let page = await conditions.list('coll_123')
+   * let page = await conditions.list({ collectionId: 'coll_123' })
    * page.items.map(c => c.title) // ["UK only", "In the stadium"]
-   * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
+   * while (page.nextCursor) page = await conditions.list({ collectionId: 'coll_123', cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
+  export async function list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>> {
+    checkArgs("conditions.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return _list(false, collectionId, options)
   }
 
@@ -55,10 +58,12 @@ export namespace conditions {
    *
    * @example
    * ```typescript
-   * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
+   * const ukOnly = await conditions.get('nfCmuWDY', { collectionId: 'coll_123' })
    * ```
    */
-  export async function get(collectionId: string, conditionId: string): Promise<SavedCondition> {
+  export async function get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition> {
+    checkArgs("conditions.get(conditionId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return _get(false, collectionId, conditionId)
   }
 
@@ -71,24 +76,31 @@ export namespace conditions {
    *
    * @example
    * ```typescript
-   * const c = await conditions.create('coll_123', {
+   * const c = await conditions.create({
+   *   collectionId: 'coll_123',
    *   title: 'UK only',
    *   type: 'and',
    *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
    * })
    * ```
    */
-  export async function create(collectionId: string, data: SaveConditionRequest): Promise<SavedCondition> {
+  export async function create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition> {
+    checkArgs("conditions.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     return post<SavedCondition>(adm(collectionId), data)
   }
 
   /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-  export async function update(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>): Promise<SavedCondition> {
+  export async function update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition> {
+    checkArgs("conditions.update(conditionId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     return put<SavedCondition>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data)
   }
 
   /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-  export async function remove(collectionId: string, conditionId: string): Promise<Deleted> {
+  export async function remove(conditionId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("conditions.remove(conditionId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
   }
 
@@ -98,12 +110,16 @@ export namespace conditions {
    */
   export namespace admin {
     /** {@link conditions.list} through the admin route. */
-    export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<SavedCondition>> {
+    export async function list(params: { collectionId: string } & ListOptions): Promise<ListResult<SavedCondition>> {
+    checkArgs("conditions.admin.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
       return _list(true, collectionId, options)
     }
 
     /** {@link conditions.get} through the admin route. */
-    export async function get(collectionId: string, conditionId: string): Promise<SavedCondition> {
+    export async function get(conditionId: string, params: { collectionId: string }): Promise<SavedCondition> {
+    checkArgs("conditions.admin.get(conditionId, { collectionId })", arguments, true)
+    const { collectionId } = params
       return _get(true, collectionId, conditionId)
     }
   }

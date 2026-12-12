@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.6  |  Generated: 2026-12-12T16:49:53.108Z
+Version: 3.0.0-alpha.6  |  Generated: 2026-12-12T17:55:38.508Z
 
 This is a concise summary of all available API functions and types.
 
@@ -14176,62 +14176,37 @@ An account email as it would be sent now — or with draft settings (`emailTempl
 
 ### batches
 
-**get**(collectionId: string,
-    productId: string,
-    batchId: string) → `Promise<BatchResponse>`
+**get**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<BatchResponse>`
 Get a single batch by ID for a collection and product (admin only).
 
-**list**(collectionId: string,
-    productId: string,
-    options: ListOptions = {}) → `Promise<ListResult<BatchResponse>>`
+**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<BatchResponse>>`
 List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await batches.list('coll_123', 'prod_abc', { limit: 100 }) console.log(`${page.count} batches`) while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor }) ```
 
-**create**(collectionId: string,
-    productId: string,
-    data: BatchCreateRequest) → `Promise<BatchResponse>`
+**create**(params: { collectionId: string; productId: string } & BatchCreateRequest) → `Promise<BatchResponse>`
 Create a new batch for a collection and product (admin only).
 
-**update**(collectionId: string,
-    productId: string,
-    batchId: string,
-    data: BatchUpdateRequest) → `Promise<BatchResponse>`
+**update**(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest) → `Promise<BatchResponse>`
 Update a batch for a collection and product (admin only).
 
-**remove**(collectionId: string,
-    productId: string,
-    batchId: string) → `Promise<Deleted>`
+**remove**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
 Delete a batch for a collection and product (admin only).
 
-**publicGet**(collectionId: string,
-    productId: string,
-    batchId: string) → `Promise<BatchResponse>`
+**publicGet**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<BatchResponse>`
 Get a single batch by ID for a collection and product (public endpoint).
 
-**listSerials**(collectionId: string,
-    productId: string,
-    batchId: string,
-    startIndex: number = 0,
-    count: number = 10) → `Promise<string[]>`
+**listSerials**(params: { collectionId: string; productId: string; batchId: string; startIndex?: number; count?: number }) → `Promise<string[]>`
 Get serial numbers for a batch (admin only).
 
-**getBySerial**(collectionId: string,
-    productId: string,
-    batchId: string,
-    codeId: string) → `Promise<number | null>`
+**getBySerial**(codeId: string, params: { collectionId: string; productId: string; batchId: string }) → `Promise<number | null>`
 Look up a serial number by code for a batch (admin only). null when it is not one of this batch's codes
 
-**searchInCollection**(collectionId: string,
-    params?: SearchBatchesRequest) → `Promise<ListResult<BatchResponse>>`
+**searchInCollection**(named: { collectionId: string } & SearchBatchesRequest) → `Promise<ListResult<BatchResponse>>`
 Search for batches across all products in a collection. Allows searching by batch ID or name (`q`), with optional product filtering. `limit` is how many it returns (100 unless you say). When there are more, pass `nextCursor` back as `cursor` for the next ones; `null` means there are no more. ```typescript // Search for batches containing "2024", 50 at a time let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 }) const batches = [...page.items] while (page.nextCursor) { page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor }) batches.push(...page.items) } // Filter batches for a specific product const productBatches = await batches.searchInCollection('coll_123', { productId: 'prod_abc', limit: 100 }) // The first batches in the collection const firstBatches = await batches.searchInCollection('coll_123') // Check for expired batches (expiryDate is an ISO 8601 string) batches.forEach(batch => { if (batch.expiryDate && new Date(batch.expiryDate) < new Date()) { console.log(`Batch ${batch.id} is expired`) } }) ```
 
-**resolve**(collectionId: string,
-    batchId: string) → `Promise<BatchResponse>`
+**resolve**(params: { collectionId: string; batchId: string }) → `Promise<BatchResponse>`
 Find a specific batch by ID across all products in a collection. Returns the batch along with the productId it belongs to. ```typescript // Find which product contains a specific batch const batch = await batches.resolve('coll_123', 'BATCH-2024-001') console.log(`Batch found in product: ${batch.productId}`) console.log(`Expires: ${batch.expiryDate}`) ```
 
-**listTags**(collectionId: string,
-    batchId: string,
-    claimSetId?: string,
-    options: ListOptions = {}) → `Promise<ListResult<BatchTag>>`
+**listTags**(params: { collectionId: string; batchId: string; claimSetId?: string } & ListOptions) → `Promise<ListResult<BatchTag>>`
 Get all tags/codes assigned to a specific batch. Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `count` is how many there are in all. ```typescript // The tags assigned to a batch, 200 at a time let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 }) console.log(`Batch has ${page.count} tags assigned`) page.items.forEach(tag => { console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`) }) while (page.nextCursor) { page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor }) } // Get tags from a specific claim set const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001') ```
 
 ### bookings
@@ -14688,19 +14663,19 @@ Logging: Append many communication events for a list of IDs. POST /admin/collect
 
 ### conditions
 
-**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<SavedCondition>>`
+**list**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<SavedCondition>>`
 The collection's saved conditions (removed ones left out), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await conditions.list('coll_123') page.items.map(c => c.title) // ["UK only", "In the stadium"] while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor }) ```
 
-**get**(collectionId: string, conditionId: string) → `Promise<SavedCondition>`
+**get**(conditionId: string, params: { collectionId: string }) → `Promise<SavedCondition>`
 One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`. ```typescript const ukOnly = await conditions.get('coll_123', 'nfCmuWDY') ```
 
-**create**(collectionId: string, data: SaveConditionRequest) → `Promise<SavedCondition>`
+**create**(params: { collectionId: string } & SaveConditionRequest) → `Promise<SavedCondition>`
 Save a new condition (admin). ```typescript const c = await conditions.create('coll_123', { title: 'UK only', type: 'and', conditions: [{ type: 'country', countries: ['GB'], contains: true }], }) ```
 
-**update**(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>) → `Promise<SavedCondition>`
+**update**(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>) → `Promise<SavedCondition>`
 Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole.
 
-**remove**(collectionId: string, conditionId: string) → `Promise<Deleted>`
+**remove**(conditionId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on.
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14711,10 +14686,10 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 
 ### conditions.admin
 
-**list**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<SavedCondition>>`
+**list**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<SavedCondition>>`
 {@link conditions.list} through the admin route.
 
-**get**(collectionId: string, conditionId: string) → `Promise<SavedCondition>`
+**get**(conditionId: string, params: { collectionId: string }) → `Promise<SavedCondition>`
 {@link conditions.get} through the admin route.
 
 ### config
@@ -14966,83 +14941,55 @@ Ask the registry how a request went and record it on its passports. POST /dpp/re
 
 ### facets
 
-**list**(collectionId: string,
-    params?: FacetListParams) → `Promise<FacetListResponse>`
+**list**(named: { collectionId: string } & FacetListParams) → `Promise<FacetListResponse>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list('coll_123', { kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
-**create**(collectionId: string,
-    data: FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
+**create**(params: { collectionId: string } & FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list('coll_123', { kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
-**get**(collectionId: string,
-    facetKey: string,
-    params?: FacetGetParams) → `Promise<FacetDefinition>`
+**get**(facetKey: string, named: { collectionId: string } & FacetGetParams) → `Promise<FacetDefinition>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list('coll_123', { kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
-**update**(collectionId: string,
-    facetKey: string,
-    data: FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
+**update**(facetKey: string, params: { collectionId: string } & FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list('coll_123', { kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
-**remove**(collectionId: string,
-    facetKey: string) → `Promise<Deleted>`
+**remove**(facetKey: string, params: { collectionId: string }) → `Promise<Deleted>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list('coll_123', { kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
-**listValues**(collectionId: string,
-    facetKey: string,
-    params?: FacetValueListParams) → `Promise<FacetValueListResponse>`
+**listValues**(named: { collectionId: string; facetKey: string } & FacetValueListParams) → `Promise<FacetValueListResponse>`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues('coll_123', 'brand', { limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**createValue**(collectionId: string,
-    facetKey: string,
-    data: FacetValueWriteInput) → `Promise<FacetValueResponse>`
+**createValue**(params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResponse>`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues('coll_123', 'brand', { limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**getValue**(collectionId: string,
-    facetKey: string,
-    valueKey: string,
-    params?: FacetValueGetParams) → `Promise<FacetValueResponse>`
+**getValue**(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetParams) → `Promise<FacetValueResponse>`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues('coll_123', 'brand', { limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**updateValue**(collectionId: string,
-    facetKey: string,
-    valueKey: string,
-    data: FacetValueWriteInput) → `Promise<FacetValueResponse>`
+**updateValue**(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResponse>`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues('coll_123', 'brand', { limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**removeValue**(collectionId: string,
-    facetKey: string,
-    valueKey: string) → `Promise<Deleted &`
+**removeValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<Deleted &`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues('coll_123', 'brand', { limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**query**(collectionId: string,
-    body: FacetQueryRequest) → `Promise<FacetQueryResponse>`
+**query**(params: { collectionId: string } & FacetQueryRequest) → `Promise<FacetQueryResponse>`
 Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.query`. ```typescript const { items, buckets, meta } = await facets.query('coll_123', { facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, query: { facetEquals: { brand: 'acme' } }, }) ```
 
 **namespaces**(collectionId: string) → `Promise<FacetNamespaceListResponse>`
 The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.namespaces('coll_123') // items: string[] ```
 
-**publicList**(collectionId: string,
-    params?: PublicFacetListParams) → `Promise<FacetListResponse>`
+**publicList**(named: { collectionId: string } & PublicFacetListParams) → `Promise<FacetListResponse>`
 The collection's facets (public). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.publicList('coll_123', { namespace: 'catalog' }) ```
 
-**publicGet**(collectionId: string,
-    facetKey: string,
-    params?: PublicFacetListParams) → `Promise<FacetDefinition>`
+**publicGet**(facetKey: string, named: { collectionId: string } & PublicFacetListParams) → `Promise<FacetDefinition>`
 The collection's facets (public). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.publicList('coll_123', { namespace: 'catalog' }) ```
 
-**publicListValues**(collectionId: string,
-    facetKey: string,
-    options: ListOptions = {}) → `Promise<FacetValueListResponse>`
+**publicListValues**(params: { collectionId: string; facetKey: string } & ListOptions) → `Promise<FacetValueListResponse>`
 One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript const { facet, items, nextCursor } = await facets.publicListValues('coll_123', 'brand', { limit: 50 }) ```
 
-**publicGetValue**(collectionId: string,
-    facetKey: string,
-    valueKey: string) → `Promise<FacetValueResponse>`
+**publicGetValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<FacetValueResponse>`
 One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript const { facet, items, nextCursor } = await facets.publicListValues('coll_123', 'brand', { limit: 50 }) ```
 
-**publicQuery**(collectionId: string,
-    body: FacetQueryRequest) → `Promise<FacetQueryResponse>`
+**publicQuery**(params: { collectionId: string } & FacetQueryRequest) → `Promise<FacetQueryResponse>`
 Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.query`. ```typescript const { items, buckets } = await facets.publicQuery('coll_123', { facetKeys: ['brand'], q: 'oak' }) ```
 
 **publicNamespaces**(collectionId: string) → `Promise<FacetNamespaceListResponse>`
@@ -16550,48 +16497,28 @@ The user groups one person is in (admin), a page at a time. Page with `limit` (5
 
 ### variants
 
-**get**(collectionId: string,
-    productId: string,
-    variantId: string) → `Promise<VariantResponse>`
+**get**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<VariantResponse>`
 Get a single variant by ID for a collection and product (admin only).
 
-**list**(collectionId: string,
-    productId: string,
-    options: ListOptions = {}) → `Promise<ListResult<VariantResponse>>`
+**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<VariantResponse>>`
 List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await variants.list('coll_123', 'prod_456', { limit: 100 }) page.items.map((v) => v.name) while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor }) ```
 
-**create**(collectionId: string,
-    productId: string,
-    data: VariantCreateRequest) → `Promise<VariantResponse>`
+**create**(params: { collectionId: string; productId: string } & VariantCreateRequest) → `Promise<VariantResponse>`
 Create a new variant for a collection and product (admin only).
 
-**update**(collectionId: string,
-    productId: string,
-    variantId: string,
-    data: VariantUpdateRequest) → `Promise<VariantResponse>`
+**update**(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateRequest) → `Promise<VariantResponse>`
 Update a variant for a collection and product (admin only).
 
-**remove**(collectionId: string,
-    productId: string,
-    variantId: string) → `Promise<Deleted>`
+**remove**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
 Delete a variant for a collection and product (admin only).
 
-**publicGet**(collectionId: string,
-    productId: string,
-    variantId: string) → `Promise<VariantResponse>`
+**publicGet**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<VariantResponse>`
 Get a single variant by ID for a collection and product (public endpoint).
 
-**listSerials**(collectionId: string,
-    productId: string,
-    variantId: string,
-    startIndex: number = 0,
-    count: number = 10) → `Promise<string[]>`
+**listSerials**(params: { collectionId: string; productId: string; variantId: string; startIndex?: number; count?: number }) → `Promise<string[]>`
 Get serial numbers for a variant (admin only).
 
-**getBySerial**(collectionId: string,
-    productId: string,
-    variantId: string,
-    codeId: string) → `Promise<number | null>`
+**getBySerial**(codeId: string, params: { collectionId: string; productId: string; variantId: string }) → `Promise<number | null>`
 Look up a serial number by code for a variant (admin only). null when it is not one of this variant's codes
 
 ### voice
@@ -16607,36 +16534,36 @@ Speak text
 
 ### walletPasses
 
-**addLinks**(collectionId: string, ref: WalletPassRef, opts?: { editToken?: string }) → `Promise<`
+**addLinks**(params: { collectionId: string; ref: WalletPassRef } & { editToken?: string }) → `Promise<`
 "Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card). ```typescript const { pass } = await walletPasses.addLinks('coll_123', { type: 'booking', id: booking.id }) if (pass.links.apple) appleButton.href = pass.links.apple if (pass.links.google) googleButton.href = pass.links.google ``` A guest who booked without signing in passes the booking's edit token instead (`opts.editToken`, returned when they booked). The booking's own emails can also carry `{{ booking.walletLink }}`: a link to an "Add to Wallet" page for that booking that needs no sign-in.
 
-**mine**(collectionId: string, options: ListOptions = {}) → `Promise<ListResult<WalletPassSummary>>`
+**mine**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<WalletPassSummary>>`
 The signed-in person's active passes on this site, with their links, a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await walletPasses.mine('coll_123') page.items.map((pass) => pass.links.google) while (page.nextCursor) page = await walletPasses.mine('coll_123', { cursor: page.nextCursor }) ```
 
 **status**(collectionId: string) → `Promise<`
 Which wallets are switched on (admin).
 
-**list**(collectionId: string, query: ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean }) → `Promise<ListResult<WalletPass>>`
+**list**(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean }) → `void`
 Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless `includeVoided` is true. ```typescript let page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50 }) page.items // WalletPass[] while (page.nextCursor) page = await walletPasses.list('coll_123', { refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor }) ```
 
-**get**(collectionId: string, passId: string) → `Promise<`
+**get**(passId: string, params: { collectionId: string }) → `Promise<`
 One pass, with its links (admin).
 
-**byCode**(collectionId: string, code: string) → `Promise<`
+**byCode**(code: string, params: { collectionId: string }) → `Promise<`
 The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass. ```typescript const { pass, valid } = await walletPasses.byCode('coll_123', scannedValue) ```
 
-**issue**(collectionId: string, input: IssueWalletPassRequest) → `Promise<`
+**issue**(params: { collectionId: string } & IssueWalletPassRequest) → `Promise<`
 Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass.
 
-**update**(collectionId: string, passId: string, fields: Partial<Omit<WalletPassContent, "kind">>) → `Promise<`
+**update**(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>) → `Promise<`
 Change what a pass shows; both wallets follow (admin).
 
-**voidPass**(collectionId: string, passId: string, reason?: string) → `Promise<`
+**voidPass**(passId: string, params: { collectionId: string; reason?: string }) → `Promise<`
 The pass no longer counts: shown as void on the phone (admin).
 
-**messageAll**(collectionId: string, ref: WalletPassRef, msg: { header?: string; body: string }) → `Promise<`
+**messageAll**(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }) → `Promise<`
 The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event (admin). ```typescript await walletPasses.messageAll('coll_123', { type: 'event', id: eventId }, { header: 'Doors open', body: 'Doors open at 7pm' }) ```
 
-**message**(collectionId: string, passId: string, msg: { header?: string; body: string }) → `Promise<`
+**message**(passId: string, params: { collectionId: string } & { header?: string; body: string }) → `Promise<`
 A lock-screen message on the pass (admin).
 

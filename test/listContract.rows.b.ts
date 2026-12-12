@@ -31,8 +31,8 @@ export const ROWS_B: Row[] = [
   { name: 'comms.queryRecipientIds', call: (o) => SL.comms.queryRecipientIds(C, { broadcastId: 'b1', ...o }), opts: { from: DAY, to: END } },
 
   // ── conditions.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'conditions.list', call: (o) => SL.conditions.list(C, o) },
-  { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list(C, o) },
+  { name: 'conditions.list', call: (o) => SL.conditions.list({ ...o, collectionId: C }) },
+  { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list({ ...o, collectionId: C }) },
 
   // ── contact.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'contacts.listDuplicates', call: (o) => SL.contacts.listDuplicates(C, o) },
@@ -101,6 +101,6 @@ export const ROWS_B: Row[] = [
   { name: 'userGroups.ofUser', call: (o) => SL.userGroups.ofUser(C, 'u1', o) },
 
   // ── wallet.ts ──────────────────────────────────────────────────────────────────────────────────
-  { name: 'walletPasses.list', call: (o) => SL.walletPasses.list(C, { refType: 'event', refId: 'e1', includeVoided: true, ...o }) },
-  { name: 'walletPasses.mine', call: (o) => SL.walletPasses.mine(C, o) },
+  { name: 'walletPasses.list', call: (o) => SL.walletPasses.list({ collectionId: C, refType: 'event', refId: 'e1', includeVoided: true, ...o }) },
+  { name: 'walletPasses.mine', call: (o) => SL.walletPasses.mine({ ...o, collectionId: C }) },
 ]

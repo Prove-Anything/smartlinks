@@ -63,9 +63,9 @@ export const ROWS_A: Row[] = [
   { name: 'attestations.publicList', call: (o) => SL.attestations.publicList(C, { subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
 
   // ── batch.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'batches.listTags', call: (o) => SL.batches.listTags(C, 'b1', '000001', o) },
-  { name: 'batches.list', call: (o) => SL.batches.list(C, 'p1', o) },
-  { name: 'batches.searchInCollection', call: (o) => SL.batches.searchInCollection(C, { productId: 'p1', ...o }), opts: { q: 'B-2026' } },
+  { name: 'batches.listTags', call: (o) => SL.batches.listTags({ ...o, collectionId: C, batchId: 'b1', claimSetId: '000001' }) },
+  { name: 'batches.list', call: (o) => SL.batches.list({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'batches.searchInCollection', call: (o) => SL.batches.searchInCollection({ collectionId: C, productId: 'p1', ...o }), opts: { q: 'B-2026' } },
 
   // ── bookings.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'bookings.blocks.list', call: (o) => SL.bookings.blocks.list(C, A, { resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
@@ -88,5 +88,5 @@ export const ROWS_A: Row[] = [
   { name: 'templates.listAllowedGlobal', call: (o) => SL.templates.listAllowedGlobal(C, o) },
 
   // ── variant.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'variants.list', call: (o) => SL.variants.list(C, 'p1', o) },
+  { name: 'variants.list', call: (o) => SL.variants.list({ ...o, collectionId: C, productId: 'p1' }) },
 ]
