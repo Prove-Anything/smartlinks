@@ -237,8 +237,17 @@ expire and must be refreshed. A connector for such a provider declares it, and S
 }
 ```
 
+- **Whose app.** A provider only signs people in through an app registered with it (a client id and
+  secret). Normally the **business brings its own**: it registers an app with the provider, with the
+  redirect address the console shows (`oauthApp.redirectUrl`, `https://connect.smartlinks.app/oauth/callback`),
+  and enters the client id and secret on the connector's Account card (`integrations.saveConnectorOAuthApp`;
+  the secret goes to the sign-in service and is never returned). Where SmartLinks has registered its
+  own app for a provider, the business can skip this. `listConnectors` tells which applies:
+  `oauthApp.source` is `own`, `platform` or `none` (connect answers 409 `OAUTH_APP_REQUIRED` until an
+  app is saved). Any provider the sign-in service knows (about 1,800) can be connected this way: write
+  the connector, nothing needs registering by SmartLinks first.
 - **Connecting.** The console shows **Connect Xero**. The admin signs in at the provider; the sign-in
-  page names SmartLinks and returns to our own address. The installation then shows who connected it
+  page names the app's owner and returns to our own address. The installation then shows who connected it
   and when (`installation.oauth`), never a token. **Reconnect** signs in again on the same connection;
   **Disconnect** removes it.
 - **Using it.** Read a fresh access token in any of the connector's functions with

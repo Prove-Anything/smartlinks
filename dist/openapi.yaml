@@ -32592,6 +32592,8 @@ components:
           additionalProperties:
             type: object
             additionalProperties: true
+        oauthApp:
+          $ref: "#/components/schemas/ConnectorOAuthApp"
       required:
         - appId
         - name
@@ -32603,6 +32605,46 @@ components:
         - settings
         - oauth
         - secrets
+    ConnectorOAuthApp:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+            - own
+            - platform
+            - none
+        provider:
+          type: string
+        redirectUrl:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        clientIdHint:
+          type: string
+        savedAt:
+          type: string
+        savedBy:
+          type: string
+      required:
+        - source
+        - provider
+        - redirectUrl
+        - scopes
+    SaveConnectorOAuthAppInput:
+      type: object
+      properties:
+        clientId:
+          type: string
+        clientSecret:
+          type: string
+        scopes:
+          type: object
+          additionalProperties: true
+      required:
+        - clientId
     ConnectorConnectSession:
       type: object
       properties:

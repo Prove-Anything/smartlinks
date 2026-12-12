@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.24  |  Generated: 2026-12-12T10:09:43.867Z
+Version: 2.2.25  |  Generated: 2026-12-12T12:49:11.295Z
 
 This is a concise summary of all available API functions and types.
 
@@ -9377,6 +9377,29 @@ interface InstalledConnector {
   oauth: import('./appManifest').ConnectorOAuthStatus
   }
   secrets: Record<string, { set: boolean; hint?: string | null }>
+  oauthApp?: ConnectorOAuthApp
+}
+```
+
+**ConnectorOAuthApp** (interface)
+```typescript
+interface ConnectorOAuthApp {
+  source: 'own' | 'platform' | 'none'
+  provider: string
+  redirectUrl: string | null
+  scopes: string[]
+  clientIdHint?: string | null
+  savedAt?: string | null
+  savedBy?: string | null
+}
+```
+
+**SaveConnectorOAuthAppInput** (interface)
+```typescript
+interface SaveConnectorOAuthAppInput {
+  clientId: string
+  clientSecret?: string
+  scopes?: string[] | string
 }
 ```
 
@@ -16159,6 +16182,15 @@ Finish connecting: pass the connection id the sign-in returned. The server check
 **disconnectConnector**(collectionId: string,
     appId: string) → `Promise<`
 Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect
+
+**saveConnectorOAuthApp**(collectionId: string,
+    appId: string,
+    input: SaveConnectorOAuthAppInput) → `Promise<`
+Save the business's own OAuth app for a connector's provider: the client id and secret it registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting then signs in through it. The secret is sent to the sign-in service and never returned; leave it out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+
+**removeConnectorOAuthApp**(collectionId: string,
+    appId: string) → `Promise<`
+Remove the business's own OAuth app (and an account connected through it). DELETE /integrations/connectors/:appId/oauth-app
 
 **runConnectorStep**(collectionId: string,
     appId: string,

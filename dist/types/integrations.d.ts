@@ -322,6 +322,38 @@ export interface InstalledConnector {
         set: boolean;
         hint?: string | null;
     }>;
+    /** For a connector that signs in with OAuth: which app signs people in. Absent otherwise. */
+    oauthApp?: ConnectorOAuthApp;
+}
+/**
+ * Which OAuth app signs people in to a connector's provider. A provider only issues sign-ins to an app
+ * registered with it:
+ * - `own`: the business's own app (client id + secret it registered with the provider, saved with
+ *   `saveConnectorOAuthApp`). Wins over SmartLinks' app.
+ * - `platform`: SmartLinks' own app for the provider.
+ * - `none`: connecting needs the business's own app first; register one with the provider using
+ *   `redirectUrl`, then save it. `startConnectorConnect` answers 409 `OAUTH_APP_REQUIRED` until then.
+ */
+export interface ConnectorOAuthApp {
+    source: 'own' | 'platform' | 'none';
+    /** The provider, e.g. 'xero'. */
+    provider: string;
+    /** The redirect (callback) address to register with the provider. */
+    redirectUrl: string | null;
+    /** The scopes sign-in asks for (the business's own, else the connector's). */
+    scopes: string[];
+    /** A masked hint of the saved client id (own apps only). Never the secret. */
+    clientIdHint?: string | null;
+    savedAt?: string | null;
+    savedBy?: string | null;
+}
+/** The business's own OAuth app for a connector's provider. */
+export interface SaveConnectorOAuthAppInput {
+    clientId: string;
+    /** Needed the first time; leave out later to keep the saved one. Never returned. */
+    clientSecret?: string;
+    /** Scopes to ask for; defaults to the connector's. A list or a comma/space separated string. */
+    scopes?: string[] | string;
 }
 /**
  * A session to open the provider's sign-in with, for a connector whose `connection.auth.method` is

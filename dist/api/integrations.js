@@ -212,6 +212,24 @@ export var integrations;
     }
     integrations.disconnectConnector = disconnectConnector;
     /**
+     * Save the business's own OAuth app for a connector's provider: the client id and secret it
+     * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+     * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+     * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+     */
+    async function saveConnectorOAuthApp(collectionId, appId, input) {
+        return put(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`, input);
+    }
+    integrations.saveConnectorOAuthApp = saveConnectorOAuthApp;
+    /**
+     * Remove the business's own OAuth app (and an account connected through it).
+     * DELETE /integrations/connectors/:appId/oauth-app
+     */
+    async function removeConnectorOAuthApp(collectionId, appId) {
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`);
+    }
+    integrations.removeConnectorOAuthApp = removeConnectorOAuthApp;
+    /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →
      * ConnectorShapeResult and `serialize` ({ documents }) → ConnectorSerializeResult.

@@ -30,6 +30,8 @@ import type {
   SaveConnectorInstallationInput,
   ConnectorConsoleStep,
   ConnectorConnectSession,
+  ConnectorOAuthApp,
+  SaveConnectorOAuthAppInput,
   FailedRecordList,
   FlowHealth,
   IntegrationHealth,
@@ -266,6 +268,31 @@ export namespace integrations {
     appId: string
   ): Promise<{ installation: InstalledConnector['installation'] }> {
     return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`)
+  }
+
+  /**
+   * Save the business's own OAuth app for a connector's provider: the client id and secret it
+   * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+   * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+   * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+   */
+  export async function saveConnectorOAuthApp(
+    collectionId: string,
+    appId: string,
+    input: SaveConnectorOAuthAppInput
+  ): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }> {
+    return put(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`, input)
+  }
+
+  /**
+   * Remove the business's own OAuth app (and an account connected through it).
+   * DELETE /integrations/connectors/:appId/oauth-app
+   */
+  export async function removeConnectorOAuthApp(
+    collectionId: string,
+    appId: string
+  ): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }> {
+    return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`)
   }
 
   /**

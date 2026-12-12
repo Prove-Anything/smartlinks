@@ -1,4 +1,4 @@
-import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, FlowList, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypesResponse, FlowRun, ListRunsQuery, RunList, ListRunItemsQuery, RunItemList, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, ConnectorConnectSession, FailedRecordList, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
+import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, FlowList, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypesResponse, FlowRun, ListRunsQuery, RunList, ListRunItemsQuery, RunItemList, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, FailedRecordList, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 export declare namespace integrations {
     /** List flows in a collection. GET /integrations/flows */
     function listFlows(collectionId: string, query?: ListFlowsQuery): Promise<FlowList>;
@@ -113,6 +113,24 @@ export declare namespace integrations {
     /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
     function disconnectConnector(collectionId: string, appId: string): Promise<{
         installation: InstalledConnector['installation'];
+    }>;
+    /**
+     * Save the business's own OAuth app for a connector's provider: the client id and secret it
+     * registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`). Connecting
+     * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
+     * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
+     */
+    function saveConnectorOAuthApp(collectionId: string, appId: string, input: SaveConnectorOAuthAppInput): Promise<{
+        installation: InstalledConnector['installation'];
+        oauthApp: ConnectorOAuthApp;
+    }>;
+    /**
+     * Remove the business's own OAuth app (and an account connected through it).
+     * DELETE /integrations/connectors/:appId/oauth-app
+     */
+    function removeConnectorOAuthApp(collectionId: string, appId: string): Promise<{
+        installation: InstalledConnector['installation'];
+        oauthApp: ConnectorOAuthApp;
     }>;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
