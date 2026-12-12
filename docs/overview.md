@@ -186,29 +186,30 @@ SmartLinks apps do **not** implement their own authentication. The parent platfo
 
 ## Data Storage Patterns
 
-### ⚠️ Critical: Admin Mode Flag
+### ⚠️ Critical: Admin Reads Are in `.admin`
 
-**When building admin interfaces, you MUST pass `admin: true` in API options.**
+**When building admin interfaces, read through the `.admin` calls: `SL.appConfiguration.admin.getConfig`, `admin.getWidgetInstance`, `admin.listWidgetInstances`, `admin.listData`, `admin.getDataItem`.**
 
-Without this flag, API calls use the public endpoint and will fail to write data:
+The plain calls are the public reads: they leave out the config's `admin` block and anything the public can't see. Writes (`setConfig`, `removeConfig`, `setDataItem`, `removeDataItem`) always go as the business — there is no flag to pass:
 
 ```typescript
-// ❌ WRONG — will fail in admin interface
+// ❌ WRONG in an admin interface — the public read, without the admin block
+const config = await SL.appConfiguration.getConfig({ collectionId, appId });
+
+// ✅ CORRECT — the admin read
+const config = await SL.appConfiguration.admin.getConfig({ collectionId, appId });
+
+// Writes always go as the business
 await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig });
-
-// ✅ CORRECT — include admin: true
-await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig, admin: true });
 ```
-
-This applies to all write operations: `setConfig`, `setDataItem`, `updateDataItem`, etc.
 
 ### Endpoint Auth vs Data Visibility
 
-`admin: true` is an endpoint selector, not a privacy marker.
+`appConfiguration.admin` is an endpoint selector, not a privacy marker.
 
-- It tells the SDK to call the admin endpoint.
-- It allows writes and admin reads.
-- It does **not** mean every root-level field you save becomes admin-only.
+- Its calls go to the admin endpoint and return the admin reads.
+- Writes always go as the business.
+- Saving as the business does **not** mean every root-level field you save becomes admin-only.
 
 For `appConfiguration` config blobs and `collections.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
 
@@ -216,7 +217,6 @@ For `appConfiguration` config blobs and `collections.getSettings()` groups, root
 await SL.appConfiguration.setConfig({
   collectionId,
   appId,
-  admin: true,
   config: {
     publicLabel: 'Warranty Portal',
     color: '#B68C2A',
@@ -431,7 +431,7 @@ The SmartLinks SDK is organised into namespaces. See `docs/API_SUMMARY.md` for t
 
 ❌ **Don't use external AI services** — Use SmartLinks AI via `SL.ai`, not OpenAI/Anthropic/Lovable Cloud AI directly
 
-❌ **Don't forget `admin: true`** — All admin write operations require this flag
+❌ **Don't read with the public call in admin screens** — Admin reads are `SL.appConfiguration.admin.getConfig` and the other `.admin` calls
 
 ---
 
@@ -463,9 +463,8 @@ const isAdmin = account?.admin === true;
 ```typescript
 await SL.appConfiguration.setConfig({
   collectionId, appId,
-  config: { myKey: 'myValue' },
-  admin: true  // Required!
-});
+  config: { myKey: 'myValue' }
+});  // always saves as the business
 ```
 
 ### Handle Dark Mode + Theming

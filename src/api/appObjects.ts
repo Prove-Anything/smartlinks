@@ -51,7 +51,7 @@ export namespace app {
  */
 export namespace options {
   /**
-   * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`admin: true`)
+   * `source` = `type:<record type or declared type id>` | `list:<list id>`. Admins (`app.options.admin.get`)
    * see every entry; the public API lists public records and lists the app declares public. Hold on
    * to `version` and pass it back to get `{ unchanged: true }` when nothing changed.
    *
@@ -61,7 +61,7 @@ export namespace options {
    *
    * @example
    * ```typescript
-   * const res = await app.options.get(collectionId, appId, 'type:machine', { admin: true, limit: 200 })
+   * const res = await app.options.admin.get(collectionId, appId, 'type:machine', { limit: 200 })
    * if (!res.unchanged) { options = res.items; version = res.version }
    *
    * // A type too large to send whole: search it
@@ -72,9 +72,12 @@ export namespace options {
     collectionId: string,
     appId: string,
     source: string,
-    opts: ListOptions & { q?: string; version?: string; admin?: boolean } = {},
+    opts: ListOptions & { q?: string; version?: string } = {},
   ): Promise<import('../types/appOptions').AppOptionsList> {
-    const zone = opts.admin ? 'admin' : 'public'
+    return optionsVia('public', collectionId, appId, source, opts)
+  }
+
+  function optionsVia(zone: 'public' | 'admin', collectionId: string, appId: string, source: string, opts: ListOptions & { q?: string; version?: string }): Promise<import('../types/appOptions').AppOptionsList> {
     const query = listQuery({ q: opts.q, version: opts.version, limit: opts.limit, cursor: opts.cursor })
     return request(`/${zone}/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/options/${encodeURIComponent(source)}${query}`)
   }
@@ -90,6 +93,19 @@ export namespace options {
     values: import('../types/appOptions').AppOptionValueInput[],
   ): Promise<import('../types/appOptions').AppOptionsResponse> {
     return put(`/admin/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/options/${encodeURIComponent(`list:${listId}`)}`, { values })
+  }
+
+  /** The business's reads of value lists: every value, retired ones included. */
+  export namespace admin {
+    /** A value list as the business sees it. Takes what {@link get} takes. */
+    export async function get(
+      collectionId: string,
+      appId: string,
+      source: string,
+      opts: ListOptions & { q?: string; version?: string } = {},
+    ): Promise<import('../types/appOptions').AppOptionsList> {
+      return optionsVia('admin', collectionId, appId, source, opts)
+    }
   }
 }
 

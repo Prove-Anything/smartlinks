@@ -177,13 +177,13 @@
   },
   {
    "rule": "few-arguments",
-   "name": "functions.call",
+   "name": "functions.admin.call",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "functions.callAdmin",
+   "name": "functions.call",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -240,6 +240,12 @@
    "name": "utils.zonedToUtc",
    "status": "allowed",
    "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "app.options.admin.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
   },
   {
    "rule": "get-returns-one",
@@ -471,6 +477,36 @@
   },
   {
    "rule": "ids-positional",
+   "name": "appConfiguration.admin.getConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.admin.getDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.admin.getWidgetInstance",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.admin.listData",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.admin.listWidgetInstances",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
    "name": "appConfiguration.getConfig",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -531,6 +567,12 @@
   },
   {
    "rule": "ids-positional",
+   "name": "assets.admin.createResumableUpload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
    "name": "assets.admin.list",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -544,6 +586,18 @@
   {
    "rule": "ids-positional",
    "name": "assets.admin.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "assets.admin.upload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "assets.admin.uploadFromUrl",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -684,90 +738,6 @@
    "name": "utils.validateCondition",
    "status": "allowed",
    "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "app.options.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.getConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.getDataItem",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.getWidgetInstance",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.listData",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.listWidgetInstances",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.removeConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.removeDataItem",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.setConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "appConfiguration.setDataItem",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "assets.createResumableUpload",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "assets.upload",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "assets.uploadFromUrl",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-admin-flag",
-   "name": "functions.callAdmin",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "plural-namespace",

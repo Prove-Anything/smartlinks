@@ -71,7 +71,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.deepEqual(resolved.context, { productId: 'p1' })
 
     answer = { items: [{ id: 'm1', label: 'Mixer', active: true, order: 1 }], nextCursor: null, count: 1, version: 'v2', mode: 'all' }
-    const options = await app.options.get('c1', 'ops', 'type:machine', { admin: true, version: 'v1' })
+    const options = await app.options.admin.get('c1', 'ops', 'type:machine', { version: 'v1' })
     assert.equal(path(), '/admin/collection/c1/app/ops/options/type%3Amachine?version=v1')
     if (options.unchanged) assert.fail('expected the entries')
     assert.equal(options.items[0].label, 'Mixer')

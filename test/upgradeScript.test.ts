@@ -416,4 +416,46 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(again.files.length, 0)
     assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 2)
   })
+
+  test('the admin option: `admin: true` in an options object is the twin in `.admin`, a write only the business makes just loses it, and untyped options are left to a person', async () => {
+    const { work } = await run({ 'src/ao.ts': [
+      "import { appConfiguration, assets, app, functions } from '@proveanything/smartlinks'",
+      "export async function f(c: string, a: string, file: any, opts: any, typed: { appId: string }) {",
+      "  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: true })",
+      "  await appConfiguration.getConfig({ collectionId: c, appId: a, admin: false })",
+      "  await appConfiguration.getConfig({ collectionId: c, appId: a })",
+      "  await appConfiguration.setConfig({ collectionId: c, appId: a, admin: true, config: {} })",
+      "  await appConfiguration.listData({ admin: true, collectionId: c, appId: a, limit: 5 })",
+      "  await assets.upload({ file, scope: { type: 'collection', collectionId: c }, admin: true })",
+      "  await app.options.get(c, a, 'type:machine', { admin: true, limit: 200 })",
+      "  await functions.callAdmin(c, 'sync', {})",
+      "  await appConfiguration.getConfig(opts)",
+      "  await appConfiguration.getConfig(typed)",
+      "}",
+      "",
+    ].join('\n') })
+    assert.equal(read('src/ao.ts'), [
+      "import { appConfiguration, assets, app, functions } from '@proveanything/smartlinks'",
+      "export async function f(c: string, a: string, file: any, opts: any, typed: { appId: string }) {",
+      "  await appConfiguration.admin.getConfig({ collectionId: c, appId: a })",
+      "  await appConfiguration.getConfig({ collectionId: c, appId: a })",
+      "  await appConfiguration.getConfig({ collectionId: c, appId: a })",
+      "  await appConfiguration.setConfig({ collectionId: c, appId: a, config: {} })",
+      "  await appConfiguration.admin.listData({ collectionId: c, appId: a, limit: 5 })",
+      "  await assets.admin.upload({ file, scope: { type: 'collection', collectionId: c } })",
+      "  await app.options.admin.get(c, a, 'type:machine', { limit: 200 })",
+      "  await functions.admin.call(c, 'sync', {})",
+      "  await appConfiguration.getConfig(opts)",
+      "  await appConfiguration.getConfig(typed)",
+      "}",
+      "",
+    ].join('\n'))
+    // opts is `any`, so it might carry `admin`; `typed` can't.
+    assert.deepEqual(work.filter((w) => w.kind === 'by-hand').map((w) => [w.name, w.line]), [['appConfiguration.getConfig', 11]])
+    const once = read('src/ao.ts')
+    const { upgradeApp } = await load
+    const again = upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/ao.ts'), once)
+    assert.equal(again.work.filter((w: any) => w.kind === 'by-hand').length, 1)
+  })
 })

@@ -95,8 +95,8 @@ that aren't checked are never checked.
 
 ```ts
 // In any screen
-const res = await SL.app.options.get(collectionId, appId, 'type:accord.machine', { admin: true })
-const res = await SL.app.options.get(collectionId, appId, 'list:hold-reasons', { admin: true })
+const res = await SL.app.options.admin.get(collectionId, appId, 'type:accord.machine')
+const res = await SL.app.options.admin.get(collectionId, appId, 'list:hold-reasons')
 // → { items: [{ id, label, sublabel?, active, order }], nextCursor: null, version, mode: 'all' }
 
 // In server code (needs sl:records:read)
@@ -112,7 +112,7 @@ await ctx.sl.appOptions.get('list:hold-reasons')
   `version` and pass it back (`{ version }`); if nothing changed you get `{ unchanged: true, version }`.
 - **Large types.** A type with more than 2,000 entries answers `mode: 'search'` with no items; pass
   `q` and it answers the first 50 whose label contains it.
-- **Who sees what.** `admin: true` (the admin API) lists everything. The public API lists public
+- **Who sees what.** `app.options.admin.get` (the admin API) lists everything. `app.options.get` (the public API) lists public
   records, and lists declared `public`.
 
 ## Every record of a type, with its data

@@ -151,8 +151,7 @@ await appConfiguration.setConfig({
       { title: 'Care Guide', params: { pageId: 'care-guide' } },
       { title: 'FAQ',        params: { pageId: 'faq' } },
     ]
-  },
-  admin: true
+  }
 });
 ```
 
@@ -257,11 +256,10 @@ async function syncDynamicLinks(collectionId: string, appId: string): Promise<vo
     .filter(p => p.deepLinkable)
     .map(p => ({ title: p.title, params: { pageId: p.slug } }));
 
-  const config = await appConfiguration.getConfig({ collectionId, appId, admin: true }) ?? {};
+  const config = await appConfiguration.admin.getConfig({ collectionId, appId }) ?? {};
   await appConfiguration.setConfig({
     collectionId, appId,
     config: { ...config, linkable: entries },
-    admin: true,
   });
 }
 ```
@@ -327,10 +325,9 @@ Apps **MUST** update `appConfig.linkable` whenever the set of dynamic navigable 
 For widget toolkits, that usually means syncing entries from your stored widget instance map:
 
 ```typescript
-const widgets = await SL.appConfiguration.listWidgetInstances({
+const widgets = await SL.appConfiguration.admin.listWidgetInstances({
   collectionId,
   appId: 'widget-toolkit',
-  admin: true,
 })
 
 const linkable = widgets.map(widget => ({
@@ -338,11 +335,10 @@ const linkable = widgets.map(widget => ({
   params: { widgetId: widget.id },
 }))
 
-const current = await SL.appConfiguration.getConfig({ collectionId, appId: 'widget-toolkit', admin: true }) ?? {}
+const current = await SL.appConfiguration.admin.getConfig({ collectionId, appId: 'widget-toolkit' }) ?? {}
 await SL.appConfiguration.setConfig({
   collectionId,
   appId: 'widget-toolkit',
-  admin: true,
   config: { ...current, linkable },
 })
 ```
@@ -368,10 +364,9 @@ async function syncLinkable(collectionId: string, appId: string): Promise<void> 
   // 2. Read the existing appConfig to preserve other keys
   let config: Record<string, unknown> = {};
   try {
-    config = await appConfiguration.getConfig({
+    config = await appConfiguration.admin.getConfig({
       collectionId,
       appId,
-      admin: true,
     }) ?? {};
   } catch {
     // Config may not exist yet on first run — that's fine
@@ -382,7 +377,6 @@ async function syncLinkable(collectionId: string, appId: string): Promise<void> 
     collectionId,
     appId,
     config: { ...config, linkable: entries },
-    admin: true,
   });
 }
 ```
@@ -400,7 +394,6 @@ await appConfiguration.setConfig({
   collectionId,
   appId,
   config: { ...config, linkable: [] },
-  admin: true,
 });
 ```
 
@@ -571,7 +564,7 @@ const linkable = galleryViews.map(view => ({
 }));
 
 await SL.appConfiguration.setConfig({
-  collectionId, appId: 'media-gallery', admin: true,
+  collectionId, appId: 'media-gallery',
   config: { ...current, linkable },
 });
 ```
@@ -632,14 +625,12 @@ If an app has no declared entries, the picker offers the `app` kind ("Open app �
 await SL.appConfiguration.setConfig({
   collectionId, appId,
   config: { ...config, ctaLink: linkTarget },
-  admin: true,
 });
 
 // ❌ Wrong — you've thrown away the kind, params, and context-injection
 await SL.appConfiguration.setConfig({
   collectionId, appId,
   config: { ...config, ctaUrl: resolvedUrl },
-  admin: true,
 });
 ```
 

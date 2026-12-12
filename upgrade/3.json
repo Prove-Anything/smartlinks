@@ -2070,6 +2070,13 @@
       "note": ""
     },
     {
+      "kind": "renamed",
+      "name": "functions.callAdmin",
+      "to": "functions.admin.call",
+      "mechanical": true,
+      "note": "The business's server functions are in `functions.admin`, like every other admin call."
+    },
+    {
       "kind": "admin",
       "name": "collections.get",
       "to": "collections.admin.get",
@@ -2340,6 +2347,118 @@
       "argument": 3,
       "of": 4,
       "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.getConfig",
+      "to": "appConfiguration.admin.getConfig",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.getWidgetInstance",
+      "to": "appConfiguration.admin.getWidgetInstance",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.listWidgetInstances",
+      "to": "appConfiguration.admin.listWidgetInstances",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.listData",
+      "to": "appConfiguration.admin.listData",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.getDataItem",
+      "to": "appConfiguration.admin.getDataItem",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "assets.upload",
+      "to": "assets.admin.upload",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "assets.uploadFromUrl",
+      "to": "assets.admin.uploadFromUrl",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "assets.createResumableUpload",
+      "to": "assets.admin.createResumableUpload",
+      "argument": 0,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "app.options.get",
+      "to": "app.options.admin.get",
+      "argument": 3,
+      "property": "admin",
+      "mechanical": true
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.setConfig",
+      "to": "appConfiguration.setConfig",
+      "argument": 0,
+      "property": "admin",
+      "adminOnly": true,
+      "mechanical": true,
+      "note": "Only the business can write or delete app configuration, so the option went: the call always goes as the business."
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.removeConfig",
+      "to": "appConfiguration.removeConfig",
+      "argument": 0,
+      "property": "admin",
+      "adminOnly": true,
+      "mechanical": true,
+      "note": "Only the business can write or delete app configuration, so the option went: the call always goes as the business."
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.setDataItem",
+      "to": "appConfiguration.setDataItem",
+      "argument": 0,
+      "property": "admin",
+      "adminOnly": true,
+      "mechanical": true,
+      "note": "Only the business can write or delete app configuration, so the option went: the call always goes as the business."
+    },
+    {
+      "kind": "admin",
+      "name": "appConfiguration.removeDataItem",
+      "to": "appConfiguration.removeDataItem",
+      "argument": 0,
+      "property": "admin",
+      "adminOnly": true,
+      "mechanical": true,
+      "note": "Only the business can write or delete app configuration, so the option went: the call always goes as the business."
     },
     {
       "kind": "removed",

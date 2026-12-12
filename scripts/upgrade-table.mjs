@@ -43,9 +43,13 @@ function names() {
 
 function admin() {
   const all = rows('admin')
-  const out = [`${all.length} functions. \`smartlinks-upgrade --write\` moves a call that passes \`true\`.`, '',
+  const out = [`${all.length} functions. \`smartlinks-upgrade --write\` moves a call that passes \`true\`, as an argument or as \`admin: true\` in its options.`, '',
     '| SDK 2, with `true` | SDK 3 |', '|---|---|']
-  for (const c of all) out.push(`| ${code(c.name)} | ${code(c.to)} |`)
+  for (const c of all) {
+    const from = c.property ? `${c.name}({ …, ${c.property}: true })` : c.name
+    const to = c.adminOnly ? `${c.name}({ … })` : c.to
+    out.push(`| ${code(from)} | ${code(to)}${c.adminOnly ? ' (always the business)' : ''} |`)
+  }
   return out
 }
 

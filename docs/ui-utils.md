@@ -43,8 +43,8 @@ import '@proveanything/smartlinks-utils-ui/styles.css';
 Components inherit your shadcn-compatible CSS variables (`--primary`,
 `--background`, `--border`, …) — no extra theming required.
 
-> **Admin-only.** Every component in this package calls the SDK with
-> `admin: true` somewhere (save, upload, etc.). Never import it from a
+> **Admin-only.** Every component in this package makes admin SDK calls
+> somewhere (save, upload, etc.). Never import it from a
 > public widget or from `MobileAdminContainer`.
 
 ## What's in the box

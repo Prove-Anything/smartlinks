@@ -112,7 +112,7 @@ export namespace functions {
    * `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`.
    * Every HTTP method the function declares works there, with the raw body for signature checks.
    * Pass the collection (or its siteHost). This address is for public/integration calls; signed-in
-   * calls from your app keep using {@link call} / {@link callAdmin}, so the user's SmartLinks session
+   * calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session
    * never goes to a tenant hostname.
    *
    * @example
@@ -154,18 +154,6 @@ export namespace functions {
     return post<T>(fnPath('public', collectionId, name, opts), body)
   }
 
-  /**
-   * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
-   * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
-   */
-  export async function callAdmin<T = FunctionCallResult>(
-    collectionId: string,
-    name: string,
-    body: Record<string, any> = {},
-    opts: FunctionCallOptions = {}
-  ): Promise<T> {
-    return post<T>(fnPath('admin', collectionId, name, opts), body)
-  }
 
   /**
    * List the public functions available for a collection (discovery). Scoped to one app when an
@@ -176,5 +164,21 @@ export namespace functions {
     const app = opts.appId ?? getAppContext()
     const ch = app ? resolveFunctionChannel(opts, app) : undefined
     return request<FunctionListResponse>(withPreviewPass(`${appBase('public', collectionId, opts)}/functions`, ch, app))
+  }
+
+  /** The business's server functions: surface `'admin'`, called with an admin session. */
+  export namespace admin {
+    /**
+     * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
+     * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
+     */
+    export async function call<T = FunctionCallResult>(
+      collectionId: string,
+      name: string,
+      body: Record<string, any> = {},
+      opts: FunctionCallOptions = {}
+    ): Promise<T> {
+      return post<T>(fnPath('admin', collectionId, name, opts), body)
+    }
   }
 }

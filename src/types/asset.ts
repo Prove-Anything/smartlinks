@@ -160,8 +160,6 @@ export interface UploadAssetOptions {
   /** Optional: App ID for scoping to a specific microapp */
   appId?: string
 
-  /** Optional: Upload via admin route instead of public */
-  admin?: boolean
 
   /** Optional: Abort the in-flight upload (browser fetch/XHR only) */
   signal?: AbortSignal
@@ -190,8 +188,6 @@ export interface UploadFromUrlOptions {
   /** Optional: App ID for scoping to a specific microapp */
   appId?: string
   
-  /** Optional: Upload via admin route instead of public */
-  admin?: boolean
 }
 
 /** `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
@@ -351,8 +347,6 @@ export interface CreateResumableUploadOptions {
   name?: string
   metadata?: Record<string, any>
   appId?: string
-  /** Upload via admin route (default) or, when set, the public token route. */
-  admin?: boolean
   /**
    * Upload token id (from {@link requestUploadToken}) for public/unauthenticated
    * uploads. When provided, the public resumable route is used.

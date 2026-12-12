@@ -514,6 +514,7 @@ every call keeps its name and arguments, and `smartlinks-upgrade` renames them, 
 | `wallet.status` | `walletPasses.status` |  |
 | `wallet.update` | `walletPasses.update` |  |
 | `wallet.voidPass` | `walletPasses.voidPass` |  |
+| `functions.callAdmin` | `functions.admin.call` | The business's server functions are in `functions.admin`, like every other admin call. |
 
 **Removed** (no like-for-like call):
 
@@ -624,12 +625,19 @@ await app.records.admin.list(collectionId, appId, params)  // the business's own
   [Options that went](#options-that-went).
 - The business's asset calls moved the same way: `asset.listAdmin` is `asset.admin.list`, and
   `getAdmin`, `updateAdmin`, `removeAdmin` and `restoreAdmin` likewise.
+- The same goes for `admin: true` inside an options object: `appConfiguration.getConfig({ …, admin: true })`
+  is `appConfiguration.admin.getConfig({ … })`, and likewise `getWidgetInstance`, `listWidgetInstances`,
+  `listData`, `getDataItem`, `assets.upload`, `assets.uploadFromUrl`, `assets.createResumableUpload` and
+  `app.options.get`. Writing and deleting app configuration (`setConfig`, `removeConfig`, `setDataItem`,
+  `removeDataItem`) is only ever the business's, so there the option just went. Options built elsewhere
+  (`getConfig(opts)`) are listed when their type could carry `admin`.
+- `functions.callAdmin` is `functions.admin.call`.
 - An app that uses `@proveanything/smartlinks-utils-ui` needs 2.0.15 or later: older versions pass the
   flag, so on SDK 3 their admin screens would make public calls. `smartlinks-upgrade` names an older one
   under "Packages to update first".
 
 <!-- upgrade-table:admin:start -->
-34 functions. `smartlinks-upgrade --write` moves a call that passes `true`.
+47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.
 
 | SDK 2, with `true` | SDK 3 |
 |---|---|
@@ -667,6 +675,19 @@ await app.records.admin.list(collectionId, appId, params)  // the business's own
 | `bookings.freebusy` | `bookings.admin.freebusy` |
 | `bookings.slots.list` | `bookings.slots.admin.list` |
 | `bookings.slots.get` | `bookings.slots.admin.get` |
+| `appConfiguration.getConfig({ …, admin: true })` | `appConfiguration.admin.getConfig` |
+| `appConfiguration.getWidgetInstance({ …, admin: true })` | `appConfiguration.admin.getWidgetInstance` |
+| `appConfiguration.listWidgetInstances({ …, admin: true })` | `appConfiguration.admin.listWidgetInstances` |
+| `appConfiguration.listData({ …, admin: true })` | `appConfiguration.admin.listData` |
+| `appConfiguration.getDataItem({ …, admin: true })` | `appConfiguration.admin.getDataItem` |
+| `assets.upload({ …, admin: true })` | `assets.admin.upload` |
+| `assets.uploadFromUrl({ …, admin: true })` | `assets.admin.uploadFromUrl` |
+| `assets.createResumableUpload({ …, admin: true })` | `assets.admin.createResumableUpload` |
+| `app.options.get({ …, admin: true })` | `app.options.admin.get` |
+| `appConfiguration.setConfig({ …, admin: true })` | `appConfiguration.setConfig({ … })` (always the business) |
+| `appConfiguration.removeConfig({ …, admin: true })` | `appConfiguration.removeConfig({ … })` (always the business) |
+| `appConfiguration.setDataItem({ …, admin: true })` | `appConfiguration.setDataItem({ … })` (always the business) |
+| `appConfiguration.removeDataItem({ …, admin: true })` | `appConfiguration.removeDataItem({ … })` (always the business) |
 <!-- upgrade-table:admin:end -->
 
 ## Options that went

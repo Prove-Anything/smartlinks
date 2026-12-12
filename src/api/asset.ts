@@ -74,7 +74,11 @@ export namespace assets {
    * @throws AssetUploadError if upload fails
    */
   export async function upload(options: UploadAssetOptions): Promise<Asset> {
-    const base = buildScopeBase(options.scope, !!options.admin)
+    return uploadVia(options, false)
+  }
+
+  async function uploadVia(options: UploadAssetOptions, isAdmin: boolean): Promise<Asset> {
+    const base = buildScopeBase(options.scope, isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
       const qp = new URLSearchParams({ appId: options.appId })
@@ -182,7 +186,11 @@ export namespace assets {
    * ```
    */
   export async function uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset> {
-    const base = buildScopeBase(options.scope, !!options.admin)
+    return uploadFromUrlVia(options, false)
+  }
+
+  async function uploadFromUrlVia(options: UploadFromUrlOptions, isAdmin: boolean): Promise<Asset> {
+    const base = buildScopeBase(options.scope, isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
       const qp = new URLSearchParams({ appId: options.appId })
@@ -601,7 +609,7 @@ export namespace assets {
     }
   }
 
-  function resumableBasePath(opts: { admin?: boolean; token?: string; collectionId: string }): string {
+  function resumableBasePath(opts: { admin: boolean; token?: string; collectionId: string }): string {
     const prefix = (opts.admin && !opts.token) ? '/admin' : '/public'
     return `${prefix}/collection/${encodeURIComponent(opts.collectionId)}/asset/resumable`
   }
@@ -619,7 +627,11 @@ export namespace assets {
    * ```
    */
   export async function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle> {
-    const { file, scope, name, appId, token, admin } = options
+    return createResumableUploadVia(options, false)
+  }
+
+  async function createResumableUploadVia(options: CreateResumableUploadOptions, admin: boolean): Promise<ResumableUploadHandle> {
+    const { file, scope, name, appId, token } = options
     const base = resumableBasePath({ admin, token, collectionId: scope.collectionId })
 
     const startBody: Record<string, any> = {
@@ -664,6 +676,21 @@ export namespace assets {
 
   /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
   export namespace admin {
+    /** Upload a file as the business (the admin route). Takes what {@link upload} takes. */
+    export async function upload(options: UploadAssetOptions): Promise<Asset> {
+      return uploadVia(options, true)
+    }
+
+    /** Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes. */
+    export async function uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset> {
+      return uploadFromUrlVia(options, true)
+    }
+
+    /** Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes. */
+    export async function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle> {
+      return createResumableUploadVia(options, true)
+    }
+
     /**
      * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
      * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`

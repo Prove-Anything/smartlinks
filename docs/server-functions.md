@@ -242,7 +242,7 @@ From a page/UI, invoke an `http`-trigger function with the SDK — no manual fet
 // public function (runs on the caller's authority — signed-in owner, else public):
 const res = await SL.functions.call(collectionId, 'increment', { /* becomes event.body */ })
 // admin surface (needs an admin session):
-const res = await SL.functions.callAdmin(collectionId, 'recomputeTotals', { … })
+const res = await SL.functions.admin.call(collectionId, 'recomputeTotals', { … })
 ```
 
 `res` is whatever your handler returns. See the `edge-function-test` example for a full page +
@@ -464,7 +464,7 @@ The same `toolbelt` works on `ai.agent.run` and `ai.publicClient.agentRun` (on t
 built-in wins, then earlier `appFunctions` sources win over later ones.
 
 > Directly (no model): every function is also callable deterministically — `SL.functions.call` /
-> `callAdmin` (above), the same way the built-in tools are callable via `SL.ai.tools.run`.
+> `SL.functions.admin.call` (above), the same way the built-in tools are callable via `SL.ai.tools.run`.
 
 ---
 

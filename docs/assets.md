@@ -325,6 +325,7 @@ if (saved) {
 namespace asset {
   createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>
   resumeUpload(handleId: string, file: File): Promise<ResumableUploadHandle>
+  admin.createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>  // admin route
 }
 
 interface CreateResumableUploadOptions {
@@ -335,7 +336,6 @@ interface CreateResumableUploadOptions {
   name?: string
   metadata?: Record<string, any>
   appId?: string
-  admin?: boolean          // admin route (default is the public route)
   token?: string           // upload token for public/unauthenticated uploads
   replaceAssetId?: string  // admin: replace this asset's file (any size) instead of creating a new asset
 }

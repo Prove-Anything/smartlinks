@@ -38,12 +38,6 @@ export type AppConfigOptions = {
   itemId?: string
   
   /**
-   * Use admin endpoints instead of public.
-   * This selects which endpoint is called; it does not by itself make root-level config fields private.
-   */
-  admin?: boolean
-  
-  /**
    * Configuration object for setConfig.
    * For admin-only values in app config, store them under a top-level `admin` object.
    * Public reads return the root config but omit `config.admin`.
@@ -60,8 +54,8 @@ function getWidgetsMap(config: any): Record<string, any> {
   return widgets as Record<string, any>
 }
 
-function buildAppPath(opts: AppConfigOptions, type: "config" | "data" | "dataItem"): string {
-  const base = opts.admin ? "admin" : "public"
+function buildAppPath(opts: AppConfigOptions, type: "config" | "data" | "dataItem", admin: boolean): string {
+  const base = admin ? "admin" : "public"
   let path = `/${base}`
 
   if (opts.collectionId) {
@@ -262,7 +256,6 @@ export namespace userAppData {
  *   appId: 'warranty-portal',
  *   collectionId: 'my-collection',
  *   productId: 'product-123',
- *   admin: true,
  *   config: { warrantyPeriod: 24 }
  * });
  * 
@@ -279,7 +272,7 @@ export namespace appConfiguration {
   * Get app configuration for a collection/product scope.
   * Public reads return the public view of the config. If the stored config contains a
   * top-level `admin` object, that block is omitted from public responses and included
-  * when `opts.admin === true`.
+  * when read with `appConfiguration.admin.getConfig`.
    * 
    * @param opts - Configuration options including appId and scope (collectionId, productId, etc.)
    * @returns The configuration object
@@ -293,8 +286,7 @@ export namespace appConfiguration {
    * ```
    */
   export async function getConfig<T = any>(opts: AppConfigOptions): Promise<T> {
-    const path = buildAppPath(opts, "config")
-    return request<T>(path)
+    return request<T>(buildAppPath(opts, "config", false))
   }
 
   /**
@@ -316,13 +308,20 @@ export namespace appConfiguration {
   export async function getWidgetInstance<TWidget = any>(
     opts: GetWidgetInstanceOptions
   ): Promise<WidgetInstance<TWidget>> {
-    const { widgetId, ...configOpts } = opts
-    const config = await getConfig(configOpts)
+    return widgetInstanceOf<TWidget>(opts, await getConfig(widgetScope(opts)))
+  }
+
+  function widgetScope(opts: Omit<GetWidgetInstanceOptions, 'widgetId'> & { widgetId?: string }): AppConfigOptions {
+    const { widgetId: _widgetId, ...configOpts } = opts
+    return configOpts
+  }
+
+  function widgetInstanceOf<TWidget>(opts: GetWidgetInstanceOptions, config: any): WidgetInstance<TWidget> {
     const widgets = getWidgetsMap(config)
-    const instance = widgets[widgetId]
+    const instance = widgets[opts.widgetId]
 
     if (!instance || typeof instance !== 'object' || Array.isArray(instance)) {
-      throw new Error(`Widget instance \"${widgetId}\" not found for app \"${opts.appId}\"`)
+      throw new Error(`Widget instance \"${opts.widgetId}\" not found for app \"${opts.appId}\"`)
     }
 
     return instance as WidgetInstance<TWidget>
@@ -346,7 +345,10 @@ export namespace appConfiguration {
   export async function listWidgetInstances(
     opts: Omit<GetWidgetInstanceOptions, 'widgetId'>
   ): Promise<WidgetInstanceSummary[]> {
-    const config = await getConfig(opts)
+    return widgetSummaries(await getConfig(opts))
+  }
+
+  function widgetSummaries(config: any): WidgetInstanceSummary[] {
     const widgets = getWidgetsMap(config)
 
     return Object.entries(widgets).map(([id, instance]) => {
@@ -384,13 +386,12 @@ export namespace appConfiguration {
    * await appConfiguration.setConfig({
    *   appId: 'warranty-portal',
    *   collectionId: 'my-collection',
-   *   admin: true,
    *   config: { warrantyPeriod: 24, supportEmail: 'support@example.com' }
    * });
    * ```
    */
   export async function setConfig<T = any>(opts: AppConfigOptions): Promise<T> {
-    const path = buildAppPath(opts, "config")
+    const path = buildAppPath(opts, "config", true)
     return post<T>(path, opts.config)
   }
 
@@ -405,12 +406,11 @@ export namespace appConfiguration {
    * await appConfiguration.removeConfig({
    *   appId: 'warranty-portal',
    *   collectionId: 'my-collection',
-   *   admin: true
    * });
    * ```
    */
   export async function removeConfig(opts: AppConfigOptions): Promise<Deleted> {
-    const path = buildAppPath(opts, "config")
+    const path = buildAppPath(opts, "config", true)
     return del<Deleted>(path)
   }
 
@@ -439,7 +439,7 @@ export namespace appConfiguration {
    * ```
    */
   export async function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>> {
-    const path = buildAppPath(opts, "data")
+    const path = buildAppPath(opts, "data", false)
     return request<ListResult<any>>(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`)
   }
 
@@ -465,7 +465,7 @@ export namespace appConfiguration {
    */
   export async function getDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
     if (!opts.itemId) throw new Error("itemId is required for getDataItem")
-    const path = buildAppPath(opts, "dataItem")
+    const path = buildAppPath(opts, "dataItem", false)
     return request<T>(path)
   }
 
@@ -489,13 +489,12 @@ export namespace appConfiguration {
    *   appId: 'product-docs',
    *   collectionId: 'my-collection',
    *   productId: 'product-123',
-   *   admin: true,
    *   data: { id: 'manual-1', title: 'User Manual', url: 'https://...' }
    * });
    * ```
    */
   export async function setDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
-    const path = buildAppPath(opts, "data")
+    const path = buildAppPath(opts, "data", true)
     return post<T>(path, opts.data)
   }
 
@@ -511,15 +510,48 @@ export namespace appConfiguration {
    *   appId: 'product-docs',
    *   collectionId: 'my-collection',
    *   productId: 'product-123',
-   *   admin: true,
    *   itemId: 'manual-1'
    * });
    * ```
    */
   export async function removeDataItem(opts: AppConfigOptions): Promise<Deleted> {
     if (!opts.itemId) throw new Error("itemId is required for removeDataItem")
-    const path = buildAppPath(opts, "dataItem")
+    const path = buildAppPath(opts, "dataItem", true)
     return del<Deleted>(path)
+  }
+
+  /**
+   * The business's reads of app configuration: the admin route, which also returns the config's `admin`
+   * block (left out of the public read) and data items the public can't see. Writing and deleting are always
+   * the business's: {@link setConfig}, {@link removeConfig}, {@link setDataItem}, {@link removeDataItem}.
+   */
+  export namespace admin {
+    /** The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. */
+    export async function getConfig<T = any>(opts: AppConfigOptions): Promise<T> {
+      return request<T>(buildAppPath(opts, "config", true))
+    }
+
+    /** One widget instance from the business's view of the config. Takes what the public call takes. */
+    export async function getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>> {
+      return widgetInstanceOf<TWidget>(opts, await getConfig(widgetScope(opts)))
+    }
+
+    /** Every widget instance in the business's view of the config. */
+    export async function listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]> {
+      return widgetSummaries(await getConfig(opts))
+    }
+
+    /** The app's data items as the business sees them. Takes what {@link listData} takes. */
+    export async function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>> {
+      const path = buildAppPath(opts, "data", true)
+      return request<ListResult<any>>(`${path}${listQuery({ limit: opts.limit, cursor: opts.cursor })}`)
+    }
+
+    /** One data item as the business sees it. Takes what {@link getDataItem} takes. */
+    export async function getDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
+      if (!opts.itemId) throw new Error("itemId is required for getDataItem")
+      return request<T>(buildAppPath(opts, "dataItem", true))
+    }
   }
 
   /**
@@ -612,7 +644,7 @@ export namespace appConfiguration {
    * after a mutation (e.g. after `entitlements-reconcile`).
    *
    * For admin-only data (`systemPrivate`), use
-   * `appConfiguration.getConfig({ collectionId, appId: 'appConfig', admin: true })`
+   * `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })`
    * directly — this endpoint is public-only and never returns it.
    *
    * See docs/appConfig.md for the full contract.

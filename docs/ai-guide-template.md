@@ -45,9 +45,8 @@ await SL.appConfiguration.setConfig({
   config: {
     appTitle: "User's chosen title",
     enableNotifications: false
-  },
-  admin: true  // REQUIRED for admin operations
-});
+  }
+});  // always saves as the business: needs admin access
 ```
 
 ### Post-Setup Verification
@@ -55,10 +54,9 @@ await SL.appConfiguration.setConfig({
 After saving, confirm by reading the config back:
 
 ```typescript
-const saved = await SL.appConfiguration.getConfig({
+const saved = await SL.appConfiguration.admin.getConfig({
   collectionId,
-  appId,
-  admin: true
+  appId
 });
 // Verify saved.appTitle and saved.enableNotifications match expectations
 ```
@@ -106,8 +104,7 @@ await SL.appConfiguration.setConfig({
   config: {
     appTitle: row.appTitle,
     enableNotifications: row.enableNotifications ?? false
-  },
-  admin: true
+  }
 });
 ```
 
@@ -188,20 +185,19 @@ To update a tunable setting:
 
 ```typescript
 // 1. Read current config
-const current = await SL.appConfiguration.getConfig({ collectionId, appId, admin: true });
+const current = await SL.appConfiguration.admin.getConfig({ collectionId, appId });
 
 // 2. Merge the change
 await SL.appConfiguration.setConfig({
   collectionId,
   appId,
-  config: { ...current, enableNotifications: true },
-  admin: true
+  config: { ...current, enableNotifications: true }
 });
 ```
 
 Important visibility rule for app settings:
 
-- `admin: true` means the SDK uses the admin endpoint.
+- `SL.appConfiguration.admin.getConfig` reads through the admin endpoint; `setConfig` always saves as the business.
 - It does not make every root field private.
 - If a value should only be visible to admins, put it under `config.admin`.
 
@@ -209,7 +205,6 @@ Important visibility rule for app settings:
 await SL.appConfiguration.setConfig({
   collectionId,
   appId,
-  admin: true,
   config: {
     enableNotifications: true,
     admin: {
@@ -249,7 +244,8 @@ Use interaction IDs that are defined via `SL.interactions.create(...)` for the c
 
 | Issue                 | Cause                      | Fix                                                   |
 | --------------------- | -------------------------- | ----------------------------------------------------- |
-| Config save fails     | Missing `admin: true` flag | Always include `admin: true` for admin operations     |
+| Config save fails     | Not signed in as an admin  | `setConfig` always saves as the business: use an account with admin access |
+| Admin settings missing on read | Read with public `getConfig` | Read with `SL.appConfiguration.admin.getConfig` |
 | Secret visible publicly | Saved secret at root level | Put confidential values under the top-level `admin` object |
 | Widget doesn't render | Missing required props     | Ensure `collectionId`, `appId`, and `SL` are provided |
 | Import skips rows     | Invalid `productId`        | Verify product IDs exist in the collection            |

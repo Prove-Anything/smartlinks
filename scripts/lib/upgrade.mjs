@@ -166,6 +166,12 @@ function analyseFile(ts, checker, sf, idx, rel) {
    * Such a call compiles whatever it does with the answer, so the type-check finishes the pass without it.
    */
   const isAny = (typeNode) => !!typeNode && typeNode.kind === ts.SyntaxKind.AnyKeyword
+  // Options built somewhere else: their type says whether they can carry `admin` (`any` might).
+  const carriesAdmin = (expr, prop) => {
+    const t = checker.getTypeAtLocation(expr)
+    if (!t || (t.flags & ts.TypeFlags.Any)) return true
+    return !!checker.getPropertyOfType(t, prop)
+  }
   const hiddenFromTypes = (node) => {
     for (let n = node; n; ) {
       if (ts.isAsExpression(n) && isAny(n.type)) return true
@@ -295,7 +301,40 @@ function analyseFile(ts, checker, sf, idx, rel) {
         // the plain function, which is the public one, as before. A flag the script can't read is left to a
         // person. Run again, a moved call is `x.admin.fn` and a plain one has no flag, so nothing changes twice.
         const adm = call && idx.admin.get(name)
-        if (adm && call.arguments.length > adm.argument) {
+        if (adm && adm.property && call.arguments.length > adm.argument) {
+          // The flag was `admin: true` in an options object. `true` is the twin in `.admin` (or, for a call
+          // only the business can make, the same call); `false` goes. Options built elsewhere: a person looks,
+          // unless their type shows they carry no `admin`.
+          const a = call.arguments[adm.argument]
+          const how = adm.adminOnly
+            ? `The \`admin\` option went: \`${name}\` always goes as the business now.`
+            : `The \`admin\` option went. Where these options set \`admin: true\`, call \`${adm.to}(…)\` without it; the plain \`${name}(…)\` is the public one.`
+          if (ts.isObjectLiteralExpression(a)) {
+            const props = [...a.properties]
+            const k = props.findIndex((pr) => (ts.isPropertyAssignment(pr) || ts.isShorthandPropertyAssignment(pr)) && pr.name && pr.name.getText(sf) === adm.property)
+            if (k >= 0) {
+              const pr = props[k]
+              const v = ts.isPropertyAssignment(pr) ? pr.initializer : null
+              const isTrue = v && v.kind === ts.SyntaxKind.TrueKeyword
+              const isFalse = v && (v.kind === ts.SyntaxKind.FalseKeyword || (ts.isIdentifier(v) && v.text === 'undefined') || ts.isVoidExpression(v))
+              if (isTrue || isFalse) {
+                if (k < props.length - 1) edits.push({ start: pr.getStart(sf), end: props[k + 1].getStart(sf), text: '' })
+                else if (k > 0) edits.push({ start: props[k - 1].getEnd(), end: pr.getEnd(), text: '' })
+                else edits.push({ start: pr.getStart(sf), end: pr.getEnd(), text: '' })
+                if (isTrue && !adm.adminOnly && ts.isPropertyAccessExpression(node)) {
+                  edits.push({ start: node.name.getStart(sf), end: node.name.getStart(sf), text: 'admin.' })
+                  name = adm.to
+                }
+              } else if (!markedAt(lineOf(node))) {
+                push('by-hand', node, name, { to: adm.to, note: how })
+              }
+            } else if (props.some((pr) => ts.isSpreadAssignment(pr) && carriesAdmin(pr.expression, adm.property)) && !markedAt(lineOf(node))) {
+              push('by-hand', node, name, { to: adm.to, note: how })
+            }
+          } else if (!adm.adminOnly && carriesAdmin(a, adm.property) && !markedAt(lineOf(node))) {
+            push('by-hand', node, name, { to: adm.to, note: how })
+          }
+        } else if (adm && !adm.property && call.arguments.length > adm.argument) {
           const args = call.arguments
           const a = args[adm.argument]
           const isTrue = a.kind === ts.SyntaxKind.TrueKeyword

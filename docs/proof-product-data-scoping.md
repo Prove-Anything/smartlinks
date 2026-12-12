@@ -221,7 +221,7 @@ The custom-field definitions that drive the editors above are stored on the
 settings API:
 
 ```ts
-// Read (admin: true required for admin-scoped fields to be returned)
+// Read (the admin read, `collection.admin.getSettings`, is required for admin-scoped fields to be returned)
 const productFields = await SL.collection.admin.getSettings(collectionId, 'productFields');
 const proofFields   = await SL.collection.admin.getSettings(collectionId, 'proofFields');
 

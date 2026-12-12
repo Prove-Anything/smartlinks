@@ -107,11 +107,11 @@ This data is scoped to specific collections, products, variants, or batches. It'
 
 If you need richer app-owned entities with querying, lifecycle, access zones, parent-child relationships, or workflow semantics, use [app-objects.md](app-objects.md) instead of forcing everything through `setDataItem`.
 
-### Critical: `admin: true` Controls the Endpoint, Not Field Privacy
+### Critical: `appConfiguration.admin` Picks the Endpoint, Not Field Privacy
 
 This is the part that often gets misunderstood by apps and AI tools:
 
-- `admin: true` means "call the admin endpoint".
+- `appConfiguration.admin.getConfig` (and the other `appConfiguration.admin` reads) means "call the admin endpoint". Writes (`setConfig`, `setDataItem`, …) always go as the business.
 - It does **not** mean "everything I wrote is now admin-only".
 - For app config and collection settings, root-level fields are usually part of the public payload.
 - If you need confidential values, store them under a top-level `admin` object.
@@ -123,7 +123,6 @@ Example for app config:
 await appConfiguration.setConfig({
   appId: 'warranty-portal',
   collectionId: 'my-collection',
-  admin: true,
   config: {
     theme: 'gold',
     supportEmail: 'support@example.com',
@@ -140,10 +139,9 @@ const publicView = await appConfiguration.getConfig({
 })
 // { theme: 'gold', supportEmail: 'support@example.com' }
 
-const adminView = await appConfiguration.getConfig({
+const adminView = await appConfiguration.admin.getConfig({
   appId: 'warranty-portal',
-  collectionId: 'my-collection',
-  admin: true
+  collectionId: 'my-collection'
 })
 // { theme: 'gold', supportEmail: 'support@example.com', admin: { ... } }
 ```
@@ -184,7 +182,6 @@ const collectionConfig = await appConfiguration.getConfig({
 await appConfiguration.setConfig({ 
   appId: 'warranty-portal', 
   collectionId: 'my-collection',
-  admin: true,
   config: { 
     warrantyPeriod: 24, 
     supportEmail: 'support@example.com' 
@@ -203,7 +200,6 @@ await appConfiguration.setDataItem({
   appId: 'product-docs', 
   collectionId: 'my-collection',
   productId: 'product-123',
-  admin: true,
   data: { 
     id: 'manual-1', 
     title: 'User Manual',

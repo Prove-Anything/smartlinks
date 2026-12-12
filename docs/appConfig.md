@@ -129,10 +129,9 @@ const cfgRaw = await SL.collection.getAppsConfig(collectionId);
 If you need it (admin surfaces), call the settings-group endpoint directly:
 
 ```ts
-const cfgAdmin = await SL.appConfiguration.getConfig({
+const cfgAdmin = await SL.appConfiguration.admin.getConfig({   // admin read: required for systemPrivate
   collectionId,
   appId: 'appConfig',            // group id
-  admin: true,                   // required for systemPrivate
 });
 ```
 
