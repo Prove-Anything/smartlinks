@@ -1,0 +1,1325 @@
+{
+ "about": "Exceptions to docs/conventions.md, checked by scripts/conventions.mjs. \"allowed\": right as it is, for the reason given. \"to-fix\": a known fault waiting on its family's decision. Run `npm run conventions` for the report.",
+ "entries": [
+  {
+   "rule": "few-arguments",
+   "name": "adminViews.postDestinations",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame, not an API call."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "adminViews.postNavigate",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame, not an API call."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "adminViews.postOpenResult",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame, not an API call."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.changeEmail",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.exchangeWhatsAppSession",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.linkedInLogin",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.login",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.mfaChallengeVerify",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.mfaRecoveryCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "authKit.verifyPhoneCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "cache.getOrFetch",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.addMember",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.assign",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.close",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.exportFile",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.importUids",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.instructions",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.next",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.recordTag",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.removeMember",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.resume",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.tags",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "claimSet.ranges.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "dpp.register",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "facets.getValue",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "facets.updateValue",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "functions.call",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "functions.callAdmin",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "functions.siteUrl",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "realtime.onChange",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "realtime.onStaffChange",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "secrets.put",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "shop.formatMoney",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "utils.formatMinor",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "utils.openIntervals",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "utils.withinSchedule",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "few-arguments",
+   "name": "utils.zonedToUtc",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "app.options.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "batch.getSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "collection.getSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "integrations.getHealth",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "products.getSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "get-returns-one",
+   "name": "variant.getSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "adminViews.recordMenu",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "adminViews.trail",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.createTag",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.importTags",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.addMember",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.assign",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.close",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.exportFile",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.importUids",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.instructions",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.next",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.recordTag",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.removeMember",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.resume",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.tags",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.ranges.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "claimSet.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "dpp.register",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-first",
+   "name": "dpp.tasks.refresh",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "adminViews.openApp",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.configure",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.trackCollection",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.trackLinkClick",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.trackPageView",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.trackTag",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.browser.trackTagScan",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.collection.track",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "analytics.tag.track",
+   "status": "allowed",
+   "reason": "An analytics event: the ids in it are the event's data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.getConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.getDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.getWidgetInstance",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.listData",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.listWidgetInstances",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.removeConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.removeDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.resolveFeature",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.setConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "appConfiguration.setDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.admin.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.admin.remove",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.admin.update",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.bulkDelete",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.createResumableUpload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.list",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.publicUploadWithToken",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.remove",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.replaceFile",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.requestUploadToken",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.upload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "asset.uploadFromUrl",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "auth.getUserToken",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "auth.registerUser",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "collection.create",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "contact.search",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "errors.report",
+   "status": "allowed",
+   "reason": "A problem report: the ids in it are its data, not where it goes."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "nfc.claimTag",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "nfc.validate",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "realtime.channel",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "realtime.onChange",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "realtime.onMine",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "realtime.onStaffChange",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "utils.buildPortalPath",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "ids-positional",
+   "name": "utils.validateCondition",
+   "status": "allowed",
+   "reason": "A helper that runs in the browser (no API call): the argument rules are for API calls."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "app.options.get",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.getConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.getDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.getWidgetInstance",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.listData",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.listWidgetInstances",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.removeConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.removeDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.setConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "appConfiguration.setDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "asset.createResumableUpload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "asset.upload",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "asset.uploadFromUrl",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "no-admin-flag",
+   "name": "functions.callAdmin",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "analytics.browser",
+   "status": "allowed",
+   "reason": "A scope of analytics (what the browser sends), not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "analytics.collection",
+   "status": "allowed",
+   "reason": "A scope of analytics (events for a collection), not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "analytics.tag",
+   "status": "allowed",
+   "reason": "A scope of analytics (tag scans), not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "app",
+   "status": "allowed",
+   "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "appConfiguration",
+   "status": "allowed",
+   "reason": "An app's settings: one per app, not a set of things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "asset",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "attestation",
+   "status": "allowed",
+   "reason": "The old attestation calls, held as they are until they retire; `attestations` is the current namespace."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "auth",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "authKit",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "batch",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "cache",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "claimSet",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "collection",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "config",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "contact",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "crate",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "dpp",
+   "status": "allowed",
+   "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "dpp.registry",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "form",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "http",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "i18n",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "iframe",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "knowledge",
+   "status": "allowed",
+   "reason": "A mass noun; its sets and documents are inside it."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "location",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "loyalty",
+   "status": "allowed",
+   "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "navigation",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "nfc",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "order",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "partner",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "proof",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "qr",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "realtime",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "research",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "seo",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "shop",
+   "status": "allowed",
+   "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "site",
+   "status": "allowed",
+   "reason": "A service, not a set of stored things: singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "template",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "userAppData",
+   "status": "allowed",
+   "reason": "A mass noun (data), like `knowledge`."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "variant",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "wallet",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "address.setFront",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "address.setName",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "address.setPage",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "adminCards.saveLayout",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "adminViews.postDestinations",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame (postMessage), not an API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "adminViews.postNavigate",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame (postMessage), not an API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "adminViews.postOpenResult",
+   "status": "allowed",
+   "reason": "Posts a message to the host frame (postMessage), not an API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "analytics.browser.setLocation",
+   "status": "allowed",
+   "reason": "Sets state in the browser; no API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "analytics.browser.setVisitorId",
+   "status": "allowed",
+   "reason": "Sets state in the browser; no API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "app.options.saveList",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "appConfiguration.setConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "appConfiguration.setDataItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "authKit.load",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "authKit.setIdentity",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "authKit.setSecret",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "batch.findInCollection",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "batch.lookupSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "collection.lookupSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "collection.setUserAccess",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "comms.patchSettings",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "contact.findDuplicates",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "contact.lookup",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "containers.findForItem",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "dpp.registry.set",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "files.fetch",
+   "status": "allowed",
+   "reason": "Fetches a web page or document from the web: the verb is the action, not a read of a record."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "files.put",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "http.patch",
+   "status": "allowed",
+   "reason": "The raw HTTP client: these are HTTP methods."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "http.post",
+   "status": "allowed",
+   "reason": "The raw HTTP client: these are HTTP methods."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "http.put",
+   "status": "allowed",
+   "reason": "The raw HTTP client: these are HTTP methods."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "i18n.setLanguage",
+   "status": "allowed",
+   "reason": "Sets state in the browser; no API call."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "integrations.saveConnectorInstallation",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "integrations.setLogging",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "knowledge.saveSet",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "memberships.admin.setPrice",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "nfc.lookupTag",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "partner.lookupTags",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "payments.admin.setMethods",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "products.lookupSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "proof.findByProduct",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "qr.lookupShortCode",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "research.fetch",
+   "status": "allowed",
+   "reason": "Fetches a web page from the web: the verb is the action, not a read of a record."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "secrets.put",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "secrets.set",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "shop.admin.setPrice",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "tagCodes.lookup",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "tags.lookupTags",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "tags.lookupTagsQuery",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "translations.lookup",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "translations.saveRules",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "userAppData.set",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "userAppData.setConfig",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "standard-verb",
+   "name": "variant.lookupSN",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  }
+ ]
+}

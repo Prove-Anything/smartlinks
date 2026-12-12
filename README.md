@@ -20,6 +20,7 @@ If you're new to the SDK, this is the easiest path:
 
 ### Pick a guide
 
+- [docs/conventions.md](docs/conventions.md) — how every call is named and shaped (read this first: know one call, guess the rest)
 - [docs/ai.md](docs/ai.md) — AI responses, chat, RAG, voice, streaming, and product assistants
 - [docs/analytics.md](docs/analytics.md) — fire-and-forget web analytics, tag scan telemetry, and dashboard queries
 - [docs/proof-share-grants.md](docs/proof-share-grants.md) — delegated, scoped, revocable share links for a proof (album sharing, guest comments, proof-of-ownership)
