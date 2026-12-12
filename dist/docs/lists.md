@@ -55,7 +55,7 @@ for await (const c of each((cursor) => contacts.list('coll_123', { limit: 100, c
 }
 
 const everyTag = await all((cursor) => tags.list('coll_123', { cursor }))
-const variants = await all((cursor) => variants.list('coll_123', 'prod_1', { limit: 200, cursor }))
+const allVariants = await all((cursor) => variants.list({ collectionId: 'coll_123', productId: 'prod_1', limit: 200, cursor }))
 ```
 
 A bigger `limit` means fewer round trips when you want everything. Each list has a most it gives in

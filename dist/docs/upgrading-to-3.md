@@ -793,7 +793,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-123 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+175 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -920,6 +920,58 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `app.threads.admin.get(collectionId, appId, threadId)` | `app.threads.admin.get(threadId, { collectionId, appId })` |
 | `app.threads.admin.update(collectionId, appId, threadId, input)` | `app.threads.admin.update(threadId, { collectionId, appId, … })` |
 | `app.threads.admin.reply(collectionId, appId, threadId, input)` | `app.threads.admin.reply(threadId, { collectionId, appId, … })` |
+| `facets.list(collectionId, params)` | `facets.list({ collectionId, … })` |
+| `facets.create(collectionId, data)` | `facets.create({ collectionId, … })` |
+| `facets.get(collectionId, facetKey, params)` | `facets.get(facetKey, { collectionId, … })` |
+| `facets.update(collectionId, facetKey, data)` | `facets.update(facetKey, { collectionId, … })` |
+| `facets.remove(collectionId, facetKey)` | `facets.remove(facetKey, { collectionId })` |
+| `facets.listValues(collectionId, facetKey, params)` | `facets.listValues({ collectionId, facetKey, … })` |
+| `facets.createValue(collectionId, facetKey, data)` | `facets.createValue({ collectionId, facetKey, … })` |
+| `facets.getValue(collectionId, facetKey, valueKey, params)` | `facets.getValue(valueKey, { collectionId, facetKey, … })` |
+| `facets.updateValue(collectionId, facetKey, valueKey, data)` | `facets.updateValue(valueKey, { collectionId, facetKey, … })` |
+| `facets.removeValue(collectionId, facetKey, valueKey)` | `facets.removeValue(valueKey, { collectionId, facetKey })` |
+| `facets.query(collectionId, body)` | `facets.query({ collectionId, … })` |
+| `facets.publicList(collectionId, params)` | `facets.publicList({ collectionId, … })` |
+| `facets.publicGet(collectionId, facetKey, params)` | `facets.publicGet(facetKey, { collectionId, … })` |
+| `facets.publicListValues(collectionId, facetKey, options)` | `facets.publicListValues({ collectionId, facetKey, … })` |
+| `facets.publicGetValue(collectionId, facetKey, valueKey)` | `facets.publicGetValue(valueKey, { collectionId, facetKey })` |
+| `facets.publicQuery(collectionId, body)` | `facets.publicQuery({ collectionId, … })` |
+| `batches.get(collectionId, productId, batchId)` | `batches.get(batchId, { collectionId, productId })` |
+| `batches.list(collectionId, productId, options)` | `batches.list({ collectionId, productId, … })` |
+| `batches.create(collectionId, productId, data)` | `batches.create({ collectionId, productId, … })` |
+| `batches.update(collectionId, productId, batchId, data)` | `batches.update(batchId, { collectionId, productId, … })` |
+| `batches.remove(collectionId, productId, batchId)` | `batches.remove(batchId, { collectionId, productId })` |
+| `batches.publicGet(collectionId, productId, batchId)` | `batches.publicGet(batchId, { collectionId, productId })` |
+| `batches.listSerials(collectionId, productId, batchId, startIndex, count)` | `batches.listSerials({ collectionId, productId, batchId, startIndex, count })` |
+| `batches.getBySerial(collectionId, productId, batchId, codeId)` | `batches.getBySerial(codeId, { collectionId, productId, batchId })` |
+| `batches.searchInCollection(collectionId, params)` | `batches.searchInCollection({ collectionId, … })` |
+| `batches.resolve(collectionId, batchId)` | `batches.resolve({ collectionId, batchId })` |
+| `batches.listTags(collectionId, batchId, claimSetId, options)` | `batches.listTags({ collectionId, batchId, claimSetId, … })` |
+| `variants.get(collectionId, productId, variantId)` | `variants.get(variantId, { collectionId, productId })` |
+| `variants.list(collectionId, productId, options)` | `variants.list({ collectionId, productId, … })` |
+| `variants.create(collectionId, productId, data)` | `variants.create({ collectionId, productId, … })` |
+| `variants.update(collectionId, productId, variantId, data)` | `variants.update(variantId, { collectionId, productId, … })` |
+| `variants.remove(collectionId, productId, variantId)` | `variants.remove(variantId, { collectionId, productId })` |
+| `variants.publicGet(collectionId, productId, variantId)` | `variants.publicGet(variantId, { collectionId, productId })` |
+| `variants.listSerials(collectionId, productId, variantId, startIndex, count)` | `variants.listSerials({ collectionId, productId, variantId, startIndex, count })` |
+| `variants.getBySerial(collectionId, productId, variantId, codeId)` | `variants.getBySerial(codeId, { collectionId, productId, variantId })` |
+| `conditions.list(collectionId, options)` | `conditions.list({ collectionId, … })` |
+| `conditions.get(collectionId, conditionId)` | `conditions.get(conditionId, { collectionId })` |
+| `conditions.create(collectionId, data)` | `conditions.create({ collectionId, … })` |
+| `conditions.update(collectionId, conditionId, data)` | `conditions.update(conditionId, { collectionId, … })` |
+| `conditions.remove(collectionId, conditionId)` | `conditions.remove(conditionId, { collectionId })` |
+| `conditions.admin.list(collectionId, options)` | `conditions.admin.list({ collectionId, … })` |
+| `conditions.admin.get(collectionId, conditionId)` | `conditions.admin.get(conditionId, { collectionId })` |
+| `walletPasses.addLinks(collectionId, ref, opts)` | `walletPasses.addLinks({ collectionId, ref, … })` |
+| `walletPasses.mine(collectionId, options)` | `walletPasses.mine({ collectionId, … })` |
+| `walletPasses.list(collectionId, query)` | `walletPasses.list({ collectionId, … })` |
+| `walletPasses.get(collectionId, passId)` | `walletPasses.get(passId, { collectionId })` |
+| `walletPasses.byCode(collectionId, code)` | `walletPasses.byCode(code, { collectionId })` |
+| `walletPasses.issue(collectionId, input)` | `walletPasses.issue({ collectionId, … })` |
+| `walletPasses.update(collectionId, passId, fields)` | `walletPasses.update(passId, { collectionId, … })` |
+| `walletPasses.voidPass(collectionId, passId, reason)` | `walletPasses.voidPass(passId, { collectionId, reason })` |
+| `walletPasses.messageAll(collectionId, ref, msg)` | `walletPasses.messageAll({ collectionId, ref, … })` |
+| `walletPasses.message(collectionId, passId, msg)` | `walletPasses.message(passId, { collectionId, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

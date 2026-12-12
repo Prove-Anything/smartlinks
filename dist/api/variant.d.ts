@@ -10,7 +10,10 @@ export declare namespace variants {
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    function get(collectionId: string, productId: string, variantId: string): Promise<VariantResponse>;
+    function get(variantId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<VariantResponse>;
     /**
      * List the variants for a collection and product (admin only), 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -23,12 +26,15 @@ export declare namespace variants {
      *
      * @example
      * ```typescript
-     * let page = await variants.list('coll_123', 'prod_456', { limit: 100 })
+     * let page = await variants.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
      * page.items.map((v) => v.name)
-     * while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await variants.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, productId: string, options?: ListOptions): Promise<ListResult<VariantResponse>>;
+    function list(params: {
+        collectionId: string;
+        productId: string;
+    } & ListOptions): Promise<ListResult<VariantResponse>>;
     /**
      * Create a new variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -37,7 +43,10 @@ export declare namespace variants {
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    function create(collectionId: string, productId: string, data: VariantCreateRequest): Promise<VariantResponse>;
+    function create(params: {
+        collectionId: string;
+        productId: string;
+    } & VariantCreateRequest): Promise<VariantResponse>;
     /**
      * Update a variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -47,7 +56,10 @@ export declare namespace variants {
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    function update(collectionId: string, productId: string, variantId: string, data: VariantUpdateRequest): Promise<VariantResponse>;
+    function update(variantId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & VariantUpdateRequest): Promise<VariantResponse>;
     /**
      * Delete a variant for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -56,7 +68,10 @@ export declare namespace variants {
      * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
-    function remove(collectionId: string, productId: string, variantId: string): Promise<Deleted>;
+    function remove(variantId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<Deleted>;
     /**
      * Get a single variant by ID for a collection and product (public endpoint).
      * @param collectionId - Identifier of the parent collection
@@ -65,7 +80,10 @@ export declare namespace variants {
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    function publicGet(collectionId: string, productId: string, variantId: string): Promise<VariantResponse>;
+    function publicGet(variantId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<VariantResponse>;
     /**
      * Get serial numbers for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -76,7 +94,13 @@ export declare namespace variants {
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    function listSerials(collectionId: string, productId: string, variantId: string, startIndex?: number, count?: number): Promise<string[]>;
+    function listSerials(params: {
+        collectionId: string;
+        productId: string;
+        variantId: string;
+        startIndex?: number;
+        count?: number;
+    }): Promise<string[]>;
     /**
      * Look up a serial number by code for a variant (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -87,5 +111,9 @@ export declare namespace variants {
      *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
-    function getBySerial(collectionId: string, productId: string, variantId: string, codeId: string): Promise<number | null>;
+    function getBySerial(codeId: string, params: {
+        collectionId: string;
+        productId: string;
+        variantId: string;
+    }): Promise<number | null>;
 }

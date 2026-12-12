@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/variant.ts
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 export var variants;
@@ -12,7 +24,9 @@ export var variants;
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function get(collectionId, productId, variantId) {
+    async function get(variantId, params) {
+        checkArgs("variants.get(variantId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return request(path);
     }
@@ -29,12 +43,14 @@ export var variants;
      *
      * @example
      * ```typescript
-     * let page = await variants.list('coll_123', 'prod_456', { limit: 100 })
+     * let page = await variants.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
      * page.items.map((v) => v.name)
-     * while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await variants.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, productId, options = {}) {
+    async function list(params) {
+        checkArgs("variants.list({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
@@ -47,7 +63,9 @@ export var variants;
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function create(collectionId, productId, data) {
+    async function create(params) {
+        checkArgs("variants.create({ collectionId, productId, … })", arguments, false);
+        const { collectionId, productId } = params, data = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant`;
         return post(path, data);
     }
@@ -61,7 +79,9 @@ export var variants;
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function update(collectionId, productId, variantId, data) {
+    async function update(variantId, params) {
+        checkArgs("variants.update(variantId, { collectionId, productId, … })", arguments, true);
+        const { collectionId, productId } = params, data = __rest(params, ["collectionId", "productId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return put(path, data);
     }
@@ -74,7 +94,9 @@ export var variants;
      * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
-    async function remove(collectionId, productId, variantId) {
+    async function remove(variantId, params) {
+        checkArgs("variants.remove(variantId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return del(path);
     }
@@ -88,7 +110,9 @@ export var variants;
      * @returns Promise resolving to a VariantResponse object
      * @throws ErrorResponse if the request fails
      */
-    async function publicGet(collectionId, productId, variantId) {
+    async function publicGet(variantId, params) {
+        checkArgs("variants.publicGet(variantId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}`;
         return request(path);
     }
@@ -103,7 +127,9 @@ export var variants;
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    async function listSerials(collectionId, productId, variantId, startIndex = 0, count = 10) {
+    async function listSerials(params) {
+        checkArgs("variants.listSerials({ collectionId, productId, variantId, startIndex, count })", arguments, false);
+        const { collectionId, productId, variantId, startIndex = 0, count = 10 } = params;
         const queryParams = new URLSearchParams({
             startIndex: startIndex.toString(),
             count: count.toString()
@@ -122,7 +148,9 @@ export var variants;
      *   null when it is not one of this variant's codes
      * @throws ErrorResponse if the request fails
      */
-    async function getBySerial(collectionId, productId, variantId, codeId) {
+    async function getBySerial(codeId, params) {
+        checkArgs("variants.getBySerial(codeId, { collectionId, productId, variantId })", arguments, true);
+        const { collectionId, productId, variantId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/variant/${encodeURIComponent(variantId)}/lookupSN/${encodeURIComponent(codeId)}`;
         return request(path);
     }

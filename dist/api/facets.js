@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { del, post, put, request } from "../http.js";
 import { listQuery } from "../list.js";
 function appendSearchParam(searchParams, key, value) {
@@ -30,31 +42,41 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items } = await facets.list('coll_123', { kind: 'custom' })
+     * const { items } = await facets.list({ collectionId: 'coll_123', kind: 'custom' })
      * items.map(f => f.key) // ["brand", "material", …]
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("facets.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets${buildQueryString(params)}`;
         return request(path);
     }
     facets.list = list;
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("facets.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets`;
         return post(path, data);
     }
     facets.create = create;
-    async function get(collectionId, facetKey, params) {
+    async function get(facetKey, named) {
+        checkArgs("facets.get(facetKey, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}${buildQueryString(params)}`;
         return request(path);
     }
     facets.get = get;
-    async function update(collectionId, facetKey, data) {
+    async function update(facetKey, params) {
+        checkArgs("facets.update(facetKey, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}`;
         return put(path, data);
     }
     facets.update = update;
-    async function remove(collectionId, facetKey) {
+    async function remove(facetKey, params) {
+        checkArgs("facets.remove(facetKey, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}`;
         return del(path);
     }
@@ -67,35 +89,45 @@ export var facets;
      *
      * @example
      * ```typescript
-     * let page = await facets.listValues('coll_123', 'brand', { limit: 50 })
+     * let page = await facets.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 })
      * const names = page.items.map(v => v.name)
      * while (page.nextCursor) {
-     *   page = await facets.listValues('coll_123', 'brand', { limit: 50, cursor: page.nextCursor })
+     *   page = await facets.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50, cursor: page.nextCursor })
      *   names.push(...page.items.map(v => v.name))
      * }
      * ```
      */
-    async function listValues(collectionId, facetKey, params) {
+    async function listValues(named) {
+        checkArgs("facets.listValues({ collectionId, facetKey, … })", arguments, false);
+        const { collectionId, facetKey } = named, params = __rest(named, ["collectionId", "facetKey"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values${listQuery(params)}`;
         return request(path);
     }
     facets.listValues = listValues;
-    async function createValue(collectionId, facetKey, data) {
+    async function createValue(params) {
+        checkArgs("facets.createValue({ collectionId, facetKey, … })", arguments, false);
+        const { collectionId, facetKey } = params, data = __rest(params, ["collectionId", "facetKey"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values`;
         return post(path, data);
     }
     facets.createValue = createValue;
-    async function getValue(collectionId, facetKey, valueKey, params) {
+    async function getValue(valueKey, named) {
+        checkArgs("facets.getValue(valueKey, { collectionId, facetKey, … })", arguments, true);
+        const { collectionId, facetKey } = named, params = __rest(named, ["collectionId", "facetKey"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}${buildQueryString(params)}`;
         return request(path);
     }
     facets.getValue = getValue;
-    async function updateValue(collectionId, facetKey, valueKey, data) {
+    async function updateValue(valueKey, params) {
+        checkArgs("facets.updateValue(valueKey, { collectionId, facetKey, … })", arguments, true);
+        const { collectionId, facetKey } = params, data = __rest(params, ["collectionId", "facetKey"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`;
         return put(path, data);
     }
     facets.updateValue = updateValue;
-    async function removeValue(collectionId, facetKey, valueKey) {
+    async function removeValue(valueKey, params) {
+        checkArgs("facets.removeValue(valueKey, { collectionId, facetKey })", arguments, true);
+        const { collectionId, facetKey } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`;
         return del(path);
     }
@@ -110,7 +142,8 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items, buckets, meta } = await facets.query('coll_123', {
+     * const { items, buckets, meta } = await facets.query({
+     *   collectionId: 'coll_123',
      *   facetKeys: ['brand', 'material'],
      *   q: 'oak',
      *   createdAt: { gte: '2026-11-01T00:00:00Z' },
@@ -118,7 +151,9 @@ export var facets;
      * })
      * ```
      */
-    async function query(collectionId, body) {
+    async function query(params) {
+        checkArgs("facets.query({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`;
         return post(path, body);
     }
@@ -143,15 +178,19 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items } = await facets.publicList('coll_123', { namespace: 'catalog' })
+     * const { items } = await facets.publicList({ collectionId: 'coll_123', namespace: 'catalog' })
      * ```
      */
-    async function publicList(collectionId, params) {
+    async function publicList(named) {
+        checkArgs("facets.publicList({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets${buildQueryString(params)}`;
         return request(path);
     }
     facets.publicList = publicList;
-    async function publicGet(collectionId, facetKey, params) {
+    async function publicGet(facetKey, named) {
+        checkArgs("facets.publicGet(facetKey, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}${buildQueryString(params)}`;
         return request(path);
     }
@@ -164,15 +203,19 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { facet, items, nextCursor } = await facets.publicListValues('coll_123', 'brand', { limit: 50 })
+     * const { facet, items, nextCursor } = await facets.publicListValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 })
      * ```
      */
-    async function publicListValues(collectionId, facetKey, options = {}) {
+    async function publicListValues(params) {
+        checkArgs("facets.publicListValues({ collectionId, facetKey, … })", arguments, false);
+        const { collectionId, facetKey } = params, options = __rest(params, ["collectionId", "facetKey"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
     facets.publicListValues = publicListValues;
-    async function publicGetValue(collectionId, facetKey, valueKey) {
+    async function publicGetValue(valueKey, params) {
+        checkArgs("facets.publicGetValue(valueKey, { collectionId, facetKey })", arguments, true);
+        const { collectionId, facetKey } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/${encodeURIComponent(facetKey)}/values/${encodeURIComponent(valueKey)}`;
         return request(path);
     }
@@ -187,10 +230,12 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items, buckets } = await facets.publicQuery('coll_123', { facetKeys: ['brand'], q: 'oak' })
+     * const { items, buckets } = await facets.publicQuery({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
      * ```
      */
-    async function publicQuery(collectionId, body) {
+    async function publicQuery(params) {
+        checkArgs("facets.publicQuery({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`;
         return post(path, body);
     }

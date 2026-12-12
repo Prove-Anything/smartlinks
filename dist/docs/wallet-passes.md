@@ -17,7 +17,7 @@ colour, and your app decides what it says.
 import { walletPasses } from '@proveanything/smartlinks'
 
 // The signed-in person's booking, membership card, or a pass your app issued them
-const { pass } = await walletPasses.addLinks(collectionId, { type: 'booking', id: booking.id })
+const { pass } = await walletPasses.addLinks({ collectionId, ref: { type: 'booking', id: booking.id } })
 // pass.links.apple  → opens the .pkpass on an iPhone
 // pass.links.google → opens Google's "Save to Google Wallet" page
 ```
@@ -29,9 +29,9 @@ const { pass } = await walletPasses.addLinks(collectionId, { type: 'booking', id
   function first. `addLinks` then returns that pass for its owner.
 - Show the official "Add to Apple Wallet" and "Add to Google Wallet" badges, and only the one that suits the
   device. A wallet that isn't set up yet is left out of `links`.
-- `walletPasses.mine(collectionId)` lists the person's passes: `{ items, nextCursor: null }`.
+- `walletPasses.mine({ collectionId })` lists the person's passes: `{ items, nextCursor: null }`.
 - A guest who booked without signing in: pass the booking's edit token,
-  `walletPasses.addLinks(collectionId, { type: 'booking', id }, { editToken })`. In emails, `{{ booking.walletLink }}` is a
+  `walletPasses.addLinks({ collectionId, ref: { type: 'booking', id }, editToken })`. In emails, `{{ booking.walletLink }}` is a
   signed "Add to Wallet" page for the booking that needs no sign-in at all. A booking pass shows the event's or
   class's title, place and dates (from the slot's `title` / `location` / `teacher` / `sessions`) and updates itself
   when the booking moves or is cancelled.
@@ -94,7 +94,7 @@ Google's notices are best-effort, so treat them as a good signal rather than a g
 The QR holds the pass's own code, never an id. Scan it, then:
 
 ```typescript
-const { pass, valid } = await walletPasses.byCode(collectionId, scanned)     // admin
+const { pass, valid } = await walletPasses.byCode(scanned, { collectionId })     // admin
 // or in a function: await ctx.sl.walletPasses.byCode(scanned)
 ```
 

@@ -10,7 +10,10 @@ export declare namespace batches {
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    function get(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>;
+    function get(batchId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<BatchResponse>;
     /**
      * List the batches for a collection and product (admin only), 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -23,12 +26,15 @@ export declare namespace batches {
      *
      * @example
      * ```typescript
-     * let page = await batches.list('coll_123', 'prod_abc', { limit: 100 })
+     * let page = await batches.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100 })
      * console.log(`${page.count} batches`)
-     * while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await batches.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, productId: string, options?: ListOptions): Promise<ListResult<BatchResponse>>;
+    function list(params: {
+        collectionId: string;
+        productId: string;
+    } & ListOptions): Promise<ListResult<BatchResponse>>;
     /**
      * Create a new batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -37,7 +43,10 @@ export declare namespace batches {
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    function create(collectionId: string, productId: string, data: BatchCreateRequest): Promise<BatchResponse>;
+    function create(params: {
+        collectionId: string;
+        productId: string;
+    } & BatchCreateRequest): Promise<BatchResponse>;
     /**
      * Update a batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -47,7 +56,10 @@ export declare namespace batches {
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    function update(collectionId: string, productId: string, batchId: string, data: BatchUpdateRequest): Promise<BatchResponse>;
+    function update(batchId: string, params: {
+        collectionId: string;
+        productId: string;
+    } & BatchUpdateRequest): Promise<BatchResponse>;
     /**
      * Delete a batch for a collection and product (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -56,7 +68,10 @@ export declare namespace batches {
      * @returns Promise resolving to `{ id, deleted: true }`
      * @throws ErrorResponse if the request fails
      */
-    function remove(collectionId: string, productId: string, batchId: string): Promise<Deleted>;
+    function remove(batchId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<Deleted>;
     /**
      * Get a single batch by ID for a collection and product (public endpoint).
      * @param collectionId - Identifier of the parent collection
@@ -65,7 +80,10 @@ export declare namespace batches {
      * @returns Promise resolving to a BatchResponse object
      * @throws ErrorResponse if the request fails
      */
-    function publicGet(collectionId: string, productId: string, batchId: string): Promise<BatchResponse>;
+    function publicGet(batchId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<BatchResponse>;
     /**
      * Get serial numbers for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -76,7 +94,13 @@ export declare namespace batches {
      * @returns Promise resolving to the new codes, in order. Every call gives codes never given before.
      * @throws ErrorResponse if the request fails
      */
-    function listSerials(collectionId: string, productId: string, batchId: string, startIndex?: number, count?: number): Promise<string[]>;
+    function listSerials(params: {
+        collectionId: string;
+        productId: string;
+        batchId: string;
+        startIndex?: number;
+        count?: number;
+    }): Promise<string[]>;
     /**
      * Look up a serial number by code for a batch (admin only).
      * @param collectionId - Identifier of the parent collection
@@ -87,7 +111,11 @@ export declare namespace batches {
      *   null when it is not one of this batch's codes
      * @throws ErrorResponse if the request fails
      */
-    function getBySerial(collectionId: string, productId: string, batchId: string, codeId: string): Promise<number | null>;
+    function getBySerial(codeId: string, params: {
+        collectionId: string;
+        productId: string;
+        batchId: string;
+    }): Promise<number | null>;
     /**
      * Search for batches across all products in a collection.
      * Allows searching by batch ID or name (`q`), with optional product filtering.
@@ -102,21 +130,22 @@ export declare namespace batches {
      * @example
      * ```typescript
      * // Search for batches containing "2024", 50 at a time
-     * let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
+     * let page = await batches.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50 })
      * const batches = [...page.items]
      * while (page.nextCursor) {
-     *   page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
+     *   page = await batches.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
      *   batches.push(...page.items)
      * }
      *
      * // Filter batches for a specific product
-     * const productBatches = await batches.searchInCollection('coll_123', {
+     * const productBatches = await batches.searchInCollection({
+     *   collectionId: 'coll_123',
      *   productId: 'prod_abc',
      *   limit: 100
      * })
      *
      * // The first batches in the collection
-     * const firstBatches = await batches.searchInCollection('coll_123')
+     * const firstBatches = await batches.searchInCollection({ collectionId: 'coll_123' })
      *
      * // Check for expired batches (expiryDate is an ISO 8601 string)
      * batches.forEach(batch => {
@@ -126,7 +155,9 @@ export declare namespace batches {
      * })
      * ```
      */
-    function searchInCollection(collectionId: string, params?: SearchBatchesRequest): Promise<ListResult<BatchResponse>>;
+    function searchInCollection(named: {
+        collectionId: string;
+    } & SearchBatchesRequest): Promise<ListResult<BatchResponse>>;
     /**
      * Find a specific batch by ID across all products in a collection.
      * Returns the batch along with the productId it belongs to.
@@ -139,12 +170,15 @@ export declare namespace batches {
      * @example
      * ```typescript
      * // Find which product contains a specific batch
-     * const batch = await batches.resolve('coll_123', 'BATCH-2024-001')
+     * const batch = await batches.resolve({ collectionId: 'coll_123', batchId: 'BATCH-2024-001' })
      * console.log(`Batch found in product: ${batch.productId}`)
      * console.log(`Expires: ${batch.expiryDate}`)
      * ```
      */
-    function resolve(collectionId: string, batchId: string): Promise<BatchResponse>;
+    function resolve(params: {
+        collectionId: string;
+        batchId: string;
+    }): Promise<BatchResponse>;
     /**
      * Get all tags/codes assigned to a specific batch.
      * Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a
@@ -161,18 +195,22 @@ export declare namespace batches {
      * @example
      * ```typescript
      * // The tags assigned to a batch, 200 at a time
-     * let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+     * let page = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', limit: 200 })
      * console.log(`Batch has ${page.count} tags assigned`)
      * page.items.forEach(tag => {
      *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
      * })
      * while (page.nextCursor) {
-     *   page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+     *   page = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', limit: 200, cursor: page.nextCursor })
      * }
      *
      * // Get tags from a specific claim set
-     * const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001')
+     * const claimSetTags = await batches.listTags({ collectionId: 'coll_123', batchId: 'BATCH-2024-001', claimSetId: '000001' })
      * ```
      */
-    function listTags(collectionId: string, batchId: string, claimSetId?: string, options?: ListOptions): Promise<ListResult<BatchTag>>;
+    function listTags(params: {
+        collectionId: string;
+        batchId: string;
+        claimSetId?: string;
+    } & ListOptions): Promise<ListResult<BatchTag>>;
 }

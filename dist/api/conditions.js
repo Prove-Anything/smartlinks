@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
@@ -19,12 +31,14 @@ export var conditions;
      *
      * @example
      * ```typescript
-     * let page = await conditions.list('coll_123')
+     * let page = await conditions.list({ collectionId: 'coll_123' })
      * page.items.map(c => c.title) // ["UK only", "In the stadium"]
-     * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await conditions.list({ collectionId: 'coll_123', cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("conditions.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return _list(false, collectionId, options);
     }
     conditions.list = list;
@@ -36,10 +50,12 @@ export var conditions;
      *
      * @example
      * ```typescript
-     * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
+     * const ukOnly = await conditions.get('nfCmuWDY', { collectionId: 'coll_123' })
      * ```
      */
-    async function get(collectionId, conditionId) {
+    async function get(conditionId, params) {
+        checkArgs("conditions.get(conditionId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return _get(false, collectionId, conditionId);
     }
     conditions.get = get;
@@ -51,24 +67,31 @@ export var conditions;
      *
      * @example
      * ```typescript
-     * const c = await conditions.create('coll_123', {
+     * const c = await conditions.create({
+     *   collectionId: 'coll_123',
      *   title: 'UK only',
      *   type: 'and',
      *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
      * })
      * ```
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("conditions.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(adm(collectionId), data);
     }
     conditions.create = create;
     /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-    async function update(collectionId, conditionId, data) {
+    async function update(conditionId, params) {
+        checkArgs("conditions.update(conditionId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return put(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data);
     }
     conditions.update = update;
     /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-    async function remove(collectionId, conditionId) {
+    async function remove(conditionId, params) {
+        checkArgs("conditions.remove(conditionId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`);
     }
     conditions.remove = remove;
@@ -79,12 +102,16 @@ export var conditions;
     let admin;
     (function (admin) {
         /** {@link conditions.list} through the admin route. */
-        async function list(collectionId, options = {}) {
+        async function list(params) {
+            checkArgs("conditions.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = params, options = __rest(params, ["collectionId"]);
             return _list(true, collectionId, options);
         }
         admin.list = list;
         /** {@link conditions.get} through the admin route. */
-        async function get(collectionId, conditionId) {
+        async function get(conditionId, params) {
+            checkArgs("conditions.admin.get(conditionId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             return _get(true, collectionId, conditionId);
         }
         admin.get = get;

@@ -1701,7 +1701,7 @@ paths:
     get:
       tags:
         - attestations
-      summary: List attestations for a subject (admin).
+      summary: attestations.list
       operationId: attestations_list
       security:
         - bearerAuth: []
@@ -2518,16 +2518,6 @@ paths:
         - name: collectionId
           in: path
           required: true
-          schema:
-            type: string
-        - name: q
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: productId
-          in: query
-          required: false
           schema:
             type: string
       responses:
@@ -4272,27 +4262,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: includeDeleted
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: kind
-          in: query
-          required: false
-          schema:
-            type: object
-            additionalProperties: true
-        - name: reserved
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: namespace
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -4417,16 +4386,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: includeValues
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: includeDeleted
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -4601,11 +4560,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: includeDeleted
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -12128,11 +12082,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: namespace
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -12220,11 +12169,6 @@ paths:
         - name: facetKey
           in: path
           required: true
-          schema:
-            type: string
-        - name: namespace
-          in: query
-          required: false
           schema:
             type: string
       responses:

@@ -28,47 +28,62 @@ export declare namespace conditions {
      *
      * @example
      * ```typescript
-     * let page = await conditions.list('coll_123')
+     * let page = await conditions.list({ collectionId: 'coll_123' })
      * page.items.map(c => c.title) // ["UK only", "In the stadium"]
-     * while (page.nextCursor) page = await conditions.list('coll_123', false, { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await conditions.list({ collectionId: 'coll_123', cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, options?: ListOptions): Promise<ListResult<SavedCondition>>;
+    function list(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<SavedCondition>>;
     /**
      * One saved condition. Public reads 404 for a removed one; an admin read returns it with `deleted: true`.
      *
      * @example
      * ```typescript
-     * const ukOnly = await conditions.get('coll_123', 'nfCmuWDY')
+     * const ukOnly = await conditions.get('nfCmuWDY', { collectionId: 'coll_123' })
      * ```
      */
-    function get(collectionId: string, conditionId: string): Promise<SavedCondition>;
+    function get(conditionId: string, params: {
+        collectionId: string;
+    }): Promise<SavedCondition>;
     /**
      * Save a new condition (admin).
      *
      * @example
      * ```typescript
-     * const c = await conditions.create('coll_123', {
+     * const c = await conditions.create({
+     *   collectionId: 'coll_123',
      *   title: 'UK only',
      *   type: 'and',
      *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
      * })
      * ```
      */
-    function create(collectionId: string, data: SaveConditionRequest): Promise<SavedCondition>;
+    function create(params: {
+        collectionId: string;
+    } & SaveConditionRequest): Promise<SavedCondition>;
     /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-    function update(collectionId: string, conditionId: string, data: Partial<SaveConditionRequest>): Promise<SavedCondition>;
+    function update(conditionId: string, params: {
+        collectionId: string;
+    } & Partial<SaveConditionRequest>): Promise<SavedCondition>;
     /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-    function remove(collectionId: string, conditionId: string): Promise<Deleted>;
+    function remove(conditionId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
      */
     namespace admin {
         /** {@link conditions.list} through the admin route. */
-        function list(collectionId: string, options?: ListOptions): Promise<ListResult<SavedCondition>>;
+        function list(params: {
+            collectionId: string;
+        } & ListOptions): Promise<ListResult<SavedCondition>>;
         /** {@link conditions.get} through the admin route. */
-        function get(collectionId: string, conditionId: string): Promise<SavedCondition>;
+        function get(conditionId: string, params: {
+            collectionId: string;
+        }): Promise<SavedCondition>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:
