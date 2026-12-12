@@ -349,12 +349,12 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(again.files.length, 0)
   })
 
-  test('the UI package must be a version that makes SDK 3\'s admin calls: one built for SDK 3 but older is named', async () => {
+  test('the UI package must be its SDK 3 line: a 2.x one that still accepts SDK 3 is named, a 3.x one passes', async () => {
     const pkg = (version: string) => JSON.stringify({ name: '@proveanything/smartlinks-utils-ui', version, peerDependencies: { '@proveanything/smartlinks': '^2.0.0 || ^3.0.0-0' } })
     const old = await run({ 'src/p.ts': 'export {}\n', 'node_modules/@proveanything/smartlinks-utils-ui/package.json': pkg('2.0.14') }, { write: false })
     assert.deepEqual(old.result.packages.map((p: any) => [p.version, p.rangeOk, p.newEnough, p.ok]), [['2.0.14', true, false, false]])
-    assert.match(old.report, /2\.0\.14 is older than 2\.0\.15/)
-    const fresh = await run({ 'src/p.ts': 'export {}\n', 'node_modules/@proveanything/smartlinks-utils-ui/package.json': pkg('2.1.0') }, { write: false })
+    assert.match(old.report, /2\.0\.14 is older than 3\.0\.0-alpha\.0/)
+    const fresh = await run({ 'src/p.ts': 'export {}\n', 'node_modules/@proveanything/smartlinks-utils-ui/package.json': pkg('3.0.0-alpha.0') }, { write: false })
     assert.deepEqual(fresh.result.packages.map((p: any) => p.ok), [true])
     assert.doesNotMatch(fresh.report, /Packages to update first/)
   })

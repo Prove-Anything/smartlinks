@@ -709,9 +709,9 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
   `removeDataItem`) is only ever the business's, so there the option just went. Options built elsewhere
   (`getConfig(opts)`) are listed when their type could carry `admin`.
 - `functions.callAdmin` is `functions.admin.call`.
-- An app that uses `@proveanything/smartlinks-utils-ui` needs 2.0.15 or later: older versions pass the
-  flag, so on SDK 3 their admin screens would make public calls. `smartlinks-upgrade` names an older one
-  under "Packages to update first".
+- An app that uses `@proveanything/smartlinks-utils-ui` needs its 3.x line (3.0.0-alpha.0 or later): 2.x
+  calls the SDK the SDK 2 way, so on SDK 3 its calls fail on the SDK 2 shapes and its admin screens would
+  make public calls. `smartlinks-upgrade` names an older one under "Packages to update first".
 
 <!-- upgrade-table:admin:start -->
 47 functions. `smartlinks-upgrade --write` moves a call that passes `true`, as an argument or as `admin: true` in its options.

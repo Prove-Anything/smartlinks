@@ -33,7 +33,7 @@
     ]
   },
   "packages": {
-    "@proveanything/smartlinks-utils-ui": "2.0.15"
+    "@proveanything/smartlinks-utils-ui": "3.0.0-alpha.0"
   },
   "about": "Every change between SDK 2 and SDK 3, as data. kind: \"renamed\" = the same call under a new name (mechanical: true means a script may rename it: same arguments, same result unless a \"list\" entry for the new name says otherwise); \"removed\" = no like-for-like call, the note says what to do (\"to\" names the nearest replacement); \"option\" = an option or argument that went; \"option\" entries with \"argument\" name the position (0 = first) of an argument a script may drop when it is the last one passed; \"list\" = a function that now returns ListResult<T> = { items, nextCursor, count? } (\"paged\" says whether it takes limit + cursor); \"behaviour\" = something that changes at run time and the compiler cannot see.",
   "hold": [
