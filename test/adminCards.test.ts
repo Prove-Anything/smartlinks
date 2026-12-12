@@ -107,6 +107,9 @@ describe('appConfiguration.resolveEnabled (what a collection has switched on)', 
     assert.equal(appConfiguration.resolveEnabled({}, 'products'), true)
     assert.equal(appConfiguration.resolveEnabled({ enabled: { crm: false } }, 'products'), true)
     assert.equal(appConfiguration.resolveEnabled({ enabled: { products: false } }, 'products'), false)
+    // workforce is off until switched on: a missing key is off for it
+    assert.equal(appConfiguration.resolveEnabled({}, 'workforce'), false)
+    assert.equal(appConfiguration.resolveEnabled({ enabled: { workforce: true } }, 'workforce'), true)
     assert.equal(appConfiguration.resolveEnabled({ enabled: { products: true } }, 'products'), true)
   })
 })

@@ -7,6 +7,27 @@ badge says *who is here*.
 
 Only for a site with its own logins (its own AuthKit sign-in pool).
 
+## Switching it on
+
+Badges, paired devices and stepping in are one capability, **workforce**, and it is **off** until both:
+
+- the plan includes it (`appConfig.system.features.workforce`; an enterprise account has it unless refused), and
+- the business switched it on (`appConfig.enabled.workforce === true`, Studio → Settings → What your
+  business uses). Unlike older switches, a missing value is off.
+
+Off, every badge and device route answers `403` with `WORKFORCE_OFF` (or `WORKFORCE_NOT_IN_PLAN`), a
+step-in token is refused, and a paired device's own session stops working. Nothing is deleted: switched
+back on, badges and devices are as they were.
+
+An app built on badges declares it, and installing the app switches it on when the plan has it:
+
+```json
+"requires": ["workforce"]
+```
+
+Check it in an admin screen with `appConfiguration.resolveEnabled(cfg, 'workforce')` and
+`resolveFeature(cfg.system, 'workforce')`.
+
 ## The pieces
 
 | Piece | What it is | Calls |
@@ -95,7 +116,7 @@ export default async function clockIn(ctx, input) {
 
 ## Errors
 
-`STEP_IN_OFF`, `NOT_A_DEVICE`, `DEVICE_NOT_PAIRED`, `BADGE_NOT_ACCEPTED` (with `details.reason`),
+`WORKFORCE_OFF`, `WORKFORCE_NOT_IN_PLAN`, `STEP_IN_OFF`, `NOT_A_DEVICE`, `DEVICE_NOT_PAIRED`, `BADGE_NOT_ACCEPTED` (with `details.reason`),
 `PERSON_NOT_ACTIVE`, `TOO_MANY_TRIES`, `STEP_IN_UNAVAILABLE` (try again: nobody can step in for a moment,
 the device keeps working), `STEP_IN_ENDED`, `STRONGER_BADGE_REQUIRED`, `STEP_IN_NOT_ACCEPTED`,
 `STEP_IN_REQUIRED`, `SECOND_STEP_REQUIRED`, `OWN_LOGINS_REQUIRED`, `BAD_CODE`, `DUPLICATE`.

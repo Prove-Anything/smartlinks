@@ -511,7 +511,7 @@ the platform this collection **uses** — separate from what its plan **allows**
 |---|---|---|
 | Written by | billing (`entitlements-reconcile`) | the collection: sign-up wizards, admins |
 | Means | "you may have this" | "this business uses this" |
-| Missing key | standard: off · enterprise: on | **on** |
+| Missing key | standard: off · enterprise: on | **on** (except `workforce`: off) |
 
 ```json
 { "enabled": { "products": false, "crm": false, "hub": false, "portal": false, "printStudio": false } }
@@ -522,8 +522,14 @@ explicit `false` switches something off. A website-only sign-up switches off wha
 (products, CRM, Hub, Portal…), and Studio hides the menus, dashboard cards and setup steps for them;
 an admin can switch them back on.
 
-Known keys: `products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`. The map is open — an app
+Known keys: `products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, `workforce`. The map is open — an app
 may define its own key.
+
+**Off until switched on: `workforce`** (badges, shared devices, stepping in — [badges.md](badges.md)). Most
+businesses don't need it, so for this key a missing value is **off**; it needs an explicit `true`, and the
+plan must include it (`system.features.workforce`). `resolveEnabled` knows this
+(`appConfiguration.OFF_UNTIL_SWITCHED`). An app that needs it declares `requires: ["workforce"]`, and
+installing it switches it on when the plan has it.
 
 ```ts
 if (await SL.appConfiguration.isEnabled('products', { collectionId })) showProducts()

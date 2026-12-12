@@ -253,6 +253,7 @@ in the business's readiness list (`collections.readiness`, Studio's home page), 
 | `crm` | the customer list | switched back on (needs a plan with customers) |
 | `products` | products | switched back on |
 | `claimableItems` | something customers can claim | readiness says to add claim codes |
+| `workforce` | staff step in on shared devices with a badge (see [badges.md](badges.md)) | switched on when the plan includes it; not in the plan, readiness says so |
 | `payments` | takes money on the business's SmartLinks Payments account (see [payments.md](payments.md)) | readiness says to connect Stripe in Studio → Payments, which also lists your app and what SmartLinks takes from it |
 
 `optional: true` means the app works without it (only a note, never a problem); `why` finishes the

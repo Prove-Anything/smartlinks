@@ -737,12 +737,19 @@ export namespace appConfiguration {
   }
 
   /**
+   * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
+   * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+   */
+  export const OFF_UNTIL_SWITCHED: readonly string[] = ['workforce']
+
+  /**
    * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
-   * key is on — only an explicit `false` is off. This is "does this business use it", not "does the
-   * plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+   * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
+   * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
+   * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
    */
   export function resolveEnabled(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string): boolean {
-    return cfg?.enabled?.[key] !== false
+    return OFF_UNTIL_SWITCHED.includes(key) ? cfg?.enabled?.[key] === true : cfg?.enabled?.[key] !== false
   }
 
   /**
