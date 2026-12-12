@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.22  |  Generated: 2026-12-10T10:55:12.159Z
+Version: 2.2.23  |  Generated: 2026-12-12T08:43:06.875Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11125,6 +11125,7 @@ interface WorkOrdersApi {
   progress(idOrRef: string, stage: string, by: { done?: number; scrapped?: number }, opts?: { reason?: string; note?: string }): Promise<WorkOrder>
   completeStage(idOrRef: string, stage: string, opts?: { closeWorkOrder?: boolean }): Promise<WorkOrder>
   skipStage(idOrRef: string, stage: string, opts: { reason: string }): Promise<WorkOrder>
+  reopenStage(idOrRef: string, stage: string, opts: { reason: string; to?: 'active' | 'pending' }): Promise<WorkOrder>
   planStage(idOrRef: string, stage: string, plan: { plannedStart?: string | null; plannedEnd?: string | null; data?: Record<string, any> }): Promise<WorkOrder>
   setStages(idOrRef: string, stages: WorkOrderStageInput[]): Promise<WorkOrder>
 }

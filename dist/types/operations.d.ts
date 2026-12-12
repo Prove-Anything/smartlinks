@@ -143,6 +143,18 @@ export interface WorkOrdersApi {
     skipStage(idOrRef: string, stage: string, opts: {
         reason: string;
     }): Promise<WorkOrder>;
+    /**
+     * Take a stage back, with a reason: a `done` stage becomes `active` again (its figures and start are
+     * kept, its finish is cleared) and a `skipped` one becomes `pending`. `to: 'pending'` puts a `done` or
+     * `active` stage back to not started, only when nothing is logged on it (`STAGE_IN_USE`, 409). A stage
+     * that is already open is returned unchanged. The work order must be `open`: open a finished one again
+     * first (`setStatus`), in one `operations.transaction` if you want both or neither.
+     * @throws `REASON_REQUIRED`, `STAGE_IN_USE`, `WORK_ORDER_FROZEN`
+     */
+    reopenStage(idOrRef: string, stage: string, opts: {
+        reason: string;
+        to?: 'active' | 'pending';
+    }): Promise<WorkOrder>;
     /** Allowed while on hold (you can reschedule something that's waiting). */
     planStage(idOrRef: string, stage: string, plan: {
         plannedStart?: string | null;

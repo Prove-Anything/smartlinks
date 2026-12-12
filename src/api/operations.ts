@@ -13,7 +13,7 @@ export namespace operations {
   // What each group offers. The server refuses any name it doesn't know, so this list only decides
   // what the handle exposes.
   const GROUPS = {
-    workOrders: ['get', 'list', 'create', 'update', 'setStatus', 'remove', 'startStage', 'progress', 'completeStage', 'skipStage', 'planStage', 'setStages'],
+    workOrders: ['get', 'list', 'create', 'update', 'setStatus', 'remove', 'startStage', 'progress', 'completeStage', 'skipStage', 'reopenStage', 'planStage', 'setStages'],
     stock: ['lines', 'totals', 'where', 'position', 'short', 'receive', 'produce', 'consume', 'move', 'allocate', 'release', 'hold', 'unhold', 'adjust'],
     boms: ['current', 'versions', 'whereUsed', 'explode', 'set', 'end'],
     madeFrom: ['of', 'usedIn', 'trace', 'record', 'end'],
