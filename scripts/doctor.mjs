@@ -311,6 +311,31 @@ if (meta.respectsHostTheme) {
     warnings.push(`EmbeddedWidget for ${[...blocked].join(', ')} will render nothing: hosts only show first-party widgets and the same publisher's apps${ownId ? ` (this app is "${ownId}")` : ''}, and never the app itself.`);
   }
   if (embeds && !handRolled.length && !blocked.size) console.log(`${GREEN}✓${RESET} embedded widgets ${DIM}— ${embeds} via the host's EmbeddedWidget${RESET}`);
+  // Roles: embedded by role must be a published name; and a fixed membership app id should be a role.
+  const KNOWN_ROLES = new Set(['membership.status', 'membership.join', 'membership.gate', 'membership.manage']); // src/types/roles.ts
+  const badRoles = new Set();
+  let byMembershipId = false;
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    for (const m of text.matchAll(/<EmbeddedWidget\b[^>]*?\brole\s*=\s*\{?\s*["'`]([A-Za-z0-9._-]+)["'`]/g)) if (!KNOWN_ROLES.has(m[1])) badRoles.add(m[1]);
+    if (/<EmbeddedWidget\b[^>]*?\bappId\s*=\s*\{?\s*["'`]memberships["'`]/.test(text)) byMembershipId = true;
+  }
+  if (badRoles.size) {
+    console.log(`${YELLOW}⚠${RESET} embedded widgets — unknown role${badRoles.size === 1 ? '' : 's'}: ${[...badRoles].join(', ')}`);
+    warnings.push(`EmbeddedWidget role ${[...badRoles].join(', ')} isn't a published role and will render nothing. Roles: ${[...KNOWN_ROLES].join(', ')} (docs/widgets.md → "Embedding by role").`);
+  }
+  if (byMembershipId) warnings.push(`EmbeddedWidget appId="memberships" only ever shows our Memberships app. Embed the job instead (role="membership.join", "membership.status", "membership.gate" or "membership.manage") so a business's own membership app stands in (docs/widgets.md → "Embedding by role").`);
+  // Providing roles: only published names, and each one marked on a widget component.
+  const provides = Array.isArray(manifest.provides) ? manifest.provides : [];
+  if (provides.length) {
+    const unknown = provides.filter((r) => !KNOWN_ROLES.has(r));
+    const marked = new Set((manifest.widgets?.components || []).map((c) => c && c.role).filter(Boolean));
+    const unmarked = provides.filter((r) => KNOWN_ROLES.has(r) && !marked.has(r));
+    if (unknown.length) warnings.push(`manifest "provides" lists ${unknown.join(', ')}, which ${unknown.length === 1 ? "isn't a published role" : "aren't published roles"}; hosts ignore ${unknown.length === 1 ? 'it' : 'them'}. Roles: ${[...KNOWN_ROLES].join(', ')}.`);
+    if (unmarked.length) warnings.push(`manifest "provides" ${unmarked.join(', ')}, but no widgets.components[] entry has that "role", so embedding by role shows nothing. Add "role": "${unmarked[0]}" to the component that does it.`);
+    if (!unknown.length && !unmarked.length) console.log(`${GREEN}✓${RESET} roles provided ${DIM}— ${provides.join(', ')}${RESET}`);
+    else console.log(`${YELLOW}⚠${RESET} roles provided — ${unknown.length ? `unknown: ${unknown.join(', ')}` : ''}${unknown.length && unmarked.length ? '; ' : ''}${unmarked.length ? `no component for: ${unmarked.join(', ')}` : ''}`);
+  }
 }
 
 // ---- lists: declared set-up types and value lists, not keyed app data ------------------------------

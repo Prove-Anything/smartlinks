@@ -146,7 +146,7 @@ interface SmartLinksWidgetProps {
 | `size` | `string?` | Size hint: 'compact', 'standard', or 'large' |
 | `lang` | `string?` | Language code (e.g., 'en', 'de', 'fr') |
 | `translations` | `object?` | Translation overrides |
-| `EmbeddedWidget` | `component?` | Host-provided: show another app's widget inside yours — see [Using another app's widget](#using-another-apps-widget) |
+| `EmbeddedWidget` | `component?` | Host-provided: show another app's widget inside yours, by app or by role — see [Using another app's widget](#using-another-apps-widget) |
 
 ---
 
@@ -579,8 +579,9 @@ export function EventGuide({ EmbeddedWidget, ...props }: SmartLinksContainerProp
 
 | Prop | What it does |
 |---|---|
-| `appId` | The app whose widget to show, as installed on this collection. |
-| `component` | Which of its widget components (`widgets.components[].name` in its manifest). Default: the first. |
+| `appId` | The app whose widget to show, as installed on this collection. Give this or `role`. |
+| `role` | Instead of `appId`: what the widget does (`membership.join`). See [Embedding by role](#embedding-by-role). |
+| `component` | Which of its widget components (`widgets.components[].name` in its manifest). Default: the first. Not used with `role`. |
 | `size` | `'compact' \| 'standard' \| 'large'` — a hint the widget may honour. Default `standard`. |
 | `widgetId` | A configured instance, for apps with widget instances (see [Widget Instance Resolution](#widget-instance-resolution)). |
 | `props` | Extra props for the widget: its documented props and settings. |
@@ -602,9 +603,64 @@ own publisher's apps (`acme--raffle` from `acme--events`). The host enforces thi
 **Don't build your own loader** (listWidgets → evaluate the bundle → shared globals → require shim). Every
 copy drifts and breaks; `EmbeddedWidget` is absent outside a host, so render nothing there.
 
-**Finding out what's available:** in Forge, `forge-widgets catalog` lists the widgets you can embed
-(apps installed on the preview's collection), and `forge-widgets describe <app>` gives a widget's
-components, sizes, props, settings and setup options.
+**Finding out what's available:** in Forge, `forge-widgets catalog` lists the roles and widgets you can
+embed (apps installed on the preview's collection), and `forge-widgets describe <app or role>` gives a
+widget's components, sizes, props, settings and setup options.
+
+### Embedding by role
+
+Some jobs can be done by more than one app. A business may run our Memberships app, or its own. So
+for these, don't name an app: name the job, and the host finds the app that does it on this collection.
+
+```tsx
+{EmbeddedWidget ? (
+  <EmbeddedWidget role="membership.join" props={{ returnTo: location.href }} fallback={null} />
+) : null}
+
+{EmbeddedWidget ? (
+  <EmbeddedWidget role="membership.gate" props={{ requires: 'tier>=gold', children: <MembersVideo /> }} />
+) : null}
+```
+
+**Which app the host uses:** the one the business picked for that job in Studio, else the only installed
+app that provides it. If none does, `fallback` (default: nothing), so a page that embeds a role never
+breaks when no app provides it. **Policy:** that app may be embedded for the role whoever published it,
+because the business chose it. Embedding the same app by `appId` keeps the rule above.
+
+**The roles** are a fixed list the platform publishes (`APP_ROLES` / `APP_ROLE_INFO` in the SDK); an app
+can't make up its own, and hosts ignore names they don't know.
+
+| Role | Shows | Props |
+|---|---|---|
+| `membership.status` | Their membership: plan, level, "until" or "renews on"; a failing payment asks for a new card; not a member: a Join button | `size` (`badge`, `card`), `showJoin` |
+| `membership.join` | The plans and prices (monthly, yearly, trial); sign-in if needed; checkout; back to where they were | `planIds?`, `returnTo?`, `highlight?` |
+| `membership.gate` | Its `children` to members (or to a tier and up); "Members only" and a way to join to everyone else | `requires` (an Entitlements predicate: `member`, `tier>=gold`), `children`, `teaser?` |
+| `membership.manage` | Change plan or period, cancel or undo, card and invoices, pay a failed payment | `size` |
+
+`membership.gate` is for showing and hiding, not security: anything members-only that matters is still
+checked on the server (a server function, an interaction gate, a members-only slot). See
+[entitlements.md](entitlements.md).
+
+**Providing a role** (an app that does the job): list it in the manifest's `provides`, and mark the
+widget component that fills it with `role`:
+
+```json
+{
+  "provides": ["membership.status", "membership.join", "membership.gate", "membership.manage"],
+  "widgets": {
+    "components": [
+      { "name": "MembershipStatus", "role": "membership.status", "sizes": ["compact", "standard"] },
+      { "name": "MembershipJoin", "role": "membership.join" },
+      { "name": "MembershipGate", "role": "membership.gate" },
+      { "name": "MembershipManage", "role": "membership.manage" }
+    ]
+  }
+}
+```
+
+The component gets the role's props (through `props`) on top of the usual widget props. When two
+installed apps provide the same family of roles (`membership.*`), Studio asks the business which one
+runs it; that app then provides every `membership.*` role it declares.
 
 ---
 

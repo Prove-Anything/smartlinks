@@ -2,6 +2,7 @@
 
 import type { TagContext } from './nfc'
 import type { ItemContext } from './itemContext'
+import type { AppRole } from './roles'
 
 /**
  * Structured navigation request emitted via the `onNavigate` prop when a
@@ -100,19 +101,30 @@ export interface SmartLinksWidgetProps {
 
   /**
    * Show ANOTHER app's widget inside this app, rendered by the host (Portal / Hub):
-   * `<EmbeddedWidget appId="raffle" size="standard" widgetId="…" />`. The host loads it, gives it the
-   * same context you have, keeps it in its own router and contains any crash. Absent outside a host.
-   * Only first-party widgets and your own publisher's apps can be embedded. See docs/widgets.md
-   * "Using another app's widget".
+   * `<EmbeddedWidget appId="raffle" size="standard" widgetId="…" />`, or by what it does:
+   * `<EmbeddedWidget role="membership.join" />` (whichever app provides that role on this collection).
+   * The host loads it, gives it the same context you have, keeps it in its own router and contains any
+   * crash. Absent outside a host. By `appId`, only first-party widgets and your own publisher's apps can
+   * be embedded; by `role`, the business's provider for that role, whoever made it. See docs/widgets.md
+   * "Using another app's widget" and "Embedding by role".
    */
   EmbeddedWidget?: EmbeddedWidgetComponent
 }
 
 /** Props of the host-provided `EmbeddedWidget` (see {@link SmartLinksWidgetProps.EmbeddedWidget}). */
 export interface EmbeddedWidgetProps {
-  /** The app whose widget to show, as installed on this collection. */
-  appId: string
-  /** Which of its widget components (its manifest `widgets.components[].name`). Default: the first. */
+  /** The app whose widget to show, as installed on this collection. Give this or `role`. */
+  appId?: string
+  /**
+   * Instead of `appId`: the job the widget does (`'membership.join'`), from the published list
+   * ({@link APP_ROLES}). The host shows the widget of the app that provides it on this collection (the
+   * one the business picked, else the only one installed), or `fallback` when none does.
+   */
+  role?: AppRole
+  /**
+   * Which of its widget components (its manifest `widgets.components[].name`). Default: the first.
+   * Ignored with `role`: the host picks the component marked with that role.
+   */
   component?: string
   /** Size hint the widget may honour. */
   size?: 'compact' | 'standard' | 'large'
@@ -121,7 +133,7 @@ export interface EmbeddedWidgetProps {
   /** Extra props for the widget: its documented props / settings. */
   props?: Record<string, unknown>
   className?: string
-  /** Shown when the widget can't be shown (not installed, no widget, not allowed, failed). Default: nothing. */
+  /** Shown when the widget can't be shown (not installed, no app provides the role, no widget, not allowed, failed). Default: nothing. */
   fallback?: unknown
   /** Shown while it loads. Default: nothing. */
   loading?: unknown

@@ -229,7 +229,8 @@ All standard widget props apply:
 ### Showing another app's widget
 
 A container can show another installed app's widget inline with the host-provided `EmbeddedWidget` prop:
-`<EmbeddedWidget appId="raffle" size="standard" />`. The host loads it, isolates it and contains any crash.
+`<EmbeddedWidget appId="raffle" size="standard" />`, or by what it does: `<EmbeddedWidget role="membership.join" />`
+(whichever app provides that role on this collection). The host loads it, isolates it and contains any crash.
 See [widgets.md → Using another app's widget](widgets.md#using-another-apps-widget). Don't hand-roll a
 widget loader.
 

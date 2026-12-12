@@ -270,7 +270,7 @@ Declares the widget bundle. Omit if the app has no widget component.
 | `files.css` | CSS bundle path — omit if the widget ships no styles |
 | `instanceResolution` | Optional boolean. When `true`, this app supports resolving configured widget instances by ID from app config |
 | `instanceParam` | Optional string. Query/hash param used for instance lookup. Defaults to `"widgetId"` |
-| `components[]` | One entry per exported widget component (see below) |
+| `components[]` | One entry per exported widget component (see below). A component may say which role it fills with `role` (see `provides`). |
 
 **Widget instance resolution**
 
@@ -308,6 +308,19 @@ This tells the platform and other apps that they can deep-link into a stored wid
 | `props.required` | string[] | Props that must be provided for the component to render |
 | `props.optional` | string[] | Props the component can use if provided |
 | `settings` | object | JSON-Schema-style settings the widget accepts from its host |
+
+#### `provides`
+
+The roles this app provides for other apps, from the fixed list the platform publishes (`APP_ROLES` in
+the SDK): `membership.status`, `membership.join`, `membership.gate`, `membership.manage`. Other apps then
+embed the job, not the app: `<EmbeddedWidget role="membership.join" />`, and the host shows whichever
+installed app provides it (the business picks in Studio when two do). Mark the widget component that
+fills each role with `widgets.components[].role`. Names not on the list are ignored (the doctor warns).
+See [widgets.md → Embedding by role](widgets.md#embedding-by-role).
+
+```json
+"provides": ["membership.status", "membership.join", "membership.gate", "membership.manage"]
+```
 
 #### `containers`
 

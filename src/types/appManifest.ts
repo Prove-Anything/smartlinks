@@ -1,3 +1,4 @@
+import type { AppRole } from './roles'
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
 import type { AppManifestAdminCards } from './adminCards'
@@ -71,6 +72,12 @@ export interface AppWidgetComponent {
    * See docs/widgets.md → "Style support".
    */
   styleSupport?: WidgetStyleSupport;
+  /**
+   * The role this component fills, when the app provides one (listed in the manifest's
+   * {@link AppManifest.provides}). A host showing `<EmbeddedWidget role="membership.join" />` picks the
+   * component marked with that role. See docs/widgets.md → "Embedding by role".
+   */
+  role?: AppRole;
 }
 
 /** A widget's declared styling support — see {@link AppWidgetComponent.styleSupport}. */
@@ -1116,6 +1123,15 @@ export interface AdminView {
 
 export interface AppManifest {
   $schema?: string;
+
+  /**
+   * The roles this app provides for other apps, from the fixed published list ({@link APP_ROLES}):
+   * `["membership.status", "membership.join", "membership.gate", "membership.manage"]`. Other apps embed
+   * them by role (`<EmbeddedWidget role="membership.join" />`) without naming this app, and the business
+   * picks which installed app provides a role when two do. Mark the widget component that fills each
+   * role with `widgets.components[].role`. Unknown names are ignored. See docs/widgets.md → "Embedding by role".
+   */
+  provides?: AppRole[];
 
   meta?: {
     name: string;
