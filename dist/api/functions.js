@@ -123,7 +123,7 @@ export var functions;
      * await SL.functions.call(collectionId, 'pressCounter', {}, { appId: 'my-counter-app' })
      */
     async function call(collectionId, name, body = {}, opts = {}) {
-        return post(fnPath('public', collectionId, name, opts), body);
+        return post(fnPath('public', collectionId, name, opts), body, opts.stepIn ? { 'X-SL-Step-In': opts.stepIn } : undefined);
     }
     functions.call = call;
     /**

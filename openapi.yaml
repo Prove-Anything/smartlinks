@@ -54,6 +54,8 @@ tags:
     description: Authentication and token management.
   - name: authKit
     description: AuthKit hosted authentication flows.
+  - name: badges
+    description: badges API
   - name: batches
     description: batches API
   - name: bookings
@@ -76,6 +78,8 @@ tags:
     description: Container and item tracking.
   - name: crates
     description: crates API
+  - name: devices
+    description: devices API
   - name: dpp
     description: dpp API
   - name: facets
@@ -2283,7 +2287,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AuthKitConfigInput"
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/authKit/{authKitId}/identity:
     post:
       tags:
@@ -8761,6 +8766,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/account/change-password:
     post:
       tags:
@@ -8787,6 +8799,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/account/delete:
     get:
       tags:
@@ -8865,6 +8884,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/account/update-profile:
     post:
       tags:
@@ -8923,6 +8949,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/apple:
     post:
       tags:
@@ -8981,6 +9014,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/google:
     post:
       tags:
@@ -9007,6 +9047,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/google-code:
     post:
       tags:
@@ -9033,6 +9080,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/linkedin:
     post:
       tags:
@@ -9059,6 +9113,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/login:
     post:
       tags:
@@ -9085,6 +9146,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/logout:
     post:
       tags:
@@ -9111,6 +9179,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/magic-link/send:
     post:
       tags:
@@ -9170,6 +9245,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/microsoft:
     post:
       tags:
@@ -9228,6 +9310,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/phone/verify:
     post:
       tags:
@@ -9254,6 +9343,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/refresh:
     post:
       tags:
@@ -9280,6 +9376,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/register:
     post:
       tags:
@@ -9470,6 +9573,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/verify-email:
     post:
       tags:
@@ -9496,6 +9606,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/verify-reset-token:
     post:
       tags:
@@ -9522,6 +9639,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/whatsapp/exchange-session:
     post:
       tags:
@@ -9548,6 +9672,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/auth/whatsapp/send:
     post:
       tags:
@@ -9632,6 +9763,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/contact/upsert:
     post:
       tags:
@@ -9690,6 +9828,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/challenge/send:
     post:
       tags:
@@ -9721,7 +9866,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MfaFactor"
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/challenge/verify:
     post:
       tags:
@@ -9748,6 +9894,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/factors:
     get:
       tags:
@@ -9800,6 +9953,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/factors/email/enroll:
     post:
       tags:
@@ -9852,6 +10012,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/factors/sms/enroll:
     post:
       tags:
@@ -9878,6 +10045,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/factors/totp/confirm:
     post:
       tags:
@@ -9904,6 +10078,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /authkit/{clientId}/mfa/factors/totp/enroll:
     post:
       tags:
@@ -10393,6 +10574,33 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /public/collection/devices/pair:
+    post:
+      tags:
+        - devices
+      summary: "On the device: enter the code an admin was given."
+      operationId: devices_pair
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevicePaired"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /public/collection/getByHub:
     get:
       tags:
@@ -13872,6 +14080,65 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CancelSlotInput"
+  /{badgeId}:
+    get:
+      tags:
+        - badges
+      summary: One badge (admin).
+      operationId: badges_get
+      security: []
+      parameters:
+        - name: badgeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Badge"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{badgeId}/revoke:
+    post:
+      tags:
+        - badges
+      summary: "End a badge (admin): lost, returned or revoked."
+      operationId: badges_revoke
+      security: []
+      parameters:
+        - name: badgeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Badge"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{bookingId}:
     patch:
       tags:
@@ -14056,6 +14323,98 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BookingRefundResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /{deviceId}:
+    get:
+      tags:
+        - devices
+      summary: One device (admin).
+      operationId: devices_get
+      security: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{deviceId}/pairing-code:
+    post:
+      tags:
+        - devices
+      summary: "A new pairing code for a device (admin): a replaced tablet."
+      operationId: devices_renewCode
+      security: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevicePairingCode"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /{deviceId}/unpair:
+    post:
+      tags:
+        - devices
+      summary: "Unpair a device (admin): its session is refused from its next request."
+      operationId: devices_unpair
+      security: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
         400:
           description: Bad request
         401:
@@ -23959,6 +24318,264 @@ components:
       enum:
         - ACCOUNT_TEMPORARILY_LOCKED
         - PASSWORD_EXPIRED
+    Badge:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        kind:
+          $ref: "#/components/schemas/BadgeKind"
+        chipUid:
+          type: string
+        label:
+          type: string
+        status:
+          $ref: "#/components/schemas/BadgeStatus"
+        proves:
+          type: array
+          items:
+            $ref: "#/components/schemas/SignInLevel"
+        issuedAt:
+          type: string
+        issuedBy:
+          type: string
+        revokedAt:
+          type: string
+        reason:
+          type: string
+        lastUsedAt:
+          type: string
+      required:
+        - id
+        - userId
+        - kind
+        - chipUid
+        - label
+        - status
+        - proves
+        - issuedAt
+        - issuedBy
+        - revokedAt
+        - reason
+        - lastUsedAt
+    BadgeIssued:
+      type: object
+      properties:
+        badge:
+          $ref: "#/components/schemas/Badge"
+        code:
+          type: string
+      required:
+        - badge
+    BadgeListOptions:
+      type: object
+      properties:
+        userId:
+          type: string
+        includeEnded:
+          type: boolean
+        limit:
+          type: number
+        cursor:
+          type: string
+    OperativeCreateInput:
+      type: object
+      properties:
+        displayName:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        userGroups:
+          type: array
+          items:
+            type: string
+    Operative:
+      type: object
+      properties:
+        userId:
+          type: string
+        contactId:
+          type: string
+        displayName:
+          type: string
+        userGroupsNotFound:
+          type: array
+          items:
+            type: string
+      required:
+        - userId
+        - contactId
+        - displayName
+        - userGroupsNotFound
+    StepIn:
+      type: object
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+        proved:
+          type: string
+          enum:
+            - named
+            - tap
+            - present
+        length:
+          type: string
+          enum:
+            - one-action
+            - until-changed
+        person:
+          type: object
+          additionalProperties: true
+      required:
+        - token
+        - expiresAt
+        - proved
+        - length
+        - person
+    StepInChallenge:
+      type: object
+      properties:
+        challengeId:
+          type: string
+        apdu:
+          type: string
+        expiresIn:
+          type: number
+      required:
+        - challengeId
+        - apdu
+        - expiresIn
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        placeId:
+          type: string
+        userId:
+          type: string
+        status:
+          $ref: "#/components/schemas/DeviceStatus"
+        pairingExpiresAt:
+          type: string
+        pairedAt:
+          type: string
+        unpairedAt:
+          type: string
+        lastSeenAt:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - placeId
+        - userId
+        - status
+        - pairingExpiresAt
+        - pairedAt
+        - unpairedAt
+        - lastSeenAt
+        - createdAt
+    DeviceCreateInput:
+      type: object
+      properties:
+        name:
+          type: string
+        placeId:
+          type: string
+        userGroups:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+    DevicePairingCode:
+      type: object
+      properties:
+        device:
+          $ref: "#/components/schemas/Device"
+        code:
+          type: string
+        expiresAt:
+          type: string
+      required:
+        - device
+        - code
+        - expiresAt
+    DeviceCreated:
+      type: object
+      properties:
+        userGroupsNotFound:
+          type: array
+          items:
+            type: string
+      required:
+        - userGroupsNotFound
+    DevicePaired:
+      type: object
+      properties:
+        token:
+          type: string
+        device:
+          $ref: "#/components/schemas/Device"
+        clientId:
+          type: string
+      required:
+        - token
+        - device
+        - clientId
+    DeviceListOptions:
+      type: object
+      properties:
+        includeUnpaired:
+          type: boolean
+        limit:
+          type: number
+        cursor:
+          type: string
+    SignInLevel:
+      type: string
+      enum:
+        - named
+        - tap
+        - present
+        - signed-in
+        - second-step
+    BadgeKind:
+      type: string
+      enum:
+        - nfc
+        - card
+        - qr
+        - number
+    BadgeStatus:
+      type: string
+      enum:
+        - active
+        - lost
+        - returned
+        - revoked
+    BadgeIssueInput:
+      type: object
+      additionalProperties: true
+    StepInInput:
+      type: object
+      additionalProperties: true
+    DeviceStatus:
+      type: string
+      enum:
+        - pairing
+        - paired
+        - unpaired
     BatchResponse:
       type: object
       properties:
@@ -38022,8 +38639,11 @@ components:
       type: object
       properties:
         appId:
-          type: object
-          additionalProperties: true
+          type: string
+        channel:
+          type: string
+        stepIn:
+          type: string
     FunctionSiteUrlOptions:
       type: object
       properties:

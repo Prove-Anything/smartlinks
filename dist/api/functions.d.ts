@@ -19,6 +19,11 @@ export type FunctionListResponse = ListResult<FunctionListEntry>;
 export interface FunctionCallOptions {
     appId?: string;
     channel?: string | null;
+    /**
+     * A badge step-in's token (`badges.stepIn`): the call is made as that person, on this device. Only a
+     * public function that declares `signIn: 'named' | 'tap' | 'present'` accepts one.
+     */
+    stepIn?: string;
 }
 /**
  * The release channel a call targets, or undefined for "the collection's installed release".

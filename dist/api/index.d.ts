@@ -24,6 +24,8 @@ export { broadcasts } from "./broadcasts.js";
 export { jobs } from "./jobs.js";
 export { segments } from "./segments.js";
 export { userGroups } from "./userGroups.js";
+export { badges } from "./badges.js";
+export { devices } from "./devices.js";
 export { conditions } from "./conditions.js";
 export { walletPasses } from "./wallet.js";
 export { files } from "./files.js";

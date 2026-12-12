@@ -147,6 +147,28 @@ The platform checks this before your code runs. A signed-in caller in none of th
 passes. Inside any function, `ctx.caller.userGroups` lists the caller's own keys for finer rules.
 `userGroups` doesn't replace `elevated: true` on a `public` + `collection` function.
 
+### How sure of the caller it needs to be: `signIn`
+
+An `http` function can say how strongly the caller must have proved who they are:
+
+```jsonc
+"signIn": "tap"   // 'named' | 'tap' | 'present' | 'signed-in' | 'second-step'
+```
+
+| Level | Met by |
+|---|---|
+| `named` | A badge step-in of any kind on a paired device (a picked name, a QR, a card's serial number), or a signed-in person |
+| `tap` | A step-in with a signed NFC tap or stronger, or a signed-in person |
+| `present` | A step-in by challenge and response through our native app, or a signed-in person |
+| `signed-in` | The person's own sign-in. No badge |
+| `second-step` | Their own sign-in, with the second step passed (`403 SECOND_STEP_REQUIRED` otherwise) |
+
+Only a `public` function with `named`, `tap` or `present` accepts a [badge step-in](badges.md); any
+other refuses one with `403 STEP_IN_NOT_ACCEPTED`, so existing functions are unchanged. A step-in
+caller is the person (`ctx.caller.userId`), never an admin, with only the user groups both they and
+the device are in. `ctx.caller.operative` says who and how (`{ userId, proved, badgeId }`) and
+`ctx.caller.device` which device (`{ userId, deviceId, placeId }`); both are `null` otherwise.
+
 ### The combinations
 
 - **`http` + `admin` + `caller`** — a delegated admin function; runs as the signed-in admin.

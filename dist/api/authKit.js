@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, del, requestWithOptions, setBearerToken, invalidateCache } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -29,7 +41,9 @@ export var authKit;
      * - `PASSWORD_EXPIRED` (403) — `err.details.resetToken` is short-lived; route into
      *   {@link completePasswordReset} to change the password in place.
      */
-    async function login(clientId, email, password, trustedDeviceToken) {
+    async function login(clientId, params) {
+        checkArgs("authKit.login(clientId, { email, password, trustedDeviceToken })", arguments, true);
+        const { email, password, trustedDeviceToken } = params;
         const body = { email, password };
         if (trustedDeviceToken)
             body.trustedDeviceToken = trustedDeviceToken;
@@ -65,7 +79,9 @@ export var authKit;
      *   {@link mfaChallengeVerify}/{@link mfaRecoveryCode} (with `trustDevice: true`) to skip
      *   the challenge on this device, same as {@link login}.
      */
-    async function googleLogin(clientId, idToken, trustedDeviceToken) {
+    async function googleLogin(clientId, params) {
+        checkArgs("authKit.googleLogin(clientId, { idToken, trustedDeviceToken })", arguments, true);
+        const { idToken, trustedDeviceToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/google`, { idToken, trustedDeviceToken });
         if (res.token) {
             setBearerToken(res.token);
@@ -75,7 +91,9 @@ export var authKit;
     }
     authKit.googleLogin = googleLogin;
     /** Google OAuth login via server-side authorization code (public). */
-    async function googleCodeLogin(clientId, code, redirectUri) {
+    async function googleCodeLogin(clientId, params) {
+        checkArgs("authKit.googleCodeLogin(clientId, { code, redirectUri })", arguments, true);
+        const { code, redirectUri } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/google-code`, { code, redirectUri });
         if (res.token) {
             setBearerToken(res.token);
@@ -101,7 +119,9 @@ export var authKit;
      *
      * Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
      */
-    async function linkedInLogin(clientId, code, redirectUri, trustedDeviceToken) {
+    async function linkedInLogin(clientId, params) {
+        checkArgs("authKit.linkedInLogin(clientId, { code, redirectUri, trustedDeviceToken })", arguments, true);
+        const { code, redirectUri, trustedDeviceToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/linkedin`, { code, redirectUri, trustedDeviceToken });
         if (res.token) {
             setBearerToken(res.token);
@@ -130,7 +150,9 @@ export var authKit;
      *
      * @see AppleLoginOptions
      */
-    async function appleLogin(clientId, identityToken, opts) {
+    async function appleLogin(clientId, params) {
+        checkArgs("authKit.appleLogin(clientId, { identityToken, … })", arguments, true);
+        const { identityToken } = params, opts = __rest(params, ["identityToken"]);
         const body = Object.assign({ identityToken }, opts);
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/apple`, body);
         if (res.token) {
@@ -155,7 +177,9 @@ export var authKit;
      * the login setup's {@link AuthKitAccess} rule), `ACCOUNT_EXISTS_UNVERIFIED` (409),
      * `MICROSOFT_AUTH_FAILED` (500). Gated by step-up MFA like every sign-in.
      */
-    async function microsoftLogin(clientId, idToken, opts) {
+    async function microsoftLogin(clientId, params) {
+        checkArgs("authKit.microsoftLogin(clientId, { idToken, … })", arguments, true);
+        const { idToken } = params, opts = __rest(params, ["idToken"]);
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/microsoft`, Object.assign({ idToken }, opts));
         if (res.token) {
             setBearerToken(res.token);
@@ -188,7 +212,9 @@ export var authKit;
      *
      * @see RefreshErrorCode
      */
-    async function refreshToken(clientId, refreshToken) {
+    async function refreshToken(clientId, params) {
+        checkArgs("authKit.refreshToken(clientId, { refreshToken })", arguments, true);
+        const { refreshToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/refresh`, { refreshToken });
         if (res.token) {
             setBearerToken(res.token);
@@ -203,7 +229,9 @@ export var authKit;
      * `{ success: true }`, never revealing whether the token existed. Call on explicit
      * sign-out. Persisted tokens in the host's own storage must be cleared separately.
      */
-    async function logout(clientId, refreshToken) {
+    async function logout(clientId, params) {
+        checkArgs("authKit.logout(clientId, { refreshToken })", arguments, true);
+        const { refreshToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/logout`, { refreshToken });
         setBearerToken(undefined);
         invalidateCache();
@@ -222,7 +250,9 @@ export var authKit;
      *
      * @param trustedDeviceToken - Optional. See {@link login}.
      */
-    async function verifyMagicLink(clientId, token, trustedDeviceToken) {
+    async function verifyMagicLink(clientId, params) {
+        checkArgs("authKit.verifyMagicLink(clientId, { token, trustedDeviceToken })", arguments, true);
+        const { token, trustedDeviceToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/magic-link/verify`, { token, trustedDeviceToken });
         if (res.token) {
             setBearerToken(res.token);
@@ -232,7 +262,9 @@ export var authKit;
     }
     authKit.verifyMagicLink = verifyMagicLink;
     /** Send phone verification code (public). */
-    async function sendPhoneCode(clientId, phoneNumber) {
+    async function sendPhoneCode(clientId, params) {
+        checkArgs("authKit.sendPhoneCode(clientId, { phoneNumber })", arguments, true);
+        const { phoneNumber } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/phone/send-code`, { phoneNumber });
     }
     authKit.sendPhoneCode = sendPhoneCode;
@@ -243,7 +275,9 @@ export var authKit;
      *
      * @param trustedDeviceToken - Optional. See {@link login}.
      */
-    async function verifyPhoneCode(clientId, phoneNumber, code, trustedDeviceToken) {
+    async function verifyPhoneCode(clientId, params) {
+        checkArgs("authKit.verifyPhoneCode(clientId, { phoneNumber, code, trustedDeviceToken })", arguments, true);
+        const { phoneNumber, code, trustedDeviceToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/phone/verify`, { phoneNumber, code, trustedDeviceToken });
         setBearerToken(res.token);
         invalidateCache();
@@ -262,12 +296,16 @@ export var authKit;
      * session/bearer token, so there is nothing to challenge. {@link exchangeWhatsAppSession}
      * is the WhatsApp method that's gated.
      */
-    async function verifyWhatsApp(clientId, token, phoneNumber) {
+    async function verifyWhatsApp(clientId, params) {
+        checkArgs("authKit.verifyWhatsApp(clientId, { token, phoneNumber })", arguments, true);
+        const { token, phoneNumber } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/whatsapp/verify`, { token, phoneNumber });
     }
     authKit.verifyWhatsApp = verifyWhatsApp;
     /** Poll WhatsApp verification status for a token (public). */
-    async function getWhatsAppStatus(clientId, token) {
+    async function getWhatsAppStatus(clientId, params) {
+        checkArgs("authKit.getWhatsAppStatus(clientId, { token })", arguments, true);
+        const { token } = params;
         const encodedToken = encodeURIComponent(token);
         return request(`/authkit/${encodeURIComponent(clientId)}/auth/whatsapp/status?token=${encodedToken}`);
     }
@@ -281,7 +319,9 @@ export var authKit;
      *
      * @param trustedDeviceToken - Optional. See {@link login}.
      */
-    async function exchangeWhatsAppSession(clientId, token, sessionKey, trustedDeviceToken) {
+    async function exchangeWhatsAppSession(clientId, params) {
+        checkArgs("authKit.exchangeWhatsAppSession(clientId, { token, sessionKey, trustedDeviceToken })", arguments, true);
+        const { token, sessionKey, trustedDeviceToken } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/whatsapp/exchange-session`, { token, sessionKey, trustedDeviceToken });
         setBearerToken(res.token);
         invalidateCache();
@@ -294,7 +334,9 @@ export var authKit;
     }
     authKit.sendSmsVerify = sendSmsVerify;
     /** Verify an SMS click-to-verify token via API (public). */
-    async function verifySms(clientId, token, phoneNumber) {
+    async function verifySms(clientId, params) {
+        checkArgs("authKit.verifySms(clientId, { token, phoneNumber })", arguments, true);
+        const { token, phoneNumber } = params;
         const payload = { token };
         if (phoneNumber)
             payload.phoneNumber = phoneNumber;
@@ -302,7 +344,9 @@ export var authKit;
     }
     authKit.verifySms = verifySms;
     /** Upsert contact identity after lightweight verification (public). */
-    async function upsertContact(clientId, body) {
+    async function upsertContact(params) {
+        checkArgs("authKit.upsertContact({ clientId, … })", arguments, false);
+        const { clientId } = params, body = __rest(params, ["clientId"]);
         return post(`/authkit/${encodeURIComponent(clientId)}/contact/upsert`, body);
     }
     authKit.upsertContact = upsertContact;
@@ -313,7 +357,9 @@ export var authKit;
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/reset-password`, data);
     }
     authKit.requestPasswordReset = requestPasswordReset;
-    async function verifyResetToken(clientId, token) {
+    async function verifyResetToken(clientId, params) {
+        checkArgs("authKit.verifyResetToken(clientId, { token })", arguments, true);
+        const { token } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/verify-reset-token`, { token });
     }
     authKit.verifyResetToken = verifyResetToken;
@@ -322,7 +368,9 @@ export var authKit;
      * `verify-auto-login` the server returns a session — adopt it so the caller is logged
      * straight in (plain resets return no token and leave the bearer untouched).
      */
-    async function completePasswordReset(clientId, token, newPassword) {
+    async function completePasswordReset(clientId, params) {
+        checkArgs("authKit.completePasswordReset(clientId, { token, newPassword })", arguments, true);
+        const { token, newPassword } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/complete-reset`, { token, newPassword });
         if (res.token) {
             setBearerToken(res.token);
@@ -339,7 +387,9 @@ export var authKit;
     }
     authKit.sendEmailVerification = sendEmailVerification;
     /** Verify an email token; under `verify-auto-login` the server returns a session — adopt it. */
-    async function verifyEmail(clientId, token) {
+    async function verifyEmail(clientId, params) {
+        checkArgs("authKit.verifyEmail(clientId, { token })", arguments, true);
+        const { token } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/auth/verify-email`, { token });
         if (res.token) {
             setBearerToken(res.token);
@@ -369,15 +419,21 @@ export var authKit;
         return res;
     }
     authKit.updateProfile = updateProfile;
-    async function changePassword(clientId, currentPassword, newPassword) {
+    async function changePassword(clientId, params) {
+        checkArgs("authKit.changePassword(clientId, { currentPassword, newPassword })", arguments, true);
+        const { currentPassword, newPassword } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/change-password`, { currentPassword, newPassword });
     }
     authKit.changePassword = changePassword;
-    async function changeEmail(clientId, newEmail, password, redirectUrl) {
+    async function changeEmail(clientId, params) {
+        checkArgs("authKit.changeEmail(clientId, { newEmail, password, redirectUrl })", arguments, true);
+        const { newEmail, password, redirectUrl } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/change-email`, { newEmail, password, redirectUrl });
     }
     authKit.changeEmail = changeEmail;
-    async function verifyEmailChange(clientId, token) {
+    async function verifyEmailChange(clientId, params) {
+        checkArgs("authKit.verifyEmailChange(clientId, { token })", arguments, true);
+        const { token } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/account/verify-email-change`, { token });
         if (res.token) {
             setBearerToken(res.token);
@@ -386,7 +442,9 @@ export var authKit;
         return res;
     }
     authKit.verifyEmailChange = verifyEmailChange;
-    async function updatePhone(clientId, phoneNumber, verificationCode) {
+    async function updatePhone(clientId, params) {
+        checkArgs("authKit.updatePhone(clientId, { phoneNumber, verificationCode })", arguments, true);
+        const { phoneNumber, verificationCode } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/update-phone`, { phoneNumber, verificationCode });
     }
     authKit.updatePhone = updatePhone;
@@ -394,7 +452,9 @@ export var authKit;
      * Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as
      * `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
      */
-    async function removeAccount(clientId, password, confirmText) {
+    async function removeAccount(clientId, params) {
+        checkArgs("authKit.removeAccount(clientId, { password, confirmText })", arguments, true);
+        const { password, confirmText } = params;
         // The route is a DELETE that reads a body, which del() doesn't send. (SDK 2 sent a POST here, which
         // the API has no route for: the call could not succeed.)
         const path = `/authkit/${encodeURIComponent(clientId)}/account/delete`;
@@ -413,7 +473,9 @@ export var authKit;
      * Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent —
      * it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
      */
-    async function mfaChallengeSend(clientId, mfaSessionToken, factor) {
+    async function mfaChallengeSend(clientId, params) {
+        checkArgs("authKit.mfaChallengeSend(clientId, { mfaSessionToken, factor })", arguments, true);
+        const { mfaSessionToken, factor } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/challenge/send`, { mfaSessionToken, factor });
     }
     authKit.mfaChallengeSend = mfaChallengeSend;
@@ -424,7 +486,9 @@ export var authKit;
      * @param trustDevice - When `true`, the response includes `trustedDeviceToken` — persist
      *   it and pass it to future {@link login} calls to skip the challenge on this device.
      */
-    async function mfaChallengeVerify(clientId, mfaSessionToken, code, trustDevice, deviceLabel) {
+    async function mfaChallengeVerify(clientId, params) {
+        checkArgs("authKit.mfaChallengeVerify(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })", arguments, true);
+        const { mfaSessionToken, code, trustDevice, deviceLabel } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/mfa/challenge/verify`, { mfaSessionToken, code, trustDevice, deviceLabel });
         if (res.token) {
             setBearerToken(res.token);
@@ -437,7 +501,9 @@ export var authKit;
      * Finalize a challenged login using a single-use recovery code instead of a sent code
      * (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
      */
-    async function mfaRecoveryCode(clientId, mfaSessionToken, code, trustDevice, deviceLabel) {
+    async function mfaRecoveryCode(clientId, params) {
+        checkArgs("authKit.mfaRecoveryCode(clientId, { mfaSessionToken, code, trustDevice, deviceLabel })", arguments, true);
+        const { mfaSessionToken, code, trustDevice, deviceLabel } = params;
         const res = await post(`/authkit/${encodeURIComponent(clientId)}/mfa/challenge/recovery-code`, { mfaSessionToken, code, trustDevice, deviceLabel });
         if (res.token) {
             setBearerToken(res.token);
@@ -460,17 +526,23 @@ export var authKit;
     }
     authKit.enrollEmailMfa = enrollEmailMfa;
     /** Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated). */
-    async function confirmEmailMfa(clientId, mfaSessionToken, code) {
+    async function confirmEmailMfa(clientId, params) {
+        checkArgs("authKit.confirmEmailMfa(clientId, { mfaSessionToken, code })", arguments, true);
+        const { mfaSessionToken, code } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/factors/email/confirm`, { mfaSessionToken, code });
     }
     authKit.confirmEmailMfa = confirmEmailMfa;
     /** Begin SMS-factor enrollment; sends a code to the given phone number (authenticated). */
-    async function enrollSmsMfa(clientId, phoneNumber) {
+    async function enrollSmsMfa(clientId, params) {
+        checkArgs("authKit.enrollSmsMfa(clientId, { phoneNumber })", arguments, true);
+        const { phoneNumber } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/factors/sms/enroll`, { phoneNumber });
     }
     authKit.enrollSmsMfa = enrollSmsMfa;
     /** Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated). */
-    async function confirmSmsMfa(clientId, mfaSessionToken, code) {
+    async function confirmSmsMfa(clientId, params) {
+        checkArgs("authKit.confirmSmsMfa(clientId, { mfaSessionToken, code })", arguments, true);
+        const { mfaSessionToken, code } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/factors/sms/confirm`, { mfaSessionToken, code });
     }
     authKit.confirmSmsMfa = confirmSmsMfa;
@@ -485,7 +557,9 @@ export var authKit;
     }
     authKit.enrollTotpMfa = enrollTotpMfa;
     /** Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated). */
-    async function confirmTotpMfa(clientId, mfaSessionToken, code) {
+    async function confirmTotpMfa(clientId, params) {
+        checkArgs("authKit.confirmTotpMfa(clientId, { mfaSessionToken, code })", arguments, true);
+        const { mfaSessionToken, code } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/factors/totp/confirm`, { mfaSessionToken, code });
     }
     authKit.confirmTotpMfa = confirmTotpMfa;
@@ -494,12 +568,16 @@ export var authKit;
      * Returned **in plaintext, exactly once** — nothing else in the API ever returns them
      * again, so the caller must display/export them immediately.
      */
-    async function generateMfaRecoveryCodes(clientId, password) {
+    async function generateMfaRecoveryCodes(clientId, params) {
+        checkArgs("authKit.generateMfaRecoveryCodes(clientId, { password })", arguments, true);
+        const { password } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/mfa/recovery-codes/generate`, { password });
     }
     authKit.generateMfaRecoveryCodes = generateMfaRecoveryCodes;
     /** Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body. */
-    async function removeMfaFactor(clientId, factor, password) {
+    async function removeMfaFactor(clientId, params) {
+        checkArgs("authKit.removeMfaFactor(clientId, { factor, password })", arguments, true);
+        const { factor, password } = params;
         const path = `/authkit/${encodeURIComponent(clientId)}/mfa/factors/${factor}`;
         return requestWithOptions(path, { method: 'DELETE', body: JSON.stringify({ password }) });
     }
@@ -511,17 +589,21 @@ export var authKit;
      *
      * @example
      * ```typescript
-     * let page = await authKit.listTrustedDevices(clientId, { limit: 50 })
+     * let page = await authKit.listTrustedDevices({ clientId, limit: 50 })
      * page.items // TrustedDevice[]
-     * while (page.nextCursor) page = await authKit.listTrustedDevices(clientId, { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await authKit.listTrustedDevices({ clientId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function listTrustedDevices(clientId, options = {}) {
+    async function listTrustedDevices(params) {
+        checkArgs("authKit.listTrustedDevices({ clientId, … })", arguments, false);
+        const { clientId } = params, options = __rest(params, ["clientId"]);
         return request(`/authkit/${encodeURIComponent(clientId)}/mfa/trusted-devices${listQuery(options)}`);
     }
     authKit.listTrustedDevices = listTrustedDevices;
     /** Revoke a single trusted device by id (authenticated). */
-    async function revokeTrustedDevice(clientId, id) {
+    async function revokeTrustedDevice(id, params) {
+        checkArgs("authKit.revokeTrustedDevice(id, { clientId })", arguments, true);
+        const { clientId } = params;
         return del(`/authkit/${encodeURIComponent(clientId)}/mfa/trusted-devices/${encodeURIComponent(id)}`);
     }
     authKit.revokeTrustedDevice = revokeTrustedDevice;
@@ -540,7 +622,9 @@ export var authKit;
     }
     authKit.publicGet = publicGet;
     /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
-    async function get(collectionId, authKitId) {
+    async function get(authKitId, params) {
+        checkArgs("authKit.get(authKitId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
         return request(path);
     }
@@ -552,18 +636,22 @@ export var authKit;
      *
      * @example
      * ```typescript
-     * let page = await authKit.list('coll_123', { limit: 50 })
+     * let page = await authKit.list({ collectionId: 'coll_123', limit: 50 })
      * page.items // AuthKitConfig[]
-     * while (page.nextCursor) page = await authKit.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await authKit.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("authKit.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit${listQuery(options)}`;
         return request(path);
     }
     authKit.list = list;
     /** Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}. */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("authKit.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit`;
         return post(path, data);
     }
@@ -574,7 +662,9 @@ export var authKit;
      * The server validates it and enforces it; the login UI reads the public subset
      * back via {@link publicGet}.
      */
-    async function update(collectionId, authKitId, data) {
+    async function update(authKitId, params) {
+        checkArgs("authKit.update(authKitId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
         return put(path, data);
     }
@@ -589,7 +679,9 @@ export var authKit;
      * own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection
      * it serves.
      */
-    async function setIdentity(collectionId, authKitId, body) {
+    async function setIdentity(authKitId, params) {
+        checkArgs("authKit.setIdentity(authKitId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/identity`;
         return post(path, body);
     }
@@ -605,7 +697,9 @@ export var authKit;
      * Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of
      * this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
      */
-    async function invite(collectionId, authKitId, body) {
+    async function invite(authKitId, params) {
+        checkArgs("authKit.invite(authKitId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/invite`;
         return post(path, body);
     }
@@ -630,7 +724,9 @@ export var authKit;
     }
     authKit.setup = setup;
     /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
-    async function settings(collectionId, authKitId) {
+    async function settings(authKitId, params) {
+        checkArgs("authKit.settings(authKitId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/settings`);
     }
     authKit.settings = settings;
@@ -640,7 +736,9 @@ export var authKit;
      * domains of the caller's other collections it could also allow (offered only to an Owner of both).
      * A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
      */
-    async function redirectDomains(collectionId, authKitId) {
+    async function redirectDomains(authKitId, params) {
+        checkArgs("authKit.redirectDomains(authKitId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/redirect-domains`);
     }
     authKit.redirectDomains = redirectDomains;
@@ -649,17 +747,23 @@ export var authKit;
      * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again
      * replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
      */
-    async function secretEntryLink(collectionId, authKitId, name, opts = {}) {
+    async function secretEntryLink(authKitId, params) {
+        checkArgs("authKit.secretEntryLink(authKitId, { collectionId, name, … })", arguments, true);
+        const { collectionId, name } = params, opts = __rest(params, ["collectionId", "name"]);
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}/link`, opts);
     }
     authKit.secretEntryLink = secretEntryLink;
     /** Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint. */
-    async function setSecret(collectionId, authKitId, name, value) {
+    async function setSecret(authKitId, params) {
+        checkArgs("authKit.setSecret(authKitId, { collectionId, name, value })", arguments, true);
+        const { collectionId, name, value } = params;
         return put(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`, { value });
     }
     authKit.setSecret = setSecret;
     /** Remove a secret (that provider then uses SmartLinks' own app). */
-    async function removeSecret(collectionId, authKitId, name) {
+    async function removeSecret(authKitId, params) {
+        checkArgs("authKit.removeSecret(authKitId, { collectionId, name })", arguments, true);
+        const { collectionId, name } = params;
         return del(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`);
     }
     authKit.removeSecret = removeSecret;
@@ -667,11 +771,15 @@ export var authKit;
      * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
      * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
      */
-    async function previewEmail(collectionId, authKitId, kind, draft = {}) {
+    async function previewEmail(authKitId, params) {
+        checkArgs("authKit.previewEmail(authKitId, { collectionId, kind, draft })", arguments, true);
+        const { collectionId, kind, draft = {} } = params;
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/emails/${encodeURIComponent(kind)}/preview`, draft);
     }
     authKit.previewEmail = previewEmail;
-    async function remove(collectionId, authKitId) {
+    async function remove(authKitId, params) {
+        checkArgs("authKit.remove(authKitId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
         return del(path);
     }

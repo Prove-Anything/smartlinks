@@ -650,7 +650,8 @@ export interface AuthKitSetIdentityResponse {
  * `updatedAt` are server-owned and omitted.
  *
  * ```ts
- * await authKit.update(collectionId, authKitId, {
+ * await authKit.update(authKitId, {
+ *   collectionId,
  *   security: {
  *     passwordPolicy: { minLength: 10, blockCommonPasswords: true },
  *     lockout:  { enabled: true, maxFailedAttempts: 5, lockoutMinutes: 15 },

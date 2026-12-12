@@ -37,12 +37,12 @@ it (`screens` = the sign-in UI `@proveanything/smartlinks-auth-ui`, `server` = t
 | Call | What it does |
 |---|---|
 | `authKit.setup(collectionId, { name?, ownLogins?, settings? })` | Find the collection's sign-in, or make one (email + Google; confirm the email, then signed in) and make it the collection's default. `ownLogins: true` gives it its own members (**one way**, needed for invite-only). `settings` = a first patch. Safe to repeat; `changed` says what it did. |
-| `authKit.settings(collectionId, authKitId)` | What sign-in does now: `config` (stored), `effective` (defaults filled in), `secrets` (set or not, masked hint), `checks` (problems / warnings in plain words, each naming the setting to change). **Read this before and after every change.** |
-| `authKit.update(collectionId, authKitId, patch)` | Change settings. Each top-level field replaces the stored one (send the whole `branding`, `emailTemplates`, `mfa`… object you want). |
-| `authKit.previewEmail(collectionId, authKitId, kind, draft?)` | `{ subject, html }` of an account email as it will be sent — with draft `emailTemplates` / `emailBranding` / `branding` if given (nothing saved). |
-| `authKit.secretEntryLink(collectionId, authKitId, name)` | `{ url, expiresAt }`: a SmartLinks page where the **person** types a secret. Works once, 30 minutes. Never ask anyone to paste a secret into a chat. |
+| `authKit.settings(authKitId, { collectionId })` | What sign-in does now: `config` (stored), `effective` (defaults filled in), `secrets` (set or not, masked hint), `checks` (problems / warnings in plain words, each naming the setting to change). **Read this before and after every change.** |
+| `authKit.update(authKitId, { collectionId, ...patch })` | Change settings. Each top-level field replaces the stored one (send the whole `branding`, `emailTemplates`, `mfa`… object you want). |
+| `authKit.previewEmail(authKitId, { collectionId, kind, draft? })` | `{ subject, html }` of an account email as it will be sent — with draft `emailTemplates` / `emailBranding` / `branding` if given (nothing saved). |
+| `authKit.secretEntryLink(authKitId, { collectionId, name })` | `{ url, expiresAt }`: a SmartLinks page where the **person** types a secret. Works once, 30 minutes. Never ask anyone to paste a secret into a chat. |
 | `authKit.schema(collectionId)` | The field list (paths, defaults, descriptions). |
-| `authKit.invite(collectionId, authKitId, { email, firstName?, customFields? })` | Invite a member (invite-only sites). |
+| `authKit.invite(authKitId, { collectionId, email, firstName?, customFields? })` | Invite a member (invite-only sites). |
 
 The collection's sign-in id: `collection.defaultAuthKitId` (`setup` returns it as `authKit.id`).
 
@@ -89,7 +89,7 @@ being asked; `always` asks everyone who has one at every sign-in.
 emailed links). `afterSignInUrl`: where the site sends people after they sign in (the screens hand the session to the
 page's `onAuthSuccess`; the page reads `afterSignInUrl` from `authKit.publicGet()` and goes there). `allowedRedirectDomains`: extra domains emailed links may return to (smartlinks.app, the connected
 domains of the sign-in's own collections and their site addresses on smartlinks.host are always allowed).
-`authKit.redirectDomains(collectionId, authKitId)` lists the automatic ones, the extra ones, and the
+`authKit.redirectDomains(authKitId, { collectionId })` lists the automatic ones, the extra ones, and the
 connected domains of your other collections you could add (offered only to an Owner of both — say a sister
 collection's links domain where this collection's tags open). An emailed link for a page of one of the
 sign-in's own collections (`/p/<collectionId>/…`) on a domain that isn't allowed is not refused: it opens
@@ -138,17 +138,18 @@ const { authKit: kit } = await authKit.setup(collectionId, {
     emailBranding: { buttonColor: '#0f766e' },
   },
 })
-const s = await authKit.settings(collectionId, kit.id)
+const s = await authKit.settings(kit.id, { collectionId })
 // s.checks: nothing at level 'problem' → done. Show the owner the invitation:
-const { subject, html } = await authKit.previewEmail(collectionId, kit.id, 'memberInvite')
-await authKit.invite(collectionId, kit.id, { email: 'sam@example.com', firstName: 'Sam', customFields: { level: 'member' } })
+const { subject, html } = await authKit.previewEmail(kit.id, { collectionId, kind: 'memberInvite' })
+await authKit.invite(kit.id, { collectionId, email: 'sam@example.com', firstName: 'Sam', customFields: { level: 'member' } })
 ```
 
 ### Worked example: Google + password with a branded reset email
 
 ```ts
 const { authKit: kit } = await authKit.setup(collectionId, { name: 'Shop sign-in' })
-await authKit.update(collectionId, kit.id, {
+await authKit.update(kit.id, {
+  collectionId,
   enabledProviders: ['email', 'google'],
   providerOrder: ['google', 'email'],
   googleClientId: '1234-abc.apps.googleusercontent.com',   // from the owner (public, no secret)
@@ -158,16 +159,16 @@ await authKit.update(collectionId, kit.id, {
   emailTemplates: { passwordReset: { subject: 'Reset your Example Shop password', introText: 'Tap the button to choose a new password.', buttonText: 'Choose a new password' } },
   emailBranding: { logoUrl: 'https://cdn.example.com/logo.png', buttonColor: '#111827', footerHtml: 'Example Shop Ltd' },
 })
-const preview = await authKit.previewEmail(collectionId, kit.id, 'passwordReset')
+const preview = await authKit.previewEmail(kit.id, { collectionId, kind: 'passwordReset' })
 ```
 
 ### Worked example: their own LinkedIn app (a secret)
 
 ```ts
-await authKit.update(collectionId, kitId, { enabledProviders: ['email', 'linkedin'], linkedInClientId: '86abc123' })
-const { url } = await authKit.secretEntryLink(collectionId, kitId, 'linkedInClientSecret', { label: 'LinkedIn sign-in' })
+await authKit.update(kitId, { collectionId, enabledProviders: ['email', 'linkedin'], linkedInClientId: '86abc123' })
+const { url } = await authKit.secretEntryLink(kitId, { collectionId, name: 'linkedInClientSecret', label: 'LinkedIn sign-in' })
 // Tell the person: "Open this link and paste your LinkedIn client secret there — it works once."
-// Later: (await authKit.settings(collectionId, kitId)).secrets.linkedInClientSecret.set === true
+// Later: (await authKit.settings(kitId, { collectionId })).secrets.linkedInClientSecret.set === true
 ```
 
 ### Rules for assistants
@@ -196,7 +197,7 @@ const session = await authKit.register(clientId, {
 });
 
 // Login
-const session = await authKit.login(clientId, 'user@example.com', 'securePassword123');
+const session = await authKit.login(clientId, { email: 'user@example.com', password: 'securePassword123' });
 
 // session.token — store this; pass to initializeApi for subsequent calls
 ```
@@ -210,14 +211,14 @@ await authKit.sendMagicLink(clientId, {
 });
 
 // On callback page, extract token from URL and verify
-const session = await authKit.verifyMagicLink(clientId, tokenFromUrl);
+const session = await authKit.verifyMagicLink(clientId, { token: tokenFromUrl });
 ```
 
 ### Phone OTP
 
 ```ts
-await authKit.sendPhoneCode(clientId, '+61400000000');
-const session = await authKit.verifyPhoneCode(clientId, '+61400000000', '123456');
+await authKit.sendPhoneCode(clientId, { phoneNumber: '+61400000000' });
+const session = await authKit.verifyPhoneCode(clientId, { phoneNumber: '+61400000000', code: '123456' });
 ```
 
 ### Lightweight verification (WhatsApp + SMS)
@@ -255,16 +256,16 @@ const wa = await authKit.sendWhatsApp(clientId);
 
 // wa.waLink can be opened directly by the app/browser
 // Poll status while user switches to WhatsApp and back
-const status = await authKit.getWhatsAppStatus(clientId, wa.token);
+const status = await authKit.getWhatsAppStatus(clientId, { token: wa.token });
 
 // Optional: exchange verified WhatsApp proof for an Auth Kit session
 if (status.status === 'verified' && wa.sessionKey) {
-  const session = await authKit.exchangeWhatsAppSession(clientId, wa.token, wa.sessionKey);
+  const session = await authKit.exchangeWhatsAppSession(clientId, { token: wa.token, sessionKey: wa.sessionKey });
   // session.token can be used as the authenticated bearer token
 }
 
 // Optional legacy fallback path if webhook confirmation is unavailable
-await authKit.verifyWhatsApp(clientId, wa.token, '+447911123456');
+await authKit.verifyWhatsApp(clientId, { token: wa.token, phoneNumber: '+447911123456' });
 
 // 2) Or send SMS click-to-verify link
 await authKit.sendSmsVerify(clientId, {
@@ -274,7 +275,7 @@ await authKit.sendSmsVerify(clientId, {
 });
 
 // Optional API verification path
-await authKit.verifySms(clientId, '<token>', '+447911123456');
+await authKit.verifySms(clientId, { token: '<token>', phoneNumber: '+447911123456' });
 ```
 
 `contactData` is optional and is useful when you collect name/email before the customer switches to WhatsApp.
@@ -289,7 +290,8 @@ await authKit.verifySms(clientId, '<token>', '+447911123456');
 After verification, upsert contact identity and store `contactId` on downstream records (raffle ticket, bid, claim intent).
 
 ```ts
-const contact = await authKit.upsertContact(clientId, {
+const contact = await authKit.upsertContact({
+  clientId,
   phone: '+447911123456',
   name: 'Jane Doe',
   source: 'raffle-checkout',
@@ -338,7 +340,7 @@ You can also set `prefillMessage` on `sendWhatsApp` to customize the text pre-fi
 After polling returns `status === 'verified'`, exchange the verification proof for an Auth Kit login session:
 
 ```ts
-const session = await authKit.exchangeWhatsAppSession(clientId, wa.token, wa.sessionKey!);
+const session = await authKit.exchangeWhatsAppSession(clientId, { token: wa.token, sessionKey: wa.sessionKey! });
 // session: { success, token, user, accountData? }
 ```
 
@@ -354,7 +356,7 @@ When `contactData.name` or explicit name parts were supplied on the original `se
 
 ```ts
 // After Google sign-in, pass the id_token to Auth Kit
-const session = await authKit.googleLogin(clientId, googleIdToken);
+const session = await authKit.googleLogin(clientId, { idToken: googleIdToken });
 ```
 
 ### Sign in with Apple
@@ -364,7 +366,8 @@ Pass the Apple **identity token** (a JWT). On iOS/native it's
 `response.authorization.id_token` from Apple JS.
 
 ```ts
-const session = await authKit.appleLogin(clientId, appleIdentityToken, {
+const session = await authKit.appleLogin(clientId, {
+  identityToken: appleIdentityToken,
   // All optional:
   nonce,                                  // raw nonce, if you used nonce binding
   userInfo: { name, email },              // first authorization callback ONLY — Apple never resends it
@@ -389,7 +392,7 @@ pre-existing account whose email is **unverified**. Instead they throw
 
 ```ts
 try {
-  const session = await authKit.appleLogin(clientId, appleIdentityToken);
+  const session = await authKit.appleLogin(clientId, { identityToken: appleIdentityToken });
 } catch (err) {
   if (err instanceof SmartlinksApiError && err.errorCode === 'ACCOUNT_EXISTS_UNVERIFIED') {
     // "An account with this email exists but isn't verified. Sign in with your
@@ -408,7 +411,7 @@ Live). Add `'microsoft'` to `enabledProviders` — that's all: SmartLinks' own M
 organisation, so neither you nor your users' IT registers anything.
 
 ```ts
-const session = await authKit.microsoftLogin(clientId, microsoftIdToken, { returnOrigin });
+const session = await authKit.microsoftLogin(clientId, { idToken: microsoftIdToken, returnOrigin });
 ```
 
 - **In the SmartLinks sign-in UI** the Microsoft button opens SmartLinks' Microsoft sign-in page
@@ -434,7 +437,8 @@ const session = await authKit.microsoftLogin(clientId, microsoftIdToken, { retur
 Restrict a login setup to one organisation — no keys, no IT:
 
 ```ts
-await authKit.update(collectionId, clientId, {
+await authKit.update(clientId, {
+  collectionId,
   access: { mode: 'organisation', domains: ['acme.com'], emails: ['contractor@gmail.com'] },
 });
 ```
@@ -468,13 +472,13 @@ unaffected and receive the unchanged response.
 
 ```ts
 // Later — exchange the refresh token for a fresh access token.
-const r = await authKit.refreshToken(clientId, storedRefreshToken);
+const r = await authKit.refreshToken(clientId, { refreshToken: storedRefreshToken });
 // r.refreshToken is ROTATED — persist it and discard the old one BEFORE the next call.
 // The SDK already swapped in r.token as the active bearer for you.
 persist(r.refreshToken, r.refreshTokenExpiresAt);
 
 // On explicit sign-out — revokes the whole device family server-side + clears the bearer.
-await authKit.logout(clientId, storedRefreshToken);
+await authKit.logout(clientId, { refreshToken: storedRefreshToken });
 clearPersistedTokens();
 ```
 
@@ -536,12 +540,12 @@ for all six:
 import { authKit, SmartlinksApiError } from '@proveanything/smartlinks';
 
 try {
-  const session = await authKit.login(clientId, email, password);
+  const session = await authKit.login(clientId, { email, password });
   // logged in, no MFA required
 } catch (err) {
   if (err instanceof SmartlinksApiError && err.errorCode === 'MFA_REQUIRED') {
     const { mfaSessionToken, availableFactors, preferredFactor, maskedDestinations } = err.details!;
-    // → route to a challenge UI; call authKit.mfaChallengeSend(clientId, mfaSessionToken, preferredFactor)
+    // → route to a challenge UI; call authKit.mfaChallengeSend(clientId, { mfaSessionToken, factor: preferredFactor })
   } else {
     throw err;
   }
@@ -552,14 +556,14 @@ try {
 
 ```ts
 // Send (or resend, or switch factor) a code on the same mfaSessionToken
-const sent = await authKit.mfaChallengeSend(clientId, mfaSessionToken, 'sms');
+const sent = await authKit.mfaChallengeSend(clientId, { mfaSessionToken, factor: 'sms' });
 // sent.destination is masked, e.g. "+1******1234"
 
 // Verify the code — behaves like login() on success: bearer token is adopted automatically
-const session = await authKit.mfaChallengeVerify(clientId, mfaSessionToken, '123456', /* trustDevice */ true, 'My Laptop');
+const session = await authKit.mfaChallengeVerify(clientId, { mfaSessionToken, code: '123456', trustDevice: true, deviceLabel: 'My Laptop' });
 
 // Or finalize with a single-use recovery code instead
-const session = await authKit.mfaRecoveryCode(clientId, mfaSessionToken, recoveryCode);
+const session = await authKit.mfaRecoveryCode(clientId, { mfaSessionToken, code: recoveryCode });
 ```
 
 `mfaSessionToken` is short-lived (10 min) and single-use — burned on 5 failed attempts
@@ -579,16 +583,16 @@ persistTrustedDeviceToken(session.trustedDeviceToken, session.trustedDeviceExpir
 // 2) Send it on every subsequent call to ANY of the six gated methods — if still valid,
 //    the challenge is skipped entirely. It isn't tied to which method the user challenged
 //    through, so "remember this device" works no matter which login method they pick next.
-const session = await authKit.login(clientId, email, password, storedTrustedDeviceToken);
-const session = await authKit.googleLogin(clientId, idToken, storedTrustedDeviceToken);
-const session = await authKit.exchangeWhatsAppSession(clientId, waToken, sessionKey, storedTrustedDeviceToken);
+const session = await authKit.login(clientId, { email, password, trustedDeviceToken: storedTrustedDeviceToken });
+const session = await authKit.googleLogin(clientId, { idToken, trustedDeviceToken: storedTrustedDeviceToken });
+const session = await authKit.exchangeWhatsAppSession(clientId, { token: waToken, sessionKey, trustedDeviceToken: storedTrustedDeviceToken });
 // ...and so on for appleLogin (via opts), verifyPhoneCode, verifyMagicLink.
 // If it's revoked/expired, the server silently falls back to requiring a fresh challenge —
 // the method just throws MFA_REQUIRED again, no special-case handling needed.
 
 // 3) Let users audit/revoke devices from a Settings screen
-const { items: devices } = await authKit.listTrustedDevices(clientId);
-await authKit.revokeTrustedDevice(clientId, deviceId);
+const { items: devices } = await authKit.listTrustedDevices({ clientId });
+await authKit.revokeTrustedDevice(deviceId, { clientId });
 ```
 
 ### Factor management (Settings → Security)
@@ -599,24 +603,24 @@ just against a `purpose: 'enroll'` challenge instead of `'login'`.
 ```ts
 // Enroll email (uses the account's existing email)
 const { mfaSessionToken } = await authKit.enrollEmailMfa(clientId);
-await authKit.confirmEmailMfa(clientId, mfaSessionToken, code);
+await authKit.confirmEmailMfa(clientId, { mfaSessionToken, code });
 
 // Enroll SMS
-const { mfaSessionToken: smsToken } = await authKit.enrollSmsMfa(clientId, '+61400000000');
-await authKit.confirmSmsMfa(clientId, smsToken, code);
+const { mfaSessionToken: smsToken } = await authKit.enrollSmsMfa(clientId, { phoneNumber: '+61400000000' });
+await authKit.confirmSmsMfa(clientId, { mfaSessionToken: smsToken, code });
 
 // Enroll an authenticator app: show otpauthUri as a QR code (and secret for typing in),
 // then confirm with the 6-digit code the app shows
 const { mfaSessionToken: appToken, otpauthUri, secret } = await authKit.enrollTotpMfa(clientId);
-await authKit.confirmTotpMfa(clientId, appToken, codeFromApp);
+await authKit.confirmTotpMfa(clientId, { mfaSessionToken: appToken, code: codeFromApp });
 
 // Recovery codes — plaintext, shown exactly once; nothing else in the API returns them again
-const { recoveryCodes } = await authKit.generateMfaRecoveryCodes(clientId, password);
+const { recoveryCodes } = await authKit.generateMfaRecoveryCodes(clientId, { password });
 
 // Inspect / remove
 const factors = await authKit.getMfaFactors(clientId);
 // factors: { enrolledFactors: { email?, sms?, totp? }, recoveryCodesRemaining, mfaEnabledForClient }
-await authKit.removeMfaFactor(clientId, 'sms', password);
+await authKit.removeMfaFactor(clientId, { factor: 'sms', password });
 ```
 
 At sign-in, `MFA_REQUIRED` lists `availableFactors` with `preferredFactor` (`totp`, then `sms`, then
@@ -661,13 +665,13 @@ const updatedProfile = await authKit.updateProfile(clientId, {
 // and authenticated calls use fresh displayName/photoURL claims immediately.
 
 // Change password
-await authKit.changePassword(clientId, 'currentPass', 'newPass');
+await authKit.changePassword(clientId, { currentPassword: 'currentPass', newPassword: 'newPass' });
 
 // Change email (triggers verification)
-await authKit.changeEmail(clientId, 'newemail@example.com', 'password', redirectUrl);
+await authKit.changeEmail(clientId, { newEmail: 'newemail@example.com', password: 'password', redirectUrl });
 
 // Delete account
-await authKit.removeAccount(clientId, 'password', 'DELETE');
+await authKit.removeAccount(clientId, { password: 'password', confirmText: 'DELETE' });
 ```
 
 `updateProfile` now returns a fresh bearer token together with the updated profile fields. The SDK replaces the in-memory bearer token automatically so token-backed identity reads stay current without an extra refresh step.
@@ -686,7 +690,7 @@ await authKit.sendEmailVerification(clientId, {
 });
 
 // On callback page
-await authKit.verifyEmail(clientId, tokenFromUrl);
+await authKit.verifyEmail(clientId, { token: tokenFromUrl });
 ```
 
 ---
@@ -701,10 +705,10 @@ await authKit.requestPasswordReset(clientId, {
 });
 
 // On reset page — verify token is still valid before showing the form
-await authKit.verifyResetToken(clientId, tokenFromUrl);
+await authKit.verifyResetToken(clientId, { token: tokenFromUrl });
 
 // Complete reset
-await authKit.completePasswordReset(clientId, tokenFromUrl, 'newSecurePassword');
+await authKit.completePasswordReset(clientId, { token: tokenFromUrl, newPassword: 'newSecurePassword' });
 ```
 
 ---
@@ -729,7 +733,8 @@ const session = config.security?.session;        // inactivity + absolute timeou
 The shape is {@link AuthKitSecurityConfig}; see {@link AuthKitConfigInput}.
 
 ```ts
-await authKit.update(collectionId, clientId, {
+await authKit.update(clientId, {
+  collectionId,
   security: {
     passwordPolicy: {
       minLength: 8,               // hard floor enforced server-side
@@ -777,7 +782,7 @@ After too many failed logins the account is temporarily locked. `login` throws:
 
 ```ts
 try {
-  await authKit.login(clientId, email, password);
+  await authKit.login(clientId, { email, password });
 } catch (err) {
   if (err.errorCode === 'ACCOUNT_TEMPORARILY_LOCKED') {
     const mins = Math.ceil(err.details.retryAfterSeconds / 60);
@@ -798,7 +803,7 @@ the reset form to change it in place:
 ```ts
 catch (err) {
   if (err.errorCode === 'PASSWORD_EXPIRED') {
-    await authKit.completePasswordReset(clientId, err.details.resetToken, newPassword);
+    await authKit.completePasswordReset(clientId, { token: err.details.resetToken, newPassword });
   }
 }
 ```
@@ -825,7 +830,7 @@ same email can be a separate account, with a different password, on another site
 one site doesn't sign anyone in elsewhere.
 
 ```ts
-await authKit.setIdentity(collectionId, authKitId, { mode: 'own' })
+await authKit.setIdentity(authKitId, { collectionId, mode: 'own' })
 // → { identity: { mode: 'own', tenantId }, message }
 ```
 
@@ -845,8 +850,8 @@ await authKit.setIdentity(collectionId, authKitId, { mode: 'own' })
 A site with its own logins can let in only the people it invites:
 
 ```ts
-await authKit.update(collectionId, authKitId, { signUp: 'invite' })   // 'open' (default) | 'invite'
-await authKit.invite(collectionId, authKitId, { email: 'jo@example.com', firstName: 'Jo', customFields: { level: 'member' } })
+await authKit.update(authKitId, { collectionId, signUp: 'invite' })   // 'open' (default) | 'invite'
+await authKit.invite(authKitId, { collectionId, email: 'jo@example.com', firstName: 'Jo', customFields: { level: 'member' } })
 ```
 
 - **Enforced on the server, for every route.** Nobody without an account can get one: `register`,

@@ -51,15 +51,16 @@ Ask these before building, because they change what you build:
 By default anyone can create a login, and **being a member is the level, not the login**: an approval
 club is just "signed in, no level yet".
 
-**Invitation only.** A site with its own logins can turn sign-up off: `SL.authKit.update(collectionId,
-authKitId, { signUp: 'invite' })` (or the owner, in the Customer Login app: Members → Who can join). Then nobody can
+**Invitation only.** A site with its own logins can turn sign-up off: `SL.authKit.update(authKitId,
+{ collectionId, signUp: 'invite' })` (or the owner, in the Customer Login app: Members → Who can join). Then nobody can
 create an account by any route: password, magic link, phone, Google and the rest refuse with
 `SIGN_UP_CLOSED`, and "email me a link" answers the same for strangers without sending anything. The
 site's admins invite people instead:
 
 ```ts
 // admin session (the site's admin page, Studio): their account, their contact with a level, and an email
-await SL.authKit.invite(collectionId, authKitId, {
+await SL.authKit.invite(authKitId, {
+  collectionId,
   email: "jo@example.com", firstName: "Jo",
   customFields: { level: "member" },
   redirectUrl: "https://club.example.com/sign-in", // the site's sign-in page (one of its own addresses)
@@ -67,7 +68,7 @@ await SL.authKit.invite(collectionId, authKitId, {
 ```
 
 The email's link works once for 7 days and opens the sign-in page with `mode=magicLink&token=…`: handle
-it with `SL.authKit.verifyMagicLink(clientId, token)`, as for any magic link. After that the member
+it with `SL.authKit.verifyMagicLink(clientId, { token })`, as for any magic link. After that the member
 signs in however the site offers (a magic link to their email, "forgot password" to set one, Google
 with the same email). Build the sign-in page with no "Create an account" option when the kit's
 `signUp` is `invite` (it's on the public config, `SL.authKit.publicGet(authKitId)`), and say "Members only.
