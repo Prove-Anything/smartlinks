@@ -2523,6 +2523,12 @@
   },
   {
    "rule": "one-positional",
+   "name": "memberships.admin.extend",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
    "name": "memberships.admin.get",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -2596,6 +2602,18 @@
   {
    "rule": "one-positional",
    "name": "memberships.describePrice",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
+   "name": "memberships.renew",
+   "status": "to-fix",
+   "reason": "Not decided yet."
+  },
+  {
+   "rule": "one-positional",
+   "name": "memberships.renewal",
    "status": "to-fix",
    "reason": "Not decided yet."
   },

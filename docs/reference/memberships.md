@@ -21,6 +21,10 @@
   `resume(collectionId: string, subscriptionId: string): Promise<MySubscription>`
 - `memberships.change`: Move to another plan's price.
   `change(collectionId: string, subscriptionId: string, priceId: string): Promise<MySubscription>`
+- `memberships.renewal`: What renewing a year paid once (a `fixed` plan) costs now and runs to, or `null` when it can't be renewed (it renews by itself, is a one-off, or ended too long ago).
+  `renewal(collectionId: string, subscriptionId: string): Promise<RenewalOffer | null>`
+- `memberships.renew`: Renew a year paid once: Stripe's checkout for the next term at the full price.
+  `renew(collectionId: string, subscriptionId: string, input: SubscriptionRenewInput = {}): Promise<SubscriptionStartResult>`
 - `memberships.billingLink`: Stripe's page for the member's card, invoices and cancelling.
   `billingLink(collectionId: string, subscriptionId: string, returnUrl: string): Promise<{ url: string }>`
 - `memberships.describePrice`: Format a plan price for people, in the page's language unless `locale` says otherwise: "£15 a month", "15 € pro Monat", "40 € tous les 3 mois", "99 € una tantum".
@@ -66,6 +70,8 @@
   `change(collectionId: string, subscriptionId: string, priceId: string): Promise<PlanSubscription>`
 - `memberships.admin.end`: End now.
   `end(collectionId: string, subscriptionId: string): Promise<PlanSubscription>`
+- `memberships.admin.extend`: Renew one paid another way (cash at the desk, a transfer, an imported member): one more term of its plan, or to `endsAt`.
+  `extend(collectionId: string, subscriptionId: string, input: SubscriptionExtendInput = {}): Promise<PlanSubscription>`
 - `memberships.admin.reapply`: Re-apply what the plan grants now (after the plan's grants were changed).
   `reapply(collectionId: string, subscriptionId: string): Promise<{ level?: string | null; groups: string[] }>`
 
@@ -89,6 +95,7 @@ interface MySubscription {
         id: string;
         name: string;
         level: string | null;
+        term: PlanTerm;
     } | null;
 }
 ```
@@ -107,11 +114,24 @@ interface Plan {
     length: PlanLength | null;
     grants: PlanGrants;
     includes: PlanIncludes;
+    renewal: PlanRenewal;
     active: boolean;
     sort: number;
     metadata: Record<string, any>;
     createdAt: string;
     updatedAt: string;
+}
+```
+
+### PlanFirstTerm
+What joining today costs and runs to, when it isn't simply the price and the plan's length (a plan with a renewal date for everyone).
+
+```ts
+interface PlanFirstTerm {
+    amount?: number;
+    endsAt?: string;
+    billedFrom?: string;
+    prorated?: boolean;
 }
 ```
 
@@ -150,6 +170,7 @@ interface PlanInput {
     length?: PlanLength;
     grants?: PlanGrants;
     includes?: PlanIncludes;
+    renewal?: PlanRenewalInput | null;
     active?: boolean;
     sort?: number;
     metadata?: Record<string, any>;
@@ -195,6 +216,40 @@ interface PlanPriceInput {
     trialDays?: number | null;
     active?: boolean;
     sort?: number;
+}
+```
+
+### PlanRenewal
+How a plan renews.
+
+```ts
+interface PlanRenewal {
+    mode: 'auto' | 'invite' | 'none';
+    renewsOn: {
+        month: number;
+        day: number;
+    } | null;
+    remindDays?: number[];
+    graceDays?: number;
+    firstTerm?: 'part' | 'full';
+    lateJoinMonths?: number;
+}
+```
+
+### PlanRenewalInput
+What a plan's renewal settings take (only what you give is stored; the rest keep their defaults).
+
+```ts
+interface PlanRenewalInput {
+    mode?: 'invite' | 'none';
+    renewsOn?: {
+        month: number;
+        day: number;
+    } | null;
+    remindDays?: number[];
+    graceDays?: number;
+    firstTerm?: 'part' | 'full';
+    lateJoinMonths?: number;
 }
 ```
 
@@ -265,7 +320,35 @@ interface PublicPlan {
     term: PlanTerm;
     length: PlanLength | null;
     level: string | null;
-    prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'>>;
+    renewal: Pick<PlanRenewal, 'mode' | 'renewsOn'> | null;
+    prices: Array<Pick<PlanPrice, 'id' | 'currency' | 'amount' | 'compareAtAmount' | 'interval' | 'intervalCount' | 'trialDays'> & {
+        firstTerm?: PlanFirstTerm;
+    }>;
+}
+```
+
+### RenewalOffer
+What renewing a fixed-term membership costs now and runs to (`memberships.renewal`).
+
+```ts
+interface RenewalOffer {
+    price: {
+        id: string;
+        amount: number;
+        currency: string;
+        display: string;
+    };
+    endsAt: string;
+}
+```
+
+### SubscriptionExtendInput
+Staff renew one paid another way: one more term of its plan, or to `endsAt`.
+
+```ts
+interface SubscriptionExtendInput {
+    endsAt?: string;
+    note?: string;
 }
 ```
 
@@ -292,6 +375,18 @@ interface SubscriptionListOptions extends ListOptions {
     planId?: string;
     contactId?: string;
     userId?: string;
+    endsAfter?: string;
+    endsBefore?: string;
+}
+```
+
+### SubscriptionRenewInput
+
+```ts
+interface SubscriptionRenewInput {
+    priceId?: string;
+    successUrl?: string;
+    cancelUrl?: string;
 }
 ```
 
