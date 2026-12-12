@@ -66,6 +66,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [seo](seo.md) (2) head, jsonLd
 - [serviceAccounts](serviceAccounts.md) (7) list, create, update, newKey, addTo, removeFrom, remove
 - [shop](shop.md) (20) config, products, checkout, orderBySession, myOrders, formatMoney, admin.settings, admin.updateSettings, admin.connect, admin.connectStatus, admin.listPrices, admin.setPrice, …
+- [shortLinks](shortLinks.md): Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, gtin.app or its own domain, to any web address or to anything in SmartLinks (its front page, a product, an item, a page). (9) list, get, create, update, remove, checkCode, opens, opensAll, domains
 - [site](site.md) (2) fromRequest, current
 - [tagCodes](tagCodes.md): Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attaching it to an asset (a proof), taking it off. (3) resolve, attach, detach
 - [tags](tags.md): Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, QR codes, barcodes, etc.) and products, proofs, or any polymorphic object in the platform. (13) create, createBatch, get, update, remove, list, byRef, resolveTag, publicGetByCollection, resolve, resolveQuery, publicByRef, …

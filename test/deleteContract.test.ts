@@ -92,6 +92,7 @@ const DELETES: Row[] = [
   { name: 'secrets.remove', call: () => SL.secrets.remove(C, 'ref1') },
   { name: 'segments.remove', call: () => SL.segments.remove(C, 'seg1') },
   { name: 'serviceAccounts.remove', call: () => SL.serviceAccounts.remove(C, 'sa1') },
+  { name: 'shortLinks.remove', call: () => SL.shortLinks.remove('sl1', { collectionId: C }) },
   { name: 'shop.admin.removePrice', call: () => SL.shop.admin.removePrice(C, 'pr1') },
   { name: 'memberships.admin.removePlan', call: () => SL.memberships.admin.removePlan('gold', { collectionId: C }) },
   { name: 'memberships.admin.removePrice', call: () => SL.memberships.admin.removePrice('pr1', { collectionId: C }) },

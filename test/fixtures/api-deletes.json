@@ -74,6 +74,7 @@
   {"path":"/admin/collection/:collectionId/service-accounts/:id/collections/:otherId","kind":"other","why":"Stops a service account working on another collection: the account is not deleted."},
   {"path":"/admin/collection/:collectionId/shop/prices/:id","kind":"delete","id":"id","was":"deleted"},
   {"path":"/admin/collection/:collectionId/shortLink/:linkId","kind":"delete","id":"linkId","was":"record"},
+  {"path":"/admin/collection/:collectionId/shortLinks/:id","kind":"delete","id":"id"},
   {"path":"/admin/collection/:collectionId/sites/:host","kind":"other","why":"Releases a site address: answers { released }."},
   {"path":"/admin/collection/:collectionId/tags/:tagId","kind":"delete","id":"tagId","was":"success"},
   {"path":"/admin/collection/:collectionId/template/:templateId","kind":"delete","id":"templateId","was":"record"},
