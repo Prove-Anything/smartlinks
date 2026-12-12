@@ -10,12 +10,21 @@ old it is (`asOf`).
 |---|---|---|
 | **claims** | none | the brand's SSO or app issues a short-lived signed token carrying the tier; the caller presents it |
 | **lookup** | a hashed key → a small answer, for minutes | the loyalty connector's `lookup` step answers for one person; cached in Valkey under an HMAC of the identity for the TTL the brand sets (default 15 min; "not a member" 5 min); one in-flight lookup per key; the connector's own rate limit applies |
-| **contact** | what the contact already holds | `customFields.loyalty` / `loyaltyTier` written by the connector's member webhook (`ctx.sl.members.apply`) |
+| **contact** | what the contact already holds | a membership: `customFields.level` / `memberUntil` (the members recipe, `members.md`: what Memberships writes, or staff set by hand); and `customFields.loyalty` / `loyaltyTier` written by the connector's member webhook (`ctx.sl.members.apply`) |
 | **fallback** | — | when nothing answered: `deny` (default), `allow`, or `degrade` (allow, flagged `degraded: true`) |
 
+**Memberships are always seen.** A live membership on the contact is the platform's own record, not a
+copy, so it counts whatever the sources answered: when they said "not a member" (or nothing answered),
+the membership makes the person one; when they answered a lower tier, the membership's tier wins (both
+with `basis: 'contact'`). A `memberUntil` in the past (a date-only one lasts to the end of that day) or a
+`pending` level is not a member: `{ member: false, status: 'expired' | 'pending' }`. This is the one
+answer to "is this person a member?": bookings' member prices and members-only slots ask it too, so a
+loyalty member and a Memberships member are treated alike (`bookings.md` → Members).
+
 Every decision is one structured log line — gate, predicate, allowed, basis, age, an identity **hash**
-— and never an identifier. A caller sees `attributes` (tier, points, status, member) and never a member
-id.
+— and never an identifier. A caller sees `attributes` (`member`, `tier`, and when known `points`,
+`status`, `until`) and never a member id. From a membership: `{ member: true, tier: 'Gold', status:
+'active', until? }`.
 
 ## Predicates
 
@@ -26,8 +35,10 @@ id.
 { all: [p1, p2] }   { any: [p1, p2] }   { not: p }
 ```
 
-Tier comparisons use the collection's ordered `tiers` list (lowest first); a tier the list doesn't know
-never satisfies an ordered comparison. A malformed predicate is a configuration error (`BAD_PREDICATE`),
+Tier comparisons use the collection's ordered `tiers` list (lowest first). A collection that hasn't set
+one gets its membership plans' levels, ordered by each plan's `grants.rank` (lowest first; no rank is
+0). A tier the order doesn't know never satisfies an ordered comparison (`=` and `in` still match by
+name, in any case). A malformed predicate is a configuration error (`BAD_PREDICATE`),
 never a silent denial.
 
 ## Where gates live
@@ -60,7 +71,7 @@ The `entitlements` setting group (`settings.set(collectionId, 'entitlements', {.
 {
   "sources": ["claims", "lookup", "contact"],        // tried in this order
   "fallback": "deny",
-  "tiers": ["bronze", "silver", "gold", "platinum"], // lowest first
+  "tiers": ["bronze", "silver", "gold", "platinum"], // lowest first; unset → the membership plans' levels by grants.rank
   "claims": {
     "secretRef": "sec_brand_sso",                     // HS256 shared secret in the secret store …
     "publicKeyPem": "-----BEGIN PUBLIC KEY-----…",     // … or an RS256 / ES256 public key

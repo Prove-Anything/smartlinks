@@ -33,6 +33,27 @@ export interface GuideNavigate {
     path: string;
     params?: Record<string, string>;
 }
+/**
+ * Something the guide wants to do for a signed-in visitor that changes something (cancel an order, book a
+ * slot). The words are the app's, with the visitor's own values: show them with Yes and No.
+ */
+export interface GuideConfirm {
+    title: string;
+}
+/**
+ * The guide's message to a person at the business, for the visitor to check and send. needEmail: the
+ * business has no email address for them yet, so ask for one (a reply comes by email).
+ */
+export interface GuideHandOver {
+    summary: string;
+    needEmail: boolean;
+}
+/** What happened when the visitor answered a card. */
+export interface GuideCardResult {
+    ok: boolean;
+    /** Why it didn't work, in plain words (English). */
+    message?: string;
+}
 /** Products the guide found, for the screen: each row can take the visitor there. */
 export interface GuideCard {
     title: string;
@@ -73,6 +94,24 @@ export interface GuideStartOptions {
     onShow?: (card: GuideCard) => void;
     /** Show how to reach a person (the guide's offer_person tool). */
     offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void;
+    /**
+     * Show a confirmation for something the guide would do for a signed-in visitor (a customer tool that
+     * changes something). Call yes() when they tap Yes, no() for No: the guide is told either way. Without
+     * this, the guide isn't offered tools that need a confirmation.
+     */
+    onConfirm?: (card: GuideConfirm, answer: {
+        yes: () => Promise<GuideCardResult>;
+        no: () => void;
+    }) => void;
+    /**
+     * Show the guide's message to a person for the visitor to check and send (the business's hand-over is
+     * "Send to the inbox"). Call send() with what they send. Without this, the guide doesn't offer it.
+     */
+    onHandOver?: (form: GuideHandOver, send: (input: {
+        message: string;
+        email?: string;
+        name?: string;
+    }) => Promise<GuideCardResult>) => void;
     onState?: (s: LiveState) => void;
     onCaption?: (text: string) => void;
     onReply?: (text: string) => void;

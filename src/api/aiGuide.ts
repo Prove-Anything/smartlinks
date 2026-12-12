@@ -44,6 +44,30 @@ export interface GuideNavigate {
   params?: Record<string, string>
 }
 
+/**
+ * Something the guide wants to do for a signed-in visitor that changes something (cancel an order, book a
+ * slot). The words are the app's, with the visitor's own values: show them with Yes and No.
+ */
+export interface GuideConfirm {
+  title: string
+}
+
+/**
+ * The guide's message to a person at the business, for the visitor to check and send. needEmail: the
+ * business has no email address for them yet, so ask for one (a reply comes by email).
+ */
+export interface GuideHandOver {
+  summary: string
+  needEmail: boolean
+}
+
+/** What happened when the visitor answered a card. */
+export interface GuideCardResult {
+  ok: boolean
+  /** Why it didn't work, in plain words (English). */
+  message?: string
+}
+
 /** Products the guide found, for the screen: each row can take the visitor there. */
 export interface GuideCard {
   title: string
@@ -76,6 +100,17 @@ export interface GuideStartOptions {
   onShow?: (card: GuideCard) => void
   /** Show how to reach a person (the guide's offer_person tool). */
   offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void
+  /**
+   * Show a confirmation for something the guide would do for a signed-in visitor (a customer tool that
+   * changes something). Call yes() when they tap Yes, no() for No: the guide is told either way. Without
+   * this, the guide isn't offered tools that need a confirmation.
+   */
+  onConfirm?: (card: GuideConfirm, answer: { yes: () => Promise<GuideCardResult>; no: () => void }) => void
+  /**
+   * Show the guide's message to a person for the visitor to check and send (the business's hand-over is
+   * "Send to the inbox"). Call send() with what they send. Without this, the guide doesn't offer it.
+   */
+  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string }) => Promise<GuideCardResult>) => void
   onState?: (s: LiveState) => void
   onCaption?: (text: string) => void
   onReply?: (text: string) => void
@@ -95,6 +130,13 @@ export namespace guide {
   /** Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text. */
   export async function start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle> {
     let handoff: GuideInfo['handoff'] = null
+    let live: LiveHandle | null = null
+    const said = (r: unknown): GuideCardResult => {
+      const o = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>
+      const err = o['error'] ?? (o['result'] && typeof o['result'] === 'object' ? (o['result'] as Record<string, unknown>)['error'] : undefined)
+      return err ? { ok: false, message: String(err) } : { ok: true }
+    }
+    const failed = (e: unknown): GuideCardResult => ({ ok: false, message: (e as { message?: string })?.message || "That didn't work." })
     const language = options.language || (typeof navigator !== 'undefined' ? (navigator.language || '').split('-')[0] : '') || undefined
     const screenTools: Record<string, LiveToolHandler> = {
       read_screen: async () => {
@@ -134,6 +176,8 @@ export namespace guide {
             where: options.where,
             language,
             screen: options.screen,
+            // What this page can put on screen: tools that need it are offered only then.
+            abilities: { confirm: !!options.onConfirm, handOver: !!options.onHandOver },
           })
           handoff = reply.handoff ?? null
           return reply
@@ -146,9 +190,46 @@ export namespace guide {
           void send().catch(() => new Promise((r) => setTimeout(r, 3000)).then(send)).catch(() => undefined)
         },
       },
-      onToolReply: async (_name, reply) => {
+      onToolReply: async (name, reply, args) => {
         if (reply['show']) options.onShow?.(reply['show'] as GuideCard)
         if (reply['navigate']) await options.openPage?.(reply['navigate'] as GuideNavigate)
+        const confirm = reply['confirm'] as (GuideConfirm & { token: string }) | undefined
+        if (confirm && options.onConfirm) {
+          let answered = false
+          options.onConfirm({ title: confirm.title }, {
+            yes: async () => {
+              if (answered) return { ok: false, message: 'Already answered.' }
+              answered = true
+              try {
+                const out = await post<Record<string, unknown>>(`${base(collectionId)}/tool`, { name, args: args ?? {}, sessionId: live?.session(), confirm: confirm.token })
+                const r = said(out)
+                live?.report(r.ok ? `[Done] ${JSON.stringify(out['result'] ?? null).slice(0, 4000)}` : `[Done] It didn't work: ${r.message}`)
+                return r
+              } catch (e) {
+                const r = failed(e)
+                live?.report(`[Done] It didn't work: ${r.message}`)
+                return r
+              }
+            },
+            no: () => {
+              if (answered) return
+              answered = true
+              live?.report('[Declined] The visitor chose not to go ahead.')
+            },
+          })
+        }
+        const form = reply['handOver'] as GuideHandOver | undefined
+        if (form && options.onHandOver) {
+          options.onHandOver({ summary: String(form.summary || ''), needEmail: !!form.needEmail }, async (input) => {
+            try {
+              await post(`${base(collectionId)}/handover`, { sessionId: live?.session(), message: input.message, email: input.email, name: input.name })
+              live?.report('[Handed over] The message has gone to the business; they will reply by email.')
+              return { ok: true }
+            } catch (e) {
+              return failed(e)
+            }
+          })
+        }
       },
       onState: options.onState,
       onCaption: options.onCaption,
@@ -156,7 +237,8 @@ export namespace guide {
       onError: options.onError,
       onMuted: options.onMuted,
     }
-    return startLive(opts)
+    live = await startLive(opts)
+    return live
   }
 }
 

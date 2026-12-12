@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.25  |  Generated: 2026-12-12T12:49:11.295Z
+Version: 2.2.26  |  Generated: 2026-12-12T18:21:47.285Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13978,6 +13978,29 @@ interface GuideNavigate {
 }
 ```
 
+**GuideConfirm** (interface)
+```typescript
+interface GuideConfirm {
+  title: string
+}
+```
+
+**GuideHandOver** (interface)
+```typescript
+interface GuideHandOver {
+  summary: string
+  needEmail: boolean
+}
+```
+
+**GuideCardResult** (interface)
+```typescript
+interface GuideCardResult {
+  ok: boolean
+  message?: string
+}
+```
+
 **GuideCard** (interface)
 ```typescript
 interface GuideCard {
@@ -14004,6 +14027,8 @@ interface GuideStartOptions {
   goTo?: (productId: string) => Promise<void> | void
   onShow?: (card: GuideCard) => void
   offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void
+  onConfirm?: (card: GuideConfirm, answer: { yes: () => Promise<GuideCardResult>; no: () => void }) => void
+  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string }) => Promise<GuideCardResult>) => void
   onState?: (s: LiveState) => void
   onCaption?: (text: string) => void
   onReply?: (text: string) => void

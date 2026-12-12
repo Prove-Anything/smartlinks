@@ -454,15 +454,18 @@ platform offers them in the order people joined, within a minute:
 
 ### Members
 
-A member is a signed-in person whose contact has a live `level` (customFields `level`, `memberUntil` not
-passed), as the memberships core keeps it. On a slot:
+A member is whoever the collection's **entitlements** say is one (`entitlements.md`): a signed-in person
+with a live membership (customFields `level`, `memberUntil` not passed: what Memberships keeps, or staff
+set by hand) or a loyalty member (the brand's lookup, or the loyalty fields on their contact). Their
+tier is the membership's level or the loyalty tier. On a slot:
 
-- a price option for members: `{ "id": "member", "label": "Members", "amount": 0, "members": true }` (or
-  `"levels": ["Gold"]`). A member who doesn't choose a price gets the lowest they qualify for; anyone else
-  choosing it gets `MEMBERS_ONLY` (403).
-- members only: `data.membersOnly: true` (or `["Gold"]`): only signed-in members of those levels can book.
+- a price option for members: `{ "id": "member", "label": "Members", "amount": 0, "members": true }` (any
+  member), or `"levels": ["Gold"]` (those tiers, by name, any case). A member who doesn't choose a price
+  gets the lowest they qualify for; anyone else choosing it gets `MEMBERS_ONLY` (403).
+- members only: `data.membersOnly: true` (or `["Gold"]`): only signed-in members (of those tiers) can book.
 
-A guest's email never makes them a member.
+The entitlements fallback never makes anyone a member here: when no source answers, the booker pays the
+ordinary price. A guest's email never makes them a member.
 
 ### Bookings in the person's history
 

@@ -40799,6 +40799,32 @@ components:
       required:
         - appId
         - path
+    GuideConfirm:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    GuideHandOver:
+      type: object
+      properties:
+        summary:
+          type: string
+        needEmail:
+          type: boolean
+      required:
+        - summary
+        - needEmail
+    GuideCardResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: string
+      required:
+        - ok
     GuideCard:
       type: object
       properties:

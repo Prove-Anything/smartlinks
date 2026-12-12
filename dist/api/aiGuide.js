@@ -21,6 +21,14 @@ export var guide;
     /** Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text. */
     async function start(collectionId, options) {
         let handoff = null;
+        let live = null;
+        const said = (r) => {
+            var _a;
+            const o = (r && typeof r === 'object' ? r : {});
+            const err = (_a = o['error']) !== null && _a !== void 0 ? _a : (o['result'] && typeof o['result'] === 'object' ? o['result']['error'] : undefined);
+            return err ? { ok: false, message: String(err) } : { ok: true };
+        };
+        const failed = (e) => ({ ok: false, message: (e === null || e === void 0 ? void 0 : e.message) || "That didn't work." });
         const language = options.language || (typeof navigator !== 'undefined' ? (navigator.language || '').split('-')[0] : '') || undefined;
         const screenTools = {
             read_screen: async () => {
@@ -69,6 +77,8 @@ export var guide;
                         where: options.where,
                         language,
                         screen: options.screen,
+                        // What this page can put on screen: tools that need it are offered only then.
+                        abilities: { confirm: !!options.onConfirm, handOver: !!options.onHandOver },
                     });
                     handoff = (_c = reply.handoff) !== null && _c !== void 0 ? _c : null;
                     return reply;
@@ -81,12 +91,54 @@ export var guide;
                     void send().catch(() => new Promise((r) => setTimeout(r, 3000)).then(send)).catch(() => undefined);
                 },
             },
-            onToolReply: async (_name, reply) => {
+            onToolReply: async (name, reply, args) => {
                 var _a, _b;
                 if (reply['show'])
                     (_a = options.onShow) === null || _a === void 0 ? void 0 : _a.call(options, reply['show']);
                 if (reply['navigate'])
                     await ((_b = options.openPage) === null || _b === void 0 ? void 0 : _b.call(options, reply['navigate']));
+                const confirm = reply['confirm'];
+                if (confirm && options.onConfirm) {
+                    let answered = false;
+                    options.onConfirm({ title: confirm.title }, {
+                        yes: async () => {
+                            var _a;
+                            if (answered)
+                                return { ok: false, message: 'Already answered.' };
+                            answered = true;
+                            try {
+                                const out = await post(`${base(collectionId)}/tool`, { name, args: args !== null && args !== void 0 ? args : {}, sessionId: live === null || live === void 0 ? void 0 : live.session(), confirm: confirm.token });
+                                const r = said(out);
+                                live === null || live === void 0 ? void 0 : live.report(r.ok ? `[Done] ${JSON.stringify((_a = out['result']) !== null && _a !== void 0 ? _a : null).slice(0, 4000)}` : `[Done] It didn't work: ${r.message}`);
+                                return r;
+                            }
+                            catch (e) {
+                                const r = failed(e);
+                                live === null || live === void 0 ? void 0 : live.report(`[Done] It didn't work: ${r.message}`);
+                                return r;
+                            }
+                        },
+                        no: () => {
+                            if (answered)
+                                return;
+                            answered = true;
+                            live === null || live === void 0 ? void 0 : live.report('[Declined] The visitor chose not to go ahead.');
+                        },
+                    });
+                }
+                const form = reply['handOver'];
+                if (form && options.onHandOver) {
+                    options.onHandOver({ summary: String(form.summary || ''), needEmail: !!form.needEmail }, async (input) => {
+                        try {
+                            await post(`${base(collectionId)}/handover`, { sessionId: live === null || live === void 0 ? void 0 : live.session(), message: input.message, email: input.email, name: input.name });
+                            live === null || live === void 0 ? void 0 : live.report('[Handed over] The message has gone to the business; they will reply by email.');
+                            return { ok: true };
+                        }
+                        catch (e) {
+                            return failed(e);
+                        }
+                    });
+                }
             },
             onState: options.onState,
             onCaption: options.onCaption,
@@ -94,7 +146,8 @@ export var guide;
             onError: options.onError,
             onMuted: options.onMuted,
         };
-        return startLive(opts);
+        live = await startLive(opts);
+        return live;
     }
     guide.start = start;
 })(guide || (guide = {}));
