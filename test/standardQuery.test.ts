@@ -1,8 +1,8 @@
 import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache } from '../src/http'
-import { proof } from '../src/api/proof'
-import { contact } from '../src/api/contact'
+import { proofs } from '../src/api/proof'
+import { contacts } from '../src/api/contact'
 import { products } from '../src/api/products'
 import { app } from '../src/api/appObjects'
 
@@ -27,8 +27,8 @@ describe('the standard query', () => {
 
   test('each resource posts the body unchanged to its own address', async () => {
     const body = { where: { userId: { isNull: false }, 'data.status': 'released' }, orderBy: [{ createdAt: 'desc' as const }], limit: 5, count: true }
-    await proof.query('c 1', body)
-    await contact.query('c 1', body)
+    await proofs.query('c 1', body)
+    await contacts.query('c 1', body)
     await products.standardQuery('c 1', body)
     await app.records.query('c 1', 'my app', body)
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
@@ -41,7 +41,7 @@ describe('the standard query', () => {
   })
 
   test('with no body it asks for the first page, and the answer comes back as sent', async () => {
-    const out = await proof.query('c1')
+    const out = await proofs.query('c1')
     assert.deepEqual(calls[0].body, {})
     assert.deepEqual(out, { items: [{ id: 'p1' }], nextCursor: null, count: 1 })
   })
@@ -53,8 +53,8 @@ describe('the standard query', () => {
   })
 
   test('what a query can use is a GET on the same address', async () => {
-    await proof.queryFields('c1')
-    await contact.queryFields('c1')
+    await proofs.queryFields('c1')
+    await contacts.queryFields('c1')
     await products.standardQueryFields('c1')
     await app.records.queryFields('c1', 'a1')
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [

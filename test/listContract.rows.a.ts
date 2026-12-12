@@ -46,13 +46,13 @@ export const ROWS_A: Row[] = [
 
   // ── asset.ts ───────────────────────────────────────────────────────────────────────────────────
   // asset.list: one route per scope.
-  { name: 'asset.list', call: (o) => SL.asset.list({ scope: { type: 'collection', collectionId: C }, appId: A, ...o }) },
-  { name: 'asset.list (product)', call: (o) => SL.asset.list({ scope: { type: 'product', collectionId: C, productId: 'p1' }, appId: A, ...o }) },
-  { name: 'asset.list (proof)', call: (o) => SL.asset.list({ scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' }, appId: A, ...o }) },
-  { name: 'asset.admin.list', call: (o) => SL.asset.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
-  { name: 'asset.listForCollection', call: (o) => SL.asset.listForCollection(C, o) },
-  { name: 'asset.listForProduct', call: (o) => SL.asset.listForProduct(C, 'p1', o) },
-  { name: 'asset.listForProof', call: (o) => SL.asset.listForProof(C, 'p1', 'pr1', A, o) },
+  { name: 'assets.list', call: (o) => SL.assets.list({ scope: { type: 'collection', collectionId: C }, appId: A, ...o }) },
+  { name: 'assets.list (product)', call: (o) => SL.assets.list({ scope: { type: 'product', collectionId: C, productId: 'p1' }, appId: A, ...o }) },
+  { name: 'assets.list (proof)', call: (o) => SL.assets.list({ scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' }, appId: A, ...o }) },
+  { name: 'assets.admin.list', call: (o) => SL.assets.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
+  { name: 'assets.listForCollection', call: (o) => SL.assets.listForCollection(C, o) },
+  { name: 'assets.listForProduct', call: (o) => SL.assets.listForProduct(C, 'p1', o) },
+  { name: 'assets.listForProof', call: (o) => SL.assets.listForProof(C, 'p1', 'pr1', A, o) },
 
   // ── attestation.ts ─────────────────────────────────────────────────────────────────────────────
   { name: 'attestation.list', call: (o) => SL.attestation.list(C, 'p1', 'pr1', o) },
@@ -63,9 +63,9 @@ export const ROWS_A: Row[] = [
   { name: 'attestations.publicList', call: (o) => SL.attestations.publicList(C, { subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
 
   // ── batch.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'batch.listTags', call: (o) => SL.batch.listTags(C, 'b1', '000001', o) },
-  { name: 'batch.list', call: (o) => SL.batch.list(C, 'p1', o) },
-  { name: 'batch.searchInCollection', call: (o) => SL.batch.searchInCollection(C, { productId: 'p1', ...o }), opts: { q: 'B-2026' } },
+  { name: 'batches.listTags', call: (o) => SL.batches.listTags(C, 'b1', '000001', o) },
+  { name: 'batches.list', call: (o) => SL.batches.list(C, 'p1', o) },
+  { name: 'batches.searchInCollection', call: (o) => SL.batches.searchInCollection(C, { productId: 'p1', ...o }), opts: { q: 'B-2026' } },
 
   // ── bookings.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'bookings.blocks.list', call: (o) => SL.bookings.blocks.list(C, A, { resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
@@ -79,14 +79,14 @@ export const ROWS_A: Row[] = [
   { name: 'config.listProofTypes', whole: true, call: () => SL.config.listProofTypes() },
 
   // ── form.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'form.list', call: (o) => SL.form.list(C, o) },
-  { name: 'form.admin.list', call: (o) => SL.form.admin.list(C, o) },
+  { name: 'forms.list', call: (o) => SL.forms.list(C, o) },
+  { name: 'forms.admin.list', call: (o) => SL.forms.admin.list(C, o) },
 
   // ── template.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'template.list', call: (o) => SL.template.list(C, o) },
-  { name: 'template.listAllowed', call: (o) => SL.template.listAllowed(C, o) },
-  { name: 'template.listAllowedGlobal', call: (o) => SL.template.listAllowedGlobal(C, o) },
+  { name: 'templates.list', call: (o) => SL.templates.list(C, o) },
+  { name: 'templates.listAllowed', call: (o) => SL.templates.listAllowed(C, o) },
+  { name: 'templates.listAllowedGlobal', call: (o) => SL.templates.listAllowedGlobal(C, o) },
 
   // ── variant.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'variant.list', call: (o) => SL.variant.list(C, 'p1', o) },
+  { name: 'variants.list', call: (o) => SL.variants.list(C, 'p1', o) },
 ]

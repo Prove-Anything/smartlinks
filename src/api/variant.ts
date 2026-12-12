@@ -5,7 +5,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
-export namespace variant {
+export namespace variants {
   // Admin CRUD operations
   /**
    * Get a single variant by ID for a collection and product (admin only).
@@ -40,9 +40,9 @@ export namespace variant {
    *
    * @example
    * ```typescript
-   * let page = await variant.list('coll_123', 'prod_456', { limit: 100 })
+   * let page = await variants.list('coll_123', 'prod_456', { limit: 100 })
    * page.items.map((v) => v.name)
-   * while (page.nextCursor) page = await variant.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await variants.list('coll_123', 'prod_456', { limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function list(

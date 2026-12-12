@@ -32,7 +32,7 @@ product.admin = { … }      // BUSINESS-ONLY → read: business,       write: b
 proof.<rootColumns>        // typed columns: id, productId, ownerId, claimable, …
 
 proof.data  = { … }        // PUBLIC        → read: everyone,       write: business
-proof.admin = { … }        // BUSINESS-ONLY → read: business,       write: business
+proofs.admin = { … }        // BUSINESS-ONLY → read: business,       write: business
 
 proof.values = {           // consumer bag — owner + business-writable
   <anyKey>: …,              // PUBLIC        → read: everyone,
@@ -74,7 +74,7 @@ The field-config editor and SDK write helpers MUST reject attempts to create top
 | `product.admin.*`                 |         ❌          |             ❌             |       ❌       |        ✅       |
 | `proof.<root>`                    |         ✅          |             ✅             |       ✅       |        ✅       |
 | `proof.data.*`                    |         ✅          |             ✅             |       ✅       |        ✅       |
-| `proof.admin.*`                   |         ❌          |             ❌             |       ❌       |        ✅       |
+| `proofs.admin.*`                   |         ❌          |             ❌             |       ❌       |        ✅       |
 | `proof.values.<publicKey>`        |         ✅          |             ✅             |       ✅       |        ✅       |
 | `proof.values.owner.*`            |        ❌ †         |            ❌ †            |       ✅       |        ✅       |
 | `proof.values.personal[me].*`     |         ❌          |     ✅ (own slot only)     | ✅ (own slot)  | ❌ (see note)   |
@@ -93,7 +93,7 @@ The field-config editor and SDK write helpers MUST reject attempts to create top
 | `product.admin.*`                 |         ❌          |             ❌             |       ❌       |        ✅       |
 | `proof.<root>` (spec)             |         ❌          |             ❌             |       ❌       |        ✅       |
 | `proof.data.*`                    |         ❌          |             ❌             |       ❌       |        ✅       |
-| `proof.admin.*`                   |         ❌          |             ❌             |       ❌       |        ✅       |
+| `proofs.admin.*`                   |         ❌          |             ❌             |       ❌       |        ✅       |
 | `proof.values.<publicKey>`        |         ❌          |             ❌             |       ✅       |        ✅       |
 | `proof.values.owner.*`            |         ❌          |             ❌             |       ✅       |        ✅       |
 | `proof.values.personal[me].*`     |         ❌          |     ✅ (own slot only)     |  ✅ (own slot) |        ❌       |
@@ -164,7 +164,7 @@ All read and write rules are **server-enforced**. Clients MUST NOT rely on UI hi
 {{ product.admin.internalSku }}                 {# admin surfaces only #}
 
 {{ proof.data.colour }}                         {# public spec #}
-{{ proof.admin.warrantyExpiry }}                {# admin surfaces only #}
+{{ proofs.admin.warrantyExpiry }}                {# admin surfaces only #}
 {{ proof.values.nickname }}                     {# public, owner-editable #}
 {{ proof.values.owner.purchasedAt }}            {# owner-scoped #}
 {{ proof.values.personal[currentUserId].combinationLock }}
@@ -180,7 +180,7 @@ The new shape is **strictly additive**. No existing data needs to move.
 - **`product.admin.<key>`** — already exists today; formalised here as the canonical private-business bag.
 - **`proof.values.<key>`** — legacy flat keys continue to mean "public, owner-editable". No migration.
 - **`proof.data`** — new bucket, added alongside the existing `proof.values`, for public business-owned spec that isn't consumer-editable.
-- **`proof.admin`** — new bucket, mirroring `product.admin`.
+- **`proofs.admin`** — new bucket, mirroring `product.admin`.
 - **`owner` / `personal`** — reserved going forward inside `proof.values`. Any pre-existing custom field literally named `owner` or `personal` should be renamed on a case-by-case basis. New writes MUST reject these as free-form key names.
 
 Legacy apps that only read the flat public shape continue to work unchanged. New apps that need scoped data opt in by reading and writing the new bags and reserved sub-keys.
@@ -192,7 +192,7 @@ Legacy apps that only read the flat public shape continue to work unchanged. New
 - **Reads** return whatever bags the caller is entitled to. Callers MUST NOT assume `admin`, `values.owner`, or `values.personal` are present.
 - **Writes** to `admin` bags, `proof.data`, and `proof.values.owner` require the appropriate role; the server rejects unauthorised writes with a permission error rather than silently dropping keys.
 - **Field-config editors** (custom-fields UIs on collection settings) should:
-  - Offer a **scope** dropdown per field. Products: `Public` (→ `product.data`), `Admin` (→ `product.admin`). Proofs: `Public` (→ `proof.values.<key>` — owner-editable), `Owner` (→ `proof.values.owner`), `Personal` (→ `proof.values.personal[userId]`), `Admin` (→ `proof.admin`).
+  - Offer a **scope** dropdown per field. Products: `Public` (→ `product.data`), `Admin` (→ `product.admin`). Proofs: `Public` (→ `proof.values.<key>` — owner-editable), `Owner` (→ `proof.values.owner`), `Personal` (→ `proof.values.personal[userId]`), `Admin` (→ `proofs.admin`).
   - Reject reserved names (`owner`, `personal`) as free-form keys in `proof.values`.
   - Persist enough metadata for renderers to know which bag a field lives in and to gate its display by the current caller's role.
 - **Server** performs both read-scoping (strip bags the caller can't see) and write authorisation (reject writes the caller isn't allowed to make). The client is a convenience layer, never the source of truth for either.
@@ -206,7 +206,7 @@ product.data   = { … }              // public business
 product.admin  = { … }              // admin-only business
 
 proof.data     = { … }              // public business (spec)
-proof.admin    = { … }              // admin-only business
+proofs.admin    = { … }              // admin-only business
 proof.values   = { …public, owner?, personal? }   // consumer
 ```
 
@@ -240,7 +240,7 @@ read the value from.
 | Group key        | Shape                | Applies to                                                    |
 | ----------------- | --------------------- | ---------------------------------------------------------------- |
 | `productFields`  | `ProductFieldsConfig`| Custom fields on `product.data` / `product.admin`             |
-| `proofFields`    | `ProofFieldsConfig`  | Custom fields on `proof.values` / `proof.data` / `proof.admin`|
+| `proofFields`    | `ProofFieldsConfig`  | Custom fields on `proof.values` / `proof.data` / `proofs.admin`|
 
 ### Shared field-def shape
 
@@ -325,7 +325,7 @@ interface ProofFieldsConfig {
 | `'public'` / omitted  | `proof.values[f.key]`                           |
 | `'owner'`             | `proof.values.owner?.[f.key]`                   |
 | `'personal'`          | `proof.values.personal?.[uid]?.[f.key]`         |
-| `'admin'`             | `proof.admin?.[f.key]`                          |
+| `'admin'`             | `proofs.admin?.[f.key]`                          |
 
 If the caller isn't entitled to the scope, the server strips the bag; the
 field def still exists but the value comes back `undefined`. Clients should
@@ -449,7 +449,7 @@ for (const f of fields) {
     !f.scope || f.scope === 'public' ? proof.values?.[f.key] :
     f.scope === 'owner'              ? proof.values?.owner?.[f.key] :
     f.scope === 'personal'           ? proof.values?.personal?.[uid!]?.[f.key] :
-    f.scope === 'admin'              ? proof.admin?.[f.key] :
+    f.scope === 'admin'              ? proofs.admin?.[f.key] :
     undefined;
 
   render({ label: f.label, type: f.type, value });

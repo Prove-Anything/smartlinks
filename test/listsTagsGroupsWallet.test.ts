@@ -4,11 +4,11 @@ import { initializeApi, configureSdkCache } from '../src/http'
 import { segments } from '../src/api/segments'
 import { serviceAccounts } from '../src/api/serviceAccounts'
 import { tags } from '../src/api/tags'
-import { template } from '../src/api/template'
+import { templates } from '../src/api/template'
 import { translations } from '../src/api/translations'
 import { userGroups } from '../src/api/userGroups'
-import { variant } from '../src/api/variant'
-import { wallet } from '../src/api/wallet'
+import { variants } from '../src/api/variant'
+import { walletPasses } from '../src/api/wallet'
 
 // SDK 3 lists (API version 2027-01): each one asks the route prove serves with `limit` and `cursor` (never
 // `offset`), sends only parameters the route reads, and returns the server's { items, nextCursor, count? }
@@ -84,11 +84,11 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('templates: all, allowed, and allowed global ones are lists', async () => {
     const all = answer({ items: [{ id: 't1', name: 'Welcome' }], nextCursor: null })
-    assert.deepEqual(await template.list('c1'), all)
+    assert.deepEqual(await templates.list('c1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/template'])
-    assert.deepEqual(await template.listAllowed('c1'), all)
+    assert.deepEqual(await templates.listAllowed('c1'), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/template/getAllowed'])
-    assert.deepEqual(await template.listAllowedGlobal('c1'), all)
+    assert.deepEqual(await templates.listAllowedGlobal('c1'), all)
     assert.deepEqual(call(), ['GET', '/public/template/getAllowed/c1'])
   })
 
@@ -122,17 +122,17 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('variants: a product\'s variants are a list', async () => {
     const all = answer({ items: [{ id: 'v1', name: 'Large' }], nextCursor: null })
-    assert.deepEqual(await variant.list('c1', 'p1'), all)
+    assert.deepEqual(await variants.list('c1', 'p1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/variant'])
   })
 
   test('wallet: my passes and the admin list answer with items', async () => {
     const mine = answer({ items: [{ id: 'wp1', links: { google: 'https://pay.google.test/save/1' } }], nextCursor: null })
-    assert.deepEqual(await wallet.mine('c1'), mine)
+    assert.deepEqual(await walletPasses.mine('c1'), mine)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/wallet/mine'])
 
     const passes = answer({ items: [{ id: 'wp1', status: 'active' }], nextCursor: null })
-    assert.deepEqual(await wallet.list('c1', { refType: 'event', refId: 'e1', includeVoided: true }), passes)
+    assert.deepEqual(await walletPasses.list('c1', { refType: 'event', refId: 'e1', includeVoided: true }), passes)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/wallet/passes?refType=event&refId=e1&includeVoided=true'])
   })
 })

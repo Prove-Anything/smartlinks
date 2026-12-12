@@ -8,13 +8,13 @@ import { jobs } from '../src/api/jobs'
 import { journeys } from '../src/api/journeys'
 import { journeysAnalytics } from '../src/api/journeysAnalytics'
 import { knowledge } from '../src/api/knowledge'
-import { location } from '../src/api/location'
+import { locations } from '../src/api/location'
 import { lots } from '../src/api/lots'
 import { loyalty } from '../src/api/loyalty'
 import { nfc } from '../src/api/nfc'
-import { order } from '../src/api/order'
+import { orders } from '../src/api/order'
 import { products } from '../src/api/products'
-import { proof } from '../src/api/proof'
+import { proofs } from '../src/api/proof'
 
 // SDK 3 lists (API version 2027-01): each one asks the route prove serves with `limit` and `cursor` (never
 // `offset` or `page`), sends only parameters the route reads, and returns the server's
@@ -145,7 +145,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('location search and nfc tag lookup return items', async () => {
     const places = answer({ items: [{ locationId: 'l1', name: 'Islay' }], nextCursor: null })
-    assert.deepEqual(await location.search('c1', { q: 'islay', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'desc' }] }), places)
+    assert.deepEqual(await locations.search('c1', { q: 'islay', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'desc' }] }), places)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/location/search?q=islay&countryCode=GB&limit=10&orderBy=countryName%3Adesc'])
 
     const codes = answer({ items: [{ id: 'code1', tagId: '04A1', claimSetId: 'cs1' }], nextCursor: null })
@@ -192,25 +192,25 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('orders: list, items and query page by limit and cursor; scan history keeps the order beside the list', async () => {
     const page = answer({ items: [{ id: 'o1', orderRef: 'ORD-1' }], nextCursor: 'next-1' })
-    assert.deepEqual(await order.list('c1', { status: 'pending', direction: 'purchase', partyId: 'sup1', limit: 50 }), page)
+    assert.deepEqual(await orders.list('c1', { status: 'pending', direction: 'purchase', partyId: 'sup1', limit: 50 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders?status=pending&direction=purchase&partyId=sup1&limit=50'])
-    await order.list('c1', { cursor: 'next-1', expand: ['items'] })
+    await orders.list('c1', { cursor: 'next-1', expand: ['items'] })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders?cursor=next-1&expand=items'])
 
-    await order.listItems('c1', 'o1', { limit: 100, cursor: 'next-2' })
+    await orders.listItems('c1', 'o1', { limit: 100, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
-    assert.deepEqual(await order.query('c1', { query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
+    assert.deepEqual(await orders.query('c1', { query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/query'])
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 
     const scans = answer({ items: [{ codeId: 'TAG1', timestamp: '2026-11-01T10:00:00Z' }], nextCursor: null, orderRef: 'ORD-1', orderId: 'o1' })
-    const timeline = await order.listTimeline('c1', 'o1', { isAdmin: true, limit: 500 })
+    const timeline = await orders.listTimeline('c1', 'o1', { isAdmin: true, limit: 500 })
     assert.deepEqual(timeline, scans)
     assert.equal(timeline.orderRef, 'ORD-1')
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/timeline'])
     assert.deepEqual(last().body, { isAdmin: true, limit: 500 })
-    assert.deepEqual(await order.listLocationHistory('c1', 'o1', { limit: 100 }), scans)
+    assert.deepEqual(await orders.listLocationHistory('c1', 'o1', { limit: 100 }), scans)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/locations'])
   })
 
@@ -240,21 +240,21 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('proofs: every proof list returns items', async () => {
     const all = answer({ items: [{ id: 'pr1', productId: 'p1' }], nextCursor: null })
-    assert.deepEqual(await proof.list('c1', { expand: ['product'] }), all)
+    assert.deepEqual(await proofs.list('c1', { expand: ['product'] }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/proof?expand=product'])
-    assert.deepEqual(await proof.listByUser('c1', 'u1'), all)
+    assert.deepEqual(await proofs.listByUser('c1', 'u1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/proof/findByUser/u1'])
-    assert.deepEqual(await proof.listByProduct('c1', 'p1'), all)
+    assert.deepEqual(await proofs.listByProduct('c1', 'p1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/proof'])
-    assert.deepEqual(await proof.listByBatch('c1', 'p1', 'b1'), all)
+    assert.deepEqual(await proofs.listByBatch('c1', 'p1', 'b1'), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/product/p1/batch/b1/proof'])
 
-    assert.deepEqual(await proof.findByProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)
+    assert.deepEqual(await proofs.findByProduct('c1', 'p1', { limit: 50, expand: ['assets'] }), all)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/product/p1/proof/find'])
     assert.deepEqual(last().body, { limit: 50, expand: ['assets'] })
 
     const grants = answer({ items: [{ id: 'g1', scope: ['read'] }], nextCursor: null })
-    assert.deepEqual(await proof.listGrants('c1', 'p1', 'pr1'), grants)
+    assert.deepEqual(await proofs.listGrants('c1', 'p1', 'pr1'), grants)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/product/p1/proof/pr1/grant'])
   })
 })

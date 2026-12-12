@@ -89,7 +89,7 @@ Read a collection and list its products:
 ```ts
 import { collection, products } from '@proveanything/smartlinks'
 
-const site = await collection.get('collectionId')        // public endpoint
+const site = await collections.get('collectionId')        // public endpoint
 const { items } = await products.list('collectionId')    // public endpoint
 console.log(site.title, 'first product:', items[0])
 ```
@@ -106,7 +106,7 @@ import { initializeApi, collection, products } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
 
-const site = await collection.get('collectionId')
+const site = await collections.get('collectionId')
 const { items } = await products.list('collectionId')
 ```
 
@@ -336,7 +336,7 @@ Upload, list, get, and remove assets within a scope (collection/product/proof).
 ```ts
 import { asset } from '@proveanything/smartlinks'
 
-const uploaded = await asset.upload({
+const uploaded = await assets.upload({
   file, // File from an <input type="file">
   scope: { type: 'proof', collectionId, productId, proofId },
   name: 'hero.png',
@@ -351,26 +351,26 @@ console.log('Uploaded asset:', uploaded)
 
 ```ts
 // A collection's assets
-const { items } = await asset.list({
+const { items } = await assets.list({
   scope: { type: 'collection', collectionId },
 })
 const images = items.filter((a) => a.mimeType?.startsWith('image/'))
 
 // Product assets, only those an app added
-const { items: appAssets } = await asset.list({
+const { items: appAssets } = await assets.list({
   scope: { type: 'product', collectionId, productId },
   appId: 'microapp-123',
 })
 
 // Admin: every asset in the collection, a page at a time, with a total
-const page = await asset.admin.list({ collectionId, assetType: 'Image', limit: 50 })
+const page = await assets.admin.list({ collectionId, assetType: 'Image', limit: 50 })
 console.log(page.items.length, 'of', page.count, 'next:', page.nextCursor)
 ```
 
 #### Get (scoped)
 
 ```ts
-const a = await asset.get({
+const a = await assets.get({
   assetId,
   scope: { type: 'proof', collectionId, productId, proofId },
 })
@@ -379,7 +379,7 @@ const a = await asset.get({
 #### Remove (scoped, admin)
 
 ```ts
-await asset.remove({
+await assets.remove({
   assetId,
   scope: { type: 'product', collectionId, productId },
 })
@@ -627,7 +627,7 @@ import { initializeApi } from '@proveanything/smartlinks'
 import { collection } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
-const collections = await collection.list()
+const collections = await collections.list()
 ```
 
 For a fuller UI example, see `examples/react-demo.tsx`.

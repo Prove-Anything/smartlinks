@@ -102,9 +102,30 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/g.ts'), "import { type ContactSchemaResponse, contact } from '@proveanything/smartlinks'\nexport function f(s: ContactSchemaResponse): ContactSchemaResponse[] { return [s] }\nexport const c = contact\n")
   })
 
+  test('a namespace that became plural: calls, `SL.` paths and imports follow, unused imports too', async () => {
+    await run({ 'src/ns.ts': [
+      "import * as SL from '@proveanything/smartlinks'",
+      "import { proof, order, contacts } from '@proveanything/smartlinks'",
+      "import { contact, claimSet } from '@proveanything/smartlinks'",
+      "export const g = (c: string, id: string) => SL.proof.get(c, 'p', id)",
+      'export const h = (c: string) => contacts.list(c)',
+      'export const r = (c: string, id: string) => claimSet.ranges.list(c, id)',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/ns.ts'), [
+      "import * as SL from '@proveanything/smartlinks'",
+      "import { proofs, orders, contacts } from '@proveanything/smartlinks'",
+      "import { claimSets } from '@proveanything/smartlinks'",
+      "export const g = (c: string, id: string) => SL.proofs.get(c, 'p', id)",
+      'export const h = (c: string) => contacts.list(c)',
+      'export const r = (c: string, id: string) => claimSets.ranges.list(c, id)',
+      '',
+    ].join('\n'))
+  })
+
   test('drops the argument that went, only when it is the last one', async () => {
     await run({ 'src/h.ts': "import { collection, authKit } from '@proveanything/smartlinks'\nexport const a = () => collection.list(true)\nexport const b = (c: string) => authKit.list(c, true)\nexport const d = () => collection.list()\n" })
-    assert.equal(read('src/h.ts'), "import { collection, authKit } from '@proveanything/smartlinks'\nexport const a = () => collection.list()\nexport const b = (c: string) => authKit.list(c)\nexport const d = () => collection.list()\n")
+    assert.equal(read('src/h.ts'), "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = () => collections.list()\nexport const b = (c: string) => authKit.list(c)\nexport const d = () => collections.list()\n")
   })
 
   test('lists every call to a list whose result changed, and says when it passes an option that is gone', async () => {
@@ -119,7 +140,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const lists = work.filter((w) => w.kind === 'list')
     assert.deepEqual(lists.map((w) => [w.name, w.line, w.called, w.passes]), [
       ['tags.list', 2, true, ['offset']],
-      ['order.list', 3, true, []],
+      ['orders.list', 3, true, []],
       ['tags.list', 4, false, []],
       ['app.records.list', 5, true, []],
     ])
@@ -157,12 +178,12 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n') }, { write: false })
     const lists = work.filter((w) => w.kind === 'list')
     assert.deepEqual(lists.map((w) => [w.name, w.firstPageOnly, w.paged, w.passes]), [
-      ['variant.list', true, true, []],
+      ['variants.list', true, true, []],
       ['facets.list', false, false, []],
       ['lots.list', true, true, ['search']],
       ['knowledge.search', false, true, ['query', 'k']],
     ])
-    assert.match(report, /line 2 `variant\.list`: was `VariantResponse\[\]`; \*\*used to return everything\*\*, now one page \(pass 4\)/)
+    assert.match(report, /line 2 `variants\.list`: was `VariantResponse\[\]`; \*\*used to return everything\*\*, now one page \(pass 4\)/)
     assert.match(report, /line 3 `facets\.list`: .*always returned whole/)
     assert.match(report, /line 4 `lots\.list`: .*\*\*passes `search`\*\*, which is gone; \*\*used to return everything\*\*/)
     assert.match(report, /`all\(\(cursor\) => theList/)
@@ -213,10 +234,10 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
 
     // The app after the move: every place dealt with.
     const after = await run({ 'src/n.ts': [
-      "import { products, ai, variant, lots, all } from '@proveanything/smartlinks'",
+      "import { products, ai, variants, lots, all } from '@proveanything/smartlinks'",
       'export const one = (c: string, id: string) => products.get(c, id)',
       "export const gen = (c: string) => ai.chat.completions.create(c, { messages: [{ role: 'user', content: 'hi' }] })",
-      'export const vs = (c: string, p: string) => all((cursor) => variant.list(c, p, { limit: 200, cursor }))',
+      'export const vs = (c: string, p: string) => all((cursor) => variants.list(c, p, { limit: 200, cursor }))',
       "export const ls = (c: string) => lots.list(c, { q: 'oak', limit: 20 })",
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
       '',
@@ -243,8 +264,8 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const { passesOf } = await load
     const deletes = passesOf(result, { write: true }).find((p: any) => p.id === 'deletes')
     assert.deepEqual(deletes.all.map((w: any) => [w.line, w.name, w.read]), [
-      [2, 'form.remove', false], [3, 'lots.remove', true], [4, 'userGroups.remove', true], [5, 'knowledge.removeSet', true],
-      [6, 'template.remove', false], [7, 'segments.remove', false], [9, 'lots.remove', true],
+      [2, 'forms.remove', false], [3, 'lots.remove', true], [4, 'userGroups.remove', true], [5, 'knowledge.removeSet', true],
+      [6, 'templates.remove', false], [7, 'segments.remove', false], [9, 'lots.remove', true],
     ])
     assert.deepEqual(deletes.left.map((w: any) => w.line), [3, 4, 5])
     assert.match(read('src/d.ts'), /knowledge\.removeSet\(c, id\)/)
@@ -268,11 +289,11 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const { passesOf } = await load
     const lists = passesOf(result).find((p: any) => p.id === 'lists')
     assert.deepEqual(lists.all.map((w: any) => [w.line, w.name, w.untyped]), [
-      [2, 'batch.list', true], [4, 'facets.publicList', true], [5, 'tags.list', true], [6, 'tags.list', false], [8, 'tags.list', false],
+      [2, 'batches.list', true], [4, 'facets.publicList', true], [5, 'tags.list', true], [6, 'tags.list', false], [8, 'tags.list', false],
     ])
     assert.deepEqual(lists.left.map((w: any) => w.line), [2, 4, 5])
     assert.match(report, /3 the type-check can't see/)
-    assert.match(report, /line 2 `batch\.list`: .*\*\*typed `any`\*\*: the type-check can't see this call/)
+    assert.match(report, /line 2 `batches\.list`: .*\*\*typed `any`\*\*: the type-check can't see this call/)
   })
 
   test('an app with a widget loader of its own is told what that means on SDK 3', async () => {
@@ -339,7 +360,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
   })
 
   test('an argument that went is dropped only where it is a flag: an SDK 3 options object in its place stays', async () => {
-    const src = "import { collection, authKit } from '@proveanything/smartlinks'\nexport const a = (o: any) => collection.list(o)\nexport const b = (c: string, o: any) => authKit.list(c, o)\nexport const d = () => collection.list({ limit: 5 })\n"
+    const src = "import { collections, authKit } from '@proveanything/smartlinks'\nexport const a = (o: any) => collections.list(o)\nexport const b = (c: string, o: any) => authKit.list(c, o)\nexport const d = () => collections.list({ limit: 5 })\n"
     await run({ 'src/n.ts': src })
     assert.equal(read('src/n.ts'), src)
   })
@@ -366,7 +387,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '',
     ].join('\n') })
     assert.equal(read('src/o.ts'), [
-      "import { app, products, bookings, proof, asset } from '@proveanything/smartlinks'",
+      "import { app, products, bookings, proofs, assets } from '@proveanything/smartlinks'",
       'export async function f(c: string, a: string, id: string, isAdmin: boolean, opts: any, SL: any) {',
       '  await app.records.admin.list(c, a, { limit: 10 })',
       '  await app.records.get(c, a, id)',
@@ -376,11 +397,11 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '  await products.list(c, opts)',
       '  await products.list(c, isAdmin)',
       "  await bookings.admin.get(c, a, id, { editToken: 't' })",
-      "  await proof.admin.get(c, 'p', id, ['data'])",
+      "  await proofs.admin.get(c, 'p', id, ['data'])",
       '  await bookings.list(c, a, {})',
       '  await app.records.remove(c, a, id)',
-      '  await asset.admin.list({ collectionId: c })',
-      '  await asset.admin.remove({ collectionId: c, assetId: id })',
+      '  await assets.admin.list({ collectionId: c })',
+      '  await assets.admin.remove({ collectionId: c, assetId: id })',
       '  await SL.app.cases.admin.create(c, a, {})',
       '}',
       '',

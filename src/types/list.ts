@@ -6,8 +6,8 @@
  *
  * @example
  * ```typescript
- * let page = await contact.list('coll_123', { limit: 50 })
- * while (page.nextCursor) page = await contact.list('coll_123', { limit: 50, cursor: page.nextCursor })
+ * let page = await contacts.list('coll_123', { limit: 50 })
+ * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
  * ```
  */
 export interface ListResult<T> {
@@ -49,7 +49,7 @@ export type OrderBy<Field extends string = string> = Array<Partial<Record<Field,
  *
  * @example
  * ```typescript
- * await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: new Date() } })
+ * await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: new Date() } })
  * ```
  */
 export interface DateRange {

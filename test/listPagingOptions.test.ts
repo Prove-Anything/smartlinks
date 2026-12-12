@@ -1,19 +1,19 @@
 import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache } from '../src/http'
-import { batch } from '../src/api/batch'
+import { batches } from '../src/api/batch'
 import { bookings } from '../src/api/bookings'
 import { broadcasts } from '../src/api/broadcasts'
-import { collection } from '../src/api/collection'
+import { collections } from '../src/api/collection'
 import { comms } from '../src/api/comms'
 import { conditions } from '../src/api/conditions'
 import { config } from '../src/api/config'
-import { contact } from '../src/api/contact'
+import { contacts } from '../src/api/contact'
 import { containers } from '../src/api/containers'
-import { crate } from '../src/api/crate'
+import { crates } from '../src/api/crate'
 import { facets } from '../src/api/facets'
 import { files } from '../src/api/files'
-import { form } from '../src/api/form'
+import { forms } from '../src/api/form'
 import { all } from '../src/list'
 
 // SDK 3 lists (API version 2027-01): a list function sends `limit` and `cursor` (never offset, page or
@@ -46,19 +46,19 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
 
   test('contacts: list, search and duplicates', async () => {
     reply = { items: [{ contactId: 'a' }], nextCursor: 'n1' }
-    const page = await contact.list('c1', { limit: 1, includeDeleted: true })
+    const page = await contacts.list('c1', { limit: 1, includeDeleted: true })
     assert.deepEqual(page, { items: [{ contactId: 'a' }], nextCursor: 'n1' })
     assert.equal(path(), `${C}/contacts?limit=1&includeDeleted=true`)
-    await contact.list('c1', { limit: 1, cursor: 'n1' })
+    await contacts.list('c1', { limit: 1, cursor: 'n1' })
     assert.equal(path(), `${C}/contacts?limit=1&cursor=n1`)
 
-    await contact.search({ collectionId: 'c1', q: 'joh', tags: ['vip', 'trade'], limit: 20, cursor: 'n2' })
+    await contacts.search({ collectionId: 'c1', q: 'joh', tags: ['vip', 'trade'], limit: 20, cursor: 'n2' })
     assert.equal(path(), `${C}/contacts/search?q=joh&limit=20&cursor=n2&tags=vip&tags=trade`)
-    await contact.search({ collectionId: 'c1', tags: 'vip, trade', createdAt: { gte: '2026-11-01T00:00:00Z' } })
+    await contacts.search({ collectionId: 'c1', tags: 'vip, trade', createdAt: { gte: '2026-11-01T00:00:00Z' } })
     assert.equal(path(), `${C}/contacts/search?createdAt%5Bgte%5D=2026-11-01T00%3A00%3A00Z&tags=vip&tags=trade`)
 
     reply = { items: [{ keep: { contactId: 'k' }, merge: { contactId: 'm' }, matchedOn: 'email' }], nextCursor: null, scanned: 12 }
-    const dupes = await contact.findDuplicates('c1', { limit: 50 })
+    const dupes = await contacts.findDuplicates('c1', { limit: 50 })
     assert.equal(dupes.items[0].keep.contactId, 'k')
     assert.equal(dupes.scanned, 12)
     assert.equal(path(), `${C}/contacts/duplicates?limit=50`)
@@ -68,8 +68,8 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     reply = (url: string) => url.includes('cursor=p2')
       ? { items: [{ id: 'c3' }], nextCursor: null }
       : { items: [{ id: 'c1' }, { id: 'c2' }], nextCursor: 'p2' }
-    const crates = await all((cursor) => crate.list('c1', { limit: 2, cursor }))
-    assert.deepEqual(crates.map((c) => c.id), ['c1', 'c2', 'c3'])
+    const crateList = await all((cursor) => crates.list('c1', { limit: 2, cursor }))
+    assert.deepEqual(crateList.map((c) => c.id), ['c1', 'c2', 'c3'])
     assert.equal(path(), `${C}/crate?limit=2&cursor=p2`)
   })
 
@@ -112,22 +112,22 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
   test('lists that come back whole are returned as the API sends them', async () => {
     reply = { items: [{ id: 'x' }], nextCursor: null }
     const whole = { items: [{ id: 'x' }], nextCursor: null }
-    assert.deepEqual(await batch.list('c1', 'p1'), whole)
+    assert.deepEqual(await batches.list('c1', 'p1'), whole)
     assert.equal(path(), `${C}/product/p1/batch`)
-    assert.deepEqual(await batch.searchInCollection('c1', { q: 'B-1', limit: 5 }), whole)
+    assert.deepEqual(await batches.searchInCollection('c1', { q: 'B-1', limit: 5 }), whole)
     assert.equal(path(), `${C}/batch?q=B-1&limit=5`)
-    assert.deepEqual(await batch.listTags('c1', 'b1', '000001'), whole)
+    assert.deepEqual(await batches.listTags('c1', 'b1', '000001'), whole)
     assert.equal(path(), `${C}/batch/b1/tags?claimSetId=000001`)
-    assert.deepEqual(await collection.list(), whole)
+    assert.deepEqual(await collections.list(), whole)
     assert.equal(path(), '/admin/collection')
-    assert.deepEqual(await collection.listUsers('c1'), whole)
+    assert.deepEqual(await collections.listUsers('c1'), whole)
     assert.deepEqual(await conditions.list('c1'), whole)
     assert.equal(path(), `${P}/condition`)
     assert.deepEqual(await conditions.admin.list('c1'), whole)
     assert.equal(path(), `${C}/condition`)
     assert.deepEqual(await config.listFields(), whole)
     assert.deepEqual(await config.listProofTypes(), whole)
-    assert.deepEqual(await form.admin.list('c1'), whole)
+    assert.deepEqual(await forms.admin.list('c1'), whole)
     assert.equal(path(), `${C}/form`)
     assert.deepEqual(await files.list('c1', { origin: 'fetched' }), whole)
     assert.equal(path(), `${C}/files?origin=fetched`)

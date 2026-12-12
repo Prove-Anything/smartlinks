@@ -22,8 +22,8 @@ export const ROWS_B: Row[] = [
   { name: 'broadcasts.recipients', call: (o) => SL.broadcasts.recipients(C, 'b1', o) },
 
   // ── collection.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'collection.listUsers', call: (o) => SL.collection.listUsers(C, o) },
-  { name: 'collection.list', call: (o) => SL.collection.list(o) },
+  { name: 'collections.listUsers', call: (o) => SL.collections.listUsers(C, o) },
+  { name: 'collections.list', call: (o) => SL.collections.list(o) },
 
   // ── comms.ts ───────────────────────────────────────────────────────────────────────────────────
   { name: 'comms.listMethods', whole: true, call: () => SL.comms.listMethods(C, { type: 'email' }) },
@@ -35,9 +35,9 @@ export const ROWS_B: Row[] = [
   { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list(C, o) },
 
   // ── contact.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'contact.findDuplicates', call: (o) => SL.contact.findDuplicates(C, o) },
-  { name: 'contact.list', call: (o) => SL.contact.list(C, { includeDeleted: true, ...o }) },
-  { name: 'contact.search', call: (o) => SL.contact.search({ collectionId: C, tags: 'vip, trade', ...o }), opts: { q: 'jo', createdAt: { gte: DAY, lte: END } } },
+  { name: 'contacts.findDuplicates', call: (o) => SL.contacts.findDuplicates(C, o) },
+  { name: 'contacts.list', call: (o) => SL.contacts.list(C, { includeDeleted: true, ...o }) },
+  { name: 'contacts.search', call: (o) => SL.contacts.search({ collectionId: C, tags: 'vip, trade', ...o }), opts: { q: 'jo', createdAt: { gte: DAY, lte: END } } },
 
   // ── interactions.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'interactions.list', call: (o) => SL.interactions.list(C, { appId: 'app1', ...o }) },
@@ -62,13 +62,13 @@ export const ROWS_B: Row[] = [
   { name: 'loyalty.publicListEarningRules', call: (o) => SL.loyalty.publicListEarningRules(C, 'sch1', o) },
 
   // ── order.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'order.listItems', call: (o) => SL.order.listItems(C, 'o1', o) },
-  { name: 'order.listLocationHistory', call: (o) => SL.order.listLocationHistory(C, 'o1', o) },
-  { name: 'order.listTimeline', call: (o) => SL.order.listTimeline(C, 'o1', { isAdmin: true, ...o }), opts: { from: DAY, to: END } },
-  { name: 'order.list', call: (o) => SL.order.list(C, { status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
+  { name: 'orders.listItems', call: (o) => SL.orders.listItems(C, 'o1', o) },
+  { name: 'orders.listLocationHistory', call: (o) => SL.orders.listLocationHistory(C, 'o1', o) },
+  { name: 'orders.listTimeline', call: (o) => SL.orders.listTimeline(C, 'o1', { isAdmin: true, ...o }), opts: { from: DAY, to: END } },
+  { name: 'orders.list', call: (o) => SL.orders.list(C, { status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
   {
-    name: 'order.query',
-    call: (o) => SL.order.query(C, { query: { status: 'pending' }, ...o }),
+    name: 'orders.query',
+    call: (o) => SL.orders.query(C, { query: { status: 'pending' }, ...o }),
     opts: { orderBy: [{ status: 'asc' }, { createdAt: 'desc' }], createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: END }, expand: ['items'] },
   },
 
@@ -101,6 +101,6 @@ export const ROWS_B: Row[] = [
   { name: 'userGroups.ofUser', call: (o) => SL.userGroups.ofUser(C, 'u1', o) },
 
   // ── wallet.ts ──────────────────────────────────────────────────────────────────────────────────
-  { name: 'wallet.list', call: (o) => SL.wallet.list(C, { refType: 'event', refId: 'e1', includeVoided: true, ...o }) },
-  { name: 'wallet.mine', call: (o) => SL.wallet.mine(C, o) },
+  { name: 'walletPasses.list', call: (o) => SL.walletPasses.list(C, { refType: 'event', refId: 'e1', includeVoided: true, ...o }) },
+  { name: 'walletPasses.mine', call: (o) => SL.walletPasses.mine(C, o) },
 ]

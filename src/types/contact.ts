@@ -54,11 +54,11 @@ export type ContactCreateRequest = Omit<
 export type ContactUpdateRequest = Partial<ContactCreateRequest>
 
 /**
- * Two contacts that look like one person (`contact.findDuplicates`): `keep` has a sign-in but no email
+ * Two contacts that look like one person (`contacts.findDuplicates`): `keep` has a sign-in but no email
  * (or phone); `merge` has no sign-in and holds that sign-in's verified email (or phone).
  */
 export interface ContactDuplicatePair {
-  /** The contact with the sign-in — the one `contact.merge` should keep. */
+  /** The contact with the sign-in — the one `contacts.merge` should keep. */
   keep: Contact
   /** The contact holding the address — the one to fold into `keep`. */
   merge: Contact
@@ -66,13 +66,13 @@ export interface ContactDuplicatePair {
   matchedOn: "email" | "phone"
 }
 
-/** What `contact.findDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
+/** What `contacts.findDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
 export interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
   /** How many contacts with a sign-in were checked in this call. */
   scanned: number
 }
 
-/** What `contact.merge` did. */
+/** What `contacts.merge` did. */
 export interface ContactMergeResponse {
   /** The contact that was kept. */
   contactId: string
@@ -99,7 +99,7 @@ export interface ContactMergeResponse {
   contact: Contact
 }
 
-/** What `contact.linkLogin` found. */
+/** What `contacts.linkLogin` found. */
 export interface ContactLinkLoginResponse {
   /** The contact that carries the sign-in. */
   contactId: string
@@ -108,7 +108,7 @@ export interface ContactLinkLoginResponse {
   contact: Contact
 }
 
-/** `error` codes `contact.merge` can refuse with. */
+/** `error` codes `contacts.merge` can refuse with. */
 export type ContactMergeErrorCode =
   | "INVALID_CONTACT"
   | "SAME_CONTACT"
@@ -118,7 +118,7 @@ export type ContactMergeErrorCode =
   | "LOYALTY_CONFLICT"
 
 /**
- * `contact.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
+ * `contacts.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
  * the creation date is a range, `createdAt: { gte, lte }`.
  */
 export interface ContactSearchParams extends ListOptions {

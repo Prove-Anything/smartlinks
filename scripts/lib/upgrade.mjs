@@ -266,10 +266,12 @@ function analyseFile(ts, checker, sf, idx, rel) {
           const [fromHead, toHead] = [name.split('.')[0], to.split('.')[0]]
           const [fromLast, toLast] = [name.split('.').pop(), to.split('.').pop()]
           // The last part changed (jobs.listJobs → jobs.list, async.enqueueAsyncJob → jobs.enqueue), or became a
-          // path inside the same namespace (asset.listAdmin → asset.admin.list).
+          // path inside the namespace (asset.listAdmin → assets.admin.list).
           if (p.length > 1 && fromLast !== toLast && ts.isPropertyAccessExpression(node) && node.name.text === fromLast) {
             const from = name.split('.'), toParts = to.split('.')
-            const samePrefix = toParts.length >= from.length && from.slice(0, -1).every((part, k) => part === toParts[k])
+            // The head is renamed below, so only the parts between head and name must match (asset.listAdmin →
+            // assets.admin.list keeps `admin.list`).
+            const samePrefix = toParts.length >= from.length && from.slice(1, -1).every((part, k) => part === toParts[k + 1])
             edits.push({ start: node.name.getStart(sf), end: node.name.getEnd(), text: samePrefix ? toParts.slice(from.length - 1).join('.') : toLast })
           }
           // The first part changed: `product` in product.get, or the whole of a type's name.
@@ -447,6 +449,16 @@ function analyseFile(ts, checker, sf, idx, rel) {
     if (already) { if (everyUse) plan.remove.add(imp.spec) }
     else if (everyUse) plan.rename.set(imp.spec, local === to ? to : `${to} as ${local}`)
     else plan.add.add(local === to ? to : `${to} as ${local}`)
+  }
+
+  // An import of a namespace that changed name but is never used here (the file reaches it through `SL.` or not at
+  // all) would no longer type-check: point it at the new name, or drop it when the new name is imported already.
+  for (const [sym, imp] of imports) {
+    if (!goneHeads.has(imp.imported) || renameRefs.has(sym) || (refs.get(sym) || []).length) continue
+    const to = goneHeads.get(imp.imported)
+    const plan = planFor(imp.decl)
+    if ([...imports.values()].some((i) => i.imported === to) || (imp.local === imp.imported && declared(to))) plan.remove.add(imp.spec)
+    else plan.rename.set(imp.spec, imp.local === imp.imported ? to : `${to} as ${imp.local}`)
   }
 
   // Each import is changed in place, name by name, so its layout stays as the author had it.

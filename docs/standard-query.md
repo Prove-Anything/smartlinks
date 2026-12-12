@@ -5,15 +5,15 @@ that takes it. Learn it once.
 
 | Resource | Function | Call |
 |---|---|---|
-| Proofs | `proof.query(collectionId, body)` | `POST /admin/collection/:id/proof/query` |
-| Contacts | `contact.query(collectionId, body)` | `POST /admin/collection/:id/contacts/query` |
+| Proofs | `proofs.query(collectionId, body)` | `POST /admin/collection/:id/proof/query` |
+| Contacts | `contacts.query(collectionId, body)` | `POST /admin/collection/:id/contacts/query` |
 | Products | `products.standardQuery(collectionId, body)` | `POST /admin/collection/:id/products/standard/query` |
 | App records | `app.records.query(collectionId, appId, body)` | `POST /admin/collection/:id/app/:appId/records/query` |
 
 All are admin calls and read-only. Products also keep `products.query`, whose own body is unchanged;
 `standardQuery` sits beside it.
 
-Each resource says what its query can use: `proof.queryFields`, `contact.queryFields`,
+Each resource says what its query can use: `proofs.queryFields`, `contacts.queryFields`,
 `products.standardQueryFields`, `app.records.queryFields` (a `GET` on the same address). It returns the
 fields, what each can be used for, and the links.
 
@@ -58,7 +58,7 @@ It answers in one of two shapes:
 Combine with `and`, `or` and `not`, nested up to 4 levels:
 
 ```typescript
-await proof.query(collectionId, {
+await proofs.query(collectionId, {
   where: {
     createdAt: { gte: '2026-01-01', lt: '2026-02-01' },
     or: [{ productId: 'toaster' }, { and: [{ productId: 'kettle' }, { claimable: true }] }],
@@ -116,7 +116,7 @@ A page holds at most 200 rows (`limit` 1–200). To read more, follow `nextCurso
 ```typescript
 let cursor: string | null = null
 do {
-  const page = await contact.query(collectionId, { orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
+  const page = await contacts.query(collectionId, { orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
   if (!('items' in page)) break
   // …use page.items
   cursor = page.nextCursor
@@ -129,7 +129,7 @@ do {
 
 ```typescript
 // How many people own each product, and when the latest was registered
-await proof.query(collectionId, {
+await proofs.query(collectionId, {
   where: { userId: { isNull: false } },
   groupBy: ['productId'],
   aggregates: { owners: { countDistinct: 'userId' }, latest: { max: 'createdAt' } },
@@ -148,7 +148,7 @@ await proof.query(collectionId, {
 `expand` returns the thing a row points at, inside the row, under the link's name.
 
 ```typescript
-await proof.query(collectionId, {
+await proofs.query(collectionId, {
   where: { productId: 'toaster' },
   select: ['id'],
   expand: { product: ['name', 'sku'], owner: ['firstName', 'email'] },
@@ -189,8 +189,8 @@ const found = await products.standardQuery(collectionId, {
 const ids = 'items' in found ? found.items.map((p) => String(p.id)) : []
 const where = { productId: { in: ids }, userId: { isNull: false } }
 
-const owners = await proof.query(collectionId, { where, aggregates: { owners: { countDistinct: 'userId' } } })
-const latest = await proof.query(collectionId, {
+const owners = await proofs.query(collectionId, { where, aggregates: { owners: { countDistinct: 'userId' } } })
+const latest = await proofs.query(collectionId, {
   where, orderBy: [{ createdAt: 'desc' }], limit: 1, expand: { owner: ['firstName', 'lastName'] },
 })
 ```

@@ -4,11 +4,11 @@ import type { Form } from "../types/form";
 import { listQuery } from "../list";
 import type { Deleted } from "../types/common";
 
-export namespace form {
+export namespace forms {
   /**
    * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
    * and `updatedAt` beside it. A removed form is still returned, with `deleted: true`. Say what your
-   * form holds for typed fields: `form.get<MyForm>(…)`.
+   * form holds for typed fields: `forms.get<MyForm>(…)`.
    * @param collectionId – The collection identifier
    * @param formId – The form identifier
    * @param admin – If true, use admin endpoint; otherwise, use public
@@ -33,8 +33,8 @@ export namespace form {
    *
    * @example
    * ```typescript
-   * let page = await form.list(collectionId, true, { limit: 100 })
-   * while (page.nextCursor) page = await form.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
+   * let page = await forms.list(collectionId, true, { limit: 100 })
+   * while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
@@ -85,12 +85,12 @@ export namespace form {
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
    */
   export namespace admin {
-    /** {@link form.get} through the admin route. */
+    /** {@link forms.get} through the admin route. */
     export async function get<T = any>(collectionId: string, formId: string): Promise<Form<T>> {
       return _get<T>(true, collectionId, formId)
     }
 
-    /** {@link form.list} through the admin route. */
+    /** {@link forms.list} through the admin route. */
     export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
       return _list(true, collectionId, options)
     }

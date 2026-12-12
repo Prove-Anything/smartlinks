@@ -20,12 +20,12 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
-export namespace collection {
+export namespace collections {
   /**
    * What the collection's installed apps need and whether it's there (sign-in, customers, products,
    * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a
    * part it can't read: that part is left out.
-   * @example const { ready, items } = await collection.readiness(collectionId)
+   * @example const { ready, items } = await collections.readiness(collectionId)
    */
   export async function readiness(collectionId: string): Promise<CollectionReadiness> {
     return request<CollectionReadiness>(`/admin/collection/${encodeURIComponent(collectionId)}/readiness`)
@@ -51,16 +51,16 @@ export namespace collection {
   /**
    * The collections the signed-in user can work on (admin), a page at a time. Page with `limit`
    * (50 unless you say) and `cursor`. There is no public list of collections: read one with
-   * `collection.get`.
+   * `collections.get`.
    * @param options - `limit` and `cursor`
    * @returns Promise resolving to `{ items, nextCursor }`, where `items` are CollectionResponse objects
    * @throws ErrorResponse if the request fails
    *
    * @example
    * ```typescript
-   * let page = await collection.list({ limit: 50 })
+   * let page = await collections.list({ limit: 50 })
    * page.items.forEach(c => console.log(c.id, c.title))
-   * while (page.nextCursor) page = await collection.list({ limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor })
    * ```
    */
   export async function list(options: ListOptions = {}): Promise<ListResult<CollectionResponse>> {
@@ -194,7 +194,7 @@ export namespace collection {
    * @param settingGroup – The settings group name
    * @param admin – If true, use the admin endpoint and include the admin-only settings block
    * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-   *   holds for typed fields: `collection.getSettings<MyGroup>(…)`. A group that does not exist rejects
+   *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
    *   (the server answers nothing for it), so catch that where the group may be missing.
    */
   export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
@@ -338,9 +338,9 @@ export namespace collection {
    *
    * @example
    * ```typescript
-   * let page = await collection.listUsers('coll_123', { limit: 50 })
+   * let page = await collections.listUsers('coll_123', { limit: 50 })
    * page.items.forEach(u => console.log(u.email, u.access))
-   * while (page.nextCursor) page = await collection.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await collections.listUsers('coll_123', { limit: 50, cursor: page.nextCursor })
    * ```
    */
   export async function listUsers(collectionId: string, options: ListOptions = {}): Promise<ListResult<CollectionUser>> {
@@ -398,12 +398,12 @@ export namespace collection {
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
    */
   export namespace admin {
-    /** {@link collection.get} through the admin route. */
+    /** {@link collections.get} through the admin route. */
     export async function get(collectionId: string): Promise<CollectionResponse> {
       return _get(true, collectionId)
     }
 
-    /** {@link collection.getSettings} through the admin route. */
+    /** {@link collections.getSettings} through the admin route. */
     export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
       return _getSettings<T>(true, collectionId, settingGroup)
     }

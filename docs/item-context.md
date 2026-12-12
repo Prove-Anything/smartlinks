@@ -109,7 +109,7 @@ the iframe URL — omitted entirely when there is no item context:
 
 ```ts
 function readItemContext(): ItemContext | undefined {
-  const raw = new URLSearchParams(location.search).get('itemContext');
+  const raw = new URLSearchParams(locations.search).get('itemContext');
   if (!raw) return undefined;
   try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
   catch { return undefined; }

@@ -241,7 +241,7 @@ Never move a public page off the root to make room for the admin: sign-in links 
 #### `requires`
 
 What the app needs before it can do its job. Installing it turns on what can be turned on; the rest shows
-in the business's readiness list (`collection.readiness`, Studio's home page), with the screen that fixes it.
+in the business's readiness list (`collections.readiness`, Studio's home page), with the screen that fixes it.
 
 ```json
 "requires": ["signIn", { "need": "payments", "optional": true, "why": "to charge for tickets" }]

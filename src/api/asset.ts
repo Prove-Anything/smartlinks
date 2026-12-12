@@ -24,7 +24,7 @@ import {
 } from "../types/asset"
 import type { Deleted } from "../types/common"
 
-export namespace asset {
+export namespace assets {
   function resolveApiUrl(path: string): string {
     const configuredBase = getBaseURL()
     if (configuredBase) {
@@ -166,14 +166,14 @@ export namespace asset {
    * @example
    * ```typescript
    * // Upload AI-generated image
-   * const asset = await asset.uploadFromUrl({
+   * const asset = await assets.uploadFromUrl({
    *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
    *   scope: { type: 'collection', collectionId: 'my-collection' },
    *   metadata: { name: 'AI Generated Image', app: 'gallery' }
    * });
    * 
    * // Upload stock photo
-   * const asset = await asset.uploadFromUrl({
+   * const asset = await assets.uploadFromUrl({
    *   url: 'https://images.unsplash.com/photo-...',
    *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
    *   folder: 'images',
@@ -235,8 +235,8 @@ export namespace asset {
    *
    * @example
    * ```typescript
-   * let page = await asset.listForCollection('my-collection', { limit: 100 })
-   * while (page.nextCursor) page = await asset.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor })
+   * let page = await assets.listForCollection('my-collection', { limit: 100 })
+   * while (page.nextCursor) page = await assets.listForCollection('my-collection', { limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function listForCollection(
@@ -264,7 +264,7 @@ export namespace asset {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await asset.listForProduct('my-collection', 'wine-bottle', { limit: 100 })
+   * const { items, nextCursor } = await assets.listForProduct('my-collection', 'wine-bottle', { limit: 100 })
    * ```
    */
   export async function listForProduct(
@@ -294,7 +294,7 @@ export namespace asset {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await asset.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 })
+   * const { items, nextCursor } = await assets.listForProof('my-collection', 'wine-bottle', proofId, 'gallery', { limit: 100 })
    * ```
    */
   export async function listForProof(
@@ -317,8 +317,8 @@ export namespace asset {
    * @example
    * ```typescript
    * const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const
-   * let page = await asset.list({ scope, appId: 'gallery', limit: 100 })
-   * while (page.nextCursor) page = await asset.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
+   * let page = await assets.list({ scope, appId: 'gallery', limit: 100 })
+   * while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function list(options: ListAssetsOptions): Promise<ListResult<Asset>> {
@@ -422,12 +422,12 @@ export namespace asset {
    *
    * @example
    * ```typescript
-   * const { tokenId, policy } = await asset.requestUploadToken({
+   * const { tokenId, policy } = await assets.requestUploadToken({
    *   collectionId: 'my-collection',
    *   appId: 'user-gallery',
    *   contactId: contact.id,
    * })
-   * const uploaded = await asset.publicUploadWithToken({
+   * const uploaded = await assets.publicUploadWithToken({
    *   collectionId: 'my-collection',
    *   tokenId,
    *   file: selectedFile,
@@ -613,7 +613,7 @@ export namespace asset {
    *
    * @example
    * ```ts
-   * const handle = await asset.createResumableUpload({ file, scope, appId })
+   * const handle = await assets.createResumableUpload({ file, scope, appId })
    * localStorage.setItem('pendingUpload', handle.id)   // survives reload
    * const uploaded = await handle.start({ onProgress: p => setPct(p) })
    * ```
@@ -673,10 +673,10 @@ export namespace asset {
      *
      * @example
      * ```typescript
-     * let page = await asset.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
+     * let page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20 })
      * console.log(`${page.count} images`)
      * while (page.nextCursor) {
-     *   page = await asset.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
+     *   page = await assets.admin.list({ collectionId: 'my-collection', assetType: 'Image', orderBy: [{ name: 'asc' }], limit: 20, cursor: page.nextCursor })
      * }
      * ```
      */
@@ -716,7 +716,7 @@ export namespace asset {
 
     /**
      * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
-     * Recoverable via `asset.admin.restore` until purge runs.
+     * Recoverable via `assets.admin.restore` until purge runs.
      */
     export async function remove(options: DeleteAssetOptions): Promise<Deleted> {
       const params = new URLSearchParams()

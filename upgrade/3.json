@@ -195,28 +195,28 @@
     {
       "kind": "renamed",
       "name": "collection.getUsers",
-      "to": "collection.listUsers",
+      "to": "collections.listUsers",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "proof.getByUser",
-      "to": "proof.listByUser",
+      "to": "proofs.listByUser",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "proof.getByProduct",
-      "to": "proof.listByProduct",
+      "to": "proofs.listByProduct",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "proof.getByBatch",
-      "to": "proof.listByBatch",
+      "to": "proofs.listByBatch",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
@@ -258,37 +258,37 @@
     {
       "kind": "renamed",
       "name": "asset.deleteAdmin",
-      "to": "asset.admin.remove",
+      "to": "assets.admin.remove",
       "mechanical": true,
-      "note": "Deleting is `remove` in every namespace, and the business's asset calls are in `asset.admin`."
+      "note": "Deleting is `remove` in every namespace, and the business's asset calls are in `assets.admin`."
     },
     {
       "kind": "renamed",
       "name": "asset.listAdmin",
-      "to": "asset.admin.list",
+      "to": "assets.admin.list",
       "mechanical": true,
-      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+      "note": "The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`."
     },
     {
       "kind": "renamed",
       "name": "asset.getAdmin",
-      "to": "asset.admin.get",
+      "to": "assets.admin.get",
       "mechanical": true,
-      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+      "note": "The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`."
     },
     {
       "kind": "renamed",
       "name": "asset.updateAdmin",
-      "to": "asset.admin.update",
+      "to": "assets.admin.update",
       "mechanical": true,
-      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+      "note": "The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`."
     },
     {
       "kind": "renamed",
       "name": "asset.restoreAdmin",
-      "to": "asset.admin.restore",
+      "to": "assets.admin.restore",
       "mechanical": true,
-      "note": "The business's asset calls are in `asset.admin`, like `memberships.admin` and `payments.admin`."
+      "note": "The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`."
     },
     {
       "kind": "renamed",
@@ -300,42 +300,42 @@
     {
       "kind": "renamed",
       "name": "claimSet.getAll",
-      "to": "claimSet.list",
+      "to": "claimSets.list",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "claimSet.getAllTags",
-      "to": "claimSet.listTags",
+      "to": "claimSets.listTags",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "claimSet.getAssignedTags",
-      "to": "claimSet.listAssignedTags",
+      "to": "claimSets.listAssignedTags",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "batch.getPublic",
-      "to": "batch.publicGet",
+      "to": "batches.publicGet",
       "mechanical": true,
       "note": "A public call starts with `public`, as the other 45 do."
     },
     {
       "kind": "renamed",
       "name": "batch.getBatchTags",
-      "to": "batch.listTags",
+      "to": "batches.listTags",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "variant.getPublic",
-      "to": "variant.publicGet",
+      "to": "variants.publicGet",
       "mechanical": true,
       "note": "A public call starts with `public`, as the other 45 do."
     },
@@ -356,63 +356,63 @@
     {
       "kind": "renamed",
       "name": "template.getAll",
-      "to": "template.list",
+      "to": "templates.list",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "template.del",
-      "to": "template.remove",
+      "to": "templates.remove",
       "mechanical": true,
       "note": "Deleting is `remove` in every namespace."
     },
     {
       "kind": "renamed",
       "name": "template.getAllowed",
-      "to": "template.listAllowed",
+      "to": "templates.listAllowed",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "template.getPublic",
-      "to": "template.publicGet",
+      "to": "templates.publicGet",
       "mechanical": true,
       "note": "A public call starts with `public`, as the other 45 do."
     },
     {
       "kind": "renamed",
       "name": "template.getAllowedGlobal",
-      "to": "template.listAllowedGlobal",
+      "to": "templates.listAllowedGlobal",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "location.getPublic",
-      "to": "location.publicGet",
+      "to": "locations.publicGet",
       "mechanical": true,
       "note": "A public call starts with `public`, as the other 45 do."
     },
     {
       "kind": "renamed",
       "name": "order.getItems",
-      "to": "order.listItems",
+      "to": "orders.listItems",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "order.getTimeline",
-      "to": "order.listTimeline",
+      "to": "orders.listTimeline",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
     {
       "kind": "renamed",
       "name": "order.getLocationHistory",
-      "to": "order.listLocationHistory",
+      "to": "orders.listLocationHistory",
       "mechanical": true,
       "note": "It returns a list, so it is named `list…`; `get…` is for one thing."
     },
@@ -642,17 +642,1445 @@
       "note": "The row is a subscription to a plan. `MembershipStatus` (is this person a member, and at what level) keeps its name."
     },
     {
-      "kind": "admin",
+      "kind": "renamed",
+      "name": "asset.admin.get",
+      "to": "assets.admin.get",
+      "mechanical": true,
+      "note": "The `asset` namespace is `assets` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.admin.list",
+      "to": "assets.admin.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.admin.remove",
+      "to": "assets.admin.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.admin.restore",
+      "to": "assets.admin.restore",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.admin.update",
+      "to": "assets.admin.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.AssetUploadError",
+      "to": "assets.AssetUploadError",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.UploadPausedError",
+      "to": "assets.UploadPausedError",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.bulkDelete",
+      "to": "assets.bulkDelete",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.createResumableUpload",
+      "to": "assets.createResumableUpload",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.ensureAssetUrl",
+      "to": "assets.ensureAssetUrl",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.get",
+      "to": "assets.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.getForCollection",
+      "to": "assets.getForCollection",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.getForProduct",
+      "to": "assets.getForProduct",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.getForProof",
+      "to": "assets.getForProof",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.list",
+      "to": "assets.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.listForCollection",
+      "to": "assets.listForCollection",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.listForProduct",
+      "to": "assets.listForProduct",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.listForProof",
+      "to": "assets.listForProof",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.publicUploadWithToken",
+      "to": "assets.publicUploadWithToken",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.remove",
+      "to": "assets.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.replaceFile",
+      "to": "assets.replaceFile",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.requestUploadToken",
+      "to": "assets.requestUploadToken",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.resumeUpload",
+      "to": "assets.resumeUpload",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.upload",
+      "to": "assets.upload",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "asset.uploadFromUrl",
+      "to": "assets.uploadFromUrl",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.create",
+      "to": "batches.create",
+      "mechanical": true,
+      "note": "The `batch` namespace is `batches` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.findInCollection",
+      "to": "batches.findInCollection",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.get",
+      "to": "batches.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.getSN",
+      "to": "batches.getSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.list",
+      "to": "batches.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.listTags",
+      "to": "batches.listTags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.lookupSN",
+      "to": "batches.lookupSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.publicGet",
+      "to": "batches.publicGet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.remove",
+      "to": "batches.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.searchInCollection",
+      "to": "batches.searchInCollection",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "batch.update",
+      "to": "batches.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.assignClaims",
+      "to": "claimSets.assignClaims",
+      "mechanical": true,
+      "note": "The `claimSet` namespace is `claimSets` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.create",
+      "to": "claimSets.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.createTag",
+      "to": "claimSets.createTag",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.get",
+      "to": "claimSets.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.getReport",
+      "to": "claimSets.getReport",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.getTagSummary",
+      "to": "claimSets.getTagSummary",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.importTags",
+      "to": "claimSets.importTags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.list",
+      "to": "claimSets.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.listAssignedTags",
+      "to": "claimSets.listAssignedTags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.listTags",
+      "to": "claimSets.listTags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.addMember",
+      "to": "claimSets.ranges.addMember",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.assign",
+      "to": "claimSets.ranges.assign",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.close",
+      "to": "claimSets.ranges.close",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.create",
+      "to": "claimSets.ranges.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.exportFile",
+      "to": "claimSets.ranges.exportFile",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.get",
+      "to": "claimSets.ranges.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.importUids",
+      "to": "claimSets.ranges.importUids",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.instructions",
+      "to": "claimSets.ranges.instructions",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.list",
+      "to": "claimSets.ranges.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.next",
+      "to": "claimSets.ranges.next",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.recordTag",
+      "to": "claimSets.ranges.recordTag",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.removeMember",
+      "to": "claimSets.ranges.removeMember",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.resume",
+      "to": "claimSets.ranges.resume",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.tags",
+      "to": "claimSets.ranges.tags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.ranges.update",
+      "to": "claimSets.ranges.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.remove",
+      "to": "claimSets.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.tagQuery",
+      "to": "claimSets.tagQuery",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.update",
+      "to": "claimSets.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "claimSet.updateClaimData",
+      "to": "claimSets.updateClaimData",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.admin.get",
+      "to": "collections.admin.get",
+      "mechanical": true,
+      "note": "The `collection` namespace is `collections` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.admin.getSettings",
+      "to": "collections.admin.getSettings",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.assignSN",
+      "to": "collections.assignSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.checkHubAvailability",
+      "to": "collections.checkHubAvailability",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.claimHub",
+      "to": "collections.claimHub",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.create",
+      "to": "collections.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
       "name": "collection.get",
-      "to": "collection.admin.get",
+      "to": "collections.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getAppsConfig",
+      "to": "collections.getAppsConfig",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getByDomain",
+      "to": "collections.getByDomain",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getByHub",
+      "to": "collections.getByHub",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getDomainStatus",
+      "to": "collections.getDomainStatus",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getSN",
+      "to": "collections.getSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getSettings",
+      "to": "collections.getSettings",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.getShortId",
+      "to": "collections.getShortId",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.inviteUser",
+      "to": "collections.inviteUser",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.list",
+      "to": "collections.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.listUsers",
+      "to": "collections.listUsers",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.lookupSN",
+      "to": "collections.lookupSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.readiness",
+      "to": "collections.readiness",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.registerDomain",
+      "to": "collections.registerDomain",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.releaseDomain",
+      "to": "collections.releaseDomain",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.remove",
+      "to": "collections.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.setUserAccess",
+      "to": "collections.setUserAccess",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.update",
+      "to": "collections.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "collection.updateSettings",
+      "to": "collections.updateSettings",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.create",
+      "to": "contacts.create",
+      "mechanical": true,
+      "note": "The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.erase",
+      "to": "contacts.erase",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.findDuplicates",
+      "to": "contacts.findDuplicates",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.get",
+      "to": "contacts.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.getUser",
+      "to": "contacts.getUser",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.linkLogin",
+      "to": "contacts.linkLogin",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.list",
+      "to": "contacts.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.lookup",
+      "to": "contacts.lookup",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.merge",
+      "to": "contacts.merge",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.publicGetMine",
+      "to": "contacts.publicGetMine",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.publicGetSchema",
+      "to": "contacts.publicGetSchema",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.publicUpdateMine",
+      "to": "contacts.publicUpdateMine",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.publicUpsert",
+      "to": "contacts.publicUpsert",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.query",
+      "to": "contacts.query",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.queryFields",
+      "to": "contacts.queryFields",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.remove",
+      "to": "contacts.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.search",
+      "to": "contacts.search",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.update",
+      "to": "contacts.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.upsert",
+      "to": "contacts.upsert",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "crate.create",
+      "to": "crates.create",
+      "mechanical": true,
+      "note": "The `crate` namespace is `crates` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "crate.get",
+      "to": "crates.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "crate.list",
+      "to": "crates.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "crate.remove",
+      "to": "crates.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "crate.update",
+      "to": "crates.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.admin.get",
+      "to": "forms.admin.get",
+      "mechanical": true,
+      "note": "The `form` namespace is `forms` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "form.admin.list",
+      "to": "forms.admin.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.create",
+      "to": "forms.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.get",
+      "to": "forms.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.list",
+      "to": "forms.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.remove",
+      "to": "forms.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "form.update",
+      "to": "forms.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "location.create",
+      "to": "locations.create",
+      "mechanical": true,
+      "note": "The `location` namespace is `locations` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "location.createGlobal",
+      "to": "locations.createGlobal",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "location.getPublicForCollection",
+      "to": "locations.getPublicForCollection",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "location.publicGet",
+      "to": "locations.publicGet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "location.search",
+      "to": "locations.search",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.addItems",
+      "to": "orders.addItems",
+      "mechanical": true,
+      "note": "The `order` namespace is `orders` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "order.create",
+      "to": "orders.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.get",
+      "to": "orders.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getAnalytics",
+      "to": "orders.getAnalytics",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getBulkAnalytics",
+      "to": "orders.getBulkAnalytics",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.getCollectionSummary",
+      "to": "orders.getCollectionSummary",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.lineDone",
+      "to": "orders.lineDone",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.list",
+      "to": "orders.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.listItems",
+      "to": "orders.listItems",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.listLocationHistory",
+      "to": "orders.listLocationHistory",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.listTimeline",
+      "to": "orders.listTimeline",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.query",
+      "to": "orders.query",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.remove",
+      "to": "orders.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.removeItems",
+      "to": "orders.removeItems",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.reports",
+      "to": "orders.reports",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "order.update",
+      "to": "orders.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.claimSets",
+      "to": "partners.claimSets",
+      "mechanical": true,
+      "note": "The `partner` namespace is `partners` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.createClaimSet",
+      "to": "partners.createClaimSet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.get",
+      "to": "partners.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.getClaimSet",
+      "to": "partners.getClaimSet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.list",
+      "to": "partners.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.lookupTags",
+      "to": "partners.lookupTags",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "partner.tagAttempts",
+      "to": "partners.tagAttempts",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.acceptTransfer",
+      "to": "proofs.acceptTransfer",
+      "mechanical": true,
+      "note": "The `proof` namespace is `proofs` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.admin.get",
+      "to": "proofs.admin.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.cancelTransfer",
+      "to": "proofs.cancelTransfer",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.claim",
+      "to": "proofs.claim",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.claimProduct",
+      "to": "proofs.claimProduct",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.create",
+      "to": "proofs.create",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.createGrant",
+      "to": "proofs.createGrant",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.findByProduct",
+      "to": "proofs.findByProduct",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.get",
+      "to": "proofs.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.getTransfer",
+      "to": "proofs.getTransfer",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.list",
+      "to": "proofs.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.listByBatch",
+      "to": "proofs.listByBatch",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.listByProduct",
+      "to": "proofs.listByProduct",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.listByUser",
+      "to": "proofs.listByUser",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.listGrants",
+      "to": "proofs.listGrants",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.migrate",
+      "to": "proofs.migrate",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.query",
+      "to": "proofs.query",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.queryFields",
+      "to": "proofs.queryFields",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.redeemGrant",
+      "to": "proofs.redeemGrant",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.remove",
+      "to": "proofs.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.revokeGrant",
+      "to": "proofs.revokeGrant",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.transfer",
+      "to": "proofs.transfer",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.update",
+      "to": "proofs.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "proof.updateValues",
+      "to": "proofs.updateValues",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.create",
+      "to": "templates.create",
+      "mechanical": true,
+      "note": "The `template` namespace is `templates` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "template.get",
+      "to": "templates.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.getGlobal",
+      "to": "templates.getGlobal",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.list",
+      "to": "templates.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.listAllowed",
+      "to": "templates.listAllowed",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.listAllowedGlobal",
+      "to": "templates.listAllowedGlobal",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.publicGet",
+      "to": "templates.publicGet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.remove",
+      "to": "templates.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.render",
+      "to": "templates.render",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.renderSource",
+      "to": "templates.renderSource",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.update",
+      "to": "templates.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "template.uploadAsset",
+      "to": "templates.uploadAsset",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.create",
+      "to": "variants.create",
+      "mechanical": true,
+      "note": "The `variant` namespace is `variants` in SDK 3: stored things are plural (docs/conventions.md)."
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.get",
+      "to": "variants.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.getSN",
+      "to": "variants.getSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.list",
+      "to": "variants.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.lookupSN",
+      "to": "variants.lookupSN",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.publicGet",
+      "to": "variants.publicGet",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.remove",
+      "to": "variants.remove",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "variant.update",
+      "to": "variants.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.addLinks",
+      "to": "walletPasses.addLinks",
+      "mechanical": true,
+      "note": "`wallet` is `walletPasses` in SDK 3: it holds Apple and Google Wallet passes, not a payment wallet."
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.byCode",
+      "to": "walletPasses.byCode",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.get",
+      "to": "walletPasses.get",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.issue",
+      "to": "walletPasses.issue",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.list",
+      "to": "walletPasses.list",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.message",
+      "to": "walletPasses.message",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.messageAll",
+      "to": "walletPasses.messageAll",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.mine",
+      "to": "walletPasses.mine",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.status",
+      "to": "walletPasses.status",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.update",
+      "to": "walletPasses.update",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "wallet.voidPass",
+      "to": "walletPasses.voidPass",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "admin",
+      "name": "collections.get",
+      "to": "collections.admin.get",
       "argument": 1,
       "of": 2,
       "mechanical": true
     },
     {
       "kind": "admin",
-      "name": "collection.getSettings",
-      "to": "collection.admin.getSettings",
+      "name": "collections.getSettings",
+      "to": "collections.admin.getSettings",
       "argument": 2,
       "of": 3,
       "mechanical": true
@@ -691,24 +2119,24 @@
     },
     {
       "kind": "admin",
-      "name": "proof.get",
-      "to": "proof.admin.get",
+      "name": "proofs.get",
+      "to": "proofs.admin.get",
       "argument": 3,
       "of": 5,
       "mechanical": true
     },
     {
       "kind": "admin",
-      "name": "form.get",
-      "to": "form.admin.get",
+      "name": "forms.get",
+      "to": "forms.admin.get",
       "argument": 2,
       "of": 3,
       "mechanical": true
     },
     {
       "kind": "admin",
-      "name": "form.list",
-      "to": "form.admin.list",
+      "name": "forms.list",
+      "to": "forms.admin.list",
       "argument": 1,
       "of": 3,
       "mechanical": true
@@ -927,7 +2355,7 @@
       "to": "ListResult<Asset>",
       "mechanical": false,
       "what": "type",
-      "note": "What `asset.admin.list` returns: the list is `items`."
+      "note": "What `assets.admin.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -955,9 +2383,9 @@
     {
       "kind": "removed",
       "name": "asset.uploadAsset",
-      "to": "asset.upload",
+      "to": "assets.upload",
       "mechanical": false,
-      "note": "Takes one options object: `asset.upload({ file, scope, … })` (type UploadAssetOptions)."
+      "note": "Takes one options object: `assets.upload({ file, scope, … })` (type UploadAssetOptions)."
     },
     {
       "kind": "removed",
@@ -981,7 +2409,7 @@
       "to": "ListResult<ClaimSetRangeTag>",
       "mechanical": false,
       "what": "type",
-      "note": "What `claimSet.ranges.tags` returns: the list is `items`."
+      "note": "What `claimSets.ranges.tags` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1019,7 +2447,7 @@
       "to": "ListResult<Contact>",
       "mechanical": false,
       "what": "type",
-      "note": "What `contact.list` returns: the list is `items`."
+      "note": "What `contacts.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1027,7 +2455,7 @@
       "to": "ListResult<Contact>",
       "mechanical": false,
       "what": "type",
-      "note": "What `contact.search` returns: the list is `items`."
+      "note": "What `contacts.search` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1059,7 +2487,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findItemsByProduct`: see `order.query`."
+      "note": "Went with `orders.findItemsByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1067,7 +2495,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findItemsByProduct`: see `order.query`."
+      "note": "Went with `orders.findItemsByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1075,7 +2503,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findOrdersByProduct`: see `order.query`."
+      "note": "Went with `orders.findOrdersByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1083,7 +2511,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findOrdersByProduct`: see `order.query`."
+      "note": "Went with `orders.findOrdersByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1107,7 +2535,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.getOrderIdsByAttribute`: see `order.query`."
+      "note": "Went with `orders.getOrderIdsByAttribute`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1115,7 +2543,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.getOrderIdsByAttribute`: see `order.query`."
+      "note": "Went with `orders.getOrderIdsByAttribute`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1123,7 +2551,7 @@
       "to": "ListResult<OrderItem>",
       "mechanical": false,
       "what": "type",
-      "note": "What `order.listItems` returns: the list is `items`."
+      "note": "What `orders.listItems` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1171,7 +2599,7 @@
       "to": "ListResult<Crate>",
       "mechanical": false,
       "what": "type",
-      "note": "What `crate.list` returns: the list is `items`."
+      "note": "What `crates.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1195,7 +2623,7 @@
       "to": "ListResult<Order>",
       "mechanical": false,
       "what": "type",
-      "note": "What `order.list` returns: the list is `items`."
+      "note": "What `orders.list` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1211,7 +2639,7 @@
       "to": "ListResult<LocationScan> & { orderRef: string; orderId: string; }",
       "mechanical": false,
       "what": "type",
-      "note": "What `order.listLocationHistory` returns: the list is `items`."
+      "note": "What `orders.listLocationHistory` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1219,7 +2647,7 @@
       "to": "ListResult<Location>",
       "mechanical": false,
       "what": "type",
-      "note": "What `location.search` returns: the list is `items`."
+      "note": "What `locations.search` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1227,7 +2655,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findByProduct`: see `order.query`."
+      "note": "Went with `orders.findByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1235,7 +2663,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.findByProduct`: see `order.query`."
+      "note": "Went with `orders.findByProduct`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1243,7 +2671,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.lookup`: see `order.query`."
+      "note": "Went with `orders.lookup`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1251,7 +2679,7 @@
       "to": null,
       "mechanical": false,
       "what": "type",
-      "note": "Went with `order.lookup`: see `order.query`."
+      "note": "Went with `orders.lookup`: see `orders.query`."
     },
     {
       "kind": "removed",
@@ -1272,37 +2700,37 @@
     {
       "kind": "removed",
       "name": "order.findByProduct",
-      "to": "order.query",
+      "to": "orders.query",
       "mechanical": false,
-      "note": "The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`."
+      "note": "The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`."
     },
     {
       "kind": "removed",
       "name": "order.findItemsByProduct",
-      "to": "order.query",
+      "to": "orders.query",
       "mechanical": false,
-      "note": "The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items."
+      "note": "The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items."
     },
     {
       "kind": "removed",
       "name": "order.findOrdersByProduct",
-      "to": "order.query",
+      "to": "orders.query",
       "mechanical": false,
-      "note": "The API never had this address, so the call could only fail. Use `order.query(collectionId, { query: { productId } })`."
+      "note": "The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`."
     },
     {
       "kind": "removed",
       "name": "order.getOrderIdsByAttribute",
-      "to": "order.query",
+      "to": "orders.query",
       "mechanical": false,
-      "note": "The API never had this address, so the call could only fail. Use `order.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`."
+      "note": "The API never had this address, so the call could only fail. Use `orders.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`."
     },
     {
       "kind": "removed",
       "name": "order.lookup",
-      "to": "order.query",
+      "to": "orders.query",
       "mechanical": false,
-      "note": "The API never had this address, so the call could only fail. Find the orders that hold items with `order.query(collectionId, { query: { items: [{ itemType, itemId }] } })`."
+      "note": "The API never had this address, so the call could only fail. Find the orders that hold items with `orders.query(collectionId, { query: { items: [{ itemType, itemId }] } })`."
     },
     {
       "kind": "removed",
@@ -1348,7 +2776,7 @@
       "to": "ListResult<Order>",
       "mechanical": false,
       "what": "type",
-      "note": "What `order.query` returns: the list is `items`."
+      "note": "What `orders.query` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1449,7 +2877,7 @@
       "to": "ListResult<TagScanEvent> & { orderRef: string; orderId: string; }",
       "mechanical": false,
       "what": "type",
-      "note": "What `order.listTimeline` returns: the list is `items`."
+      "note": "What `orders.listTimeline` returns: the list is `items`."
     },
     {
       "kind": "removed",
@@ -1469,10 +2897,10 @@
     },
     {
       "kind": "option",
-      "name": "asset.list",
+      "name": "assets.list",
       "option": "mimeTypePrefix",
       "mechanical": false,
-      "note": "No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `asset.admin.list` with `assetType`."
+      "note": "No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `assets.admin.list` with `assetType`."
     },
     {
       "kind": "option",
@@ -1491,10 +2919,10 @@
     },
     {
       "kind": "option",
-      "name": "collection.list",
+      "name": "collections.list",
       "option": "admin (the argument)",
       "mechanical": true,
-      "note": "There is no public list of collections, so `collection.list(false)` always failed. Call `collection.list()`: it lists the collections the signed-in user can work on.",
+      "note": "There is no public list of collections, so `collections.list(false)` always failed. Call `collections.list()`: it lists the collections the signed-in user can work on.",
       "argument": 0
     },
     {
@@ -1936,7 +3364,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.list",
+      "name": "assets.list",
       "before": "Asset[]",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -1952,7 +3380,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.admin.list",
+      "name": "assets.admin.list",
       "before": "AdminListAssetsResponse { data, total, limit, offset }",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -1969,7 +3397,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.listForCollection",
+      "name": "assets.listForCollection",
       "before": "Asset[]",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -1983,7 +3411,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.listForProduct",
+      "name": "assets.listForProduct",
       "before": "Asset[]",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -1997,7 +3425,7 @@
     },
     {
       "kind": "list",
-      "name": "asset.listForProof",
+      "name": "assets.listForProof",
       "before": "Asset[]",
       "after": "ListResult<Asset>",
       "paged": true,
@@ -2104,7 +3532,7 @@
     },
     {
       "kind": "list",
-      "name": "batch.list",
+      "name": "batches.list",
       "before": "BatchResponse[]",
       "after": "ListResult<BatchResponse>",
       "paged": true,
@@ -2118,7 +3546,7 @@
     },
     {
       "kind": "list",
-      "name": "batch.listTags",
+      "name": "batches.listTags",
       "before": "BatchTag[]",
       "after": "ListResult<BatchTag>",
       "paged": true,
@@ -2132,7 +3560,7 @@
     },
     {
       "kind": "list",
-      "name": "batch.searchInCollection",
+      "name": "batches.searchInCollection",
       "before": "BatchResponse[]",
       "after": "ListResult<BatchResponse>",
       "paged": true,
@@ -2257,7 +3685,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.list",
+      "name": "claimSets.list",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -2271,7 +3699,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.listAssignedTags",
+      "name": "claimSets.listAssignedTags",
       "before": "any (the claim set with its tags in `tags`)",
       "after": "ListResult<any> & Record<string, any>",
       "paged": true,
@@ -2285,7 +3713,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.listTags",
+      "name": "claimSets.listTags",
       "before": "{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)",
       "after": "ListResult<any> & { ...claimSet }",
       "paged": true,
@@ -2299,7 +3727,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.ranges.list",
+      "name": "claimSets.ranges.list",
       "before": "ClaimSetRange[]",
       "after": "ListResult<ClaimSetRange>",
       "paged": true,
@@ -2313,7 +3741,7 @@
     },
     {
       "kind": "list",
-      "name": "claimSet.ranges.tags",
+      "name": "claimSets.ranges.tags",
       "before": "ClaimSetRangeTagsPage { tags, next }",
       "after": "ListResult<ClaimSetRangeTag>",
       "paged": true,
@@ -2327,7 +3755,7 @@
     },
     {
       "kind": "list",
-      "name": "collection.list",
+      "name": "collections.list",
       "before": "CollectionResponse[]",
       "after": "ListResult<CollectionResponse>",
       "paged": true,
@@ -2336,12 +3764,12 @@
         "limit",
         "cursor"
       ],
-      "note": "Now paged (50 at a time): an account with more than 50 collections must follow nextCursor. The options object is the function's only parameter: collection.list({ limit, cursor }).",
+      "note": "Now paged (50 at a time): an account with more than 50 collections must follow nextCursor. The options object is the function's only parameter: collections.list({ limit, cursor }).",
       "firstPageOnly": true
     },
     {
       "kind": "list",
-      "name": "collection.listUsers",
+      "name": "collections.listUsers",
       "before": "CollectionUser[]",
       "after": "ListResult<CollectionUser>",
       "paged": true,
@@ -2439,7 +3867,7 @@
     },
     {
       "kind": "list",
-      "name": "contact.findDuplicates",
+      "name": "contacts.findDuplicates",
       "before": "{ pairs, scanned, more }",
       "after": "ListResult<ContactDuplicatePair> & { scanned: number }",
       "paged": true,
@@ -2453,7 +3881,7 @@
     },
     {
       "kind": "list",
-      "name": "contact.list",
+      "name": "contacts.list",
       "before": "ContactListResponse = { items, limit, offset }",
       "after": "ListResult<Contact>",
       "paged": true,
@@ -2470,7 +3898,7 @@
     },
     {
       "kind": "list",
-      "name": "contact.search",
+      "name": "contacts.search",
       "before": "ContactSearchResponse = { items, limit, offset }",
       "after": "ListResult<Contact>",
       "paged": true,
@@ -2572,7 +4000,7 @@
     },
     {
       "kind": "list",
-      "name": "crate.list",
+      "name": "crates.list",
       "before": "ListCratesResponse = { items, hasMore, lastId }",
       "after": "ListResult<Crate>",
       "paged": true,
@@ -2772,7 +4200,7 @@
     },
     {
       "kind": "list",
-      "name": "form.list",
+      "name": "forms.list",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -2781,12 +4209,12 @@
         "limit",
         "cursor"
       ],
-      "note": "The options come after `admin`: `form.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
+      "note": "The options come after `admin`: `forms.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
       "firstPageOnly": true
     },
     {
       "kind": "list",
-      "name": "form.admin.list",
+      "name": "forms.admin.list",
       "before": "any[]",
       "after": "ListResult<any>",
       "paged": true,
@@ -2795,7 +4223,7 @@
         "limit",
         "cursor"
       ],
-      "note": "The options come after `admin`: `form.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
+      "note": "The options come after `admin`: `forms.list(collectionId, admin?, { limit, cursor })`. Now paged: 50 forms unless you give `limit` (at most 1000).",
       "firstPageOnly": true
     },
     {
@@ -3096,7 +4524,7 @@
     },
     {
       "kind": "list",
-      "name": "location.search",
+      "name": "locations.search",
       "before": "{ items, count }",
       "after": "ListResult<Location>",
       "paged": true,
@@ -3309,7 +4737,7 @@
     },
     {
       "kind": "list",
-      "name": "order.list",
+      "name": "orders.list",
       "before": "{ orders, limit, offset }",
       "after": "ListResult<Order>",
       "paged": true,
@@ -3324,11 +4752,11 @@
       "typesRemoved": [
         "ListOrdersResponse"
       ],
-      "note": "Now sends `direction` and `partyId`, which SDK 2 accepted and silently dropped. includeItems: true becomes expand: ['items']. (order.get still takes includeItems: it is not a list.) `direction` here is still the sales / purchase filter, not a sort."
+      "note": "Now sends `direction` and `partyId`, which SDK 2 accepted and silently dropped. includeItems: true becomes expand: ['items']. (orders.get still takes includeItems: it is not a list.) `direction` here is still the sales / purchase filter, not a sort."
     },
     {
       "kind": "list",
-      "name": "order.listItems",
+      "name": "orders.listItems",
       "before": "{ items, limit, offset }",
       "after": "ListResult<OrderItem>",
       "paged": true,
@@ -3345,7 +4773,7 @@
     },
     {
       "kind": "list",
-      "name": "order.listLocationHistory",
+      "name": "orders.listLocationHistory",
       "before": "{ orderRef, orderId, locations, count }",
       "after": "ListResult<LocationScan> & { orderRef: string; orderId: string }",
       "paged": true,
@@ -3361,7 +4789,7 @@
     },
     {
       "kind": "list",
-      "name": "order.listTimeline",
+      "name": "orders.listTimeline",
       "before": "{ orderRef, orderId, timeline, count }",
       "after": "ListResult<TagScanEvent> & { orderRef: string; orderId: string }",
       "paged": true,
@@ -3377,7 +4805,7 @@
     },
     {
       "kind": "list",
-      "name": "order.query",
+      "name": "orders.query",
       "before": "{ orders, limit, offset }",
       "after": "ListResult<Order>",
       "paged": true,
@@ -3405,7 +4833,7 @@
     },
     {
       "kind": "list",
-      "name": "partner.claimSets",
+      "name": "partners.claimSets",
       "before": "PartnerClaimSet[]",
       "after": "ListResult<PartnerClaimSet>",
       "paged": true,
@@ -3419,7 +4847,7 @@
     },
     {
       "kind": "list",
-      "name": "partner.list",
+      "name": "partners.list",
       "before": "Partner[]",
       "after": "ListResult<Partner>",
       "paged": true,
@@ -3433,7 +4861,7 @@
     },
     {
       "kind": "list",
-      "name": "partner.lookupTags",
+      "name": "partners.lookupTags",
       "before": "PartnerTagHit[]",
       "after": "ListResult<PartnerTagHit>",
       "paged": false,
@@ -3443,7 +4871,7 @@
     },
     {
       "kind": "list",
-      "name": "partner.tagAttempts",
+      "name": "partners.tagAttempts",
       "before": "ClientErrorEvent[]",
       "after": "ListResult<ClientErrorEvent>",
       "paged": true,
@@ -3595,7 +5023,7 @@
     },
     {
       "kind": "list",
-      "name": "proof.findByProduct",
+      "name": "proofs.findByProduct",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -3610,11 +5038,11 @@
         "cursor",
         "expand"
       ],
-      "note": "Not paged: it returns the newest `limit` (default 100), or every proof matching `filterBy`. Page through proofs with `proof.query`. ProofFindQuery now extends ListOptions: `includes: ['assets']` is now `expand: ['assets']`, and `cursor` is new (limit was already there, default 100). The type keeps its open index signature, so a leftover `includes` still compiles but the API refuses it."
+      "note": "Not paged: it returns the newest `limit` (default 100), or every proof matching `filterBy`. Page through proofs with `proofs.query`. ProofFindQuery now extends ListOptions: `includes: ['assets']` is now `expand: ['assets']`, and `cursor` is new (limit was already there, default 100). The type keeps its open index signature, so a leftover `includes` still compiles but the API refuses it."
     },
     {
       "kind": "list",
-      "name": "proof.list",
+      "name": "proofs.list",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -3626,12 +5054,12 @@
         "cursor",
         "expand"
       ],
-      "note": "The second argument changed from a positional `include?: string[]` to an options object: proof.list(c, ['product']) becomes proof.list(c, { expand: ['product'] }). An array passed the old way is a type error; in plain JavaScript it would be ignored silently. `expand` takes only 'product' (the one name the table gives). Now paged (50 at a time): follow nextCursor.",
+      "note": "The second argument changed from a positional `include?: string[]` to an options object: proofs.list(c, ['product']) becomes proofs.list(c, { expand: ['product'] }). An array passed the old way is a type error; in plain JavaScript it would be ignored silently. `expand` takes only 'product' (the one name the table gives). Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
       "kind": "list",
-      "name": "proof.listByBatch",
+      "name": "proofs.listByBatch",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -3645,7 +5073,7 @@
     },
     {
       "kind": "list",
-      "name": "proof.listByProduct",
+      "name": "proofs.listByProduct",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -3659,7 +5087,7 @@
     },
     {
       "kind": "list",
-      "name": "proof.listByUser",
+      "name": "proofs.listByUser",
       "before": "ProofResponse[]",
       "after": "ListResult<ProofResponse>",
       "paged": true,
@@ -3673,7 +5101,7 @@
     },
     {
       "kind": "list",
-      "name": "proof.listGrants",
+      "name": "proofs.listGrants",
       "before": "ProofGrant[]",
       "after": "ListResult<ProofGrant>",
       "paged": true,
@@ -3946,7 +5374,7 @@
     },
     {
       "kind": "list",
-      "name": "template.list",
+      "name": "templates.list",
       "before": "Template[]",
       "after": "ListResult<Template>",
       "paged": true,
@@ -3960,7 +5388,7 @@
     },
     {
       "kind": "list",
-      "name": "template.listAllowed",
+      "name": "templates.listAllowed",
       "before": "TemplatePublic[]",
       "after": "ListResult<TemplatePublic>",
       "paged": true,
@@ -3974,7 +5402,7 @@
     },
     {
       "kind": "list",
-      "name": "template.listAllowedGlobal",
+      "name": "templates.listAllowedGlobal",
       "before": "TemplatePublic[]",
       "after": "ListResult<TemplatePublic>",
       "paged": true,
@@ -4098,7 +5526,7 @@
     },
     {
       "kind": "list",
-      "name": "variant.list",
+      "name": "variants.list",
       "before": "VariantResponse[]",
       "after": "ListResult<VariantResponse>",
       "paged": true,
@@ -4112,7 +5540,7 @@
     },
     {
       "kind": "list",
-      "name": "wallet.list",
+      "name": "walletPasses.list",
       "before": "{ ok: true, passes }",
       "after": "ListResult<WalletPass>",
       "paged": true,
@@ -4126,7 +5554,7 @@
     },
     {
       "kind": "list",
-      "name": "wallet.mine",
+      "name": "walletPasses.mine",
       "before": "{ ok: true, passes }",
       "after": "ListResult<WalletPassSummary>",
       "paged": true,
@@ -4194,7 +5622,7 @@
       "to": null,
       "mechanical": false,
       "what": "function",
-      "note": "The API has no such route (every call was a 404). Assign a tag with `claimSet.assignClaims`, or attach one to a thing with `tagCodes.attach`."
+      "note": "The API has no such route (every call was a 404). Assign a tag with `claimSets.assignClaims`, or attach one to a thing with `tagCodes.attach`."
     },
     {
       "kind": "delete",
@@ -4234,13 +5662,13 @@
     },
     {
       "kind": "delete",
-      "name": "asset.remove",
+      "name": "assets.remove",
       "before": "void",
       "after": "Deleted"
     },
     {
       "kind": "delete",
-      "name": "asset.admin.remove",
+      "name": "assets.admin.remove",
       "before": "{ deleted: true }",
       "after": "Deleted"
     },
@@ -4286,7 +5714,7 @@
     },
     {
       "kind": "delete",
-      "name": "batch.remove",
+      "name": "batches.remove",
       "before": "void",
       "after": "Deleted"
     },
@@ -4310,14 +5738,14 @@
     },
     {
       "kind": "delete",
-      "name": "claimSet.remove",
+      "name": "claimSets.remove",
       "before": "any (the claim set)",
       "after": "Deleted",
       "note": "It no longer answers the record: read it before deleting if you need it."
     },
     {
       "kind": "delete",
-      "name": "collection.remove",
+      "name": "collections.remove",
       "before": "void",
       "after": "Deleted"
     },
@@ -4330,7 +5758,7 @@
     },
     {
       "kind": "delete",
-      "name": "contact.remove",
+      "name": "contacts.remove",
       "before": "void",
       "after": "Deleted"
     },
@@ -4342,7 +5770,7 @@
     },
     {
       "kind": "delete",
-      "name": "crate.remove",
+      "name": "crates.remove",
       "before": "{ success: boolean }",
       "after": "Deleted"
     },
@@ -4368,7 +5796,7 @@
     },
     {
       "kind": "delete",
-      "name": "form.remove",
+      "name": "forms.remove",
       "before": "void",
       "after": "Deleted"
     },
@@ -4426,7 +5854,7 @@
     },
     {
       "kind": "delete",
-      "name": "order.remove",
+      "name": "orders.remove",
       "before": "{ success: boolean }",
       "after": "Deleted"
     },
@@ -4438,7 +5866,7 @@
     },
     {
       "kind": "delete",
-      "name": "proof.remove",
+      "name": "proofs.remove",
       "before": "void",
       "after": "Deleted"
     },
@@ -4492,7 +5920,7 @@
     },
     {
       "kind": "delete",
-      "name": "template.remove",
+      "name": "templates.remove",
       "before": "Template",
       "after": "Deleted",
       "note": "It no longer answers the record: read it before deleting if you need it."
@@ -4519,7 +5947,7 @@
     },
     {
       "kind": "delete",
-      "name": "variant.remove",
+      "name": "variants.remove",
       "before": "void",
       "after": "Deleted"
     },

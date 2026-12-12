@@ -2,7 +2,7 @@ import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache, invalidateCache, getHttpCacheDiagnostics, requestWithOptions } from '../src/http'
 import { products } from '../src/api/products'
-import { proof } from '../src/api/proof'
+import { proofs } from '../src/api/proof'
 
 // Admin reads are never kept. An admin screen is where records change (another app in another frame, the
 // assistant, another person), so a kept answer shows old data and read-change-save code writes it back.
@@ -38,9 +38,9 @@ describe('admin reads are not kept', () => {
   })
 
   test('an admin proof read is not kept either', async () => {
-    await proof.admin.get('c1', 'bed', 'p1')
+    await proofs.admin.get('c1', 'bed', 'p1')
     name = 'changed'
-    assert.equal(((await proof.admin.get('c1', 'bed', 'p1')) as any).name, 'changed')
+    assert.equal(((await proofs.admin.get('c1', 'bed', 'p1')) as any).name, 'changed')
   })
 
   test('a public product read is still kept', async () => {

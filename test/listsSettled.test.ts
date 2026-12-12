@@ -2,7 +2,7 @@ import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache } from '../src/http'
 import { SmartlinksApiError } from '../src/types/error'
-import { collection } from '../src/api/collection'
+import { collections } from '../src/api/collection'
 import { comms } from '../src/api/comms'
 import { all, each } from '../src/list'
 
@@ -32,9 +32,9 @@ describe('lists: the calls settled for SDK 3', () => {
   const last = () => calls[calls.length - 1]
   const call = () => [last().method, last().url.replace('https://api.test/api/v1', '')]
 
-  test('collection.list is the admin list: there is no public list of collections', async () => {
+  test('collections.list is the admin list: there is no public list of collections', async () => {
     replies = [{ items: [{ id: 'c1', title: 'One' }], nextCursor: null }]
-    const res = await collection.list()
+    const res = await collections.list()
     assert.deepEqual(call(), ['GET', '/admin/collection'])
     assert.equal(res.items[0].id, 'c1')
   })
@@ -77,7 +77,7 @@ describe('lists: the calls settled for SDK 3', () => {
 
   test('an option a list does not read comes back as an error that says so, with the request id', async () => {
     replies = [{ error: { code: 'UNKNOWN_PARAMETER', message: 'This list has no "serach" parameter. Did you mean "search"?', details: { unknown: ['serach'], allowed: ['cursor', 'limit', 'search'] }, requestId: 'req-9' } }]
-    await assert.rejects(() => collection.list(), (e: any) => {
+    await assert.rejects(() => collections.list(), (e: any) => {
       assert.ok(e instanceof SmartlinksApiError)
       assert.equal(e.statusCode, 400)
       assert.equal(e.errorCode, 'UNKNOWN_PARAMETER')

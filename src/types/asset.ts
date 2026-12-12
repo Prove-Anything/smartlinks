@@ -2,7 +2,7 @@ import type { ListOptions, OrderBy } from './list'
 
 /**
  * Slim reference to an asset embedded inside product and collection documents.
- * Use `asset.get()` with the `id` to retrieve the full `Asset` record.
+ * Use `assets.get()` with the `id` to retrieve the full `Asset` record.
  */
 export interface AssetRef {
   /** Postgres UUID — use to fetch the full Asset */
@@ -63,7 +63,7 @@ export interface Asset {
    * different: they are references in the record (`AssetRef`), and a new image is a record change.
    *
    * `null` for an outside link, and for an asset made before asset addresses existed until it's given one
-   * ({@link asset.ensureAssetUrl}).
+   * ({@link assets.ensureAssetUrl}).
    */
   assetUrl: string | null
   /**
@@ -194,7 +194,7 @@ export interface UploadFromUrlOptions {
   admin?: boolean
 }
 
-/** `asset.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
+/** `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
 export interface ListAssetsOptions extends ListOptions {
   scope:
     | { type: 'collection'; collectionId: string }
@@ -376,7 +376,7 @@ export interface ResumableStartOptions {
 /**
  * A handle to a resumable upload. `id` is durable — persist it (e.g. in
  * IndexedDB) alongside a reference to the file and pass it to
- * {@link asset.resumeUpload} after a reload to continue mid-file.
+ * {@link assets.resumeUpload} after a reload to continue mid-file.
  */
 export interface ResumableUploadHandle {
   /** Durable, persistable upload id (survives reload/app restart). */

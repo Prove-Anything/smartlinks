@@ -71,7 +71,7 @@ export type ProofResponse = Proof
  * |----------|----------------|------------------------|---------------|
  * | `values` | `proof.values` | public + owner + admin | owner + admin |
  * | `data`   | `proof.data`   | public + owner + admin | admin only    |
- * | `admin`  | `proof.admin`  | admin only             | admin only    |
+ * | `admin`  | `proofs.admin`  | admin only             | admin only    |
  * | `owner`  | `proof.owner`  | admin only             | admin only    |
  *
  * Use `data` for business fields everyone should *see* but only the business
@@ -89,7 +89,7 @@ export interface ProofWrite {
   values?: ProofValues
   /** Business spec data (e.g. serialNo). Public + owner readable, admin-only writable. → `proof.data` */
   data?: Record<string, JsonValue>
-  /** Business-only spec data — admin-only read & write (stripped from public + owner). → `proof.admin` */
+  /** Business-only spec data — admin-only read & write (stripped from public + owner). → `proofs.admin` */
   admin?: Record<string, JsonValue>
   /** Business-only root data — admin-only. → `proof.owner` */
   owner?: Record<string, JsonValue>
@@ -118,7 +118,7 @@ export interface ProofCreateRequest {
    * (public + owner-writable) — NOT `proof.data`. Use `proof.data`.
    */
   data?: Record<string, JsonValue>
-  /** @deprecated Not routed to `proof.admin` on create — use `proof.admin`. */
+  /** @deprecated Not routed to `proofs.admin` on create — use `proofs.admin`. */
   admin?: Record<string, JsonValue>
 }
 
@@ -130,7 +130,7 @@ export interface ProofCreateRequest {
 export type ProofUpdateRequest = Partial<ProofWrite> & { proof?: ProofWrite }
 
 /**
- * Body for proof.findByProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
+ * Body for proofs.findByProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
  * proofs matching `filterBy`. Pass a page's `nextCursor` back as `cursor` for the next one.
  */
 export interface ProofFindQuery extends ListOptions {
@@ -142,7 +142,7 @@ export interface ProofFindQuery extends ListOptions {
 }
 
 /**
- * Body for the owner self-service values write (`proof.updateValues`), the
+ * Body for the owner self-service values write (`proofs.updateValues`), the
  * public counterpart to the admin `update`. The caller must be the current
  * owner (or a collection admin). Only owner-writable zones are honoured:
  *
@@ -184,7 +184,7 @@ export interface ProofClaimRequest {
  * `'public'` (default, omitted) reads/writes `proof.values[key]`.
  * `'owner'` reads/writes `proof.values.owner[key]`.
  * `'personal'` reads/writes `proof.values.personal[userId][key]`.
- * `'admin'` reads/writes `proof.admin[key]` (admin only).
+ * `'admin'` reads/writes `proofs.admin[key]` (admin only).
  */
 export type ProofFieldScope = 'public' | 'owner' | 'personal' | 'admin'
 

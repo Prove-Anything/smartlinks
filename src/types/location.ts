@@ -32,7 +32,7 @@ export interface Location {
   updatedAt: string
 }
 
-/** `location.search` options: the filters, plus `limit` and `cursor`. */
+/** `locations.search` options: the filters, plus `limit` and `cursor`. */
 export interface LocationSearchQuery extends ListOptions {
   /** Search text. */
   q?: string

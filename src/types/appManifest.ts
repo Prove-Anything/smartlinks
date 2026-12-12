@@ -1239,7 +1239,7 @@ export interface AppManifest {
   /**
    * What the app needs before it can do its job. Installing the app turns on what can be turned on
    * (signIn: the standard customer sign-in; crm / products: switched back on); the rest shows in the
-   * collection's readiness list (`collection.readiness`). An app that takes money says `payments`:
+   * collection's readiness list (`collections.readiness`). An app that takes money says `payments`:
    * Studio → Payments then lists it. @see AppRequirement
    * @example requires: ["signIn", { need: "crm", optional: true, why: "to keep a customer list" }]
    * @example requires: [{ need: "payments", optional: true, why: "to charge for tickets" }]

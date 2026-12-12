@@ -13,7 +13,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
-export namespace template {
+export namespace templates {
   // Admin APIs
   /**
    * The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000).
@@ -21,9 +21,9 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * let page = await template.list('coll_123', { limit: 100 })
+   * let page = await templates.list('coll_123', { limit: 100 })
    * page.items // Template[]
-   * while (page.nextCursor) page = await template.list('coll_123', { limit: 100, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<Template>> {
@@ -75,7 +75,7 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await template.listAllowed('coll_123', { limit: 100 })
+   * const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 })
    * items // TemplatePublic[]
    * ```
    */
@@ -100,7 +100,7 @@ export namespace template {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await template.listAllowedGlobal('coll_123', { limit: 100 })
+   * const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 })
    * items // TemplatePublic[]
    * ```
    */

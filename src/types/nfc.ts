@@ -1,6 +1,5 @@
 // src/types/nfc.ts
 
-import { variant } from "../api"
 
 
 export interface NfcTagInfo {

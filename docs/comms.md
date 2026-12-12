@@ -413,7 +413,7 @@ await comms.signup('collectionId', {
   `defaults.policy: 'opt-in'`: broadcasts on an opt-in topic only reach people who said yes
   (confirmed sign-ups), never the whole contact list.
 - Confirming turns on the email channel and the topics, and marks the address verified.
-- Don't use `contact.publicUpsert` + `comms.upsertConsent` for a signed-out form: consent calls act only
+- Don't use `contacts.publicUpsert` + `comms.upsertConsent` for a signed-out form: consent calls act only
   for the signed-in contact. `comms.signup` is the signed-out path.
 - Set comm settings `signup.confirmedUrl` (https) to send people to your own "thanks" page after
   they confirm (`?confirmed=1`, or `0` for an expired link); otherwise SmartLinks shows a short page.

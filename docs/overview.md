@@ -210,7 +210,7 @@ This applies to all write operations: `setConfig`, `setDataItem`, `updateDataIte
 - It allows writes and admin reads.
 - It does **not** mean every root-level field you save becomes admin-only.
 
-For `appConfiguration` config blobs and `collection.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
+For `appConfiguration` config blobs and `collections.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
 
 ```typescript
 await SL.appConfiguration.setConfig({
@@ -261,7 +261,7 @@ For data attached to specific proof instances, use `SL.attestation.create()` and
 
 ### Custom Data Scoping (Product & Proof)
 
-`product.data`/`product.admin` and `proof.data`/`proof.admin`/`proof.values` are the canonical buckets for custom fields on products and proofs — `data` is public and business-writable, `admin` is business-only, and `proof.values` additionally supports owner-scoped (`values.owner`) and per-user (`values.personal[userId]`) sub-keys. This is a different mechanism from the app-scoped storage in `docs/app-data-storage.md` (which is for app-owned config/records, not the product/proof documents themselves).
+`product.data`/`product.admin` and `proof.data`/`proofs.admin`/`proof.values` are the canonical buckets for custom fields on products and proofs — `data` is public and business-writable, `admin` is business-only, and `proof.values` additionally supports owner-scoped (`values.owner`) and per-user (`values.personal[userId]`) sub-keys. This is a different mechanism from the app-scoped storage in `docs/app-data-storage.md` (which is for app-owned config/records, not the product/proof documents themselves).
 
 See `docs/proof-product-data-scoping.md` for the full read/write authority matrix, worked examples, and the `productFields`/`proofFields` collection-settings schemas that drive field-config editors.
 

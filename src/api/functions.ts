@@ -116,7 +116,7 @@ export namespace functions {
    * never goes to a tenant hostname.
    *
    * @example
-   * const col = await SL.collection.get(collectionId)
+   * const col = await SL.collections.get(collectionId)
    * const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' })
    * // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
    */
@@ -126,7 +126,7 @@ export namespace functions {
     opts: FunctionSiteUrlOptions & { appId?: string } = {}
   ): string {
     const host = opts.host || (typeof collection === 'string' ? collection : collection && collection.siteHost)
-    if (!host) throw new Error('functions.siteUrl: the collection has no siteHost (fetch it with SL.collection.get)')
+    if (!host) throw new Error('functions.siteUrl: the collection has no siteHost (fetch it with SL.collections.get)')
     const app = opts.appId ?? getAppContext()
     if (!app) throw new Error('functions.siteUrl: appId required (pass it, or initializeApi({ appId }))')
     const ch = resolveFunctionChannel({ channel: opts.channel ?? null }, app)

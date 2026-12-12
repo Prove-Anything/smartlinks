@@ -2,7 +2,7 @@ import { describe, test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache } from '../src/http'
 import { app } from '../src/api/appObjects'
-import { asset } from '../src/api/asset'
+import { assets } from '../src/api/asset'
 import { attestations } from '../src/api/attestations'
 import { analytics } from '../src/api/analytics'
 import { appConfiguration } from '../src/api/appConfiguration'
@@ -101,13 +101,13 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('asset lists return { items, nextCursor }', async () => {
     answer = { items: [{ id: 'as1', url: 'https://cdn.test/a.png' }], nextCursor: null }
-    assert.equal((await asset.listForCollection('c1')).items[0].id, 'as1')
+    assert.equal((await assets.listForCollection('c1')).items[0].id, 'as1')
     assert.equal(path(), '/public/collection/c1/asset')
-    assert.equal((await asset.listForProduct('c1', 'p1')).items.length, 1)
+    assert.equal((await assets.listForProduct('c1', 'p1')).items.length, 1)
     assert.equal(path(), '/public/collection/c1/product/p1/asset')
-    assert.equal((await asset.listForProof('c1', 'p1', 'pr1', 'gallery')).nextCursor, null)
+    assert.equal((await assets.listForProof('c1', 'p1', 'pr1', 'gallery')).nextCursor, null)
     assert.equal(path(), '/public/collection/c1/product/p1/proof/pr1/asset?appId=gallery')
-    const listed = await asset.list({ scope: { type: 'product', collectionId: 'c1', productId: 'p1' }, appId: 'gallery' })
+    const listed = await assets.list({ scope: { type: 'product', collectionId: 'c1', productId: 'p1' }, appId: 'gallery' })
     assert.equal(path(), '/public/collection/c1/product/p1/asset?appId=gallery')
     assert.deepEqual(listed, answer)
   })
@@ -143,6 +143,6 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('removed in SDK 3: ai.generateContent and asset.uploadAsset', () => {
     assert.equal((ai as any).generateContent, undefined)
-    assert.equal((asset as any).uploadAsset, undefined)
+    assert.equal((assets as any).uploadAsset, undefined)
   })
 })

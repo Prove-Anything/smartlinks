@@ -69,91 +69,91 @@
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.addMember",
+   "name": "claimSets.ranges.addMember",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.assign",
+   "name": "claimSets.ranges.assign",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.close",
+   "name": "claimSets.ranges.close",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.create",
+   "name": "claimSets.ranges.create",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.exportFile",
+   "name": "claimSets.ranges.exportFile",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.get",
+   "name": "claimSets.ranges.get",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.importUids",
+   "name": "claimSets.ranges.importUids",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.instructions",
+   "name": "claimSets.ranges.instructions",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.list",
+   "name": "claimSets.ranges.list",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.next",
+   "name": "claimSets.ranges.next",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.recordTag",
+   "name": "claimSets.ranges.recordTag",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.removeMember",
+   "name": "claimSets.ranges.removeMember",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.resume",
+   "name": "claimSets.ranges.resume",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.tags",
+   "name": "claimSets.ranges.tags",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "few-arguments",
-   "name": "claimSet.ranges.update",
+   "name": "claimSets.ranges.update",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -249,13 +249,13 @@
   },
   {
    "rule": "get-returns-one",
-   "name": "batch.getSN",
+   "name": "batches.getSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "get-returns-one",
-   "name": "collection.getSN",
+   "name": "collections.getSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -273,7 +273,7 @@
   },
   {
    "rule": "get-returns-one",
-   "name": "variant.getSN",
+   "name": "variants.getSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -291,115 +291,115 @@
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.create",
+   "name": "claimSets.create",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.createTag",
+   "name": "claimSets.createTag",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.importTags",
+   "name": "claimSets.importTags",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.addMember",
+   "name": "claimSets.ranges.addMember",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.assign",
+   "name": "claimSets.ranges.assign",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.close",
+   "name": "claimSets.ranges.close",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.create",
+   "name": "claimSets.ranges.create",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.exportFile",
+   "name": "claimSets.ranges.exportFile",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.get",
+   "name": "claimSets.ranges.get",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.importUids",
+   "name": "claimSets.ranges.importUids",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.instructions",
+   "name": "claimSets.ranges.instructions",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.list",
+   "name": "claimSets.ranges.list",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.next",
+   "name": "claimSets.ranges.next",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.recordTag",
+   "name": "claimSets.ranges.recordTag",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.removeMember",
+   "name": "claimSets.ranges.removeMember",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.resume",
+   "name": "claimSets.ranges.resume",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.tags",
+   "name": "claimSets.ranges.tags",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.ranges.update",
+   "name": "claimSets.ranges.update",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-first",
-   "name": "claimSet.update",
+   "name": "claimSets.update",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -531,79 +531,79 @@
   },
   {
    "rule": "ids-positional",
-   "name": "asset.admin.list",
+   "name": "assets.admin.list",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.admin.remove",
+   "name": "assets.admin.remove",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.admin.update",
+   "name": "assets.admin.update",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.bulkDelete",
+   "name": "assets.bulkDelete",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.createResumableUpload",
+   "name": "assets.createResumableUpload",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.get",
+   "name": "assets.get",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.list",
+   "name": "assets.list",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.publicUploadWithToken",
+   "name": "assets.publicUploadWithToken",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.remove",
+   "name": "assets.remove",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.replaceFile",
+   "name": "assets.replaceFile",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.requestUploadToken",
+   "name": "assets.requestUploadToken",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.upload",
+   "name": "assets.upload",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "asset.uploadFromUrl",
+   "name": "assets.uploadFromUrl",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -621,13 +621,13 @@
   },
   {
    "rule": "ids-positional",
-   "name": "collection.create",
+   "name": "collections.create",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "ids-positional",
-   "name": "contact.search",
+   "name": "contacts.search",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -747,19 +747,19 @@
   },
   {
    "rule": "no-admin-flag",
-   "name": "asset.createResumableUpload",
+   "name": "assets.createResumableUpload",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "no-admin-flag",
-   "name": "asset.upload",
+   "name": "assets.upload",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "no-admin-flag",
-   "name": "asset.uploadFromUrl",
+   "name": "assets.uploadFromUrl",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -801,12 +801,6 @@
   },
   {
    "rule": "plural-namespace",
-   "name": "asset",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
    "name": "attestation",
    "status": "allowed",
    "reason": "The old attestation calls, held as they are until they retire; `attestations` is the current namespace."
@@ -825,45 +819,15 @@
   },
   {
    "rule": "plural-namespace",
-   "name": "batch",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
    "name": "cache",
    "status": "allowed",
    "reason": "A service, not a set of stored things: singular is right."
   },
   {
    "rule": "plural-namespace",
-   "name": "claimSet",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "collection",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
    "name": "config",
    "status": "allowed",
    "reason": "A service, not a set of stored things: singular is right."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "contact",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "crate",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "plural-namespace",
@@ -876,12 +840,6 @@
    "name": "dpp.registry",
    "status": "allowed",
    "reason": "A service, not a set of stored things: singular is right."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "form",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "plural-namespace",
@@ -909,12 +867,6 @@
   },
   {
    "rule": "plural-namespace",
-   "name": "location",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
    "name": "loyalty",
    "status": "allowed",
    "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
@@ -930,24 +882,6 @@
    "name": "nfc",
    "status": "allowed",
    "reason": "A service, not a set of stored things: singular is right."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "order",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "partner",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "proof",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "plural-namespace",
@@ -987,27 +921,9 @@
   },
   {
    "rule": "plural-namespace",
-   "name": "template",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
    "name": "userAppData",
    "status": "allowed",
    "reason": "A mass noun (data), like `knowledge`."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "variant",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "wallet",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",
@@ -1101,25 +1017,25 @@
   },
   {
    "rule": "standard-verb",
-   "name": "batch.findInCollection",
+   "name": "batches.findInCollection",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",
-   "name": "batch.lookupSN",
+   "name": "batches.lookupSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",
-   "name": "collection.lookupSN",
+   "name": "collections.lookupSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",
-   "name": "collection.setUserAccess",
+   "name": "collections.setUserAccess",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1131,13 +1047,13 @@
   },
   {
    "rule": "standard-verb",
-   "name": "contact.findDuplicates",
+   "name": "contacts.findDuplicates",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",
-   "name": "contact.lookup",
+   "name": "contacts.lookup",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1221,7 +1137,7 @@
   },
   {
    "rule": "standard-verb",
-   "name": "partner.lookupTags",
+   "name": "partners.lookupTags",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1239,7 +1155,7 @@
   },
   {
    "rule": "standard-verb",
-   "name": "proof.findByProduct",
+   "name": "proofs.findByProduct",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1317,7 +1233,7 @@
   },
   {
    "rule": "standard-verb",
-   "name": "variant.lookupSN",
+   "name": "variants.lookupSN",
    "status": "to-fix",
    "reason": "Not decided yet."
   }

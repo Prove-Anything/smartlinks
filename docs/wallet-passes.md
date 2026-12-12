@@ -17,7 +17,7 @@ colour, and your app decides what it says.
 import { wallet } from '@proveanything/smartlinks'
 
 // The signed-in person's booking, membership card, or a pass your app issued them
-const { pass } = await wallet.addLinks(collectionId, { type: 'booking', id: booking.id })
+const { pass } = await walletPasses.addLinks(collectionId, { type: 'booking', id: booking.id })
 // pass.links.apple  → opens the .pkpass on an iPhone
 // pass.links.google → opens Google's "Save to Google Wallet" page
 ```
@@ -29,20 +29,20 @@ const { pass } = await wallet.addLinks(collectionId, { type: 'booking', id: book
   function first. `addLinks` then returns that pass for its owner.
 - Show the official "Add to Apple Wallet" and "Add to Google Wallet" badges, and only the one that suits the
   device. A wallet that isn't set up yet is left out of `links`.
-- `wallet.mine(collectionId)` lists the person's passes: `{ items, nextCursor: null }`.
+- `walletPasses.mine(collectionId)` lists the person's passes: `{ items, nextCursor: null }`.
 - A guest who booked without signing in: pass the booking's edit token,
-  `wallet.addLinks(collectionId, { type: 'booking', id }, { editToken })`. In emails, `{{ booking.walletLink }}` is a
+  `walletPasses.addLinks(collectionId, { type: 'booking', id }, { editToken })`. In emails, `{{ booking.walletLink }}` is a
   signed "Add to Wallet" page for the booking that needs no sign-in at all. A booking pass shows the event's or
   class's title, place and dates (from the slot's `title` / `location` / `teacher` / `sessions`) and updates itself
   when the booking moves or is cancelled.
 
 ## In a server function: issue, change, void, message
 
-Declare `sl:wallet:write` in the function's capabilities.
+Declare `sl:walletPasses:write` in the function's capabilities.
 
 ```typescript
 // An event ticket
-const pass = await ctx.sl.wallet.issue({
+const pass = await ctx.sl.walletPasses.issue({
   ref: { type: 'booking', id: booking.id },     // what it's for; issuing again changes the same pass
   pass: {
     kind: 'event',
@@ -56,17 +56,17 @@ const pass = await ctx.sl.wallet.issue({
 return { links: pass.links }                     // hand these to the page
 
 // A loyalty card, kept up to date
-await ctx.sl.wallet.issue({ ref: { type: 'loyalty', id: accountId }, pass: { kind: 'loyalty', title: 'Bloom Rewards', points: 120, holder: 'Sam' } })
-await ctx.sl.wallet.update(passId, { points: 145 })
+await ctx.sl.walletPasses.issue({ ref: { type: 'loyalty', id: accountId }, pass: { kind: 'loyalty', title: 'Bloom Rewards', points: 120, holder: 'Sam' } })
+await ctx.sl.walletPasses.update(passId, { points: 145 })
 
-await ctx.sl.wallet.void(passId, 'refunded')
-await ctx.sl.wallet.message(passId, { header: 'Doors open', body: 'Doors open at 7pm. See you soon!' })
+await ctx.sl.walletPasses.void(passId, 'refunded')
+await ctx.sl.walletPasses.message(passId, { header: 'Doors open', body: 'Doors open at 7pm. See you soon!' })
 // Everyone holding a ticket for this event
-await ctx.sl.wallet.messageAll({ type: 'event', id: eventId }, { header: 'Running late', body: 'We start at 7:30 tonight.' })
+await ctx.sl.walletPasses.messageAll({ type: 'event', id: eventId }, { header: 'Running late', body: 'We start at 7:30 tonight.' })
 ```
 
 - **Contact:** `contactId` defaults to the caller's contact.
-- **Reading:** `ctx.sl.wallet.get(passId)`, `forRef(ref)`, `byCode(code)` and `mine()` need only `sl:wallet:read`.
+- **Reading:** `ctx.sl.walletPasses.get(passId)`, `forRef(ref)`, `byCode(code)` and `mine()` need only `sl:walletPasses:read`.
 - **Messages:** you can also send a message to wallet with `ctx.sl.messages` and `channel: 'wallet'`. It goes to the
   person's passes about the message's `about`, otherwise to your app's own passes for them. It's worded from the
   template's push version.
@@ -94,8 +94,8 @@ Google's notices are best-effort, so treat them as a good signal rather than a g
 The QR holds the pass's own code, never an id. Scan it, then:
 
 ```typescript
-const { pass, valid } = await wallet.byCode(collectionId, scanned)     // admin
-// or in a function: await ctx.sl.wallet.byCode(scanned)
+const { pass, valid } = await walletPasses.byCode(collectionId, scanned)     // admin
+// or in a function: await ctx.sl.walletPasses.byCode(scanned)
 ```
 
 ## What a pass can show

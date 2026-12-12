@@ -51,7 +51,7 @@ function rangesBase(scope: ClaimSetScope, claimSetId: string): string {
   return `${root}/${encodeURIComponent(claimSetId)}/ranges`
 }
 
-export namespace claimSet {
+export namespace claimSets {
   /**
    * Get all claim sets, a page at a time. Returns `{ items, nextCursor }`: the claim sets are in `items`;
    * pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one).
@@ -62,11 +62,11 @@ export namespace claimSet {
    *
    * @example
    * ```typescript
-   * let page = await claimSet.list('coll_123', { limit: 50 })
-   * while (page.nextCursor) page = await claimSet.list('coll_123', { limit: 50, cursor: page.nextCursor })
+   * let page = await claimSets.list('coll_123', { limit: 50 })
+   * while (page.nextCursor) page = await claimSets.list('coll_123', { limit: 50, cursor: page.nextCursor })
    *
    * // Your own claim sets (no collection)
-   * const { items } = await claimSet.list(undefined, { limit: 50 })
+   * const { items } = await claimSets.list(undefined, { limit: 50 })
    * ```
    */
   export async function list(collectionId?: string, options: ListOptions = {}): Promise<ListResult<any>> {
@@ -137,10 +137,10 @@ export namespace claimSet {
    *
    * @example
    * ```typescript
-   * let page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50 })
+   * let page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50 })
    * console.log(`Assigned tags of ${page.name}:`, page.items)
    * while (page.nextCursor) {
-   *   page = await claimSet.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
+   *   page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
@@ -245,9 +245,9 @@ export namespace claimSet {
      *
      * @example
      * ```typescript
-     * let page = await claimSet.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 })
+     * let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 })
      * while (page.nextCursor) {
-     *   page = await claimSet.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor })
+     *   page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
@@ -297,9 +297,9 @@ export namespace claimSet {
      *
      * @example
      * ```typescript
-     * let page = await claimSet.ranges.tags(scope, '12', rangeId, { limit: 500 })
+     * let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 })
      * while (page.nextCursor) {
-     *   page = await claimSet.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor })
+     *   page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor })
      * }
      * ```
      */

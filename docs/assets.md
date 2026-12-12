@@ -278,7 +278,7 @@ await Api.asset.bulkDelete({
 
 ## Resumable uploads (large files, e.g. video)
 
-`asset.upload()` is a single request — if the connection drops, the whole file
+`assets.upload()` is a single request — if the connection drops, the whole file
 restarts. For large files on flaky connections (e.g. phone video), use a
 **resumable** upload: the file is chunked directly to storage and can be paused,
 resumed, and — crucially — **continued after a page reload or app restart**.
@@ -287,7 +287,7 @@ resumed, and — crucially — **continued after a page reload or app restart**.
 import { asset } from '@proveanything/smartlinks'
 
 // 1. Open a resumable upload.
-const handle = await asset.createResumableUpload({
+const handle = await assets.createResumableUpload({
   file,                                   // a File (input[type=file] / drag-drop)
   scope: { type: 'proof', collectionId, productId, proofId },
   appId: 'photo-memory',
@@ -314,7 +314,7 @@ await handle.resume({ onProgress })       // continue
 // After a reload / app kill — rehydrate from the persisted id and the same file:
 const saved = localStorage.getItem('pendingUpload')
 if (saved) {
-  const handle = await asset.resumeUpload(saved, file)
+  const handle = await assets.resumeUpload(saved, file)
   await handle.start({ onProgress })      // continues, does not restart
 }
 ```
@@ -354,7 +354,7 @@ interface ResumableUploadHandle {
 - `handle.id` is an opaque string that carries everything needed to resume — persist it as-is.
 - On completion, `start()`/`resume()` resolves to the finalized `Asset` record.
 - `pause()` causes the in-flight `start()`/`resume()` promise to reject with an `UploadPausedError`; call `resume()` to continue.
-- `asset.upload()` also now accepts an `AbortSignal` (`upload({ ..., signal })`) for cancelling a stalled single-shot upload.
+- `assets.upload()` also now accepts an `AbortSignal` (`upload({ ..., signal })`) for cancelling a stalled single-shot upload.
 - With `replaceAssetId`, the completed upload becomes a new version of that asset (same id and `assetUrl`), so a
   200 MB video can be swapped without touching the pages that show it.
 

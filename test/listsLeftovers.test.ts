@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { initializeApi, configureSdkCache } from '../src/http'
 import { ai } from '../src/api/ai'
 import { userAppData } from '../src/api/appConfiguration'
-import { asset } from '../src/api/asset'
+import { assets } from '../src/api/asset'
 import { authKit } from '../src/api/authKit'
-import { claimSet } from '../src/api/claimSet'
+import { claimSets } from '../src/api/claimSet'
 import { knowledge } from '../src/api/knowledge'
-import { partner } from '../src/api/partner'
+import { partners } from '../src/api/partner'
 import { secrets } from '../src/api/secrets'
 
 // SDK 3 lists (API version 2027-01), the ones added to the server's table of list routes last: each asks
@@ -39,74 +39,74 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('claim sets: your own and a collection\'s come back as items', async () => {
     const mine = answer({ items: [{ id: '12', name: 'Coins' }], nextCursor: null })
-    assert.deepEqual(await claimSet.list(), mine)
+    assert.deepEqual(await claimSets.list(), mine)
     assert.deepEqual(call(), ['GET', '/admin/claimSet'])
-    assert.deepEqual(await claimSet.list('c1'), mine)
+    assert.deepEqual(await claimSets.list('c1'), mine)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet'])
   })
 
   test('claim sets: assigned tags are items, with the claim set\'s own fields beside them', async () => {
     const set = answer({ items: [{ id: 'a1', collectionId: 'c1' }], nextCursor: null, id: '12', name: 'Coins' })
-    const own = await claimSet.listAssignedTags('12')
+    const own = await claimSets.listAssignedTags('12')
     assert.deepEqual(call(), ['GET', '/admin/claimSet/12/assignedTags'])
     assert.deepEqual(own, set)
     assert.equal(own.name, 'Coins')
-    assert.deepEqual((await claimSet.listAssignedTags('12', 'c1')).items, [{ id: 'a1', collectionId: 'c1' }])
+    assert.deepEqual((await claimSets.listAssignedTags('12', 'c1')).items, [{ id: 'a1', collectionId: 'c1' }])
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/assignedTags'])
   })
 
   test('claim set ranges: one list for a collection and for a partner; tags page by limit and cursor', async () => {
     const ranges = answer({ items: [{ id: 'r1', name: 'February' }], nextCursor: null })
-    assert.deepEqual(await claimSet.ranges.list({ collectionId: 'c1' }, '12'), ranges)
+    assert.deepEqual(await claimSets.ranges.list({ collectionId: 'c1' }, '12'), ranges)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges'])
-    assert.deepEqual(await claimSet.ranges.list({ partnerId: 'p1' }, '12'), ranges)
+    assert.deepEqual(await claimSets.ranges.list({ partnerId: 'p1' }, '12'), ranges)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges'])
 
     const page = answer({ items: [{ code: 'abc', index: 1 }], nextCursor: '201' })
-    assert.deepEqual(await claimSet.ranges.tags({ partnerId: 'p1' }, '12', 'r1', { limit: 200, keys: true }), page)
+    assert.deepEqual(await claimSets.ranges.tags({ partnerId: 'p1' }, '12', 'r1', { limit: 200, keys: true }), page)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges/r1/tags?limit=200&keys=1'])
-    await claimSet.ranges.tags({ collectionId: 'c1' }, '12', 'r1', { cursor: '201' })
+    await claimSets.ranges.tags({ collectionId: 'c1' }, '12', 'r1', { cursor: '201' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags?cursor=201'])
-    await claimSet.ranges.tags({ collectionId: 'c1' }, '12', 'r1')
+    await claimSets.ranges.tags({ collectionId: 'c1' }, '12', 'r1')
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags'])
     assert.ok(calls.every((c) => !/[?&]from=/.test(c.url)), 'the old `from` paging is never sent')
   })
 
   test('partners: the partners, their claim sets, tag lookups and tag attempts are all items', async () => {
-    const partners = answer({ items: [{ id: 'p1', name: 'Partner', role: 'owner' }], nextCursor: null })
-    assert.deepEqual(await partner.list(), partners)
+    const partnerPage = answer({ items: [{ id: 'p1', name: 'Partner', role: 'owner' }], nextCursor: null })
+    assert.deepEqual(await partners.list(), partnerPage)
     assert.deepEqual(call(), ['GET', '/admin/partner'])
 
     const sets = answer({ items: [{ claimSetId: '12', name: 'Coins' }], nextCursor: null })
-    assert.deepEqual(await partner.claimSets('p1'), sets)
+    assert.deepEqual(await partners.claimSets('p1'), sets)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet'])
 
     const hits = answer({ items: [{ claimSetId: '12', tag: { code: 'abc' }, range: null, group: null }], nextCursor: null })
-    assert.deepEqual(await partner.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }), hits)
+    assert.deepEqual(await partners.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }), hits)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?uid=04A1B2C3D4E5F6'])
-    await partner.lookupTags('p1', { code: '012abc' })
+    await partners.lookupTags('p1', { code: '012abc' })
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?code=012abc'])
 
     const attempts = answer({ items: [{ id: 'e1', error_code: 'WRITE_FAILED' }], nextCursor: null })
-    assert.deepEqual(await partner.tagAttempts('p1', '04A1B2C3D4E5F6'), attempts)
+    assert.deepEqual(await partners.tagAttempts('p1', '04A1B2C3D4E5F6'), attempts)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/attempts?uid=04A1B2C3D4E5F6'])
   })
 
   test('assets: the admin list pages by limit and cursor and counts; neither list sends a parameter no route reads', async () => {
     const page = answer({ items: [{ id: 'as1', name: 'hero.png' }], nextCursor: 'next-1', count: 41 })
-    const got = await asset.admin.list({
+    const got = await assets.admin.list({
       collectionId: 'c1', productId: 'p1', proofId: 'pr1', appId: 'gallery', assetType: 'Image', labels: 'hero,banner',
       orderBy: [{ name: 'asc' }], limit: 20, include: ['temporary', 'derived'],
     })
     assert.deepEqual(got, page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset?productId=p1&proofId=pr1&appId=gallery&assetType=Image&labels=hero%2Cbanner&orderBy=name%3Aasc&limit=20&include=temporary%2Cderived'])
-    await asset.admin.list({ collectionId: 'c1', limit: 20, cursor: 'next-1' })
+    await assets.admin.list({ collectionId: 'c1', limit: 20, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset?limit=20&cursor=next-1'])
-    await asset.admin.list({ collectionId: 'c1', offset: 20 } as any)
+    await assets.admin.list({ collectionId: 'c1', offset: 20 } as any)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset'], '`offset` is gone: the cursor carries the place')
 
     answer({ items: [{ id: 'as1' }], nextCursor: null })
-    await asset.list({ scope: { type: 'collection', collectionId: 'c1' }, appId: 'gallery', mimeTypePrefix: 'image/' } as any)
+    await assets.list({ scope: { type: 'collection', collectionId: 'c1' }, appId: 'gallery', mimeTypePrefix: 'image/' } as any)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/asset?appId=gallery'], '`mimeTypePrefix` was never read by any route')
   })
 

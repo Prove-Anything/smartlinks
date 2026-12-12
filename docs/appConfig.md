@@ -110,7 +110,7 @@ export interface AppliedOverridesSummary {
 Per SmartLinks collection, in the `appConfig` settings group — but for
 public (non-admin) reads, **don't call the settings-group endpoint
 directly.** As of 2026-07-18, `/public/collection/:id/app/config`
-(`collection.getAppsConfig()`) returns the same entitlements data merged
+(`collections.getAppsConfig()`) returns the same entitlements data merged
 into its response alongside the app catalog, so one call gets both:
 
 ```ts
@@ -173,7 +173,7 @@ See `AppEntry` in §0. Notes:
 This settings document's own `apps` field is `AppEntry[]` — installed
 *instances* (`uniqueName`, `customName`, `active`, `reason`).
 
-`collection.getAppsConfig()` / `appConfiguration.getAppConfig()` (§1, §6.0)
+`collections.getAppsConfig()` / `appConfiguration.getAppConfig()` (§1, §6.0)
 return a **different** `apps` field: `AppConfig[]`, the module *catalog*
 definitions (`srcAppId`, `category`, `usage`, iframe/manifest URLs — see
 `src/types/collection.ts`), used for resolving which bundle to load. The
@@ -535,7 +535,7 @@ SL.appConfiguration.resolveEnabled(cfg, 'crm')
 For something a plan gates, show it only when both hold: `resolveEnabled(cfg, key)` **and**
 `resolveFeature(cfg.system, flag)`.
 
-Write it through the admin settings route (`collection.updateSettings(collectionId, 'appConfig',
+Write it through the admin settings route (`collections.updateSettings(collectionId, 'appConfig',
 { enabled: { products: true } })`) — keys merge, so set only the ones you change.
 
 ## 9. Migration notes

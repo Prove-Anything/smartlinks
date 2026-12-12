@@ -148,7 +148,7 @@ const adminView = await appConfiguration.getConfig({
 // { theme: 'gold', supportEmail: 'support@example.com', admin: { ... } }
 ```
 
-The same visibility pattern applies to collection settings via `collection.getSettings()` / `collection.updateSettings()`.
+The same visibility pattern applies to collection settings via `collections.getSettings()` / `collections.updateSettings()`.
 
 ### Use Cases
 - App-specific settings for a collection

@@ -6,7 +6,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
-export namespace contact {
+export namespace contacts {
   /**
    * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
    * POST /admin/collection/:collectionId/contacts/query
@@ -16,11 +16,11 @@ export namespace contact {
    * contacts are never returned.
    *
    * ```typescript
-   * await contact.query(collectionId, {
+   * await contacts.query(collectionId, {
    *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
    *   select: ['contactId', 'firstName', 'email'], count: true,
    * })
-   * await contact.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
+   * await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
    * ```
    */
   export async function query(
@@ -46,14 +46,14 @@ export namespace contact {
 
   /**
    * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
-   * deleted contacts. For filters, sorting and totals use `contact.query` or `contact.search`.
+   * deleted contacts. For filters, sorting and totals use `contacts.query` or `contacts.search`.
    * GET /admin/collection/:collectionId/contacts
    *
    * @example
    * ```typescript
-   * let page = await contact.list('coll_123', { limit: 50 })
+   * let page = await contacts.list('coll_123', { limit: 50 })
    * page.items // Contact[]
-   * while (page.nextCursor) page = await contact.list('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
    * ```
    */
   export async function list(
@@ -72,12 +72,12 @@ export namespace contact {
    *
    * @example
    * ```typescript
-   * let page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
+   * let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
    * page.items // Contact[]
-   * if (page.nextCursor) page = await contact.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
+   * if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
    *
    * // Contacts created in November
-   * await contact.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
+   * await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
    * ```
    */
   export async function search({
@@ -182,7 +182,7 @@ export namespace contact {
    * ```typescript
    * import { contact, evaluateConditions } from '@proveanything/smartlinks'
    *
-   * const schema = await contact.publicGetSchema(collectionId)
+   * const schema = await contacts.publicGetSchema(collectionId)
    *
    * for (const fieldId of schema.fieldOrder) {
    *   const property = schema.schema.properties[fieldId]
@@ -220,9 +220,9 @@ export namespace contact {
    *
    * @example
    * ```typescript
-   * const { items: pairs } = await contact.findDuplicates(collectionId)
+   * const { items: pairs } = await contacts.findDuplicates(collectionId)
    * for (const pair of pairs) {
-   *   await contact.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
+   *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
    * }
    * ```
    */
@@ -269,10 +269,10 @@ export namespace contact {
    * ```typescript
    * let contactId: string
    * try {
-   *   contactId = (await contact.linkLogin(collectionId, userId)).contactId
+   *   contactId = (await contacts.linkLogin(collectionId, userId)).contactId
    * } catch (err) {
    *   if (err.statusCode !== 404) throw err
-   *   contactId = (await contact.create(collectionId, { userId, source: 'my-service' })).contactId
+   *   contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId
    * }
    * ```
    */

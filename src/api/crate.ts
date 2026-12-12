@@ -17,7 +17,7 @@ import type { Deleted } from "../types/common"
  * 
  * Manage crates (containers for tags/products) within collections.
  */
-export namespace crate {
+export namespace crates {
   /**
    * List crates for a collection, a page at a time.
    * Soft-deleted crates are left out unless `includeDeleted` is set.
@@ -30,19 +30,19 @@ export namespace crate {
    * @example
    * ```typescript
    * // Get first page
-   * const page1 = await crate.list('coll_123', { limit: 100 })
+   * const page1 = await crates.list('coll_123', { limit: 100 })
    * console.log(`Found ${page1.items.length} crates`)
    *
    * // Get next page
    * if (page1.nextCursor) {
-   *   const page2 = await crate.list('coll_123', {
+   *   const page2 = await crates.list('coll_123', {
    *     limit: 100,
    *     cursor: page1.nextCursor
    *   })
    * }
    *
    * // Include soft-deleted crates
-   * const withDeleted = await crate.list('coll_123', {
+   * const withDeleted = await crates.list('coll_123', {
    *   includeDeleted: true
    * })
    * ```
@@ -70,7 +70,7 @@ export namespace crate {
    * 
    * @example
    * ```typescript
-   * const crate = await crate.get('coll_123', 'crate_abc123')
+   * const crate = await crates.get('coll_123', 'crate_abc123')
    * console.log(`Crate has ${crate.items?.length ?? 0} items`)
    * ```
    */
@@ -92,7 +92,7 @@ export namespace crate {
    * 
    * @example
    * ```typescript
-   * const newCrate = await crate.create('coll_123', {
+   * const newCrate = await crates.create('coll_123', {
    *   items: [
    *     {
    *       id: 'tag_001',
@@ -124,7 +124,7 @@ export namespace crate {
    * 
    * @example
    * ```typescript
-   * const updated = await crate.update('coll_123', 'crate_abc123', {
+   * const updated = await crates.update('coll_123', 'crate_abc123', {
    *   items: [
    *     { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' }
    *   ]
@@ -151,7 +151,7 @@ export namespace crate {
    * 
    * @example
    * ```typescript
-   * await crate.remove('coll_123', 'crate_abc123')
+   * await crates.remove('coll_123', 'crate_abc123')
    * ```
    */
   export async function remove(

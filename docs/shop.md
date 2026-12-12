@@ -60,7 +60,7 @@ items have `needsSignIn: true`. Ask the person to sign in first, or checkout ref
 ### The thank-you page
 
 ```typescript
-const sessionId = new URLSearchParams(location.search).get('session_id')
+const sessionId = new URLSearchParams(locations.search).get('session_id')
 let order = await shop.orderBySession(collectionId, sessionId!)
 // Stripe's message can take a moment: 'pending-payment' means "check again in a second or two"
 if (order.status === 'pending-payment') { /* wait and ask again */ }

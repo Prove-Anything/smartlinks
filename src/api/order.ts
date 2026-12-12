@@ -38,7 +38,7 @@ import type { Deleted } from "../types/common"
  * Group scanned tags, proofs, or serial numbers into orders with flexible metadata.
  * Designed for fulfillment, shipping, batch processing, and audit trails.
  */
-export namespace order {
+export namespace orders {
   
   /**
    * Create a new order with items.
@@ -50,7 +50,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const order = await order.create('coll_123', {
+   * const order = await orders.create('coll_123', {
    *   orderRef: 'ORD-12345',
    *   customerId: 'CUST-789',
    *   items: [
@@ -86,11 +86,11 @@ export namespace order {
    * @example
    * ```typescript
    * // Get order without items (faster)
-   * const order = await order.get('coll_123', 'order_abc123')
+   * const order = await orders.get('coll_123', 'order_abc123')
    * console.log(`Order has ${order.itemCount} items`)
    * 
    * // Get order with items
-   * const orderWithItems = await order.get('coll_123', 'order_abc123', { includeItems: true })
+   * const orderWithItems = await orders.get('coll_123', 'order_abc123', { includeItems: true })
    * console.log(orderWithItems.items) // Items array available
    * ```
    */
@@ -119,7 +119,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const updated = await order.update('coll_123', 'order_abc123', {
+   * const updated = await orders.update('coll_123', 'order_abc123', {
    *   status: 'shipped',
    *   metadata: {
    *     trackingNumber: '1Z999AA10123456784',
@@ -147,7 +147,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * await order.remove('coll_123', 'order_abc123')
+   * await orders.remove('coll_123', 'order_abc123')
    * ```
    */
   export async function remove(
@@ -170,22 +170,22 @@ export namespace order {
    * @example
    * ```typescript
    * // The first page of orders (without items for better performance)
-   * const { items } = await order.list('coll_123')
+   * const { items } = await orders.list('coll_123')
    *
    * // List with filters, page by page
-   * let page = await order.list('coll_123', { status: 'pending', limit: 50 })
+   * let page = await orders.list('coll_123', { status: 'pending', limit: 50 })
    * while (page.nextCursor) {
-   *   page = await order.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
+   *   page = await orders.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
    * }
    *
    * // Filter by customer with items
-   * const customerOrders = await order.list('coll_123', {
+   * const customerOrders = await orders.list('coll_123', {
    *   customerId: 'CUST-789',
    *   expand: ['items']
    * })
    *
    * // Purchase orders from one supplier
-   * const purchases = await order.list('coll_123', { direction: 'purchase', partyId: supplierId })
+   * const purchases = await orders.list('coll_123', { direction: 'purchase', partyId: supplierId })
    * ```
    */
   export async function list(
@@ -209,11 +209,11 @@ export namespace order {
    * @example
    * ```typescript
    * // Get first page of items
-   * const page1 = await order.listItems('coll_123', 'order_abc123', { limit: 100 })
+   * const page1 = await orders.listItems('coll_123', 'order_abc123', { limit: 100 })
    *
    * // Get next page
    * if (page1.nextCursor) {
-   *   const page2 = await order.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+   *   const page2 = await orders.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
    * }
    * ```
    */
@@ -237,7 +237,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const updated = await order.addItems('coll_123', 'order_abc123', {
+   * const updated = await orders.addItems('coll_123', 'order_abc123', {
    *   items: [
    *     { itemType: 'tag', itemId: 'TAG003' },
    *     { itemType: 'proof', itemId: 'proof_xyz' }
@@ -266,7 +266,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const updated = await order.removeItems('coll_123', 'order_abc123', {
+   * const updated = await orders.removeItems('coll_123', 'order_abc123', {
    *   itemIds: ['item_001', 'item_002']
    * })
    * ```
@@ -278,7 +278,7 @@ export namespace order {
    * @example
    * ```typescript
    * // 20 more caps arrived against a purchase order line
-   * await order.lineDone('coll_123', orderId, lineId, 20)
+   * await orders.lineDone('coll_123', orderId, lineId, 20)
    * ```
    */
   export async function lineDone(collectionId: string, orderId: string, itemId: string, by: number): Promise<OrderItem> {
@@ -322,7 +322,7 @@ export namespace order {
    * @example
    * ```typescript
    * // Find pending orders created in January 2026, newest first
-   * const result = await order.query('coll_123', {
+   * const result = await orders.query('coll_123', {
    *   query: { status: 'pending' },
    *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
    *   orderBy: [{ createdAt: 'desc' }],
@@ -332,7 +332,7 @@ export namespace order {
    *
    * // The next page: the same query with the cursor
    * if (result.nextCursor) {
-   *   const next = await order.query('coll_123', {
+   *   const next = await orders.query('coll_123', {
    *     query: { status: 'pending' },
    *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
    *     orderBy: [{ createdAt: 'desc' }],
@@ -342,7 +342,7 @@ export namespace order {
    * }
    *
    * // Find orders with specific metadata and item count, with their items
-   * const highPriority = await order.query('coll_123', {
+   * const highPriority = await orders.query('coll_123', {
    *   query: {
    *     metadata: { priority: 'high' },
    *     minItemCount: 10,
@@ -352,7 +352,7 @@ export namespace order {
    * })
    *
    * // Find orders containing a specific product batch
-   * const batchOrders = await order.query('coll_123', {
+   * const batchOrders = await orders.query('coll_123', {
    *   query: {
    *     productId: 'prod_789',
    *     batchId: 'BATCH-2024-001'
@@ -361,7 +361,7 @@ export namespace order {
    * })
    *
    * // Find an order containing one of several specific items
-   * const matched = await order.query('coll_123', {
+   * const matched = await orders.query('coll_123', {
    *   query: {
    *     items: [
    *       { itemType: 'tag', itemId: 'TAG001' },
@@ -394,14 +394,14 @@ export namespace order {
    * @example
    * ```typescript
    * // Get order counts by status
-   * const statusReport = await order.reports('coll_123', {
+   * const statusReport = await orders.reports('coll_123', {
    *   groupByStatus: true
    * })
    * console.log(statusReport.ordersByStatus)
    * // { pending: 45, shipped: 123, completed: 789 }
    * 
    * // Get comprehensive analytics
-   * const fullReport = await order.reports('coll_123', {
+   * const fullReport = await orders.reports('coll_123', {
    *   groupByStatus: true,
    *   groupByProduct: true,
    *   includeItemStats: true,
@@ -410,7 +410,7 @@ export namespace order {
    * console.log(fullReport.itemStats?.avgItemsPerOrder)
    * 
    * // Get top 10 customers by order count
-   * const topCustomers = await order.reports('coll_123', {
+   * const topCustomers = await orders.reports('coll_123', {
    *   groupByCustomer: true,
    *   topN: 10
    * })
@@ -450,7 +450,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const analytics = await order.getAnalytics('coll_123', 'order_abc123')
+   * const analytics = await orders.getAnalytics('coll_123', 'order_abc123')
    * 
    * if (analytics.analytics) {
    *   console.log(`Total scans: ${analytics.analytics.totalScans}`)
@@ -486,17 +486,17 @@ export namespace order {
    * @example
    * ```typescript
    * // The first page of scan events
-   * let timeline = await order.listTimeline('coll_123', 'order_abc123')
+   * let timeline = await orders.listTimeline('coll_123', 'order_abc123')
    *
    * timeline.items.forEach(event => {
    *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
    * })
    *
    * // The next page
-   * if (timeline.nextCursor) timeline = await order.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+   * if (timeline.nextCursor) timeline = await orders.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
    *
    * // Get admin scans only from last week
-   * const adminScans = await order.listTimeline('coll_123', 'order_abc123', {
+   * const adminScans = await orders.listTimeline('coll_123', 'order_abc123', {
    *   isAdmin: true,
    *   from: '2026-02-01T00:00:00Z',
    *   limit: 500
@@ -525,7 +525,7 @@ export namespace order {
    *
    * @example
    * ```typescript
-   * let locations = await order.listLocationHistory('coll_123', 'order_abc123', {
+   * let locations = await orders.listLocationHistory('coll_123', 'order_abc123', {
    *   limit: 100
    * })
    *
@@ -535,7 +535,7 @@ export namespace order {
    *
    * // The next page
    * if (locations.nextCursor) {
-   *   locations = await order.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+   *   locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
    * }
    * ```
    */
@@ -559,7 +559,7 @@ export namespace order {
    * 
    * @example
    * ```typescript
-   * const bulk = await order.getBulkAnalytics('coll_123', {
+   * const bulk = await orders.getBulkAnalytics('coll_123', {
    *   orderIds: ['order_1', 'order_2', 'order_3'],
    *   from: '2026-01-01T00:00:00Z'
    * })
@@ -591,7 +591,7 @@ export namespace order {
    * @example
    * ```typescript
    * // Get all-time collection summary
-   * const summary = await order.getCollectionSummary('coll_123')
+   * const summary = await orders.getCollectionSummary('coll_123')
    * 
    * console.log(`Admin activity count: ${summary.adminActivity.count}`)
    * console.log('Scans by day:')
@@ -600,7 +600,7 @@ export namespace order {
    * })
    * 
    * // Get summary for last 30 days
-   * const recentSummary = await order.getCollectionSummary('coll_123', {
+   * const recentSummary = await orders.getCollectionSummary('coll_123', {
    *   from: '2026-01-08T00:00:00Z',
    *   to: '2026-02-08T00:00:00Z'
    * })

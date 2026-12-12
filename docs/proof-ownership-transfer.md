@@ -23,7 +23,7 @@ OTP** — Firebase keys the uid by phone number, so the earmark matches when the
 sign in. Pair it with an SMS comms trigger to notify them by text:
 
 ```ts
-await proof.transfer(collectionId, productId, proofId, {
+await proofs.transfer(collectionId, productId, proofId, {
   toPhone: '+14155551234',
   comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } },
 })
@@ -54,7 +54,7 @@ import { proof } from '@proveanything/smartlinks'
 
 // Directed — hand it to a named buyer (they must accept). Notify each party with a
 // comms trigger naming a template you authored (see Comms Triggers below).
-const { transfer } = await proof.transfer(collectionId, productId, proofId, {
+const { transfer } = await proofs.transfer(collectionId, productId, proofId, {
   toEmail: 'buyer@example.com',
   comms: {
     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy the watch!' } },
@@ -63,13 +63,13 @@ const { transfer } = await proof.transfer(collectionId, productId, proofId, {
 })
 
 // …or an open release — anyone can now claim it
-await proof.transfer(collectionId, productId, proofId, { release: true })
+await proofs.transfer(collectionId, productId, proofId, { release: true })
 
 // Check status at any time
-const { transfer: active } = await proof.getTransfer(collectionId, productId, proofId)
+const { transfer: active } = await proofs.getTransfer(collectionId, productId, proofId)
 
 // Change your mind before it's accepted
-await proof.cancelTransfer(collectionId, productId, proofId)
+await proofs.cancelTransfer(collectionId, productId, proofId)
 ```
 
 ## Recipient flow (directed)
@@ -77,7 +77,7 @@ await proof.cancelTransfer(collectionId, productId, proofId)
 ```ts
 // Only the named recipient can accept — a third party is rejected. Optionally
 // send completion comms to both parties.
-const { proof: mine } = await proof.acceptTransfer(collectionId, productId, proofId, {
+const { proof: mine } = await proofs.acceptTransfer(collectionId, productId, proofId, {
   comms: {
     recipient: { templateId: 'transfer-complete-owner' },     // the new owner
     sender:    { templateId: 'transfer-complete-previous' },  // the previous owner
@@ -143,10 +143,10 @@ You author each template; the server owns who each role resolves to and hydrates
 
 | Method | Endpoint |
 |--------|----------|
-| `proof.transfer(c, p, id, opts)` | `POST …/proof/:id/transfer` |
-| `proof.acceptTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/accept` |
-| `proof.cancelTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/cancel` |
-| `proof.getTransfer(c, p, id)` | `GET …/proof/:id/transfer` |
+| `proofs.transfer(c, p, id, opts)` | `POST …/proof/:id/transfer` |
+| `proofs.acceptTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/accept` |
+| `proofs.cancelTransfer(c, p, id, opts?)` | `POST …/proof/:id/transfer/cancel` |
+| `proofs.getTransfer(c, p, id)` | `GET …/proof/:id/transfer` |
 
 `opts` on transfer/accept/cancel carries the `comms` map (and `notify`).
 

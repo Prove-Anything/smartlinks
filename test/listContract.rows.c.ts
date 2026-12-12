@@ -51,13 +51,13 @@ export const ROWS_C: Row[] = [
   { name: 'knowledge.search', call: (o) => SL.knowledge.search(C, { sets: ['manuals'], ...o }), opts: { q: 'descale' } },
 
   // ── location.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'location.search', call: (o) => SL.location.search(C, { countryCode: 'GB', ...o }), opts: { q: 'islay', orderBy: [{ countryName: 'desc' }] } },
+  { name: 'locations.search', call: (o) => SL.locations.search(C, { countryCode: 'GB', ...o }), opts: { q: 'islay', orderBy: [{ countryName: 'desc' }] } },
 
   // ── partner.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'partner.claimSets', call: (o) => SL.partner.claimSets('p1', o) },
-  { name: 'partner.list', call: (o) => SL.partner.list(o) },
-  { name: 'partner.lookupTags', whole: true, call: () => SL.partner.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }) },
-  { name: 'partner.tagAttempts', call: (o) => SL.partner.tagAttempts('p1', '04A1B2C3D4E5F6', o) },
+  { name: 'partners.claimSets', call: (o) => SL.partners.claimSets('p1', o) },
+  { name: 'partners.list', call: (o) => SL.partners.list(o) },
+  { name: 'partners.lookupTags', whole: true, call: () => SL.partners.lookupTags('p1', { uid: '04A1B2C3D4E5F6' }) },
+  { name: 'partners.tagAttempts', call: (o) => SL.partners.tagAttempts('p1', '04A1B2C3D4E5F6', o) },
 
   // ── payments.ts ──────────────────────────────────────────────────────────────
   { name: 'payments.admin.intents', call: (o) => SL.payments.admin.intents(C, { appId: 'a1', ...o }), opts: { from: DAY } },

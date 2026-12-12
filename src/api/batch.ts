@@ -11,7 +11,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 
-export namespace batch {
+export namespace batches {
   // Admin CRUD operations
   /**
    * Get a single batch by ID for a collection and product (admin only).
@@ -46,9 +46,9 @@ export namespace batch {
    *
    * @example
    * ```typescript
-   * let page = await batch.list('coll_123', 'prod_abc', { limit: 100 })
+   * let page = await batches.list('coll_123', 'prod_abc', { limit: 100 })
    * console.log(`${page.count} batches`)
-   * while (page.nextCursor) page = await batch.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await batches.list('coll_123', 'prod_abc', { limit: 100, cursor: page.nextCursor })
    * ```
    */
   export async function list(
@@ -206,21 +206,21 @@ export namespace batch {
    * @example
    * ```typescript
    * // Search for batches containing "2024", 50 at a time
-   * let page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
+   * let page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50 })
    * const batches = [...page.items]
    * while (page.nextCursor) {
-   *   page = await batch.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
+   *   page = await batches.searchInCollection('coll_123', { q: 'BATCH-2024', limit: 50, cursor: page.nextCursor })
    *   batches.push(...page.items)
    * }
    *
    * // Filter batches for a specific product
-   * const productBatches = await batch.searchInCollection('coll_123', {
+   * const productBatches = await batches.searchInCollection('coll_123', {
    *   productId: 'prod_abc',
    *   limit: 100
    * })
    *
    * // The first batches in the collection
-   * const firstBatches = await batch.searchInCollection('coll_123')
+   * const firstBatches = await batches.searchInCollection('coll_123')
    *
    * // Check for expired batches (expiryDate is an ISO 8601 string)
    * batches.forEach(batch => {
@@ -256,7 +256,7 @@ export namespace batch {
    * @example
    * ```typescript
    * // Find which product contains a specific batch
-   * const batch = await batch.findInCollection('coll_123', 'BATCH-2024-001')
+   * const batch = await batches.findInCollection('coll_123', 'BATCH-2024-001')
    * console.log(`Batch found in product: ${batch.productId}`)
    * console.log(`Expires: ${batch.expiryDate}`)
    * ```
@@ -285,17 +285,17 @@ export namespace batch {
    * @example
    * ```typescript
    * // The tags assigned to a batch, 200 at a time
-   * let page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
+   * let page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200 })
    * console.log(`Batch has ${page.count} tags assigned`)
    * page.items.forEach(tag => {
    *   console.log(`Code: ${tag.code}, ClaimSet: ${tag.claimSetId}, TagID: ${tag.tagId}`)
    * })
    * while (page.nextCursor) {
-   *   page = await batch.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
+   *   page = await batches.listTags('coll_123', 'BATCH-2024-001', undefined, { limit: 200, cursor: page.nextCursor })
    * }
    *
    * // Get tags from a specific claim set
-   * const claimSetTags = await batch.listTags('coll_123', 'BATCH-2024-001', '000001')
+   * const claimSetTags = await batches.listTags('coll_123', 'BATCH-2024-001', '000001')
    * ```
    */
   export async function listTags(

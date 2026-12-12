@@ -141,7 +141,7 @@ export class SmartlinksApiError extends Error {
  * import { SmartlinksOfflineError } from '@proveanything/smartlinks'
  *
  * try {
- *   const data = await collection.get('abc123')
+ *   const data = await collections.get('abc123')
  * } catch (err) {
  *   if (err instanceof SmartlinksOfflineError) {
  *     showOfflineBanner()

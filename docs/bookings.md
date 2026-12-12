@@ -336,7 +336,7 @@ The booking is **held** while the person pays; Stripe's webhook confirms it (`bo
 (`payment_not_completed`) and the places go back at once. On the success page:
 
 ```ts
-const b = await bookings.bySession(collectionId, appId, new URLSearchParams(location.search).get('session_id')!)
+const b = await bookings.bySession(collectionId, appId, new URLSearchParams(locations.search).get('session_id')!)
 if (b.confirming) setTimeout(reload, 2000) // the webhook is a moment behind
 ```
 

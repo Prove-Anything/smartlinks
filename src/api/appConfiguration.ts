@@ -1,7 +1,7 @@
 // src/api/appConfiguration.ts
 import { request, post, del } from "../http"
 import * as cache from "../cache"
-import { collection as collectionApi } from "./collection"
+import { collections as collectionApi } from "./collection"
 import {
   CollectionWidgetsResponse,
   GetCollectionWidgetsOptions
@@ -605,7 +605,7 @@ export namespace appConfiguration {
    * Fetch the collection's app catalog + `appConfig` entitlements data in one
    * call — installed modules (`apps`), resolved entitlements (`system.features`,
    * `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config`
-   * (`collection.getAppsConfig()`), which now carries both; there's no need to
+   * (`collections.getAppsConfig()`), which now carries both; there's no need to
    * separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for
    * public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated
    * calls across a page/session are cheap; pass `force` to bypass the cache

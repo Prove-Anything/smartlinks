@@ -12,7 +12,7 @@ import { listQuery } from "../list"
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import type { Deleted } from "../types/common"
 
-export namespace proof {
+export namespace proofs {
   /**
    * The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs
    * in one call, and follow a proof to its `product` and its `owner` (the owner's contact).
@@ -23,13 +23,13 @@ export namespace proof {
    *
    * ```typescript
    * // How many people own each product
-   * await proof.query(collectionId, {
+   * await proofs.query(collectionId, {
    *   where: { userId: { isNull: false } },
    *   groupBy: ['productId'],
    *   aggregates: { owners: { countDistinct: 'userId' } },
    * })
    * // The most recent owner of a product, with their name
-   * await proof.query(collectionId, {
+   * await proofs.query(collectionId, {
    *   where: { productId: 'toaster', userId: { isNull: false } },
    *   orderBy: [{ createdAt: 'desc' }], limit: 1,
    *   expand: { owner: ['firstName', 'lastName', 'email'] },
@@ -76,9 +76,9 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.list(collectionId, { limit: 50, expand: ['product'] })
+   * let page = await proofs.list(collectionId, { limit: 50, expand: ['product'] })
    * while (page.nextCursor) {
-   *   page = await proof.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor })
+   *   page = await proofs.list(collectionId, { limit: 50, expand: ['product'], cursor: page.nextCursor })
    * }
    * ```
    */
@@ -99,7 +99,7 @@ export namespace proof {
    *
    * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
    * ```ts
-   * proof.create(collectionId, productId, {
+   * proofs.create(collectionId, productId, {
    *   proof: {
    *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
    *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
@@ -126,7 +126,7 @@ export namespace proof {
    *
    * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
    * ```ts
-   * proof.update(collectionId, productId, proofId, {
+   * proofs.update(collectionId, productId, proofId, {
    *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
    *   values: { colour: 'blue' },   // → proof.values
    * })
@@ -151,7 +151,7 @@ export namespace proof {
    * admin) editing their own proof, no admin credentials required. Only owner-writable
    * zones are honoured (see {@link ProofValuesUpdateRequest}):
    * ```ts
-   * proof.updateValues(collectionId, productId, proofId, {
+   * proofs.updateValues(collectionId, productId, proofId, {
    *   colour:   'blue',            // → proof.values.colour   (public)
    *   owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped)
    *   personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only)
@@ -196,7 +196,7 @@ export namespace proof {
    * 
    * @example
    * ```typescript
-   * const proof = await proof.claimProduct(
+   * const proof = await proofs.claimProduct(
    *   'beauty-brand',
    *   'moisturizer-pro',
    *   { purchaseDate: '2026-02-17', store: 'Target' }
@@ -234,8 +234,8 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.listByUser(collectionId, userId, { limit: 50 })
-   * while (page.nextCursor) page = await proof.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proofs.listByUser(collectionId, userId, { limit: 50 })
+   * while (page.nextCursor) page = await proofs.listByUser(collectionId, userId, { limit: 50, cursor: page.nextCursor })
    * ```
    */
   export async function listByUser(
@@ -255,8 +255,8 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.listByProduct(collectionId, productId, { limit: 50 })
-   * while (page.nextCursor) page = await proof.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
+   * let page = await proofs.listByProduct(collectionId, productId, { limit: 50 })
+   * while (page.nextCursor) page = await proofs.listByProduct(collectionId, productId, { limit: 50, cursor: page.nextCursor })
    * ```
    */
   export async function listByProduct(
@@ -271,13 +271,13 @@ export namespace proof {
   /**
    * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
    * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
-   * as `cursor` for the next page. For counting and sorting a collection's proofs use `proof.query`.
+   * as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.query`.
    * POST /admin/collection/:collectionId/product/:productId/proof/find
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await proof.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
-   * const red = await proof.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
+   * const { items, nextCursor } = await proofs.findByProduct(collectionId, productId, { limit: 50, expand: ['assets'] })
+   * const red = await proofs.findByProduct(collectionId, productId, { filterBy: [{ field: 'values.colour', value: 'red' }] })
    * ```
    */
   export async function findByProduct(
@@ -297,9 +297,9 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * let page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50 })
+   * let page = await proofs.listByBatch(collectionId, productId, batchId, { limit: 50 })
    * while (page.nextCursor) {
-   *   page = await proof.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
+   *   page = await proofs.listByBatch(collectionId, productId, batchId, { limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
@@ -340,7 +340,7 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * const migrated = await proof.migrate('coll_123', 'prod_old', 'proof_abc', {
+   * const migrated = await proofs.migrate('coll_123', 'prod_old', 'proof_abc', {
    *   targetProductId: 'prod_new',
    * })
    * console.log(migrated.productId) // 'prod_new'
@@ -393,7 +393,7 @@ export namespace proof {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await proof.listGrants(collectionId, productId, proofId, { limit: 50 })
+   * const { items, nextCursor } = await proofs.listGrants(collectionId, productId, proofId, { limit: 50 })
    * ```
    */
   export async function listGrants(
@@ -451,15 +451,15 @@ export namespace proof {
    *
    * Directed — hand it to a named recipient who then calls {@link acceptTransfer}:
    * ```ts
-   * await proof.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' })
+   * await proofs.transfer(collectionId, productId, proofId, { toEmail: 'buyer@example.com' })
    * ```
    * Open release — make the proof claimable by anyone:
    * ```ts
-   * await proof.transfer(collectionId, productId, proofId, { release: true })
+   * await proofs.transfer(collectionId, productId, proofId, { release: true })
    * ```
    * Send comms by naming templates per role (server decides who receives each):
    * ```ts
-   * await proof.transfer(collectionId, productId, proofId, {
+   * await proofs.transfer(collectionId, productId, proofId, {
    *   toEmail: 'buyer@example.com',
    *   comms: {
    *     recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } },
@@ -469,7 +469,7 @@ export namespace proof {
    * ```
    * Direct to an SMS recipient by phone (E.164) and notify them by text:
    * ```ts
-   * await proof.transfer(collectionId, productId, proofId, {
+   * await proofs.transfer(collectionId, productId, proofId, {
    *   toPhone: '+14155551234',
    *   comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } },
    * })
@@ -525,7 +525,7 @@ export namespace proof {
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
    */
   export namespace admin {
-    /** {@link proof.get} through the admin route. */
+    /** {@link proofs.get} through the admin route. */
     export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
       return _get(true, collectionId, productId, proofId, include)
     }

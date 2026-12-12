@@ -30,7 +30,7 @@ Two options, the same on every list: `limit` (how many) and `cursor` (where to c
 ```typescript
 let cursor: string | undefined
 do {
-  const page = await contact.list('coll_123', { limit: 100, cursor })
+  const page = await contacts.list('coll_123', { limit: 100, cursor })
   for (const c of page.items) console.log(c.email)
   cursor = page.nextCursor ?? undefined
 } while (cursor)
@@ -50,12 +50,12 @@ do {
 ```typescript
 import { each, all, contact, tags } from '@proveanything/smartlinks'
 
-for await (const c of each((cursor) => contact.list('coll_123', { limit: 100, cursor }))) {
+for await (const c of each((cursor) => contacts.list('coll_123', { limit: 100, cursor }))) {
   console.log(c.email)
 }
 
 const everyTag = await all((cursor) => tags.list('coll_123', { cursor }))
-const variants = await all((cursor) => variant.list('coll_123', 'prod_1', { limit: 200, cursor }))
+const variants = await all((cursor) => variants.list('coll_123', 'prod_1', { limit: 200, cursor }))
 ```
 
 A bigger `limit` means fewer round trips when you want everything. Each list has a most it gives in
@@ -84,7 +84,7 @@ A few lists say more than the list, and those fields sit beside `items`:
 
 ```typescript
 const { items, mode } = await knowledge.search('coll_123', { q: 'how do I descale' })
-const { items: pairs, scanned } = await contact.findDuplicates('coll_123')
+const { items: pairs, scanned } = await contacts.findDuplicates('coll_123')
 ```
 
 Each function's return type names them.
@@ -110,8 +110,8 @@ const open = await app.cases.list('coll_123', 'support', {
   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
   createdAt: { gte: '2026-11-01T00:00:00Z' },
 })
-const recent = await contact.search({ collectionId: 'coll_123', q: 'jo', createdAt: { gte: lastWeek } })
-const withItems = await order.list('coll_123', { expand: ['items'] })
+const recent = await contacts.search({ collectionId: 'coll_123', q: 'jo', createdAt: { gte: lastWeek } })
+const withItems = await orders.list('coll_123', { expand: ['items'] })
 ```
 
 - **Dates** are a full date and time (ISO 8601) or a `Date`. A date with no time means midnight UTC at the

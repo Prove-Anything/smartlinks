@@ -29,31 +29,31 @@ Assigning always needs you to be an admin of the collection the tags go to.
 ```ts
 import { partner, claimSet } from '@proveanything/smartlinks'
 
-const { items: [p] } = await partner.list()            // the partners you belong to
+const { items: [p] } = await partners.list()            // the partners you belong to
 const scope = { partnerId: p.id }
-const { items: [set] } = await partner.claimSets(p.id) // or partner.createClaimSet(p.id, { name, tagType: 'ntag424', tapDomain })
+const { items: [set] } = await partners.claimSets(p.id) // or partners.createClaimSet(p.id, { name, tagType: 'ntag424', tapDomain })
 
 // 1. Mint
-const range = await claimSet.ranges.create(scope, set.id, { name: 'Tap to donate - February', quantity: 100 })
+const range = await claimSets.ranges.create(scope, set.id, { name: 'Tap to donate - February', quantity: 100 })
 
 // 2. Send to print: the CSV (carries each tag's key) and the instruction sheet
-const file = await claimSet.ranges.exportFile(scope, set.id, range.id)          // { filename, csv }
-const sheet = await claimSet.ranges.instructions(scope, set.id, range.id, 'pdf') // { filename, base64 }
-await claimSet.ranges.update(scope, set.id, range.id, { stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
+const file = await claimSets.ranges.exportFile(scope, set.id, range.id)          // { filename, csv }
+const sheet = await claimSets.ranges.instructions(scope, set.id, range.id, 'pdf') // { filename, base64 }
+await claimSets.ranges.update(scope, set.id, range.id, { stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
 
 // 3. Receive: the manufacturer sends back the same file with UID filled in
-const check = await claimSet.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv })
+const check = await claimSets.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv })
 // check.rows: ok / index_mismatch / bad_uid / uid_in_use / … ; nothing written yet
-await claimSet.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv, commit: true })
+await claimSets.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv, commit: true })
 
 // 4. Assign all of it, or from-to
-await claimSet.ranges.assign(scope, set.id, range.id, { collectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
+await claimSets.ranges.assign(scope, set.id, range.id, { collectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
 ```
 
 **Programming on a phone instead of a manufacturer** (Sidekick): `ranges.next()` gives the lowest
 tag without a chip, with its URL and key; write it, then `ranges.recordTag(scope, set.id, range.id, code, { uid })` (add `password` for a plain tag's write password).
 
-To find where a chip or code went, `partner.lookupTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
+To find where a chip or code went, `partners.lookupTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
 
 ## Open ranges and groups
 
@@ -81,7 +81,7 @@ Status reads `open` or `group` for these (and `assigned` once every member of a 
 `errors.report({ app: 'sidekick', operation: 'tag.program', errorCode: 'TAG_LOST', message, entityType: 'tag',
 entityId: chipUid, labels: { claimSetId, code, failedStep }, context: { steps, timings, hostLog } })` keeps what
 the phone saw in the platform's one error log (never a key: fields that look like one are dropped).
-`partner.tagAttempts(partner.id, chipUid)` (in `items`) and the platform's tag lookup read it back, newest first, so a
+`partners.tagAttempts(partner.id, chipUid)` (in `items`) and the platform's tag lookup read it back, newest first, so a
 failing chip can be understood by its UID without the phone's console.
 
 ## The printer file

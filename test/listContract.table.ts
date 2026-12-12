@@ -1,7 +1,7 @@
 // One row for every list function: how to call it. test/listContract.test.ts makes each call and holds
 // the request to the API's own list table (test/fixtures/api-lists.json).
 //
-//   name   the function, as upgrade/3.json names it ("batch.list", "app.records.list")
+//   name   the function, as upgrade/3.json names it ("batches.list", "app.records.list")
 //   call   make the call. It is given the options to pass: `{ ...opts, limit: 7, cursor: 'CUR7' }`.
 //          Put them wherever the function takes its options (a trailing options object, its params
 //          object, its request body…).

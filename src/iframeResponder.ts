@@ -3,7 +3,7 @@
 // =============================================================================
 
 import * as cache from './cache';
-import { collection } from './api/collection';
+import { collections } from './api/collection';
 import { getBaseURL, hasAuthCredentials } from './http';
 import { trackTranslation } from './translationActivity';
 import type {
@@ -210,7 +210,7 @@ export class IframeResponder {
     try {
       const appsConfig = await cache.getOrFetch(
         `apps:${this.options.collectionId}`,
-        () => collection.getAppsConfig(this.options.collectionId),
+        () => collections.getAppsConfig(this.options.collectionId),
         { ttl: 5 * 60 * 1000, storage: 'session' }
       );
       

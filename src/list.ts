@@ -6,7 +6,7 @@ import type { ListResult } from "./types/list"
  *
  * @example
  * ```typescript
- * for await (const c of each((cursor) => contact.list('coll_123', { limit: 100, cursor }))) {
+ * for await (const c of each((cursor) => contacts.list('coll_123', { limit: 100, cursor }))) {
  *   console.log(c.email)
  * }
  * ```

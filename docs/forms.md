@@ -23,13 +23,13 @@ The `form` namespace in the core SDK manages **form definitions** — the schema
 import { form } from '@proveanything/smartlinks';
 
 // List all forms in a collection
-const { items: forms } = await form.admin.list(collectionId);
+const { items: forms } = await forms.admin.list(collectionId);
 
 // Get a specific form
-const myForm = await form.get(collectionId, formId);
+const myForm = await forms.get(collectionId, formId);
 
 // Create a form (admin)
-const created = await form.create(collectionId, {
+const created = await forms.create(collectionId, {
   name: 'Warranty Registration',
   fields: [
     { id: 'name',    type: 'text',  label: 'Full name',       required: true },
@@ -40,10 +40,10 @@ const created = await form.create(collectionId, {
 });
 
 // Update a form (admin)
-await form.update(collectionId, formId, { name: 'Warranty Registration v2' });
+await forms.update(collectionId, formId, { name: 'Warranty Registration v2' });
 
 // Delete a form (admin)
-await form.remove(collectionId, formId);
+await forms.remove(collectionId, formId);
 ```
 
 Form definitions are stored per-collection and referenced by `formId`.

@@ -12,23 +12,23 @@ field queries. All parameters are optional and composable.
 
 ```ts
 // Type-ahead while user types "joh" into a search box
-await contact.search({ collectionId, q: "joh", typeahead: true })
+await contacts.search({ collectionId, q: "joh", typeahead: true })
 
 // Find contacts by partial email
-await contact.search({ collectionId, email: "acme.com" })
+await contacts.search({ collectionId, email: "acme.com" })
 
 // Exact contact by UUID
-await contact.search({ collectionId, id: "uuid-here" })
+await contacts.search({ collectionId, id: "uuid-here" })
 
 // All contacts tagged "vip" created this year
-await contact.search({
+await contacts.search({
   collectionId,
   tags: ["vip"],
   createdAt: { gte: "2026-01-01T00:00:00Z" },
 })
 
 // Find by external ID (e.g. Shopify customer ID)
-await contact.search({
+await contacts.search({
   collectionId,
   externalIdKey: "shopify_id",
   externalIdValue: "123456",
@@ -115,7 +115,7 @@ Each `Contact` item follows the shape defined in `src/types/contact.ts`.
 ```ts
 import { contact } from '@proveanything/smartlinks'
 
-const results = await contact.search({
+const results = await contacts.search({
   collectionId: "my-collection",
   q: "jane",
   tags: ["vip"],
