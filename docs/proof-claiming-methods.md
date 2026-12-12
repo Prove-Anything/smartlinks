@@ -317,7 +317,7 @@ Claim a proof using an existing proof ID (NFC tag, serial number, pre-allocated 
 - `proofId` (string) - The proof ID to claim
 - `data` (object, optional) - Additional data to attach to the proof
 
-**Returns:** `Promise<ProofResponse>`
+**Returns:** `Promise<Proof>`
 
 **Endpoint:** `PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim`
 
@@ -332,7 +332,7 @@ Claim a product without a proof ID. System auto-generates a unique serial number
 - `productId` (string) - Product ID  
 - `data` (object, optional) - User data to attach to the proof
 
-**Returns:** `Promise<ProofResponse>` with auto-generated `id` field
+**Returns:** `Promise<Proof>` with auto-generated `id` field
 
 **Endpoint:** `PUT /public/collection/:collectionId/product/:productId/proof/claim`
 

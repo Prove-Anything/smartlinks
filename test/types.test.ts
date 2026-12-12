@@ -96,6 +96,43 @@ describe('the SDK types keep to their rules', () => {
   })
 })
 
+describe('public and admin answers', () => {
+  // Compiles a small app against the SDK source and checks what TypeScript says about it.
+  const diagnose = (code: string) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-answers-'))
+    const file = path.join(dir, 'app.ts')
+    const sdk = path.resolve(__dirname, '../src/index').replace(/\\/g, '/')
+    fs.writeFileSync(file, code.replace('SDK', sdk))
+    const program = ts.createProgram([file], { noEmit: true, strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs, esModuleInterop: true })
+    return ts.getPreEmitDiagnostics(program).filter((d) => d.file && d.file.fileName.replace(/\\/g, '/') === file.replace(/\\/g, '/'))
+      .map((d) => `line ${d.file!.getLineAndCharacterOfPosition(d.start!).line + 1}`)
+  }
+
+  test('an admin-only field reads on an admin answer, not on a public one, and through adminIf only after a check', () => {
+    const lines = diagnose([
+      "import { products, collections, app, appConfiguration } from 'SDK'",
+      'declare const isAdmin: boolean',
+      'async function screen() {',
+      "  const pub = await products.get('p', { collectionId: 'c' })",
+      '  pub.admin',                                                                    // line 5: no
+      "  const adm = await products.admin.get('p', { collectionId: 'c' })",
+      '  adm.admin',
+      "  const either = await products.adminIf(isAdmin).get('p', { collectionId: 'c' })",
+      '  either.admin',                                                                 // line 9: no
+      "  if ('admin' in either) either.admin",
+      "  const r = await app.records.adminIf(isAdmin).get('r', { collectionId: 'c', appId: 'a' })",
+      '  r.orgId',                                                                      // line 12: no
+      "  const cfg = await appConfiguration.getConfig<{ title: string; admin: { key: string } }>({ collectionId: 'c', appId: 'a' })",
+      '  cfg.title',
+      '  cfg.admin',                                                                    // line 15: no
+      "  const col = await collections.get('c')",
+      '  col.roles?.x',
+      '}',
+    ].join('\n'))
+    assert.deepEqual(lines, ['line 5', 'line 9', 'line 12', 'line 15'])
+  })
+})
+
 describe('the agent reference (docs/reference)', () => {
   test('is current with the source', async () => {
     const { buildPages, stalePages } = await index

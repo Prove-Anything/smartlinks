@@ -10,20 +10,24 @@
 - `collections.readiness`: What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it.
   `readiness(collectionId: string): Promise<CollectionReadiness>`
 - `collections.get`: Retrieves a single Collection by its ID.
-  `get(collectionId: string): Promise<CollectionResponse>`
+  `get(collectionId: string): Promise<Collection>`
+  Uses [Collection](shared-types.md#collection).
 - `collections.list`: The collections the signed-in user can work on (admin), a page at a time.
-  `list(options: ListOptions = {}): Promise<ListResult<CollectionResponse>>`
+  `list(options: ListOptions = {}): Promise<ListResult<AdminCollection>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `collections.getShortId`: Retrieve a collection by its shortId (public endpoint).
-  `getShortId(shortId: string): Promise<CollectionResponse>`
+  `getShortId(shortId: string): Promise<Collection>`
+  Uses [Collection](shared-types.md#collection).
 - `collections.getByHub`: Resolve the collection for the current Hub domain (public endpoint).
-  `getByHub(): Promise<CollectionResponse>`
+  `getByHub(): Promise<Collection>`
+  Uses [Collection](shared-types.md#collection).
 - `collections.getByDomain`: Resolve the collection for an explicit Hub domain (public endpoint).
-  `getByDomain(domain: string): Promise<CollectionResponse>`
+  `getByDomain(domain: string): Promise<Collection>`
+  Uses [Collection](shared-types.md#collection).
 - `collections.checkHubAvailability`: Check whether a Hub subdomain name is available to claim (admin only).
   `checkHubAvailability(collectionId: string, name: string): Promise<HubAvailabilityResponse>`
 - `collections.claimHub`: Claim or rename the Hub subdomain for a collection (admin only).
-  `claimHub(collectionId: string, hubName: string): Promise<CollectionResponse>`
+  `claimHub(collectionId: string, hubName: string): Promise<AdminCollection>`
 - `collections.registerDomain`: Connect one of the collection's own domains and start its certificate (admin only).
   `registerDomain(collectionId: string, domain: string, target: DomainTarget = "links"): Promise<RegisterDomainResponse>`
 - `collections.getDomainStatus`: Get the certificate status of the collection's own domain (admin only).
@@ -36,11 +40,11 @@
   `getAppsConfig(collectionId: string): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
 - `collections.updateSettings`: Update a specific settings group for a collection (admin endpoint).
-  `updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<SettingsGroup<T>>`
+  `updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<AdminSettingsGroup<T>>`
 - `collections.create`: Create a new collection (admin only).
-  `create(data: CollectionCreateRequest): Promise<CollectionResponse>`
+  `create(data: CollectionCreateRequest): Promise<AdminCollection>`
 - `collections.update`: Update a collection (admin only).
-  `update(collectionId: string, data: CollectionUpdateRequest): Promise<CollectionResponse>`
+  `update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>`
 - `collections.remove`: Delete a collection (admin only).
   `remove(collectionId: string): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -65,11 +69,34 @@
 ### collections.admin
 
 - `collections.admin.get`: {@link collections.get} through the admin route.
-  `get(collectionId: string): Promise<CollectionResponse>`
+  `get(collectionId: string): Promise<AdminCollection>`
 - `collections.admin.getSettings`: {@link collections.getSettings} through the admin route.
-  `getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>>`
+  `getSettings<T = any>(collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>>`
 
 ## Types
+
+### AdminCollection
+A collection as the business sees it (`collections.admin.*`): the public collection, plus its roles and business-only settings.
+
+```ts
+interface AdminCollection extends Collection {
+    roles: {
+        [userId: string]: string;
+    };
+    admin?: {
+        redirect?: CollectionRedirectConfig;
+    };
+}
+```
+
+### AdminSettingsGroup
+A settings group as the business sees it (`collections.admin.getSettings`): with its `admin`, `owner` and `systemPrivate` blocks.
+
+```ts
+type AdminSettingsGroup<T = any> = T & {
+    id: string;
+};
+```
 
 ### CollectionAccessLevel
 A user's access level on a collection.
@@ -94,10 +121,15 @@ interface CollectionReadiness {
 }
 ```
 
-### CollectionResponse
+### CollectionRedirectConfig
+Redirect rule for plain collection-level scans.
 
 ```ts
-type CollectionResponse = Collection;
+interface CollectionRedirectConfig {
+    mode: 'fixed' | 'dynamic' | 'deep';
+    url?: string;
+    template?: string;
+}
 ```
 
 ### CollectionUpdateRequest
@@ -244,7 +276,7 @@ type SerialAssignment = string | {
 One settings group of a collection.
 
 ```ts
-type SettingsGroup<T = any> = T & {
+type SettingsGroup<T = any> = Omit<T, 'admin' | 'owner' | 'systemPrivate'> & {
     id: string;
 };
 ```

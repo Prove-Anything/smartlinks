@@ -15,7 +15,7 @@ import type {
   WidgetInstanceSummary,
   SystemBlock,
 } from "../types/appConfiguration"
-import type { Deleted } from "../types/common"
+import type { Deleted, Public } from "../types/common"
 import { pickAdmin } from "../adminIf"
 
 /**
@@ -286,8 +286,8 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function getConfig<T = any>(opts: AppConfigOptions): Promise<T> {
-    return request<T>(buildAppPath(opts, "config", false))
+  export async function getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>> {
+    return request<Public<T>>(buildAppPath(opts, "config", false))
   }
 
   /**
@@ -464,10 +464,10 @@ export namespace appConfiguration {
    * });
    * ```
    */
-  export async function getDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
+  export async function getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>> {
     if (!opts.itemId) throw new Error("itemId is required for getDataItem")
     const path = buildAppPath(opts, "dataItem", false)
-    return request<T>(path)
+    return request<Public<T>>(path)
   }
 
   /**

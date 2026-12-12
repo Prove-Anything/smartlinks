@@ -8,20 +8,21 @@
 ### products
 
 - `products.get`
-  `get(productId: string, params: { collectionId: string }): Promise<ProductResponse>`
+  `get(productId: string, params: { collectionId: string }): Promise<Product>`
+  Uses [Product](shared-types.md#product).
 - `products.list`: The products in a collection, a page at a time.
-  `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<ProductResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<Product>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.create`
-  `create(params: { collectionId: string } & ProductCreateRequest): Promise<ProductResponse>`
+  `create(params: { collectionId: string } & ProductCreateRequest): Promise<AdminProduct>`
 - `products.update`
-  `update(productId: string, params: { collectionId: string } & ProductUpdateRequest): Promise<ProductResponse>`
+  `update(productId: string, params: { collectionId: string } & ProductUpdateRequest): Promise<AdminProduct>`
 - `products.remove`
   `remove(productId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `products.query`: Query products in a collection with search, filtering, sorting, and paging.
-  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }>`
-  Uses [ProductQueryRequest](shared-types.md#productqueryrequest), [ListResult](shared-types.md#listresult).
+  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<Product> & { meta?: ProductQueryMeta }>`
+  Uses [ProductQueryRequest](shared-types.md#productqueryrequest), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
 - `products.standardQuery`: The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet.
   `standardQuery(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
@@ -29,11 +30,11 @@
   `standardQueryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `products.clone`
-  `clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }): Promise<ProductResponse>`
+  `clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }): Promise<AdminProduct>`
   Uses [JsonValue](shared-types.md#jsonvalue).
 - `products.listAssets`: A product's assets (images, documents), a page at a time.
-  `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AssetResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AssetResponse](shared-types.md#assetresponse).
+  `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
 - `products.createClaimWindow`
   `createClaimWindow(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
   Uses [JsonValue](shared-types.md#jsonvalue).
@@ -41,7 +42,7 @@
   `updateClaimWindow(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
   Uses [JsonValue](shared-types.md#jsonvalue).
 - `products.refresh`
-  `refresh(productId: string, params: { collectionId: string }): Promise<ProductResponse>`
+  `refresh(productId: string, params: { collectionId: string }): Promise<AdminProduct>`
 - `products.listSerials`
   `listSerials(params: { collectionId: string; productId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `products.getBySerial`
@@ -58,18 +59,27 @@
 ### products.admin
 
 - `products.admin.get`: {@link products.get} through the admin route.
-  `get(productId: string, params: { collectionId: string }): Promise<ProductResponse>`
+  `get(productId: string, params: { collectionId: string }): Promise<AdminProduct>`
 - `products.admin.list`: {@link products.list} through the admin route.
-  `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<ProductResponse>>`
+  `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<AdminProduct>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `products.admin.query`: {@link products.query} through the admin route.
-  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }>`
+  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }>`
   Uses [ProductQueryRequest](shared-types.md#productqueryrequest), [ListResult](shared-types.md#listresult).
 - `products.admin.listAssets`: {@link products.listAssets} through the admin route.
-  `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AssetResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AssetResponse](shared-types.md#assetresponse).
+  `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminAsset>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
 
 ## Types
+
+### AdminProduct
+A product as the business sees it (`products.admin.*`): the public product, plus its business-only data.
+
+```ts
+interface AdminProduct extends Product {
+    admin?: Record<string, JsonValue>;
+}
+```
 
 ### ProductClaimCreateInput
 
@@ -116,12 +126,6 @@ interface ProductQueryMeta {
     unsupportedFilters?: string[];
     supportedSortFields?: string[];
 }
-```
-
-### ProductResponse
-
-```ts
-type ProductResponse = Product;
 ```
 
 ### ProductUpdateRequest

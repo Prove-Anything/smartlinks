@@ -555,6 +555,12 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `variants.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `app.options.get` | `app.options.list` | It returns a list: `list` (`get` never returns a list). |
 | `app.options.admin.get` | `app.options.admin.list` | It returns a list: `list` (`get` never returns a list). |
+| `ProductResponse` | `Product` | One name per thing. A public product no longer declares the business-only `admin` block: `products.admin.*` answers `AdminProduct`. |
+| `PublicProduct` | `Product` | `Product` is now the public product; the business view is `AdminProduct`. |
+| `CollectionResponse` | `Collection` | One name per thing. `Collection` is the public collection (`roles` only when the signed-in person has a role); `collections.admin.*` answers `AdminCollection`. |
+| `ProofResponse` | `Proof` | One name per thing. `proofs.admin.*` answers `AdminProof`, with the business-only `admin` block. |
+| `AssetResponse` | `Asset` | One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`. |
+| `FileRecord` | `AdminAsset` | Files are the business's own, so a file is an `AdminAsset`. |
 
 **Removed** (no like-for-like call):
 
@@ -672,6 +678,29 @@ choice is `.admin.list` or the plain `.list`.
   [Options that went](#options-that-went).
 - The business's asset calls moved the same way: `asset.listAdmin` is `asset.admin.list`, and
   `getAdmin`, `updateAdmin`, `removeAdmin` and `restoreAdmin` likewise.
+
+### Public and admin answers
+
+A public call answers the public type, and its `.admin` twin answers `AdminX`, which extends it with what
+only the business gets:
+
+| Public | Admin adds |
+|---|---|
+| `Product` | `AdminProduct`: `admin` |
+| `Collection` (`roles` only for someone with a role) | `AdminCollection`: `roles`, `admin` |
+| `Proof` | `AdminProof`: `admin` |
+| `Asset` | `AdminAsset`: `uploadedBy`, `uploaderContactId`, `uploadTokenId`, `uploaderIp` |
+| `AppCase`, `AppThread`, `AppRecord` | `AdminAppCase` and the others: `orgId`, `admin` (cases: `assignedTo`) |
+| `Booking` | `AdminBooking`: `admin` |
+| `SettingsGroup<T>` | `AdminSettingsGroup<T>`: `admin`, `owner`, `systemPrivate` |
+| `Public<T>` (app config, data items) | `T` |
+
+Through `adminIf(isAdmin)` an answer may be either, so reading an admin-only field needs a check first
+(`if ('admin' in product) …`). That is the point: a screen that reads it without the check would work
+for staff and show nothing to visitors, and now it doesn't type-check. Fields that depend on who is
+signed in (`owner`, `contactId`, `proofId`, `priority`, a thread's `authorId`) are optional on the
+public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetResponse` and
+`PublicProduct` are gone (the tool renames them); `FileRecord` is `AdminAsset`.
 - The same goes for `admin: true` inside an options object: `appConfiguration.getConfig({ …, admin: true })`
   is `appConfiguration.admin.getConfig({ … })`, and likewise `getWidgetInstance`, `listWidgetInstances`,
   `listData`, `getDataItem`, `assets.upload`, `assets.uploadFromUrl`, `assets.createResumableUpload` and
@@ -852,6 +881,7 @@ longer have them.
 | `attestations.publicContainerSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
+| `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
 <!-- upgrade-table:options:end -->
 
 ## Deletes

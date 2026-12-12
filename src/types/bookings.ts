@@ -64,8 +64,6 @@ export interface Booking {
   data: Record<string, any>
   /** Owner + admin only. */
   owner?: Record<string, any>
-  /** Admin only. */
-  admin?: Record<string, any>
   allocations: BookingAllocation[]
   /**
    * Anonymous public creates only, when the app enables `publicCreate.bookings.anonymous.edit.editToken`.
@@ -74,6 +72,12 @@ export interface Booking {
   editToken?: string
   /** A paid booking's payment (read-only; absent when the booking has none). See "Paid bookings". */
   payment?: BookingPayment
+}
+
+/** A booking as the business sees it (`bookings.admin.*`): the public booking, plus its business-only data. */
+export interface AdminBooking extends Booking {
+  /** Admin only. */
+  admin?: Record<string, any>
 }
 
 export interface BookingSlot {

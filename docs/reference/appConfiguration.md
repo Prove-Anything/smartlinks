@@ -10,7 +10,7 @@ Collection/Product-scoped app configuration.
 ### appConfiguration
 
 - `appConfiguration.getConfig`: Get app configuration for a collection/product scope.
-  `getConfig<T = any>(opts: AppConfigOptions): Promise<T>`
+  `getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
 - `appConfiguration.getWidgetInstance`: Resolve a configured widget instance by ID from an app's stored config.
   `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`
 - `appConfiguration.listWidgetInstances`: List configured widget instances for an app.
@@ -24,7 +24,7 @@ Collection/Product-scoped app configuration.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `appConfiguration.getDataItem`: Get a single keyed data item by ID within a scope.
-  `getDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
+  `getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
 - `appConfiguration.setDataItem`: Set/create a keyed data item within a scope.
   `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.removeDataItem`: Delete a keyed data item by ID within a scope.
@@ -471,6 +471,13 @@ interface GetWidgetInstanceOptions {
     batchId?: string;
     widgetId: string;
 }
+```
+
+### Public
+What a visitor gets of an object the business shapes itself (an app's config, a settings group): the same fields, without the `admin` and `owner` blocks the public read leaves out.
+
+```ts
+type Public<T> = Omit<T, 'admin' | 'owner'>;
 ```
 
 ### PublicView

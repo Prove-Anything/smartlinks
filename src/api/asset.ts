@@ -4,7 +4,7 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import {
   Asset,
-  AssetResponse,
+  AdminAsset,
   UploadAssetOptions,
   UploadFromUrlOptions,
   ListAssetsOptions,
@@ -78,7 +78,7 @@ export namespace assets {
     return uploadVia(options, false)
   }
 
-  async function uploadVia(options: UploadAssetOptions, isAdmin: boolean): Promise<Asset> {
+  async function uploadVia(options: UploadAssetOptions, isAdmin: boolean): Promise<AdminAsset> {
     const base = buildScopeBase(options.scope, isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
@@ -96,7 +96,7 @@ export namespace assets {
       const url = resolveApiUrl(path)
 
       const headers = getApiHeaders ? getApiHeaders() : {}
-      return new Promise<Asset>((resolve, reject) => {
+      return new Promise<AdminAsset>((resolve, reject) => {
         const xhr = new XMLHttpRequest()
         xhr.open("POST", url)
         for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value)
@@ -113,7 +113,7 @@ export namespace assets {
           const text = xhr.responseText
           if (status >= 200 && status < 300) {
             try {
-              resolve(JSON.parse(text) as Asset)
+              resolve(JSON.parse(text) as AdminAsset)
             } catch (e) {
               reject(new AssetUploadError("Failed to parse server response", 'UNKNOWN'))
             }
@@ -142,7 +142,7 @@ export namespace assets {
     // If in proxy mode and progress requested, use enhanced proxy upload to support progress
     if (options.onProgress && isProxyEnabled()) {
       try {
-        return await proxyUploadFormData<Asset>(path, formData, options.onProgress)
+        return await proxyUploadFormData<AdminAsset>(path, formData, options.onProgress)
       } catch (e: any) {
         const msg = e?.message || 'Upload failed'
         throw new AssetUploadError(msg, 'UNKNOWN')
@@ -151,7 +151,7 @@ export namespace assets {
 
     // Otherwise use fetch helper (in proxy mode this becomes a postMessage with serialized FormData)
     try {
-      return await post<Asset>(path, formData)
+      return await post<AdminAsset>(path, formData)
     } catch (e: any) {
       // Map generic Error to AssetUploadError
       const msg = e?.message || 'Upload failed'
@@ -190,7 +190,7 @@ export namespace assets {
     return uploadFromUrlVia(options, false)
   }
 
-  async function uploadFromUrlVia(options: UploadFromUrlOptions, isAdmin: boolean): Promise<Asset> {
+  async function uploadFromUrlVia(options: UploadFromUrlOptions, isAdmin: boolean): Promise<AdminAsset> {
     const base = buildScopeBase(options.scope, isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
@@ -211,7 +211,7 @@ export namespace assets {
     }
 
     try {
-      return await post<Asset>(path, body)
+      return await post<AdminAsset>(path, body)
     } catch (e: any) {
       const msg = e?.message || 'URL upload failed'
       const details = e instanceof SmartlinksApiError ? e.errorResponse as Record<string, any> : undefined
@@ -232,9 +232,9 @@ export namespace assets {
   export async function getForCollection(
     collectionId: string,
     assetId: string
-  ): Promise<AssetResponse> {
+  ): Promise<Asset> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
-    return request<AssetResponse>(path)
+    return request<Asset>(path)
   }
 
   /**
@@ -251,9 +251,9 @@ export namespace assets {
   export async function listForCollection(
     collectionId: string,
     options: ListOptions = {}
-  ): Promise<ListResult<AssetResponse>> {
+  ): Promise<ListResult<Asset>> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AssetResponse>>(path)
+    return request<ListResult<Asset>>(path)
   }
 
   // Product-level
@@ -261,9 +261,9 @@ export namespace assets {
     collectionId: string,
     productId: string,
     assetId: string
-  ): Promise<AssetResponse> {
+  ): Promise<Asset> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset/${encodeURIComponent(assetId)}`
-    return request<AssetResponse>(path)
+    return request<Asset>(path)
   }
 
   /**
@@ -280,9 +280,9 @@ export namespace assets {
     collectionId: string,
     productId: string,
     options: ListOptions = {}
-  ): Promise<ListResult<AssetResponse>> {
+  ): Promise<ListResult<Asset>> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AssetResponse>>(path)
+    return request<ListResult<Asset>>(path)
   }
 
   // Proof-level
@@ -291,9 +291,9 @@ export namespace assets {
     productId: string,
     proofId: string,
     assetId: string
-  ): Promise<AssetResponse> {
+  ): Promise<Asset> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset/${encodeURIComponent(assetId)}`
-    return request<AssetResponse>(path)
+    return request<Asset>(path)
   }
 
   /**
@@ -312,9 +312,9 @@ export namespace assets {
     proofId: string,
     appId?: string,
     options: ListOptions = {}
-  ): Promise<ListResult<AssetResponse>> {
+  ): Promise<ListResult<Asset>> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/asset${listQuery({ appId, limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AssetResponse>>(path)
+    return request<ListResult<Asset>>(path)
   }
 
   /**
@@ -365,7 +365,7 @@ export namespace assets {
    * Replace the file of an existing asset. The previous file URL is snapshotted
    * into `versions[]` on the asset.
    */
-  export async function replaceFile(options: ReplaceAssetFileOptions): Promise<Asset> {
+  export async function replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset> {
     const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}/replace`
     const formData = new FormData()
     formData.append('file', options.file)
@@ -373,7 +373,7 @@ export namespace assets {
     if (options.onProgress && typeof window !== 'undefined' && !isProxyEnabled()) {
       const url = resolveApiUrl(path)
       const headers = getApiHeaders ? getApiHeaders() : {}
-      return new Promise<Asset>((resolve, reject) => {
+      return new Promise<AdminAsset>((resolve, reject) => {
         const xhr = new XMLHttpRequest()
         xhr.open('POST', url)
         for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value)
@@ -384,7 +384,7 @@ export namespace assets {
         }
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) {
-            try { resolve(JSON.parse(xhr.responseText) as Asset) } catch { reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN')) }
+            try { resolve(JSON.parse(xhr.responseText) as AdminAsset) } catch { reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN')) }
           } else {
             try { const e = JSON.parse(xhr.responseText); reject(new AssetUploadError(e?.message || `Replace failed (${xhr.status})`, mapStatusToUploadErrorCode(xhr.status, e?.code), e)) }
             catch { reject(new AssetUploadError(`Replace failed with status ${xhr.status}`, mapStatusToUploadErrorCode(xhr.status))) }
@@ -395,16 +395,16 @@ export namespace assets {
       })
     }
 
-    return post<Asset>(path, formData)
+    return post<AdminAsset>(path, formData)
   }
 
   /**
    * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
    * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
    */
-  export async function ensureAssetUrl(collectionId: string, assetId: string): Promise<Asset> {
+  export async function ensureAssetUrl(collectionId: string, assetId: string): Promise<AdminAsset> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`
-    return post<Asset>(path, {})
+    return post<AdminAsset>(path, {})
   }
 
   /**
@@ -433,8 +433,7 @@ export namespace assets {
    * ```typescript
    * const { tokenId, policy } = await assets.requestUploadToken({
    *   collectionId: 'my-collection',
-   *   appId: 'user-gallery',
-   *   contactId: contact.id,
+   *   appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own
    * })
    * const uploaded = await assets.publicUploadWithToken({
    *   collectionId: 'my-collection',
@@ -446,7 +445,6 @@ export namespace assets {
   export async function requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResponse> {
     const path = `/public/collection/${encodeURIComponent(options.collectionId)}/asset/token`
     const body: Record<string, any> = { appId: options.appId }
-    if (options.contactId) body.contactId = options.contactId
     if (options.productId) body.productId = options.productId
     if (options.proofId) body.proofId = options.proofId
     return post<UploadTokenResponse>(path, body)
@@ -678,12 +676,12 @@ export namespace assets {
   /** The business's own asset calls: every asset, any scope, with the admin route's extra fields. */
   export namespace admin {
     /** Upload a file as the business (the admin route). Takes what {@link upload} takes. */
-    export async function upload(options: UploadAssetOptions): Promise<Asset> {
+    export async function upload(options: UploadAssetOptions): Promise<AdminAsset> {
       return uploadVia(options, true)
     }
 
     /** Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes. */
-    export async function uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset> {
+    export async function uploadFromUrl(options: UploadFromUrlOptions): Promise<AdminAsset> {
       return uploadFromUrlVia(options, true)
     }
 
@@ -708,7 +706,7 @@ export namespace assets {
      * }
      * ```
      */
-    export async function list(options: AdminListAssetsOptions): Promise<ListResult<Asset>> {
+    export async function list(options: AdminListAssetsOptions): Promise<ListResult<AdminAsset>> {
       const qs = listQuery({
         productId: options.productId,
         proofId: options.proofId,
@@ -720,26 +718,27 @@ export namespace assets {
         cursor: options.cursor,
         // not a list word here: sent comma-joined, as the route reads it
         include: options.include && options.include.length ? options.include.join(',') : undefined,
+        status: Array.isArray(options.status) ? options.status.join(',') : options.status,
       })
       const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`
-      return request<ListResult<Asset>>(path)
+      return request<ListResult<AdminAsset>>(path)
     }
 
     /**
      * Get a single asset by ID (admin).
      */
-    export async function get(collectionId: string, assetId: string): Promise<Asset> {
+    export async function get(collectionId: string, assetId: string): Promise<AdminAsset> {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
-      return request<Asset>(path)
+      return request<AdminAsset>(path)
     }
 
     /**
      * Update asset metadata (admin). Use `replaceFile` to swap the file.
      */
-    export async function update(options: UpdateAssetOptions): Promise<Asset> {
+    export async function update(options: UpdateAssetOptions): Promise<AdminAsset> {
       const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
       const { collectionId: _c, assetId: _a, ...body } = options
-      return put<Asset>(path, body)
+      return put<AdminAsset>(path, body)
     }
 
     /**
@@ -755,11 +754,30 @@ export namespace assets {
     }
 
     /**
+     * Approve a public upload that is waiting for review: it shows in public lists from now on, and its
+     * asset address works again. A decision can be changed later. An asset that was never under review
+     * answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
+     */
+    export async function approve(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+      const path = `/admin/collection/${encodeURIComponent(params.collectionId)}/asset/${encodeURIComponent(assetId)}/approve`
+      return post<AdminAsset>(path, {})
+    }
+
+    /**
+     * Reject a public upload that is waiting for review: it stays out of public lists and its asset address
+     * is withdrawn. Its file's versioned `url` still works for anyone who has it.
+     */
+    export async function reject(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
+      const path = `/admin/collection/${encodeURIComponent(params.collectionId)}/asset/${encodeURIComponent(assetId)}/reject`
+      return post<AdminAsset>(path, {})
+    }
+
+    /**
      * Restore a soft-deleted asset (clears `deletedAt`).
      */
-    export async function restore(collectionId: string, assetId: string): Promise<Asset> {
+    export async function restore(collectionId: string, assetId: string): Promise<AdminAsset> {
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
-      return post<Asset>(path, {})
+      return post<AdminAsset>(path, {})
     }
   }
 

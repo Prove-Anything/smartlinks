@@ -72,6 +72,10 @@ export function breachesOf(surface) {
     const t = f.returns && (checker.getAwaitedType ? checker.getAwaitedType(f.returns) : f.returns)
     return t || null
   }
+  // A caller's own type (`getConfig<T>`): TypeScript can't compare `T` with `Public<T>` until `T` is known, so
+  // those are checked by the type tests instead.
+  const generic = (t, depth = 0) => depth < 6 && !!t && (!!(t.flags & ts.TypeFlags.Instantiable) ||
+    [...(t.aliasTypeArguments || []), ...(t.types || []), ...((t.flags & ts.TypeFlags.Object) && t.objectFlags & ts.ObjectFlags.Reference ? checker.getTypeArguments(t) : [])].some((x) => generic(x, depth + 1)))
   for (const f of functions) {
     const m = /^(.*)\.admin\.(\w+)$/.exec(f.path)
     const pub = m && byPath.get(`${m[1]}.${m[2]}`)
@@ -81,13 +85,15 @@ export function breachesOf(surface) {
     const as = checker.typeToString(a), ps = checker.typeToString(p)
     if (as === ps) {
       if (!/^(void|any|unknown|Deleted|T)$/.test(as)) out.push({ rule: 'admin-same-type', name: f.path, detail: `both ${as}` })
-    } else if (checker.isTypeAssignableTo && !checker.isTypeAssignableTo(a, p)) {
+    } else if (!generic(a) && !generic(p) && checker.isTypeAssignableTo && !checker.isTypeAssignableTo(a, p)) {
       out.push({ rule: 'admin-not-extension', name: f.path, detail: `${as} is not a ${ps}` })
     }
   }
   for (const t of types.values()) {
     const d = t.decls[0]
-    if (/^Admin[A-Z]/.test(t.name) && d && ts.isInterfaceDeclaration(d) && !d.members.length) out.push({ rule: 'admin-adds-nothing', name: t.name, detail: t.file })
+    // An admin type may add only what a second base brings (`AdminAppRecord extends AppRecord, AdminAppObject {}`).
+    const bases = d && ts.isInterfaceDeclaration(d) ? (d.heritageClauses || []).flatMap((h) => h.types).length : 0
+    if (/^Admin[A-Z]/.test(t.name) && d && ts.isInterfaceDeclaration(d) && !d.members.length && bases < 2) out.push({ rule: 'admin-adds-nothing', name: t.name, detail: t.file })
   }
   return out
 }

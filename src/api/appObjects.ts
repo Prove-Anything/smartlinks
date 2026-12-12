@@ -6,6 +6,11 @@ import { request, post, patch, del, put } from '../http'
 import { listQuery } from '../list'
 import type {
   AppCase,
+  AdminAppCase,
+  AdminAppThread,
+  AdminAppRecord,
+  AdminMatchResult,
+  AdminResolveAllResult,
   CreateCaseInput,
   UpdateCaseInput,
   AppendHistoryInput,
@@ -142,9 +147,9 @@ export namespace cases {
     return _create(false, collectionId, appId, input)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase> {
     const path = basePath(collectionId, appId, admin)
-    return post<AppCase>(path, input)
+    return post<AdminAppCase>(path, input)
   }
 
   /**
@@ -176,9 +181,9 @@ export namespace cases {
     return _list(false, collectionId, appId, params)
   }
 
-  async function _list(admin: boolean, collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AdminAppCase>> {
     const path = basePath(collectionId, appId, admin)
-    return request<ListResult<AppCase>>(`${path}${appListQuery(params)}`)
+    return request<ListResult<AdminAppCase>>(`${path}${appListQuery(params)}`)
   }
 
   /**
@@ -189,9 +194,9 @@ export namespace cases {
     return _get(false, collectionId, appId, caseId)
   }
 
-  async function _get(admin: boolean, collectionId: string, appId: string, caseId: string): Promise<AppCase> {
+  async function _get(admin: boolean, collectionId: string, appId: string, caseId: string): Promise<AdminAppCase> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
-    return request<AppCase>(path)
+    return request<AdminAppCase>(path)
   }
 
   /**
@@ -203,9 +208,9 @@ export namespace cases {
     return _update(false, collectionId, appId, caseId, input)
   }
 
-  async function _update(admin: boolean, collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
+  async function _update(admin: boolean, collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AdminAppCase> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(caseId)}`
-    return patch<AppCase>(path, input)
+    return patch<AdminAppCase>(path, input)
   }
 
   /**
@@ -281,22 +286,22 @@ export namespace cases {
    */
   export namespace admin {
     /** {@link cases.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase> {
+    export async function create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase> {
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link cases.list} through the admin route. */
-    export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>> {
+    export async function list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AdminAppCase>> {
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link cases.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, caseId: string): Promise<AppCase> {
+    export async function get(collectionId: string, appId: string, caseId: string): Promise<AdminAppCase> {
       return _get(true, collectionId, appId, caseId)
     }
 
     /** {@link cases.update} through the admin route. */
-    export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase> {
+    export async function update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AdminAppCase> {
       return _update(true, collectionId, appId, caseId, input)
     }
   }
@@ -333,9 +338,9 @@ export namespace threads {
     return _create(false, collectionId, appId, input)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread> {
     const path = basePath(collectionId, appId, admin)
-    return post<AppThread>(path, input)
+    return post<AdminAppThread>(path, input)
   }
 
   /**
@@ -367,9 +372,9 @@ export namespace threads {
     return _list(false, collectionId, appId, params)
   }
 
-  async function _list(admin: boolean, collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AdminAppThread>> {
     const path = basePath(collectionId, appId, admin)
-    return request<ListResult<AppThread>>(`${path}${appListQuery(params)}`)
+    return request<ListResult<AdminAppThread>>(`${path}${appListQuery(params)}`)
   }
 
   /**
@@ -380,9 +385,9 @@ export namespace threads {
     return _get(false, collectionId, appId, threadId)
   }
 
-  async function _get(admin: boolean, collectionId: string, appId: string, threadId: string): Promise<AppThread> {
+  async function _get(admin: boolean, collectionId: string, appId: string, threadId: string): Promise<AdminAppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
-    return request<AppThread>(path)
+    return request<AdminAppThread>(path)
   }
 
   /**
@@ -394,9 +399,9 @@ export namespace threads {
     return _update(false, collectionId, appId, threadId, input)
   }
 
-  async function _update(admin: boolean, collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
+  async function _update(admin: boolean, collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AdminAppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}`
-    return patch<AppThread>(path, input)
+    return patch<AdminAppThread>(path, input)
   }
 
   /**
@@ -421,9 +426,9 @@ export namespace threads {
     return _reply(false, collectionId, appId, threadId, input)
   }
 
-  async function _reply(admin: boolean, collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
+  async function _reply(admin: boolean, collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply`
-    return post<AppThread>(path, input)
+    return post<AdminAppThread>(path, input)
   }
 
   /**
@@ -460,27 +465,27 @@ export namespace threads {
    */
   export namespace admin {
     /** {@link threads.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread> {
+    export async function create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread> {
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link threads.list} through the admin route. */
-    export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>> {
+    export async function list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AdminAppThread>> {
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link threads.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, threadId: string): Promise<AppThread> {
+    export async function get(collectionId: string, appId: string, threadId: string): Promise<AdminAppThread> {
       return _get(true, collectionId, appId, threadId)
     }
 
     /** {@link threads.update} through the admin route. */
-    export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread> {
+    export async function update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AdminAppThread> {
       return _update(true, collectionId, appId, threadId, input)
     }
 
     /** {@link threads.reply} through the admin route. */
-    export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread> {
+    export async function reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread> {
       return _reply(true, collectionId, appId, threadId, input)
     }
   }
@@ -526,9 +531,9 @@ export namespace records {
     return _create(false, collectionId, appId, input)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateRecordInput): Promise<CreateRecordResponse> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateRecordInput): Promise<AdminAppRecord> {
     const path = basePath(collectionId, appId, admin)
-    return post<CreateRecordResponse>(path, input)
+    return post<AdminAppRecord>(path, input)
   }
 
   /**
@@ -608,9 +613,9 @@ export namespace records {
     return _list(false, collectionId, appId, params)
   }
 
-  async function _list(admin: boolean, collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AppRecord>> {
+  async function _list(admin: boolean, collectionId: string, appId: string, params?: RecordListQueryParams): Promise<ListResult<AdminAppRecord>> {
     const path = basePath(collectionId, appId, admin)
-    return request<ListResult<AppRecord>>(`${path}${appListQuery(params)}`)
+    return request<ListResult<AdminAppRecord>>(`${path}${appListQuery(params)}`)
   }
 
   /**
@@ -623,9 +628,9 @@ export namespace records {
     return _get(false, collectionId, appId, recordId)
   }
 
-  async function _get(admin: boolean, collectionId: string, appId: string, recordId: string): Promise<AppRecord> {
+  async function _get(admin: boolean, collectionId: string, appId: string, recordId: string): Promise<AdminAppRecord> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
-    return request<AppRecord>(path)
+    return request<AdminAppRecord>(path)
   }
 
   /**
@@ -639,9 +644,9 @@ export namespace records {
     return _update(false, collectionId, appId, recordId, input)
   }
 
-  async function _update(admin: boolean, collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AppRecord> {
+  async function _update(admin: boolean, collectionId: string, appId: string, recordId: string, input: UpdateRecordInput): Promise<AdminAppRecord> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(recordId)}`
-    return patch<AppRecord>(path, input)
+    return patch<AdminAppRecord>(path, input)
   }
 
   /**
@@ -785,9 +790,9 @@ export namespace records {
     return _match(false, collectionId, appId, input)
   }
 
-  async function _match(admin: boolean, collectionId: string, appId: string, input: MatchRecordsInput): Promise<MatchResult> {
+  async function _match(admin: boolean, collectionId: string, appId: string, input: MatchRecordsInput): Promise<AdminMatchResult> {
     const path = `${basePath(collectionId, appId, admin)}/match`
-    return post<MatchResult>(path, input)
+    return post<AdminMatchResult>(path, input)
   }
 
   /**
@@ -873,9 +878,9 @@ export namespace records {
     return _resolveAll(false, collectionId, appId, input)
   }
 
-  async function _resolveAll(admin: boolean, collectionId: string, appId: string, input: ResolveAllParams): Promise<ResolveAllResult> {
+  async function _resolveAll(admin: boolean, collectionId: string, appId: string, input: ResolveAllParams): Promise<AdminResolveAllResult> {
     const path = `${basePath(collectionId, appId, admin)}/resolve-all`
-    return post<ResolveAllResult>(path, input)
+    return post<AdminResolveAllResult>(path, input)
   }
 
   /**
@@ -897,42 +902,42 @@ export namespace records {
    */
   export namespace admin {
     /** {@link records.create} through the admin route. */
-    export async function create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse> {
+    export async function create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<AdminAppRecord> {
       checkArgs("app.records.admin.create({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...input } = params
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link records.list} through the admin route. */
-    export async function list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>> {
+    export async function list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AdminAppRecord>> {
       checkArgs("app.records.admin.list({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...params } = named
       return _list(true, collectionId, appId, params)
     }
 
     /** {@link records.get} through the admin route. */
-    export async function get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord> {
+    export async function get(recordId: string, params: { collectionId: string; appId: string }): Promise<AdminAppRecord> {
       checkArgs("app.records.admin.get(recordId, { collectionId, appId })", arguments, true)
       const { collectionId, appId } = params
       return _get(true, collectionId, appId, recordId)
     }
 
     /** {@link records.update} through the admin route. */
-    export async function update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AppRecord> {
+    export async function update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AdminAppRecord> {
       checkArgs("app.records.admin.update(recordId, { collectionId, appId, … })", arguments, true)
       const { collectionId, appId, ...input } = params
       return _update(true, collectionId, appId, recordId, input)
     }
 
     /** {@link records.match} through the admin route. */
-    export async function match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult> {
+    export async function match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<AdminMatchResult> {
       checkArgs("app.records.admin.match({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...input } = params
       return _match(true, collectionId, appId, input)
     }
 
     /** {@link records.resolveAll} through the admin route. */
-    export async function resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult> {
+    export async function resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<AdminResolveAllResult> {
       checkArgs("app.records.admin.resolveAll({ collectionId, appId, … })", arguments, false)
       const { collectionId, appId, ...input } = params
       return _resolveAll(true, collectionId, appId, input)

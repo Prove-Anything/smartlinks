@@ -36,8 +36,6 @@ export interface Asset {
   id: string
   /** Owning collection */
   collectionId: string
-  /** Alias for collectionId (compat) */
-  site: string
   /** Set when scoped to a product */
   productId: string | null
   /** Set when scoped to a proof (ledger entry) */
@@ -101,15 +99,6 @@ export interface Asset {
   /** Previous file versions, populated by replace */
   versions: AssetVersion[]
 
-  // Upload provenance
-  /** Firebase UID of admin uploader */
-  uploadedBy: string | null
-  /** Contact ID for public/token uploads */
-  uploaderContactId: string | null
-  /** Upload token used for public uploads */
-  uploadTokenId: string | null
-  uploaderIp: string | null
-
   // Files (see `files`)
   /** `temporary` files are removed at `expiresAt` and stay out of asset lists. Default `permanent`. */
   retention?: 'permanent' | 'temporary'
@@ -125,14 +114,23 @@ export interface Asset {
   variant?: string | null
 
   // Lifecycle
-  status: 'active' | 'pending_review' | 'deleted'
+  status: AssetStatus
   createdAt: string
   updatedAt: string
   deletedAt: string | null
 }
 
-// Backwards compatibility alias
-export type AssetResponse = Asset
+/** An asset as the business sees it (`assets.admin.*`): the public asset, plus who uploaded it. */
+export interface AdminAsset extends Asset {
+  /** User id of the admin who uploaded it. */
+  uploadedBy: string | null
+  /** Contact id, for a public or token upload. */
+  uploaderContactId: string | null
+  /** The upload token used, for a public upload. */
+  uploadTokenId: string | null
+  /** Address it was uploaded from. */
+  uploaderIp: string | null
+}
 
 // ---------------------------------------------------------------------------
 // Admin upload / list / get / remove options (legacy scope-based interface)
@@ -221,6 +219,12 @@ export interface RemoveAssetOptions {
 // Admin asset management — flat collection-scoped options
 // ---------------------------------------------------------------------------
 
+/**
+ * Where an asset stands. A public upload to an app that needs review starts `pending_review` and stays out of
+ * public lists until the business approves it (`assets.admin.approve`) or rejects it (`assets.admin.reject`).
+ */
+export type AssetStatus = 'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted'
+
 export interface AdminListAssetsOptions extends ListOptions {
   collectionId: string
   productId?: string
@@ -236,6 +240,8 @@ export interface AdminListAssetsOptions extends ListOptions {
    * extracted from another file). Lists show only what people put there unless asked.
    */
   include?: Array<'temporary' | 'derived'>
+  /** Only assets in this state, or one of these: `'pending_review'` lists the uploads waiting for a decision. */
+  status?: AssetStatus | AssetStatus[]
 }
 
 export interface UpdateAssetOptions {
@@ -296,8 +302,6 @@ export interface RequestUploadTokenOptions {
    * Resolved from `sites/{collectionId}/apps/{appId}`.
    */
   appId: string
-  /** Required when the app policy requireLevel is 'contact' */
-  contactId?: string
   productId?: string
   proofId?: string
 }

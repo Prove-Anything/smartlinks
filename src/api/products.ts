@@ -7,26 +7,27 @@ import {
   ProductCreateRequest,
   ProductQueryMeta,
   ProductQueryRequest,
-  ProductResponse,
+  Product,
+  AdminProduct,
   ProductUpdateRequest,
 } from "../types/product"
-import type { AssetResponse } from "../types/asset"
+import type { Asset, AdminAsset } from "../types/asset"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
 
 export namespace products {
-  export async function get(productId: string, params: { collectionId: string }): Promise<ProductResponse> {
+  export async function get(productId: string, params: { collectionId: string }): Promise<Product> {
     checkArgs("products.get(productId, { collectionId })", arguments, true)
     const { collectionId } = params
     return _get(false, collectionId, productId)
   }
 
-  async function _get(admin: boolean, collectionId: string, productId: string): Promise<ProductResponse> {
+  async function _get(admin: boolean, collectionId: string, productId: string): Promise<AdminProduct> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`
-    return request<ProductResponse>(path)
+    return request<AdminProduct>(path)
   }
 
   /**
@@ -49,33 +50,33 @@ export namespace products {
    * const { items } = await products.admin.list({ collectionId, expand: ['facets'] })
    * ```
    */
-  export async function list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<ProductResponse>> {
+  export async function list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<Product>> {
     checkArgs("products.list({ collectionId, … })", arguments, false)
     const { collectionId, ...options } = params
     return _list(false, collectionId, options)
   }
 
-  async function _list(admin: boolean, collectionId: string, options: ListOptions & { expand?: Array<'facets'> } = {}): Promise<ListResult<ProductResponse>> {
+  async function _list(admin: boolean, collectionId: string, options: ListOptions & { expand?: Array<'facets'> } = {}): Promise<ListResult<AdminProduct>> {
     const base = admin ? '/admin' : '/public'
     const qs = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand })
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products${qs}`
-    return request<ListResult<ProductResponse>>(path)
+    return request<ListResult<AdminProduct>>(path)
   }
 
   export async function create(params: { collectionId: string } & ProductCreateRequest
-  ): Promise<ProductResponse> {
+  ): Promise<AdminProduct> {
     checkArgs("products.create({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products`
-    return post<ProductResponse>(path, data)
+    return post<AdminProduct>(path, data)
   }
 
   export async function update(productId: string, params: { collectionId: string } & ProductUpdateRequest
-  ): Promise<ProductResponse> {
+  ): Promise<AdminProduct> {
     checkArgs("products.update(productId, { collectionId, … })", arguments, true)
     const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`
-    return put<ProductResponse>(path, data)
+    return put<AdminProduct>(path, data)
   }
 
   export async function remove(productId: string, params: { collectionId: string }
@@ -122,16 +123,16 @@ export namespace products {
    * await products.admin.query({ collectionId, q: 'cabernet' })
    * ```
    */
-  export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+  export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<Product> & { meta?: ProductQueryMeta }> {
     checkArgs("products.query({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     return _query(false, collectionId, body)
   }
 
-  async function _query(admin: boolean, collectionId: string, body: ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+  async function _query(admin: boolean, collectionId: string, body: ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/query`
-    return post<ListResult<ProductResponse> & { meta?: ProductQueryMeta }>(path, body)
+    return post<ListResult<AdminProduct> & { meta?: ProductQueryMeta }>(path, body)
   }
 
   /**
@@ -170,11 +171,11 @@ export namespace products {
   }
 
   export async function clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }
-  ): Promise<ProductResponse> {
+  ): Promise<AdminProduct> {
     checkArgs("products.clone(productId, { collectionId, data })", arguments, true)
     const { collectionId, data: body = {} } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/clone`
-    return post<ProductResponse>(path, body)
+    return post<AdminProduct>(path, body)
   }
 
   /**
@@ -191,16 +192,16 @@ export namespace products {
    * }
    * ```
    */
-  export async function listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AssetResponse>> {
+  export async function listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<Asset>> {
     checkArgs("products.listAssets({ collectionId, productId, … })", arguments, false)
     const { collectionId, productId, ...options } = params
     return _listAssets(false, collectionId, productId, options)
   }
 
-  async function _listAssets(admin: boolean, collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AssetResponse>> {
+  async function _listAssets(admin: boolean, collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AdminAsset>> {
     const base = admin ? '/admin' : '/public'
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AssetResponse>>(path)
+    return request<ListResult<AdminAsset>>(path)
   }
 
   export async function createClaimWindow(params: { collectionId: string; productId: string; data: Record<string, JsonValue> }
@@ -220,11 +221,11 @@ export namespace products {
   }
 
   export async function refresh(productId: string, params: { collectionId: string }
-  ): Promise<ProductResponse> {
+  ): Promise<AdminProduct> {
     checkArgs("products.refresh(productId, { collectionId })", arguments, true)
     const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/refresh`
-    return request<ProductResponse>(path)
+    return request<AdminProduct>(path)
   }
 
   export async function listSerials(params: { collectionId: string; productId: string; startIndex?: number; count?: number }
@@ -269,28 +270,28 @@ export namespace products {
    */
   export namespace admin {
     /** {@link products.get} through the admin route. */
-    export async function get(productId: string, params: { collectionId: string }): Promise<ProductResponse> {
+    export async function get(productId: string, params: { collectionId: string }): Promise<AdminProduct> {
       checkArgs("products.admin.get(productId, { collectionId })", arguments, true)
       const { collectionId } = params
       return _get(true, collectionId, productId)
     }
 
     /** {@link products.list} through the admin route. */
-    export async function list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<ProductResponse>> {
+    export async function list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<AdminProduct>> {
       checkArgs("products.admin.list({ collectionId, … })", arguments, false)
       const { collectionId, ...options } = params
       return _list(true, collectionId, options)
     }
 
     /** {@link products.query} through the admin route. */
-    export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<ProductResponse> & { meta?: ProductQueryMeta }> {
+    export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }> {
       checkArgs("products.admin.query({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       return _query(true, collectionId, body)
     }
 
     /** {@link products.listAssets} through the admin route. */
-    export async function listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AssetResponse>> {
+    export async function listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminAsset>> {
       checkArgs("products.admin.listAssets({ collectionId, productId, … })", arguments, false)
       const { collectionId, productId, ...options } = params
       return _listAssets(true, collectionId, productId, options)

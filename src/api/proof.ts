@@ -1,7 +1,7 @@
 // src/api/proof.ts
 import { request, post, put, del } from "../http"
 import {
-  ProofResponse, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest,
+  Proof, AdminProof, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest,
   ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult,
   ProofTransfer, TransferProofOptions, TransferProofResult,
   AcceptTransferOptions, CancelTransferOptions, ProofFindQuery,
@@ -57,15 +57,15 @@ export namespace proofs {
    * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
    * Both public and admin endpoints now include productId in the path.
    */
-  export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
+  export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<Proof> {
     return _get(false, collectionId, productId, proofId, include)
   }
 
-  async function _get(admin: boolean, collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
+  async function _get(admin: boolean, collectionId: string, productId: string, proofId: string, include?: string[]): Promise<AdminProof> {
     const base = admin ? '/admin' : '/public'
     const qp = include && include.length ? `?include=${encodeURIComponent(include.join(','))}` : ''
     const path = `${base}/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}${qp}`
-    return request<ProofResponse>(path)
+    return request<AdminProof>(path)
   }
 
   /**
@@ -86,10 +86,10 @@ export namespace proofs {
   export async function list(
     collectionId: string,
     options: ListOptions & { expand?: Array<'product'> } = {}
-  ): Promise<ListResult<ProofResponse>> {
+  ): Promise<ListResult<Proof>> {
     const qp = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/proof${qp}`
-    return request<ListResult<ProofResponse>>(path)
+    return request<ListResult<Proof>>(path)
   }
 
   // -------------------- Admin functions (legacy parity) --------------------
@@ -116,9 +116,9 @@ export namespace proofs {
     collectionId: string,
     productId: string,
     request: ProofCreateRequest
-  ): Promise<ProofResponse> {
+  ): Promise<AdminProof> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof`
-    return post<ProofResponse>(path, request)
+    return post<AdminProof>(path, request)
   }
 
   /**
@@ -139,9 +139,9 @@ export namespace proofs {
     productId: string,
     proofId: string,
     values: ProofUpdateRequest
-  ): Promise<ProofResponse> {
+  ): Promise<AdminProof> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
-    return put<ProofResponse>(path, values)
+    return put<AdminProof>(path, values)
   }
 
   /**
@@ -169,9 +169,9 @@ export namespace proofs {
     productId: string,
     proofId: string,
     values: ProofValuesUpdateRequest
-  ): Promise<ProofResponse> {
+  ): Promise<Proof> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/values`
-    return put<ProofResponse>(path, values)
+    return put<Proof>(path, values)
   }
 
 
@@ -184,9 +184,9 @@ export namespace proofs {
     productId: string,
     proofId: string,
     values: ProofClaimRequest
-  ): Promise<ProofResponse> {
+  ): Promise<Proof> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/claim`
-    return put<ProofResponse>(path, values)
+    return put<Proof>(path, values)
   }
 
   /**
@@ -209,9 +209,9 @@ export namespace proofs {
     collectionId: string,
     productId: string,
     values?: ProofClaimRequest
-  ): Promise<ProofResponse> {
+  ): Promise<Proof> {
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/claim`
-    return put<ProofResponse>(path, values || {})
+    return put<Proof>(path, values || {})
   }  
 
   /**
@@ -243,9 +243,9 @@ export namespace proofs {
     collectionId: string,
     userId: string,
     options: ListOptions = {}
-  ): Promise<ListResult<ProofResponse>> {
+  ): Promise<ListResult<AdminProof>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<ProofResponse>>(path)
+    return request<ListResult<AdminProof>>(path)
   }
 
   /**
@@ -264,9 +264,9 @@ export namespace proofs {
     collectionId: string,
     productId: string,
     options: ListOptions = {}
-  ): Promise<ListResult<ProofResponse>> {
+  ): Promise<ListResult<AdminProof>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<ProofResponse>>(path)
+    return request<ListResult<AdminProof>>(path)
   }
 
   /**
@@ -285,9 +285,9 @@ export namespace proofs {
     collectionId: string,
     productId: string,
     query: ProofFindQuery = {}
-  ): Promise<ListResult<ProofResponse>> {
+  ): Promise<ListResult<AdminProof>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/find`
-    return post<ListResult<ProofResponse>>(path, query)
+    return post<ListResult<AdminProof>>(path, query)
   }
 
   /**
@@ -309,9 +309,9 @@ export namespace proofs {
     productId: string,
     batchId: string,
     options: ListOptions = {}
-  ): Promise<ListResult<ProofResponse>> {
+  ): Promise<ListResult<AdminProof>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<ProofResponse>>(path)
+    return request<ListResult<AdminProof>>(path)
   }
 
   /**
@@ -353,9 +353,9 @@ export namespace proofs {
     proofId: string,
     /** The destination product ID */
     data: { targetProductId: string }
-  ): Promise<ProofResponse> {
+  ): Promise<AdminProof> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`
-    return post<ProofResponse>(path, data)
+    return post<AdminProof>(path, data)
   }
 
   // ---------------------------------------------------------------------------
@@ -495,8 +495,8 @@ export namespace proofs {
     productId: string,
     proofId: string,
     options: AcceptTransferOptions = {}
-  ): Promise<{ ok: boolean; proof: ProofResponse }> {
-    return post<{ ok: boolean; proof: ProofResponse }>(`${transferBase(collectionId, productId, proofId)}/accept`, { ...options })
+  ): Promise<{ ok: boolean; proof: Proof }> {
+    return post<{ ok: boolean; proof: Proof }>(`${transferBase(collectionId, productId, proofId)}/accept`, { ...options })
   }
 
   /** Cancel a pending push transfer (current owner / collection admin only). */
@@ -527,7 +527,7 @@ export namespace proofs {
    */
   export namespace admin {
     /** {@link proofs.get} through the admin route. */
-    export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse> {
+    export async function get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<AdminProof> {
       return _get(true, collectionId, productId, proofId, include)
     }
   }

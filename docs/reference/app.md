@@ -53,14 +53,14 @@
 ### app.cases.admin
 
 - `app.cases.admin.create`: {@link cases.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AppCase>`
+  `create(collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase>`
 - `app.cases.admin.list`: {@link cases.list} through the admin route.
-  `list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AppCase>>`
+  `list(collectionId: string, appId: string, params?: CaseListQueryParams): Promise<ListResult<AdminAppCase>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.cases.admin.get`: {@link cases.get} through the admin route.
-  `get(collectionId: string, appId: string, caseId: string): Promise<AppCase>`
+  `get(collectionId: string, appId: string, caseId: string): Promise<AdminAppCase>`
 - `app.cases.admin.update`: {@link cases.update} through the admin route.
-  `update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AppCase>`
+  `update(collectionId: string, appId: string, caseId: string, input: UpdateCaseInput): Promise<AdminAppCase>`
 
 ### app.threads
 
@@ -90,16 +90,16 @@
 ### app.threads.admin
 
 - `app.threads.admin.create`: {@link threads.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AppThread>`
+  `create(collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.list`: {@link threads.list} through the admin route.
-  `list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AppThread>>`
+  `list(collectionId: string, appId: string, params?: ThreadListQueryParams): Promise<ListResult<AdminAppThread>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.threads.admin.get`: {@link threads.get} through the admin route.
-  `get(collectionId: string, appId: string, threadId: string): Promise<AppThread>`
+  `get(collectionId: string, appId: string, threadId: string): Promise<AdminAppThread>`
 - `app.threads.admin.update`: {@link threads.update} through the admin route.
-  `update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AppThread>`
+  `update(collectionId: string, appId: string, threadId: string, input: UpdateThreadInput): Promise<AdminAppThread>`
 - `app.threads.admin.reply`: {@link threads.reply} through the admin route.
-  `reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AppThread>`
+  `reply(collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread>`
 
 ### app.records
 
@@ -147,20 +147,90 @@
 ### app.records.admin
 
 - `app.records.admin.create`: {@link records.create} through the admin route.
-  `create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse>`
+  `create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<AdminAppRecord>`
 - `app.records.admin.list`: {@link records.list} through the admin route.
-  `list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>>`
+  `list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AdminAppRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.records.admin.get`: {@link records.get} through the admin route.
-  `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
+  `get(recordId: string, params: { collectionId: string; appId: string }): Promise<AdminAppRecord>`
 - `app.records.admin.update`: {@link records.update} through the admin route.
-  `update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AppRecord>`
+  `update(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput): Promise<AdminAppRecord>`
 - `app.records.admin.match`: {@link records.match} through the admin route.
-  `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult>`
+  `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<AdminMatchResult>`
 - `app.records.admin.resolveAll`: {@link records.resolveAll} through the admin route.
-  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult>`
+  `resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<AdminResolveAllResult>`
 
 ## Types
+
+### AdminAppCase
+A case as the business sees it (`app.cases.admin.*`).
+
+```ts
+interface AdminAppCase extends AppCase, AdminAppObject {
+    assignedTo: string | null;
+}
+```
+
+### AdminAppObject
+What the business gets on top, on an `.admin` read of any app object.
+
+```ts
+interface AdminAppObject {
+    orgId: string;
+    admin: Record<string, unknown>;
+}
+```
+
+### AdminAppRecord
+A record as the business sees it (`app.records.admin.*`).
+
+```ts
+interface AdminAppRecord extends AppRecord, AdminAppObject {
+}
+```
+
+### AdminAppThread
+A thread as the business sees it (`app.threads.admin.*`).
+
+```ts
+interface AdminAppThread extends AppThread, AdminAppObject {
+}
+```
+
+### AdminMatchEntry
+One matched record, as the business sees it.
+
+```ts
+interface AdminMatchEntry extends MatchEntry, AdminAppObject {
+}
+```
+
+### AdminMatchResult
+`app.records.admin.match`: the matched records as the business sees them.
+
+```ts
+interface AdminMatchResult extends MatchResult {
+    items: AdminMatchEntry[];
+}
+```
+
+### AdminResolveAllEntry
+One applicable record, as the business sees it.
+
+```ts
+interface AdminResolveAllEntry extends ResolveAllEntry {
+    record: AdminAppRecord;
+}
+```
+
+### AdminResolveAllResult
+`app.records.admin.resolveAll`: every applicable record, as the business sees it.
+
+```ts
+interface AdminResolveAllResult extends ResolveAllResult {
+    items: AdminResolveAllEntry[];
+}
+```
 
 ### AggregateRequest
 Request body for aggregate endpoints
@@ -227,27 +297,32 @@ interface AggregateResponse {
 App Case object
 
 ```ts
-interface AppCase {
+interface AppCase extends AppObject {
+    ref: string | null;
+    status: string;
+    priority?: number | null;
+    category: string | null;
+    closedAt: string | null;
+}
+```
+
+### AppObject
+What every app object (a case, a thread, a record) carries, as a public read gives it.
+
+```ts
+interface AppObject {
     id: string;
-    orgId: string;
     collectionId: string;
     appId: string;
     visibility: Visibility;
-    ref: string | null;
-    status: string;
-    priority: number | null;
-    category: string | null;
-    assignedTo: string | null;
     productId: string | null;
-    proofId: string | null;
-    contactId: string | null;
+    proofId?: string | null;
+    contactId?: string | null;
     createdAt: string;
     updatedAt: string;
-    closedAt: string | null;
     deletedAt: string | null;
     data: Record<string, unknown>;
-    owner: Record<string, unknown>;
-    admin: Record<string, unknown>;
+    owner?: Record<string, unknown>;
 }
 ```
 
@@ -308,12 +383,7 @@ type AppOptionsResponse = {
 App Record object
 
 ```ts
-interface AppRecord {
-    id: string;
-    orgId: string;
-    collectionId: string;
-    appId: string;
-    visibility: Visibility;
+interface AppRecord extends AppObject {
     recordType: string | null;
     ref: string | null;
     scopeType: string | null;
@@ -322,26 +392,17 @@ interface AppRecord {
     customIdNormalized: string | null;
     sourceSystem: string | null;
     status: string | null;
-    productId: string | null;
     variantId: string | null;
     batchId: string | null;
-    proofId: string | null;
-    contactId: string | null;
     authorId: string | null;
     authorType: string;
     parentType: string | null;
     parentId: string | null;
-    createdAt: string;
-    updatedAt: string;
     startsAt: string | null;
     expiresAt: string | null;
-    deletedAt: string | null;
     specificity: number;
     facetRule: FacetRule | null;
     singletonKey: string | null;
-    data: Record<string, unknown>;
-    owner: Record<string, unknown>;
-    admin: Record<string, unknown>;
     metadata: Record<string, unknown> | null;
 }
 ```
@@ -350,33 +411,19 @@ interface AppRecord {
 App Thread object
 
 ```ts
-interface AppThread {
-    id: string;
-    orgId: string;
-    collectionId: string;
-    appId: string;
-    visibility: Visibility;
+interface AppThread extends AppObject {
     slug: string | null;
     title: string | null;
     status: string;
-    authorId: string | null;
+    authorId?: string | null;
     authorType: string;
-    productId: string | null;
-    proofId: string | null;
-    contactId: string | null;
     parentType: string | null;
     parentId: string | null;
     replyCount: number;
     lastReplyAt: string | null;
-    createdAt: string;
-    updatedAt: string;
-    deletedAt: string | null;
     body: Record<string, unknown>;
     replies: ReplyEntry[];
     tags: string[];
-    data: Record<string, unknown>;
-    owner: Record<string, unknown>;
-    admin: Record<string, unknown>;
 }
 ```
 

@@ -1,7 +1,9 @@
 // src/api/collection.ts
 import { request, post, put, del } from "../http"
 import {
-  CollectionResponse,
+  Collection,
+  AdminCollection,
+  AdminSettingsGroup,
   CollectionCreateRequest,
   CollectionUpdateRequest,
   AppsConfigResponse,
@@ -39,14 +41,14 @@ export namespace collections {
    * @returns Promise resolving to a CollectionResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function get(collectionId: string): Promise<CollectionResponse> {
+  export async function get(collectionId: string): Promise<Collection> {
     return _get(false, collectionId)
   }
 
-  async function _get(admin: boolean, collectionId: string): Promise<CollectionResponse> {
+  async function _get(admin: boolean, collectionId: string): Promise<AdminCollection> {
     const base = admin ? '/admin/collection' : '/public/collection';
     const path = `${base}/${encodeURIComponent(collectionId)}`;
-    return request<CollectionResponse>(path);
+    return request<AdminCollection>(path);
   }
 
   /**
@@ -64,8 +66,8 @@ export namespace collections {
    * while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(options: ListOptions = {}): Promise<ListResult<CollectionResponse>> {
-    return request<ListResult<CollectionResponse>>(`/admin/collection${listQuery(options)}`);
+  export async function list(options: ListOptions = {}): Promise<ListResult<AdminCollection>> {
+    return request<ListResult<AdminCollection>>(`/admin/collection${listQuery(options)}`);
   }
 
   /**
@@ -73,9 +75,9 @@ export namespace collections {
    * @param shortId – The short identifier of the collection
    * @returns Promise resolving to a CollectionResponse object
    */
-  export async function getShortId(shortId: string): Promise<CollectionResponse> {
+  export async function getShortId(shortId: string): Promise<Collection> {
     const path = `/public/collection/getShortId/${encodeURIComponent(shortId)}`
-    return request<CollectionResponse>(path)
+    return request<Collection>(path)
   }
 
   /**
@@ -90,9 +92,9 @@ export namespace collections {
    * @returns Promise resolving to the CollectionResponse mapped to the domain
    * @throws ErrorResponse (404) if no collection is mapped to the domain
    */
-  export async function getByHub(): Promise<CollectionResponse> {
+  export async function getByHub(): Promise<Collection> {
     const path = `/public/collection/getByHub`
-    return request<CollectionResponse>(path)
+    return request<Collection>(path)
   }
 
   /**
@@ -106,9 +108,9 @@ export namespace collections {
    * @returns Promise resolving to the CollectionResponse mapped to the domain
    * @throws ErrorResponse (404) if no collection is mapped to the domain
    */
-  export async function getByDomain(domain: string): Promise<CollectionResponse> {
+  export async function getByDomain(domain: string): Promise<Collection> {
     const path = `/public/collection/by-domain/${encodeURIComponent(domain)}`
-    return request<CollectionResponse>(path)
+    return request<Collection>(path)
   }
 
   /**
@@ -136,9 +138,9 @@ export namespace collections {
    * @returns Promise resolving to the updated CollectionResponse (with hubName set)
    * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
    */
-  export async function claimHub(collectionId: string, hubName: string): Promise<CollectionResponse> {
+  export async function claimHub(collectionId: string, hubName: string): Promise<AdminCollection> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/hub`
-    return post<CollectionResponse>(path, { hubName })
+    return post<AdminCollection>(path, { hubName })
   }
 
   /**
@@ -202,10 +204,10 @@ export namespace collections {
     return _getSettings<T>(false, collectionId, settingGroup)
   }
 
-  async function _getSettings<T = any>(admin: boolean, collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
+  async function _getSettings<T = any>(admin: boolean, collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>> {
     const base = admin ? '/admin/collection' : '/public/collection'
     const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
-    return request<SettingsGroup<T>>(path)
+    return request<AdminSettingsGroup<T>>(path)
   }
 
   /**
@@ -234,9 +236,9 @@ export namespace collections {
    *   and plain values replace)
    * @returns Promise resolving to the whole group after the merge
    */
-  export async function updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<SettingsGroup<T>> {
+  export async function updateSettings<T = any>(collectionId: string, settingGroup: string, settings: Partial<T>): Promise<AdminSettingsGroup<T>> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
-    return post<SettingsGroup<T>>(path, settings)
+    return post<AdminSettingsGroup<T>>(path, settings)
   }
 
   /**
@@ -245,9 +247,9 @@ export namespace collections {
    * @returns Promise resolving to a CollectionResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function create(data: CollectionCreateRequest): Promise<CollectionResponse> {
+  export async function create(data: CollectionCreateRequest): Promise<AdminCollection> {
     const path = `/admin/collection`;
-    return post<CollectionResponse>(path, data);
+    return post<AdminCollection>(path, data);
   }
 
   /**
@@ -257,9 +259,9 @@ export namespace collections {
    * @returns Promise resolving to a CollectionResponse object
    * @throws ErrorResponse if the request fails
    */
-  export async function update(collectionId: string, data: CollectionUpdateRequest): Promise<CollectionResponse> {
+  export async function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}`;
-    return put<CollectionResponse>(path, data);
+    return put<AdminCollection>(path, data);
   }
 
   /**
@@ -400,12 +402,12 @@ export namespace collections {
    */
   export namespace admin {
     /** {@link collections.get} through the admin route. */
-    export async function get(collectionId: string): Promise<CollectionResponse> {
+    export async function get(collectionId: string): Promise<AdminCollection> {
       return _get(true, collectionId)
     }
 
     /** {@link collections.getSettings} through the admin route. */
-    export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<SettingsGroup<T>> {
+    export async function getSettings<T = any>(collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>> {
       return _getSettings<T>(true, collectionId, settingGroup)
     }
   }

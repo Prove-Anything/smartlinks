@@ -14,37 +14,41 @@
   `queryFields(collectionId: string): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `proofs.get`: Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
-  `get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse>`
+  `get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<Proof>`
+  Uses [Proof](shared-types.md#proof).
 - `proofs.list`: List all Proofs for a Collection, a page at a time.
-  `list(collectionId: string, options: ListOptions & { expand?: Array<'product'> } = {}): Promise<ListResult<ProofResponse>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  `list(collectionId: string, options: ListOptions & { expand?: Array<'product'> } = {}): Promise<ListResult<Proof>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Proof](shared-types.md#proof).
 - `proofs.create`: Create a proof for a product (admin only).
-  `create(collectionId: string, productId: string, request: ProofCreateRequest): Promise<ProofResponse>`
+  `create(collectionId: string, productId: string, request: ProofCreateRequest): Promise<AdminProof>`
 - `proofs.update`: Update a proof for a product (admin only).
-  `update(collectionId: string, productId: string, proofId: string, values: ProofUpdateRequest): Promise<ProofResponse>`
+  `update(collectionId: string, productId: string, proofId: string, values: ProofUpdateRequest): Promise<AdminProof>`
 - `proofs.updateValues`: Owner self-service update of a proof's owner-writable data.
-  `updateValues(collectionId: string, productId: string, proofId: string, values: ProofValuesUpdateRequest): Promise<ProofResponse>`
+  `updateValues(collectionId: string, productId: string, proofId: string, values: ProofValuesUpdateRequest): Promise<Proof>`
+  Uses [Proof](shared-types.md#proof).
 - `proofs.claim`: Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
-  `claim(collectionId: string, productId: string, proofId: string, values: ProofClaimRequest): Promise<ProofResponse>`
+  `claim(collectionId: string, productId: string, proofId: string, values: ProofClaimRequest): Promise<Proof>`
+  Uses [Proof](shared-types.md#proof).
 - `proofs.claimProduct`: Claim a product without providing a proof ID.
-  `claimProduct(collectionId: string, productId: string, values?: ProofClaimRequest): Promise<ProofResponse>`
+  `claimProduct(collectionId: string, productId: string, values?: ProofClaimRequest): Promise<Proof>`
+  Uses [Proof](shared-types.md#proof).
 - `proofs.remove`: Delete a proof for a product (admin only).
   `remove(collectionId: string, productId: string, proofId: string): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `proofs.listByUser`: Get proofs for a user in a collection (admin only), a page at a time.
-  `listByUser(collectionId: string, userId: string, options: ListOptions = {}): Promise<ListResult<ProofResponse>>`
+  `listByUser(collectionId: string, userId: string, options: ListOptions = {}): Promise<ListResult<AdminProof>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `proofs.listByProduct`: Get proofs for a product (admin only), a page at a time.
-  `listByProduct(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<ProofResponse>>`
+  `listByProduct(collectionId: string, productId: string, options: ListOptions = {}): Promise<ListResult<AdminProof>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `proofs.listForProduct`: Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`.
-  `listForProduct(collectionId: string, productId: string, query: ProofFindQuery = {}): Promise<ListResult<ProofResponse>>`
+  `listForProduct(collectionId: string, productId: string, query: ProofFindQuery = {}): Promise<ListResult<AdminProof>>`
   Uses [ListResult](shared-types.md#listresult).
 - `proofs.listByBatch`: Get proofs for a batch (admin only), a page at a time.
-  `listByBatch(collectionId: string, productId: string, batchId: string, options: ListOptions = {}): Promise<ListResult<ProofResponse>>`
+  `listByBatch(collectionId: string, productId: string, batchId: string, options: ListOptions = {}): Promise<ListResult<AdminProof>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `proofs.migrate`: Migrate a proof to a different product within the same collection (admin only).
-  `migrate(collectionId: string, productId: string, proofId: string, /** The destination product ID */ data: { targetProductId: string }): Promise<ProofResponse>`
+  `migrate(collectionId: string, productId: string, proofId: string, /** The destination product ID */ data: { targetProductId: string }): Promise<AdminProof>`
 - `proofs.createGrant`: Create a share grant on a proof (owner / collection admin only).
   `createGrant(collectionId: string, productId: string, proofId: string, options: CreateGrantOptions): Promise<ProofGrant>`
 - `proofs.listGrants`: List the active + past grants on a proof (owner / collection admin only), a page at a time.
@@ -57,7 +61,8 @@
 - `proofs.transfer`: Start a push transfer of a proof (current owner / collection admin only).
   `transfer(collectionId: string, productId: string, proofId: string, options: TransferProofOptions): Promise<TransferProofResult>`
 - `proofs.acceptTransfer`: Accept a directed transfer (the named recipient only).
-  `acceptTransfer(collectionId: string, productId: string, proofId: string, options: AcceptTransferOptions = {}): Promise<{ ok: boolean; proof: ProofResponse }>`
+  `acceptTransfer(collectionId: string, productId: string, proofId: string, options: AcceptTransferOptions = {}): Promise<{ ok: boolean; proof: Proof }>`
+  Uses [Proof](shared-types.md#proof).
 - `proofs.cancelTransfer`: Cancel a pending push transfer (current owner / collection admin only).
   `cancelTransfer(collectionId: string, productId: string, proofId: string, options: CancelTransferOptions = {}): Promise<{ ok: boolean }>`
 - `proofs.getTransfer`: Get the active transfer/status for a proof (owner, collection admin, or the named recipient).
@@ -70,7 +75,7 @@
 ### proofs.admin
 
 - `proofs.admin.get`: {@link proofs.get} through the admin route.
-  `get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<ProofResponse>`
+  `get(collectionId: string, productId: string, proofId: string, include?: string[]): Promise<AdminProof>`
 
 ## Types
 
@@ -81,6 +86,15 @@ Options for accepting a directed transfer.
 interface AcceptTransferOptions {
     comms?: CommsTriggerMap;
     notify?: boolean;
+}
+```
+
+### AdminProof
+An item as the business sees it (`proofs.admin.*`): the public item, plus its business-only data.
+
+```ts
+interface AdminProof extends Proof {
+    admin?: Record<string, JsonValue>;
 }
 ```
 
@@ -206,12 +220,6 @@ interface ProofGrant {
     updatedAt: string;
     token?: string;
 }
-```
-
-### ProofResponse
-
-```ts
-type ProofResponse = Proof;
 ```
 
 ### ProofTransfer

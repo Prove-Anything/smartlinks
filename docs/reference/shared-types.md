@@ -12,6 +12,18 @@ interface AdditionalGtin {
 }
 ```
 
+### AdminAsset
+An asset as the business sees it (`assets.admin.*`): the public asset, plus who uploaded it.
+
+```ts
+interface AdminAsset extends Asset {
+    uploadedBy: string | null;
+    uploaderContactId: string | null;
+    uploadTokenId: string | null;
+    uploaderIp: string | null;
+}
+```
+
 ### AdminCard
 One card on the dashboard, as `adminCards.list` returns it — in display order.
 
@@ -489,7 +501,6 @@ Full Asset object as returned by the platform.
 interface Asset {
     id: string;
     collectionId: string;
-    site: string;
     productId: string | null;
     proofId: string | null;
     appId: string | null;
@@ -510,17 +521,13 @@ interface Asset {
     labels: string[];
     metadata: Record<string, any>;
     versions: AssetVersion[];
-    uploadedBy: string | null;
-    uploaderContactId: string | null;
-    uploadTokenId: string | null;
-    uploaderIp: string | null;
     retention?: 'permanent' | 'temporary';
     expiresAt?: string | null;
     origin?: 'upload' | 'fetched' | 'derived' | 'generated';
     sourceKey?: string | null;
     derivedFromId?: string | null;
     variant?: string | null;
-    status: 'active' | 'pending_review' | 'deleted';
+    status: AssetStatus;
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
@@ -538,10 +545,11 @@ interface AssetRef {
 }
 ```
 
-### AssetResponse
+### AssetStatus
+Where an asset stands.
 
 ```ts
-type AssetResponse = Asset;
+type AssetStatus = 'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted';
 ```
 
 ### AssetVersion
@@ -687,7 +695,7 @@ interface Collection {
         lang: string;
         supported: boolean;
     }[];
-    roles: {
+    roles?: {
         [userId: string]: string;
     };
     groupTags?: string[];
@@ -703,9 +711,6 @@ interface Collection {
     versions?: CollectionVersion[];
     allowAutoGenerateClaims?: boolean;
     defaultAuthKitId: string;
-    admin?: {
-        redirect?: CollectionRedirectConfig;
-    };
 }
 ```
 
@@ -758,17 +763,6 @@ interface AppConfig {
     };
     directComponent: boolean;
     [key: string]: any;
-}
-```
-
-### CollectionRedirectConfig
-Redirect rule for plain collection-level scans.
-
-```ts
-interface CollectionRedirectConfig {
-    mode: 'fixed' | 'dynamic' | 'deep';
-    url?: string;
-    template?: string;
 }
 ```
 
@@ -937,7 +931,6 @@ interface DateRange {
 ```
 
 ### Deleted
-What deleting a thing answers, on every delete: the id of what was deleted.
 
 ```ts
 interface Deleted {
@@ -1091,7 +1084,6 @@ interface Product extends ProductKey {
     facets?: ProductFacetMap;
     tags?: Record<string, boolean>;
     data?: Record<string, JsonValue>;
-    admin?: Record<string, JsonValue>;
     extra?: Record<string, JsonValue>;
     validCollections?: string[] | null;
     group?: boolean | null;
@@ -1164,7 +1156,6 @@ interface Proof {
     claimable?: boolean;
     virtual?: boolean;
     data?: Record<string, JsonValue>;
-    admin?: Record<string, JsonValue>;
     values: ProofValues;
 }
 ```

@@ -1,11 +1,6 @@
-import type { Asset } from "./asset"
+import type { AdminAsset } from "./asset"
 import type { ListOptions } from "./list"
 
-/**
- * A file: an asset that's temporary, fetched from an address, extracted from another file, or made by something.
- * Files are private until kept, and stay out of asset lists (pickers, the Hub, the portal) unless kept.
- */
-export type FileRecord = Asset
 
 /** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.keep`). */
 export type FileTtl = `${number}h` | `${number}d` | number
@@ -34,7 +29,7 @@ export interface FetchFileRequest {
   appId?: string
 }
 
-export interface FetchedFile extends FileRecord {
+export interface FetchedFile extends AdminAsset {
   /** True when this address was already here and fresh enough, or the source said it hasn't changed. */
   cached: boolean
   /** True when the source answered "not changed" (the same file is returned). */
@@ -63,7 +58,7 @@ export interface ExtractFileRequest {
 export interface ExtractFileResponse {
   ok: true
   /** The derived file holding the result (hidden from lists; lives as long as its source). */
-  file: FileRecord
+  file: AdminAsset
   /** text / markdown / ocr */
   text?: string
   /** json */

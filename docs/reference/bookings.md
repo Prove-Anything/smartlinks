@@ -93,19 +93,28 @@
 ### bookings.admin
 
 - `bookings.admin.create`: {@link bookings.create} through the admin route.
-  `create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking>`
+  `create(collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking>`
 - `bookings.admin.get`: {@link bookings.get} through the admin route.
-  `get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking>`
+  `get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking>`
 - `bookings.admin.confirm`: {@link bookings.confirm} through the admin route.
-  `confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking>`
+  `confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<AdminBooking>`
 - `bookings.admin.cancel`: {@link bookings.cancel} through the admin route.
-  `cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>`
+  `cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<AdminBooking>`
 - `bookings.admin.move`: {@link bookings.move} through the admin route.
-  `move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking>`
+  `move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking>`
 - `bookings.admin.freebusy`: {@link bookings.freebusy} through the admin route.
   `freebusy(collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse>`
 
 ## Types
+
+### AdminBooking
+A booking as the business sees it (`bookings.admin.*`): the public booking, plus its business-only data.
+
+```ts
+interface AdminBooking extends Booking {
+    admin?: Record<string, any>;
+}
+```
 
 ### BlockListOptions
 `bookings.blocks.list` options: the filters, plus `limit` and `cursor`.
@@ -160,7 +169,6 @@ interface Booking {
     cancelledAt?: string | null;
     data: Record<string, any>;
     owner?: Record<string, any>;
-    admin?: Record<string, any>;
     allocations: BookingAllocation[];
     editToken?: string;
     payment?: BookingPayment;

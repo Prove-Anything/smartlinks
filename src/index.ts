@@ -162,7 +162,6 @@ export type {
   ProductUpdateRequest,
   Product,
   ProductWriteInput,
-  PublicProduct,
 } from "./types/product"
 
 export type {
@@ -214,7 +213,6 @@ export type {
 // Collections & Proofs
 export type {
   Collection,
-  CollectionResponse,
   CollectionCreateRequest,
   CollectionUpdateRequest,
   DomainTarget,
@@ -222,7 +220,6 @@ export type {
 } from "./types/collection"
 export type {
   Proof,
-  ProofResponse,
   ProofWrite,
   ProofCreateRequest,
   ProofUpdateRequest,

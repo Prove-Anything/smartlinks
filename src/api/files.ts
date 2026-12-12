@@ -1,8 +1,9 @@
 import { request, post, del } from "../http"
 import type {
-  FileRecord, PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery,
+  PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery,
   ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse,
 } from "../types/files"
+import type { AdminAsset } from "../types/asset"
 import type { ListResult } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
@@ -45,12 +46,12 @@ export namespace files {
    * }
    * ```
    */
-  export async function list(collectionId: string, query: ListFilesQuery = {}): Promise<ListResult<FileRecord>> {
+  export async function list(collectionId: string, query: ListFilesQuery = {}): Promise<ListResult<AdminAsset>> {
     return request(`${adm(collectionId)}${listQuery(query)}`)
   }
 
   /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-  export async function create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: FileRecord }> {
+  export async function create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: AdminAsset }> {
     return post(adm(collectionId), body)
   }
 
@@ -63,7 +64,7 @@ export namespace files {
   }
 
   /** One file. @throws `NOT_FOUND`, `EXPIRED` */
-  export async function get(collectionId: string, fileId: string): Promise<{ ok: true; file: FileRecord }> {
+  export async function get(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }> {
     return request(one(collectionId, fileId))
   }
 
@@ -87,7 +88,7 @@ export namespace files {
   }
 
   /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
-  export async function keep(collectionId: string, fileId: string): Promise<{ ok: true; file: FileRecord }> {
+  export async function keep(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }> {
     return post(`${one(collectionId, fileId)}/keep`, {})
   }
 

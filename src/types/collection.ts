@@ -50,10 +50,13 @@ export interface Collection {
     /** Whether this language is supported */
     supported: boolean
   }[],
-  /** User roles mapping with user IDs as keys and role names as values */
-  roles: {
+  /**
+   * Who has a role in the business, by user id. Not in a visitor's read: it is there when the signed-in
+   * person has a role (how a host tells an admin from a visitor). Always there in `collections.admin.get`.
+   */
+  roles?: {
     [userId: string]: string
-  } // User roles mapping with user IDs as keys and role names as values
+  }
   /** Array of group tag names */
   groupTags?: string[] // Array of group tag names
   /** Whether the collection has a custom domain */
@@ -88,7 +91,15 @@ export interface Collection {
 
   defaultAuthKitId: string // default auth kit for this collection, used for auth
 
-  /** Admin-configured collection behavior not exposed on public reads */
+}
+
+/** A collection as the business sees it (`collections.admin.*`): the public collection, plus its roles and business-only settings. */
+export interface AdminCollection extends Collection {
+  /** Who has a role in the business, by user id. */
+  roles: {
+    [userId: string]: string
+  }
+  /** Business-only collection behaviour, never in public reads. */
   admin?: {
     /**
      * Redirect behavior for plain collection-level scans (a short link with
@@ -114,8 +125,6 @@ export interface CollectionRedirectConfig {
   template?: string
 }
 
-// Backwards compatibility alias
-export type CollectionResponse = Collection
 
 // Derived request types
 export type CollectionCreateRequest = Omit<Collection, 'id' | 'shortId'>
@@ -325,7 +334,13 @@ export type DomainStatus = CustomHostnameStatus | GoogleManagedCertificate
  * key starts with "secret" come back masked; the public read leaves out the top-level `admin`, `owner` and
  * `systemPrivate` blocks.
  */
-export type SettingsGroup<T = any> = T & {
+export type SettingsGroup<T = any> = Omit<T, 'admin' | 'owner' | 'systemPrivate'> & {
+  /** The group's name, as in the address */
+  id: string
+}
+
+/** A settings group as the business sees it (`collections.admin.getSettings`): with its `admin`, `owner` and `systemPrivate` blocks. */
+export type AdminSettingsGroup<T = any> = T & {
   /** The group's name, as in the address */
   id: string
 }

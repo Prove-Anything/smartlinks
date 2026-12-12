@@ -5,43 +5,19 @@
    "rule": "admin-not-extension",
    "name": "memberships.admin.cancel",
    "status": "to-fix",
-   "reason": "Not decided yet."
+   "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."
   },
   {
    "rule": "admin-not-extension",
    "name": "memberships.admin.change",
    "status": "to-fix",
-   "reason": "Not decided yet."
+   "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."
   },
   {
    "rule": "admin-not-extension",
    "name": "memberships.admin.resume",
    "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.cases.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.cases.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.cases.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.cases.admin.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."
   },
   {
    "rule": "admin-same-type",
@@ -51,99 +27,21 @@
   },
   {
    "rule": "admin-same-type",
-   "name": "app.records.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.records.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.records.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.records.admin.match",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.records.admin.resolveAll",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.records.admin.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.threads.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.threads.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.threads.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.threads.admin.reply",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "app.threads.admin.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "appConfiguration.admin.getConfig",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "appConfiguration.admin.getDataItem",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
    "name": "appConfiguration.admin.getWidgetInstance",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "Same both ways: widget instances sit inside the config, and the public read trims only its top-level admin and owner blocks."
   },
   {
    "rule": "admin-same-type",
    "name": "appConfiguration.admin.listData",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "Typed any: the app says what its data items hold. getDataItem<T> answers Public<T> on the public route."
   },
   {
    "rule": "admin-same-type",
    "name": "appConfiguration.admin.listWidgetInstances",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "Same both ways: widget instances sit inside the config, and the public read trims only its top-level admin and owner blocks."
   },
   {
    "rule": "admin-same-type",
@@ -153,87 +51,21 @@
   },
   {
    "rule": "admin-same-type",
-   "name": "assets.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "assets.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "assets.admin.upload",
-   "status": "allowed",
-   "reason": "The uploader gets the asset they uploaded: the same both ways."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "assets.admin.uploadFromUrl",
-   "status": "allowed",
-   "reason": "The uploader gets the asset they uploaded: the same both ways."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "bookings.admin.cancel",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "bookings.admin.confirm",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "bookings.admin.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
    "name": "bookings.admin.freebusy",
    "status": "allowed",
    "reason": "Same answer both ways; public needs publicRead.bookings.freebusy."
   },
   {
    "rule": "admin-same-type",
-   "name": "bookings.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "bookings.admin.move",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
    "name": "bookings.slots.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "BookingSlot carries no admin-only field: slots answer the same both ways."
   },
   {
    "rule": "admin-same-type",
    "name": "bookings.slots.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "collections.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "collections.admin.getSettings",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "BookingSlot carries no admin-only field: slots answer the same both ways."
   },
   {
    "rule": "admin-same-type",
@@ -266,48 +98,6 @@
    "reason": "The function decides what it returns for each caller (it is told the caller role)."
   },
   {
-   "rule": "admin-same-type",
-   "name": "products.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "products.admin.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "products.admin.listAssets",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "products.admin.query",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "proofs.admin.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "alias",
-   "name": "AssetResponse",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "alias",
-   "name": "CollectionResponse",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
    "rule": "alias",
    "name": "ContactResponse",
    "status": "to-fix",
@@ -321,25 +111,7 @@
   },
   {
    "rule": "alias",
-   "name": "FileRecord",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "alias",
    "name": "ProductCreateRequest",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "alias",
-   "name": "ProductResponse",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "alias",
-   "name": "ProofResponse",
    "status": "to-fix",
    "reason": "Not decided yet."
   },
@@ -1390,12 +1162,6 @@
   {
    "rule": "unused",
    "name": "PublicCreatePolicy",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "unused",
-   "name": "PublicProduct",
    "status": "to-fix",
    "reason": "Not decided yet."
   },

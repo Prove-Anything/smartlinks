@@ -14,7 +14,23 @@
   "guide": "docs/upgrading-to-3.md",
   "adminIf": {
     "about": "Namespaces with adminIf(isAdmin): a call that passed a variable admin flag becomes <namespace>.adminIf(flag).<function>(…).",
-    "namespaces": ["collections","products","proofs","appConfiguration","assets","forms","conditions","functions","app.options","app.cases","app.threads","app.records","bookings","bookings.slots","memberships"]
+    "namespaces": [
+      "collections",
+      "products",
+      "proofs",
+      "appConfiguration",
+      "assets",
+      "forms",
+      "conditions",
+      "functions",
+      "app.options",
+      "app.cases",
+      "app.threads",
+      "app.records",
+      "bookings",
+      "bookings.slots",
+      "memberships"
+    ]
   },
   "packages": {
     "@proveanything/smartlinks-utils-ui": "2.0.15"
@@ -6875,6 +6891,66 @@
       "spread": "input",
       "usage": "app.records.admin.resolveAll({ collectionId, appId, … })",
       "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "ProductResponse",
+      "to": "Product",
+      "mechanical": true,
+      "what": "type",
+      "note": "One name per thing. A public product no longer declares the business-only `admin` block: `products.admin.*` answers `AdminProduct`."
+    },
+    {
+      "kind": "renamed",
+      "name": "PublicProduct",
+      "to": "Product",
+      "mechanical": true,
+      "what": "type",
+      "note": "`Product` is now the public product; the business view is `AdminProduct`."
+    },
+    {
+      "kind": "renamed",
+      "name": "CollectionResponse",
+      "to": "Collection",
+      "mechanical": true,
+      "what": "type",
+      "note": "One name per thing. `Collection` is the public collection (`roles` only when the signed-in person has a role); `collections.admin.*` answers `AdminCollection`."
+    },
+    {
+      "kind": "renamed",
+      "name": "ProofResponse",
+      "to": "Proof",
+      "mechanical": true,
+      "what": "type",
+      "note": "One name per thing. `proofs.admin.*` answers `AdminProof`, with the business-only `admin` block."
+    },
+    {
+      "kind": "renamed",
+      "name": "AssetResponse",
+      "to": "Asset",
+      "mechanical": true,
+      "what": "type",
+      "note": "One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`."
+    },
+    {
+      "kind": "renamed",
+      "name": "FileRecord",
+      "to": "AdminAsset",
+      "mechanical": true,
+      "what": "type",
+      "note": "Files are the business's own, so a file is an `AdminAsset`."
+    },
+    {
+      "kind": "behaviour",
+      "name": "public answer types",
+      "note": "A public call now answers a type without the business-only fields (`Product`, `Collection`, `Proof`, `Asset`, `AppCase`/`AppThread`/`AppRecord`, `Booking`, `SettingsGroup`, and `Public<T>` for app config). The admin call answers `AdminX extends X`. Code that reads an admin-only field (`.admin`, `roles`, `orgId`, `assignedTo`, the uploader fields) from a public call stops type-checking: read it through `.admin`, or after `adminIf(isAdmin)` check it is there (`'admin' in product`). Session-dependent fields (`owner`, `contactId`, `proofId`, `authorId`) are optional on the public type."
+    },
+    {
+      "kind": "option",
+      "name": "assets.requestUploadToken",
+      "option": "contactId",
+      "mechanical": false,
+      "note": "The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token."
     }
   ]
 }

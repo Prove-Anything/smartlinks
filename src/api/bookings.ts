@@ -10,6 +10,7 @@
 import { request, post, patch, del, requestWithOptions } from '../http'
 import type {
   Booking,
+  AdminBooking,
   BookingSlot,
   BookingAllocation,
   CreateBookingInput,
@@ -78,8 +79,8 @@ export namespace bookings {
     return _create(false, collectionId, appId, input)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
-    return post<Booking>(basePath(collectionId, appId, admin), input)
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking> {
+    return post<AdminBooking>(basePath(collectionId, appId, admin), input)
   }
 
   /**
@@ -123,10 +124,10 @@ export namespace bookings {
     return _get(false, collectionId, appId, bookingId, opts)
   }
 
-  async function _get(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
+  async function _get(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}`
     const headers = tokenHeaders(opts)
-    return headers ? requestWithOptions<Booking>(path, { method: 'GET', headers }) : request<Booking>(path)
+    return headers ? requestWithOptions<AdminBooking>(path, { method: 'GET', headers }) : request<AdminBooking>(path)
   }
 
   /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
@@ -148,8 +149,8 @@ export namespace bookings {
     return _confirm(false, collectionId, appId, bookingId, opts)
   }
 
-  async function _confirm(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
-    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, opts?.payment ? { payment: opts.payment } : {}, tokenHeaders(opts))
+  async function _confirm(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<AdminBooking> {
+    return post<AdminBooking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/confirm`, opts?.payment ? { payment: opts.payment } : {}, tokenHeaders(opts))
   }
 
   /**
@@ -164,11 +165,11 @@ export namespace bookings {
     return _cancel(false, collectionId, appId, bookingId, opts)
   }
 
-  async function _cancel(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+  async function _cancel(admin: boolean, collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<AdminBooking> {
     const body: Record<string, any> = {}
     if (opts?.reason) body.reason = opts.reason
     if (opts?.refund !== undefined) body.refund = opts.refund
-    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/cancel`, body, tokenHeaders(opts))
+    return post<AdminBooking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/cancel`, body, tokenHeaders(opts))
   }
 
   // ==================== PAID BOOKINGS (docs/bookings.md, "Paid bookings") ====================
@@ -225,8 +226,8 @@ export namespace bookings {
     return _move(false, collectionId, appId, bookingId, input, opts)
   }
 
-  async function _move(admin: boolean, collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
-    return post<Booking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts))
+  async function _move(admin: boolean, collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking> {
+    return post<AdminBooking>(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts))
   }
 
   /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
@@ -394,27 +395,27 @@ export namespace bookings {
    */
   export namespace admin {
     /** {@link bookings.create} through the admin route. */
-    export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<Booking> {
+    export async function create(collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking> {
       return _create(true, collectionId, appId, input)
     }
 
     /** {@link bookings.get} through the admin route. */
-    export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<Booking> {
+    export async function get(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions): Promise<AdminBooking> {
       return _get(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.confirm} through the admin route. */
-    export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<Booking> {
+    export async function confirm(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { payment?: 'waive' }): Promise<AdminBooking> {
       return _confirm(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.cancel} through the admin route. */
-    export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking> {
+    export async function cancel(collectionId: string, appId: string, bookingId: string, opts?: BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }): Promise<AdminBooking> {
       return _cancel(true, collectionId, appId, bookingId, opts)
     }
 
     /** {@link bookings.move} through the admin route. */
-    export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<Booking> {
+    export async function move(collectionId: string, appId: string, bookingId: string, input: MoveBookingInput, opts?: BookingAccessOptions): Promise<AdminBooking> {
       return _move(true, collectionId, appId, bookingId, input, opts)
     }
 

@@ -8,14 +8,16 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 ## Functions
 
 - `files.list`: Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin).
-  `list(collectionId: string, query: ListFilesQuery = {}): Promise<ListResult<FileRecord>>`
-  Uses [ListResult](shared-types.md#listresult).
+  `list(collectionId: string, query: ListFilesQuery = {}): Promise<ListResult<AdminAsset>>`
+  Uses [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
 - `files.create`: A new file from text, base64 or JSON.
-  `create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: FileRecord }>`
+  `create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: AdminAsset }>`
+  Uses [AdminAsset](shared-types.md#adminasset).
 - `files.fetch`: A web address's contents as a file, cached by address.
   `fetch(collectionId: string, body: FetchFileRequest): Promise<{ ok: true; file: FetchedFile }>`
 - `files.get`: One file.
-  `get(collectionId: string, fileId: string): Promise<{ ok: true; file: FileRecord }>`
+  `get(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }>`
+  Uses [AdminAsset](shared-types.md#adminasset).
 - `files.read`: A file's contents, as text (default) or base64 (up to 25 MB).
   `read(collectionId: string, fileId: string, as: "text" | "base64" = "text"): Promise<ReadFileResponse>`
 - `files.link`: A signed link to a private file (default 15 minutes), or a kept file's permanent address.
@@ -23,7 +25,8 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 - `files.extract`: What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`).
   `extract(collectionId: string, fileId: string, body: ExtractFileRequest): Promise<ExtractFileResponse>`
 - `files.keep`: Keep a file: permanent and public, with an `assetUrl`.
-  `keep(collectionId: string, fileId: string): Promise<{ ok: true; file: FileRecord }>`
+  `keep(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }>`
+  Uses [AdminAsset](shared-types.md#adminasset).
 - `files.remove`: Remove a file.
   `remove(collectionId: string, fileId: string): Promise<Deleted & { softDeleted?: true }>`
   Uses [Deleted](shared-types.md#deleted).
@@ -46,7 +49,7 @@ interface ExtractFileRequest {
 ```ts
 interface ExtractFileResponse {
     ok: true;
-    file: FileRecord;
+    file: AdminAsset;
     text?: string;
     data?: any;
     cached: boolean;
@@ -68,7 +71,7 @@ interface FetchFileRequest {
 ### FetchedFile
 
 ```ts
-interface FetchedFile extends FileRecord {
+interface FetchedFile extends AdminAsset {
     cached: boolean;
     unchanged?: boolean;
 }
@@ -89,13 +92,6 @@ interface FileLinkResponse {
     expiresAt?: string;
     permanent?: boolean;
 }
-```
-
-### FileRecord
-A file: an asset that's temporary, fetched from an address, extracted from another file, or made by something.
-
-```ts
-type FileRecord = Asset;
 ```
 
 ### FileTtl

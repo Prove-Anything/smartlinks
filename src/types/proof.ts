@@ -53,14 +53,15 @@ export interface Proof {
   virtual?: boolean
   /** Public, business-writable spec data — readable by everyone. */
   data?: Record<string, JsonValue>
-  /** Business-only spec data — stripped from public/non-admin reads. */
-  admin?: Record<string, JsonValue>
   /** Owner + business-writable consumer data. See ProofValues. */
   values: ProofValues
 }
 
-// Backwards compatibility alias
-export type ProofResponse = Proof
+/** An item as the business sees it (`proofs.admin.*`): the public item, plus its business-only data. */
+export interface AdminProof extends Proof {
+  /** Business-only spec data, never in public reads. */
+  admin?: Record<string, JsonValue>
+}
 
 /**
  * The proof's writable content, addressed by zone. Its keys mirror the proof
