@@ -8,38 +8,38 @@ Order Management API Group scanned tags, proofs, or serial numbers into orders w
 ## Functions
 
 - `orders.create`: Create a new order with items.
-  `create(collectionId: string, data: CreateOrderRequest): Promise<CreateOrderResponse>`
+  `create(params: { collectionId: string } & CreateOrderRequest): Promise<CreateOrderResponse>`
 - `orders.get`: Get a single order by ID.
-  `get(collectionId: string, orderId: string, params?: GetOrderParams): Promise<GetOrderResponse>`
+  `get(orderId: string, named: { collectionId: string } & GetOrderParams): Promise<GetOrderResponse>`
 - `orders.update`: Update order status or metadata.
-  `update(collectionId: string, orderId: string, data: UpdateOrderRequest): Promise<UpdateOrderResponse>`
+  `update(orderId: string, params: { collectionId: string } & UpdateOrderRequest): Promise<UpdateOrderResponse>`
 - `orders.remove`: Delete an order and all its items (cascade delete).
-  `remove(collectionId: string, orderId: string): Promise<Deleted>`
+  `remove(orderId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `orders.list`: List orders for a collection with optional filters, a page at a time (default 100).
-  `list(collectionId: string, params?: ListOrdersRequest): Promise<ListResult<Order>>`
+  `list(named: { collectionId: string } & ListOrdersRequest): Promise<ListResult<Order>>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.listItems`: Get items from an order with pagination support.
-  `listItems(collectionId: string, orderId: string, params?: GetOrderItemsParams): Promise<ListResult<OrderItem>>`
+  `listItems(named: { collectionId: string; orderId: string } & GetOrderItemsParams): Promise<ListResult<OrderItem>>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.addItems`: Add additional items to an existing order.
-  `addItems(collectionId: string, orderId: string, data: AddItemsRequest): Promise<AddItemsResponse>`
+  `addItems(orderId: string, params: { collectionId: string } & AddItemsRequest): Promise<AddItemsResponse>`
 - `orders.lineDone`: Add to (or take from) how much of a line has been shipped or received.
-  `lineDone(collectionId: string, orderId: string, itemId: string, by: number): Promise<OrderItem>`
+  `lineDone(itemId: string, params: { collectionId: string; orderId: string; by: number }): Promise<OrderItem>`
 - `orders.removeItems`
-  `removeItems(collectionId: string, orderId: string, data: RemoveItemsRequest): Promise<RemoveItemsResponse>`
+  `removeItems(orderId: string, params: { collectionId: string } & RemoveItemsRequest): Promise<RemoveItemsResponse>`
 - `orders.query`: Advanced query for orders with order-level and item-level filtering.
-  `query(collectionId: string, data: QueryOrdersRequest): Promise<ListResult<Order>>`
+  `query(params: { collectionId: string } & QueryOrdersRequest): Promise<ListResult<Order>>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.reports`: Get reports and aggregations for orders.
   `reports(collectionId: string, params?: ReportsParams): Promise<ReportsResponse>`
 - `orders.getAnalytics`: Get comprehensive scan analytics for all tags in an order.
-  `getAnalytics(collectionId: string, orderId: string): Promise<OrderAnalyticsResponse>`
+  `getAnalytics(orderId: string, params: { collectionId: string }): Promise<OrderAnalyticsResponse>`
 - `orders.listTimeline`: Get chronological timeline of all scan events for an order's tags.
-  `listTimeline(collectionId: string, orderId: string, params?: TimelineRequest): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
+  `listTimeline(named: { collectionId: string; orderId: string } & TimelineRequest): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.listLocationHistory`: Get location-based scan history for an order's tags.
-  `listLocationHistory(collectionId: string, orderId: string, params?: LocationRequest): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }>`
+  `listLocationHistory(named: { collectionId: string; orderId: string } & LocationRequest): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.getBulkAnalytics`: Get analytics summary for multiple orders at once.
   `getBulkAnalytics(collectionId: string, data: BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>`

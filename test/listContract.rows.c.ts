@@ -35,20 +35,20 @@ export const ROWS_C: Row[] = [
 
   // ── integrations.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth(C) },
-  { name: 'integrations.listConnectorActions', whole: true, call: () => SL.integrations.listConnectorActions(C, 'a1') },
-  { name: 'integrations.listConnectors', whole: true, call: () => SL.integrations.listConnectors(C) },
-  { name: 'integrations.listEntityRuns', call: (o) => SL.integrations.listEntityRuns(C, 'p1', o) },
-  { name: 'integrations.listFailed', call: (o) => SL.integrations.listFailed(C, 'f1', { status: 'dead', ...o }) },
-  { name: 'integrations.listFlows', call: (o) => SL.integrations.listFlows(C, { direction: 'outbound', status: 'active', ...o }) },
-  { name: 'integrations.listRecordTypes', whole: true, call: () => SL.integrations.listRecordTypes(C) },
-  { name: 'integrations.listRunItems', call: (o) => SL.integrations.listRunItems(C, 'f1', 'r1', { status: 'failed', ...o }) },
-  { name: 'integrations.listRuns', call: (o) => SL.integrations.listRuns(C, 'f1', { status: 'failed', trigger: 'manual', entityId: 'p1', ...o }) },
+  { name: 'integrations.listConnectorActions', whole: true, call: () => SL.integrations.listConnectorActions({ collectionId: C, appId: 'a1' }) },
+  { name: 'integrations.listConnectors', whole: true, call: () => SL.integrations.listConnectors({ collectionId: C }) },
+  { name: 'integrations.listEntityRuns', call: (o) => SL.integrations.listEntityRuns({ ...o, collectionId: C, entityId: 'p1' }) },
+  { name: 'integrations.listFailed', call: (o) => SL.integrations.listFailed({ collectionId: C, flowId: 'f1', status: 'dead', ...o }) },
+  { name: 'integrations.listFlows', call: (o) => SL.integrations.listFlows({ collectionId: C, direction: 'outbound', status: 'active', ...o }) },
+  { name: 'integrations.listRecordTypes', whole: true, call: () => SL.integrations.listRecordTypes({ collectionId: C }) },
+  { name: 'integrations.listRunItems', call: (o) => SL.integrations.listRunItems({ collectionId: C, flowId: 'f1', runId: 'r1', status: 'failed', ...o }) },
+  { name: 'integrations.listRuns', call: (o) => SL.integrations.listRuns({ collectionId: C, flowId: 'f1', status: 'failed', trigger: 'manual', entityId: 'p1', ...o }) },
 
   // ── knowledge.ts ───────────────────────────────────────────────────────────────────────────────
-  { name: 'knowledge.listSets', call: (o) => SL.knowledge.listSets(C, o) },
-  { name: 'knowledge.listSources', call: (o) => SL.knowledge.listSources(C, 'manuals', o) },
-  { name: 'knowledge.publicSearch', call: (o) => SL.knowledge.publicSearch(C, { filters: { productId: 'p1' }, ...o }), opts: { q: 'descale' } },
-  { name: 'knowledge.search', call: (o) => SL.knowledge.search(C, { sets: ['manuals'], ...o }), opts: { q: 'descale' } },
+  { name: 'knowledge.listSets', call: (o) => SL.knowledge.listSets({ ...o, collectionId: C }) },
+  { name: 'knowledge.listSources', call: (o) => SL.knowledge.listSources({ ...o, collectionId: C, set: 'manuals' }) },
+  { name: 'knowledge.publicSearch', call: (o) => SL.knowledge.publicSearch({ collectionId: C, filters: { productId: 'p1' }, ...o }), opts: { q: 'descale' } },
+  { name: 'knowledge.search', call: (o) => SL.knowledge.search({ collectionId: C, sets: ['manuals'], ...o }), opts: { q: 'descale' } },
 
   // ── location.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'locations.search', call: (o) => SL.locations.search(C, { countryCode: 'GB', ...o }), opts: { q: 'islay', orderBy: [{ countryName: 'desc' }] } },

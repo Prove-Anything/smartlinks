@@ -8,29 +8,29 @@
 ### claimSets
 
 - `claimSets.list`: Get all claim sets, a page at a time.
-  `list(collectionId?: string, options: ListOptions = {}): Promise<ListResult<any>>`
+  `list(params: { collectionId?: string } & ListOptions = {}): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `claimSets.get`: Get a specific claim set by ID.
-  `get(claimSetId: string, collectionId?: string): Promise<ClaimSet>`
+  `get(claimSetId: string, params: { collectionId?: string } = {}): Promise<ClaimSet>`
 - `claimSets.create`: Create a new claim set.
-  `create(params: CreateClaimSetRequest, collectionId?: string): Promise<ClaimSet>`
+  `create(named: { collectionId?: string } & CreateClaimSetRequest): Promise<ClaimSet>`
 - `claimSets.update`: Update a claim set.
-  `update(claimSetId: string, params: UpdateClaimSetRequest, collectionId?: string): Promise<ClaimSet>`
+  `update(claimSetId: string, named: { collectionId?: string } & UpdateClaimSetRequest = {}): Promise<ClaimSet>`
 - `claimSets.remove`: Delete (soft-delete) a claim set.
-  `remove(claimSetId: string, collectionId?: string): Promise<Deleted>`
+  `remove(claimSetId: string, params: { collectionId?: string } = {}): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `claimSets.listTags`: A claim set's tags: the tags are in `items`, with the claim set's own fields beside them.
-  `listTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>>`
+  `listTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `claimSets.listAssignedTags`: Get assigned tags for a claim set — tags soft-assigned to a collection or product.
-  `listAssignedTags(claimSetId: string, collectionId?: string, options: ListOptions = {}): Promise<ListResult<any> & Record<string, any>>`
+  `listAssignedTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `claimSets.createTag`: Create a single tag inside a claim set.
-  `createTag(claimSetId: string, data: CreateClaimSetTagRequest, collectionId?: string): Promise<CreateClaimSetTagResponse>`
+  `createTag(claimSetId: string, params: { collectionId?: string } & CreateClaimSetTagRequest = {}): Promise<CreateClaimSetTagResponse>`
 - `claimSets.importTags`: Bulk import tags into a claim set.
-  `importTags(claimSetId: string, data: ImportClaimSetTagsRequest, collectionId?: string): Promise<ImportClaimSetTagsResponse>`
+  `importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsRequest): Promise<ImportClaimSetTagsResponse>`
 - `claimSets.getReport`: How many times each code of a claim set has been tapped (collection-scoped): code id to its count.
-  `getReport(collectionId: string, claimSetId: string): Promise<ClaimSetReport>`
+  `getReport(claimSetId: string, params: { collectionId: string }): Promise<ClaimSetReport>`
 - `claimSets.getTagSummary`: The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
   `getTagSummary(collectionId: string): Promise<ClaimSetTagSummary>`
 - `claimSets.tagQuery`: The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some.

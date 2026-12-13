@@ -8,37 +8,37 @@ Lots — collection-scoped production groupings that span one or more products.
 ## Functions
 
 - `lots.create`: Create a lot (resolves its selector into members).
-  `create(collectionId: string, lot: LotCreateInput): Promise<Lot>`
+  `create(params: { collectionId: string } & LotCreateInput): Promise<Lot>`
 - `lots.list`: List lots (summary rows; `payload`/`productIds` omitted), a page at a time.
-  `list(collectionId: string, params: ListLotsParams = {}): Promise<ListResult<Lot>>`
+  `list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>>`
   Uses [ListResult](shared-types.md#listresult).
 - `lots.get`: Get the full lot record.
-  `get(collectionId: string, lotId: string, opts: { includeDeleted?: boolean } = {}): Promise<Lot>`
+  `get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
 - `lots.getByNumber`: Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
-  `getByNumber(collectionId: string, lotNumber: string, opts: { includeDeleted?: boolean } = {}): Promise<Lot>`
+  `getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
 - `lots.update`: Update a lot.
-  `update(collectionId: string, lotId: string, lot: LotUpdateInput): Promise<Lot>`
+  `update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot>`
 - `lots.remove`: Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse.
-  `remove(collectionId: string, lotId: string): Promise<Deleted>`
+  `remove(lotId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `lots.archive`: Archive a lot — a live lifecycle state (stays visible, keeps its number).
-  `archive(collectionId: string, lotId: string): Promise<{ success: boolean }>`
+  `archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }>`
 - `lots.restore`: Restore a soft-deleted lot.
-  `restore(collectionId: string, lotId: string): Promise<Lot>`
+  `restore(lotId: string, params: { collectionId: string }): Promise<Lot>`
 - `lots.resolve`: Re-resolve members from the current selector; returns the lot + a member diff.
-  `resolve(collectionId: string, lotId: string): Promise<ResolveLotResponse>`
+  `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse>`
 - `lots.listProducts`: A lot's member products (summaries), a page at a time.
-  `listProducts(collectionId: string, lotId: string, opts: ListOptions = {}): Promise<ListResult<LotProductSummary>>`
+  `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `lots.publicList`: List lots from a public context (summary rows), a page at a time.
-  `publicList(collectionId: string, params: Omit<ListLotsParams, 'includeDeleted'> = {}): Promise<ListResult<Lot>>`
+  `publicList(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>>`
   Uses [ListResult](shared-types.md#listresult).
 - `lots.publicGet`
-  `publicGet(collectionId: string, lotId: string): Promise<Lot>`
+  `publicGet(lotId: string, params: { collectionId: string }): Promise<Lot>`
 - `lots.publicGetByNumber`
-  `publicGetByNumber(collectionId: string, lotNumber: string): Promise<Lot>`
+  `publicGetByNumber(lotNumber: string, params: { collectionId: string }): Promise<Lot>`
 - `lots.publicListProducts`: A lot's member products (summaries) from a public context, a page at a time.
-  `publicListProducts(collectionId: string, lotId: string, opts: ListOptions = {}): Promise<ListResult<LotProductSummary>>`
+  `publicListProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

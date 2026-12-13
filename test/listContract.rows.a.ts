@@ -58,9 +58,9 @@ export const ROWS_A: Row[] = [
   { name: 'attestation.list', call: (o) => SL.attestation.list(C, 'p1', 'pr1', o) },
 
   // ── attestations.ts ────────────────────────────────────────────────────────────────────────────
-  { name: 'attestations.list', call: (o) => SL.attestations.list(C, { subjectType: 'container', subjectId: 'k1', ...o }), opts: { recordedAt: RANGE } },
-  { name: 'attestations.publicContainerList', call: (o) => SL.attestations.publicContainerList(C, 'k1', o), opts: { recordedAt: RANGE } },
-  { name: 'attestations.publicList', call: (o) => SL.attestations.publicList(C, { subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.list', call: (o) => SL.attestations.list({ collectionId: C, subjectType: 'container', subjectId: 'k1', ...o }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.publicContainerList', call: (o) => SL.attestations.publicContainerList({ ...o, collectionId: C, containerId: 'k1' }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.publicList', call: (o) => SL.attestations.publicList({ collectionId: C, subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
 
   // ── batch.ts ───────────────────────────────────────────────────────────────────────────────────
   { name: 'batches.listTags', call: (o) => SL.batches.listTags({ ...o, collectionId: C, batchId: 'b1', claimSetId: '000001' }) },

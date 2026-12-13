@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, del, patch } from "../http"
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPublic, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types"
 
@@ -16,17 +17,18 @@ export namespace contacts {
    * contacts are never returned.
    *
    * ```typescript
-   * await contacts.query(collectionId, {
+   * await contacts.query({
+   *   collectionId,
    *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
    *   select: ['contactId', 'firstName', 'email'], count: true,
    * })
-   * await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
+   * await contacts.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
    * ```
    */
-  export async function query(
-    collectionId: string,
-    body: StandardQuery = {}
+  export async function query(params: { collectionId: string } & StandardQuery
   ): Promise<QueryResult> {
+    checkArgs("contacts.query({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/query`
     return post<QueryResult>(path, body)
   }
@@ -35,11 +37,15 @@ export namespace contacts {
    * What a contacts query can use: its fields and what each can filter, sort, group or total.
    * GET /admin/collection/:collectionId/contacts/query
    */
-  export async function queryFields(collectionId: string): Promise<QueryDescription> {
+  export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+    checkArgs("contacts.queryFields({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/query`
     return request<QueryDescription>(path)
   }
-  export async function create(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse> {
+  export async function create(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse> {
+    checkArgs("contacts.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts`
     return post<ContactResponse>(path, data)
   }
@@ -51,15 +57,15 @@ export namespace contacts {
    *
    * @example
    * ```typescript
-   * let page = await contacts.list('coll_123', { limit: 50 })
+   * let page = await contacts.list({ collectionId: 'coll_123', limit: 50 })
    * page.items // Contact[]
-   * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await contacts.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params?: ListOptions & { includeDeleted?: boolean }
+  export async function list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })
   ): Promise<ListResult<ContactResponse>> {
+    checkArgs("contacts.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts${listQuery(params)}`
     return request<ListResult<ContactResponse>>(path)
   }
@@ -94,11 +100,10 @@ export namespace contacts {
     return request<ListResult<ContactResponse>>(path)
   }
 
-  export async function get(
-    collectionId: string,
-    contactId: string,
-    params?: { includeDeleted?: boolean }
+  export async function get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }
   ): Promise<ContactResponse> {
+    checkArgs("contacts.get(contactId, { collectionId, … })", arguments, true)
+    const { collectionId, ...params } = named
     const query = new URLSearchParams()
     if (params?.includeDeleted !== undefined) query.set("includeDeleted", String(params.includeDeleted))
     const qs = query.toString()
@@ -106,24 +111,25 @@ export namespace contacts {
     return request<ContactResponse>(path)
   }
 
-  export async function update(
-    collectionId: string,
-    contactId: string,
-    data: ContactUpdateRequest
+  export async function update(contactId: string, params: { collectionId: string } & ContactUpdateRequest
   ): Promise<ContactResponse> {
+    checkArgs("contacts.update(contactId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`
     return patch<ContactResponse>(path, data)
   }
 
-  export async function remove(collectionId: string, contactId: string): Promise<Deleted> {
+  export async function remove(contactId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("contacts.remove(contactId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`
     return del<Deleted>(path)
   }
 
-  export async function resolve(
-    collectionId: string,
-    params: { email?: string; phone?: string }
+  export async function resolve(named: { collectionId: string } & { email?: string; phone?: string }
   ): Promise<ContactResponse> {
+    checkArgs("contacts.resolve({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const query = new URLSearchParams()
     if (params.email) query.set("email", params.email)
     if (params.phone) query.set("phone", params.phone)
@@ -131,19 +137,19 @@ export namespace contacts {
     return request<ContactResponse>(path)
   }
 
-  export async function upsert(
-    collectionId: string,
-    data: ContactCreateRequest
+  export async function upsert(params: { collectionId: string } & ContactCreateRequest
   ): Promise<ContactResponse> {
+    checkArgs("contacts.upsert({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/upsert`
     return post<ContactResponse>(path, data)
   }
 
   // Public contact upsert (privacy-safe): returns only ok + contactId
-  export async function publicUpsert(
-    collectionId: string,
-    data: PublicContactUpsertRequest
+  export async function publicUpsert(params: { collectionId: string } & PublicContactUpsertRequest
   ): Promise<PublicContactUpsertResponse> {
+    checkArgs("contacts.publicUpsert({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact`
     return post<PublicContactUpsertResponse>(path, data)
   }
@@ -200,9 +206,11 @@ export namespace contacts {
     return request<ContactSchemaResponse>(path)
   }
 
-  export async function erase(collectionId: string, contactId: string, body?: any): Promise<ContactResponse> {
+  export async function erase(contactId: string, params: { collectionId: string }): Promise<ContactResponse> {
+    checkArgs("contacts.erase(contactId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/erase`
-    return post<ContactResponse>(path, body || {})
+    return post<ContactResponse>(path, {})
   }
 
   /**
@@ -220,16 +228,16 @@ export namespace contacts {
    *
    * @example
    * ```typescript
-   * const { items: pairs } = await contacts.listDuplicates(collectionId)
+   * const { items: pairs } = await contacts.listDuplicates({ collectionId })
    * for (const pair of pairs) {
-   *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
+   *   await contacts.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
    * }
    * ```
    */
-  export async function listDuplicates(
-    collectionId: string,
-    params?: ListOptions
+  export async function listDuplicates(named: { collectionId: string } & ListOptions
   ): Promise<ContactDuplicatesResponse> {
+    checkArgs("contacts.listDuplicates({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/duplicates${listQuery(params)}`
     return request<ContactDuplicatesResponse>(path)
   }
@@ -246,11 +254,10 @@ export namespace contacts {
    * Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins
    * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
    */
-  export async function merge(
-    collectionId: string,
-    keepContactId: string,
-    fromContactId: string
+  export async function merge(keepContactId: string, params: { collectionId: string; fromContactId: string }
   ): Promise<ContactMergeResponse> {
+    checkArgs("contacts.merge(keepContactId, { collectionId, fromContactId })", arguments, true)
+    const { collectionId, fromContactId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(keepContactId)}/merge`
     return post<ContactMergeResponse>(path, { fromContactId })
   }
@@ -269,26 +276,26 @@ export namespace contacts {
    * ```typescript
    * let contactId: string
    * try {
-   *   contactId = (await contacts.linkLogin(collectionId, userId)).contactId
+   *   contactId = (await contacts.linkLogin(userId, { collectionId })).contactId
    * } catch (err) {
    *   if (err.statusCode !== 404) throw err
-   *   contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId
+   *   contactId = (await contacts.create({ collectionId, userId, source: 'my-service' })).contactId
    * }
    * ```
    */
-  export async function linkLogin(
-    collectionId: string,
-    userId: string
+  export async function linkLogin(userId: string, params: { collectionId: string }
   ): Promise<ContactLinkLoginResponse> {
+    checkArgs("contacts.linkLogin(userId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/link-login`
     return post<ContactLinkLoginResponse>(path, { userId })
   }
 
   // get user
-  export async function getUser(
-    collectionId: string,
-    userId: string,
+  export async function getUser(userId: string, params: { collectionId: string }
   ): Promise<UserSearchResponse> {
+    checkArgs("contacts.getUser(userId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/owner/${encodeURIComponent(userId)}`
     return request<UserSearchResponse>(path)
   }

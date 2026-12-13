@@ -41,17 +41,17 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
     const mine = answer({ items: [{ id: '12', name: 'Coins' }], nextCursor: null })
     assert.deepEqual(await claimSets.list(), mine)
     assert.deepEqual(call(), ['GET', '/admin/claimSet'])
-    assert.deepEqual(await claimSets.list('c1'), mine)
+    assert.deepEqual(await claimSets.list({ collectionId: 'c1' }), mine)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet'])
   })
 
   test('claim sets: assigned tags are items, with the claim set\'s own fields beside them', async () => {
     const set = answer({ items: [{ id: 'a1', collectionId: 'c1' }], nextCursor: null, id: '12', name: 'Coins' })
-    const own = await claimSets.listAssignedTags('12')
+    const own = await claimSets.listAssignedTags({ claimSetId: '12' })
     assert.deepEqual(call(), ['GET', '/admin/claimSet/12/assignedTags'])
     assert.deepEqual(own, set)
     assert.equal(own.name, 'Coins')
-    assert.deepEqual((await claimSets.listAssignedTags('12', 'c1')).items, [{ id: 'a1', collectionId: 'c1' }])
+    assert.deepEqual((await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'c1' })).items, [{ id: 'a1', collectionId: 'c1' }])
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/assignedTags'])
   })
 
@@ -134,13 +134,13 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('knowledge: the public search answers in the same shape as the admin search', async () => {
     const found = answer({ items: [{ title: 'Kettle manual', heading: 'Descaling', score: 0.9 }], nextCursor: null, query: 'descale', mode: 'hybrid' })
-    const open = await knowledge.publicSearch('c1', { q: 'descale', filters: { productId: 'p1' }, limit: 5 })
+    const open = await knowledge.publicSearch({ collectionId: 'c1', q: 'descale', filters: { productId: 'p1' }, limit: 5 })
     assert.deepEqual(call(), ['POST', '/public/collection/c1/knowledge/search'])
     assert.deepEqual(last().body, { q: 'descale', filters: { productId: 'p1' }, limit: 5 })
     assert.deepEqual(open, found)
     assert.equal(open.mode, 'hybrid')
 
-    const staff = await knowledge.search('c1', { q: 'descale', limit: 5 })
+    const staff = await knowledge.search({ collectionId: 'c1', q: 'descale', limit: 5 })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/knowledge/search'])
     assert.deepEqual(staff, open)
   })

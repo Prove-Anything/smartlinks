@@ -6,80 +6,80 @@
 ## Functions
 
 - `integrations.listFlows`: List flows in a collection, a page at a time (`limit` and `cursor`; 50 unless you say otherwise).
-  `listFlows(collectionId: string, query: ListFlowsQuery = {}): Promise<ListResult<IntegrationFlow>>`
+  `listFlows(params: { collectionId: string } & ListFlowsQuery): Promise<ListResult<IntegrationFlow>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.listRecordTypes`: Discover the app-record types present in a collection + which app owns each (introspected), for picking a sub-record source/trigger.
-  `listRecordTypes(collectionId: string): Promise<ListResult<RecordTypeInfo>>`
+  `listRecordTypes(params: { collectionId: string }): Promise<ListResult<RecordTypeInfo>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.createFlow`: Create a flow.
-  `createFlow(collectionId: string, input: CreateFlowInput): Promise<IntegrationFlow>`
+  `createFlow(params: { collectionId: string } & CreateFlowInput): Promise<IntegrationFlow>`
 - `integrations.getFlow`: Get one flow.
-  `getFlow(collectionId: string, id: string): Promise<IntegrationFlow>`
+  `getFlow(id: string, params: { collectionId: string }): Promise<IntegrationFlow>`
 - `integrations.updateFlow`: Update whitelisted fields.
-  `updateFlow(collectionId: string, id: string, input: UpdateFlowInput): Promise<IntegrationFlow>`
+  `updateFlow(id: string, params: { collectionId: string } & UpdateFlowInput): Promise<IntegrationFlow>`
 - `integrations.removeFlow`: Soft-delete a flow.
-  `removeFlow(collectionId: string, id: string): Promise<Deleted>`
+  `removeFlow(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `integrations.runFlow`: Run a flow now.
-  `runFlow(collectionId: string, id: string, options: RunFlowInput & { async?: boolean } = {}): Promise<RunFlowResult>`
+  `runFlow(id: string, params: { collectionId: string } & (RunFlowInput & { async?: boolean })): Promise<RunFlowResult>`
 - `integrations.isRunSummary`: Type guard: the run executed inline and returned a summary.
   `isRunSummary(r: RunFlowResult): r is RunFlowSummary`
 - `integrations.isRunEnqueued`: Type guard: the run was enqueued (async).
   `isRunEnqueued(r: RunFlowResult): r is RunFlowEnqueued`
 - `integrations.listRuns`: List a flow's runs, newest first.
-  `listRuns(collectionId: string, flowId: string, query: ListRunsQuery = {}): Promise<ListResult<FlowRun>>`
+  `listRuns(params: { collectionId: string; flowId: string } & ListRunsQuery): Promise<ListResult<FlowRun>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.getRun`: Get one run's summary.
-  `getRun(collectionId: string, flowId: string, runId: string): Promise<FlowRun>`
+  `getRun(runId: string, params: { collectionId: string; flowId: string }): Promise<FlowRun>`
 - `integrations.listRunItems`: List a run's per-record items.
-  `listRunItems(collectionId: string, flowId: string, runId: string, query: ListRunItemsQuery = {}): Promise<ListResult<FlowRunItem>>`
+  `listRunItems(params: { collectionId: string; flowId: string; runId: string } & ListRunItemsQuery): Promise<ListResult<FlowRunItem>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.listEntityRuns`: Every run touching an entity (e.g.
-  `listEntityRuns(collectionId: string, entityId: string, query: ListOptions = {}): Promise<ListResult<FlowRun>>`
+  `listEntityRuns(params: { collectionId: string; entityId: string } & ListOptions): Promise<ListResult<FlowRun>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `integrations.getLogging`: Is enhanced logging active for a connection?
-  `getLogging(collectionId: string, connectionId: string): Promise<{ window: LoggingWindow | null }>`
+  `getLogging(connectionId: string, params: { collectionId: string }): Promise<{ window: LoggingWindow | null }>`
 - `integrations.setLogging`: Enable enhanced logging.
-  `setLogging(collectionId: string, connectionId: string, input: SetLoggingInput = {}): Promise<{ window: LoggingWindow }>`
+  `setLogging(connectionId: string, params: { collectionId: string } & SetLoggingInput): Promise<{ window: LoggingWindow }>`
 - `integrations.listFailed`: A flow's failed / dead records, a page at a time (`limit` and `cursor`), with the flow's `direction` beside the list.
-  `listFailed(collectionId: string, flowId: string, query: ListOptions & { status?: 'failed' | 'dead' } = {}): Promise<ListResult<FailedRecord> & { direction: FlowDirection }>`
+  `listFailed(params: { collectionId: string; flowId: string } & (ListOptions & { status?: 'failed' | 'dead' })): Promise<ListResult<FailedRecord> & { direction: FlowDirection }>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `integrations.retryFailed`: Retry failed / dead records now (all of them when `ids` is omitted).
-  `retryFailed(collectionId: string, flowId: string, ids?: string[]): Promise<{ retrying: number }>`
+  `retryFailed(flowId: string, params: { collectionId: string; ids?: string[] }): Promise<{ retrying: number }>`
 - `integrations.getHealth`: Every flow at a glance: paused?, running?, last 24h, backlog.
   `getHealth(collectionId: string): Promise<IntegrationHealth>`
 - `integrations.getFlowHealth`: One flow's health.
-  `getFlowHealth(collectionId: string, flowId: string): Promise<FlowHealth>`
+  `getFlowHealth(flowId: string, params: { collectionId: string }): Promise<FlowHealth>`
 - `integrations.getProductLineage`: Where a product's data came from (the provider record, when it was fetched and imported, by which run, with the current mapping or an older one) and where it went (each outbound flow's last delivery).
-  `getProductLineage(collectionId: string, productId: string, opts: { payload?: boolean } = {}): Promise<ProductLineage>`
+  `getProductLineage(productId: string, params: { collectionId: string } & { payload?: boolean }): Promise<ProductLineage>`
 - `integrations.resumeFlow`: Resume a flow that paused itself (circuit open): held records go out now.
-  `resumeFlow(collectionId: string, flowId: string): Promise<{ resumed: boolean }>`
+  `resumeFlow(flowId: string, params: { collectionId: string }): Promise<{ resumed: boolean }>`
 - `integrations.cancelLogging`: Cancel enhanced logging now.
-  `cancelLogging(collectionId: string, connectionId: string): Promise<{ canceled: boolean }>`
+  `cancelLogging(connectionId: string, params: { collectionId: string }): Promise<{ canceled: boolean }>`
 - `integrations.listConnectors`: The collection's installed connector apps.
-  `listConnectors(collectionId: string): Promise<ListResult<InstalledConnector>>`
+  `listConnectors(params: { collectionId: string }): Promise<ListResult<InstalledConnector>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.setConnectorInstallation`: Save a connector's non-secret Connect-form values and/or settings.
-  `setConnectorInstallation(collectionId: string, appId: string, input: SaveConnectorInstallationInput): Promise<{ installation: { connection: Record<string, unknown>; settings: Record<string, unknown> } }>`
+  `setConnectorInstallation(appId: string, params: { collectionId: string } & SaveConnectorInstallationInput): Promise<{ installation: { connection: Record<string, unknown>; settings: Record<string, unknown> } }>`
 - `integrations.startConnectorConnect`: Start connecting an account to a connector that signs in with OAuth (`connection.auth.method` 'oauth2').
-  `startConnectorConnect(collectionId: string, appId: string, opts: { reconnect?: boolean } = {}): Promise<ConnectorConnectSession>`
+  `startConnectorConnect(appId: string, params: { collectionId: string } & { reconnect?: boolean }): Promise<ConnectorConnectSession>`
 - `integrations.completeConnectorConnect`: Finish connecting: pass the connection id the sign-in returned.
-  `completeConnectorConnect(collectionId: string, appId: string, connectionId: string): Promise<{ installation: InstalledConnector['installation'] }>`
+  `completeConnectorConnect(appId: string, params: { collectionId: string; connectionId: string }): Promise<{ installation: InstalledConnector['installation'] }>`
 - `integrations.disconnectConnector`: Disconnect the account signed in to a connector.
-  `disconnectConnector(collectionId: string, appId: string): Promise<{ installation: InstalledConnector['installation'] }>`
+  `disconnectConnector(appId: string, params: { collectionId: string }): Promise<{ installation: InstalledConnector['installation'] }>`
 - `integrations.setConnectorOAuthApp`: Save the business's own OAuth app for a connector's provider: the client id and secret it registered with the provider (redirect = `oauthApp.redirectUrl` from `listConnectors`).
-  `setConnectorOAuthApp(collectionId: string, appId: string, input: SaveConnectorOAuthAppInput): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
+  `setConnectorOAuthApp(appId: string, params: { collectionId: string } & SaveConnectorOAuthAppInput): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
 - `integrations.removeConnectorOAuthApp`: Remove the business's own OAuth app (and an account connected through it).
-  `removeConnectorOAuthApp(collectionId: string, appId: string): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
+  `removeConnectorOAuthApp(appId: string, params: { collectionId: string }): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
 - `integrations.runConnectorStep`: Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` → ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) → ConnectorShapeResult and `seri
-  `runConnectorStep<T = unknown>(collectionId: string, appId: string, step: ConnectorConsoleStep, input: Record<string, unknown> & { flowId?: string } = {}): Promise<T>`
+  `runConnectorStep<T = unknown>(appId: string, params: { collectionId: string; step: ConnectorConsoleStep } & (Record<string, unknown> & { flowId?: string })): Promise<T>`
 - `integrations.runConnectorAction`: Invoke a connector ACTION from the console (any visibility): redeem, enrol, adjust points, issue a coupon… The connector's function runs with its own credentials and is told who asked.
-  `runConnectorAction<T = unknown>(collectionId: string, appId: string, action: string, input: Record<string, unknown> = {}): Promise<T>`
+  `runConnectorAction<T = unknown>(appId: string, params: { collectionId: string; action: string } & Record<string, unknown>): Promise<T>`
 - `integrations.listConnectorActions`: PUBLIC (the Hub, a site): the connector actions the caller may invoke — those declared `public`, plus `member` ones when signed in.
-  `listConnectorActions(collectionId: string, appId: string): Promise<ListResult<{ name: string; title: string; description?: string; visibility: 'public' | 'member' | 'admin'; input?: Record<string, unknown>; output?: Record<string, unknown> }>>`
+  `listConnectorActions(params: { collectionId: string; appId: string }): Promise<ListResult<{ name: string; title: string; description?: string; visibility: 'public' | 'member' | 'admin'; input?: Record<string, unknown>; output?: Record<string, unknown> }>>`
   Uses [ListResult](shared-types.md#listresult).
 - `integrations.callConnectorAction`: PUBLIC (the Hub, a site): invoke a connector action — e.g.
-  `callConnectorAction<T = unknown>(collectionId: string, appId: string, action: string, input: Record<string, unknown> = {}): Promise<T>`
+  `callConnectorAction<T = unknown>(appId: string, params: { collectionId: string; action: string } & Record<string, unknown>): Promise<T>`
 
 ## Types
 

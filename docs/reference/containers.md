@@ -8,33 +8,33 @@ Container Tracking API.
 ## Functions
 
 - `containers.create`: Create a new container (admin).
-  `create(collectionId: string, data: CreateContainerInput): Promise<Container>`
+  `create(params: { collectionId: string } & CreateContainerInput): Promise<Container>`
 - `containers.list`: List containers (admin), a page at a time.
-  `list(collectionId: string, params?: ListContainersParams): Promise<ListResult<Container>>`
+  `list(named: { collectionId: string } & ListContainersParams): Promise<ListResult<Container>>`
   Uses [ListResult](shared-types.md#listresult).
 - `containers.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
-  `listForItem(collectionId: string, params: FindContainersForItemParams): Promise<FindContainersForItemResponse>`
+  `listForItem(named: { collectionId: string } & FindContainersForItemParams): Promise<FindContainersForItemResponse>`
 - `containers.get`: Get a single container by ID (admin).
-  `get(collectionId: string, containerId: string, params?: GetContainerParams): Promise<Container>`
+  `get(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
 - `containers.update`: Partially update a container (admin).
-  `update(collectionId: string, containerId: string, data: UpdateContainerInput): Promise<Container>`
+  `update(containerId: string, params: { collectionId: string } & UpdateContainerInput): Promise<Container>`
 - `containers.remove`: Soft-delete a container (admin).
-  `remove(collectionId: string, containerId: string): Promise<Deleted>`
+  `remove(containerId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `containers.listItems`: List items currently (or historically) inside a container (admin).
-  `listItems(collectionId: string, containerId: string, params?: ListContainerItemsParams): Promise<ListResult<ContainerItem>>`
+  `listItems(named: { collectionId: string; containerId: string } & ListContainerItemsParams): Promise<ListResult<ContainerItem>>`
   Uses [ListResult](shared-types.md#listresult).
 - `containers.addItems`: Add one or more items to a container (admin).
-  `addItems(collectionId: string, containerId: string, data: AddContainerItemsInput): Promise<AddContainerItemsResponse>`
+  `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResponse>`
 - `containers.removeItems`: Soft-remove items from a container (admin).
-  `removeItems(collectionId: string, containerId: string, data: RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>`
+  `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>`
 - `containers.publicList`: List containers (public), a page at a time.
-  `publicList(collectionId: string, params?: PublicListContainersParams): Promise<ListResult<Container>>`
+  `publicList(named: { collectionId: string } & PublicListContainersParams): Promise<ListResult<Container>>`
   Uses [ListResult](shared-types.md#listresult).
 - `containers.publicGet`: Get a single container (public).
-  `publicGet(collectionId: string, containerId: string, params?: GetContainerParams): Promise<Container>`
+  `publicGet(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
 - `containers.publicListItems`: List current contents of a container (public), a page at a time.
-  `publicListItems(collectionId: string, containerId: string, options: ListOptions = {}): Promise<ListResult<ContainerItem>>`
+  `publicListItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

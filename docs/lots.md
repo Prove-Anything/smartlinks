@@ -46,7 +46,8 @@ there's no `admin` flag).
 import { lots } from '@proveanything/smartlinks'
 
 // Create — facet-targeted lot
-const lot = await lots.create(collectionId, {
+const lot = await lots.create({
+  collectionId,
   lotNumber: 'LOT-2026-09',
   name: 'September Oak run',
   selector: { mode: 'facets', rules: [
@@ -56,22 +57,22 @@ const lot = await lots.create(collectionId, {
   payload: { manufacturedAt: '2026-09-01', custom: { supplierBatchRef: 'ACM-7741' } },
 })
 
-const { items: list } = await lots.list(collectionId, { status: 'open' })
-const byId        = await lots.get(collectionId, lot.id)
-const byNumber    = await lots.getByNumber(collectionId, 'LOT-2026-09')  // case-insensitive
-const { items: containing } = await lots.list(collectionId, { productId: 'prd_abc' }) // reverse lookup
-const updated     = await lots.update(collectionId, lot.id, { status: 'closed' })
-const { diff }    = await lots.resolve(collectionId, lot.id)               // { added, removed }
-const members     = await lots.listProducts(collectionId, lot.id, { limit: 50 })            // { items, nextCursor, count }
-const more        = members.nextCursor && await lots.listProducts(collectionId, lot.id, { limit: 50, cursor: members.nextCursor })
+const { items: list } = await lots.list({ collectionId, status: 'open' })
+const byId        = await lots.get(lot.id, { collectionId })
+const byNumber    = await lots.getByNumber('LOT-2026-09', { collectionId })  // case-insensitive
+const { items: containing } = await lots.list({ collectionId, productId: 'prd_abc' }) // reverse lookup
+const updated     = await lots.update(lot.id, { collectionId, status: 'closed' })
+const { diff }    = await lots.resolve({ collectionId, lotId: lot.id })               // { added, removed }
+const members     = await lots.listProducts({ collectionId, lotId: lot.id, limit: 50 })            // { items, nextCursor, count }
+const more        = members.nextCursor && await lots.listProducts({ collectionId, lotId: lot.id, limit: 50, cursor: members.nextCursor })
 
-await lots.archive(collectionId, lot.id)                       // live, keeps its number
-await lots.remove(collectionId, lot.id)                        // soft-delete, frees the number
-const { items: withDeleted } = await lots.list(collectionId, { includeDeleted: true })
-const restored    = await lots.restore(collectionId, lot.id)   // undo a soft-delete
+await lots.archive(lot.id, { collectionId })                       // live, keeps its number
+await lots.remove(lot.id, { collectionId })                        // soft-delete, frees the number
+const { items: withDeleted } = await lots.list({ collectionId, includeDeleted: true })
+const restored    = await lots.restore(lot.id, { collectionId })   // undo a soft-delete
 
 // Cross-app reads
-const { items: publicLots } = await lots.publicList(collectionId)
+const { items: publicLots } = await lots.publicList({ collectionId })
 ```
 
 Exported types: `Lot`, `LotStatus`, `LotSelector`, `LotPayload`, `LotCreateInput`,

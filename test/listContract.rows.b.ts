@@ -35,8 +35,8 @@ export const ROWS_B: Row[] = [
   { name: 'conditions.admin.list', call: (o) => SL.conditions.admin.list({ ...o, collectionId: C }) },
 
   // ── contact.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'contacts.listDuplicates', call: (o) => SL.contacts.listDuplicates(C, o) },
-  { name: 'contacts.list', call: (o) => SL.contacts.list(C, { includeDeleted: true, ...o }) },
+  { name: 'contacts.listDuplicates', call: (o) => SL.contacts.listDuplicates({ ...o, collectionId: C }) },
+  { name: 'contacts.list', call: (o) => SL.contacts.list({ collectionId: C, includeDeleted: true, ...o }) },
   { name: 'contacts.search', call: (o) => SL.contacts.search({ collectionId: C, tags: 'vip, trade', ...o }), opts: { q: 'jo', createdAt: { gte: DAY, lte: END } } },
 
   // ── interactions.ts ────────────────────────────────────────────────────────────────────────────
@@ -52,23 +52,23 @@ export const ROWS_B: Row[] = [
   { name: 'journeysAnalytics.recipients', call: (o) => SL.journeysAnalytics.recipients(C, 'j1', 's1', { status: 'entered', ...o }), opts: { from: DAY, to: END } },
 
   // ── loyalty.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'loyalty.listMemberHistory', call: (o) => SL.loyalty.listMemberHistory(C, 'sch1', 'ct1', o) },
-  { name: 'loyalty.list', call: (o) => SL.loyalty.list(C, { includeDeleted: true, ...o }) },
-  { name: 'loyalty.listEarningRules', call: (o) => SL.loyalty.listEarningRules(C, 'sch1', o) },
-  { name: 'loyalty.listMembers', call: (o) => SL.loyalty.listMembers(C, 'sch1', o) },
-  { name: 'loyalty.publicListMine', call: (o) => SL.loyalty.publicListMine(C, o) },
-  { name: 'loyalty.publicListMineHistory', call: (o) => SL.loyalty.publicListMineHistory(C, 'sch1', o) },
-  { name: 'loyalty.publicList', call: (o) => SL.loyalty.publicList(C, o) },
-  { name: 'loyalty.publicListEarningRules', call: (o) => SL.loyalty.publicListEarningRules(C, 'sch1', o) },
+  { name: 'loyalty.listMemberHistory', call: (o) => SL.loyalty.listMemberHistory({ ...o, collectionId: C, schemeId: 'sch1', contactId: 'ct1' }) },
+  { name: 'loyalty.list', call: (o) => SL.loyalty.list({ collectionId: C, includeDeleted: true, ...o }) },
+  { name: 'loyalty.listEarningRules', call: (o) => SL.loyalty.listEarningRules({ ...o, collectionId: C, schemeId: 'sch1' }) },
+  { name: 'loyalty.listMembers', call: (o) => SL.loyalty.listMembers({ ...o, collectionId: C, schemeId: 'sch1' }) },
+  { name: 'loyalty.publicListMine', call: (o) => SL.loyalty.publicListMine({ ...o, collectionId: C }) },
+  { name: 'loyalty.publicListMineHistory', call: (o) => SL.loyalty.publicListMineHistory({ ...o, collectionId: C, schemeId: 'sch1' }) },
+  { name: 'loyalty.publicList', call: (o) => SL.loyalty.publicList({ ...o, collectionId: C }) },
+  { name: 'loyalty.publicListEarningRules', call: (o) => SL.loyalty.publicListEarningRules({ ...o, collectionId: C, schemeId: 'sch1' }) },
 
   // ── order.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'orders.listItems', call: (o) => SL.orders.listItems(C, 'o1', o) },
-  { name: 'orders.listLocationHistory', call: (o) => SL.orders.listLocationHistory(C, 'o1', o) },
-  { name: 'orders.listTimeline', call: (o) => SL.orders.listTimeline(C, 'o1', { isAdmin: true, ...o }), opts: { from: DAY, to: END } },
-  { name: 'orders.list', call: (o) => SL.orders.list(C, { status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
+  { name: 'orders.listItems', call: (o) => SL.orders.listItems({ ...o, collectionId: C, orderId: 'o1' }) },
+  { name: 'orders.listLocationHistory', call: (o) => SL.orders.listLocationHistory({ ...o, collectionId: C, orderId: 'o1' }) },
+  { name: 'orders.listTimeline', call: (o) => SL.orders.listTimeline({ collectionId: C, orderId: 'o1', isAdmin: true, ...o }), opts: { from: DAY, to: END } },
+  { name: 'orders.list', call: (o) => SL.orders.list({ collectionId: C, status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
   {
     name: 'orders.query',
-    call: (o) => SL.orders.query(C, { query: { status: 'pending' }, ...o }),
+    call: (o) => SL.orders.query({ collectionId: C, query: { status: 'pending' }, ...o }),
     opts: { orderBy: [{ status: 'asc' }, { createdAt: 'desc' }], createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: END }, expand: ['items'] },
   },
 

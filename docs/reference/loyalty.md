@@ -6,54 +6,54 @@
 ## Functions
 
 - `loyalty.list`: The collection's loyalty schemes (admin), a page at a time.
-  `list(collectionId: string, params: ListOptions & { includeDeleted?: boolean } = {}): Promise<ListResult<LoyaltyScheme>>`
+  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<LoyaltyScheme>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.get`
-  `get(collectionId: string, schemeId: string): Promise<LoyaltyScheme>`
+  `get(schemeId: string, params: { collectionId: string }): Promise<LoyaltyScheme>`
 - `loyalty.create`
-  `create(collectionId: string, body: CreateLoyaltySchemeBody): Promise<LoyaltyScheme>`
+  `create(params: { collectionId: string } & CreateLoyaltySchemeBody): Promise<LoyaltyScheme>`
 - `loyalty.update`
-  `update(collectionId: string, schemeId: string, body: UpdateLoyaltySchemeBody): Promise<LoyaltyScheme>`
+  `update(schemeId: string, params: { collectionId: string } & UpdateLoyaltySchemeBody): Promise<LoyaltyScheme>`
 - `loyalty.remove`
-  `remove(collectionId: string, schemeId: string): Promise<Deleted>`
+  `remove(schemeId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `loyalty.listEarningRules`: A scheme's earning rules (admin), a page at a time.
-  `listEarningRules(collectionId: string, schemeId: string, options: ListOptions = {}): Promise<ListResult<LoyaltyEarningRule>>`
+  `listEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyEarningRule>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.getEarningRule`
-  `getEarningRule(collectionId: string, schemeId: string, ruleId: string): Promise<LoyaltyEarningRule>`
+  `getEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<LoyaltyEarningRule>`
 - `loyalty.createEarningRule`
-  `createEarningRule(collectionId: string, schemeId: string, body: CreateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
+  `createEarningRule(params: { collectionId: string; schemeId: string } & CreateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
 - `loyalty.updateEarningRule`
-  `updateEarningRule(collectionId: string, schemeId: string, ruleId: string, body: UpdateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
+  `updateEarningRule(ruleId: string, params: { collectionId: string; schemeId: string } & UpdateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>`
 - `loyalty.removeEarningRule`
-  `removeEarningRule(collectionId: string, schemeId: string, ruleId: string): Promise<Deleted>`
+  `removeEarningRule(ruleId: string, params: { collectionId: string; schemeId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `loyalty.listMembers`: A scheme's members (admin), a page at a time (default 50, at most 200).
-  `listMembers(collectionId: string, schemeId: string, params: ListOptions = {}): Promise<ListResult<LoyaltyMember>>`
+  `listMembers(named: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyMember>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.getMember`
-  `getMember(collectionId: string, schemeId: string, contactId: string): Promise<LoyaltyMember>`
+  `getMember(contactId: string, params: { collectionId: string; schemeId: string }): Promise<LoyaltyMember>`
 - `loyalty.recordTransaction`: Manually award or deduct points for a contact.
-  `recordTransaction(collectionId: string, schemeId: string, contactId: string, body: RecordLoyaltyTransactionBody): Promise<LoyaltyTransactionResult>`
+  `recordTransaction(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionBody): Promise<LoyaltyTransactionResult>`
 - `loyalty.listMemberHistory`: One member's points transactions (admin), newest first, a page at a time.
-  `listMemberHistory(collectionId: string, schemeId: string, contactId: string, params: ListOptions = {}): Promise<ListResult<LoyaltyTransaction>>`
+  `listMemberHistory(named: { collectionId: string; schemeId: string; contactId: string } & ListOptions): Promise<ListResult<LoyaltyTransaction>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.publicList`: List active schemes for a collection, a page at a time.
-  `publicList(collectionId: string, options: ListOptions = {}): Promise<ListResult<LoyaltyScheme>>`
+  `publicList(params: { collectionId: string } & ListOptions): Promise<ListResult<LoyaltyScheme>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.publicGet`: Get a single active scheme.
-  `publicGet(collectionId: string, schemeId: string): Promise<LoyaltyScheme>`
+  `publicGet(schemeId: string, params: { collectionId: string }): Promise<LoyaltyScheme>`
 - `loyalty.publicListEarningRules`: List active earning rules for a scheme — useful for showing "how to earn" in a loyalty UI.
-  `publicListEarningRules(collectionId: string, schemeId: string, options: ListOptions = {}): Promise<ListResult<LoyaltyEarningRule>>`
+  `publicListEarningRules(params: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyEarningRule>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.publicListMine`: Get all active schemes with the caller's membership embedded in each.
-  `publicListMine(collectionId: string, options: ListOptions = {}): Promise<ListResult<LoyaltySchemeWithMembership>>`
+  `publicListMine(params: { collectionId: string } & ListOptions): Promise<ListResult<LoyaltySchemeWithMembership>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `loyalty.publicGetMine`: Get the authenticated caller's membership (balance + lifetimePoints) on a specific scheme.
-  `publicGetMine(collectionId: string, schemeId: string): Promise<LoyaltyMember>`
+  `publicGetMine(schemeId: string, params: { collectionId: string }): Promise<LoyaltyMember>`
 - `loyalty.publicListMineHistory`: Get the authenticated caller's transaction history on a specific scheme.
-  `publicListMineHistory(collectionId: string, schemeId: string, params: ListOptions = {}): Promise<ListResult<LoyaltyTransaction>>`
+  `publicListMineHistory(named: { collectionId: string; schemeId: string } & ListOptions): Promise<ListResult<LoyaltyTransaction>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

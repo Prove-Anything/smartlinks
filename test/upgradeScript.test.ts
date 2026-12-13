@@ -117,7 +117,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "import { proofs, orders, contacts } from '@proveanything/smartlinks'",
       "import { claimSets } from '@proveanything/smartlinks'",
       "export const g = (c: string, id: string) => SL.proofs.get(id, { collectionId: c, productId: 'p' })",
-      'export const h = (c: string) => contacts.list(c)',
+      'export const h = (c: string) => contacts.list({ collectionId: c })',
       'export const r = (c: string, id: string) => claimSets.ranges.list(c, id)',
       '',
     ].join('\n'))
@@ -238,7 +238,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       'export const one = (c: string, id: string) => products.get(id, { collectionId: c })',
       "export const gen = (c: string) => ai.chat.completions.create(c, { messages: [{ role: 'user', content: 'hi' }] })",
       'export const vs = (c: string, p: string) => all((cursor) => variants.list({ collectionId: c, productId: p, limit: 200, cursor }))',
-      "export const ls = (c: string) => lots.list(c, { q: 'oak', limit: 20 })",
+      "export const ls = (c: string) => lots.list({ collectionId: c, q: 'oak', limit: 20 })",
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
       '',
     ].join('\n') }, { write: false })
@@ -268,7 +268,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       [6, 'templates.remove', false], [7, 'segments.remove', false], [9, 'lots.remove', true],
     ])
     assert.deepEqual(deletes.left.map((w: any) => w.line), [3, 4, 5])
-    assert.match(read('src/d.ts'), /knowledge\.removeSet\(c, id\)/)
+    assert.match(read('src/d.ts'), /knowledge\.removeSet\(id, \{ collectionId: c \}\)/)
     assert.match(report, /\| 6 \| \*\*Deletes: one answer\*\* \(`deletes`\) \| 3 to change, of 7 deletes \|/)
     assert.match(report, /`src\/d\.ts:4` `userGroups\.remove`: was `UserGroup`, now `Deleted`\. It no longer answers the record/)
     assert.match(report, /`src\/d\.ts:5` `knowledge\.removeSet`: .*rejects with a 404/)

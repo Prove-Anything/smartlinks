@@ -28,7 +28,7 @@ describe('the standard query', () => {
   test('each resource posts the body unchanged to its own address', async () => {
     const body = { where: { userId: { isNull: false }, 'data.status': 'released' }, orderBy: [{ createdAt: 'desc' as const }], limit: 5, count: true }
     await proofs.query({ ...body, collectionId: 'c 1' })
-    await contacts.query('c 1', body)
+    await contacts.query({ ...body, collectionId: 'c 1' })
     await products.standardQuery({ ...body, collectionId: 'c 1' })
     await app.records.query({ ...body, collectionId: 'c 1', appId: 'my app' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
@@ -54,7 +54,7 @@ describe('the standard query', () => {
 
   test('what a query can use is a GET on the same address', async () => {
     await proofs.queryFields({ collectionId: 'c1' })
-    await contacts.queryFields('c1')
+    await contacts.queryFields({ collectionId: 'c1' })
     await products.standardQueryFields({ collectionId: 'c1' })
     await app.records.queryFields({ collectionId: 'c1', appId: 'a1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [

@@ -6,32 +6,32 @@
 ## Functions
 
 - `contacts.query`: The standard query on contacts (admin only): filter, sort, page, count and total in one call.
-  `query(collectionId: string, body: StandardQuery = {}): Promise<QueryResult>`
+  `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
 - `contacts.queryFields`: What a contacts query can use: its fields and what each can filter, sort, group or total.
-  `queryFields(collectionId: string): Promise<QueryDescription>`
+  `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `contacts.create`
-  `create(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>`
+  `create(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse>`
 - `contacts.list`: The collection's contacts, a page at a time (admin only).
-  `list(collectionId: string, params?: ListOptions & { includeDeleted?: boolean }): Promise<ListResult<ContactResponse>>`
+  `list(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean })): Promise<ListResult<ContactResponse>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `contacts.search`: Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields.
   `search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>`
   Uses [ListResult](shared-types.md#listresult).
 - `contacts.get`
-  `get(collectionId: string, contactId: string, params?: { includeDeleted?: boolean }): Promise<ContactResponse>`
+  `get(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }): Promise<ContactResponse>`
 - `contacts.update`
-  `update(collectionId: string, contactId: string, data: ContactUpdateRequest): Promise<ContactResponse>`
+  `update(contactId: string, params: { collectionId: string } & ContactUpdateRequest): Promise<ContactResponse>`
 - `contacts.remove`
-  `remove(collectionId: string, contactId: string): Promise<Deleted>`
+  `remove(contactId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `contacts.resolve`
-  `resolve(collectionId: string, params: { email?: string; phone?: string }): Promise<ContactResponse>`
+  `resolve(named: { collectionId: string } & { email?: string; phone?: string }): Promise<ContactResponse>`
 - `contacts.upsert`
-  `upsert(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>`
+  `upsert(params: { collectionId: string } & ContactCreateRequest): Promise<ContactResponse>`
 - `contacts.publicUpsert`
-  `publicUpsert(collectionId: string, data: PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>`
+  `publicUpsert(params: { collectionId: string } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>`
 - `contacts.publicGetMine`
   `publicGetMine(collectionId: string): Promise<PublicGetMyContactResponse>`
 - `contacts.publicUpdateMine`
@@ -39,16 +39,16 @@
 - `contacts.publicGetSchema`: Public: Get the contact schema for a collection.
   `publicGetSchema(collectionId: string): Promise<ContactSchemaResponse>`
 - `contacts.erase`
-  `erase(collectionId: string, contactId: string, body?: any): Promise<ContactResponse>`
+  `erase(contactId: string, params: { collectionId: string }): Promise<ContactResponse>`
 - `contacts.listDuplicates`: Admin: pairs of contacts that look like one person.
-  `listDuplicates(collectionId: string, params?: ListOptions): Promise<ContactDuplicatesResponse>`
+  `listDuplicates(named: { collectionId: string } & ListOptions): Promise<ContactDuplicatesResponse>`
   Uses [ListOptions](shared-types.md#listoptions).
 - `contacts.merge`: Admin: fold contact `fromContactId` INTO contact `keepContactId`.
-  `merge(collectionId: string, keepContactId: string, fromContactId: string): Promise<ContactMergeResponse>`
+  `merge(keepContactId: string, params: { collectionId: string; fromContactId: string }): Promise<ContactMergeResponse>`
 - `contacts.linkLogin`: Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone.
-  `linkLogin(collectionId: string, userId: string): Promise<ContactLinkLoginResponse>`
+  `linkLogin(userId: string, params: { collectionId: string }): Promise<ContactLinkLoginResponse>`
 - `contacts.getUser`
-  `getUser(collectionId: string, userId: string,): Promise<UserSearchResponse>`
+  `getUser(userId: string, params: { collectionId: string }): Promise<UserSearchResponse>`
 
 ## Types
 

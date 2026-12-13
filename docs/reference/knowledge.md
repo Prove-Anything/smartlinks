@@ -8,38 +8,38 @@ Knowledge search: make a collection's content searchable by meaning and keywords
 ## Functions
 
 - `knowledge.listSets`: The collection's sets, with their source and passage counts (admin).
-  `listSets(collectionId: string, options: ListOptions = {}): Promise<ListResult<KnowledgeSet>>`
+  `listSets(params: { collectionId: string } & ListOptions): Promise<ListResult<KnowledgeSet>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `knowledge.upsertSet`: Create a set, or update the one with this key (admin).
-  `upsertSet(collectionId: string, body: SaveKnowledgeSetRequest): Promise<KnowledgeSet>`
+  `upsertSet(params: { collectionId: string } & SaveKnowledgeSetRequest): Promise<KnowledgeSet>`
 - `knowledge.getSet`: One set, by id or key (admin).
-  `getSet(collectionId: string, set: string): Promise<KnowledgeSet>`
+  `getSet(set: string, params: { collectionId: string }): Promise<KnowledgeSet>`
 - `knowledge.updateSet`
-  `updateSet(collectionId: string, set: string, body: UpdateKnowledgeSetRequest): Promise<KnowledgeSet>`
+  `updateSet(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet>`
 - `knowledge.removeSet`: Delete a set with its sources and passages (admin).
-  `removeSet(collectionId: string, set: string): Promise<Deleted>`
+  `removeSet(set: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `knowledge.listSources`: A set's sources, with their status (admin).
-  `listSources(collectionId: string, set: string, options: ListOptions = {}): Promise<ListResult<KnowledgeSource>>`
+  `listSources(params: { collectionId: string; set: string } & ListOptions): Promise<ListResult<KnowledgeSource>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `knowledge.addSource`: Add a source; feeds and pages are read in the background (admin).
-  `addSource(collectionId: string, set: string, body: AddKnowledgeSourceRequest): Promise<KnowledgeSource>`
+  `addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest): Promise<KnowledgeSource>`
 - `knowledge.updateSource`
-  `updateSource(collectionId: string, sourceId: string, body: UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>`
+  `updateSource(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>`
 - `knowledge.removeSource`
-  `removeSource(collectionId: string, sourceId: string): Promise<Deleted>`
+  `removeSource(sourceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `knowledge.reindex`: Read a source again now (`force` re-splits even if it hasn't changed) (admin).
-  `reindex(collectionId: string, sourceId: string, opts: { force?: boolean } = {}): Promise<{ queued: boolean }>`
+  `reindex(sourceId: string, params: { collectionId: string } & { force?: boolean }): Promise<{ queued: boolean }>`
 - `knowledge.upsertDocuments`: Push documents into a `documents` source; the same `ref` replaces its earlier version.
-  `upsertDocuments(collectionId: string, sourceId: string, documents: KnowledgeDocument[]): Promise<{ documents: number; passages: number }>`
+  `upsertDocuments(sourceId: string, params: { collectionId: string; documents: KnowledgeDocument[] }): Promise<{ documents: number; passages: number }>`
 - `knowledge.removeDocuments`: Remove pushed documents by `ref` (admin).
-  `removeDocuments(collectionId: string, sourceId: string, refs: string[]): Promise<{ removed: number }>`
+  `removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }>`
 - `knowledge.search`: Search every set, staff ones included (admin).
-  `search(collectionId: string, body: KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+  `search(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
   Uses [ListResult](shared-types.md#listresult).
 - `knowledge.publicSearch`: Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person.
-  `publicSearch(collectionId: string, body: KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+  `publicSearch(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
   Uses [ListResult](shared-types.md#listresult).
 
 ## Types

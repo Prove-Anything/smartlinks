@@ -44,37 +44,37 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('integrations: flows, record types, runs, run items, failed records and connectors', async () => {
     const flows = answer({ items: [{ id: 'f1', name: 'Shopify out' }], nextCursor: null })
-    assert.deepEqual(await integrations.listFlows('c1', { direction: 'outbound', status: 'active' }), flows)
+    assert.deepEqual(await integrations.listFlows({ collectionId: 'c1', direction: 'outbound', status: 'active' }), flows)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/flows?direction=outbound&status=active'])
 
     const types = answer({ items: [{ appId: 'warranty', recordType: 'claim', count: 3 }], nextCursor: null })
-    assert.deepEqual(await integrations.listRecordTypes('c1'), types)
+    assert.deepEqual(await integrations.listRecordTypes({ collectionId: 'c1' }), types)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/record-types'])
 
     const runs = answer({ items: [{ id: 'r1', status: 'failed' }], nextCursor: 'next-1' })
-    assert.deepEqual(await integrations.listRuns('c1', 'f1', { status: 'failed', limit: 50 }), runs)
+    assert.deepEqual(await integrations.listRuns({ collectionId: 'c1', flowId: 'f1', status: 'failed', limit: 50 }), runs)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/flows/f1/runs?status=failed&limit=50'])
-    await integrations.listRuns('c1', 'f1', { cursor: 'next-1' })
+    await integrations.listRuns({ collectionId: 'c1', flowId: 'f1', cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/flows/f1/runs?cursor=next-1'])
 
-    await integrations.listRunItems('c1', 'f1', 'r1', { status: 'failed', limit: 10, cursor: 'next-2' })
+    await integrations.listRunItems({ collectionId: 'c1', flowId: 'f1', runId: 'r1', status: 'failed', limit: 10, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/flows/f1/runs/r1/items?status=failed&limit=10&cursor=next-2'])
 
-    await integrations.listEntityRuns('c1', 'p1', { limit: 20 })
+    await integrations.listEntityRuns({ collectionId: 'c1', entityId: 'p1', limit: 20 })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/runs/entity/p1?limit=20'])
 
     const failed = answer({ items: [{ id: 'x1', status: 'dead', attempts: 5 }], nextCursor: null, direction: 'outbound' })
-    const got = await integrations.listFailed('c1', 'f1', { status: 'dead' })
+    const got = await integrations.listFailed({ collectionId: 'c1', flowId: 'f1', status: 'dead' })
     assert.deepEqual(got, failed)
     assert.equal(got.direction, 'outbound')
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/flows/f1/failed?status=dead'])
 
     const connectors = answer({ items: [{ appId: 'shopify', name: 'Shopify' }], nextCursor: null })
-    assert.deepEqual(await integrations.listConnectors('c1'), connectors)
+    assert.deepEqual(await integrations.listConnectors({ collectionId: 'c1' }), connectors)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/integrations/connectors'])
 
     const actions = answer({ items: [{ name: 'redeem', title: 'Redeem a reward', visibility: 'member' }], nextCursor: null })
-    assert.deepEqual(await integrations.listConnectorActions('c1', 'sessionm'), actions)
+    assert.deepEqual(await integrations.listConnectorActions({ collectionId: 'c1', appId: 'sessionm' }), actions)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/connectors/sessionm/actions'])
   })
 
@@ -130,13 +130,13 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('knowledge: sets and sources as items; admin search returns its matches as items', async () => {
     const sets = answer({ items: [{ id: 's1', key: 'manuals' }], nextCursor: null })
-    assert.deepEqual(await knowledge.listSets('c1'), sets)
+    assert.deepEqual(await knowledge.listSets({ collectionId: 'c1' }), sets)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/knowledge/sets'])
-    await knowledge.listSources('c1', 'manuals')
+    await knowledge.listSources({ collectionId: 'c1', set: 'manuals' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/knowledge/sets/manuals/sources'])
 
     const found = answer({ items: [{ id: 'p1', title: 'Kettle manual', score: 0.9 }], nextCursor: null, query: 'descale', mode: 'hybrid' })
-    const got = await knowledge.search('c1', { q: 'descale', limit: 5 })
+    const got = await knowledge.search({ collectionId: 'c1', q: 'descale', limit: 5 })
     assert.deepEqual(got, found)
     assert.equal(got.mode, 'hybrid')
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/knowledge/search'])
@@ -155,62 +155,62 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('lots: the list as items; member products page by limit and cursor', async () => {
     const all = answer({ items: [{ id: 'lot1', lotNumber: 'L-1' }], nextCursor: null })
-    assert.deepEqual(await lots.list('c1', { status: 'open', includeDeleted: true }), all)
+    assert.deepEqual(await lots.list({ collectionId: 'c1', status: 'open', includeDeleted: true }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/lots?status=open&includeDeleted=true'])
-    assert.deepEqual(await lots.publicList('c1', { productId: 'p1' }), all)
+    assert.deepEqual(await lots.publicList({ collectionId: 'c1', productId: 'p1' }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/lots?productId=p1'])
 
     const members = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: 'next-1', count: 120 })
-    assert.deepEqual(await lots.listProducts('c1', 'lot1', { limit: 50 }), members)
+    assert.deepEqual(await lots.listProducts({ collectionId: 'c1', lotId: 'lot1', limit: 50 }), members)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/lots/lot1/products?limit=50'])
-    await lots.publicListProducts('c1', 'lot1', { limit: 50, cursor: 'next-1' })
+    await lots.publicListProducts({ collectionId: 'c1', lotId: 'lot1', limit: 50, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/lots/lot1/products?limit=50&cursor=next-1'])
   })
 
   test('loyalty: schemes and rules as items; members and history page by limit and cursor', async () => {
     const schemes = answer({ items: [{ id: 'sch1', name: 'Points' }], nextCursor: null })
-    assert.deepEqual(await loyalty.list('c1', { includeDeleted: true }), schemes)
+    assert.deepEqual(await loyalty.list({ collectionId: 'c1', includeDeleted: true }), schemes)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme?includeDeleted=true'])
-    assert.deepEqual(await loyalty.publicList('c1'), schemes)
+    assert.deepEqual(await loyalty.publicList({ collectionId: 'c1' }), schemes)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme'])
-    assert.deepEqual(await loyalty.publicListMine('c1'), schemes)
+    assert.deepEqual(await loyalty.publicListMine({ collectionId: 'c1' }), schemes)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme/me'])
 
-    await loyalty.listEarningRules('c1', 'sch1')
+    await loyalty.listEarningRules({ collectionId: 'c1', schemeId: 'sch1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme/sch1/earningRule'])
-    await loyalty.publicListEarningRules('c1', 'sch1')
+    await loyalty.publicListEarningRules({ collectionId: 'c1', schemeId: 'sch1' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme/sch1/earningRule'])
 
     const members = answer({ items: [{ id: 'm1', balance: 40 }], nextCursor: 'next-1' })
-    assert.deepEqual(await loyalty.listMembers('c1', 'sch1', { limit: 100 }), members)
+    assert.deepEqual(await loyalty.listMembers({ collectionId: 'c1', schemeId: 'sch1', limit: 100 }), members)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme/sch1/member?limit=100'])
-    await loyalty.listMemberHistory('c1', 'sch1', 'ct1', { limit: 20, cursor: 'next-1' })
+    await loyalty.listMemberHistory({ collectionId: 'c1', schemeId: 'sch1', contactId: 'ct1', limit: 20, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/loyaltyScheme/sch1/member/ct1/history?limit=20&cursor=next-1'])
-    await loyalty.publicListMineHistory('c1', 'sch1', { cursor: 'next-2' })
+    await loyalty.publicListMineHistory({ collectionId: 'c1', schemeId: 'sch1', cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/loyaltyScheme/sch1/member/me/history?cursor=next-2'])
   })
 
   test('orders: list, items and query page by limit and cursor; scan history keeps the order beside the list', async () => {
     const page = answer({ items: [{ id: 'o1', orderRef: 'ORD-1' }], nextCursor: 'next-1' })
-    assert.deepEqual(await orders.list('c1', { status: 'pending', direction: 'purchase', partyId: 'sup1', limit: 50 }), page)
+    assert.deepEqual(await orders.list({ collectionId: 'c1', status: 'pending', direction: 'purchase', partyId: 'sup1', limit: 50 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders?status=pending&direction=purchase&partyId=sup1&limit=50'])
-    await orders.list('c1', { cursor: 'next-1', expand: ['items'] })
+    await orders.list({ collectionId: 'c1', cursor: 'next-1', expand: ['items'] })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders?cursor=next-1&expand=items'])
 
-    await orders.listItems('c1', 'o1', { limit: 100, cursor: 'next-2' })
+    await orders.listItems({ collectionId: 'c1', orderId: 'o1', limit: 100, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
-    assert.deepEqual(await orders.query('c1', { query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
+    assert.deepEqual(await orders.query({ collectionId: 'c1', query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/query'])
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 
     const scans = answer({ items: [{ codeId: 'TAG1', timestamp: '2026-11-01T10:00:00Z' }], nextCursor: null, orderRef: 'ORD-1', orderId: 'o1' })
-    const timeline = await orders.listTimeline('c1', 'o1', { isAdmin: true, limit: 500 })
+    const timeline = await orders.listTimeline({ collectionId: 'c1', orderId: 'o1', isAdmin: true, limit: 500 })
     assert.deepEqual(timeline, scans)
     assert.equal(timeline.orderRef, 'ORD-1')
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/timeline'])
     assert.deepEqual(last().body, { isAdmin: true, limit: 500 })
-    assert.deepEqual(await orders.listLocationHistory('c1', 'o1', { limit: 100 }), scans)
+    assert.deepEqual(await orders.listLocationHistory({ collectionId: 'c1', orderId: 'o1', limit: 100 }), scans)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/analytics/o1/locations'])
   })
 

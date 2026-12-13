@@ -30,7 +30,7 @@ Two options, the same on every list: `limit` (how many) and `cursor` (where to c
 ```typescript
 let cursor: string | undefined
 do {
-  const page = await contacts.list('coll_123', { limit: 100, cursor })
+  const page = await contacts.list({ collectionId: 'coll_123', limit: 100, cursor })
   for (const c of page.items) console.log(c.email)
   cursor = page.nextCursor ?? undefined
 } while (cursor)
@@ -50,7 +50,7 @@ do {
 ```typescript
 import { each, all, contacts, tags } from '@proveanything/smartlinks'
 
-for await (const c of each((cursor) => contacts.list('coll_123', { limit: 100, cursor }))) {
+for await (const c of each((cursor) => contacts.list({ collectionId: 'coll_123', limit: 100, cursor }))) {
   console.log(c.email)
 }
 
@@ -83,8 +83,8 @@ When you need a count and the list doesn't give one, use the [standard query](st
 A few lists say more than the list, and those fields sit beside `items`:
 
 ```typescript
-const { items, mode } = await knowledge.search('coll_123', { q: 'how do I descale' })
-const { items: pairs, scanned } = await contacts.listDuplicates('coll_123')
+const { items, mode } = await knowledge.search({ collectionId: 'coll_123', q: 'how do I descale' })
+const { items: pairs, scanned } = await contacts.listDuplicates({ collectionId: 'coll_123' })
 ```
 
 Each function's return type names them.
@@ -113,7 +113,7 @@ const open = await app.cases.list({
   createdAt: { gte: '2026-11-01T00:00:00Z' },
 })
 const recent = await contacts.search({ collectionId: 'coll_123', q: 'jo', createdAt: { gte: lastWeek } })
-const withItems = await orders.list('coll_123', { expand: ['items'] })
+const withItems = await orders.list({ collectionId: 'coll_123', expand: ['items'] })
 ```
 
 - **Dates** are a full date and time (ISO 8601) or a `Date`. A date with no time means midnight UTC at the

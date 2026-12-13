@@ -46,10 +46,10 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
 
   test('contacts: list, search and duplicates', async () => {
     reply = { items: [{ contactId: 'a' }], nextCursor: 'n1' }
-    const page = await contacts.list('c1', { limit: 1, includeDeleted: true })
+    const page = await contacts.list({ collectionId: 'c1', limit: 1, includeDeleted: true })
     assert.deepEqual(page, { items: [{ contactId: 'a' }], nextCursor: 'n1' })
     assert.equal(path(), `${C}/contacts?limit=1&includeDeleted=true`)
-    await contacts.list('c1', { limit: 1, cursor: 'n1' })
+    await contacts.list({ collectionId: 'c1', limit: 1, cursor: 'n1' })
     assert.equal(path(), `${C}/contacts?limit=1&cursor=n1`)
 
     await contacts.search({ collectionId: 'c1', q: 'joh', tags: ['vip', 'trade'], limit: 20, cursor: 'n2' })
@@ -58,7 +58,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(path(), `${C}/contacts/search?createdAt%5Bgte%5D=2026-11-01T00%3A00%3A00Z&tags=vip&tags=trade`)
 
     reply = { items: [{ keep: { contactId: 'k' }, merge: { contactId: 'm' }, matchedOn: 'email' }], nextCursor: null, scanned: 12 }
-    const dupes = await contacts.listDuplicates('c1', { limit: 50 })
+    const dupes = await contacts.listDuplicates({ collectionId: 'c1', limit: 50 })
     assert.equal(dupes.items[0].keep.contactId, 'k')
     assert.equal(dupes.scanned, 12)
     assert.equal(path(), `${C}/contacts/duplicates?limit=50`)
@@ -87,16 +87,16 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
   })
 
   test('containers', async () => {
-    await containers.list('c1', { containerType: 'pallet', limit: 50, cursor: 'n' })
+    await containers.list({ collectionId: 'c1', containerType: 'pallet', limit: 50, cursor: 'n' })
     assert.equal(path(), `${C}/containers?containerType=pallet&limit=50&cursor=n`)
-    await containers.listItems('c1', 'k1', { history: true, cursor: 'n' })
+    await containers.listItems({ collectionId: 'c1', containerId: 'k1', history: true, cursor: 'n' })
     assert.equal(path(), `${C}/containers/k1/items?history=true&cursor=n`)
-    await containers.publicList('c1', { topLevel: true })
+    await containers.publicList({ collectionId: 'c1', topLevel: true })
     assert.equal(path(), `${P}/containers?topLevel=true`)
-    await containers.publicListItems('c1', 'k1')
+    await containers.publicListItems({ collectionId: 'c1', containerId: 'k1' })
     assert.equal(path(), `${P}/containers/k1/items`)
     reply = { items: [{ containerId: 'k1' }], nextCursor: null, containers: [{ id: 'k1' }] }
-    const found = await containers.listForItem('c1', { itemType: 'proof', itemId: 'u1' })
+    const found = await containers.listForItem({ collectionId: 'c1', itemType: 'proof', itemId: 'u1' })
     assert.equal(found.containers[0].id, found.items[0].containerId)
   })
 

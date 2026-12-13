@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, patch, del } from "../http"
 import type {
   KnowledgeSet, SaveKnowledgeSetRequest, UpdateKnowledgeSetRequest,
@@ -23,12 +24,15 @@ import type { Deleted } from "../types/common"
  *
  * @example
  * ```typescript
- * await knowledge.upsertSet('coll_123', { key: 'manuals', name: 'Product manuals', visibility: 'public' })
- * const src = await knowledge.addSource('coll_123', 'manuals', { kind: 'documents' })
- * await knowledge.upsertDocuments('coll_123', src.id, [
- *   { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
- * ])
- * const { items } = await knowledge.publicSearch('coll_123', { q: 'how do I descale', filters: { productId: 'p1' } })
+ * await knowledge.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Product manuals', visibility: 'public' })
+ * const src = await knowledge.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
+ * await knowledge.upsertDocuments(src.id, {
+ *   collectionId: 'coll_123',
+ *   documents: [
+ *     { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
+ *   ],
+ * })
+ * const { items } = await knowledge.publicSearch({ collectionId: 'coll_123', q: 'how do I descale', filters: { productId: 'p1' } })
  * ```
  */
 export namespace knowledge {
@@ -42,30 +46,40 @@ export namespace knowledge {
    *
    * @example
    * ```typescript
-   * let page = await knowledge.listSets('coll_123')
-   * while (page.nextCursor) page = await knowledge.listSets('coll_123', { cursor: page.nextCursor })
+   * let page = await knowledge.listSets({ collectionId: 'coll_123' })
+   * while (page.nextCursor) page = await knowledge.listSets({ collectionId: 'coll_123', cursor: page.nextCursor })
    * ```
    */
-  export async function listSets(collectionId: string, options: ListOptions = {}): Promise<ListResult<KnowledgeSet>> {
+  export async function listSets(params: { collectionId: string } & ListOptions): Promise<ListResult<KnowledgeSet>> {
+    checkArgs("knowledge.listSets({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return request(`${adm(collectionId)}/sets${listQuery(options)}`)
   }
 
   /** Create a set, or update the one with this key (admin). */
-  export async function upsertSet(collectionId: string, body: SaveKnowledgeSetRequest): Promise<KnowledgeSet> {
+  export async function upsertSet(params: { collectionId: string } & SaveKnowledgeSetRequest): Promise<KnowledgeSet> {
+    checkArgs("knowledge.upsertSet({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post(`${adm(collectionId)}/sets`, body)
   }
 
   /** One set, by id or key (admin). */
-  export async function getSet(collectionId: string, set: string): Promise<KnowledgeSet> {
+  export async function getSet(set: string, params: { collectionId: string }): Promise<KnowledgeSet> {
+    checkArgs("knowledge.getSet(set, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request(`${adm(collectionId)}/sets/${enc(set)}`)
   }
 
-  export async function updateSet(collectionId: string, set: string, body: UpdateKnowledgeSetRequest): Promise<KnowledgeSet> {
+  export async function updateSet(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet> {
+    checkArgs("knowledge.updateSet(set, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     return patch(`${adm(collectionId)}/sets/${enc(set)}`, body)
   }
 
   /** Delete a set with its sources and passages (admin). */
-  export async function removeSet(collectionId: string, set: string): Promise<Deleted> {
+  export async function removeSet(set: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("knowledge.removeSet(set, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted>(`${adm(collectionId)}/sets/${enc(set)}`)
   }
 
@@ -75,39 +89,53 @@ export namespace knowledge {
    *
    * @example
    * ```typescript
-   * let page = await knowledge.listSources('coll_123', 'manuals')
-   * while (page.nextCursor) page = await knowledge.listSources('coll_123', 'manuals', { cursor: page.nextCursor })
+   * let page = await knowledge.listSources({ collectionId: 'coll_123', set: 'manuals' })
+   * while (page.nextCursor) page = await knowledge.listSources({ collectionId: 'coll_123', set: 'manuals', cursor: page.nextCursor })
    * ```
    */
-  export async function listSources(collectionId: string, set: string, options: ListOptions = {}): Promise<ListResult<KnowledgeSource>> {
+  export async function listSources(params: { collectionId: string; set: string } & ListOptions): Promise<ListResult<KnowledgeSource>> {
+    checkArgs("knowledge.listSources({ collectionId, set, … })", arguments, false)
+    const { collectionId, set, ...options } = params
     return request(`${adm(collectionId)}/sets/${enc(set)}/sources${listQuery(options)}`)
   }
 
   /** Add a source; feeds and pages are read in the background (admin). */
-  export async function addSource(collectionId: string, set: string, body: AddKnowledgeSourceRequest): Promise<KnowledgeSource> {
+  export async function addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest): Promise<KnowledgeSource> {
+    checkArgs("knowledge.addSource(set, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     return post(`${adm(collectionId)}/sets/${enc(set)}/sources`, body)
   }
 
-  export async function updateSource(collectionId: string, sourceId: string, body: UpdateKnowledgeSourceRequest): Promise<KnowledgeSource> {
+  export async function updateSource(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource> {
+    checkArgs("knowledge.updateSource(sourceId, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     return patch(`${adm(collectionId)}/sources/${enc(sourceId)}`, body)
   }
 
-  export async function removeSource(collectionId: string, sourceId: string): Promise<Deleted> {
+  export async function removeSource(sourceId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("knowledge.removeSource(sourceId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted>(`${adm(collectionId)}/sources/${enc(sourceId)}`)
   }
 
   /** Read a source again now (`force` re-splits even if it hasn't changed) (admin). */
-  export async function reindex(collectionId: string, sourceId: string, opts: { force?: boolean } = {}): Promise<{ queued: boolean }> {
+  export async function reindex(sourceId: string, params: { collectionId: string } & { force?: boolean }): Promise<{ queued: boolean }> {
+    checkArgs("knowledge.reindex(sourceId, { collectionId, … })", arguments, true)
+    const { collectionId, ...opts } = params
     return post(`${adm(collectionId)}/sources/${enc(sourceId)}/reindex`, opts)
   }
 
   /** Push documents into a `documents` source; the same `ref` replaces its earlier version. Up to 500 at a time (admin). */
-  export async function upsertDocuments(collectionId: string, sourceId: string, documents: KnowledgeDocument[]): Promise<{ documents: number; passages: number }> {
+  export async function upsertDocuments(sourceId: string, params: { collectionId: string; documents: KnowledgeDocument[] }): Promise<{ documents: number; passages: number }> {
+    checkArgs("knowledge.upsertDocuments(sourceId, { collectionId, documents })", arguments, true)
+    const { collectionId, documents } = params
     return post(`${adm(collectionId)}/sources/${enc(sourceId)}/documents`, { documents })
   }
 
   /** Remove pushed documents by `ref` (admin). */
-  export async function removeDocuments(collectionId: string, sourceId: string, refs: string[]): Promise<{ removed: number }> {
+  export async function removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }> {
+    checkArgs("knowledge.removeDocuments(sourceId, { collectionId, refs })", arguments, true)
+    const { collectionId, refs } = params
     return post(`${adm(collectionId)}/sources/${enc(sourceId)}/documents/remove`, { refs })
   }
 
@@ -118,13 +146,13 @@ export namespace knowledge {
    *
    * @example
    * ```typescript
-   * const { items, mode } = await knowledge.search('coll_123', { q: 'how do I descale', limit: 5 })
+   * const { items, mode } = await knowledge.search({ collectionId: 'coll_123', q: 'how do I descale', limit: 5 })
    * ```
    */
-  export async function search(
-    collectionId: string,
-    body: KnowledgeSearchRequest
+  export async function search(params: { collectionId: string } & KnowledgeSearchRequest
   ): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>> {
+    checkArgs("knowledge.search({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post(`${adm(collectionId)}/search`, body)
   }
 
@@ -136,14 +164,14 @@ export namespace knowledge {
    *
    * @example
    * ```typescript
-   * const { items } = await knowledge.publicSearch('coll_123', { q: 'how do I descale', limit: 5 })
+   * const { items } = await knowledge.publicSearch({ collectionId: 'coll_123', q: 'how do I descale', limit: 5 })
    * for (const r of items) console.log(r.title, r.heading, r.url, r.snippet)
    * ```
    */
-  export async function publicSearch(
-    collectionId: string,
-    body: KnowledgeSearchRequest
+  export async function publicSearch(params: { collectionId: string } & KnowledgeSearchRequest
   ): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>> {
+    checkArgs("knowledge.publicSearch({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post(`${pub(collectionId)}/search`, body)
   }
 }

@@ -1,4 +1,5 @@
 // src/api/attestations.ts
+import { checkArgs } from "../args"
 import { request, post } from "../http"
 import { listQuery } from "../list"
 import type {
@@ -72,7 +73,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const a = await attestations.create('coll_123', {
+   * const a = await attestations.create({
+   *   collectionId: 'coll_123',
    *   subjectType:     'container',
    *   subjectId:       'uuid-of-cask',
    *   attestationType: 'temperature',
@@ -84,10 +86,10 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function create(
-    collectionId: string,
-    data: CreateAttestationInput
+  export async function create(params: { collectionId: string } & CreateAttestationInput
   ): Promise<Attestation> {
+    checkArgs("attestations.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
     return post<Attestation>(path, data)
   }
@@ -104,16 +106,19 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const records = await attestations.createBatch('coll_123', [
-   *   { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
-   *   { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
-   * ])
+   * const records = await attestations.createBatch({
+   *   collectionId: 'coll_123',
+   *   items: [
+   *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
+   *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
+   *   ],
+   * })
    * ```
    */
-  export async function createBatch(
-    collectionId: string,
-    items: CreateAttestationInput[]
+  export async function createBatch(params: { collectionId: string; items: CreateAttestationInput[] }
   ): Promise<Attestation[]> {
+    checkArgs("attestations.createBatch({ collectionId, items })", arguments, false)
+    const { collectionId, items } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
     return post<Attestation[]>(path, items)
   }
@@ -141,16 +146,16 @@ export namespace attestations {
    *   attestationType: 'temperature',
    *   recordedAt:  { gte: '2025-01-01T00:00:00Z' },
    * } as const
-   * let page = await attestations.list('coll_123', { ...filters, limit: 50 })
+   * let page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50 })
    * const records = page.items
    * // next page: pass the cursor back with the same filters
-   * if (page.nextCursor) page = await attestations.list('coll_123', { ...filters, limit: 50, cursor: page.nextCursor })
+   * if (page.nextCursor) page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params: ListAttestationsParams
+  export async function list(named: { collectionId: string } & ListAttestationsParams
   ): Promise<ListAttestationsResponse> {
+    checkArgs("attestations.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery(params)
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
     return request<ListAttestationsResponse>(path)
@@ -322,7 +327,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { items: records, nextCursor, audience } = await attestations.publicList('coll_123', {
+   * const { items: records, nextCursor, audience } = await attestations.publicList({
+   *   collectionId: 'coll_123',
    *   subjectType: 'proof',
    *   subjectId:   'proof-uuid',
    *   recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' },
@@ -330,10 +336,10 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function publicList(
-    collectionId: string,
-    params: ListAttestationsParams
+  export async function publicList(named: { collectionId: string } & ListAttestationsParams
   ): Promise<PublicListAttestationsResponse> {
+    checkArgs("attestations.publicList({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
     return request<PublicListAttestationsResponse>(path)
@@ -356,24 +362,26 @@ export namespace attestations {
    * POST /public/collection/:collectionId/attestations
    * ```ts
    * // Owner:
-   * await attestations.publicCreate('coll_123', {
+   * await attestations.publicCreate({
+   *   collectionId: 'coll_123',
    *   subjectType: 'proof', subjectId: 'proof_1',
    *   attestationType: 'condition-report',
    *   value: { grade: 'excellent' }, visibility: 'public',
    * })
    * // Contributor on a shared link:
    * setGrantToken(shareToken)
-   * await attestations.publicCreate('coll_123', {
+   * await attestations.publicCreate({
+   *   collectionId: 'coll_123',
    *   subjectType: 'proof', subjectId: 'proof_1',
    *   attestationType: 'photo', value: { url }, visibility: 'public',
    *   guestName: 'Sam',
    * })
    * ```
    */
-  export async function publicCreate(
-    collectionId: string,
-    data: OwnerAttestationInput
+  export async function publicCreate(params: { collectionId: string } & OwnerAttestationInput
   ): Promise<CreateOwnerAttestationResponse> {
+    checkArgs("attestations.publicCreate({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations`
     return post<CreateOwnerAttestationResponse>(path, data)
   }
@@ -386,14 +394,13 @@ export namespace attestations {
    * {@link publicList} + `moderationStatus: 'pending'`.
    * POST /public/collection/:collectionId/attestations/:attestationId/moderate
    * ```ts
-   * await attestations.moderate('coll_123', 'att_uuid', { decision: 'approve' })
+   * await attestations.moderate('att_uuid', { collectionId: 'coll_123', decision: 'approve' })
    * ```
    */
-  export async function moderate(
-    collectionId: string,
-    attestationId: string,
-    input: ModerateAttestationInput
+  export async function moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput
   ): Promise<ModerateAttestationResponse> {
+    checkArgs("attestations.moderate(attestationId, { collectionId, … })", arguments, true)
+    const { collectionId, ...input } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/${encodeURIComponent(attestationId)}/moderate`
     return post<ModerateAttestationResponse>(path, input)
   }
@@ -487,18 +494,19 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { items: records, nextCursor } = await attestations.publicContainerList('coll_123', containerId, {
+   * const { items: records, nextCursor } = await attestations.publicContainerList({
+   *   collectionId: 'coll_123',
+   *   containerId,
    *   attestationType: 'temperature',
    *   recordedAt: { gte: '2025-01-01T00:00:00Z' },
    *   limit: 50,
    * })
    * ```
    */
-  export async function publicContainerList(
-    collectionId: string,
-    containerId: string,
-    params?: Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>
+  export async function publicContainerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)
   ): Promise<PublicListAttestationsResponse> {
+    checkArgs("attestations.publicContainerList({ collectionId, containerId, … })", arguments, false)
+    const { collectionId, containerId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations${qs}`
     return request<PublicListAttestationsResponse>(path)
@@ -511,11 +519,10 @@ export namespace attestations {
    * @param containerId - Container UUID
    * @param params - `attestationType` is required
    */
-  export async function publicContainerSummary(
-    collectionId: string,
-    containerId: string,
-    params: Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>
+  export async function publicContainerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)
   ): Promise<PublicAttestationSummaryResponse> {
+    checkArgs("attestations.publicContainerSummary(containerId, { collectionId, … })", arguments, true)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/summary${qs}`
     return request<PublicAttestationSummaryResponse>(path)
@@ -527,10 +534,10 @@ export namespace attestations {
    * @param collectionId - Collection context
    * @param containerId - Container UUID
    */
-  export async function publicContainerLatest(
-    collectionId: string,
-    containerId: string
+  export async function publicContainerLatest(containerId: string, params: { collectionId: string }
   ): Promise<PublicAttestationLatestResponse> {
+    checkArgs("attestations.publicContainerLatest(containerId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/latest`
     return request<PublicAttestationLatestResponse>(path)
   }
@@ -542,11 +549,10 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - `attestationType` is required
    */
-  export async function publicContainerTreeSummary(
-    collectionId: string,
-    containerId: string,
-    params: Omit<AttestationTreeSummaryParams, 'subjectId'>
+  export async function publicContainerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>
   ): Promise<PublicAttestationTreeSummaryResponse> {
+    checkArgs("attestations.publicContainerTreeSummary(containerId, { collectionId, … })", arguments, true)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-summary${qs}`
     return request<PublicAttestationTreeSummaryResponse>(path)
@@ -559,11 +565,10 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - Optional `includeItems` flag
    */
-  export async function publicContainerTreeLatest(
-    collectionId: string,
-    containerId: string,
-    params?: Pick<AttestationTreeLatestParams, 'includeItems'>
+  export async function publicContainerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>
   ): Promise<PublicAttestationTreeLatestResponse> {
+    checkArgs("attestations.publicContainerTreeLatest(containerId, { collectionId, … })", arguments, true)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-latest${qs}`
     return request<PublicAttestationTreeLatestResponse>(path)

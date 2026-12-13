@@ -8,11 +8,11 @@ Postgres-backed Attestations API (v2).
 ## Functions
 
 - `attestations.create`: Create a single attestation (admin).
-  `create(collectionId: string, data: CreateAttestationInput): Promise<Attestation>`
+  `create(params: { collectionId: string } & CreateAttestationInput): Promise<Attestation>`
 - `attestations.createBatch`: Batch-create attestations (admin).
-  `createBatch(collectionId: string, items: CreateAttestationInput[]): Promise<Attestation[]>`
+  `createBatch(params: { collectionId: string; items: CreateAttestationInput[] }): Promise<Attestation[]>`
 - `attestations.list`: List attestations for a subject (admin).
-  `list(collectionId: string, params: ListAttestationsParams): Promise<ListAttestationsResponse>`
+  `list(named: { collectionId: string } & ListAttestationsParams): Promise<ListAttestationsResponse>`
 - `attestations.summary`: Time-series summary of attestations (admin).
   `summary(collectionId: string, params: AttestationSummaryParams): Promise<AttestationSummaryResponse>`
 - `attestations.latest`: Latest snapshot — one record per `attestationType` (admin).
@@ -24,11 +24,11 @@ Postgres-backed Attestations API (v2).
 - `attestations.treeLatest`: Tree latest snapshot — most-recent record per type across a container subtree (admin).
   `treeLatest(collectionId: string, params: AttestationTreeLatestParams): Promise<AttestationTreeLatestResponse>`
 - `attestations.publicList`: List attestations for a subject (public).
-  `publicList(collectionId: string, params: ListAttestationsParams): Promise<PublicListAttestationsResponse>`
+  `publicList(named: { collectionId: string } & ListAttestationsParams): Promise<PublicListAttestationsResponse>`
 - `attestations.publicCreate`: Create a public attestation — the counterpart to the admin {@link create}.
-  `publicCreate(collectionId: string, data: OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>`
+  `publicCreate(params: { collectionId: string } & OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>`
 - `attestations.moderate`: Moderate a contributed attestation (proof OWNER by identity, or collection admin).
-  `moderate(collectionId: string, attestationId: string, input: ModerateAttestationInput): Promise<ModerateAttestationResponse>`
+  `moderate(attestationId: string, params: { collectionId: string } & ModerateAttestationInput): Promise<ModerateAttestationResponse>`
 - `attestations.publicSummary`: Time-series summary (public).
   `publicSummary(collectionId: string, params: AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>`
 - `attestations.publicLatest`: Latest snapshot per `attestationType` (public).
@@ -38,15 +38,15 @@ Postgres-backed Attestations API (v2).
 - `attestations.publicTreeLatest`: Tree latest snapshot (public).
   `publicTreeLatest(collectionId: string, params: AttestationTreeLatestParams): Promise<PublicAttestationTreeLatestResponse>`
 - `attestations.publicContainerList`: List attestations for a specific container (public shortcut).
-  `publicContainerList(collectionId: string, containerId: string, params?: Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>): Promise<PublicListAttestationsResponse>`
+  `publicContainerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResponse>`
 - `attestations.publicContainerSummary`: Time-series summary for a specific container (public shortcut).
-  `publicContainerSummary(collectionId: string, containerId: string, params: Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>): Promise<PublicAttestationSummaryResponse>`
+  `publicContainerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResponse>`
 - `attestations.publicContainerLatest`: Latest snapshot for a specific container (public shortcut).
-  `publicContainerLatest(collectionId: string, containerId: string): Promise<PublicAttestationLatestResponse>`
+  `publicContainerLatest(containerId: string, params: { collectionId: string }): Promise<PublicAttestationLatestResponse>`
 - `attestations.publicContainerTreeSummary`: Tree time-series summary rooted at a specific container (public shortcut).
-  `publicContainerTreeSummary(collectionId: string, containerId: string, params: Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>`
+  `publicContainerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>`
 - `attestations.publicContainerTreeLatest`: Tree latest snapshot rooted at a specific container (public shortcut).
-  `publicContainerTreeLatest(collectionId: string, containerId: string, params?: Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>`
+  `publicContainerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>`
 
 ## Types
 

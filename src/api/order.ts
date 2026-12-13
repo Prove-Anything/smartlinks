@@ -1,4 +1,5 @@
 // src/api/order.ts
+import { checkArgs } from "../args"
 import { request, post, put, del, requestWithOptions } from "../http"
 import {
   Order,
@@ -50,7 +51,8 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const order = await orders.create('coll_123', {
+   * const order = await orders.create({
+   *   collectionId: 'coll_123',
    *   orderRef: 'ORD-12345',
    *   customerId: 'CUST-789',
    *   items: [
@@ -66,10 +68,10 @@ export namespace orders {
    * })
    * ```
    */
-  export async function create(
-    collectionId: string,
-    data: CreateOrderRequest
+  export async function create(params: { collectionId: string } & CreateOrderRequest
   ): Promise<CreateOrderResponse> {
+    checkArgs("orders.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders`
     return post<CreateOrderResponse>(path, data)
   }
@@ -86,19 +88,18 @@ export namespace orders {
    * @example
    * ```typescript
    * // Get order without items (faster)
-   * const order = await orders.get('coll_123', 'order_abc123')
+   * const order = await orders.get('order_abc123', { collectionId: 'coll_123' })
    * console.log(`Order has ${order.itemCount} items`)
-   * 
+   *
    * // Get order with items
-   * const orderWithItems = await orders.get('coll_123', 'order_abc123', { includeItems: true })
+   * const orderWithItems = await orders.get('order_abc123', { collectionId: 'coll_123', includeItems: true })
    * console.log(orderWithItems.items) // Items array available
    * ```
    */
-  export async function get(
-    collectionId: string,
-    orderId: string,
-    params?: GetOrderParams
+  export async function get(orderId: string, named: { collectionId: string } & GetOrderParams
   ): Promise<GetOrderResponse> {
+    checkArgs("orders.get(orderId, { collectionId, … })", arguments, true)
+    const { collectionId, ...params } = named
     const queryParams = new URLSearchParams()
     if (params?.includeItems) queryParams.append('includeItems', 'true')
     
@@ -119,7 +120,8 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const updated = await orders.update('coll_123', 'order_abc123', {
+   * const updated = await orders.update('order_abc123', {
+   *   collectionId: 'coll_123',
    *   status: 'shipped',
    *   metadata: {
    *     trackingNumber: '1Z999AA10123456784',
@@ -128,11 +130,10 @@ export namespace orders {
    * })
    * ```
    */
-  export async function update(
-    collectionId: string,
-    orderId: string,
-    data: UpdateOrderRequest
+  export async function update(orderId: string, params: { collectionId: string } & UpdateOrderRequest
   ): Promise<UpdateOrderResponse> {
+    checkArgs("orders.update(orderId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`
     return put<UpdateOrderResponse>(path, data)
   }
@@ -147,13 +148,13 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * await orders.remove('coll_123', 'order_abc123')
+   * await orders.remove('order_abc123', { collectionId: 'coll_123' })
    * ```
    */
-  export async function remove(
-    collectionId: string,
-    orderId: string
+  export async function remove(orderId: string, params: { collectionId: string }
   ): Promise<Deleted> {
+    checkArgs("orders.remove(orderId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`
     return del<Deleted>(path)
   }
@@ -170,28 +171,29 @@ export namespace orders {
    * @example
    * ```typescript
    * // The first page of orders (without items for better performance)
-   * const { items } = await orders.list('coll_123')
+   * const { items } = await orders.list({ collectionId: 'coll_123' })
    *
    * // List with filters, page by page
-   * let page = await orders.list('coll_123', { status: 'pending', limit: 50 })
+   * let page = await orders.list({ collectionId: 'coll_123', status: 'pending', limit: 50 })
    * while (page.nextCursor) {
-   *   page = await orders.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
+   *   page = await orders.list({ collectionId: 'coll_123', status: 'pending', limit: 50, cursor: page.nextCursor })
    * }
    *
    * // Filter by customer with items
-   * const customerOrders = await orders.list('coll_123', {
+   * const customerOrders = await orders.list({
+   *   collectionId: 'coll_123',
    *   customerId: 'CUST-789',
    *   expand: ['items']
    * })
    *
    * // Purchase orders from one supplier
-   * const purchases = await orders.list('coll_123', { direction: 'purchase', partyId: supplierId })
+   * const purchases = await orders.list({ collectionId: 'coll_123', direction: 'purchase', partyId: supplierId })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params?: ListOrdersRequest
+  export async function list(named: { collectionId: string } & ListOrdersRequest
   ): Promise<ListResult<Order>> {
+    checkArgs("orders.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders${listQuery(params)}`
     return request<ListResult<Order>>(path)
   }
@@ -209,19 +211,18 @@ export namespace orders {
    * @example
    * ```typescript
    * // Get first page of items
-   * const page1 = await orders.listItems('coll_123', 'order_abc123', { limit: 100 })
+   * const page1 = await orders.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100 })
    *
    * // Get next page
    * if (page1.nextCursor) {
-   *   const page2 = await orders.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+   *   const page2 = await orders.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: page1.nextCursor })
    * }
    * ```
    */
-  export async function listItems(
-    collectionId: string,
-    orderId: string,
-    params?: GetOrderItemsParams
+  export async function listItems(named: { collectionId: string; orderId: string } & GetOrderItemsParams
   ): Promise<ListResult<OrderItem>> {
+    checkArgs("orders.listItems({ collectionId, orderId, … })", arguments, false)
+    const { collectionId, orderId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items${listQuery(params)}`
     return request<ListResult<OrderItem>>(path)
   }
@@ -237,7 +238,8 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const updated = await orders.addItems('coll_123', 'order_abc123', {
+   * const updated = await orders.addItems('order_abc123', {
+   *   collectionId: 'coll_123',
    *   items: [
    *     { itemType: 'tag', itemId: 'TAG003' },
    *     { itemType: 'proof', itemId: 'proof_xyz' }
@@ -246,11 +248,10 @@ export namespace orders {
    * console.log(`Order now has ${updated.itemCount} items`)
    * ```
    */
-  export async function addItems(
-    collectionId: string,
-    orderId: string,
-    data: AddItemsRequest
+  export async function addItems(orderId: string, params: { collectionId: string } & AddItemsRequest
   ): Promise<AddItemsResponse> {
+    checkArgs("orders.addItems(orderId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`
     return post<AddItemsResponse>(path, data)
   }
@@ -266,7 +267,8 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const updated = await orders.removeItems('coll_123', 'order_abc123', {
+   * const updated = await orders.removeItems('order_abc123', {
+   *   collectionId: 'coll_123',
    *   itemIds: ['item_001', 'item_002']
    * })
    * ```
@@ -278,19 +280,20 @@ export namespace orders {
    * @example
    * ```typescript
    * // 20 more caps arrived against a purchase order line
-   * await orders.lineDone('coll_123', orderId, lineId, 20)
+   * await orders.lineDone(lineId, { collectionId: 'coll_123', orderId, by: 20 })
    * ```
    */
-  export async function lineDone(collectionId: string, orderId: string, itemId: string, by: number): Promise<OrderItem> {
+  export async function lineDone(itemId: string, params: { collectionId: string; orderId: string; by: number }): Promise<OrderItem> {
+    checkArgs("orders.lineDone(itemId, { collectionId, orderId, by })", arguments, true)
+    const { collectionId, orderId, by } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/done`
     return post<OrderItem>(path, { by })
   }
 
-  export async function removeItems(
-    collectionId: string,
-    orderId: string,
-    data: RemoveItemsRequest
+  export async function removeItems(orderId: string, params: { collectionId: string } & RemoveItemsRequest
   ): Promise<RemoveItemsResponse> {
+    checkArgs("orders.removeItems(orderId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`
     // DELETE with body requires requestWithOptions since del() doesn't send body
     return requestWithOptions<RemoveItemsResponse>(path, {
@@ -322,7 +325,8 @@ export namespace orders {
    * @example
    * ```typescript
    * // Find pending orders created in January 2026, newest first
-   * const result = await orders.query('coll_123', {
+   * const result = await orders.query({
+   *   collectionId: 'coll_123',
    *   query: { status: 'pending' },
    *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
    *   orderBy: [{ createdAt: 'desc' }],
@@ -332,7 +336,8 @@ export namespace orders {
    *
    * // The next page: the same query with the cursor
    * if (result.nextCursor) {
-   *   const next = await orders.query('coll_123', {
+   *   const next = await orders.query({
+   *     collectionId: 'coll_123',
    *     query: { status: 'pending' },
    *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
    *     orderBy: [{ createdAt: 'desc' }],
@@ -342,7 +347,8 @@ export namespace orders {
    * }
    *
    * // Find orders with specific metadata and item count, with their items
-   * const highPriority = await orders.query('coll_123', {
+   * const highPriority = await orders.query({
+   *   collectionId: 'coll_123',
    *   query: {
    *     metadata: { priority: 'high' },
    *     minItemCount: 10,
@@ -352,7 +358,8 @@ export namespace orders {
    * })
    *
    * // Find orders containing a specific product batch
-   * const batchOrders = await orders.query('coll_123', {
+   * const batchOrders = await orders.query({
+   *   collectionId: 'coll_123',
    *   query: {
    *     productId: 'prod_789',
    *     batchId: 'BATCH-2024-001'
@@ -361,7 +368,8 @@ export namespace orders {
    * })
    *
    * // Find an order containing one of several specific items
-   * const matched = await orders.query('coll_123', {
+   * const matched = await orders.query({
+   *   collectionId: 'coll_123',
    *   query: {
    *     items: [
    *       { itemType: 'tag', itemId: 'TAG001' },
@@ -372,10 +380,10 @@ export namespace orders {
    * })
    * ```
    */
-  export async function query(
-    collectionId: string,
-    data: QueryOrdersRequest
+  export async function query(params: { collectionId: string } & QueryOrdersRequest
   ): Promise<ListResult<Order>> {
+    checkArgs("orders.query({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     validateOrderQuery(data)
 
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`
@@ -450,8 +458,8 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const analytics = await orders.getAnalytics('coll_123', 'order_abc123')
-   * 
+   * const analytics = await orders.getAnalytics('order_abc123', { collectionId: 'coll_123' })
+   *
    * if (analytics.analytics) {
    *   console.log(`Total scans: ${analytics.analytics.totalScans}`)
    *   console.log(`Admin scans: ${analytics.analytics.adminScans}`)
@@ -464,10 +472,10 @@ export namespace orders {
    * }
    * ```
    */
-  export async function getAnalytics(
-    collectionId: string,
-    orderId: string
+  export async function getAnalytics(orderId: string, params: { collectionId: string }
   ): Promise<OrderAnalyticsResponse> {
+    checkArgs("orders.getAnalytics(orderId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}`
     return post<OrderAnalyticsResponse>(path, {})
   }
@@ -486,28 +494,29 @@ export namespace orders {
    * @example
    * ```typescript
    * // The first page of scan events
-   * let timeline = await orders.listTimeline('coll_123', 'order_abc123')
+   * let timeline = await orders.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123' })
    *
    * timeline.items.forEach(event => {
    *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
    * })
    *
    * // The next page
-   * if (timeline.nextCursor) timeline = await orders.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+   * if (timeline.nextCursor) timeline = await orders.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123', cursor: timeline.nextCursor })
    *
    * // Get admin scans only from last week
-   * const adminScans = await orders.listTimeline('coll_123', 'order_abc123', {
+   * const adminScans = await orders.listTimeline({
+   *   collectionId: 'coll_123',
+   *   orderId: 'order_abc123',
    *   isAdmin: true,
    *   from: '2026-02-01T00:00:00Z',
    *   limit: 500
    * })
    * ```
    */
-  export async function listTimeline(
-    collectionId: string,
-    orderId: string,
-    params?: TimelineRequest
+  export async function listTimeline(named: { collectionId: string; orderId: string } & TimelineRequest
   ): Promise<ListResult<TagScanEvent> & { orderRef: string; orderId: string }> {
+    checkArgs("orders.listTimeline({ collectionId, orderId, … })", arguments, false)
+    const { collectionId, orderId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/timeline`
     return post<ListResult<TagScanEvent> & { orderRef: string; orderId: string }>(path, params || {})
   }
@@ -525,7 +534,9 @@ export namespace orders {
    *
    * @example
    * ```typescript
-   * let locations = await orders.listLocationHistory('coll_123', 'order_abc123', {
+   * let locations = await orders.listLocationHistory({
+   *   collectionId: 'coll_123',
+   *   orderId: 'order_abc123',
    *   limit: 100
    * })
    *
@@ -535,15 +546,14 @@ export namespace orders {
    *
    * // The next page
    * if (locations.nextCursor) {
-   *   locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+   *   locations = await orders.listLocationHistory({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: locations.nextCursor })
    * }
    * ```
    */
-  export async function listLocationHistory(
-    collectionId: string,
-    orderId: string,
-    params?: LocationRequest
+  export async function listLocationHistory(named: { collectionId: string; orderId: string } & LocationRequest
   ): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }> {
+    checkArgs("orders.listLocationHistory({ collectionId, orderId, … })", arguments, false)
+    const { collectionId, orderId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/locations`
     return post<ListResult<LocationScan> & { orderRef: string; orderId: string }>(path, params || {})
   }

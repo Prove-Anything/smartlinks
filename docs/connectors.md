@@ -272,11 +272,11 @@ export default async function xeroFindContact(event, ctx) {
 }
 ```
 
-From the console (SDK): `integrations.startConnectorConnect(collectionId, appId)` returns a session
+From the console (SDK): `integrations.startConnectorConnect(appId, { collectionId })` returns a session
 (`sessionToken`, `integration`, `host`); open the provider's sign-in with the sign-in service's frontend
 SDK, `new Nango({ host, connectSessionToken: sessionToken }).auth(integration)`, then pass the
-connection id it returns to `integrations.completeConnectorConnect(collectionId, appId, connectionId)`.
-`integrations.disconnectConnector(collectionId, appId)` disconnects.
+connection id it returns to `integrations.completeConnectorConnect(appId, { collectionId, connectionId })`.
+`integrations.disconnectConnector(appId, { collectionId })` disconnects.
 
 ## Actions: provider operations on demand
 
@@ -321,14 +321,14 @@ Calling an action:
 
 ```ts
 // From the Hub or a site (visibility public / member):
-const { items: actions } = await integrations.listConnectorActions(collectionId, 'acme-loyalty')
-const out = await integrations.callConnectorAction(collectionId, 'acme-loyalty', 'redeem', { rewardId: 'R-5' })
+const { items: actions } = await integrations.listConnectorActions({ collectionId, appId: 'acme-loyalty' })
+const out = await integrations.callConnectorAction('acme-loyalty', { collectionId, action: 'redeem', rewardId: 'R-5' })
 
 // From another app's server function (any visibility; needs sl:connectors:write):
 const out = await ctx.sl.connectors.call('acme-loyalty', 'redeem', { rewardId: 'R-5' })
 
 // From the console (any visibility):
-await integrations.runConnectorAction(collectionId, 'acme-loyalty', 'adjust-points', { memberId, delta: 100 })
+await integrations.runConnectorAction('acme-loyalty', { collectionId, action: 'adjust-points', memberId, delta: 100 })
 ```
 
 ---
@@ -358,7 +358,8 @@ outside SmartLinks `approval: 'require'`: those are held back from runs that can
 | One flow's use of the connector | The flow: `config.connector = { appId, preset?, settings? }` (per-flow settings override the installation's), plus `config.fieldMappings`, which core runs. |
 
 ```ts
-await integrations.createFlow(collectionId, {
+await integrations.createFlow({
+  collectionId,
   appId: 'core-integrations',
   direction: 'inbound',
   name: 'Import products from 1WorldSync',
@@ -380,17 +381,17 @@ await integrations.createFlow(collectionId, {
 ```ts
 import { integrations, secrets } from '@proveanything/smartlinks'
 
-const { items: connectors } = await integrations.listConnectors(collectionId)
+const { items: connectors } = await integrations.listConnectors({ collectionId })
 // → [{ appId, name, version, connector, installation: { connection, settings }, secrets: { 'provider-key': { set, hint } } }]
 
 await secrets.setValue(collectionId, 'provider-key', value, { appId })              // a secret field
-await integrations.setConnectorInstallation(collectionId, appId, { connection: { environment: 'production' } })
-const test = await integrations.runConnectorStep(collectionId, appId, 'testConnection')
-const target = await integrations.runConnectorStep(collectionId, appId, 'describeTarget')
-const events = await integrations.runConnectorStep(collectionId, appId, 'describeEvents')   // loyalty / engagement providers
-const { records } = await integrations.runConnectorStep(collectionId, appId, 'sample', { limit: 5 })
-const shaped = await integrations.runConnectorStep(collectionId, appId, 'shape', { records })      // dry run
-const wire = await integrations.runConnectorStep(collectionId, appId, 'serialize', { documents })  // dry run
+await integrations.setConnectorInstallation(appId, { collectionId, connection: { environment: 'production' } })
+const test = await integrations.runConnectorStep(appId, { collectionId, step: 'testConnection' })
+const target = await integrations.runConnectorStep(appId, { collectionId, step: 'describeTarget' })
+const events = await integrations.runConnectorStep(appId, { collectionId, step: 'describeEvents' })   // loyalty / engagement providers
+const { records } = await integrations.runConnectorStep(appId, { collectionId, step: 'sample', limit: 5 })
+const shaped = await integrations.runConnectorStep(appId, { collectionId, step: 'shape', records })      // dry run
+const wire = await integrations.runConnectorStep(appId, { collectionId, step: 'serialize', documents })  // dry run
 ```
 
 `send` and `fetch` only run inside a flow. A flow run's summary carries `sent` (outbound) or
