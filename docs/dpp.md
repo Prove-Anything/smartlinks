@@ -47,7 +47,7 @@ views and the required fields, and answers with registration ids), but **nothing
 practice wherever it's shown (`registry.practice` is `true`).
 
 ```ts
-const { registry } = await dpp.registry.enrolPractice(collectionId)   // key + enrolment + Service Account + check
+const { registry } = await dpp.registry.enrolPractice({ collectionId })   // key + enrolment + Service Account + check
 await dpp.register(collectionId, "practice", passportIds, { wait: true })
 // passport.registration.practice → { status: "registered", registryId: "uri_practice_…" }
 ```
@@ -104,10 +104,10 @@ passport's `registration.acc` / `registration.prod` holds its status.
 
 | Call | Does |
 |---|---|
-| `dpp.groups(collectionId)` | product groups, kinds, every field and the required ones per view |
+| `dpp.groups({ collectionId })` | product groups, kinds, every field and the required ones per view |
 | `dpp.read(collectionId, id, { version? })` | the public document at its address (no sign-in) |
 | `dpp.registry.list / get / makeKey / set / check` | the brand's registry connection |
-| `dpp.registry.enrolPractice(collectionId)` | connect to the SmartLinks practice registry in one step (never the EU) |
+| `dpp.registry.enrolPractice({ collectionId })` | connect to the SmartLinks practice registry in one step (never the EU) |
 | `dpp.passports.list / get / create / update / upsert / upsertMany / versions / withdraw / restore` | passports |
 | `dpp.register(collectionId, env, ids, { wait? })` | send to the registry |
 | `dpp.tasks.list / refresh` | registry requests and their outcomes |

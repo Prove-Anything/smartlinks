@@ -8,17 +8,17 @@ The business's address in one place (admin): its name, what its front page shows
 ## Functions
 
 - `address.page`: Where an app's public page is, on the business's own address.
-  `page(collectionId: string, appId: string): Promise<AppPageLink | null>`
+  `page(appId: string, params: { collectionId: string }): Promise<AppPageLink | null>`
 - `address.get`: Everything about the business's address: name, own domain, front page, websites that can take it, app pages.
-  `get(collectionId: string): Promise<AddressResponse>`
+  `get(params: { collectionId: string }): Promise<AddressResponse>`
 - `address.checkName`: Is this name free?
-  `checkName(collectionId: string, name: string): Promise<AddressNameAvailability>`
+  `checkName(params: { collectionId: string; name: string }): Promise<AddressNameAvailability>`
 - `address.setName`: Choose (or change) the business's name: `<name>.smartlinks.host`.
-  `setName(collectionId: string, name: string): Promise<{ name: string; host: string }>`
+  `setName(params: { collectionId: string; name: string }): Promise<{ name: string; host: string }>`
 - `address.setFront`: What the front page shows.
-  `setFront(collectionId: string, front: AddressFront): Promise<{ front: AddressFront }>`
+  `setFront(params: { collectionId: string } & AddressFront): Promise<{ front: AddressFront }>`
 - `address.setPage`: Rename an app's page (old names keep redirecting) and/or show it on the holding page.
-  `setPage(collectionId: string, appId: string, change: { name?: string; listed?: boolean }): Promise<{ name?: string; listed?: boolean }>`
+  `setPage(appId: string, params: { collectionId: string } & { name?: string; listed?: boolean }): Promise<{ name?: string; listed?: boolean }>`
 
 ## Types
 

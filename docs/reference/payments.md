@@ -8,33 +8,33 @@
 ### payments
 
 - `payments.config`: Can this business take payments, and what Stripe.js needs.
-  `config(collectionId: string): Promise<PaymentsPublicConfig>`
+  `config(params: { collectionId: string }): Promise<PaymentsPublicConfig>`
 - `payments.createIntent`: Start an in-page payment on the business's account.
-  `createIntent(collectionId: string, input: PaymentIntentInput): Promise<PaymentIntentResult>`
+  `createIntent(params: { collectionId: string } & PaymentIntentInput): Promise<PaymentIntentResult>`
 
 ### payments.admin
 
 - `payments.admin.status`: The business's payments account: connected, can take payments, can pay out.
-  `status(collectionId: string, params?: { appIds?: string[] }): Promise<PaymentsStatus>`
+  `status(named: { collectionId: string } & { appIds?: string[] }): Promise<PaymentsStatus>`
 - `payments.admin.connect`: Stripe's page to connect (or finish connecting) the business's Stripe account.
-  `connect(collectionId: string, input: PaymentsConnectInput): Promise<{ url: string; expiresAt: string }>`
+  `connect(params: { collectionId: string } & PaymentsConnectInput): Promise<{ url: string; expiresAt: string }>`
 - `payments.admin.disconnect`: Stop using the business's Stripe account.
-  `disconnect(collectionId: string): Promise<{ connected: false; disconnectedAccountId: string | null }>`
+  `disconnect(params: { collectionId: string }): Promise<{ connected: false; disconnectedAccountId: string | null }>`
 - `payments.admin.requestSetup`: Ask someone outside Studio (the finance team, the client a business was built for) to connect the business's Stripe account.
-  `requestSetup(collectionId: string, input: PaymentSetupRequestInput): Promise<PaymentSetupRequest>`
+  `requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupRequest>`
 - `payments.admin.cancelSetupRequest`: Cancel the waiting set-up request: its link stops working.
-  `cancelSetupRequest(collectionId: string): Promise<PaymentSetupRequest | null>`
+  `cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupRequest | null>`
 - `payments.admin.intents`: An app's in-page payments on the business's account, newest first (for reconciling): 100 a page unless you say, at most 500.
-  `intents(collectionId: string, params: PaymentListParams = {}): Promise<ListResult<PaymentRecord>>`
+  `intents(named: { collectionId: string } & PaymentListParams): Promise<ListResult<PaymentRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `payments.admin.sync`: Bring the app's payment records up to date from Stripe (payments made before payment records existed, or whose events never arrived).
-  `sync(collectionId: string, input: PaymentSyncInput = {}): Promise<PaymentSyncResult>`
+  `sync(params: { collectionId: string } & PaymentSyncInput): Promise<PaymentSyncResult>`
 - `payments.admin.methods`: Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether the business may change it.
-  `methods(collectionId: string): Promise<PaymentMethodsResult>`
+  `methods(params: { collectionId: string }): Promise<PaymentMethodsResult>`
 - `payments.admin.setMethods`: Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's Stripe login).
-  `setMethods(collectionId: string, choices: PaymentMethodChoices): Promise<PaymentMethodsChangeResult>`
+  `setMethods(params: { collectionId: string } & PaymentMethodChoices): Promise<PaymentMethodsChangeResult>`
 - `payments.admin.registerDomain`: Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing).
-  `registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult>`
+  `registerDomain(params: { collectionId: string; domain: string }): Promise<PaymentDomainResult>`
 
 ## Types
 

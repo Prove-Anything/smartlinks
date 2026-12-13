@@ -6,24 +6,24 @@
 ## Functions
 
 - `secrets.setValue`: Save this app's secret `name` on the collection (create or replace) — what the app's server functions read with `ctx.secrets.get(name)` (declare `secrets:<name>` in the manifest).
-  `setValue(collectionId: string, name: string, value: string, opts: AppSecretOptions = {}): Promise<SetSecretResult>`
+  `setValue(name: string, params: { collectionId: string; value: string } & AppSecretOptions): Promise<SetSecretResult>`
 - `secrets.listOwn`: This app's secrets on the collection: names + masked hints (never values).
-  `listOwn(collectionId: string, opts: AppSecretOptions = {}): Promise<ListResult<SecretMeta>>`
+  `listOwn(params: { collectionId: string } & AppSecretOptions): Promise<ListResult<SecretMeta>>`
   Uses [ListResult](shared-types.md#listresult).
 - `secrets.removeOwn`: Delete this app's secret `name`.
-  `removeOwn(collectionId: string, name: string, opts: AppSecretOptions = {}): Promise<Deleted>`
+  `removeOwn(name: string, params: { collectionId: string } & AppSecretOptions): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `secrets.list`: List secrets as refs + masked hints + metadata (never values).
-  `list(collectionId: string, query: ListSecretsQuery = {}): Promise<ListResult<SecretMeta>>`
+  `list(params: { collectionId: string } & ListSecretsQuery): Promise<ListResult<SecretMeta>>`
   Uses [ListResult](shared-types.md#listresult).
 - `secrets.create`: Create a collection secret with a GENERATED ref.
-  `create(collectionId: string, input: SetSecretInput): Promise<SetSecretResult>`
+  `create(params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult>`
 - `secrets.get`: Metadata for one secret (never the value).
-  `get(collectionId: string, ref: string): Promise<SecretMeta>`
+  `get(ref: string, params: { collectionId: string }): Promise<SecretMeta>`
 - `secrets.rotate`: Rotate/update a secret's value (and optionally name/purpose).
-  `rotate(collectionId: string, ref: string, input: SetSecretInput): Promise<SetSecretResult>`
+  `rotate(ref: string, params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult>`
 - `secrets.remove`: Soft-delete a secret.
-  `remove(collectionId: string, ref: string): Promise<Deleted>`
+  `remove(ref: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types

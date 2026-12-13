@@ -6,44 +6,44 @@
 ## Functions
 
 - `interactions.query`: POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body).
-  `query(collectionId: string, body: AdminInteractionsQueryRequest): Promise<ListResult<InteractionEventRow>>`
+  `query(params: { collectionId: string } & AdminInteractionsQueryRequest): Promise<ListResult<InteractionEventRow>>`
   Uses [ListResult](shared-types.md#listresult).
 - `interactions.countsByOutcome`: POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
-  `countsByOutcome(collectionId: string, query: AdminInteractionsCountsByOutcomeRequest = {}): Promise<OutcomeCount[]>`
+  `countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>`
 - `interactions.aggregate`: POST /admin/collection/:collectionId/interactions/aggregate Returns grouped numeric aggregates (sum, avg, min, max, count).
-  `aggregate(collectionId: string, body: AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
+  `aggregate(params: { collectionId: string } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
 - `interactions.aggregateByOutcome`: Legacy-friendly alias for aggregate().
-  `aggregateByOutcome(collectionId: string, body: AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
+  `aggregateByOutcome(params: { collectionId: string } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>`
 - `interactions.appendEvent`: POST /admin/collection/:collectionId/interactions/append Appends one interaction event.
-  `appendEvent(collectionId: string, body: AppendInteractionBody): Promise<{ success: true }>`
+  `appendEvent(params: { collectionId: string } & AppendInteractionBody): Promise<{ success: true }>`
 - `interactions.updateEvent`
-  `updateEvent(collectionId: string, body: UpdateInteractionBody): Promise<{ success: true }>`
+  `updateEvent(params: { collectionId: string } & UpdateInteractionBody): Promise<{ success: true }>`
 - `interactions.submitPublicEvent`: POST /api/v1/public/collection/:collectionId/interactions/submit Submits an interaction event from a public/client-side context.
-  `submitPublicEvent(collectionId: string, body: AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>`
+  `submitPublicEvent(params: { collectionId: string } & AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>`
 - `interactions.create`
-  `create(collectionId: string, body: CreateInteractionTypeBody): Promise<InteractionTypeRecord>`
+  `create(params: { collectionId: string } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>`
 - `interactions.list`: List the collection's interaction types (admin), optionally only one app's.
-  `list(collectionId: string, query: ListInteractionTypesQuery = {}): Promise<ListResult<InteractionTypeRecord>>`
+  `list(params: { collectionId: string } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `interactions.ensureType`: Find this app's interaction type by its readable `key` (data.interactionType), or create it.
-  `ensureType(collectionId: string, input: EnsureInteractionTypeInput): Promise<InteractionTypeRecord>`
+  `ensureType(params: { collectionId: string } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>`
 - `interactions.get`
-  `get(collectionId: string, id: string): Promise<InteractionTypeRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<InteractionTypeRecord>`
 - `interactions.update`
-  `update(collectionId: string, id: string, patchBody: UpdateInteractionTypeBody): Promise<InteractionTypeRecord>`
+  `update(id: string, params: { collectionId: string } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>`
 - `interactions.remove`
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `interactions.publicCountsByOutcome`
-  `publicCountsByOutcome(collectionId: string, body: PublicInteractionsCountsByOutcomeRequest, authToken?: string): Promise<OutcomeCount[]>`
+  `publicCountsByOutcome(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeRequest; authToken?: string }): Promise<OutcomeCount[]>`
 - `interactions.publicMyInteractions`: The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body).
-  `publicMyInteractions(collectionId: string, body: PublicInteractionsByUserRequest, authToken?: string): Promise<ListResult<InteractionEventRow>>`
+  `publicMyInteractions(params: { collectionId: string; body: PublicInteractionsByUserRequest; authToken?: string }): Promise<ListResult<InteractionEventRow>>`
   Uses [ListResult](shared-types.md#listresult).
 - `interactions.publicList`: Public: list the collection's interaction types, optionally only one app's.
-  `publicList(collectionId: string, query: ListInteractionTypesQuery = {}): Promise<ListResult<InteractionTypeRecord>>`
+  `publicList(params: { collectionId: string } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `interactions.publicGet`
-  `publicGet(collectionId: string, id: string): Promise<InteractionTypeRecord>`
+  `publicGet(id: string, params: { collectionId: string }): Promise<InteractionTypeRecord>`
 
 ## Types
 

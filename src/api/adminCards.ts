@@ -6,11 +6,12 @@
 // One call loads the whole dashboard, served from a cache; stale cards are recomputed in the
 // background and announced over SmartLinks Realtime as a `cards` change event:
 //
-//   const { items: cards } = await adminCards.list(collectionId)
+//   const { items: cards } = await adminCards.list({ collectionId })
 //   realtime.onChange({ collectionId }, { type: 'cards' }, () => reload())
 //
 // Endpoints: /admin/collection/:collectionId/cards
 
+import { checkArgs } from "../args"
 import { request, post, put } from "../http"
 import type { AdminCard, AdminCardsResponse, StudioHomeLayout } from "../types/adminCards"
 
@@ -27,20 +28,26 @@ export namespace adminCards {
    *
    * @example
    * ```typescript
-   * const { items: cards, hidden, layout } = await adminCards.list(collectionId)
+   * const { items: cards, hidden, layout } = await adminCards.list({ collectionId })
    * ```
    */
-  export async function list(collectionId: string): Promise<AdminCardsResponse> {
+  export async function list(params: { collectionId: string }): Promise<AdminCardsResponse> {
+    checkArgs("adminCards.list({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<AdminCardsResponse>(base(collectionId))
   }
 
   /** Recompute one card now (the card's "refresh" button). Rate-limited per card. */
-  export async function refresh(collectionId: string, appId: string, cardId: string): Promise<AdminCard> {
+  export async function refresh(cardId: string, params: { collectionId: string; appId: string }): Promise<AdminCard> {
+    checkArgs("adminCards.refresh(cardId, { collectionId, appId })", arguments, true)
+    const { collectionId, appId } = params
     return post<AdminCard>(`${base(collectionId)}/${encodeURIComponent(appId)}/${encodeURIComponent(cardId)}/refresh`, {})
   }
 
   /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
-  export async function setLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout> {
+  export async function setLayout(params: { collectionId: string } & StudioHomeLayout): Promise<StudioHomeLayout> {
+    checkArgs("adminCards.setLayout({ collectionId, … })", arguments, false)
+    const { collectionId, ...layout } = params
     return put<StudioHomeLayout>(`${base(collectionId)}/layout`, layout)
   }
 }

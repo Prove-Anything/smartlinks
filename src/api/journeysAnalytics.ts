@@ -1,4 +1,5 @@
 // src/api/journeysAnalytics.ts
+import { checkArgs } from "../args"
 import { post } from "../http"
 import type {
   JourneyStatsRequest,
@@ -15,11 +16,10 @@ export namespace journeysAnalytics {
    * Computes journey stats over a time window; outcome defaults to 'success'.
    * If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
    */
-  export async function stats(
-    collectionId: string,
-    journeyId: string,
-    body: JourneyStatsRequest = {}
+  export async function stats(journeyId: string, params: { collectionId: string } & JourneyStatsRequest
   ): Promise<JourneyStatsResponse> {
+    checkArgs("journeysAnalytics.stats(journeyId, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/stats`
     return post<JourneyStatsResponse>(path, body)
   }
@@ -33,19 +33,17 @@ export namespace journeysAnalytics {
    * @example
    * ```typescript
    * const query = { status: 'completed' as const, interactionId, idField: 'contactId' as const, limit: 1000 }
-   * let page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, query)
+   * let page = await journeysAnalytics.recipients({ ...query, collectionId: 'coll_123', journeyId, stepId })
    * page.items // contact ids
    * while (page.nextCursor) {
-   *   page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, { ...query, cursor: page.nextCursor })
+   *   page = await journeysAnalytics.recipients({ collectionId: 'coll_123', journeyId, stepId, ...query, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function recipients(
-    collectionId: string,
-    journeyId: string,
-    stepId: string,
-    body: JourneyStepRecipientsRequest = {}
+  export async function recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsRequest
   ): Promise<ListResult<string>> {
+    checkArgs("journeysAnalytics.recipients({ collectionId, journeyId, stepId, … })", arguments, false)
+    const { collectionId, journeyId, stepId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/steps/${encodeURIComponent(stepId)}/recipients`
     return post<ListResult<string>>(path, body)
   }
@@ -54,11 +52,10 @@ export namespace journeysAnalytics {
    * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
    * Computes conversion, counts, and avg time across mapped steps in a period.
    */
-  export async function funnelReport(
-    collectionId: string,
-    journeyId: string,
-    body: JourneyFunnelReportRequest
+  export async function funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportRequest
   ): Promise<JourneyFunnelReportResponse> {
+    checkArgs("journeysAnalytics.funnelReport(journeyId, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/funnel-report`
     return post<JourneyFunnelReportResponse>(path, body)
   }

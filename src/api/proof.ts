@@ -370,10 +370,9 @@ export namespace proofs {
    * response. Embed it in a share link and hand recipients {@link redeemGrant} /
    * {@link setGrantToken}.
    */
-  export async function createGrant(proofId: string, params: { collectionId: string; productId: string } & CreateGrantOptions
-  ): Promise<ProofGrant> {
-    checkArgs("proofs.createGrant(proofId, { collectionId, productId, … })", arguments, true)
-    const { collectionId, productId, ...options } = params
+  export async function createGrant(params: { collectionId: string; productId: string; proofId: string } & CreateGrantOptions): Promise<ProofGrant> {
+    checkArgs("proofs.createGrant({ collectionId, productId, proofId, … })", arguments, false)
+    const { collectionId, productId, proofId, ...options } = params
     const body: Record<string, any> = { scope: options.scope }
     if (options.audience) body.audience = options.audience
     if (options.expiresAt) body.expiresAt = options.expiresAt instanceof Date ? options.expiresAt.toISOString() : options.expiresAt

@@ -8,14 +8,14 @@
 - `locations.createGlobal`: Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location
   `createGlobal(params: LocationPayload): Promise<Location>`
 - `locations.create`: Admin: Create a collection-scoped location POST /admin/collection/:collectionId/location
-  `create(collectionId: string, params: LocationPayload): Promise<Location>`
+  `create(named: { collectionId: string } & LocationPayload): Promise<Location>`
 - `locations.search`: Admin: Search locations to pick during setup (combines collection + global).
-  `search(collectionId: string, query: LocationSearchQuery = {}): Promise<ListResult<Location>>`
+  `search(params: { collectionId: string } & LocationSearchQuery): Promise<ListResult<Location>>`
   Uses [ListResult](shared-types.md#listresult).
 - `locations.publicGet`: Public: Fetch a global location by ID GET /public/location/:locationId
   `publicGet(locationId: string): Promise<Location>`
 - `locations.getPublicForCollection`: Public: Fetch a location for a collection; returns either a collection-owned or global fallback GET /public/collection/:collectionId/location/:locationId
-  `getPublicForCollection(collectionId: string, locationId: string): Promise<Location>`
+  `getPublicForCollection(locationId: string, params: { collectionId: string }): Promise<Location>`
 
 ## Types
 

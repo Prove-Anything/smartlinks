@@ -6,15 +6,15 @@
 ## Functions
 
 - `auth.login`: Login with email and password.
-  `login(email: string, password: string): Promise<LoginResponse>`
+  `login(params: { email: string; password: string }): Promise<LoginResponse>`
 - `auth.logout`: Logout (clears bearerToken for future API calls).
   `logout(): void`
 - `auth.verifyToken`: Verifies the current bearerToken (or a provided token).
   `verifyToken(token?: string): Promise<VerifyTokenResponse>`
 - `auth.requestAdminJWT`: Requests an admin JWT for the current user and a specific collection Returns JWT if valid.
-  `requestAdminJWT(collectionId: string): Promise<string>`
+  `requestAdminJWT(params: { collectionId: string }): Promise<string>`
 - `auth.requestPublicJWT`: Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the resource, and returns a JWT
-  `requestPublicJWT(collectionId: string, productId: string, proofId: string): Promise<string>`
+  `requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string>`
 - `auth.registerUser`: Tries to register a new user account.
   `registerUser(user: UserAccountRegistrationRequest): Promise<LoginResponse>`
 - `auth.getUserToken`: Admin: Get a user bearer token (impersonation/automation).

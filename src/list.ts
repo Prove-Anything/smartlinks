@@ -27,7 +27,7 @@ export async function* each<T>(page: (cursor?: string) => Promise<ListResult<T>>
  *
  * @example
  * ```typescript
- * const tags = await all((cursor) => tags.list('coll_123', { cursor }))
+ * const tags = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
  * ```
  */
 export async function all<T>(page: (cursor?: string) => Promise<ListResult<T>>, opts: { max?: number } = {}): Promise<T[]> {

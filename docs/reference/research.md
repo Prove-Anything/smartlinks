@@ -6,7 +6,7 @@
 ## Functions
 
 - `research.fetch`: Fetch + extract a web page: clean markdown, page metadata, and any schema.org JSON-LD (filtered by `type` when given).
-  `fetch(collectionId: string, body: ResearchFetchRequest): Promise<ResearchFetchResult>`
+  `fetch(params: { collectionId: string } & ResearchFetchRequest): Promise<ResearchFetchResult>`
 
 ## Types
 

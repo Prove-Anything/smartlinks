@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { isProxyEnabled, patch, post, put, request } from '../http'
 import {
   clearCachedTranslations,
@@ -142,10 +143,10 @@ export namespace translations {
     return normalizeTranslationText(text, options)
   }
 
-  export async function lookup(
-    collectionId: string,
-    body: TranslationLookupRequest
+  export async function lookup(params: { collectionId: string } & TranslationLookupRequest
   ): Promise<TranslationLookupResponse> {
+    checkArgs("translations.lookup({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/translations/lookup`
     const normalized = normalizeLookupRequest(body)
     // A request that may create translations can take a while the first time: say so, so a host
@@ -276,7 +277,8 @@ export namespace translations {
       uniqueMisses.push({ index, hash, text: normalized.texts[index] })
     }
 
-    const remoteResponse = await lookup(collectionId, {
+    const remoteResponse = await lookup({
+      collectionId,
       targetLanguage: normalized.targetLanguage,
       sourceLanguage: body.sourceLanguage,
       mode: body.mode,
@@ -350,60 +352,69 @@ export namespace translations {
    *
    * @example
    * ```typescript
-   * let page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50 })
+   * let page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 })
    * page.items // TranslationRecord[]
    * while (page.nextCursor) {
-   *   page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
+   *   page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params?: TranslationListParams
+  export async function list(named: { collectionId: string } & TranslationListParams
   ): Promise<ListResult<TranslationRecord>> {
+    checkArgs("translations.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations${listQuery(params)}`
     return request<ListResult<TranslationRecord>>(path)
   }
 
-  export async function get(
-    collectionId: string,
-    translationId: string
+  export async function get(translationId: string, params: { collectionId: string }
   ): Promise<TranslationRecord> {
+    checkArgs("translations.get(translationId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
     return request<TranslationRecord>(path)
   }
 
-  export async function update(
-    collectionId: string,
-    translationId: string,
-    body: TranslationUpdateRequest
+  export async function update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest
   ): Promise<TranslationRecord> {
+    checkArgs("translations.update(translationId, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
     return patch<TranslationRecord>(path, body)
   }
 
   /** Admin: how many translations exist per language, and how many a person has edited. */
-  export async function summary(collectionId: string): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }> {
+  export async function summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }> {
+    checkArgs("translations.summary({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`)
   }
 
   /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
-  export async function places(collectionId: string, targetLanguage: string, options: ListOptions = {}): Promise<ListResult<{ contextKey: string; total: number; edited: number }>> {
+  export async function places(params: { collectionId: string; targetLanguage: string } & ListOptions): Promise<ListResult<{ contextKey: string; total: number; edited: number }>> {
+    checkArgs("translations.places({ collectionId, targetLanguage, … })", arguments, false)
+    const { collectionId, targetLanguage, ...options } = params
     return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`)
   }
 
   /** Admin: undo a person's edit with a fresh machine translation. */
-  export async function reset(collectionId: string, translationId: string): Promise<TranslationRecord> {
+  export async function reset(translationId: string, params: { collectionId: string }): Promise<TranslationRecord> {
+    checkArgs("translations.reset(translationId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return post<TranslationRecord>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}/reset`, {})
   }
 
   /** Admin: the site's translation rules (brief, notes per language, required terms). */
-  export async function rules(collectionId: string): Promise<TranslationRules> {
+  export async function rules(params: { collectionId: string }): Promise<TranslationRules> {
+    checkArgs("translations.rules({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`)
   }
 
   /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-  export async function setRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules> {
+  export async function setRules(params: { collectionId: string } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>)): Promise<TranslationRules> {
+    checkArgs("translations.setRules({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return put<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body)
   }
 

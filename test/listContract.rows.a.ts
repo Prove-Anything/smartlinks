@@ -79,13 +79,13 @@ export const ROWS_A: Row[] = [
   { name: 'config.listProofTypes', whole: true, call: () => SL.config.listProofTypes() },
 
   // ── form.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'forms.list', call: (o) => SL.forms.list(C, o) },
-  { name: 'forms.admin.list', call: (o) => SL.forms.admin.list(C, o) },
+  { name: 'forms.list', call: (o) => SL.forms.list({ ...o, collectionId: C }) },
+  { name: 'forms.admin.list', call: (o) => SL.forms.admin.list({ ...o, collectionId: C }) },
 
   // ── template.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'templates.list', call: (o) => SL.templates.list(C, o) },
-  { name: 'templates.listAllowed', call: (o) => SL.templates.listAllowed(C, o) },
-  { name: 'templates.listAllowedGlobal', call: (o) => SL.templates.listAllowedGlobal(C, o) },
+  { name: 'templates.list', call: (o) => SL.templates.list({ ...o, collectionId: C }) },
+  { name: 'templates.listAllowed', call: (o) => SL.templates.listAllowed({ ...o, collectionId: C }) },
+  { name: 'templates.listAllowedGlobal', call: (o) => SL.templates.listAllowedGlobal({ ...o, collectionId: C }) },
 
   // ── variant.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'variants.list', call: (o) => SL.variants.list({ ...o, collectionId: C, productId: 'p1' }) },

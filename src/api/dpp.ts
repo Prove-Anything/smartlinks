@@ -7,7 +7,7 @@
 // qualified e-seal, on the EU's site) and adds a Service Account holding SmartLinks' public key. From then on
 // SmartLinks registers for it:
 //
-// To try it all before the brand is verified with the EU: dpp.registry.enrolPractice(collectionId), then use 'practice'
+// To try it all before the brand is verified with the EU: dpp.registry.enrolPractice({ collectionId }), then use 'practice'
 // wherever 'acc' appears below (the SmartLinks practice registry — never the EU).
 //
 //   1. dpp.registry.makeKey(collectionId, 'acc')            → show registry.publicPem to upload to the Service Account
@@ -21,6 +21,7 @@
 //
 // Endpoints: /admin/collection/:collectionId/dpp/…  and  /public/dpp/:collectionId/:passportId
 
+import { checkArgs } from "../args"
 import { request, post, put } from "../http"
 import type {
   DppEnvironment,
@@ -62,11 +63,13 @@ export namespace dpp {
    *
    * @example
    * ```typescript
-   * const { items } = await dpp.groups(collectionId)
+   * const { items } = await dpp.groups({ collectionId })
    * items.map(g => g.productGroup) // ["BATTERIES", …]
    * ```
    */
-  export async function groups(collectionId: string): Promise<ListResult<DppGroup>> {
+  export async function groups(params: { collectionId: string }): Promise<ListResult<DppGroup>> {
+    checkArgs("dpp.groups({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<ListResult<DppGroup>>(`${base(collectionId)}/groups`)
   }
 
@@ -131,7 +134,9 @@ export namespace dpp {
      * to try publishing and registering before the brand is verified with the EU. Never the EU: label it as practice
      * wherever it's shown. POST /dpp/registry/practice/enrol
      */
-    export async function enrolPractice(collectionId: string): Promise<DppRegistryCheckResult> {
+    export async function enrolPractice(params: { collectionId: string }): Promise<DppRegistryCheckResult> {
+    checkArgs("dpp.registry.enrolPractice({ collectionId })", arguments, false)
+    const { collectionId } = params
       return post<DppRegistryCheckResult>(`${base(collectionId)}/registry/practice/enrol`, {})
     }
 

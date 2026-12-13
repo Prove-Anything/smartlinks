@@ -29,15 +29,15 @@ export const ROWS_D: Row[] = [
   { name: 'containers.publicListItems', call: (o) => SL.containers.publicListItems({ ...o, collectionId: C, containerId: 'k1' }) },
 
   // ── crate.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'crates.list', call: (o) => SL.crates.list(C, { includeDeleted: true, ...o }) },
+  { name: 'crates.list', call: (o) => SL.crates.list({ collectionId: C, includeDeleted: true, ...o }) },
 
   // ── facets.ts ──────────────────────────────────────────────────────────────────────────────────
   { name: 'facets.list', whole: true, call: () => SL.facets.list({ collectionId: C, includeDeleted: true, kind: 'custom', reserved: false, namespace: 'catalog' }) },
   { name: 'facets.listValues', call: (o) => SL.facets.listValues({ collectionId: C, facetKey: 'brand', includeDeleted: true, ...o }) },
-  { name: 'facets.namespaces', whole: true, call: () => SL.facets.namespaces(C) },
+  { name: 'facets.namespaces', whole: true, call: () => SL.facets.namespaces({ collectionId: C }) },
   { name: 'facets.publicList', whole: true, call: () => SL.facets.publicList({ collectionId: C, namespace: 'catalog' }) },
   { name: 'facets.publicListValues', call: (o) => SL.facets.publicListValues({ ...o, collectionId: C, facetKey: 'brand' }) },
-  { name: 'facets.publicNamespaces', whole: true, call: () => SL.facets.publicNamespaces(C) },
+  { name: 'facets.publicNamespaces', whole: true, call: () => SL.facets.publicNamespaces({ collectionId: C }) },
   { name: 'facets.publicQuery', whole: true, call: () => SL.facets.publicQuery({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
   { name: 'facets.query', whole: true, call: () => SL.facets.query({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
 
@@ -48,7 +48,7 @@ export const ROWS_D: Row[] = [
   { name: 'lots.publicListProducts', call: (o) => SL.lots.publicListProducts({ ...o, collectionId: C, lotId: 'l1' }) },
 
   // ── nfc.ts ─────────────────────────────────────────────────────────────────────────────────────
-  { name: 'nfc.resolveTag', whole: true, call: () => SL.nfc.resolveTag('04A1B2C3D4E5F6') },
+  { name: 'nfc.resolveTag', whole: true, call: () => SL.nfc.resolveTag({ tagId: '04A1B2C3D4E5F6' }) },
 
   // ── products.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'products.admin.list', call: (o) => SL.products.admin.list({ ...o, collectionId: C }), opts: { expand: ['facets'] } },
@@ -79,10 +79,10 @@ export const ROWS_D: Row[] = [
   { name: 'proofs.listGrants', call: (o) => SL.proofs.listGrants({ ...o, collectionId: C, productId: 'p1', proofId: 'pr1' }) },
 
   // ── tags.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'tags.byRef', call: (o) => SL.tags.byRef(C, { refType: 'container', refId: 'k1', ...o }) },
-  { name: 'tags.list', call: (o) => SL.tags.list(C, { productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
-  { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve(C, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
-  { name: 'tags.resolveQuery', whole: true, call: () => SL.tags.resolveQuery(C, { tagIds: 'NFC-001,NFC-002', embed: 'product' }) },
-  { name: 'tags.publicByRef', call: (o) => SL.tags.publicByRef(C, { refType: 'container', refId: 'k1', embed: 'container', ...o }) },
-  { name: 'tags.publicByRefPost', call: (o) => SL.tags.publicByRefPost(C, { refType: 'container', refId: 'k1', embed: 'container', ...o }) },
+  { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }) },
+  { name: 'tags.list', call: (o) => SL.tags.list({ collectionId: C, productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
+  { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve({ collectionId: C, tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
+  { name: 'tags.resolveQuery', whole: true, call: () => SL.tags.resolveQuery({ collectionId: C, tagIds: 'NFC-001,NFC-002', embed: 'product' }) },
+  { name: 'tags.publicByRef', call: (o) => SL.tags.publicByRef({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
+  { name: 'tags.publicByRefPost', call: (o) => SL.tags.publicByRefPost({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
 ]

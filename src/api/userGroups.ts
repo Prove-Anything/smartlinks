@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import type {
   UserGroup,
@@ -33,11 +34,13 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * const { userGroups: mine } = await userGroups.mine('coll_123')
+   * const { userGroups: mine } = await userGroups.mine({ collectionId: 'coll_123' })
    * const canRelease = mine.includes('qc-controller')
    * ```
    */
-  export async function mine(collectionId: string): Promise<MyUserGroups> {
+  export async function mine(params: { collectionId: string }): Promise<MyUserGroups> {
+    checkArgs("userGroups.mine({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<MyUserGroups>(`/public/collection/${encodeURIComponent(collectionId)}/userGroups/mine`)
   }
 
@@ -47,17 +50,21 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * let page = await userGroups.list('coll_123', { limit: 50 })
+   * let page = await userGroups.list({ collectionId: 'coll_123', limit: 50 })
    * page.items.map((g) => g.name)
-   * while (page.nextCursor) page = await userGroups.list('coll_123', { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await userGroups.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<UserGroup>> {
+  export async function list(params: { collectionId: string } & ListOptions): Promise<ListResult<UserGroup>> {
+    checkArgs("userGroups.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return request<ListResult<UserGroup>>(`${base(collectionId)}${listQuery(options)}`)
   }
 
   /** One user group (admin). */
-  export async function get(collectionId: string, userGroupId: string): Promise<UserGroup> {
+  export async function get(userGroupId: string, params: { collectionId: string }): Promise<UserGroup> {
+    checkArgs("userGroups.get(userGroupId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`)
   }
 
@@ -66,12 +73,14 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * const qc = await userGroups.create('coll_123', { name: 'QC Controllers' })
+   * const qc = await userGroups.create({ collectionId: 'coll_123', name: 'QC Controllers' })
    * qc.key // 'qc-controllers'
    * ```
    * @throws `KEY_INVALID` / `KEY_TAKEN` for a bad or already-used key
    */
-  export async function create(collectionId: string, data: CreateUserGroupRequest): Promise<UserGroup> {
+  export async function create(params: { collectionId: string } & CreateUserGroupRequest): Promise<UserGroup> {
+    checkArgs("userGroups.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     return post<UserGroup>(base(collectionId), data)
   }
 
@@ -82,12 +91,16 @@ export namespace userGroups {
    *
    * @throws `KEY_FIXED` if you try to change a key that is already set
    */
-  export async function update(collectionId: string, userGroupId: string, data: UpdateUserGroupRequest): Promise<UserGroup> {
+  export async function update(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest): Promise<UserGroup> {
+    checkArgs("userGroups.update(userGroupId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     return put<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`, data)
   }
 
   /** Delete a user group (admin). Its members lose whatever it allowed. */
-  export async function remove(collectionId: string, userGroupId: string): Promise<Deleted> {
+  export async function remove(userGroupId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("userGroups.remove(userGroupId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`)
   }
 
@@ -97,12 +110,14 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * let page = await userGroups.members('coll_123', qc.id, { limit: 50 })
+   * let page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50 })
    * page.items // [{ uid, name, email }]
-   * while (page.nextCursor) page = await userGroups.members('coll_123', qc.id, { limit: 50, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function members(collectionId: string, userGroupId: string, options: ListOptions = {}): Promise<ListResult<UserGroupMember>> {
+  export async function members(params: { collectionId: string; userGroupId: string } & ListOptions): Promise<ListResult<UserGroupMember>> {
+    checkArgs("userGroups.members({ collectionId, userGroupId, … })", arguments, false)
+    const { collectionId, userGroupId, ...options } = params
     return request<ListResult<UserGroupMember>>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/users${listQuery(options)}`)
   }
 
@@ -112,15 +127,19 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * await userGroups.addMember('coll_123', qc.id, { email: 'sam@example.com', name: 'Sam' })
+   * await userGroups.addMember(qc.id, { collectionId: 'coll_123', email: 'sam@example.com', name: 'Sam' })
    * ```
    */
-  export async function addMember(collectionId: string, userGroupId: string, who: AddUserGroupMemberRequest): Promise<UserGroup> {
+  export async function addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest): Promise<UserGroup> {
+    checkArgs("userGroups.addMember(userGroupId, { collectionId, … })", arguments, true)
+    const { collectionId, ...who } = params
     return post<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/members`, who)
   }
 
   /** Remove one person (admin). */
-  export async function removeMember(collectionId: string, userGroupId: string, userId: string): Promise<UserGroup> {
+  export async function removeMember(userGroupId: string, params: { collectionId: string; userId: string }): Promise<UserGroup> {
+    checkArgs("userGroups.removeMember(userGroupId, { collectionId, userId })", arguments, true)
+    const { collectionId, userId } = params
     return del<UserGroup>(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/members/${encodeURIComponent(userId)}`)
   }
 
@@ -134,14 +153,16 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * let page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
+   * let page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
    * // page.items: [{ at, type: 'usergroup.member-added', actorId: 'uid_admin', data: { key: 'qc-controllers', userId: 'uid_1', … } }]
    * while (page.nextCursor) {
-   *   page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
+   *   page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function history(collectionId: string, params: UserGroupHistoryParams = {}): Promise<ListResult<UserGroupChange>> {
+  export async function history(named: { collectionId: string } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>> {
+    checkArgs("userGroups.history({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const { userGroupId, ...query } = params
     const path = userGroupId ? `${base(collectionId)}/${encodeURIComponent(userGroupId)}/history` : `${base(collectionId)}/history`
     return request<ListResult<UserGroupChange>>(`${path}${listQuery(query)}`)
@@ -153,12 +174,14 @@ export namespace userGroups {
    *
    * @example
    * ```typescript
-   * let page = await userGroups.ofUser('coll_123', 'uid_1')
+   * let page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1' })
    * page.items // [{ id, key, name }]
-   * while (page.nextCursor) page = await userGroups.ofUser('coll_123', 'uid_1', { cursor: page.nextCursor })
+   * while (page.nextCursor) page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1', cursor: page.nextCursor })
    * ```
    */
-  export async function ofUser(collectionId: string, userId: string, options: ListOptions = {}): Promise<ListResult<UserGroupRef>> {
+  export async function ofUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<UserGroupRef>> {
+    checkArgs("userGroups.ofUser({ collectionId, userId, … })", arguments, false)
+    const { collectionId, userId, ...options } = params
     return request<ListResult<UserGroupRef>>(`${base(collectionId)}/of/${encodeURIComponent(userId)}${listQuery(options)}`)
   }
 }

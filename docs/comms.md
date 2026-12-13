@@ -25,7 +25,8 @@ Sends a single message to one contact using a template. No broadcast record is c
 import { comms } from '@proveanything/smartlinks'
 import type { TransactionalSendRequest } from '@proveanything/smartlinks'
 
-const result = await comms.sendTransactional('collectionId', {
+const result = await comms.sendTransactional({
+  collectionId: 'collectionId',
   contactId:  'e4f2a1b0-...',
   templateId: 'warranty-update',
   channel:    'preferred',          // 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet' | 'preferred' (default)
@@ -86,7 +87,8 @@ if (result.ok) {
 files and 10 MB in all; PDF, Word / Excel / PowerPoint, images, text, CSV and calendar files.
 
 ```typescript
-await comms.sendTransactional(collectionId, {
+await comms.sendTransactional({
+  collectionId,
   contactId, templateId: 'booking-confirmed', appId: 'appointment-booking',
   include: { booking: bookingId },
   attach: [
@@ -127,7 +129,7 @@ const out = await ctx.sl.messages.send({
 if (!out.ok) ctx.log('not sent', { reason: out.reason }) // 'opted_out' | 'no_channel' | 'no_contact' | 'template_not_found'
 ```
 
-**From an admin screen:** `SL.comms.sendTransactional(collectionId, { contactId, message | templateId, about, category: 'service', appId })`.
+**From an admin screen:** `SL.comms.sendTransactional({ collectionId, contactId, message | templateId, about, category: 'service', appId })`.
 
 - **Service messages only.** A confirmation, a reminder, a cancellation or an update. Marketing goes out
   as a campaign, with its opt-in and unsubscribe.
@@ -163,7 +165,8 @@ import type { BroadcastSendRequest } from '@proveanything/smartlinks'
 Render a broadcast template for a given channel without sending.
 
 ```typescript
-const preview = await broadcasts.preview('collectionId', 'broadcastId', {
+const preview = await broadcasts.preview('broadcastId', {
+  collectionId: 'collectionId',
   email: 'user@example.com',       // optional: override recipient email for preview
   channelOverride: 'push',         // force a specific channel
   props: { productId: 'prod_123' },
@@ -179,7 +182,8 @@ const preview = await broadcasts.preview('collectionId', 'broadcastId', {
 Send a single test message to a contact.
 
 ```typescript
-await broadcasts.sendTest('collectionId', 'broadcastId', {
+await broadcasts.sendTest('broadcastId', {
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   props: { promo: 'JAN' }
 })
@@ -197,13 +201,13 @@ const body: BroadcastSendRequest = {
   hydrate: true,
   include: { product: true, proof: true, user: true }
 }
-await broadcasts.send('collectionId', 'broadcastId', body)
+await broadcasts.send('broadcastId', { ...body, collectionId: 'collectionId' })
 ```
 
 ### Manual Send
 
 ```typescript
-await broadcasts.sendManual('collectionId', 'broadcastId', { /* overrides */ })
+await broadcasts.sendManual('broadcastId', { collectionId: 'collectionId', /* overrides */ })
 ```
 
 ### Topic Targeting and Consent
@@ -237,7 +241,8 @@ Minimal broadcast data shape (`attach` is optional — uploaded assets only, the
 
 ```typescript
 // Append a single delivery event
-await broadcasts.append('collectionId', {
+await broadcasts.append({
+  collectionId: 'collectionId',
   broadcastId: 'broadcastId',
   contactId:   'contact_123',
   channel:     'email',
@@ -246,14 +251,15 @@ await broadcasts.append('collectionId', {
 })
 
 // Append bulk events
-await broadcasts.appendBulk('collectionId', {
+await broadcasts.appendBulk({
+  collectionId: 'collectionId',
   params: { broadcastId: 'broadcastId', channel: 'push' },
   ids:    ['contact_1', 'contact_2'],
   idField: 'contactId'
 })
 
 // List recipients
-const recips = await broadcasts.recipients('collectionId', 'broadcastId', { limit: 50 })
+const recips = await broadcasts.recipients({ collectionId: 'collectionId', id: 'broadcastId', limit: 50 })
 recips.items      // the contacts on this page
 recips.count      // how many in all
 recips.nextCursor // pass back as `cursor` for the next page; null on the last
@@ -271,7 +277,7 @@ Configure unsubscribe behaviour and topics per collection.
 
 ```typescript
 import { comms } from '@proveanything/smartlinks'
-const { settings } = await comms.getSettings('collectionId', { includeSecret: true })
+const { settings } = await comms.getSettings({ collectionId: 'collectionId', includeSecret: true })
 // settings.unsub — { requireToken, hasSecret }
 // settings.topics — map of topic key → config
 ```
@@ -279,7 +285,8 @@ const { settings } = await comms.getSettings('collectionId', { includeSecret: tr
 ### Patch Settings
 
 ```typescript
-await comms.updateSettings('collectionId', {
+await comms.updateSettings({
+  collectionId: 'collectionId',
   unsub: { requireToken: true, secret: '<your-secret>' },
   topics: { /* ... */ }
 })
@@ -363,7 +370,7 @@ All public endpoints live under `public/collection/:collectionId/comm/*` and do 
 ### Get Topics
 
 ```typescript
-const { topics } = await comms.getPublicTopics('collectionId')
+const { topics } = await comms.getPublicTopics({ collectionId: 'collectionId' })
 ```
 
 Each topic carries UI metadata:
@@ -391,7 +398,8 @@ link; nothing is consented until it's clicked. The answer is always the same, so
 used to find out who's registered.
 
 ```typescript
-await comms.signup('collectionId', {
+await comms.signup({
+  collectionId: 'collectionId',
   email: 'sam@example.com',
   topics: ['newsletter'],
   templateId: config.confirmationTemplateId, // YOUR confirmation email (required)
@@ -426,7 +434,8 @@ to mean "me"; only collection admins may name another contact. An email register
 only if it's the one the user signed in with; any other address is sent a confirmation link.
 
 ```typescript
-await comms.upsertConsent('collectionId', {
+await comms.upsertConsent({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   channels:        { email: true, push: true },
   topics:          { newsletter: true, critical: true },
@@ -439,7 +448,8 @@ await comms.upsertConsent('collectionId', {
 Record consent specific to a product, proof, or other subject. Omit `subject` to update defaults.
 
 ```typescript
-await comms.upsertPreferences('collectionId', {
+await comms.upsertPreferences({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   subject:   { type: 'product', id: 'prod_1' },
   channels:  { email: true },
@@ -453,7 +463,8 @@ Manage subscriptions to a specific subject (e.g. product updates, proof alerts).
 
 ```typescript
 // Subscribe
-const { subscriptionId } = await comms.subscribe('collectionId', {
+const { subscriptionId } = await comms.subscribe({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   subject:   { type: 'proof', id: 'prf_1', productId: 'prod_1' },
   subscribe: true,
@@ -461,7 +472,8 @@ const { subscriptionId } = await comms.subscribe('collectionId', {
 })
 
 // Unsubscribe (same call, subscribe: false)
-await comms.subscribe('collectionId', {
+await comms.subscribe({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   subject:   { type: 'proof', id: 'prf_1', productId: 'prod_1' },
   subscribe: false,
@@ -472,7 +484,8 @@ await comms.subscribe('collectionId', {
 ### Check Subscription
 
 ```typescript
-const r = await comms.checkSubscription('collectionId', {
+const r = await comms.checkSubscription({
+  collectionId: 'collectionId',
   contactId:   'contact_123',
   subjectType: 'proof',
   subjectId:   'prf_1',
@@ -486,7 +499,8 @@ const r = await comms.checkSubscription('collectionId', {
 Find contacts that are subscribed to a subject using identity hints.
 
 ```typescript
-const res = await comms.resolveSubscriptions('collectionId', {
+const res = await comms.resolveSubscriptions({
+  collectionId: 'collectionId',
   subject: { type: 'product', id: 'prod_1' },
   hints:   { userId: 'user_1', email: 'user@example.com' }
 })
@@ -496,19 +510,22 @@ const res = await comms.resolveSubscriptions('collectionId', {
 
 ```typescript
 // List registered methods for a contact
-const { items: methods } = await comms.listMethods('collectionId', {
+const { items: methods } = await comms.listMethods({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   type: 'email'          // optional filter: 'email' | 'sms' | 'push'
 })
 
 // Register email
-await comms.registerEmail('collectionId', {
+await comms.registerEmail({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   email: 'user@example.com'
 })
 
 // Register SMS
-await comms.registerSms('collectionId', {
+await comms.registerSms({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   phone: '+12065550100'
 })
@@ -517,7 +534,8 @@ await comms.registerSms('collectionId', {
 ### Unsubscribe (Public Link / One-Click)
 
 ```typescript
-await comms.unsubscribe('collectionId', {
+await comms.unsubscribe({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   topic:     'newsletter',
   token:     '<sha256-hex-when-requireToken-is-true>'
@@ -536,7 +554,7 @@ Web Push requires a service worker and the browser's Push API.
 
 ```typescript
 import { comms } from '@proveanything/smartlinks'
-const { publicKey } = await comms.getPushVapidPublicKey('collectionId')
+const { publicKey } = await comms.getPushVapidPublicKey({ collectionId: 'collectionId' })
 ```
 
 ### 2. Subscribe in the Service Worker
@@ -553,7 +571,8 @@ const subJson = subscription.toJSON() as any
 ### 3. Register the Method
 
 ```typescript
-await comms.registerPush('collectionId', {
+await comms.registerPush({
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   endpoint:  subscription.endpoint,
   keys:      subJson?.keys,
@@ -581,7 +600,8 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 ### Query Events by User / Contact
 
 ```typescript
-const { items: events } = await comms.queryByUser('collectionId', {
+const { items: events } = await comms.queryByUser({
+  collectionId: 'collectionId',
   userId: 'user_123',
   limit:  100
 })
@@ -590,7 +610,8 @@ const { items: events } = await comms.queryByUser('collectionId', {
 ### Recipient IDs for a Source
 
 ```typescript
-const { items: ids } = await comms.queryRecipientIds('collectionId', {
+const { items: ids } = await comms.queryRecipientIds({
+  collectionId: 'collectionId',
   broadcastId: 'br_456'
 })
 ```
@@ -598,7 +619,8 @@ const { items: ids } = await comms.queryRecipientIds('collectionId', {
 ### Recipients Without an Interaction
 
 ```typescript
-const { items: didNot } = await comms.queryRecipientsWithoutInteraction('collectionId', {
+const { items: didNot } = await comms.queryRecipientsWithoutInteraction({
+  collectionId: 'collectionId',
   broadcastId:   'br_456',
   interactionId: 'survey-done'
 })
@@ -607,7 +629,8 @@ const { items: didNot } = await comms.queryRecipientsWithoutInteraction('collect
 ### Recipients With an Interaction
 
 ```typescript
-const { items: did } = await comms.queryRecipientsWithInteraction('collectionId', {
+const { items: did } = await comms.queryRecipientsWithInteraction({
+  collectionId: 'collectionId',
   broadcastId:    'br_456',
   interactionId:  'survey-done',
   includeOutcome: true    // each item is { id, outcome } instead of an id
@@ -618,14 +641,16 @@ const { items: did } = await comms.queryRecipientsWithInteraction('collectionId'
 
 ```typescript
 // Single event
-await comms.logCommunicationEvent('collectionId', {
+await comms.logCommunicationEvent({
+  collectionId: 'collectionId',
   eventType: 'opened',
   channel:   'email',
   contactId: 'contact_123'
 })
 
 // Bulk events (same params applied to all IDs)
-await comms.logBulkCommunicationEvents('collectionId', {
+await comms.logBulkCommunicationEvents({
+  collectionId: 'collectionId',
   params: { broadcastId: 'br_456', channel: 'email', eventType: 'delivered' },
   ids:    ['contact_1', 'contact_2', 'contact_3'],
   idField: 'contactId'
@@ -642,7 +667,8 @@ A typical sequence from setup to delivery:
 import { comms, broadcasts } from '@proveanything/smartlinks'
 
 // 1. Configure topics and unsubscribe rules
-await comms.updateSettings('collectionId', {
+await comms.updateSettings({
+  collectionId: 'collectionId',
   unsub: { requireToken: true, secret: process.env.UNSUB_SECRET },
   topics: {
     newsletter: {
@@ -654,26 +680,29 @@ await comms.updateSettings('collectionId', {
 })
 
 // 2. Register contact methods (done at contact creation / profile update)
-await comms.registerEmail('collectionId', { contactId: 'c_123', email: 'user@example.com' })
+await comms.registerEmail({ collectionId: 'collectionId', contactId: 'c_123', email: 'user@example.com' })
 
 // 3. Record consent (done when user confirms opt-in)
-await comms.upsertConsent('collectionId', {
+await comms.upsertConsent({
+  collectionId: 'collectionId',
   contactId: 'c_123',
   channels: { email: true }, topics: { newsletter: true }
 })
 
 // 4a. Transactional: send a one-off triggered message
-const result = await comms.sendTransactional('collectionId', {
+const result = await comms.sendTransactional({
+  collectionId: 'collectionId',
   contactId: 'c_123', templateId: 'order-confirmed',
   channel: 'email', props: { orderId: 'ORD-001' }
 })
 
 // 4b. Broadcast: preview → test → enqueue
-const preview = await broadcasts.preview('collectionId', 'br_spring', {
+const preview = await broadcasts.preview('br_spring', {
+  collectionId: 'collectionId',
   channelOverride: 'email', hydrate: true, include: { product: true }
 })
-await broadcasts.sendTest('collectionId', 'br_spring', { contactId: 'c_123' })
-await broadcasts.send('collectionId', 'br_spring', { pageSize: 200, hydrate: true })
+await broadcasts.sendTest('br_spring', { collectionId: 'collectionId', contactId: 'c_123' })
+await broadcasts.send('br_spring', { collectionId: 'collectionId', pageSize: 200, hydrate: true })
 ```
 
 ---

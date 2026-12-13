@@ -130,7 +130,7 @@ export interface SystemBlock {
 
 /**
  * Full `appConfig` settings document for a SmartLinks collection.
- * Fetch with `appConfiguration.getAppConfig(collectionId)`.
+ * Fetch with `appConfiguration.getAppConfig({ collectionId })`.
  */
 export interface AppConfigSettings {
   id: 'appConfig'

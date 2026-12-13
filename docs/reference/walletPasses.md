@@ -13,7 +13,7 @@ Wallet passes: an event ticket, booking, membership card or loyalty card in the 
   `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<WalletPassSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `walletPasses.status`: Which wallets are switched on (admin).
-  `status(collectionId: string): Promise<{ ok: true; google: boolean; apple: boolean }>`
+  `status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }>`
 - `walletPasses.list`: Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
   `list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).

@@ -38,19 +38,19 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('segments: list and recipients page by limit and cursor', async () => {
     const page = answer({ items: [{ id: 'seg1', name: 'Owners' }], nextCursor: 'next-1' })
-    assert.deepEqual(await segments.list('c1', { filterType: 'dynamic', limit: 10 }), page)
+    assert.deepEqual(await segments.list({ collectionId: 'c1', filterType: 'dynamic', limit: 10 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/segments/?filterType=dynamic&limit=10'])
-    await segments.list('c1', { appId: 'crm', cursor: 'next-1' })
+    await segments.list({ collectionId: 'c1', appId: 'crm', cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/segments/?appId=crm&cursor=next-1'])
 
     const people = answer({ items: [{ contactId: 'ct1' }], nextCursor: null, count: 1, note: 'Calculated a minute ago' })
-    assert.deepEqual(await segments.recipients('c1', 'seg1', { limit: 100, cursor: 'next-2' }), people)
+    assert.deepEqual(await segments.recipients({ collectionId: 'c1', id: 'seg1', limit: 100, cursor: 'next-2' }), people)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/segments/seg1/recipients?limit=100&cursor=next-2'])
   })
 
   test('service accounts: the accounts as items, the access levels beside them', async () => {
     const all = answer({ items: [{ id: 'sa-1', name: 'Warehouse system' }], nextCursor: null, access: ['User', 'Reporter', 'Assigner', 'Admin'] })
-    const got = await serviceAccounts.list('c1')
+    const got = await serviceAccounts.list({ collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/service-accounts'])
     assert.deepEqual(got, all)
     assert.deepEqual(got.access, ['User', 'Reporter', 'Assigner', 'Admin'])
@@ -58,65 +58,65 @@ describe('lists: segments, service accounts, tags, templates, translations, user
 
   test('tags: list pages by cursor; lookups and by-ref return items with what was embedded', async () => {
     const page = answer({ items: [{ tagId: 'NFC-001' }], nextCursor: 'next-1' })
-    assert.deepEqual(await tags.list('c1', { productId: 'p1', limit: 50 }), page)
+    assert.deepEqual(await tags.list({ collectionId: 'c1', productId: 'p1', limit: 50 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/tags?limit=50&productId=p1'])
-    await tags.list('c1', { refType: 'container', refId: 'box-1', cursor: 'next-1' })
+    await tags.list({ collectionId: 'c1', refType: 'container', refId: 'box-1', cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/tags?cursor=next-1&refType=container&refId=box-1'])
 
     answer({ items: [{ tagId: 'NFC-001' }], nextCursor: null })
-    assert.deepEqual((await tags.byRef('c1', { refType: 'container', refId: 'box-1' })).items, [{ tagId: 'NFC-001' }])
+    assert.deepEqual((await tags.byRef({ collectionId: 'c1', refType: 'container', refId: 'box-1' })).items, [{ tagId: 'NFC-001' }])
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/tags/by-ref?refType=container&refId=box-1'])
 
     const found = answer({ items: [{ tagId: 'NFC-001', productId: 'p1' }], nextCursor: null, count: 1, embedded: { products: { p1: { name: 'Soap' } } } })
-    assert.deepEqual(await tags.resolve('c1', { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
+    assert.deepEqual(await tags.resolve({ collectionId: 'c1', tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/lookup'])
     assert.deepEqual(last().body, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' })
-    assert.deepEqual(await tags.resolveQuery('c1', { tagIds: 'NFC-001,NFC-002', embed: 'product' }), found)
+    assert.deepEqual(await tags.resolveQuery({ collectionId: 'c1', tagIds: 'NFC-001,NFC-002', embed: 'product' }), found)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/lookup?tagIds=NFC-001%2CNFC-002&embed=product'])
 
     const linked = answer({ items: [{ tagId: 'NFC-001' }], nextCursor: null, embedded: { containers: { 'box-1': { ref: 'Box 1' } } } })
-    assert.deepEqual(await tags.publicByRef('c1', { refType: 'container', refId: 'box-1', embed: 'container' }), linked)
+    assert.deepEqual(await tags.publicByRef({ collectionId: 'c1', refType: 'container', refId: 'box-1', embed: 'container' }), linked)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/by-ref?refType=container&refId=box-1&embed=container'])
-    assert.deepEqual(await tags.publicByRefPost('c1', { refType: 'container', refId: 'box-1', embed: 'container' }), linked)
+    assert.deepEqual(await tags.publicByRefPost({ collectionId: 'c1', refType: 'container', refId: 'box-1', embed: 'container' }), linked)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/by-ref'])
     assert.deepEqual(last().body, { refType: 'container', refId: 'box-1', embed: 'container' })
   })
 
   test('templates: all, allowed, and allowed global ones are lists', async () => {
     const all = answer({ items: [{ id: 't1', name: 'Welcome' }], nextCursor: null })
-    assert.deepEqual(await templates.list('c1'), all)
+    assert.deepEqual(await templates.list({ collectionId: 'c1' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/template'])
-    assert.deepEqual(await templates.listAllowed('c1'), all)
+    assert.deepEqual(await templates.listAllowed({ collectionId: 'c1' }), all)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/template/getAllowed'])
-    assert.deepEqual(await templates.listAllowedGlobal('c1'), all)
+    assert.deepEqual(await templates.listAllowedGlobal({ collectionId: 'c1' }), all)
     assert.deepEqual(call(), ['GET', '/public/template/getAllowed/c1'])
   })
 
   test('translations: list pages by limit and cursor', async () => {
     const page = answer({ items: [{ id: 'tr1', targetLanguage: 'de', translatedText: 'Hallo' }], nextCursor: 'next-1', count: 120 })
-    assert.deepEqual(await translations.list('c1', { targetLanguage: 'de', termIssues: true, limit: 50 }), page)
+    assert.deepEqual(await translations.list({ collectionId: 'c1', targetLanguage: 'de', termIssues: true, limit: 50 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/translations?targetLanguage=de&termIssues=true&limit=50'])
-    await translations.list('c1', { targetLanguage: 'de', limit: 50, cursor: 'next-1' })
+    await translations.list({ collectionId: 'c1', targetLanguage: 'de', limit: 50, cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/translations?targetLanguage=de&limit=50&cursor=next-1'])
   })
 
   test('user groups: every list answers with items', async () => {
     const groups = answer({ items: [{ id: 'g1', key: 'qc-controllers', name: 'QC Controllers' }], nextCursor: null })
-    assert.deepEqual(await userGroups.list('c1'), groups)
+    assert.deepEqual(await userGroups.list({ collectionId: 'c1' }), groups)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/userGroup'])
 
     const people = answer({ items: [{ uid: 'uid_1', name: 'Sam', email: 'sam@example.com' }], nextCursor: null })
-    assert.deepEqual(await userGroups.members('c1', 'g1'), people)
+    assert.deepEqual(await userGroups.members({ collectionId: 'c1', userGroupId: 'g1' }), people)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/userGroup/g1/users'])
 
     const refs = answer({ items: [{ id: 'g1', key: 'qc-controllers', name: 'QC Controllers' }], nextCursor: null })
-    assert.deepEqual(await userGroups.ofUser('c1', 'uid_1'), refs)
+    assert.deepEqual(await userGroups.ofUser({ collectionId: 'c1', userId: 'uid_1' }), refs)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/userGroup/of/uid_1'])
 
     const changes = answer({ items: [{ at: '2026-11-01T10:00:00Z', type: 'usergroup.member-added', actorId: 'uid_admin' }], nextCursor: null })
-    assert.deepEqual(await userGroups.history('c1', { userId: 'uid_1', from: '2026-10-01', limit: 20 }), changes)
+    assert.deepEqual(await userGroups.history({ collectionId: 'c1', userId: 'uid_1', from: '2026-10-01', limit: 20 }), changes)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/userGroup/history?userId=uid_1&from=2026-10-01&limit=20'])
-    await userGroups.history('c1', { userGroupId: 'g1' })
+    await userGroups.history({ collectionId: 'c1', userGroupId: 'g1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/userGroup/g1/history'])
   })
 

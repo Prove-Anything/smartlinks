@@ -8,7 +8,7 @@ Moving things between places (docs/tag-codes.md, "Moving things").
 ## Functions
 
 - `places.move`: Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out of every place with `to: null`.
-  `move(collectionId: string, params: { to: string | null; items: PlaceMoveItem[]; note?: string }): Promise<PlaceMoveResult>`
+  `move(named: { collectionId: string } & ({ to: string | null; items: PlaceMoveItem[]; note?: string })): Promise<PlaceMoveResult>`
 
 ## Types
 

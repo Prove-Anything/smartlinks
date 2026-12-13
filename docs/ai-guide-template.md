@@ -232,7 +232,7 @@ Use interaction IDs that are defined via `SL.interactions.create(...)` for the c
 
 | KPI         | How to Compute                                                                         |
 | ----------- | -------------------------------------------------------------------------------------- |
-| Total Views | `SL.interactions.countsByOutcome(collectionId, { appId, interactionId: 'page-view' })` |
+| Total Views | `SL.interactions.countsByOutcome({ collectionId, appId, interactionId: 'page-view' })` |
 
 <!-- CUSTOMIZE: Add app-specific KPIs and interpretation guidance. -->
 

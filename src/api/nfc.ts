@@ -1,4 +1,5 @@
 // src/api/nfc.ts
+import { checkArgs } from "../args"
 import { post, request } from "../http"
 import type { NfcValidateRequest, NfcValidateResponse, NfcTagInfo, NfcClaimTagRequest } from "../types/nfc"
 import type { ListResult, ListOptions } from "../types/list"
@@ -29,10 +30,12 @@ export namespace nfc {
    *
    * @example
    * ```typescript
-   * const { items } = await nfc.resolveTag('04A1B2C3D4E5F6')
+   * const { items } = await nfc.resolveTag({ tagId: '04A1B2C3D4E5F6' })
    * ```
    */
-  export async function resolveTag(tagId: string): Promise<ListResult<NfcTagInfo>> {
+  export async function resolveTag(params: { tagId: string }): Promise<ListResult<NfcTagInfo>> {
+    checkArgs("nfc.resolveTag({ tagId })", arguments, false)
+    const { tagId } = params
     return request<ListResult<NfcTagInfo>>(`/public/nfc/findByTag/${encodeURIComponent(tagId)}`)
   }
 }

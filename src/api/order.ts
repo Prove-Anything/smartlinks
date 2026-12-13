@@ -402,32 +402,35 @@ export namespace orders {
    * @example
    * ```typescript
    * // Get order counts by status
-   * const statusReport = await orders.reports('coll_123', {
+   * const statusReport = await orders.reports({
+   *   collectionId: 'coll_123',
    *   groupByStatus: true
    * })
    * console.log(statusReport.ordersByStatus)
    * // { pending: 45, shipped: 123, completed: 789 }
-   * 
+   *
    * // Get comprehensive analytics
-   * const fullReport = await orders.reports('coll_123', {
+   * const fullReport = await orders.reports({
+   *   collectionId: 'coll_123',
    *   groupByStatus: true,
    *   groupByProduct: true,
    *   includeItemStats: true,
    *   createdAfter: '2026-01-01T00:00:00Z'
    * })
    * console.log(fullReport.itemStats?.avgItemsPerOrder)
-   * 
+   *
    * // Get top 10 customers by order count
-   * const topCustomers = await orders.reports('coll_123', {
+   * const topCustomers = await orders.reports({
+   *   collectionId: 'coll_123',
    *   groupByCustomer: true,
    *   topN: 10
    * })
    * ```
    */
-  export async function reports(
-    collectionId: string,
-    params?: ReportsParams
+  export async function reports(named: { collectionId: string } & ReportsParams
   ): Promise<ReportsResponse> {
+    checkArgs("orders.reports({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const queryParams = new URLSearchParams()
     if (params?.groupByStatus) queryParams.append('groupByStatus', 'true')
     if (params?.groupByCollection) queryParams.append('groupByCollection', 'true')
@@ -569,11 +572,12 @@ export namespace orders {
    * 
    * @example
    * ```typescript
-   * const bulk = await orders.getBulkAnalytics('coll_123', {
+   * const bulk = await orders.getBulkAnalytics({
+   *   collectionId: 'coll_123',
    *   orderIds: ['order_1', 'order_2', 'order_3'],
    *   from: '2026-01-01T00:00:00Z'
    * })
-   * 
+   *
    * bulk.results.forEach(result => {
    *   if (result.analytics) {
    *     console.log(`${result.orderRef}: ${result.analytics.totalScans} scans`)
@@ -581,10 +585,10 @@ export namespace orders {
    * })
    * ```
    */
-  export async function getBulkAnalytics(
-    collectionId: string,
-    data: BulkAnalyticsRequest
+  export async function getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsRequest
   ): Promise<BulkAnalyticsResponse> {
+    checkArgs("orders.getBulkAnalytics({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/bulk`
     return post<BulkAnalyticsResponse>(path, data)
   }
@@ -601,25 +605,26 @@ export namespace orders {
    * @example
    * ```typescript
    * // Get all-time collection summary
-   * const summary = await orders.getCollectionSummary('coll_123')
-   * 
+   * const summary = await orders.getCollectionSummary({ collectionId: 'coll_123' })
+   *
    * console.log(`Admin activity count: ${summary.adminActivity.count}`)
    * console.log('Scans by day:')
    * summary.scansByDay.forEach(day => {
    *   console.log(`  ${day.date}: ${day.scanCount} scans`)
    * })
-   * 
+   *
    * // Get summary for last 30 days
-   * const recentSummary = await orders.getCollectionSummary('coll_123', {
+   * const recentSummary = await orders.getCollectionSummary({
+   *   collectionId: 'coll_123',
    *   from: '2026-01-08T00:00:00Z',
    *   to: '2026-02-08T00:00:00Z'
    * })
    * ```
    */
-  export async function getCollectionSummary(
-    collectionId: string,
-    params?: SummaryRequest
+  export async function getCollectionSummary(named: { collectionId: string } & SummaryRequest
   ): Promise<CollectionSummaryResponse> {
+    checkArgs("orders.getCollectionSummary({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/summary`
     return post<CollectionSummaryResponse>(path, params || {})
   }

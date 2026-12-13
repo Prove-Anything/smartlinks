@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { post, request, setBearerToken, getApiHeaders, hasAuthCredentials, isProxyEnabled, invalidateCache } from "../http"
 import { SmartlinksApiError } from "../types/error"
 import type { UserAccountRegistrationRequest, AccountInfoResponse, AuthLocation, AuthLocationCacheOptions } from "../types/auth"
@@ -109,7 +110,9 @@ export namespace auth {
    * Login with email and password.
    * Sets the bearerToken for subsequent API calls.
    */
-  export async function login(email: string, password: string): Promise<LoginResponse> {
+  export async function login(params: { email: string; password: string }): Promise<LoginResponse> {
+    checkArgs("auth.login({ email, password })", arguments, false)
+    const { email, password } = params
     const res = await post<LoginResponse>("/public/auth/login", { email, password })
     setBearerToken(res.bearerToken)
     invalidateCache()
@@ -146,7 +149,9 @@ export namespace auth {
    * Requests an admin JWT for the current user and a specific collection
    * Returns JWT if valid.
    */
-  export async function requestAdminJWT(collectionId: string): Promise<string> {
+  export async function requestAdminJWT(params: { collectionId: string }): Promise<string> {
+    checkArgs("auth.requestAdminJWT({ collectionId })", arguments, false)
+    const { collectionId } = params
     // Use the provided token, or the one from getApiHeaders
     return post<string>("/admin/auth/requestJWT", {collectionId})
   }
@@ -156,7 +161,9 @@ export namespace auth {
    * Requests a JWT for the current user and a specific collection/product/proof
    * Validates if the user has access to the resource, and returns a JWT
    */
-  export async function requestPublicJWT(collectionId: string, productId: string, proofId: string): Promise<string> {
+  export async function requestPublicJWT(proofId: string, params: { collectionId: string; productId: string }): Promise<string> {
+    checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true)
+    const { collectionId, productId } = params
     // Use the provided token, or the one from getApiHeaders
     return post<string>("/public/auth/requestJWT", {collectionId, productId, proofId})
   }

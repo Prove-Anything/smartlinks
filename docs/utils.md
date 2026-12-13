@@ -486,7 +486,7 @@ User types: `'valid'`, `'invalid'`, `'owner'`, `'admin'`, `'group'`
 Name them in `groupIds` (keys or ids), and pass the user's own in `user.groups`:
 
 ```typescript
-const { userGroups: keys, userGroupIds } = await userGroups.mine(collectionId)
+const { userGroups: keys, userGroupIds } = await userGroups.mine({ collectionId })
 
 await utils.validateCondition({
   condition: {

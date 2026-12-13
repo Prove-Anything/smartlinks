@@ -174,7 +174,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { summary } = await attestations.summary('coll_123', {
+   * const { summary } = await attestations.summary({
+   *   collectionId: 'coll_123',
    *   subjectType:     'container',
    *   subjectId:       'uuid-of-cask',
    *   attestationType: 'temperature',
@@ -184,10 +185,10 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function summary(
-    collectionId: string,
-    params: AttestationSummaryParams
+  export async function summary(named: { collectionId: string } & AttestationSummaryParams
   ): Promise<AttestationSummaryResponse> {
+    checkArgs("attestations.summary({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
     return request<AttestationSummaryResponse>(path)
@@ -205,7 +206,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { latest } = await attestations.latest('coll_123', {
+   * const { latest } = await attestations.latest({
+   *   collectionId: 'coll_123',
    *   subjectType: 'container',
    *   subjectId:   'uuid-of-fridge',
    * })
@@ -213,10 +215,10 @@ export namespace attestations {
    * // latest[0].latest.value === { celsius: 4.1 }
    * ```
    */
-  export async function latest(
-    collectionId: string,
-    params: AttestationLatestParams
+  export async function latest(named: { collectionId: string } & AttestationLatestParams
   ): Promise<AttestationLatestResponse> {
+    checkArgs("attestations.latest({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
     return request<AttestationLatestResponse>(path)
@@ -235,7 +237,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const result = await attestations.verify('coll_123', {
+   * const result = await attestations.verify({
+   *   collectionId: 'coll_123',
    *   subjectType:     'container',
    *   subjectId:       'uuid-of-cask',
    *   attestationType: 'temperature',
@@ -245,10 +248,10 @@ export namespace attestations {
    * }
    * ```
    */
-  export async function verify(
-    collectionId: string,
-    params: AttestationVerifyParams
+  export async function verify(named: { collectionId: string } & AttestationVerifyParams
   ): Promise<ChainVerifyResult> {
+    checkArgs("attestations.verify({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/verify${qs}`
     return request<ChainVerifyResult>(path)
@@ -268,7 +271,8 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { summary, subjectCount } = await attestations.treeSummary('coll_123', {
+   * const { summary, subjectCount } = await attestations.treeSummary({
+   *   collectionId: 'coll_123',
    *   subjectId:       'root-warehouse-uuid',
    *   attestationType: 'temperature',
    *   valueField:      'celsius',
@@ -278,10 +282,10 @@ export namespace attestations {
    * console.log(`Aggregated over ${subjectCount} subjects`)
    * ```
    */
-  export async function treeSummary(
-    collectionId: string,
-    params: AttestationTreeSummaryParams
+  export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
   ): Promise<AttestationTreeSummaryResponse> {
+    checkArgs("attestations.treeSummary({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
     return request<AttestationTreeSummaryResponse>(path)
@@ -297,10 +301,10 @@ export namespace attestations {
    * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
    * @returns `{ latest: LatestAttestation[], subjectCount: number }`
    */
-  export async function treeLatest(
-    collectionId: string,
-    params: AttestationTreeLatestParams
+  export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
   ): Promise<AttestationTreeLatestResponse> {
+    checkArgs("attestations.treeLatest({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
     return request<AttestationTreeLatestResponse>(path)
@@ -415,10 +419,10 @@ export namespace attestations {
    *   `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
    */
-  export async function publicSummary(
-    collectionId: string,
-    params: AttestationSummaryParams
+  export async function publicSummary(named: { collectionId: string } & AttestationSummaryParams
   ): Promise<PublicAttestationSummaryResponse> {
+    checkArgs("attestations.publicSummary({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
     return request<PublicAttestationSummaryResponse>(path)
@@ -433,10 +437,10 @@ export namespace attestations {
    * @param params - `subjectType` and `subjectId` are required
    * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
    */
-  export async function publicLatest(
-    collectionId: string,
-    params: AttestationLatestParams
+  export async function publicLatest(named: { collectionId: string } & AttestationLatestParams
   ): Promise<PublicAttestationLatestResponse> {
+    checkArgs("attestations.publicLatest({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
     return request<PublicAttestationLatestResponse>(path)
@@ -452,10 +456,10 @@ export namespace attestations {
    * @param params - `subjectId` and `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public', subjectCount: number }`
    */
-  export async function publicTreeSummary(
-    collectionId: string,
-    params: AttestationTreeSummaryParams
+  export async function publicTreeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
   ): Promise<PublicAttestationTreeSummaryResponse> {
+    checkArgs("attestations.publicTreeSummary({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
     return request<PublicAttestationTreeSummaryResponse>(path)
@@ -468,10 +472,10 @@ export namespace attestations {
    * @param params - `subjectId` is required
    * @returns `{ latest: LatestAttestation[], audience: 'public', subjectCount: number }`
    */
-  export async function publicTreeLatest(
-    collectionId: string,
-    params: AttestationTreeLatestParams
+  export async function publicTreeLatest(named: { collectionId: string } & AttestationTreeLatestParams
   ): Promise<PublicAttestationTreeLatestResponse> {
+    checkArgs("attestations.publicTreeLatest({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
     return request<PublicAttestationTreeLatestResponse>(path)

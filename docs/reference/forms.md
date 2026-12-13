@@ -8,16 +8,16 @@
 ### forms
 
 - `forms.get`: Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt` and `updatedAt` beside it.
-  `get<T = any>(collectionId: string, formId: string): Promise<Form<T>>`
+  `get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>>`
 - `forms.list`: List the forms for a collection, 50 at a time unless you give a `limit` (at most 1000).
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `forms.create`: Create a new form for a collection (admin only).
-  `create<T = any>(collectionId: string, data: T): Promise<Form<T>>`
+  `create<T = any>(params: { collectionId: string } & T): Promise<Form<T>>`
 - `forms.update`: Update a form for a collection (admin only).
-  `update<T = any>(collectionId: string, formId: string, data: Partial<T>): Promise<Form<T>>`
+  `update<T = any>(formId: string, params: { collectionId: string } & Partial<T>): Promise<Form<T>>`
 - `forms.remove`: Delete a form for a collection (admin only).
-  `remove(collectionId: string, formId: string): Promise<Deleted>`
+  `remove(formId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `forms.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `forms.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
@@ -27,9 +27,9 @@
 ### forms.admin
 
 - `forms.admin.get`: {@link forms.get} through the admin route.
-  `get<T = any>(collectionId: string, formId: string): Promise<Form<T>>`
+  `get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>>`
 - `forms.admin.list`: {@link forms.list} through the admin route.
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

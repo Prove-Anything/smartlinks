@@ -6,6 +6,7 @@
 //
 // Endpoints: /admin/collection/:collectionId/research
 
+import { checkArgs } from "../args"
 import { post } from "../http"
 import type { ResearchFetchRequest, ResearchFetchResult } from "../types/research"
 
@@ -15,7 +16,9 @@ export namespace research {
    * JSON-LD (filtered by `type` when given). Firecrawl-primary, cached per collection.
    * POST /admin/collection/:collectionId/research/fetch
    */
-  export async function fetch(collectionId: string, body: ResearchFetchRequest): Promise<ResearchFetchResult> {
+  export async function fetch(params: { collectionId: string } & ResearchFetchRequest): Promise<ResearchFetchResult> {
+    checkArgs("research.fetch({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/research/fetch`
     return post<ResearchFetchResult>(path, body)
   }

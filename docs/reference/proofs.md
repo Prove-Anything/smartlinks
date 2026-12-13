@@ -50,7 +50,7 @@
 - `proofs.migrate`: Migrate a proof to a different product within the same collection (admin only).
   `migrate(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }): Promise<AdminProof>`
 - `proofs.createGrant`: Create a share grant on a proof (owner / collection admin only).
-  `createGrant(proofId: string, params: { collectionId: string; productId: string } & CreateGrantOptions): Promise<ProofGrant>`
+  `createGrant(params: { collectionId: string; productId: string; proofId: string } & CreateGrantOptions): Promise<ProofGrant>`
 - `proofs.listGrants`: List the active + past grants on a proof (owner / collection admin only), a page at a time.
   `listGrants(params: { collectionId: string; productId: string; proofId: string } & ListOptions): Promise<ListResult<ProofGrant>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).

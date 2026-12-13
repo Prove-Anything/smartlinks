@@ -16,14 +16,14 @@ Partners: organisations above collections (FanConnect, Zenith Coins, …) that o
   `claimSets(partnerId: string, options: ListOptions = {}): Promise<ListResult<PartnerClaimSet>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `partners.getClaimSet`: One of the partner's claim sets.
-  `getClaimSet(partnerId: string, claimSetId: string): Promise<PartnerClaimSet>`
+  `getClaimSet(claimSetId: string, params: { partnerId: string }): Promise<PartnerClaimSet>`
 - `partners.createClaimSet`: A new claim set for the partner, on one of its tap domains (owners and admins).
-  `createClaimSet(partnerId: string, params: CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>`
+  `createClaimSet(named: { partnerId: string } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>`
 - `partners.resolveTags`: Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare).
-  `resolveTags(partnerId: string, query: { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>>`
+  `resolveTags(params: { partnerId: string } & { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>>`
   Uses [ListResult](shared-types.md#listresult).
 - `partners.tagAttempts`: What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context.
-  `tagAttempts(partnerId: string, uid: string, options: ListOptions = {}): Promise<ListResult<ClientErrorEvent>>`
+  `tagAttempts(params: { partnerId: string; uid: string } & ListOptions): Promise<ListResult<ClientErrorEvent>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

@@ -8,9 +8,9 @@ Operations: work orders, stock, bills of materials and made-from, for admin scre
 ## Functions
 
 - `operations.admin`: The operations objects for one collection (admin).
-  `admin(collectionId: string, opts: { appId?: string } = {}): OperationsAdmin`
+  `admin(params: { collectionId: string } & { appId?: string }): OperationsAdmin`
 - `operations.describe`: What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`.
-  `describe(collectionId: string): Promise<{ groups: Record<string, string[]> }>`
+  `describe(params: { collectionId: string }): Promise<{ groups: Record<string, string[]> }>`
 
 ## Types
 
@@ -247,7 +247,7 @@ interface OperationStep {
 ```
 
 ### OperationsAdmin
-What `operations.admin(collectionId)` gives an admin screen.
+What `operations.admin({ collectionId })` gives an admin screen.
 
 ```ts
 interface OperationsAdmin {

@@ -68,7 +68,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     reply = (url: string) => url.includes('cursor=p2')
       ? { items: [{ id: 'c3' }], nextCursor: null }
       : { items: [{ id: 'c1' }, { id: 'c2' }], nextCursor: 'p2' }
-    const crateList = await all((cursor) => crates.list('c1', { limit: 2, cursor }))
+    const crateList = await all((cursor) => crates.list({ collectionId: 'c1', limit: 2, cursor }))
     assert.deepEqual(crateList.map((c) => c.id), ['c1', 'c2', 'c3'])
     assert.equal(path(), `${C}/crate?limit=2&cursor=p2`)
   })
@@ -101,10 +101,10 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
   })
 
   test('broadcasts', async () => {
-    await broadcasts.list('c1', { appId: 'news', limit: 5, cursor: 'n' })
+    await broadcasts.list({ collectionId: 'c1', appId: 'news', limit: 5, cursor: 'n' })
     assert.equal(path(), `${C}/broadcasts/?appId=news&limit=5&cursor=n`)
     reply = { items: [{ contactId: 'a' }], nextCursor: 'n2', count: 9 }
-    const page = await broadcasts.recipients('c1', 'b1', { limit: 1 })
+    const page = await broadcasts.recipients({ collectionId: 'c1', id: 'b1', limit: 1 })
     assert.equal(page.count, 9)
     assert.equal(path(), `${C}/broadcasts/b1/recipients?limit=1`)
   })
@@ -127,15 +127,15 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(path(), `${C}/condition`)
     assert.deepEqual(await config.listFields(), whole)
     assert.deepEqual(await config.listProofTypes(), whole)
-    assert.deepEqual(await forms.admin.list('c1'), whole)
+    assert.deepEqual(await forms.admin.list({ collectionId: 'c1' }), whole)
     assert.equal(path(), `${C}/form`)
-    assert.deepEqual(await files.list('c1', { origin: 'fetched' }), whole)
+    assert.deepEqual(await files.list({ collectionId: 'c1', origin: 'fetched' }), whole)
     assert.equal(path(), `${C}/files?origin=fetched`)
-    assert.deepEqual(await comms.listMethods('c1', { type: 'email' }), whole)
+    assert.deepEqual(await comms.listMethods({ collectionId: 'c1', type: 'email' }), whole)
     assert.equal(path(), `${P}/comm/methods?type=email`)
-    assert.deepEqual(await comms.queryByUser('c1', { contactId: 'a', limit: 10 }), whole)
+    assert.deepEqual(await comms.queryByUser({ collectionId: 'c1', contactId: 'a', limit: 10 }), whole)
     assert.deepEqual(last().body, { contactId: 'a', limit: 10 })
-    assert.deepEqual(await comms.queryRecipientIds('c1', { broadcastId: 'b1' }), whole)
+    assert.deepEqual(await comms.queryRecipientIds({ collectionId: 'c1', broadcastId: 'b1' }), whole)
   })
 
   test('facets keep what the route says beside the list', async () => {
@@ -151,6 +151,6 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(counted.buckets[0].count, 3)
     assert.equal(counted.meta?.matchedProducts, 3)
     reply = { items: ['catalog'], nextCursor: null }
-    assert.deepEqual((await facets.namespaces('c1')).items, ['catalog'])
+    assert.deepEqual((await facets.namespaces({ collectionId: 'c1' })).items, ['catalog'])
   })
 })

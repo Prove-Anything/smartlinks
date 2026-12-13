@@ -7166,9 +7166,9 @@
         "proofId",
         "options"
       ],
-      "own": "proofId",
+      "own": null,
       "spread": "options",
-      "usage": "proofs.createGrant(proofId, { collectionId, productId, … })",
+      "usage": "proofs.createGrant({ collectionId, productId, proofId, … })",
       "mechanical": true
     },
     {
@@ -10189,9 +10189,9 @@
         "data",
         "collectionId"
       ],
-      "own": "claimSetId",
+      "own": null,
       "spread": "data",
-      "usage": "claimSets.createTag(claimSetId, { collectionId, … })",
+      "usage": "claimSets.createTag({ claimSetId, collectionId, … })",
       "mechanical": true
     },
     {
@@ -10522,9 +10522,9 @@
         "sourceId",
         "documents"
       ],
-      "own": "sourceId",
+      "own": null,
       "spread": null,
-      "usage": "knowledge.upsertDocuments(sourceId, { collectionId, documents })",
+      "usage": "knowledge.upsertDocuments({ collectionId, sourceId, documents })",
       "mechanical": true
     },
     {
@@ -11833,6 +11833,3144 @@
       ],
       "own": "contactId",
       "usage": "contacts.erase(contactId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userAppData.setConfig",
+      "from": [
+        "appId",
+        "config"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "userAppData.setConfig(appId, { config })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userAppData.list",
+      "from": [
+        "appId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "userAppData.list({ appId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userAppData.get",
+      "from": [
+        "appId",
+        "itemId"
+      ],
+      "own": "itemId",
+      "spread": null,
+      "usage": "userAppData.get(itemId, { appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userAppData.set",
+      "from": [
+        "appId",
+        "item"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "userAppData.set({ appId, item })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userAppData.remove",
+      "from": [
+        "appId",
+        "itemId"
+      ],
+      "own": "itemId",
+      "spread": null,
+      "usage": "userAppData.remove(itemId, { appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "auth.login",
+      "from": [
+        "email",
+        "password"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "auth.login({ email, password })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "auth.requestPublicJWT",
+      "from": [
+        "collectionId",
+        "productId",
+        "proofId"
+      ],
+      "own": "proofId",
+      "spread": null,
+      "usage": "auth.requestPublicJWT(proofId, { collectionId, productId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.get",
+      "from": [
+        "collectionId",
+        "formId"
+      ],
+      "own": "formId",
+      "spread": null,
+      "usage": "forms.get(formId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "forms.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "forms.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.update",
+      "from": [
+        "collectionId",
+        "formId",
+        "data"
+      ],
+      "own": "formId",
+      "spread": "data",
+      "usage": "forms.update(formId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.remove",
+      "from": [
+        "collectionId",
+        "formId"
+      ],
+      "own": "formId",
+      "spread": null,
+      "usage": "forms.remove(formId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.admin.get",
+      "from": [
+        "collectionId",
+        "formId"
+      ],
+      "own": "formId",
+      "spread": null,
+      "usage": "forms.admin.get(formId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "forms.admin.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "forms.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "partners.getClaimSet",
+      "from": [
+        "partnerId",
+        "claimSetId"
+      ],
+      "own": "claimSetId",
+      "spread": null,
+      "usage": "partners.getClaimSet(claimSetId, { partnerId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "partners.createClaimSet",
+      "from": [
+        "partnerId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "partners.createClaimSet({ partnerId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "partners.resolveTags",
+      "from": [
+        "partnerId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "partners.resolveTags({ partnerId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "partners.tagAttempts",
+      "from": [
+        "partnerId",
+        "uid",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "partners.tagAttempts({ partnerId, uid, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tagCodes.resolve",
+      "from": [
+        "collectionId",
+        "tag"
+      ],
+      "own": null,
+      "spread": "tag",
+      "usage": "tagCodes.resolve({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "crates.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "crates.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "crates.get",
+      "from": [
+        "collectionId",
+        "crateId"
+      ],
+      "own": "crateId",
+      "spread": null,
+      "usage": "crates.get(crateId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "crates.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "crates.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "crates.update",
+      "from": [
+        "collectionId",
+        "crateId",
+        "data"
+      ],
+      "own": "crateId",
+      "spread": "data",
+      "usage": "crates.update(crateId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "crates.remove",
+      "from": [
+        "collectionId",
+        "crateId"
+      ],
+      "own": "crateId",
+      "spread": null,
+      "usage": "crates.remove(crateId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.upsertConsent",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.upsertConsent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.upsertPreferences",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.upsertPreferences({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.listMethods",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "comms.listMethods({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.resolveSubscriptions",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.resolveSubscriptions({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.queryByUser",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.queryByUser({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.queryRecipientIds",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.queryRecipientIds({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.queryRecipientsWithoutInteraction",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.queryRecipientsWithoutInteraction({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.queryRecipientsWithInteraction",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.queryRecipientsWithInteraction({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.logBulkCommunicationEvents",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.logBulkCommunicationEvents({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "nfc.resolveTag",
+      "from": [
+        "tagId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "nfc.resolveTag({ tagId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "broadcasts.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "broadcasts.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "broadcasts.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.update",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "broadcasts.update(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "broadcasts.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.recipients",
+      "from": [
+        "collectionId",
+        "id",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "broadcasts.recipients({ collectionId, id, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.preview",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "broadcasts.preview(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.send",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "broadcasts.send(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.sendTest",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "broadcasts.sendTest(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.sendManual",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "broadcasts.sendManual(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "jobs.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "jobs.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "jobs.get",
+      "from": [
+        "collectionId",
+        "jobId"
+      ],
+      "own": "jobId",
+      "spread": null,
+      "usage": "jobs.get(jobId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "jobs.status",
+      "from": [
+        "collectionId",
+        "jobId"
+      ],
+      "own": "jobId",
+      "spread": null,
+      "usage": "jobs.status(jobId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "segments.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "segments.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "segments.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.update",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "segments.update(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "segments.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.calculate",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "segments.calculate(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "segments.recipients",
+      "from": [
+        "collectionId",
+        "id",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "segments.recipients({ collectionId, id, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "userGroups.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.get",
+      "from": [
+        "collectionId",
+        "userGroupId"
+      ],
+      "own": "userGroupId",
+      "spread": null,
+      "usage": "userGroups.get(userGroupId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "userGroups.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.update",
+      "from": [
+        "collectionId",
+        "userGroupId",
+        "data"
+      ],
+      "own": "userGroupId",
+      "spread": "data",
+      "usage": "userGroups.update(userGroupId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.remove",
+      "from": [
+        "collectionId",
+        "userGroupId"
+      ],
+      "own": "userGroupId",
+      "spread": null,
+      "usage": "userGroups.remove(userGroupId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.members",
+      "from": [
+        "collectionId",
+        "userGroupId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "userGroups.members({ collectionId, userGroupId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.addMember",
+      "from": [
+        "collectionId",
+        "userGroupId",
+        "who"
+      ],
+      "own": "userGroupId",
+      "spread": "who",
+      "usage": "userGroups.addMember(userGroupId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.removeMember",
+      "from": [
+        "collectionId",
+        "userGroupId",
+        "userId"
+      ],
+      "own": "userGroupId",
+      "spread": null,
+      "usage": "userGroups.removeMember(userGroupId, { collectionId, userId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.ofUser",
+      "from": [
+        "collectionId",
+        "userId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "userGroups.ofUser({ collectionId, userId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "files.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "files.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.get",
+      "from": [
+        "collectionId",
+        "fileId"
+      ],
+      "own": "fileId",
+      "spread": null,
+      "usage": "files.get(fileId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.read",
+      "from": [
+        "collectionId",
+        "fileId",
+        "as"
+      ],
+      "own": "fileId",
+      "spread": null,
+      "usage": "files.read(fileId, { collectionId, as })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.link",
+      "from": [
+        "collectionId",
+        "fileId",
+        "minutes"
+      ],
+      "own": "fileId",
+      "spread": null,
+      "usage": "files.link(fileId, { collectionId, minutes })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.extract",
+      "from": [
+        "collectionId",
+        "fileId",
+        "body"
+      ],
+      "own": "fileId",
+      "spread": "body",
+      "usage": "files.extract(fileId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.keep",
+      "from": [
+        "collectionId",
+        "fileId"
+      ],
+      "own": "fileId",
+      "spread": null,
+      "usage": "files.keep(fileId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.remove",
+      "from": [
+        "collectionId",
+        "fileId"
+      ],
+      "own": "fileId",
+      "spread": null,
+      "usage": "files.remove(fileId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeys.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "journeys.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeys.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "journeys.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeys.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "journeys.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeys.update",
+      "from": [
+        "collectionId",
+        "id",
+        "body"
+      ],
+      "own": "id",
+      "spread": "body",
+      "usage": "journeys.update(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeys.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "journeys.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeysAnalytics.stats",
+      "from": [
+        "collectionId",
+        "journeyId",
+        "body"
+      ],
+      "own": "journeyId",
+      "spread": "body",
+      "usage": "journeysAnalytics.stats(journeyId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeysAnalytics.recipients",
+      "from": [
+        "collectionId",
+        "journeyId",
+        "stepId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "journeysAnalytics.recipients({ collectionId, journeyId, stepId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "journeysAnalytics.funnelReport",
+      "from": [
+        "collectionId",
+        "journeyId",
+        "body"
+      ],
+      "own": "journeyId",
+      "spread": "body",
+      "usage": "journeysAnalytics.funnelReport(journeyId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "qr.resolveShortCode",
+      "from": [
+        "shortId",
+        "code"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "qr.resolveShortCode({ shortId, code })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "templates.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.get",
+      "from": [
+        "collectionId",
+        "templateId"
+      ],
+      "own": "templateId",
+      "spread": null,
+      "usage": "templates.get(templateId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "templates.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.update",
+      "from": [
+        "collectionId",
+        "templateId",
+        "data"
+      ],
+      "own": "templateId",
+      "spread": "data",
+      "usage": "templates.update(templateId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.remove",
+      "from": [
+        "collectionId",
+        "templateId"
+      ],
+      "own": "templateId",
+      "spread": null,
+      "usage": "templates.remove(templateId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.uploadAsset",
+      "from": [
+        "collectionId",
+        "templateId",
+        "file"
+      ],
+      "own": "templateId",
+      "spread": null,
+      "usage": "templates.uploadAsset(templateId, { collectionId, file })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.listAllowed",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "templates.listAllowed({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.publicGet",
+      "from": [
+        "collectionId",
+        "templateId"
+      ],
+      "own": "templateId",
+      "spread": null,
+      "usage": "templates.publicGet(templateId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.listAllowedGlobal",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "templates.listAllowedGlobal({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.render",
+      "from": [
+        "collectionId",
+        "templateId",
+        "body"
+      ],
+      "own": "templateId",
+      "spread": "body",
+      "usage": "templates.render(templateId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.query",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.query({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "interactions.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "interactions.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.update",
+      "from": [
+        "collectionId",
+        "id",
+        "patchBody"
+      ],
+      "own": "id",
+      "spread": "patchBody",
+      "usage": "interactions.update(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "interactions.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.publicCountsByOutcome",
+      "from": [
+        "collectionId",
+        "body",
+        "authToken"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "interactions.publicCountsByOutcome({ collectionId, body, authToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.publicMyInteractions",
+      "from": [
+        "collectionId",
+        "body",
+        "authToken"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "interactions.publicMyInteractions({ collectionId, body, authToken })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.publicList",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "interactions.publicList({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.publicGet",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "interactions.publicGet(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "locations.create",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "locations.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "locations.search",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "locations.search({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "locations.getPublicForCollection",
+      "from": [
+        "collectionId",
+        "locationId"
+      ],
+      "own": "locationId",
+      "spread": null,
+      "usage": "locations.getPublicForCollection(locationId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "adminCards.list",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "adminCards.list({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "adminCards.refresh",
+      "from": [
+        "collectionId",
+        "appId",
+        "cardId"
+      ],
+      "own": "cardId",
+      "spread": null,
+      "usage": "adminCards.refresh(cardId, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "tags.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.createBatch",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "tags.createBatch({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.get",
+      "from": [
+        "collectionId",
+        "tagId"
+      ],
+      "own": "tagId",
+      "spread": null,
+      "usage": "tags.get(tagId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.update",
+      "from": [
+        "collectionId",
+        "tagId",
+        "data"
+      ],
+      "own": "tagId",
+      "spread": "data",
+      "usage": "tags.update(tagId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.remove",
+      "from": [
+        "collectionId",
+        "tagId"
+      ],
+      "own": "tagId",
+      "spread": null,
+      "usage": "tags.remove(tagId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "tags.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.resolveTag",
+      "from": [
+        "tagId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "tags.resolveTag({ tagId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.publicGetByCollection",
+      "from": [
+        "collectionId",
+        "tagId",
+        "embed"
+      ],
+      "own": "tagId",
+      "spread": null,
+      "usage": "tags.publicGetByCollection(tagId, { collectionId, embed })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.resolve",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "tags.resolve({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.resolveQuery",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "tags.resolveQuery({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.orderBySession",
+      "from": [
+        "collectionId",
+        "sessionId"
+      ],
+      "own": "sessionId",
+      "spread": null,
+      "usage": "shop.orderBySession(sessionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.listPrices",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.admin.listPrices({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.updatePrice",
+      "from": [
+        "collectionId",
+        "priceId",
+        "changes"
+      ],
+      "own": "priceId",
+      "spread": "changes",
+      "usage": "shop.admin.updatePrice(priceId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.removePrice",
+      "from": [
+        "collectionId",
+        "priceId"
+      ],
+      "own": "priceId",
+      "spread": null,
+      "usage": "shop.admin.removePrice(priceId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.listOrders",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.admin.listOrders({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.getOrder",
+      "from": [
+        "collectionId",
+        "orderId"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.admin.getOrder(orderId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.ship",
+      "from": [
+        "collectionId",
+        "orderId",
+        "input"
+      ],
+      "own": "orderId",
+      "spread": "input",
+      "usage": "shop.admin.ship(orderId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.refund",
+      "from": [
+        "collectionId",
+        "orderId",
+        "input"
+      ],
+      "own": "orderId",
+      "spread": "input",
+      "usage": "shop.admin.refund(orderId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.markDelivered",
+      "from": [
+        "collectionId",
+        "orderId",
+        "itemId",
+        "input"
+      ],
+      "own": "itemId",
+      "spread": "input",
+      "usage": "shop.admin.markDelivered(itemId, { collectionId, orderId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.cancelCheckout",
+      "from": [
+        "collectionId",
+        "orderId"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.admin.cancelCheckout(orderId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.lookup",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "translations.lookup({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "translations.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.get",
+      "from": [
+        "collectionId",
+        "translationId"
+      ],
+      "own": "translationId",
+      "spread": null,
+      "usage": "translations.get(translationId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.update",
+      "from": [
+        "collectionId",
+        "translationId",
+        "body"
+      ],
+      "own": "translationId",
+      "spread": "body",
+      "usage": "translations.update(translationId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.places",
+      "from": [
+        "collectionId",
+        "targetLanguage",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "translations.places({ collectionId, targetLanguage, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.reset",
+      "from": [
+        "collectionId",
+        "translationId"
+      ],
+      "own": "translationId",
+      "spread": null,
+      "usage": "translations.reset(translationId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.setValue",
+      "from": [
+        "collectionId",
+        "name",
+        "value",
+        "opts"
+      ],
+      "own": "name",
+      "spread": "opts",
+      "usage": "secrets.setValue(name, { collectionId, value, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.listOwn",
+      "from": [
+        "collectionId",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "secrets.listOwn({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.removeOwn",
+      "from": [
+        "collectionId",
+        "name",
+        "opts"
+      ],
+      "own": "name",
+      "spread": "opts",
+      "usage": "secrets.removeOwn(name, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.list",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "secrets.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.create",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "secrets.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.get",
+      "from": [
+        "collectionId",
+        "ref"
+      ],
+      "own": "ref",
+      "spread": null,
+      "usage": "secrets.get(ref, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.rotate",
+      "from": [
+        "collectionId",
+        "ref",
+        "input"
+      ],
+      "own": "ref",
+      "spread": "input",
+      "usage": "secrets.rotate(ref, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "secrets.remove",
+      "from": [
+        "collectionId",
+        "ref"
+      ],
+      "own": "ref",
+      "spread": null,
+      "usage": "secrets.remove(ref, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.list",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "serviceAccounts.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.create",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "serviceAccounts.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.update",
+      "from": [
+        "collectionId",
+        "id",
+        "input"
+      ],
+      "own": "id",
+      "spread": "input",
+      "usage": "serviceAccounts.update(id, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.newKey",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "serviceAccounts.newKey(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "serviceAccounts.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.page",
+      "from": [
+        "collectionId",
+        "appId"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "address.page(appId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.checkName",
+      "from": [
+        "collectionId",
+        "name"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "address.checkName({ collectionId, name })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.setName",
+      "from": [
+        "collectionId",
+        "name"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "address.setName({ collectionId, name })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.setFront",
+      "from": [
+        "collectionId",
+        "front"
+      ],
+      "own": null,
+      "spread": "front",
+      "usage": "address.setFront({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.setPage",
+      "from": [
+        "collectionId",
+        "appId",
+        "change"
+      ],
+      "own": "appId",
+      "spread": "change",
+      "usage": "address.setPage(appId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.createIntent",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "payments.createIntent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.setMethods",
+      "from": [
+        "collectionId",
+        "choices"
+      ],
+      "own": null,
+      "spread": "choices",
+      "usage": "payments.admin.setMethods({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.registerDomain",
+      "from": [
+        "collectionId",
+        "domain"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "payments.admin.registerDomain({ collectionId, domain })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.removeFrom",
+      "from": [
+        "collectionId",
+        "id",
+        "otherCollectionId"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "serviceAccounts.removeFrom(id, { collectionId, otherCollectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "serviceAccounts.addTo",
+      "from": [
+        "collectionId",
+        "id",
+        "input"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })",
+      "mechanical": false,
+      "note": "The object's `collectionId` (the collection to add it to) is now `otherCollectionId`; `collectionId` is the account's own collection, as in every other `serviceAccounts` call."
+    },
+    {
+      "kind": "removed",
+      "name": "AddServiceAccountToCollectionInput",
+      "to": null,
+      "mechanical": false,
+      "what": "type",
+      "note": "`serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly."
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.namespaces",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "facets.namespaces({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "facets.publicNamespaces",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "facets.publicNamespaces({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "appConfiguration.getAppConfig",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "appConfiguration.getAppConfig({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "auth.requestAdminJWT",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "auth.requestAdminJWT({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.schema",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "authKit.schema({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "authKit.setup",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "authKit.setup({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.getTagSummary",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "claimSets.getTagSummary({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.tagQuery",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "claimSets.tagQuery({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.assignClaims",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "claimSets.assignClaims({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.updateClaimData",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "claimSets.updateClaimData({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tagCodes.attach",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "tagCodes.attach({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tagCodes.detach",
+      "from": [
+        "collectionId",
+        "tag"
+      ],
+      "own": null,
+      "spread": "tag",
+      "usage": "tagCodes.detach({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "places.move",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "places.move({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.getPushVapidPublicKey",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "comms.getPushVapidPublicKey({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.registerPush",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.registerPush({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.getSettings",
+      "from": [
+        "collectionId",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "comms.getSettings({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.updateSettings",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.updateSettings({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.getPublicTopics",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "comms.getPublicTopics({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.unsubscribe",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "comms.unsubscribe({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.signup",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.signup({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.subscribe",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.subscribe({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.checkSubscription",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "comms.checkSubscription({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.registerEmail",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.registerEmail({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.registerSms",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.registerSms({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.sendTransactional",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.sendTransactional({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "comms.logCommunicationEvent",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "comms.logCommunicationEvent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.publicGetMine",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "contacts.publicGetMine({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.publicUpdateMine",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "contacts.publicUpdateMine({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.publicGetSchema",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "contacts.publicGetSchema({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.append",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "broadcasts.append({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "broadcasts.appendBulk",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "broadcasts.appendBulk({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "jobs.enqueue",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "jobs.enqueue({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.mine",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "userGroups.mine({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "userGroups.history",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "userGroups.history({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "walletPasses.status",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "walletPasses.status({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "files.fetch",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "files.fetch({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "operations.admin",
+      "from": [
+        "collectionId",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "operations.admin({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "operations.describe",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "operations.describe({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "templates.renderSource",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "templates.renderSource({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.countsByOutcome",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "interactions.countsByOutcome({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.aggregate",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.aggregate({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.aggregateByOutcome",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.aggregateByOutcome({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.appendEvent",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.appendEvent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.updateEvent",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.updateEvent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.submitPublicEvent",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "interactions.submitPublicEvent({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "interactions.ensureType",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "interactions.ensureType({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.summary",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.summary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.timeseries",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.timeseries({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.breakdown",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.breakdown({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.events",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.events({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.web",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.web({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.clicks",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.clicks({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.tagScans",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.tagScans({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.products",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.products({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.qrCodes",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.qrCodes({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.tags",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.tags({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.weekly",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.weekly({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.country",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.country({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.topPages",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.topPages({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.topReferrers",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.topReferrers({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.topCampaigns",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.topCampaigns({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.topSources",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.topSources({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.admin.topDestinations",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "analytics.admin.topDestinations({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "adminCards.setLayout",
+      "from": [
+        "collectionId",
+        "layout"
+      ],
+      "own": null,
+      "spread": "layout",
+      "usage": "adminCards.setLayout({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "address.get",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "address.get({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.byRef",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "tags.byRef({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.publicByRef",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "tags.publicByRef({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "tags.publicByRefPost",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "tags.publicByRefPost({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "orders.reports",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "orders.reports({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "orders.getBulkAnalytics",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "orders.getBulkAnalytics({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "orders.getCollectionSummary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "orders.getCollectionSummary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.config",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "shop.config({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.products",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.products({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.checkout",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.checkout({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.myOrders",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.myOrders({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.settings",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "shop.admin.settings({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.updateSettings",
+      "from": [
+        "collectionId",
+        "patch"
+      ],
+      "own": null,
+      "spread": "patch",
+      "usage": "shop.admin.updateSettings({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.connect",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.admin.connect({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.connectStatus",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "shop.admin.connectStatus({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.setPrice",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.admin.setPrice({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.config",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "payments.config({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.status",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "payments.admin.status({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.connect",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "payments.admin.connect({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.disconnect",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "payments.admin.disconnect({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.requestSetup",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "payments.admin.requestSetup({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.cancelSetupRequest",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "payments.admin.cancelSetupRequest({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.intents",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "payments.admin.intents({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.sync",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "payments.admin.sync({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "payments.admin.methods",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "payments.admin.methods({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.summary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.summary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.latest",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.latest({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.verify",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.verify({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.treeSummary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.treeSummary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.treeLatest",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.treeLatest({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.publicSummary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.publicSummary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.publicLatest",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.publicLatest({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.publicTreeSummary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.publicTreeSummary({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "attestations.publicTreeLatest",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "attestations.publicTreeLatest({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.summary",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "translations.summary({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.rules",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "translations.rules({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.setRules",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "translations.setRules({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.getHealth",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "integrations.getHealth({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.groups",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "dpp.groups({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.enrolPractice",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "dpp.registry.enrolPractice({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "research.fetch",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "research.fetch({ collectionId, … })",
       "mechanical": true
     }
   ]

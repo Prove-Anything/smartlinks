@@ -81,7 +81,7 @@ Status reads `open` or `group` for these (and `assigned` once every member of a 
 `errors.report({ app: 'sidekick', operation: 'tag.program', errorCode: 'TAG_LOST', message, entityType: 'tag',
 entityId: chipUid, labels: { claimSetId, code, failedStep }, context: { steps, timings, hostLog } })` keeps what
 the phone saw in the platform's one error log (never a key: fields that look like one are dropped).
-`partners.tagAttempts(partner.id, chipUid)` (in `items`) and the platform's tag lookup read it back, newest first, so a
+`partners.tagAttempts({ partnerId: partner.id, uid: chipUid })` (in `items`) and the platform's tag lookup read it back, newest first, so a
 failing chip can be understood by its UID without the phone's console.
 
 ## The printer file

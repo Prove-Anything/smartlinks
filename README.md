@@ -170,7 +170,7 @@ import { auth } from '@proveanything/smartlinks'
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1/' }) // trailing slash OK
 
 // Email + password login (browser or Node)
-const user = await auth.login('user@example.com', 'password')
+const user = await auth.login({ email: 'user@example.com', password: 'password' })
 console.log('Hello,', user.name)
 
 // Verify an existing token (and set it if valid)
@@ -185,10 +185,10 @@ Admin flows:
 
 ```ts
 // Request an admin JWT for a collection (requires prior auth)
-const jwt = await auth.requestAdminJWT('collectionId')
+const jwt = await auth.requestAdminJWT({ collectionId: 'collectionId' })
 
 // Or request a public JWT authorized for a collection/product/proof
-const publicJwt = await auth.requestPublicJWT('collectionId', 'productId', 'proofId')
+const publicJwt = await auth.requestPublicJWT('proofId', { collectionId: 'collectionId', productId: 'productId' })
 ```
 
 ## Error Handling
@@ -553,7 +553,8 @@ const recipients = await broadcasts.recipientIds('collectionId', {
 })
 
 // Append broadcast recipients in bulk (preferred shape)
-await broadcasts.appendBulk('collectionId', {
+await broadcasts.appendBulk({
+  collectionId: 'collectionId',
   params: { broadcastId: 'br_456', channel: 'email' },
   ids: ['contact_1','contact_2'],
   idField: 'contactId',
@@ -566,26 +567,30 @@ await broadcasts.appendBulk('collectionId', {
 import { broadcasts } from '@proveanything/smartlinks'
 
 // Preview a broadcast (HTML)
-const preview = await broadcasts.preview('collectionId', 'broadcastId', {
+const preview = await broadcasts.preview('broadcastId', {
+  collectionId: 'collectionId',
   contactId: 'contact_123',
   props: { firstName: 'Sam' },
 })
 
 // Send a test email
-await broadcasts.sendTest('collectionId', 'broadcastId', {
+await broadcasts.sendTest('broadcastId', {
+  collectionId: 'collectionId',
   to: 'test@example.com',
   subject: 'Test subject',
   props: { foo: 'bar' },
 })
 
 // Enqueue broadcast sending (background)
-await broadcasts.send('collectionId', 'broadcastId', {
+await broadcasts.send('broadcastId', {
+  collectionId: 'collectionId',
   pageSize: 100,
   sharedContext: { campaign: 'summer' },
 })
 
 // Manual page send (for testing/UX)
-const manual = await broadcasts.sendManual('collectionId', 'broadcastId', {
+const manual = await broadcasts.sendManual('broadcastId', {
+  collectionId: 'collectionId',
   limit: 50,
   dryRun: true,
 })
@@ -601,7 +606,8 @@ End-to-end explainer covering comms settings (unsubscribe, types), Web Push regi
 import { jobs } from '@proveanything/smartlinks'
 
 // Enqueue an async job
-const queued = await jobs.enqueue('collectionId', {
+const queued = await jobs.enqueue({
+  collectionId: 'collectionId',
   task: 'email:daily-digest',
   payload: { segmentId: 'seg_1' },
   priority: 5,
@@ -609,13 +615,13 @@ const queued = await jobs.enqueue('collectionId', {
 })
 
 // Check job status
-const status = await jobs.status('collectionId', queued.id)
+const status = await jobs.status(queued.id, { collectionId: 'collectionId' })
 
 // List recent jobs
-const recent = await jobs.list('collectionId', { state: 'queued', limit: 20 })
+const recent = await jobs.list({ collectionId: 'collectionId', state: 'queued', limit: 20 })
 
 // Get a single job
-const job = await jobs.get('collectionId', queued.id)
+const job = await jobs.get(queued.id, { collectionId: 'collectionId' })
 ```
 
 ## Browser and React

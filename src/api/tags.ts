@@ -1,4 +1,5 @@
 ﻿// src/api/tags.ts
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import type {
   Tag,
@@ -58,24 +59,26 @@ export namespace tags {
    * @example
    * ```typescript
    * // Auto-generate serial number
-   * const tag = await tags.create('coll_123', {
+   * const tag = await tags.create({
+   *   collectionId: 'coll_123',
    *   tagId:     'NFC-001',
    *   productId: 'prod_456',
    *   batchId:   'batch_2026_01',
    * })
    *
    * // Explicit proof + polymorphic ref
-   * const tag2 = await tags.create('coll_123', {
+   * const tag2 = await tags.create({
+   *   collectionId: 'coll_123',
    *   tagId:   'NFC-002',
    *   refType: 'container',
    *   refId:   'container-uuid',
    * })
    * ```
    */
-  export async function create(
-    collectionId: string,
-    data: CreateTagRequest
+  export async function create(params: { collectionId: string } & CreateTagRequest
   ): Promise<CreateTagResponse> {
+    checkArgs("tags.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags`
     return post<CreateTagResponse>(path, data)
   }
@@ -93,7 +96,8 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * const result = await tags.createBatch('coll_123', {
+   * const result = await tags.createBatch({
+   *   collectionId: 'coll_123',
    *   tags: [
    *     { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' },
    *     { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' },
@@ -102,10 +106,10 @@ export namespace tags {
    * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
    * ```
    */
-  export async function createBatch(
-    collectionId: string,
-    data: BatchCreateTagRequest
+  export async function createBatch(params: { collectionId: string } & BatchCreateTagRequest
   ): Promise<BatchCreateResult> {
+    checkArgs("tags.createBatch({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/batch`
     return post<BatchCreateResult>(path, data)
   }
@@ -117,10 +121,10 @@ export namespace tags {
    * @param tagId - Physical tag identifier
    * @returns Full `Tag` record
    */
-  export async function get(
-    collectionId: string,
-    tagId: string
+  export async function get(tagId: string, params: { collectionId: string }
   ): Promise<GetTagResponse> {
+    checkArgs("tags.get(tagId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
     return request<GetTagResponse>(path)
   }
@@ -139,20 +143,20 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * const updated = await tags.update('coll_123', 'NFC-001', {
+   * const updated = await tags.update('NFC-001', {
+   *   collectionId: 'coll_123',
    *   variantId: 'var_premium',
    *   metadata:  { notes: 'Updated to premium variant' },
    * })
    *
    * // Clear polymorphic ref
-   * await tags.update('coll_123', 'NFC-001', { refType: null, refId: null })
+   * await tags.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
    * ```
    */
-  export async function update(
-    collectionId: string,
-    tagId: string,
-    data: UpdateTagRequest
+  export async function update(tagId: string, params: { collectionId: string } & UpdateTagRequest
   ): Promise<UpdateTagResponse> {
+    checkArgs("tags.update(tagId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
     return put<UpdateTagResponse>(path, data)
   }
@@ -166,10 +170,10 @@ export namespace tags {
    * @param tagId - Physical tag identifier
    * @returns `{ success: true }`
    */
-  export async function remove(
-    collectionId: string,
-    tagId: string
+  export async function remove(tagId: string, params: { collectionId: string }
   ): Promise<Deleted> {
+    checkArgs("tags.remove(tagId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`
     return del<Deleted>(path)
   }
@@ -184,22 +188,23 @@ export namespace tags {
    * @example
    * ```typescript
    * // Tags for a product, page by page
-   * let page = await tags.list('coll_123', { productId: 'prod_456', limit: 100 })
+   * let page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
    * while (page.nextCursor) {
-   *   page = await tags.list('coll_123', { productId: 'prod_456', limit: 100, cursor: page.nextCursor })
+   *   page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
    * }
    *
    * // Tags linked to a container
-   * const { items: linked } = await tags.list('coll_123', {
+   * const { items: linked } = await tags.list({
+   *   collectionId: 'coll_123',
    *   refType: 'container',
    *   refId:   'container-uuid',
    * })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params?: ListTagsRequest
+  export async function list(named: { collectionId: string } & ListTagsRequest
   ): Promise<ListResult<Tag>> {
+    checkArgs("tags.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery({
       limit:     params?.limit || undefined,
       cursor:    params?.cursor,
@@ -225,16 +230,16 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * let page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50 })
+   * let page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 })
    * while (page.nextCursor) {
-   *   page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
+   *   page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function byRef(
-    collectionId: string,
-    params: ReverseTagLookupParams
+  export async function byRef(named: { collectionId: string } & ReverseTagLookupParams
   ): Promise<ListResult<Tag>> {
+    checkArgs("tags.byRef({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery({ refType: params.refType, refId: params.refId, limit: params.limit, cursor: params.cursor })
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/by-ref${qs}`
     return request<ListResult<Tag>>(path)
@@ -260,15 +265,17 @@ export namespace tags {
    * @example
    * ```typescript
    * // Step 1: resolve collection
-   * const { collectionId } = await tags.resolveTag('NFC-001')
+   * const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' })
    *
    * // Step 2: full lookup with embedded data
    * const { tag, embedded } = await tags.publicGetByCollection(
-   *   collectionId, 'NFC-001', 'product,proof'
+   *   'NFC-001', { collectionId, embed: 'product,proof' }
    * )
    * ```
    */
-  export async function resolveTag(tagId: string): Promise<TagIndexEntry> {
+  export async function resolveTag(params: { tagId: string }): Promise<TagIndexEntry> {
+    checkArgs("tags.resolveTag({ tagId })", arguments, false)
+    const { tagId } = params
     const path = `/public/tags/${encodeURIComponent(tagId)}`
     return request<TagIndexEntry>(path)
   }
@@ -293,17 +300,16 @@ export namespace tags {
    * @example
    * ```typescript
    * const { tag, embedded } = await tags.publicGetByCollection(
-   *   'coll_123', 'NFC-001', 'product,proof'
+   *   'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' }
    * )
    * const product = embedded.products?.[tag.productId!]
    * const proof   = embedded.proofs?.[tag.proofId!]
    * ```
    */
-  export async function publicGetByCollection(
-    collectionId: string,
-    tagId: string,
-    embed?: string
+  export async function publicGetByCollection(tagId: string, params: { collectionId: string; embed?: string }
   ): Promise<PublicGetTagResponse> {
+    checkArgs("tags.publicGetByCollection(tagId, { collectionId, embed })", arguments, true)
+    const { collectionId, embed } = params
     const q = new URLSearchParams()
     if (embed) q.append('embed', embed)
     const qs = q.toString()
@@ -328,13 +334,13 @@ export namespace tags {
    * ```typescript
    * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
    * // Every tag found comes back in the one answer: a look-up is never paged.
-   * const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' })
+   * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' })
    * ```
    */
-  export async function resolve(
-    collectionId: string,
-    data: LookupTagsRequest
+  export async function resolve(params: { collectionId: string } & LookupTagsRequest
   ): Promise<TagLookupResponse> {
+    checkArgs("tags.resolve({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup`
     return post<TagLookupResponse>(path, data)
   }
@@ -351,16 +357,17 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * const { items, embedded } = await tags.resolveQuery('coll_123', {
+   * const { items, embedded } = await tags.resolveQuery({
+   *   collectionId: 'coll_123',
    *   tagIds: 'NFC-001,NFC-002',
    *   embed:  'product',
    * })
    * ```
    */
-  export async function resolveQuery(
-    collectionId: string,
-    params: LookupTagsQueryRequest
+  export async function resolveQuery(named: { collectionId: string } & LookupTagsQueryRequest
   ): Promise<TagLookupResponse> {
+    checkArgs("tags.resolveQuery({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery({ tagIds: String(params.tagIds), embed: params.embed })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup${qs}`
     return request<TagLookupResponse>(path)
@@ -377,7 +384,8 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * const { items: linked, embedded, nextCursor } = await tags.publicByRef('coll_123', {
+   * const { items: linked, embedded, nextCursor } = await tags.publicByRef({
+   *   collectionId: 'coll_123',
    *   refType: 'container',
    *   refId:   'container-uuid',
    *   embed:   'container',
@@ -386,10 +394,10 @@ export namespace tags {
    * const container = embedded.containers?.[containerId]
    * ```
    */
-  export async function publicByRef(
-    collectionId: string,
-    params: ReverseTagLookupParams
+  export async function publicByRef(named: { collectionId: string } & ReverseTagLookupParams
   ): Promise<ByRefResponse> {
+    checkArgs("tags.publicByRef({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const qs = listQuery({ refType: params.refType, refId: params.refId, embed: params.embed, limit: params.limit, cursor: params.cursor })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref${qs}`
     return request<ByRefResponse>(path)
@@ -406,7 +414,8 @@ export namespace tags {
    *
    * @example
    * ```typescript
-   * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost('coll_123', {
+   * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost({
+   *   collectionId: 'coll_123',
    *   refType: 'container',
    *   refId:   'container-uuid',
    *   embed:   'container',
@@ -414,10 +423,10 @@ export namespace tags {
    * })
    * ```
    */
-  export async function publicByRefPost(
-    collectionId: string,
-    data: ByRefRequest
+  export async function publicByRefPost(params: { collectionId: string } & ByRefRequest
   ): Promise<ByRefResponse> {
+    checkArgs("tags.publicByRefPost({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref`
     return post<ByRefResponse>(path, data)
   }

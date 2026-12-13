@@ -6,16 +6,16 @@
 ## Functions
 
 - `journeys.create`
-  `create(collectionId: string, body: CreateJourneyBody): Promise<JourneyRecord>`
+  `create(params: { collectionId: string } & CreateJourneyBody): Promise<JourneyRecord>`
 - `journeys.list`: List the collection's journeys (admin).
-  `list(collectionId: string, query: ListJourneysQuery = {}): Promise<ListResult<JourneyRecord>>`
+  `list(params: { collectionId: string } & ListJourneysQuery): Promise<ListResult<JourneyRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `journeys.get`
-  `get(collectionId: string, id: string): Promise<JourneyRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<JourneyRecord>`
 - `journeys.update`
-  `update(collectionId: string, id: string, body: UpdateJourneyBody): Promise<JourneyRecord>`
+  `update(id: string, params: { collectionId: string } & UpdateJourneyBody): Promise<JourneyRecord>`
 - `journeys.remove`
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types

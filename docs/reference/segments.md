@@ -6,21 +6,21 @@
 ## Functions
 
 - `segments.create`
-  `create(collectionId: string, body: Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>): Promise<SegmentRecord>`
+  `create(params: { collectionId: string } & (Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>)): Promise<SegmentRecord>`
 - `segments.list`: The collection's segments, a page at a time.
-  `list(collectionId: string, query: ListSegmentsQuery = {}): Promise<ListResult<SegmentRecord>>`
+  `list(params: { collectionId: string } & ListSegmentsQuery): Promise<ListResult<SegmentRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `segments.get`
-  `get(collectionId: string, id: string): Promise<SegmentRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<SegmentRecord>`
 - `segments.update`
-  `update(collectionId: string, id: string, body: Partial<Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>>): Promise<SegmentRecord>`
+  `update(id: string, params: { collectionId: string } & (Partial<Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>>)): Promise<SegmentRecord>`
 - `segments.remove`
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `segments.calculate`
-  `calculate(collectionId: string, id: string): Promise<SegmentCalculateResult>`
+  `calculate(id: string, params: { collectionId: string }): Promise<SegmentCalculateResult>`
 - `segments.recipients`: The contacts in a segment, a page at a time.
-  `recipients(collectionId: string, id: string, query: ListOptions = {}): Promise<SegmentRecipientsResponse>`
+  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<SegmentRecipientsResponse>`
   Uses [ListOptions](shared-types.md#listoptions).
 
 ## Types

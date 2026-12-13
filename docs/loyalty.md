@@ -19,7 +19,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 ┌─────────────────────────────────────────────────────────────────────┐
 │ User registers a product                                            │
 │         ↓                                                           │
-│ interactions.appendEvent(collectionId, {                            │
+│ interactions.appendEvent({ collectionId,                            │
 │   interactionId: 'product-registration',                            │
 │   outcome: 'activated',                                             │
 │   contactId: '...'                                                  │
@@ -29,7 +29,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 │         ↓                                                           │
 │ Rule matches → contact awarded 50 points automatically              │
 │         ↓                                                           │
-│ loyalty.publicListMine(collectionId) → balance: 50                     │
+│ loyalty.publicListMine({ collectionId }) → balance: 50                 │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -297,7 +297,8 @@ Loyalty earning is a side-effect of the interaction system. Your app calls `inte
 
 ```typescript
 // Your app logs an interaction event as normal
-await SL.interactions.appendEvent(collectionId, {
+await SL.interactions.appendEvent({
+  collectionId,
   appId: 'my-app',
   interactionId: 'product-registration',
   outcome: 'activated',

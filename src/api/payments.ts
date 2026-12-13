@@ -3,6 +3,7 @@
 // takes money on it: no Stripe keys in apps. Pages use `payments.config` and `payments.createIntent` for
 // in-page payments (Payment Element, Apple Pay, Google Pay); Studio and admin screens use `payments.admin`.
 // Fixed-price sales use a hosted checkout instead: `shop.checkout`, `memberships`.
+import { checkArgs } from "../args"
 import { request, post, del } from '../http'
 import { listQuery } from '../list'
 import type { ListResult } from '../types/list'
@@ -34,11 +35,13 @@ export namespace payments {
    *
    * @example
    * ```typescript
-   * const cfg = await payments.config(collectionId)
+   * const cfg = await payments.config({ collectionId })
    * if (cfg.ready) stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! })
    * ```
    */
-  export async function config(collectionId: string): Promise<PaymentsPublicConfig> {
+  export async function config(params: { collectionId: string }): Promise<PaymentsPublicConfig> {
+    checkArgs("payments.config({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<PaymentsPublicConfig>(pub(collectionId))
   }
 
@@ -52,12 +55,14 @@ export namespace payments {
    *
    * @example
    * ```typescript
-   * const pi = await payments.createIntent(collectionId, { appId: 'tap-to-donate', amount: 500, currency: 'GBP', email })
+   * const pi = await payments.createIntent({ collectionId, appId: 'tap-to-donate', amount: 500, currency: 'GBP', email })
    * const stripe = await loadStripe(pi.publishableKey, { stripeAccount: pi.accountId })
    * // <Elements stripe={stripe} options={{ clientSecret: pi.clientSecret }}> … stripe.confirmPayment(…)
    * ```
    */
-  export async function createIntent(collectionId: string, input: PaymentIntentInput): Promise<PaymentIntentResult> {
+  export async function createIntent(params: { collectionId: string } & PaymentIntentInput): Promise<PaymentIntentResult> {
+    checkArgs("payments.createIntent({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
     return post<PaymentIntentResult>(`${pub(collectionId)}/intent`, input)
   }
 
@@ -66,7 +71,9 @@ export namespace payments {
      * The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see
      * what SmartLinks takes from each.
      */
-    export async function status(collectionId: string, params?: { appIds?: string[] }): Promise<PaymentsStatus> {
+    export async function status(named: { collectionId: string } & { appIds?: string[] }): Promise<PaymentsStatus> {
+    checkArgs("payments.admin.status({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
       const q = params?.appIds?.length ? `?appIds=${encodeURIComponent(params.appIds.join(','))}` : ''
       return request<PaymentsStatus>(`${adm(collectionId)}${q}`)
     }
@@ -75,7 +82,9 @@ export namespace payments {
      * Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to
      * `url`. The account is made the first time; every app shares it.
      */
-    export async function connect(collectionId: string, input: PaymentsConnectInput): Promise<{ url: string; expiresAt: string }> {
+    export async function connect(params: { collectionId: string } & PaymentsConnectInput): Promise<{ url: string; expiresAt: string }> {
+    checkArgs("payments.admin.connect({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
       return post(`${adm(collectionId)}/connect`, input)
     }
 
@@ -84,7 +93,9 @@ export namespace payments {
      * until one is connected again); the Stripe account itself stays the business's own, with the
      * payments already in it. Connecting again makes a new account.
      */
-    export async function disconnect(collectionId: string): Promise<{ connected: false; disconnectedAccountId: string | null }> {
+    export async function disconnect(params: { collectionId: string }): Promise<{ connected: false; disconnectedAccountId: string | null }> {
+    checkArgs("payments.admin.disconnect({ collectionId })", arguments, false)
+    const { collectionId } = params
       return post(`${adm(collectionId)}/disconnect`, {})
     }
 
@@ -97,15 +108,19 @@ export namespace payments {
      *
      * @example
      * ```typescript
-     * await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' })
+     * await payments.admin.requestSetup({ collectionId, email: 'finance@example.org', name: 'Sam' })
      * ```
      */
-    export async function requestSetup(collectionId: string, input: PaymentSetupRequestInput): Promise<PaymentSetupRequest> {
+    export async function requestSetup(params: { collectionId: string } & PaymentSetupRequestInput): Promise<PaymentSetupRequest> {
+    checkArgs("payments.admin.requestSetup({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
       return post<PaymentSetupRequest>(`${adm(collectionId)}/setup-request`, input)
     }
 
     /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
-    export async function cancelSetupRequest(collectionId: string): Promise<PaymentSetupRequest | null> {
+    export async function cancelSetupRequest(params: { collectionId: string }): Promise<PaymentSetupRequest | null> {
+    checkArgs("payments.admin.cancelSetupRequest({ collectionId })", arguments, false)
+    const { collectionId } = params
       return del<PaymentSetupRequest | null>(`${adm(collectionId)}/setup-request`)
     }
 
@@ -113,7 +128,9 @@ export namespace payments {
      * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
      * unless you say, at most 500. Follow `nextCursor` for the rest.
      */
-    export async function intents(collectionId: string, params: PaymentListParams = {}): Promise<ListResult<PaymentRecord>> {
+    export async function intents(named: { collectionId: string } & PaymentListParams): Promise<ListResult<PaymentRecord>> {
+    checkArgs("payments.admin.intents({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
       return request<ListResult<PaymentRecord>>(`${adm(collectionId)}/intents${listQuery({ appId: params.appId, from: params.from, limit: params.limit, cursor: params.cursor })}`)
     }
 
@@ -122,7 +139,9 @@ export namespace payments {
      * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
      * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
      */
-    export async function sync(collectionId: string, input: PaymentSyncInput = {}): Promise<PaymentSyncResult> {
+    export async function sync(params: { collectionId: string } & PaymentSyncInput): Promise<PaymentSyncResult> {
+    checkArgs("payments.admin.sync({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
       return post(`${adm(collectionId)}/sync`, input)
     }
 
@@ -130,7 +149,9 @@ export namespace payments {
      * Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether
      * the business may change it. Also on `status().methods`.
      */
-    export async function methods(collectionId: string): Promise<PaymentMethodsResult> {
+    export async function methods(params: { collectionId: string }): Promise<PaymentMethodsResult> {
+    checkArgs("payments.admin.methods({ collectionId })", arguments, false)
+    const { collectionId } = params
       return request<PaymentMethodsResult>(`${adm(collectionId)}/methods`)
     }
 
@@ -142,16 +163,20 @@ export namespace payments {
      *
      * @example
      * ```typescript
-     * const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+     * const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' })
      * for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`)
      * ```
      */
-    export async function setMethods(collectionId: string, choices: PaymentMethodChoices): Promise<PaymentMethodsChangeResult> {
+    export async function setMethods(params: { collectionId: string } & PaymentMethodChoices): Promise<PaymentMethodsChangeResult> {
+    checkArgs("payments.admin.setMethods({ collectionId, … })", arguments, false)
+    const { collectionId, ...choices } = params
       return post<PaymentMethodsChangeResult>(`${adm(collectionId)}/methods`, { methods: choices })
     }
 
     /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
-    export async function registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult> {
+    export async function registerDomain(params: { collectionId: string; domain: string }): Promise<PaymentDomainResult> {
+    checkArgs("payments.admin.registerDomain({ collectionId, domain })", arguments, false)
+    const { collectionId, domain } = params
       return post<PaymentDomainResult>(`${adm(collectionId)}/domains`, { domain })
     }
   }

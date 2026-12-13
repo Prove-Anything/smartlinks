@@ -8,16 +8,16 @@
 ### shop
 
 - `shop.config`: What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
-  `config(collectionId: string): Promise<ShopPublicConfig>`
+  `config(params: { collectionId: string }): Promise<ShopPublicConfig>`
 - `shop.products`: What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account).
-  `products(collectionId: string, params?: ListOptions & { productIds?: string[] }): Promise<ListResult<ShopProduct> & { currency: string }>`
+  `products(named: { collectionId: string } & (ListOptions & { productIds?: string[] })): Promise<ListResult<ShopProduct> & { currency: string }>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.checkout`: Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page.
-  `checkout(collectionId: string, input: ShopCheckoutInput): Promise<ShopCheckoutResult>`
+  `checkout(params: { collectionId: string } & ShopCheckoutInput): Promise<ShopCheckoutResult>`
 - `shop.orderBySession`: The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL.
-  `orderBySession(collectionId: string, sessionId: string): Promise<ShopBuyerOrder>`
+  `orderBySession(sessionId: string, params: { collectionId: string }): Promise<ShopBuyerOrder>`
 - `shop.myOrders`: The signed-in buyer's orders, newest first, with their download links, a page at a time.
-  `myOrders(collectionId: string, params?: ListOptions): Promise<ListResult<ShopBuyerOrder>>`
+  `myOrders(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopBuyerOrder>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.formatMoney`: Format minor units as money, in the page's language unless `locale` says otherwise: `formatMoney(1299, 'EUR')` → "€12.99" in English, "12,99 €" in German.
   `formatMoney(amount: number, currency: string, locale?: string): string`
@@ -25,36 +25,36 @@
 ### shop.admin
 
 - `shop.admin.settings`: The settings, what's still needed to take payments (`readiness`), and what SmartLinks takes (`fee`, read-only).
-  `settings(collectionId: string): Promise<ShopSettingsView>`
+  `settings(params: { collectionId: string }): Promise<ShopSettingsView>`
 - `shop.admin.updateSettings`: Change settings: merged into what's stored; `shipping.rates` is replaced as a whole.
-  `updateSettings(collectionId: string, patch: ShopSettingsPatch): Promise<ShopSettingsView>`
+  `updateSettings(params: { collectionId: string } & ShopSettingsPatch): Promise<ShopSettingsView>`
 - `shop.admin.connect`: Connect the seller's Stripe account (a new one, set up on Stripe's own pages).
-  `connect(collectionId: string, input: { returnUrl: string; refreshUrl: string }): Promise<{ url: string; expiresAt: string }>`
+  `connect(params: { collectionId: string } & { returnUrl: string; refreshUrl: string }): Promise<{ url: string; expiresAt: string }>`
 - `shop.admin.connectStatus`: Whether Stripe is connected, and whether it can take payments and pay out yet.
-  `connectStatus(collectionId: string): Promise<ShopConnectStatus>`
+  `connectStatus(params: { collectionId: string }): Promise<ShopConnectStatus>`
 - `shop.admin.listPrices`: The shop's prices, a page at a time.
-  `listPrices(collectionId: string, params?: ShopPriceListParams): Promise<ListResult<ShopPrice>>`
+  `listPrices(named: { collectionId: string } & ShopPriceListParams): Promise<ListResult<ShopPrice>>`
   Uses [ListResult](shared-types.md#listresult).
 - `shop.admin.setPrice`: Put a product (or variant) on sale, or change its price in that currency (one price per product per currency).
-  `setPrice(collectionId: string, input: ShopPriceInput): Promise<ShopPrice>`
+  `setPrice(params: { collectionId: string } & ShopPriceInput): Promise<ShopPrice>`
 - `shop.admin.updatePrice`
-  `updatePrice(collectionId: string, priceId: string, changes: ShopPriceUpdate): Promise<ShopPrice>`
+  `updatePrice(priceId: string, params: { collectionId: string } & ShopPriceUpdate): Promise<ShopPrice>`
 - `shop.admin.removePrice`: Take it off sale for good (or set `active: false` to pause).
-  `removePrice(collectionId: string, priceId: string): Promise<Deleted>`
+  `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `shop.admin.listOrders`: Shop orders, newest first, a page at a time.
-  `listOrders(collectionId: string, params?: ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>`
+  `listOrders(named: { collectionId: string } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>`
   Uses [ListResult](shared-types.md#listresult).
 - `shop.admin.getOrder`
-  `getOrder(collectionId: string, orderId: string): Promise<ShopAdminOrder>`
+  `getOrder(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
 - `shop.admin.ship`: Send some or all of what's left, with tracking.
-  `ship(collectionId: string, orderId: string, input: ShopShipInput = {}): Promise<ShopAdminOrder>`
+  `ship(orderId: string, params: { collectionId: string } & ShopShipInput): Promise<ShopAdminOrder>`
 - `shop.admin.refund`: Refund through Stripe: lines, shipping, a goodwill amount, or everything left.
-  `refund(collectionId: string, orderId: string, input: ShopRefundInput = {}): Promise<ShopAdminOrder>`
+  `refund(orderId: string, params: { collectionId: string } & ShopRefundInput): Promise<ShopAdminOrder>`
 - `shop.admin.markDelivered`: An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done.
-  `markDelivered(collectionId: string, orderId: string, itemId: string, input: { note?: string; reference?: string } = {}): Promise<ShopAdminOrder>`
+  `markDelivered(itemId: string, params: { collectionId: string; orderId: string } & { note?: string; reference?: string }): Promise<ShopAdminOrder>`
 - `shop.admin.cancelCheckout`: Cancel a checkout that hasn't been paid (its stock is released).
-  `cancelCheckout(collectionId: string, orderId: string): Promise<ShopAdminOrder>`
+  `cancelCheckout(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
 
 ## Types
 

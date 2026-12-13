@@ -155,18 +155,19 @@ export namespace contacts {
   }
 
   // Public: Get "my" contact (requires auth bearer token)
-  export async function publicGetMine(
-    collectionId: string
+  export async function publicGetMine(params: { collectionId: string }
   ): Promise<PublicGetMyContactResponse> {
+    checkArgs("contacts.publicGetMine({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`
     return request<PublicGetMyContactResponse>(path)
   }
 
   // Public: Update "my" contact (requires auth bearer token)
-  export async function publicUpdateMine(
-    collectionId: string,
-    data: ContactPatch
+  export async function publicUpdateMine(params: { collectionId: string } & ContactPatch
   ): Promise<PublicUpdateMyContactResponse> {
+    checkArgs("contacts.publicUpdateMine({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`
     return patch<PublicUpdateMyContactResponse>(path, data)
   }
@@ -188,7 +189,7 @@ export namespace contacts {
    * ```typescript
    * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
    *
-   * const schema = await contacts.publicGetSchema(collectionId)
+   * const schema = await contacts.publicGetSchema({ collectionId })
    *
    * for (const fieldId of schema.fieldOrder) {
    *   const property = schema.schema.properties[fieldId]
@@ -199,9 +200,10 @@ export namespace contacts {
    * }
    * ```
    */
-  export async function publicGetSchema(
-    collectionId: string
+  export async function publicGetSchema(params: { collectionId: string }
   ): Promise<ContactSchemaResponse> {
+    checkArgs("contacts.publicGetSchema({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/schema`
     return request<ContactSchemaResponse>(path)
   }

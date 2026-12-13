@@ -32,7 +32,7 @@ Knowledge search: make a collection's content searchable by meaning and keywords
 - `knowledge.reindex`: Read a source again now (`force` re-splits even if it hasn't changed) (admin).
   `reindex(sourceId: string, params: { collectionId: string } & { force?: boolean }): Promise<{ queued: boolean }>`
 - `knowledge.upsertDocuments`: Push documents into a `documents` source; the same `ref` replaces its earlier version.
-  `upsertDocuments(sourceId: string, params: { collectionId: string; documents: KnowledgeDocument[] }): Promise<{ documents: number; passages: number }>`
+  `upsertDocuments(params: { collectionId: string; sourceId: string; documents: KnowledgeDocument[] }): Promise<{ documents: number; passages: number }>`
 - `knowledge.removeDocuments`: Remove pushed documents by `ref` (admin).
   `removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }>`
 - `knowledge.search`: Search every set, staff ones included (admin).

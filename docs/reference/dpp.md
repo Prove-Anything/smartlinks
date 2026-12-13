@@ -8,7 +8,7 @@
 ### dpp
 
 - `dpp.groups`: What passports can be made: product groups, their kinds, and each view's fields and required fields.
-  `groups(collectionId: string): Promise<ListResult<DppGroup>>`
+  `groups(params: { collectionId: string }): Promise<ListResult<DppGroup>>`
   Uses [ListResult](shared-types.md#listresult).
 - `dpp.read`: Read a passport as the public sees it, at its address (the EU JSON document), or an earlier version of it.
   `read(collectionId: string, passportId: string, opts: { version?: number } = {}): Promise<DppDocument>`
@@ -27,7 +27,7 @@
 - `dpp.registry.set`: Save the Service Account's Client ID and key ID, and the brand's Organisation ID, from the registry.
   `set(collectionId: string, env: DppEnvironment, input: SetDppRegistryInput): Promise<DppRegistry>`
 - `dpp.registry.enrolPractice`: Connect the brand to the SmartLinks PRACTICE registry in one step — key, enrolment, Service Account and check — to try publishing and registering before the brand is verified with the EU.
-  `enrolPractice(collectionId: string): Promise<DppRegistryCheckResult>`
+  `enrolPractice(params: { collectionId: string }): Promise<DppRegistryCheckResult>`
 - `dpp.registry.check`: Sign in to the registry and read its product groups — proves the connection works.
   `check(collectionId: string, env: DppEnvironment): Promise<DppRegistryCheckResult>`
 

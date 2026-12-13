@@ -8,31 +8,31 @@ User groups: named lists of people in a collection, used to say who may do what.
 ## Functions
 
 - `userGroups.mine`: The signed-in person's own user groups in this collection.
-  `mine(collectionId: string): Promise<MyUserGroups>`
+  `mine(params: { collectionId: string }): Promise<MyUserGroups>`
 - `userGroups.list`: The collection's user groups (admin), a page at a time.
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<UserGroup>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<UserGroup>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userGroups.get`: One user group (admin).
-  `get(collectionId: string, userGroupId: string): Promise<UserGroup>`
+  `get(userGroupId: string, params: { collectionId: string }): Promise<UserGroup>`
 - `userGroups.create`: Create a user group (admin).
-  `create(collectionId: string, data: CreateUserGroupRequest): Promise<UserGroup>`
+  `create(params: { collectionId: string } & CreateUserGroupRequest): Promise<UserGroup>`
 - `userGroups.update`: Change a user group (admin): its name, description, or anything else you keep on it.
-  `update(collectionId: string, userGroupId: string, data: UpdateUserGroupRequest): Promise<UserGroup>`
+  `update(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest): Promise<UserGroup>`
 - `userGroups.remove`: Delete a user group (admin).
-  `remove(collectionId: string, userGroupId: string): Promise<Deleted>`
+  `remove(userGroupId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `userGroups.members`: The people in a user group, with name and email (admin), a page at a time.
-  `members(collectionId: string, userGroupId: string, options: ListOptions = {}): Promise<ListResult<UserGroupMember>>`
+  `members(params: { collectionId: string; userGroupId: string } & ListOptions): Promise<ListResult<UserGroupMember>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userGroups.addMember`: Add one person (admin), by user id or by email.
-  `addMember(collectionId: string, userGroupId: string, who: AddUserGroupMemberRequest): Promise<UserGroup>`
+  `addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest): Promise<UserGroup>`
 - `userGroups.removeMember`: Remove one person (admin).
-  `removeMember(collectionId: string, userGroupId: string, userId: string): Promise<UserGroup>`
+  `removeMember(userGroupId: string, params: { collectionId: string; userId: string }): Promise<UserGroup>`
 - `userGroups.history`: What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`).
-  `history(collectionId: string, params: UserGroupHistoryParams = {}): Promise<ListResult<UserGroupChange>>`
+  `history(named: { collectionId: string } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>`
   Uses [ListResult](shared-types.md#listresult).
 - `userGroups.ofUser`: The user groups one person is in (admin), a page at a time.
-  `ofUser(collectionId: string, userId: string, options: ListOptions = {}): Promise<ListResult<UserGroupRef>>`
+  `ofUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<UserGroupRef>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types

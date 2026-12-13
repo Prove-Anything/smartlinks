@@ -63,39 +63,39 @@
 ### analytics.admin
 
 - `analytics.admin.summary`
-  `summary(collectionId: string, body: AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>`
+  `summary(params: { collectionId: string } & AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>`
 - `analytics.admin.timeseries`
-  `timeseries(collectionId: string, body: AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>`
+  `timeseries(params: { collectionId: string } & AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>`
 - `analytics.admin.breakdown`
-  `breakdown(collectionId: string, body: AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>`
+  `breakdown(params: { collectionId: string } & AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.events`: The raw events behind the reports, newest first unless `orderBy` says otherwise.
-  `events(collectionId: string, body: AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>`
+  `events(params: { collectionId: string } & AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>`
 - `analytics.admin.web`
-  `web(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsDashboardResponse>`
+  `web(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
 - `analytics.admin.clicks`
-  `clicks(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsDashboardResponse>`
+  `clicks(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
 - `analytics.admin.tagScans`
-  `tagScans(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsDashboardResponse>`
+  `tagScans(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>`
 - `analytics.admin.products`
-  `products(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsProductsResponse>`
+  `products(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsProductsResponse>`
 - `analytics.admin.qrCodes`
-  `qrCodes(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsQrCodesResponse>`
+  `qrCodes(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsQrCodesResponse>`
 - `analytics.admin.tags`
-  `tags(collectionId: string, body: LegacyAnalyticsRequest = {}): Promise<AnalyticsTagsResponse>`
+  `tags(params: { collectionId: string } & LegacyAnalyticsRequest): Promise<AnalyticsTagsResponse>`
 - `analytics.admin.weekly`
-  `weekly(collectionId: string, body: AnalyticsWeeklyRequest = {}): Promise<AnalyticsTimeseriesResponse>`
+  `weekly(params: { collectionId: string } & AnalyticsWeeklyRequest): Promise<AnalyticsTimeseriesResponse>`
 - `analytics.admin.country`
-  `country(collectionId: string, body: AnalyticsCountryRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `country(params: { collectionId: string } & AnalyticsCountryRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.topPages`
-  `topPages(collectionId: string, body: AnalyticsClassicReportRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `topPages(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.topReferrers`
-  `topReferrers(collectionId: string, body: AnalyticsClassicReportRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `topReferrers(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.topCampaigns`
-  `topCampaigns(collectionId: string, body: AnalyticsClassicReportRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `topCampaigns(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.topSources`
-  `topSources(collectionId: string, body: AnalyticsClassicReportRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `topSources(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
 - `analytics.admin.topDestinations`
-  `topDestinations(collectionId: string, body: AnalyticsClassicReportRequest = {}): Promise<AnalyticsBreakdownResponse>`
+  `topDestinations(params: { collectionId: string } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>`
 
 ## Types
 

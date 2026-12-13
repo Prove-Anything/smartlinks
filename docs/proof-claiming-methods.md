@@ -27,10 +27,9 @@ SmartLinks supports multiple methods for claiming/registering product ownership.
 import { proofs } from '@proveanything/smartlinks';
 
 const claimed = await proofs.claim(
-  collectionId,   // e.g., 'wine-collection'
-  productId,      // e.g., 'bordeaux-2020'
-  proofId,        // e.g., 'abc123-XY7Z' or 'a7Bx3'
-  {
+  proofId, {
+    collectionId,
+    productId,
     // Optional: additional data
     purchaseDate: '2026-02-17',
     notes: 'First bottle from this vintage'
@@ -90,9 +89,9 @@ import { proofs } from '@proveanything/smartlinks';
 
 // No proof ID needed - system generates one automatically
 const claimed = await proofs.claimProduct(
-  collectionId,   // e.g., 'beauty-brand'
-  productId,      // e.g., 'moisturizer-pro'
   {
+    collectionId,
+    productId,
     // Optional: user data
     purchaseDate: '2026-02-17',
     store: 'Target',
@@ -160,9 +159,9 @@ import { proofs } from '@proveanything/smartlinks';
 async function registerProduct() {
   try {
     const claimed = await proofs.claimProduct(
-      'beauty-brand',
-      'moisturizer-pro',
       {
+        collectionId: 'beauty-brand',
+        productId: 'moisturizer-pro',
         purchaseDate: '2026-02-17',
         store: 'Sephora',
         skinType: 'combination'
@@ -190,10 +189,9 @@ import { proofs } from '@proveanything/smartlinks';
 async function claimWineBottle(tagId: string) {
   try {
     const claimed = await proofs.claim(
-      'wine-collection',
-      'bordeaux-2020',
-      tagId,
-      {
+      tagId, {
+        collectionId: 'wine-collection',
+        productId: 'bordeaux-2020',
         purchaseDate: '2026-02-17',
         vendor: 'Fine Wine Shop',
         cellarLocation: 'Rack 3, Position 12'
@@ -225,9 +223,7 @@ import { proofs } from '@proveanything/smartlinks';
 
 async function claimTicket(ticketId: string) {
   const claimed = await proofs.claim(
-    'music-festival-2026',
-    'vip-pass',
-    ticketId
+    ticketId, { collectionId: 'music-festival-2026', productId: 'vip-pass' }
   );
   
   console.log('Ticket claimed!');

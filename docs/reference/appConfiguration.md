@@ -40,7 +40,7 @@ Collection/Product-scoped app configuration.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
   Uses [SystemBlock](shared-types.md#systemblock).
 - `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
-  `getAppConfig(collectionId: string, options?: { force?: boolean }): Promise<AppsConfigResponse>`
+  `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
 - `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set 
   `isFeatureEnabled(flag: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`

@@ -114,7 +114,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('analytics events page in the body with limit and cursor', async () => {
     answer = { items: [{ eventType: 'page_view' }], nextCursor: 'next-3', source: 'events', sort: 'DESC' }
-    const page = await analytics.admin.events('c1', { source: 'events', eventType: 'page_view', limit: 100, cursor: 'cur-4' })
+    const page = await analytics.admin.events({ collectionId: 'c1', source: 'events', eventType: 'page_view', limit: 100, cursor: 'cur-4' })
     assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/analytics/events'])
     assert.deepEqual(last().body, { source: 'events', eventType: 'page_view', limit: 100, cursor: 'cur-4' })
     assert.equal(page.items[0].eventType, 'page_view')
@@ -134,7 +134,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(widgets.items[0].appId, 'raffle')
 
     answer = { items: [{ key: 'faq:open' }], nextCursor: null, hidden: [{ key: 'faq:old' }], layout: null }
-    const cards = await adminCards.list('c1')
+    const cards = await adminCards.list({ collectionId: 'c1' })
     assert.equal(path(), '/admin/collection/c1/cards')
     assert.equal(cards.items[0].key, 'faq:open')
     assert.equal(cards.hidden[0].key, 'faq:old')

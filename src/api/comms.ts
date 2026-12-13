@@ -1,6 +1,7 @@
 // src/api/comms.ts
 // Communications and notifications API for Smartlinks
 
+import { checkArgs } from "../args"
 import { post, request, patch } from "../http"
 import type { 
   CommunicationEvent,
@@ -35,9 +36,10 @@ export namespace comms {
    * GET /public/collection/:collectionId/comm/push/vapidPublicKey
    * Note: Key may be global; path is collection-scoped for consistency.
    */
-  export async function getPushVapidPublicKey(
-    collectionId: string
+  export async function getPushVapidPublicKey(params: { collectionId: string }
   ): Promise<import("../types/comms").PushVapidResponse> {
+    checkArgs("comms.getPushVapidPublicKey({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/push/vapidPublicKey`
     return request<import("../types/comms").PushVapidResponse>(path)
   }
@@ -46,10 +48,10 @@ export namespace comms {
    * Public: Register a Web Push subscription under unified comms.
    * POST /public/collection/:collectionId/comm/push/register
    */
-  export async function registerPush(
-    collectionId: string,
-    body: import("../types/comms").RegisterPushMethodRequest
+  export async function registerPush(params: { collectionId: string } & import("../types/comms").RegisterPushMethodRequest
   ): Promise<import("../types/comms").PushSubscribeResponse> {
+    checkArgs("comms.registerPush({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/push/register`
     return post<import("../types/comms").PushSubscribeResponse>(path, body)
   }
@@ -61,13 +63,13 @@ export namespace comms {
    * GET /admin/collection/:collectionId/comm.settings
    * Optional query: includeSecret=true to include unsub.secret in response.
    */
-  export async function getSettings(
-    collectionId: string,
-    opts: { includeSecret?: boolean } = {}
+  export async function getSettings(params: { collectionId: string } & { includeSecret?: boolean }
   ): Promise<import("../types/comms").CommsSettingsGetResponse> {
-    const params = new URLSearchParams()
-    if (opts.includeSecret) params.set('includeSecret', 'true')
-    const qs = params.toString() ? `?${params.toString()}` : ''
+    checkArgs("comms.getSettings({ collectionId, … })", arguments, false)
+    const { collectionId, ...opts } = params
+    const search = new URLSearchParams()
+    if (opts.includeSecret) search.set('includeSecret', 'true')
+    const qs = search.toString() ? `?${search.toString()}` : ''
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings${qs}`
     return request<import("../types/comms").CommsSettingsGetResponse>(path)
   }
@@ -76,10 +78,10 @@ export namespace comms {
    * Admin: Patch comms settings for a collection.
    * PATCH /admin/collection/:collectionId/comm.settings
    */
-  export async function updateSettings(
-    collectionId: string,
-    body: import("../types/comms").CommsSettingsPatchBody
+  export async function updateSettings(params: { collectionId: string } & import("../types/comms").CommsSettingsPatchBody
   ): Promise<import("../types/comms").CommsSettingsGetResponse> {
+    checkArgs("comms.updateSettings({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings`
     return patch<import("../types/comms").CommsSettingsGetResponse>(path, body)
   }
@@ -88,9 +90,10 @@ export namespace comms {
    * Public: Fetch configured topics for a collection.
    * GET /public/collection/:collectionId/comm/topics
    */
-  export async function getPublicTopics(
-    collectionId: string
+  export async function getPublicTopics(params: { collectionId: string }
   ): Promise<import("../types/comms").CommsPublicTopicsResponse> {
+    checkArgs("comms.getPublicTopics({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/topics`
     return request<import("../types/comms").CommsPublicTopicsResponse>(path)
   }
@@ -99,16 +102,16 @@ export namespace comms {
    * Public: Unsubscribe a contact from a category or channel.
    * GET /public/collection/:collectionId/comm/unsubscribe
    */
-  export async function unsubscribe(
-    collectionId: string,
-    query: import("../types/comms").UnsubscribeQuery
+  export async function unsubscribe(params: { collectionId: string } & import("../types/comms").UnsubscribeQuery
   ): Promise<import("../types/comms").UnsubscribeResponse> {
-    const params = new URLSearchParams()
-    if (query.contactId) params.set('contactId', query.contactId)
-    if (query.topic) params.set('topic', query.topic)
-    if (query.channel) params.set('channel', query.channel)
-    if (query.token) params.set('token', query.token)
-    const qs = `?${params.toString()}`
+    checkArgs("comms.unsubscribe({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
+    const search = new URLSearchParams()
+    if (query.contactId) search.set('contactId', query.contactId)
+    if (query.topic) search.set('topic', query.topic)
+    if (query.channel) search.set('channel', query.channel)
+    if (query.token) search.set('token', query.token)
+    const qs = `?${search.toString()}`
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/unsubscribe${qs}`
     return request<import("../types/comms").UnsubscribeResponse>(path)
   }
@@ -121,10 +124,10 @@ export namespace comms {
    * Set comm settings `signup.confirmedUrl` to send people to your own page after confirming.
    * POST /public/collection/:collectionId/comm/signup
    */
-  export async function signup(
-    collectionId: string,
-    body: import("../types/comms").CommsSignupRequest
+  export async function signup(params: { collectionId: string } & import("../types/comms").CommsSignupRequest
   ): Promise<import("../types/comms").CommsSignupResponse> {
+    checkArgs("comms.signup({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/signup`
     return post<import("../types/comms").CommsSignupResponse>(path, body)
   }
@@ -133,10 +136,10 @@ export namespace comms {
    * Public: Upsert default consent for a contact.
    * POST /public/collection/:collectionId/comm/consent
    */
-  export async function upsertConsent(
-    collectionId: string,
-    body: import("../types/comms").CommsConsentUpsertRequest
+  export async function upsertConsent(params: { collectionId: string } & import("../types/comms").CommsConsentUpsertRequest
   ): Promise<{ ok: true }> {
+    checkArgs("comms.upsertConsent({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/consent`
     return post<{ ok: true }>(path, body)
   }
@@ -145,10 +148,10 @@ export namespace comms {
    * Public: Upsert preferences for a specific subject (or default if subject omitted).
    * POST /public/collection/:collectionId/comm/preferences
    */
-  export async function upsertPreferences(
-    collectionId: string,
-    body: import("../types/comms").CommsPreferencesUpsertRequest
+  export async function upsertPreferences(params: { collectionId: string } & import("../types/comms").CommsPreferencesUpsertRequest
   ): Promise<{ ok: true }> {
+    checkArgs("comms.upsertPreferences({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/preferences`
     return post<{ ok: true }>(path, body)
   }
@@ -157,10 +160,10 @@ export namespace comms {
    * Public: Subscribe/unsubscribe contact to a subject.
    * POST /public/collection/:collectionId/comm/subscribe
    */
-  export async function subscribe(
-    collectionId: string,
-    body: import("../types/comms").CommsSubscribeRequest
+  export async function subscribe(params: { collectionId: string } & import("../types/comms").CommsSubscribeRequest
   ): Promise<import("../types/comms").CommsSubscribeResponse> {
+    checkArgs("comms.subscribe({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscribe`
     return post<import("../types/comms").CommsSubscribeResponse>(path, body)
   }
@@ -169,16 +172,16 @@ export namespace comms {
    * Public: Check subscription status for a subject.
    * GET /public/collection/:collectionId/comm/subscription/check
    */
-  export async function checkSubscription(
-    collectionId: string,
-    query: import("../types/comms").CommsSubscriptionCheckQuery
+  export async function checkSubscription(params: { collectionId: string } & import("../types/comms").CommsSubscriptionCheckQuery
   ): Promise<import("../types/comms").CommsSubscriptionCheckResponse> {
-    const params = new URLSearchParams()
-    if (query.contactId) params.set('contactId', query.contactId)
-    params.set('subjectType', query.subjectType)
-    params.set('subjectId', query.subjectId)
-    if (query.productId) params.set('productId', String(query.productId))
-    const qs = `?${params.toString()}`
+    checkArgs("comms.checkSubscription({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
+    const search = new URLSearchParams()
+    if (query.contactId) search.set('contactId', query.contactId)
+    search.set('subjectType', query.subjectType)
+    search.set('subjectId', query.subjectId)
+    if (query.productId) search.set('productId', String(query.productId))
+    const qs = `?${search.toString()}`
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscription/check${qs}`
     return request<import("../types/comms").CommsSubscriptionCheckResponse>(path)
   }
@@ -190,17 +193,17 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const { items: methods } = await comms.listMethods(collectionId, { type: 'email' })
+   * const { items: methods } = await comms.listMethods({ collectionId, type: 'email' })
    * ```
    */
-  export async function listMethods(
-    collectionId: string,
-    query: import("../types/comms").CommsListMethodsQuery
+  export async function listMethods(params: { collectionId: string } & import("../types/comms").CommsListMethodsQuery
   ): Promise<import("../types/comms").CommsListMethodsResponse> {
-    const params = new URLSearchParams()
-    if (query.contactId) params.set('contactId', query.contactId)
-    if (query.type) params.set('type', query.type)
-    const qs = `?${params.toString()}`
+    checkArgs("comms.listMethods({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
+    const search = new URLSearchParams()
+    if (query.contactId) search.set('contactId', query.contactId)
+    if (query.type) search.set('type', query.type)
+    const qs = `?${search.toString()}`
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/methods${qs}`
     return request<import("../types/comms").CommsListMethodsResponse>(path)
   }
@@ -209,10 +212,10 @@ export namespace comms {
    * Public: Register email method for a contact.
    * POST /public/collection/:collectionId/comm/email/register
    */
-  export async function registerEmail(
-    collectionId: string,
-    body: import("../types/comms").RegisterEmailMethodRequest
+  export async function registerEmail(params: { collectionId: string } & import("../types/comms").RegisterEmailMethodRequest
   ): Promise<import("../types/comms").RegisterMethodResponse> {
+    checkArgs("comms.registerEmail({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/email/register`
     return post<import("../types/comms").RegisterMethodResponse>(path, body)
   }
@@ -221,10 +224,10 @@ export namespace comms {
    * Public: Register SMS method for a contact.
    * POST /public/collection/:collectionId/comm/sms/register
    */
-  export async function registerSms(
-    collectionId: string,
-    body: import("../types/comms").RegisterSmsMethodRequest
+  export async function registerSms(params: { collectionId: string } & import("../types/comms").RegisterSmsMethodRequest
   ): Promise<import("../types/comms").RegisterMethodResponse> {
+    checkArgs("comms.registerSms({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/sms/register`
     return post<import("../types/comms").RegisterMethodResponse>(path, body)
   }
@@ -233,10 +236,10 @@ export namespace comms {
    * Public: Resolve contacts for a subject with identity hints.
    * POST /public/collection/:collectionId/comm/subscriptions/resolve
    */
-  export async function resolveSubscriptions(
-    collectionId: string,
-    body: import("../types/comms").SubscriptionsResolveRequest
+  export async function resolveSubscriptions(params: { collectionId: string } & import("../types/comms").SubscriptionsResolveRequest
   ): Promise<import("../types/comms").SubscriptionsResolveResponse> {
+    checkArgs("comms.resolveSubscriptions({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscriptions/resolve`
     return post<import("../types/comms").SubscriptionsResolveResponse>(path, body)
   }
@@ -249,15 +252,15 @@ export namespace comms {
    * @example
    * ```typescript
    * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-   * let page = await comms.queryByUser(collectionId, query)
+   * let page = await comms.queryByUser({ ...query, collectionId })
    * page.items // CommunicationEvent[]
-   * while (page.nextCursor) page = await comms.queryByUser(collectionId, { ...query, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
    * ```
    */
-  export async function queryByUser(
-    collectionId: string,
-    body: CommsQueryByUser = {}
+  export async function queryByUser(params: { collectionId: string } & CommsQueryByUser
   ): Promise<ListResult<CommunicationEvent>> {
+    checkArgs("comms.queryByUser({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`
     return post<ListResult<CommunicationEvent>>(path, body)
   }
@@ -270,15 +273,15 @@ export namespace comms {
    * @example
    * ```typescript
    * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-   * let page = await comms.queryRecipientIds(collectionId, query)
+   * let page = await comms.queryRecipientIds({ ...query, collectionId })
    * page.items // the ids
-   * while (page.nextCursor) page = await comms.queryRecipientIds(collectionId, { ...query, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
    * ```
    */
-  export async function queryRecipientIds(
-    collectionId: string,
-    body: CommsRecipientIdsQuery
+  export async function queryRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery
   ): Promise<ListResult<RecipientId>> {
+    checkArgs("comms.queryRecipientIds({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`
     return post<ListResult<RecipientId>>(path, body)
   }
@@ -290,13 +293,13 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const { items: ids } = await comms.queryRecipientsWithoutInteraction(collectionId, { broadcastId, interactionId: 'survey-done' })
+   * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
    * ```
    */
-  export async function queryRecipientsWithoutInteraction(
-    collectionId: string,
-    body: CommsRecipientsWithoutInteractionQuery
+  export async function queryRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery
   ): Promise<ListResult<RecipientId>> {
+    checkArgs("comms.queryRecipientsWithoutInteraction({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`
     return post<ListResult<RecipientId>>(path, body)
   }
@@ -308,13 +311,13 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const { items } = await comms.queryRecipientsWithInteraction(collectionId, { broadcastId, interactionId: 'survey-done', includeOutcome: true })
+   * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
    * ```
    */
-  export async function queryRecipientsWithInteraction(
-    collectionId: string,
-    body: CommsRecipientsWithInteractionQuery
+  export async function queryRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery
   ): Promise<ListResult<RecipientId | RecipientWithOutcome>> {
+    checkArgs("comms.queryRecipientsWithInteraction({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`
     return post<ListResult<RecipientId | RecipientWithOutcome>>(path, body)
   }
@@ -328,7 +331,8 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const result = await comms.sendTransactional(collectionId, {
+   * const result = await comms.sendTransactional({
+   *   collectionId,
    *   contactId:  'e4f2a1b0-...',
    *   templateId: 'warranty-update',
    *   channel:    'preferred',
@@ -344,10 +348,10 @@ export namespace comms {
    * }
    * ```
    */
-  export async function sendTransactional(
-    collectionId: string,
-    body: TransactionalSendRequest
+  export async function sendTransactional(params: { collectionId: string } & TransactionalSendRequest
   ): Promise<TransactionalSendResult> {
+    checkArgs("comms.sendTransactional({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const encodedCollectionId = encodeURIComponent(collectionId)
     const path = `/admin/collection/${encodedCollectionId}/comm/send`
     try {
@@ -366,10 +370,10 @@ export namespace comms {
    * Logging: Append a single communication event.
    * POST /admin/collection/:collectionId/comm/log
    */
-  export async function logCommunicationEvent(
-    collectionId: string,
-    body: LogCommunicationEventBody
+  export async function logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventBody
   ): Promise<AppendResult> {
+    checkArgs("comms.logCommunicationEvent({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`
     return post<AppendResult>(path, body)
   }
@@ -378,10 +382,10 @@ export namespace comms {
    * Logging: Append many communication events for a list of IDs.
    * POST /admin/collection/:collectionId/comm/log/bulk
    */
-  export async function logBulkCommunicationEvents(
-    collectionId: string,
-    body: LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any })
+  export async function logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))
   ): Promise<AppendBulkResult> {
+    checkArgs("comms.logBulkCommunicationEvents({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`
     return post<AppendBulkResult>(path, body)
   }

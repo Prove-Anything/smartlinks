@@ -99,7 +99,7 @@ describe('createAdminCardViews', () => {
   })
 })
 
-import { appConfiguration } from '../src/api/appConfiguration'
+import { appConfiguration } from '@proveanything/smartlinks'
 
 describe('appConfiguration.resolveEnabled (what a collection has switched on)', () => {
   test('a missing map or key is on; only an explicit false is off', () => {

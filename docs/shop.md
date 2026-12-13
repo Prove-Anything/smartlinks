@@ -17,15 +17,16 @@ and tells integrations.
 ```typescript
 import { shop } from '@proveanything/smartlinks'
 
-const config = await shop.config(collectionId)            // seller details, shipping rates, policies, ready
-const { items } = await shop.products(collectionId)       // what's for sale, with stock and prices
+const config = await shop.config({ collectionId })            // seller details, shipping rates, policies, ready
+const { items } = await shop.products({ collectionId })       // what's for sale, with stock and prices
 
 for (const p of items) {
   console.log(p.name, shop.formatMoney(p.amount, p.currency), p.inStock ? '' : 'sold out')
 }
 
 // Pay
-const { checkoutUrl } = await shop.checkout(collectionId, {
+const { checkoutUrl } = await shop.checkout({
+  collectionId,
   lines: [{ productId: 'soap', quantity: 2 }],
   shippingRateId: 'std',                                  // needed for physical items when there are several rates
   successUrl: `${location.origin}/thanks`,                // Stripe adds ?session_id=…
@@ -61,7 +62,7 @@ items have `needsSignIn: true`. Ask the person to sign in first, or checkout ref
 
 ```typescript
 const sessionId = new URLSearchParams(locations.search).get('session_id')
-let order = await shop.orderBySession(collectionId, sessionId!)
+let order = await shop.orderBySession(sessionId!, { collectionId })
 // Stripe's message can take a moment: 'pending-payment' means "check again in a second or two"
 if (order.status === 'pending-payment') { /* wait and ask again */ }
 order.downloads   // [{ name, url }] for bought files, once paid
@@ -70,8 +71,8 @@ order.downloads   // [{ name, url }] for bought files, once paid
 ### My orders
 
 ```typescript
-const { items, nextCursor } = await shop.myOrders(collectionId)   // signed in: their orders, newest first, with downloads
-// more: shop.myOrders(collectionId, { cursor: nextCursor }) until nextCursor is null
+const { items, nextCursor } = await shop.myOrders({ collectionId })   // signed in: their orders, newest first, with downloads
+// more: shop.myOrders({ collectionId, cursor: nextCursor }) until nextCursor is null
 ```
 
 ### Errors
@@ -95,29 +96,31 @@ For the Shop app and Studio (collection admins).
 
 ```typescript
 // Set up
-const s = await shop.admin.settings(collectionId)   // s.readiness.missing: what's still needed; s.fee: SmartLinks' rate
-await shop.admin.updateSettings(collectionId, {
+const s = await shop.admin.settings({ collectionId })   // s.readiness.missing: what's still needed; s.fee: SmartLinks' rate
+await shop.admin.updateSettings({
+  collectionId,
   seller: { name: 'Hill Farm Soaps', address: '1 High St, Bath', email: 'hello@hillfarm.test' },
   policies: { returns: 'Return unused items within 30 days.' },
   shipping: { rates: [{ id: 'std', label: 'Standard', amount: 395, days: '2-3 working days' }], freeOver: 5000 },
   checkout: { successUrl: 'https://hillfarm.smartlinks.host/thanks', cancelUrl: 'https://hillfarm.smartlinks.host/basket' },
 })
-const { url } = await shop.admin.connect(collectionId, { returnUrl, refreshUrl })  // the seller finishes on Stripe
-await shop.admin.connectStatus(collectionId)       // { connected, chargesEnabled, payoutsEnabled }
+const { url } = await shop.admin.connect({ collectionId, returnUrl, refreshUrl })  // the seller finishes on Stripe
+await shop.admin.connectStatus({ collectionId })       // { connected, chargesEnabled, payoutsEnabled }
 
 // Put things on sale
-await shop.admin.setPrice(collectionId, { productId: 'soap', amount: 1200, trackStock: true })
-await shop.admin.setPrice(collectionId, {
+await shop.admin.setPrice({ collectionId, productId: 'soap', amount: 1200, trackStock: true })
+await shop.admin.setPrice({
+  collectionId,
   productId: 'soap-book', amount: 800, delivery: 'digital',
   deliveryConfig: { kind: 'download', assetIds: ['asset_1'], maxDownloads: 5 },
 })
-await shop.admin.setPrice(collectionId, { productId: 'founder-cert', amount: 2500, delivery: 'digital', deliveryConfig: { kind: 'proof' } })
+await shop.admin.setPrice({ collectionId, productId: 'founder-cert', amount: 2500, delivery: 'digital', deliveryConfig: { kind: 'proof' } })
 
 // Orders
-const { items, nextCursor, count } = await shop.admin.listOrders(collectionId, { status: 'paid', limit: 50 })
+const { items, nextCursor, count } = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50 })
 // next page: shop.admin.listOrders(collectionId, { status: 'paid', limit: 50, cursor: nextCursor })
-await shop.admin.ship(collectionId, orderId, { carrier: 'Royal Mail', trackingNumber: 'AB123456789GB' })
-await shop.admin.refund(collectionId, orderId, { lines: [{ itemId, quantity: 1 }], reason: 'Arrived damaged' })
+await shop.admin.ship(orderId, { collectionId, carrier: 'Royal Mail', trackingNumber: 'AB123456789GB' })
+await shop.admin.refund(orderId, { collectionId, lines: [{ itemId, quantity: 1 }], reason: 'Arrived damaged' })
 ```
 
 **An order's life:**

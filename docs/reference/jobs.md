@@ -6,14 +6,14 @@
 ## Functions
 
 - `jobs.list`: List visible jobs for a collection, newest first.
-  `list(collectionId: string, query: ListJobsQuery = {}): Promise<ListResult<Job>>`
+  `list(params: { collectionId: string } & ListJobsQuery): Promise<ListResult<Job>>`
   Uses [ListResult](shared-types.md#listresult).
 - `jobs.get`: Get a single job GET /admin/collection/:collectionId/jobs/:jobId
-  `get(collectionId: string, jobId: number): Promise<Job>`
+  `get(jobId: string, params: { collectionId: string }): Promise<Job>`
 - `jobs.enqueue`: Start a background job for a collection.
-  `enqueue(collectionId: string, params: EnqueueAsyncJobRequest): Promise<EnqueueAsyncJobResponse>`
+  `enqueue(named: { collectionId: string } & EnqueueAsyncJobRequest): Promise<EnqueueAsyncJobResponse>`
 - `jobs.status`: How a job you started is getting on (may answer 404 once it has finished and been cleared away).
-  `status(collectionId: string, jobId: number): Promise<Job>`
+  `status(jobId: string, params: { collectionId: string }): Promise<Job>`
 
 ## Types
 

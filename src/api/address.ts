@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post } from "../http"
 import type { AddressFront, AddressNameAvailability, AddressResponse, AppPageLink } from "../types/address"
 
@@ -16,10 +17,12 @@ export namespace address {
    * Resolves null when the app has no page on that collection (not installed, or a connector).
    *
    * @example
-   * const link = await SL.address.page(collectionId, appId)
+   * const link = await SL.address.page(appId, { collectionId })
    * window.open(`${link?.url ?? fallback}#/play`, '_blank')
    */
-  export async function page(collectionId: string, appId: string): Promise<AppPageLink | null> {
+  export async function page(appId: string, params: { collectionId: string }): Promise<AppPageLink | null> {
+    checkArgs("address.page(appId, { collectionId })", arguments, true)
+    const { collectionId } = params
     try {
       return await request<AppPageLink>(`/public/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/page`)
     } catch (e) {
@@ -29,12 +32,16 @@ export namespace address {
   }
 
   /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
-  export async function get(collectionId: string): Promise<AddressResponse> {
+  export async function get(params: { collectionId: string }): Promise<AddressResponse> {
+    checkArgs("address.get({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<AddressResponse>(base(collectionId))
   }
 
   /** Is this name free? (lower-case letters, numbers and hyphens) */
-  export async function checkName(collectionId: string, name: string): Promise<AddressNameAvailability> {
+  export async function checkName(params: { collectionId: string; name: string }): Promise<AddressNameAvailability> {
+    checkArgs("address.checkName({ collectionId, name })", arguments, false)
+    const { collectionId, name } = params
     return request<AddressNameAvailability>(`${base(collectionId)}/available?${new URLSearchParams({ name })}`)
   }
 
@@ -42,7 +49,9 @@ export namespace address {
    * Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
    * @throws ErrorResponse 400 BAD_NAME, 409 NAME_TAKEN
    */
-  export async function setName(collectionId: string, name: string): Promise<{ name: string; host: string }> {
+  export async function setName(params: { collectionId: string; name: string }): Promise<{ name: string; host: string }> {
+    checkArgs("address.setName({ collectionId, name })", arguments, false)
+    const { collectionId, name } = params
     return post<{ name: string; host: string }>(`${base(collectionId)}/name`, { name })
   }
 
@@ -51,7 +60,9 @@ export namespace address {
    * together. A website must be installed and live; a redirect must be https and not one of its own addresses.
    * @throws ErrorResponse 400 BAD_FRONT | BAD_URL | REDIRECT_LOOP, 404 APP_NOT_INSTALLED, 409 PRODUCTION_ONLY | NOT_A_WEBSITE
    */
-  export async function setFront(collectionId: string, front: AddressFront): Promise<{ front: AddressFront }> {
+  export async function setFront(params: { collectionId: string } & AddressFront): Promise<{ front: AddressFront }> {
+    checkArgs("address.setFront({ collectionId, … })", arguments, false)
+    const { collectionId, ...front } = params
     return post<{ front: AddressFront }>(`${base(collectionId)}/front`, front)
   }
 
@@ -59,7 +70,9 @@ export namespace address {
    * Rename an app's page (old names keep redirecting) and/or show it on the holding page.
    * @throws ErrorResponse 400 PAGE_NAME_INVALID, 404 APP_NOT_INSTALLED, 409 PAGE_NAME_TAKEN
    */
-  export async function setPage(collectionId: string, appId: string, change: { name?: string; listed?: boolean }): Promise<{ name?: string; listed?: boolean }> {
+  export async function setPage(appId: string, params: { collectionId: string } & { name?: string; listed?: boolean }): Promise<{ name?: string; listed?: boolean }> {
+    checkArgs("address.setPage(appId, { collectionId, … })", arguments, true)
+    const { collectionId, ...change } = params
     return post<{ name?: string; listed?: boolean }>(`${base(collectionId)}/pages/${encodeURIComponent(appId)}`, change)
   }
 }

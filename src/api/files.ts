@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, del } from "../http"
 import type {
   PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery,
@@ -22,9 +23,10 @@ import type { Deleted } from "../types/common"
  *
  * @example
  * ```typescript
- * const page = await files.fetch('coll_123', { url: 'https://supplier.example/spec.pdf', ttl: '7d' })
- * const { text } = await files.extract('coll_123', page.file.id, { variant: 'markdown' })
- * const { data } = await files.extract('coll_123', page.file.id, {
+ * const page = await files.fetch({ collectionId: 'coll_123', url: 'https://supplier.example/spec.pdf', ttl: '7d' })
+ * const { text } = await files.extract(page.file.id, { collectionId: 'coll_123', variant: 'markdown' })
+ * const { data } = await files.extract(page.file.id, {
+ *   collectionId: 'coll_123',
  *   variant: 'json',
  *   schema: { type: 'object', properties: { gtin: { type: 'string' }, weightKg: { type: 'number' } } },
  * })
@@ -40,18 +42,22 @@ export namespace files {
    *
    * @example
    * ```typescript
-   * let page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50 })
+   * let page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50 })
    * while (page.nextCursor) {
-   *   page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
+   *   page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
    * }
    * ```
    */
-  export async function list(collectionId: string, query: ListFilesQuery = {}): Promise<ListResult<AdminAsset>> {
+  export async function list(params: { collectionId: string } & ListFilesQuery): Promise<ListResult<AdminAsset>> {
+    checkArgs("files.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
     return request(`${adm(collectionId)}${listQuery(query)}`)
   }
 
   /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-  export async function create(collectionId: string, body: PutFileRequest): Promise<{ ok: true; file: AdminAsset }> {
+  export async function create(params: { collectionId: string } & PutFileRequest): Promise<{ ok: true; file: AdminAsset }> {
+    checkArgs("files.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post(adm(collectionId), body)
   }
 
@@ -59,22 +65,30 @@ export namespace files {
    * A web address's contents as a file, cached by address.
    * @throws `BAD_URL`, `PRIVATE_ADDRESS`, `FETCH_FAILED`, `TOO_LARGE` (over 50 MB)
    */
-  export async function fetch(collectionId: string, body: FetchFileRequest): Promise<{ ok: true; file: FetchedFile }> {
+  export async function fetch(params: { collectionId: string } & FetchFileRequest): Promise<{ ok: true; file: FetchedFile }> {
+    checkArgs("files.fetch({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post(`${adm(collectionId)}/fetch`, body)
   }
 
   /** One file. @throws `NOT_FOUND`, `EXPIRED` */
-  export async function get(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }> {
+  export async function get(fileId: string, params: { collectionId: string }): Promise<{ ok: true; file: AdminAsset }> {
+    checkArgs("files.get(fileId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request(one(collectionId, fileId))
   }
 
   /** A file's contents, as text (default) or base64 (up to 25 MB). */
-  export async function read(collectionId: string, fileId: string, as: "text" | "base64" = "text"): Promise<ReadFileResponse> {
+  export async function read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResponse> {
+    checkArgs("files.read(fileId, { collectionId, as })", arguments, true)
+    const { collectionId, as = "text" } = params
     return request(`${one(collectionId, fileId)}/read?as=${as}`)
   }
 
   /** A signed link to a private file (default 15 minutes), or a kept file's permanent address. */
-  export async function link(collectionId: string, fileId: string, minutes?: number): Promise<FileLinkResponse> {
+  export async function link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResponse> {
+    checkArgs("files.link(fileId, { collectionId, minutes })", arguments, true)
+    const { collectionId, minutes } = params
     return request(`${one(collectionId, fileId)}/link${minutes ? `?minutes=${minutes}` : ""}`)
   }
 
@@ -83,12 +97,16 @@ export namespace files {
    * `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
    * @throws `BAD_VARIANT`, `SCHEMA_REQUIRED`, `USE_OCR` (text from an image), `NOT_AN_IMAGE`, `NOTHING_FOUND`
    */
-  export async function extract(collectionId: string, fileId: string, body: ExtractFileRequest): Promise<ExtractFileResponse> {
+  export async function extract(fileId: string, params: { collectionId: string } & ExtractFileRequest): Promise<ExtractFileResponse> {
+    checkArgs("files.extract(fileId, { collectionId, … })", arguments, true)
+    const { collectionId, ...body } = params
     return post(`${one(collectionId, fileId)}/extract`, body)
   }
 
   /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
-  export async function keep(collectionId: string, fileId: string): Promise<{ ok: true; file: AdminAsset }> {
+  export async function keep(fileId: string, params: { collectionId: string }): Promise<{ ok: true; file: AdminAsset }> {
+    checkArgs("files.keep(fileId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return post(`${one(collectionId, fileId)}/keep`, {})
   }
 
@@ -96,7 +114,9 @@ export namespace files {
    * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer
    * then says `softDeleted: true`. A file that is not there rejects with a 404.
    */
-  export async function remove(collectionId: string, fileId: string): Promise<Deleted & { softDeleted?: true }> {
+  export async function remove(fileId: string, params: { collectionId: string }): Promise<Deleted & { softDeleted?: true }> {
+    checkArgs("files.remove(fileId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted & { softDeleted?: true }>(one(collectionId, fileId))
   }
 }

@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { post, getBaseURL, getApiHeaders } from "../http"
 import type {
   AnalyticsTrackOptions,
@@ -677,7 +678,8 @@ export namespace analytics {
         ...rest
       } = body
 
-      return breakdown(collectionId, {
+      return breakdown({
+        collectionId,
         source,
         dimension: config.dimension,
         metadataKey: config.metadataKey,
@@ -688,24 +690,24 @@ export namespace analytics {
       })
     }
 
-    export async function summary(
-      collectionId: string,
-      body: AnalyticsSummaryRequest
+    export async function summary(params: { collectionId: string } & AnalyticsSummaryRequest
     ): Promise<AnalyticsSummaryResponse> {
+    checkArgs("analytics.admin.summary({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/summary`, body)
     }
 
-    export async function timeseries(
-      collectionId: string,
-      body: AnalyticsTimeseriesRequest
+    export async function timeseries(params: { collectionId: string } & AnalyticsTimeseriesRequest
     ): Promise<AnalyticsTimeseriesResponse> {
+    checkArgs("analytics.admin.timeseries({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/timeseries`, body)
     }
 
-    export async function breakdown(
-      collectionId: string,
-      body: AnalyticsBreakdownRequest
+    export async function breakdown(params: { collectionId: string } & AnalyticsBreakdownRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.breakdown({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/breakdown`, body)
     }
 
@@ -717,79 +719,79 @@ export namespace analytics {
      * @example
      * ```typescript
      * const query = { source: 'events' as const, eventType: 'page_view', from: '2026-11-01T00:00:00Z', limit: 100 }
-     * let page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }] })
+     * let page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }] })
      * while (page.nextCursor) {
-     *   page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
+     *   page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
      * }
      * ```
      */
-    export async function events(
-      collectionId: string,
-      body: AnalyticsEventsRequest
+    export async function events(params: { collectionId: string } & AnalyticsEventsRequest
     ): Promise<AnalyticsEventsResponse> {
+    checkArgs("analytics.admin.events({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/events`, body)
     }
 
-    export async function web(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function web(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
+    checkArgs("analytics.admin.web({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/web`, body)
     }
 
-    export async function clicks(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function clicks(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
+    checkArgs("analytics.admin.clicks({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/clicks`, body)
     }
 
-    export async function tagScans(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function tagScans(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
+    checkArgs("analytics.admin.tagScans({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tag-scans`, body)
     }
 
-    export async function products(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function products(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsProductsResponse> {
+    checkArgs("analytics.admin.products({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/products`, body)
     }
 
-    export async function qrCodes(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function qrCodes(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsQrCodesResponse> {
+    checkArgs("analytics.admin.qrCodes({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/qr-codes`, body)
     }
 
-    export async function tags(
-      collectionId: string,
-      body: LegacyAnalyticsRequest = {}
+    export async function tags(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsTagsResponse> {
+    checkArgs("analytics.admin.tags({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tags`, body)
     }
 
-    export async function weekly(
-      collectionId: string,
-      body: AnalyticsWeeklyRequest = {}
+    export async function weekly(params: { collectionId: string } & AnalyticsWeeklyRequest
     ): Promise<AnalyticsTimeseriesResponse> {
+    checkArgs("analytics.admin.weekly({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/weekly`, body)
     }
 
-    export async function country(
-      collectionId: string,
-      body: AnalyticsCountryRequest = {}
+    export async function country(params: { collectionId: string } & AnalyticsCountryRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.country({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/country`, body)
     }
 
-    export async function topPages(
-      collectionId: string,
-      body: AnalyticsClassicReportRequest = {}
+    export async function topPages(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.topPages({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
         dimension: 'metadata',
         metadataKey: 'pagePath',
@@ -797,10 +799,10 @@ export namespace analytics {
       })
     }
 
-    export async function topReferrers(
-      collectionId: string,
-      body: AnalyticsClassicReportRequest = {}
+    export async function topReferrers(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.topReferrers({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
         dimension: 'metadata',
         metadataKey: 'referrerHost',
@@ -808,10 +810,10 @@ export namespace analytics {
       })
     }
 
-    export async function topCampaigns(
-      collectionId: string,
-      body: AnalyticsClassicReportRequest = {}
+    export async function topCampaigns(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.topCampaigns({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
         dimension: 'metadata',
         metadataKey: 'utmCampaign',
@@ -819,10 +821,10 @@ export namespace analytics {
       })
     }
 
-    export async function topSources(
-      collectionId: string,
-      body: AnalyticsClassicReportRequest = {}
+    export async function topSources(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.topSources({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
         dimension: 'metadata',
         metadataKey: 'utmSource',
@@ -830,10 +832,10 @@ export namespace analytics {
       })
     }
 
-    export async function topDestinations(
-      collectionId: string,
-      body: AnalyticsClassicReportRequest = {}
+    export async function topDestinations(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
+    checkArgs("analytics.admin.topDestinations({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       return classicBreakdown(collectionId, body, {
         dimension: 'metadata',
         metadataKey: 'destinationDomain',

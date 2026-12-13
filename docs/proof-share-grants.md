@@ -44,12 +44,15 @@ commentable album, or `['read', 'contribute']` to let someone add photos.
 import { proofs } from '@proveanything/smartlinks'
 
 // Create a read+comment grant that expires in 7 days.
-const grant = await proofs.createGrant(proofId, {
-  collectionId,
-  productId,
-  scope: ['read', 'comment'],
-  audience: { kind: 'public_link' },
-  expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+const grant = await proofs.createGrant({
+  collectionId: proofId,
+  productId: {
+    collectionId,
+    productId,
+    scope: ['read', 'comment'],
+    audience: { kind: 'public_link' },
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  },
 })
 
 // `grant.token` is available ONLY here — embed it in your share link now.
@@ -143,12 +146,15 @@ on ownership transfer like every other grant.
 ```typescript
 // Owner issues a contribute grant that expires in 48h and holds contributions
 // for review before they go public.
-const grant = await proofs.createGrant(proofId, {
-  collectionId,
-  productId,
-  scope: ['read', 'contribute'],
-  moderate: true,                                   // contributions land 'pending'
-  expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
+const grant = await proofs.createGrant({
+  collectionId: proofId,
+  productId: {
+    collectionId,
+    productId,
+    scope: ['read', 'contribute'],
+    moderate: true,                                   // contributions land 'pending'
+    expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
+  },
 })
 
 // Contributor (on the shared link) adds a photo attestation.
@@ -201,10 +207,13 @@ publishes a shareable, verifiable **assertion** derived from that ownership, wit
 handing over the account:
 
 ```typescript
-const grant = await proofs.createGrant(proofId, {
-  collectionId,
-  productId,
-  scope: ['verify_owner'],
+const grant = await proofs.createGrant({
+  collectionId: proofId,
+  productId: {
+    collectionId,
+    productId,
+    scope: ['verify_owner'],
+  },
 })
 
 // The recipient redeems it and gets the assertion — never the account:

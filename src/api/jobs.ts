@@ -1,6 +1,7 @@
 // src/api/jobs.ts
 // Background jobs: start one, follow it, and list a collection's jobs. One namespace (SDK 2 had two,
 // `jobs` and `async`).
+import { checkArgs } from "../args"
 import { request, post } from "../http"
 import { listQuery } from "../list"
 import type { ListJobsQuery, Job, EnqueueAsyncJobRequest, EnqueueAsyncJobResponse } from "../types/jobs"
@@ -15,14 +16,14 @@ export namespace jobs {
    *
    * @example
    * ```typescript
-   * let page = await jobs.list('coll_123', { state: 'errored', limit: 50 })
-   * while (page.nextCursor) page = await jobs.list('coll_123', { state: 'errored', limit: 50, cursor: page.nextCursor })
+   * let page = await jobs.list({ collectionId: 'coll_123', state: 'errored', limit: 50 })
+   * while (page.nextCursor) page = await jobs.list({ collectionId: 'coll_123', state: 'errored', limit: 50, cursor: page.nextCursor })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    query: ListJobsQuery = {}
+  export async function list(params: { collectionId: string } & ListJobsQuery
   ): Promise<ListResult<Job>> {
+    checkArgs("jobs.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
     const path = `/admin/collection/${enc(collectionId)}/jobs${listQuery(query)}`
     return request<ListResult<Job>>(path)
   }
@@ -31,10 +32,10 @@ export namespace jobs {
    * Get a single job
    * GET /admin/collection/:collectionId/jobs/:jobId
    */
-  export async function get(
-    collectionId: string,
-    jobId: number
+  export async function get(jobId: string, params: { collectionId: string }
   ): Promise<Job> {
+    checkArgs("jobs.get(jobId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${enc(collectionId)}/jobs/${jobId}`
     return request<Job>(path)
   }
@@ -43,10 +44,10 @@ export namespace jobs {
    * Start a background job for a collection.
    * POST /admin/collection/:collectionId/async/jobs (202)
    */
-  export async function enqueue(
-    collectionId: string,
-    params: EnqueueAsyncJobRequest
+  export async function enqueue(named: { collectionId: string } & EnqueueAsyncJobRequest
   ): Promise<EnqueueAsyncJobResponse> {
+    checkArgs("jobs.enqueue({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${enc(collectionId)}/async/jobs`
     return post<EnqueueAsyncJobResponse>(path, params)
   }
@@ -55,10 +56,10 @@ export namespace jobs {
    * How a job you started is getting on (may answer 404 once it has finished and been cleared away).
    * GET /admin/collection/:collectionId/async/jobs/:jobId
    */
-  export async function status(
-    collectionId: string,
-    jobId: number
+  export async function status(jobId: string, params: { collectionId: string }
   ): Promise<Job> {
+    checkArgs("jobs.status(jobId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${enc(collectionId)}/async/jobs/${jobId}`
     return request<Job>(path)
   }

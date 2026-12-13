@@ -642,6 +642,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteTagResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
+| `AddServiceAccountToCollectionInput` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
 
 <!-- upgrade-table:names:end -->
 
@@ -794,7 +795,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-423 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+682 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -856,7 +857,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `proofs.listForProduct(collectionId, productId, query)` | `proofs.listForProduct({ collectionId, productId, … })` |
 | `proofs.listByBatch(collectionId, productId, batchId, options)` | `proofs.listByBatch({ collectionId, productId, batchId, … })` |
 | `proofs.migrate(collectionId, productId, proofId, data)` | `proofs.migrate(proofId, { collectionId, productId, … })` |
-| `proofs.createGrant(collectionId, productId, proofId, options)` | `proofs.createGrant(proofId, { collectionId, productId, … })` |
+| `proofs.createGrant(collectionId, productId, proofId, options)` | `proofs.createGrant({ collectionId, productId, proofId, … })` |
 | `proofs.listGrants(collectionId, productId, proofId, options)` | `proofs.listGrants({ collectionId, productId, proofId, … })` |
 | `proofs.revokeGrant(collectionId, productId, proofId, grantId)` | `proofs.revokeGrant(grantId, { collectionId, productId, proofId })` |
 | `proofs.redeemGrant(collectionId, productId, proofId, token, options)` | `proofs.redeemGrant(proofId, { collectionId, productId, token, … })` |
@@ -1089,7 +1090,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `claimSets.remove(claimSetId, collectionId)` | `claimSets.remove(claimSetId, { collectionId })` |
 | `claimSets.listTags(claimSetId, collectionId, options)` | `claimSets.listTags({ claimSetId, collectionId, … })` |
 | `claimSets.listAssignedTags(claimSetId, collectionId, options)` | `claimSets.listAssignedTags({ claimSetId, collectionId, … })` |
-| `claimSets.createTag(claimSetId, data, collectionId)` | `claimSets.createTag(claimSetId, { collectionId, … })` |
+| `claimSets.createTag(claimSetId, data, collectionId)` | `claimSets.createTag({ claimSetId, collectionId, … })` |
 | `claimSets.importTags(claimSetId, data, collectionId)` | `claimSets.importTags(claimSetId, { collectionId, … })` |
 | `claimSets.getReport(collectionId, claimSetId)` | `claimSets.getReport(claimSetId, { collectionId })` |
 | `contacts.query(collectionId, body)` | `contacts.query({ collectionId, … })` |
@@ -1116,7 +1117,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `knowledge.updateSource(collectionId, sourceId, body)` | `knowledge.updateSource(sourceId, { collectionId, … })` |
 | `knowledge.removeSource(collectionId, sourceId)` | `knowledge.removeSource(sourceId, { collectionId })` |
 | `knowledge.reindex(collectionId, sourceId, opts)` | `knowledge.reindex(sourceId, { collectionId, … })` |
-| `knowledge.upsertDocuments(collectionId, sourceId, documents)` | `knowledge.upsertDocuments(sourceId, { collectionId, documents })` |
+| `knowledge.upsertDocuments(collectionId, sourceId, documents)` | `knowledge.upsertDocuments({ collectionId, sourceId, documents })` |
 | `knowledge.removeDocuments(collectionId, sourceId, refs)` | `knowledge.removeDocuments(sourceId, { collectionId, refs })` |
 | `knowledge.search(collectionId, body)` | `knowledge.search({ collectionId, … })` |
 | `knowledge.publicSearch(collectionId, body)` | `knowledge.publicSearch({ collectionId, … })` |
@@ -1221,6 +1222,265 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `integrations.listConnectorActions(collectionId, appId)` | `integrations.listConnectorActions({ collectionId, appId })` |
 | `integrations.callConnectorAction(collectionId, appId, action, input)` | `integrations.callConnectorAction(appId, { collectionId, action, … })` |
 | `contacts.erase(collectionId, contactId)` | `contacts.erase(contactId, { collectionId })` |
+| `userAppData.setConfig(appId, config)` | `userAppData.setConfig(appId, { config })` |
+| `userAppData.list(appId, options)` | `userAppData.list({ appId, … })` |
+| `userAppData.get(appId, itemId)` | `userAppData.get(itemId, { appId })` |
+| `userAppData.set(appId, item)` | `userAppData.set({ appId, item })` |
+| `userAppData.remove(appId, itemId)` | `userAppData.remove(itemId, { appId })` |
+| `auth.login(email, password)` | `auth.login({ email, password })` |
+| `auth.requestPublicJWT(collectionId, productId, proofId)` | `auth.requestPublicJWT(proofId, { collectionId, productId })` |
+| `forms.get(collectionId, formId)` | `forms.get(formId, { collectionId })` |
+| `forms.list(collectionId, options)` | `forms.list({ collectionId, … })` |
+| `forms.create(collectionId, data)` | `forms.create({ collectionId, … })` |
+| `forms.update(collectionId, formId, data)` | `forms.update(formId, { collectionId, … })` |
+| `forms.remove(collectionId, formId)` | `forms.remove(formId, { collectionId })` |
+| `forms.admin.get(collectionId, formId)` | `forms.admin.get(formId, { collectionId })` |
+| `forms.admin.list(collectionId, options)` | `forms.admin.list({ collectionId, … })` |
+| `partners.getClaimSet(partnerId, claimSetId)` | `partners.getClaimSet(claimSetId, { partnerId })` |
+| `partners.createClaimSet(partnerId, params)` | `partners.createClaimSet({ partnerId, … })` |
+| `partners.resolveTags(partnerId, query)` | `partners.resolveTags({ partnerId, … })` |
+| `partners.tagAttempts(partnerId, uid, options)` | `partners.tagAttempts({ partnerId, uid, … })` |
+| `tagCodes.resolve(collectionId, tag)` | `tagCodes.resolve({ collectionId, … })` |
+| `crates.list(collectionId, params)` | `crates.list({ collectionId, … })` |
+| `crates.get(collectionId, crateId)` | `crates.get(crateId, { collectionId })` |
+| `crates.create(collectionId, data)` | `crates.create({ collectionId, … })` |
+| `crates.update(collectionId, crateId, data)` | `crates.update(crateId, { collectionId, … })` |
+| `crates.remove(collectionId, crateId)` | `crates.remove(crateId, { collectionId })` |
+| `comms.upsertConsent(collectionId, body)` | `comms.upsertConsent({ collectionId, … })` |
+| `comms.upsertPreferences(collectionId, body)` | `comms.upsertPreferences({ collectionId, … })` |
+| `comms.listMethods(collectionId, query)` | `comms.listMethods({ collectionId, … })` |
+| `comms.resolveSubscriptions(collectionId, body)` | `comms.resolveSubscriptions({ collectionId, … })` |
+| `comms.queryByUser(collectionId, body)` | `comms.queryByUser({ collectionId, … })` |
+| `comms.queryRecipientIds(collectionId, body)` | `comms.queryRecipientIds({ collectionId, … })` |
+| `comms.queryRecipientsWithoutInteraction(collectionId, body)` | `comms.queryRecipientsWithoutInteraction({ collectionId, … })` |
+| `comms.queryRecipientsWithInteraction(collectionId, body)` | `comms.queryRecipientsWithInteraction({ collectionId, … })` |
+| `comms.logBulkCommunicationEvents(collectionId, body)` | `comms.logBulkCommunicationEvents({ collectionId, … })` |
+| `nfc.resolveTag(tagId)` | `nfc.resolveTag({ tagId })` |
+| `broadcasts.create(collectionId, body)` | `broadcasts.create({ collectionId, … })` |
+| `broadcasts.list(collectionId, query)` | `broadcasts.list({ collectionId, … })` |
+| `broadcasts.get(collectionId, id)` | `broadcasts.get(id, { collectionId })` |
+| `broadcasts.update(collectionId, id, body)` | `broadcasts.update(id, { collectionId, … })` |
+| `broadcasts.remove(collectionId, id)` | `broadcasts.remove(id, { collectionId })` |
+| `broadcasts.recipients(collectionId, id, query)` | `broadcasts.recipients({ collectionId, id, … })` |
+| `broadcasts.preview(collectionId, id, body)` | `broadcasts.preview(id, { collectionId, … })` |
+| `broadcasts.send(collectionId, id, body)` | `broadcasts.send(id, { collectionId, … })` |
+| `broadcasts.sendTest(collectionId, id, body)` | `broadcasts.sendTest(id, { collectionId, … })` |
+| `broadcasts.sendManual(collectionId, id, body)` | `broadcasts.sendManual(id, { collectionId, … })` |
+| `jobs.list(collectionId, query)` | `jobs.list({ collectionId, … })` |
+| `jobs.get(collectionId, jobId)` | `jobs.get(jobId, { collectionId })` |
+| `jobs.status(collectionId, jobId)` | `jobs.status(jobId, { collectionId })` |
+| `segments.create(collectionId, body)` | `segments.create({ collectionId, … })` |
+| `segments.list(collectionId, query)` | `segments.list({ collectionId, … })` |
+| `segments.get(collectionId, id)` | `segments.get(id, { collectionId })` |
+| `segments.update(collectionId, id, body)` | `segments.update(id, { collectionId, … })` |
+| `segments.remove(collectionId, id)` | `segments.remove(id, { collectionId })` |
+| `segments.calculate(collectionId, id)` | `segments.calculate(id, { collectionId })` |
+| `segments.recipients(collectionId, id, query)` | `segments.recipients({ collectionId, id, … })` |
+| `userGroups.list(collectionId, options)` | `userGroups.list({ collectionId, … })` |
+| `userGroups.get(collectionId, userGroupId)` | `userGroups.get(userGroupId, { collectionId })` |
+| `userGroups.create(collectionId, data)` | `userGroups.create({ collectionId, … })` |
+| `userGroups.update(collectionId, userGroupId, data)` | `userGroups.update(userGroupId, { collectionId, … })` |
+| `userGroups.remove(collectionId, userGroupId)` | `userGroups.remove(userGroupId, { collectionId })` |
+| `userGroups.members(collectionId, userGroupId, options)` | `userGroups.members({ collectionId, userGroupId, … })` |
+| `userGroups.addMember(collectionId, userGroupId, who)` | `userGroups.addMember(userGroupId, { collectionId, … })` |
+| `userGroups.removeMember(collectionId, userGroupId, userId)` | `userGroups.removeMember(userGroupId, { collectionId, userId })` |
+| `userGroups.ofUser(collectionId, userId, options)` | `userGroups.ofUser({ collectionId, userId, … })` |
+| `files.list(collectionId, query)` | `files.list({ collectionId, … })` |
+| `files.create(collectionId, body)` | `files.create({ collectionId, … })` |
+| `files.get(collectionId, fileId)` | `files.get(fileId, { collectionId })` |
+| `files.read(collectionId, fileId, as)` | `files.read(fileId, { collectionId, as })` |
+| `files.link(collectionId, fileId, minutes)` | `files.link(fileId, { collectionId, minutes })` |
+| `files.extract(collectionId, fileId, body)` | `files.extract(fileId, { collectionId, … })` |
+| `files.keep(collectionId, fileId)` | `files.keep(fileId, { collectionId })` |
+| `files.remove(collectionId, fileId)` | `files.remove(fileId, { collectionId })` |
+| `journeys.create(collectionId, body)` | `journeys.create({ collectionId, … })` |
+| `journeys.list(collectionId, query)` | `journeys.list({ collectionId, … })` |
+| `journeys.get(collectionId, id)` | `journeys.get(id, { collectionId })` |
+| `journeys.update(collectionId, id, body)` | `journeys.update(id, { collectionId, … })` |
+| `journeys.remove(collectionId, id)` | `journeys.remove(id, { collectionId })` |
+| `journeysAnalytics.stats(collectionId, journeyId, body)` | `journeysAnalytics.stats(journeyId, { collectionId, … })` |
+| `journeysAnalytics.recipients(collectionId, journeyId, stepId, body)` | `journeysAnalytics.recipients({ collectionId, journeyId, stepId, … })` |
+| `journeysAnalytics.funnelReport(collectionId, journeyId, body)` | `journeysAnalytics.funnelReport(journeyId, { collectionId, … })` |
+| `qr.resolveShortCode(shortId, code)` | `qr.resolveShortCode({ shortId, code })` |
+| `templates.list(collectionId, options)` | `templates.list({ collectionId, … })` |
+| `templates.get(collectionId, templateId)` | `templates.get(templateId, { collectionId })` |
+| `templates.create(collectionId, data)` | `templates.create({ collectionId, … })` |
+| `templates.update(collectionId, templateId, data)` | `templates.update(templateId, { collectionId, … })` |
+| `templates.remove(collectionId, templateId)` | `templates.remove(templateId, { collectionId })` |
+| `templates.uploadAsset(collectionId, templateId, file)` | `templates.uploadAsset(templateId, { collectionId, file })` |
+| `templates.listAllowed(collectionId, options)` | `templates.listAllowed({ collectionId, … })` |
+| `templates.publicGet(collectionId, templateId)` | `templates.publicGet(templateId, { collectionId })` |
+| `templates.listAllowedGlobal(collectionId, options)` | `templates.listAllowedGlobal({ collectionId, … })` |
+| `templates.render(collectionId, templateId, body)` | `templates.render(templateId, { collectionId, … })` |
+| `interactions.query(collectionId, body)` | `interactions.query({ collectionId, … })` |
+| `interactions.create(collectionId, body)` | `interactions.create({ collectionId, … })` |
+| `interactions.list(collectionId, query)` | `interactions.list({ collectionId, … })` |
+| `interactions.get(collectionId, id)` | `interactions.get(id, { collectionId })` |
+| `interactions.update(collectionId, id, patchBody)` | `interactions.update(id, { collectionId, … })` |
+| `interactions.remove(collectionId, id)` | `interactions.remove(id, { collectionId })` |
+| `interactions.publicCountsByOutcome(collectionId, body, authToken)` | `interactions.publicCountsByOutcome({ collectionId, body, authToken })` |
+| `interactions.publicMyInteractions(collectionId, body, authToken)` | `interactions.publicMyInteractions({ collectionId, body, authToken })` |
+| `interactions.publicList(collectionId, query)` | `interactions.publicList({ collectionId, … })` |
+| `interactions.publicGet(collectionId, id)` | `interactions.publicGet(id, { collectionId })` |
+| `locations.create(collectionId, params)` | `locations.create({ collectionId, … })` |
+| `locations.search(collectionId, query)` | `locations.search({ collectionId, … })` |
+| `locations.getPublicForCollection(collectionId, locationId)` | `locations.getPublicForCollection(locationId, { collectionId })` |
+| `adminCards.list(collectionId)` | `adminCards.list({ collectionId })` |
+| `adminCards.refresh(collectionId, appId, cardId)` | `adminCards.refresh(cardId, { collectionId, appId })` |
+| `tags.create(collectionId, data)` | `tags.create({ collectionId, … })` |
+| `tags.createBatch(collectionId, data)` | `tags.createBatch({ collectionId, … })` |
+| `tags.get(collectionId, tagId)` | `tags.get(tagId, { collectionId })` |
+| `tags.update(collectionId, tagId, data)` | `tags.update(tagId, { collectionId, … })` |
+| `tags.remove(collectionId, tagId)` | `tags.remove(tagId, { collectionId })` |
+| `tags.list(collectionId, params)` | `tags.list({ collectionId, … })` |
+| `tags.resolveTag(tagId)` | `tags.resolveTag({ tagId })` |
+| `tags.publicGetByCollection(collectionId, tagId, embed)` | `tags.publicGetByCollection(tagId, { collectionId, embed })` |
+| `tags.resolve(collectionId, data)` | `tags.resolve({ collectionId, … })` |
+| `tags.resolveQuery(collectionId, params)` | `tags.resolveQuery({ collectionId, … })` |
+| `shop.orderBySession(collectionId, sessionId)` | `shop.orderBySession(sessionId, { collectionId })` |
+| `shop.admin.listPrices(collectionId, params)` | `shop.admin.listPrices({ collectionId, … })` |
+| `shop.admin.updatePrice(collectionId, priceId, changes)` | `shop.admin.updatePrice(priceId, { collectionId, … })` |
+| `shop.admin.removePrice(collectionId, priceId)` | `shop.admin.removePrice(priceId, { collectionId })` |
+| `shop.admin.listOrders(collectionId, params)` | `shop.admin.listOrders({ collectionId, … })` |
+| `shop.admin.getOrder(collectionId, orderId)` | `shop.admin.getOrder(orderId, { collectionId })` |
+| `shop.admin.ship(collectionId, orderId, input)` | `shop.admin.ship(orderId, { collectionId, … })` |
+| `shop.admin.refund(collectionId, orderId, input)` | `shop.admin.refund(orderId, { collectionId, … })` |
+| `shop.admin.markDelivered(collectionId, orderId, itemId, input)` | `shop.admin.markDelivered(itemId, { collectionId, orderId, … })` |
+| `shop.admin.cancelCheckout(collectionId, orderId)` | `shop.admin.cancelCheckout(orderId, { collectionId })` |
+| `translations.lookup(collectionId, body)` | `translations.lookup({ collectionId, … })` |
+| `translations.list(collectionId, params)` | `translations.list({ collectionId, … })` |
+| `translations.get(collectionId, translationId)` | `translations.get(translationId, { collectionId })` |
+| `translations.update(collectionId, translationId, body)` | `translations.update(translationId, { collectionId, … })` |
+| `translations.places(collectionId, targetLanguage, options)` | `translations.places({ collectionId, targetLanguage, … })` |
+| `translations.reset(collectionId, translationId)` | `translations.reset(translationId, { collectionId })` |
+| `secrets.setValue(collectionId, name, value, opts)` | `secrets.setValue(name, { collectionId, value, … })` |
+| `secrets.listOwn(collectionId, opts)` | `secrets.listOwn({ collectionId, … })` |
+| `secrets.removeOwn(collectionId, name, opts)` | `secrets.removeOwn(name, { collectionId, … })` |
+| `secrets.list(collectionId, query)` | `secrets.list({ collectionId, … })` |
+| `secrets.create(collectionId, input)` | `secrets.create({ collectionId, … })` |
+| `secrets.get(collectionId, ref)` | `secrets.get(ref, { collectionId })` |
+| `secrets.rotate(collectionId, ref, input)` | `secrets.rotate(ref, { collectionId, … })` |
+| `secrets.remove(collectionId, ref)` | `secrets.remove(ref, { collectionId })` |
+| `serviceAccounts.list(collectionId, options)` | `serviceAccounts.list({ collectionId, … })` |
+| `serviceAccounts.create(collectionId, input)` | `serviceAccounts.create({ collectionId, … })` |
+| `serviceAccounts.update(collectionId, id, input)` | `serviceAccounts.update(id, { collectionId, … })` |
+| `serviceAccounts.newKey(collectionId, id)` | `serviceAccounts.newKey(id, { collectionId })` |
+| `serviceAccounts.remove(collectionId, id)` | `serviceAccounts.remove(id, { collectionId })` |
+| `address.page(collectionId, appId)` | `address.page(appId, { collectionId })` |
+| `address.checkName(collectionId, name)` | `address.checkName({ collectionId, name })` |
+| `address.setName(collectionId, name)` | `address.setName({ collectionId, name })` |
+| `address.setFront(collectionId, front)` | `address.setFront({ collectionId, … })` |
+| `address.setPage(collectionId, appId, change)` | `address.setPage(appId, { collectionId, … })` |
+| `payments.createIntent(collectionId, input)` | `payments.createIntent({ collectionId, … })` |
+| `payments.admin.setMethods(collectionId, choices)` | `payments.admin.setMethods({ collectionId, … })` |
+| `payments.admin.registerDomain(collectionId, domain)` | `payments.admin.registerDomain({ collectionId, domain })` |
+| `serviceAccounts.removeFrom(collectionId, id, otherCollectionId)` | `serviceAccounts.removeFrom(id, { collectionId, otherCollectionId })` |
+| `serviceAccounts.addTo(collectionId, id, input)` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` |
+| `facets.namespaces(collectionId)` | `facets.namespaces({ collectionId })` |
+| `facets.publicNamespaces(collectionId)` | `facets.publicNamespaces({ collectionId })` |
+| `appConfiguration.getAppConfig(collectionId, options)` | `appConfiguration.getAppConfig({ collectionId, … })` |
+| `auth.requestAdminJWT(collectionId)` | `auth.requestAdminJWT({ collectionId })` |
+| `authKit.schema(collectionId)` | `authKit.schema({ collectionId })` |
+| `authKit.setup(collectionId, body)` | `authKit.setup({ collectionId, … })` |
+| `claimSets.getTagSummary(collectionId)` | `claimSets.getTagSummary({ collectionId })` |
+| `claimSets.tagQuery(collectionId, data)` | `claimSets.tagQuery({ collectionId, … })` |
+| `claimSets.assignClaims(collectionId, data)` | `claimSets.assignClaims({ collectionId, … })` |
+| `claimSets.updateClaimData(collectionId, data)` | `claimSets.updateClaimData({ collectionId, … })` |
+| `tagCodes.attach(collectionId, params)` | `tagCodes.attach({ collectionId, … })` |
+| `tagCodes.detach(collectionId, tag)` | `tagCodes.detach({ collectionId, … })` |
+| `places.move(collectionId, params)` | `places.move({ collectionId, … })` |
+| `comms.getPushVapidPublicKey(collectionId)` | `comms.getPushVapidPublicKey({ collectionId })` |
+| `comms.registerPush(collectionId, body)` | `comms.registerPush({ collectionId, … })` |
+| `comms.getSettings(collectionId, opts)` | `comms.getSettings({ collectionId, … })` |
+| `comms.updateSettings(collectionId, body)` | `comms.updateSettings({ collectionId, … })` |
+| `comms.getPublicTopics(collectionId)` | `comms.getPublicTopics({ collectionId })` |
+| `comms.unsubscribe(collectionId, query)` | `comms.unsubscribe({ collectionId, … })` |
+| `comms.signup(collectionId, body)` | `comms.signup({ collectionId, … })` |
+| `comms.subscribe(collectionId, body)` | `comms.subscribe({ collectionId, … })` |
+| `comms.checkSubscription(collectionId, query)` | `comms.checkSubscription({ collectionId, … })` |
+| `comms.registerEmail(collectionId, body)` | `comms.registerEmail({ collectionId, … })` |
+| `comms.registerSms(collectionId, body)` | `comms.registerSms({ collectionId, … })` |
+| `comms.sendTransactional(collectionId, body)` | `comms.sendTransactional({ collectionId, … })` |
+| `comms.logCommunicationEvent(collectionId, body)` | `comms.logCommunicationEvent({ collectionId, … })` |
+| `contacts.publicGetMine(collectionId)` | `contacts.publicGetMine({ collectionId })` |
+| `contacts.publicUpdateMine(collectionId, data)` | `contacts.publicUpdateMine({ collectionId, … })` |
+| `contacts.publicGetSchema(collectionId)` | `contacts.publicGetSchema({ collectionId })` |
+| `broadcasts.append(collectionId, body)` | `broadcasts.append({ collectionId, … })` |
+| `broadcasts.appendBulk(collectionId, body)` | `broadcasts.appendBulk({ collectionId, … })` |
+| `jobs.enqueue(collectionId, params)` | `jobs.enqueue({ collectionId, … })` |
+| `userGroups.mine(collectionId)` | `userGroups.mine({ collectionId })` |
+| `userGroups.history(collectionId, params)` | `userGroups.history({ collectionId, … })` |
+| `walletPasses.status(collectionId)` | `walletPasses.status({ collectionId })` |
+| `files.fetch(collectionId, body)` | `files.fetch({ collectionId, … })` |
+| `operations.admin(collectionId, opts)` | `operations.admin({ collectionId, … })` |
+| `operations.describe(collectionId)` | `operations.describe({ collectionId })` |
+| `templates.renderSource(collectionId, body)` | `templates.renderSource({ collectionId, … })` |
+| `interactions.countsByOutcome(collectionId, query)` | `interactions.countsByOutcome({ collectionId, … })` |
+| `interactions.aggregate(collectionId, body)` | `interactions.aggregate({ collectionId, … })` |
+| `interactions.aggregateByOutcome(collectionId, body)` | `interactions.aggregateByOutcome({ collectionId, … })` |
+| `interactions.appendEvent(collectionId, body)` | `interactions.appendEvent({ collectionId, … })` |
+| `interactions.updateEvent(collectionId, body)` | `interactions.updateEvent({ collectionId, … })` |
+| `interactions.submitPublicEvent(collectionId, body)` | `interactions.submitPublicEvent({ collectionId, … })` |
+| `interactions.ensureType(collectionId, input)` | `interactions.ensureType({ collectionId, … })` |
+| `analytics.admin.summary(collectionId, body)` | `analytics.admin.summary({ collectionId, … })` |
+| `analytics.admin.timeseries(collectionId, body)` | `analytics.admin.timeseries({ collectionId, … })` |
+| `analytics.admin.breakdown(collectionId, body)` | `analytics.admin.breakdown({ collectionId, … })` |
+| `analytics.admin.events(collectionId, body)` | `analytics.admin.events({ collectionId, … })` |
+| `analytics.admin.web(collectionId, body)` | `analytics.admin.web({ collectionId, … })` |
+| `analytics.admin.clicks(collectionId, body)` | `analytics.admin.clicks({ collectionId, … })` |
+| `analytics.admin.tagScans(collectionId, body)` | `analytics.admin.tagScans({ collectionId, … })` |
+| `analytics.admin.products(collectionId, body)` | `analytics.admin.products({ collectionId, … })` |
+| `analytics.admin.qrCodes(collectionId, body)` | `analytics.admin.qrCodes({ collectionId, … })` |
+| `analytics.admin.tags(collectionId, body)` | `analytics.admin.tags({ collectionId, … })` |
+| `analytics.admin.weekly(collectionId, body)` | `analytics.admin.weekly({ collectionId, … })` |
+| `analytics.admin.country(collectionId, body)` | `analytics.admin.country({ collectionId, … })` |
+| `analytics.admin.topPages(collectionId, body)` | `analytics.admin.topPages({ collectionId, … })` |
+| `analytics.admin.topReferrers(collectionId, body)` | `analytics.admin.topReferrers({ collectionId, … })` |
+| `analytics.admin.topCampaigns(collectionId, body)` | `analytics.admin.topCampaigns({ collectionId, … })` |
+| `analytics.admin.topSources(collectionId, body)` | `analytics.admin.topSources({ collectionId, … })` |
+| `analytics.admin.topDestinations(collectionId, body)` | `analytics.admin.topDestinations({ collectionId, … })` |
+| `adminCards.setLayout(collectionId, layout)` | `adminCards.setLayout({ collectionId, … })` |
+| `address.get(collectionId)` | `address.get({ collectionId })` |
+| `tags.byRef(collectionId, params)` | `tags.byRef({ collectionId, … })` |
+| `tags.publicByRef(collectionId, params)` | `tags.publicByRef({ collectionId, … })` |
+| `tags.publicByRefPost(collectionId, data)` | `tags.publicByRefPost({ collectionId, … })` |
+| `orders.reports(collectionId, params)` | `orders.reports({ collectionId, … })` |
+| `orders.getBulkAnalytics(collectionId, data)` | `orders.getBulkAnalytics({ collectionId, … })` |
+| `orders.getCollectionSummary(collectionId, params)` | `orders.getCollectionSummary({ collectionId, … })` |
+| `shop.config(collectionId)` | `shop.config({ collectionId })` |
+| `shop.products(collectionId, params)` | `shop.products({ collectionId, … })` |
+| `shop.checkout(collectionId, input)` | `shop.checkout({ collectionId, … })` |
+| `shop.myOrders(collectionId, params)` | `shop.myOrders({ collectionId, … })` |
+| `shop.admin.settings(collectionId)` | `shop.admin.settings({ collectionId })` |
+| `shop.admin.updateSettings(collectionId, patch)` | `shop.admin.updateSettings({ collectionId, … })` |
+| `shop.admin.connect(collectionId, input)` | `shop.admin.connect({ collectionId, … })` |
+| `shop.admin.connectStatus(collectionId)` | `shop.admin.connectStatus({ collectionId })` |
+| `shop.admin.setPrice(collectionId, input)` | `shop.admin.setPrice({ collectionId, … })` |
+| `payments.config(collectionId)` | `payments.config({ collectionId })` |
+| `payments.admin.status(collectionId, params)` | `payments.admin.status({ collectionId, … })` |
+| `payments.admin.connect(collectionId, input)` | `payments.admin.connect({ collectionId, … })` |
+| `payments.admin.disconnect(collectionId)` | `payments.admin.disconnect({ collectionId })` |
+| `payments.admin.requestSetup(collectionId, input)` | `payments.admin.requestSetup({ collectionId, … })` |
+| `payments.admin.cancelSetupRequest(collectionId)` | `payments.admin.cancelSetupRequest({ collectionId })` |
+| `payments.admin.intents(collectionId, params)` | `payments.admin.intents({ collectionId, … })` |
+| `payments.admin.sync(collectionId, input)` | `payments.admin.sync({ collectionId, … })` |
+| `payments.admin.methods(collectionId)` | `payments.admin.methods({ collectionId })` |
+| `attestations.summary(collectionId, params)` | `attestations.summary({ collectionId, … })` |
+| `attestations.latest(collectionId, params)` | `attestations.latest({ collectionId, … })` |
+| `attestations.verify(collectionId, params)` | `attestations.verify({ collectionId, … })` |
+| `attestations.treeSummary(collectionId, params)` | `attestations.treeSummary({ collectionId, … })` |
+| `attestations.treeLatest(collectionId, params)` | `attestations.treeLatest({ collectionId, … })` |
+| `attestations.publicSummary(collectionId, params)` | `attestations.publicSummary({ collectionId, … })` |
+| `attestations.publicLatest(collectionId, params)` | `attestations.publicLatest({ collectionId, … })` |
+| `attestations.publicTreeSummary(collectionId, params)` | `attestations.publicTreeSummary({ collectionId, … })` |
+| `attestations.publicTreeLatest(collectionId, params)` | `attestations.publicTreeLatest({ collectionId, … })` |
+| `translations.summary(collectionId)` | `translations.summary({ collectionId })` |
+| `translations.rules(collectionId)` | `translations.rules({ collectionId })` |
+| `translations.setRules(collectionId, body)` | `translations.setRules({ collectionId, … })` |
+| `integrations.getHealth(collectionId)` | `integrations.getHealth({ collectionId })` |
+| `dpp.groups(collectionId)` | `dpp.groups({ collectionId })` |
+| `dpp.registry.enrolPractice(collectionId)` | `dpp.registry.enrolPractice({ collectionId })` |
+| `research.fetch(collectionId, body)` | `research.fetch({ collectionId, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

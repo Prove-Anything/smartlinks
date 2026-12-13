@@ -6,33 +6,33 @@
 ## Functions
 
 - `broadcasts.create`
-  `create(collectionId: string, body: Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>): Promise<BroadcastRecord>`
+  `create(params: { collectionId: string } & (Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>)): Promise<BroadcastRecord>`
 - `broadcasts.list`: The collection's broadcasts, a page at a time.
-  `list(collectionId: string, query: ListBroadcastsQuery = {}): Promise<ListResult<BroadcastRecord>>`
+  `list(params: { collectionId: string } & ListBroadcastsQuery): Promise<ListResult<BroadcastRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `broadcasts.get`
-  `get(collectionId: string, id: string): Promise<BroadcastRecord>`
+  `get(id: string, params: { collectionId: string }): Promise<BroadcastRecord>`
 - `broadcasts.update`
-  `update(collectionId: string, id: string, body: Partial<Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>>): Promise<BroadcastRecord>`
+  `update(id: string, params: { collectionId: string } & (Partial<Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>>)): Promise<BroadcastRecord>`
 - `broadcasts.remove`
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `broadcasts.recipients`: The contacts a broadcast goes to (its segment), a page at a time.
-  `recipients(collectionId: string, id: string, query: ListOptions = {}): Promise<BroadcastRecipientsResponse>`
+  `recipients(params: { collectionId: string; id: string } & ListOptions): Promise<BroadcastRecipientsResponse>`
   Uses [ListOptions](shared-types.md#listoptions).
 - `broadcasts.preview`
-  `preview(collectionId: string, id: string, body: BroadcastPreviewRequest): Promise<BroadcastPreviewResponse>`
+  `preview(id: string, params: { collectionId: string } & BroadcastPreviewRequest): Promise<BroadcastPreviewResponse>`
 - `broadcasts.send`
-  `send(collectionId: string, id: string, body: BroadcastSendRequest = {}): Promise<{ ok: true; enqueued: true }>`
+  `send(id: string, params: { collectionId: string } & BroadcastSendRequest): Promise<{ ok: true; enqueued: true }>`
 - `broadcasts.sendTest`
-  `sendTest(collectionId: string, id: string, body: BroadcastSendTestRequest): Promise<BroadcastSendTestResponse>`
+  `sendTest(id: string, params: { collectionId: string } & BroadcastSendTestRequest): Promise<BroadcastSendTestResponse>`
 - `broadcasts.sendManual`
-  `sendManual(collectionId: string, id: string, body: BroadcastSendManualRequest): Promise<BroadcastSendManualResponse>`
+  `sendManual(id: string, params: { collectionId: string } & BroadcastSendManualRequest): Promise<BroadcastSendManualResponse>`
 - `broadcasts.append`
-  `append(collectionId: string, body: BroadcastAppendEventBody): Promise<AppendResult>`
+  `append(params: { collectionId: string } & BroadcastAppendEventBody): Promise<AppendResult>`
   Uses [AppendResult](shared-types.md#appendresult).
 - `broadcasts.appendBulk`
-  `appendBulk(collectionId: string, body: BroadcastAppendBulkBody): Promise<AppendBulkResult>`
+  `appendBulk(params: { collectionId: string } & BroadcastAppendBulkBody): Promise<AppendBulkResult>`
   Uses [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types

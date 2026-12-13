@@ -82,13 +82,13 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet'])
 
     const hits = answer({ items: [{ claimSetId: '12', tag: { code: 'abc' }, range: null, group: null }], nextCursor: null })
-    assert.deepEqual(await partners.resolveTags('p1', { uid: '04A1B2C3D4E5F6' }), hits)
+    assert.deepEqual(await partners.resolveTags({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), hits)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?uid=04A1B2C3D4E5F6'])
-    await partners.resolveTags('p1', { code: '012abc' })
+    await partners.resolveTags({ partnerId: 'p1', code: '012abc' })
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?code=012abc'])
 
     const attempts = answer({ items: [{ id: 'e1', error_code: 'WRITE_FAILED' }], nextCursor: null })
-    assert.deepEqual(await partners.tagAttempts('p1', '04A1B2C3D4E5F6'), attempts)
+    assert.deepEqual(await partners.tagAttempts({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), attempts)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/attempts?uid=04A1B2C3D4E5F6'])
   })
 
@@ -112,13 +112,13 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('secrets: a collection\'s and an app\'s own come back as items', async () => {
     const all = answer({ items: [{ ref: 'sec_1', name: 'API key', purpose: 'integration', hint: '…1a2b' }], nextCursor: null })
-    assert.deepEqual(await secrets.list('c1', { purpose: 'integration' }), all)
+    assert.deepEqual(await secrets.list({ collectionId: 'c1', purpose: 'integration' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/secrets?purpose=integration'])
-    await secrets.list('c1')
+    await secrets.list({ collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/secrets'])
 
     const own = answer({ items: [{ ref: 'shop-api-key', hint: '••••1234' }], nextCursor: null })
-    assert.deepEqual(await secrets.listOwn('c1', { appId: 'shop' }), own)
+    assert.deepEqual(await secrets.listOwn({ collectionId: 'c1', appId: 'shop' }), own)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/app/shop/secrets'])
   })
 
@@ -157,7 +157,7 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('user app data: a person\'s items for an app', async () => {
     const beds = answer({ items: [{ id: 'bed-1', name: 'Vegetables' }], nextCursor: null })
-    assert.deepEqual(await userAppData.list('garden-planner'), beds)
+    assert.deepEqual(await userAppData.list({ appId: 'garden-planner' }), beds)
     assert.deepEqual(call(), ['GET', '/public/auth/app/garden-planner/data'])
   })
 })

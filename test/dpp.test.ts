@@ -43,7 +43,7 @@ describe('dpp', () => {
     assert.deepEqual(call(), ['PUT', `${A}/registry/acc`, ids])
     await dpp.registry.check('c1', 'acc')
     assert.deepEqual(call(), ['POST', `${A}/registry/acc/check`, {}])
-    await dpp.registry.enrolPractice('c1')
+    await dpp.registry.enrolPractice({ collectionId: 'c1' })
     assert.deepEqual(call(), ['POST', `${A}/registry/practice/enrol`, {}])
   })
 
@@ -86,7 +86,7 @@ describe('dpp', () => {
     assert.equal((await dpp.tasks.refresh('c1', 'acc', 't1')).status, 'COMPLETED')
     assert.deepEqual(call(), ['POST', `${A}/registry/acc/tasks/t1/refresh`, {}])
     reply = { items: [{ productGroup: 'BATTERIES' }], nextCursor: null }
-    assert.equal((await dpp.groups('c1')).items[0].productGroup, 'BATTERIES')
+    assert.equal((await dpp.groups({ collectionId: 'c1' })).items[0].productGroup, 'BATTERIES')
     assert.deepEqual(call(), ['GET', `${A}/groups`, undefined])
     reply = { uniqueProductIdentifier: 'https://smartlinks.app/api/v1/public/dpp/c1/x1' }
     await dpp.read('c1', 'x1', { version: 2 })

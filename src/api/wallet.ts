@@ -59,7 +59,9 @@ export namespace walletPasses {
   }
 
   /** Which wallets are switched on (admin). */
-  export async function status(collectionId: string): Promise<{ ok: true; google: boolean; apple: boolean }> {
+  export async function status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }> {
+    checkArgs("walletPasses.status({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request(`${adm(collectionId)}/status`)
   }
 

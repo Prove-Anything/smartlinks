@@ -160,10 +160,10 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '',
     ].join('\n') })
     const out = read('src/j.ts')
-    assert.match(out, /SL\.jobs\.status\(c, id\)/)
-    assert.match(out, /jobs\.get\(c, id\)/)
-    assert.match(out, /jobs\.list\(c, \{ limit: 20 \}\)/)
-    assert.match(out, /\.enqueue\(c, \{ task: 'x' \}\)/)
+    assert.match(out, /SL\.jobs\.status\(id, \{ collectionId: c \}\)/)
+    assert.match(out, /jobs\.get\(id, \{ collectionId: c \}\)/)
+    assert.match(out, /jobs\.list\(\{ collectionId: c, limit: 20 \}\)/)
+    assert.match(out, /\.enqueue\(\{ collectionId: c, task: 'x' \}\)/)
     assert.doesNotMatch(out, /enqueueAsyncJob|getAsyncJobStatus|listJobs|getJob\b/)
   })
 
@@ -479,10 +479,10 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "export async function f(c: string, p: string, a: string) {",
       "  await products.getBySerial('SN-1', { collectionId: c, productId: p })",
       "  await products.listSerials({ collectionId: c, productId: p, startIndex: 0, count: 10 })",
-      "  await tags.resolve(c, { tagIds: ['T1'] })",
-      "  await nfc.resolveTag('04A1')",
-      "  await secrets.create(c, { name: 'k', value: 'v' })",
-      "  await secrets.setValue(c, 'API_KEY', 'v')",
+      "  await tags.resolve({ collectionId: c, tagIds: ['T1'] })",
+      "  await nfc.resolveTag({ tagId: '04A1' })",
+      "  await secrets.create({ collectionId: c, name: 'k', value: 'v' })",
+      "  await secrets.setValue('API_KEY', { collectionId: c, value: 'v' })",
       "  await authKit.publicGet(a)",
       "  await app.options.list({ collectionId: c, appId: a, source: 'list:reasons' })",
       "}",

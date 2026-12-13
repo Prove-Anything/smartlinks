@@ -73,22 +73,25 @@ await userAppData.removeConfig('allergy-tracker');
 #### Multiple Keyed Data Items (Recommended)
 ```typescript
 // Get all user's garden beds
-const { items: beds } = await userAppData.list('garden-planner');
+const { items: beds } = await userAppData.list({ appId: 'garden-planner' });
 // beds: [{ id: 'bed-1', name: 'Vegetables', ... }, { id: 'bed-2', ... }]
 
 // Get specific bed
-const bed = await userAppData.get('garden-planner', 'bed-1');
+const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
 
 // Save/update a bed
-await userAppData.set('garden-planner', { 
-  id: 'bed-1', 
-  name: 'Vegetable Bed', 
-  plants: ['tomatoes', 'peppers'],
-  location: { x: 10, y: 20 }
+await userAppData.set({
+  appId: 'garden-planner',
+  item: { 
+    id: 'bed-1', 
+    name: 'Vegetable Bed', 
+    plants: ['tomatoes', 'peppers'],
+    location: { x: 10, y: 20 }
+  },
 });
 
 // Delete a bed
-await userAppData.remove('garden-planner', 'bed-1');
+await userAppData.remove('bed-1', { appId: 'garden-planner' });
 ```
 
 ### Important Notes

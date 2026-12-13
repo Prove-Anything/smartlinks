@@ -92,20 +92,23 @@ function buildAppPath(opts: AppConfigOptions, type: "config" | "data" | "dataIte
  * @example
  * ```typescript
  * // Store user's garden bed layout
- * await userAppData.set('garden-planner', {
- *   id: 'bed-1',
- *   name: 'Vegetable Bed',
- *   plants: ['tomatoes', 'peppers']
+ * await userAppData.set({
+ *   appId: 'garden-planner',
+ *   item: {
+ *     id: 'bed-1',
+ *     name: 'Vegetable Bed',
+ *     plants: ['tomatoes', 'peppers']
+ *   },
  * });
- * 
+ *
  * // Get all user's data for this app
- * const { items: beds } = await userAppData.list('garden-planner', { limit: 50 });
+ * const { items: beds } = await userAppData.list({ appId: 'garden-planner', limit: 50 });
  *
  * // Get specific item
- * const bed = await userAppData.get('garden-planner', 'bed-1');
- * 
+ * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
+ *
  * // Remove item
- * await userAppData.remove('garden-planner', 'bed-1');
+ * await userAppData.remove('bed-1', { appId: 'garden-planner' });
  * ```
  */
 export namespace userAppData {
@@ -141,7 +144,9 @@ export namespace userAppData {
    * });
    * ```
    */
-  export async function setConfig<T = any>(appId: string, config: any): Promise<T> {
+  export async function setConfig<T = any>(appId: string, params: { config: any }): Promise<T> {
+    checkArgs("userAppData.setConfig(appId, { config })", arguments, true)
+    const { config } = params
     const path = `/public/auth/app/${encodeURIComponent(appId)}`
     return post<T>(path, config)
   }
@@ -171,12 +176,14 @@ export namespace userAppData {
    *
    * @example
    * ```typescript
-   * let page = await userAppData.list('garden-planner', { limit: 50 });
+   * let page = await userAppData.list({ appId: 'garden-planner', limit: 50 });
    * // page.items: [{ id: 'bed-1', name: 'Vegetables', ... }, { id: 'bed-2', ... }]
-   * while (page.nextCursor) page = await userAppData.list('garden-planner', { limit: 50, cursor: page.nextCursor });
+   * while (page.nextCursor) page = await userAppData.list({ appId: 'garden-planner', limit: 50, cursor: page.nextCursor });
    * ```
    */
-  export async function list(appId: string, options: ListOptions = {}): Promise<ListResult<any>> {
+  export async function list(params: { appId: string } & ListOptions): Promise<ListResult<any>> {
+    checkArgs("userAppData.list({ appId, … })", arguments, false)
+    const { appId, ...options } = params
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data${listQuery(options)}`
     return request<ListResult<any>>(path)
   }
@@ -190,11 +197,13 @@ export namespace userAppData {
    * 
    * @example
    * ```typescript
-   * const bed = await userAppData.get('garden-planner', 'bed-1');
+   * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
    * // Returns: { id: 'bed-1', name: 'Vegetable Bed', plants: [...] }
    * ```
    */
-  export async function get<T = any>(appId: string, itemId: string): Promise<T> {
+  export async function get<T = any>(itemId: string, params: { appId: string }): Promise<T> {
+    checkArgs("userAppData.get(itemId, { appId })", arguments, true)
+    const { appId } = params
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`
     return request<T>(path)
   }
@@ -209,15 +218,20 @@ export namespace userAppData {
    * 
    * @example
    * ```typescript
-   * await userAppData.set('garden-planner', {
-   *   id: 'bed-1',
-   *   name: 'Vegetable Bed',
-   *   plants: ['tomatoes', 'peppers'],
-   *   location: { x: 10, y: 20 }
+   * await userAppData.set({
+   *   appId: 'garden-planner',
+   *   item: {
+   *     id: 'bed-1',
+   *     name: 'Vegetable Bed',
+   *     plants: ['tomatoes', 'peppers'],
+   *     location: { x: 10, y: 20 }
+   *   },
    * });
    * ```
    */
-  export async function set<T = any>(appId: string, item: any): Promise<T> {
+  export async function set<T = any>(params: { appId: string; item: any }): Promise<T> {
+    checkArgs("userAppData.set({ appId, item })", arguments, false)
+    const { appId, item } = params
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data`
     return post<T>(path, item)
   }
@@ -230,10 +244,12 @@ export namespace userAppData {
    * 
    * @example
    * ```typescript
-   * await userAppData.remove('garden-planner', 'bed-1');
+   * await userAppData.remove('bed-1', { appId: 'garden-planner' });
    * ```
    */
-  export async function remove(appId: string, itemId: string): Promise<Deleted> {
+  export async function remove(itemId: string, params: { appId: string }): Promise<Deleted> {
+    checkArgs("userAppData.remove(itemId, { appId })", arguments, true)
+    const { appId } = params
     const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`
     return del<Deleted>(path)
   }
@@ -665,14 +681,14 @@ export namespace appConfiguration {
    *
    * @example
    * ```typescript
-   * const cfg = await appConfiguration.getAppConfig(collectionId);
+   * const cfg = await appConfiguration.getAppConfig({ collectionId });
    * console.log(cfg.system?.features);
    * ```
    */
-  export async function getAppConfig(
-    collectionId: string,
-    options?: { force?: boolean }
+  export async function getAppConfig(params: { collectionId: string } & { force?: boolean }
   ): Promise<AppsConfigResponse> {
+    checkArgs("appConfiguration.getAppConfig({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     const key = appConfigCacheKey(collectionId)
     if (options?.force) cache.invalidate(key)
     return cache.getOrFetch<AppsConfigResponse>(
@@ -706,7 +722,7 @@ export namespace appConfiguration {
   ): Promise<boolean> {
     checkArgs("appConfiguration.isFeatureEnabled(flag, { collectionId, … })", arguments, true)
     const { collectionId, ...options } = params
-    const cfg = await getAppConfig(collectionId, options)
+    const cfg = await getAppConfig({ collectionId, ...options })
     return resolveFeature(cfg?.system, flag)
   }
 
@@ -765,7 +781,7 @@ export namespace appConfiguration {
   export async function isEnabled(key: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean> {
     checkArgs("appConfiguration.isEnabled(key, { collectionId, … })", arguments, true)
     const { collectionId, ...options } = params
-    return resolveEnabled(await getAppConfig(collectionId, options), key)
+    return resolveEnabled(await getAppConfig({ collectionId, ...options }), key)
   }
 
   /** Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load. */

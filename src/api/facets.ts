@@ -185,12 +185,13 @@ export namespace facets {
    *
    * @example
    * ```typescript
-   * const { items } = await facets.namespaces('coll_123') // items: string[]
+   * const { items } = await facets.namespaces({ collectionId: 'coll_123' }) // items: string[]
    * ```
    */
-  export async function namespaces(
-    collectionId: string
+  export async function namespaces(params: { collectionId: string }
   ): Promise<FacetNamespaceListResponse> {
+    checkArgs("facets.namespaces({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/namespaces`
     return request<FacetNamespaceListResponse>(path)
   }
@@ -274,12 +275,13 @@ export namespace facets {
    *
    * @example
    * ```typescript
-   * const { items } = await facets.publicNamespaces('coll_123') // items: string[]
+   * const { items } = await facets.publicNamespaces({ collectionId: 'coll_123' }) // items: string[]
    * ```
    */
-  export async function publicNamespaces(
-    collectionId: string
+  export async function publicNamespaces(params: { collectionId: string }
   ): Promise<FacetNamespaceListResponse> {
+    checkArgs("facets.publicNamespaces({ collectionId })", arguments, false)
+    const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/namespaces`
     return request<FacetNamespaceListResponse>(path)
   }

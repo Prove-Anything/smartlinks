@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post } from "../http";
 import { Partner, PartnerClaimSet, CreatePartnerClaimSetRequest, PartnerTagHit, ClientErrorEvent } from "../types";
 import type { ListResult, ListOptions } from "../types/list";
@@ -45,12 +46,16 @@ export namespace partners {
   }
 
   /** One of the partner's claim sets. */
-  export async function getClaimSet(partnerId: string, claimSetId: string): Promise<PartnerClaimSet> {
+  export async function getClaimSet(claimSetId: string, params: { partnerId: string }): Promise<PartnerClaimSet> {
+    checkArgs("partners.getClaimSet(claimSetId, { partnerId })", arguments, true)
+    const { partnerId } = params
     return request<PartnerClaimSet>(`/admin/partner/${encodeURIComponent(partnerId)}/claimSet/${encodeURIComponent(claimSetId)}`)
   }
 
   /** A new claim set for the partner, on one of its tap domains (owners and admins). */
-  export async function createClaimSet(partnerId: string, params: CreatePartnerClaimSetRequest): Promise<PartnerClaimSet> {
+  export async function createClaimSet(named: { partnerId: string } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet> {
+    checkArgs("partners.createClaimSet({ partnerId, … })", arguments, false)
+    const { partnerId, ...params } = named
     return post<PartnerClaimSet>(`/admin/partner/${encodeURIComponent(partnerId)}/claimSet`, params)
   }
 
@@ -62,10 +67,12 @@ export namespace partners {
    *
    * @example
    * ```typescript
-   * const { items: hits } = await partners.resolveTags(partnerId, { uid: '04A1B2C3D4E5F6' })
+   * const { items: hits } = await partners.resolveTags({ partnerId, uid: '04A1B2C3D4E5F6' })
    * ```
    */
-  export async function resolveTags(partnerId: string, query: { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>> {
+  export async function resolveTags(params: { partnerId: string } & { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>> {
+    checkArgs("partners.resolveTags({ partnerId, … })", arguments, false)
+    const { partnerId, ...query } = params
     return request<ListResult<PartnerTagHit>>(`/admin/partner/${encodeURIComponent(partnerId)}/tags/lookup${listQuery(query)}`)
   }
 
@@ -77,10 +84,12 @@ export namespace partners {
    *
    * @example
    * ```typescript
-   * const { items: attempts } = await partners.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 })
+   * const { items: attempts } = await partners.tagAttempts({ partnerId, uid: '04A1B2C3D4E5F6', limit: 20 })
    * ```
    */
-  export async function tagAttempts(partnerId: string, uid: string, options: ListOptions = {}): Promise<ListResult<ClientErrorEvent>> {
+  export async function tagAttempts(params: { partnerId: string; uid: string } & ListOptions): Promise<ListResult<ClientErrorEvent>> {
+    checkArgs("partners.tagAttempts({ partnerId, uid, … })", arguments, false)
+    const { partnerId, uid, ...options } = params
     return request<ListResult<ClientErrorEvent>>(`/admin/partner/${encodeURIComponent(partnerId)}/tags/attempts${listQuery({ uid, ...options })}`)
   }
 }

@@ -315,6 +315,8 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     // Already the new shape.
     if (shape.own && args.length === 2 && objectArg(args[1]) === true) return
     if (!shape.own && args.length === 1 && objectArg(args[0]) === true) return
+    // A change the script can't make safely (a field inside an object changes meaning): a person writes it.
+    if (shape.mechanical === false) return hand(shape.note || 'The script can\'t move its arguments safely.')
     if (objectArg(args[0]) === true) return hand('Its first argument is an object, which is neither shape.')
     // A trailing flag that the table drops (an admin flag on a call that has one route) isn't moved either.
     const gone = new Set([dropped])

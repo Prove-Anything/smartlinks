@@ -10,18 +10,18 @@ User-specific app data storage.
 - `userAppData.getConfig`: Get user's config blob for an app.
   `getConfig<T = any>(appId: string): Promise<T>`
 - `userAppData.setConfig`: Set user's config blob for an app.
-  `setConfig<T = any>(appId: string, config: any): Promise<T>`
+  `setConfig<T = any>(appId: string, params: { config: any }): Promise<T>`
 - `userAppData.removeConfig`: Delete user's config blob for an app.
   `removeConfig(appId: string): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `userAppData.list`: List the user's data items for an app, a page at a time.
-  `list(appId: string, options: ListOptions = {}): Promise<ListResult<any>>`
+  `list(params: { appId: string } & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userAppData.get`: Get a specific user data item by ID.
-  `get<T = any>(appId: string, itemId: string): Promise<T>`
+  `get<T = any>(itemId: string, params: { appId: string }): Promise<T>`
 - `userAppData.set`: Create or update a user data item.
-  `set<T = any>(appId: string, item: any): Promise<T>`
+  `set<T = any>(params: { appId: string; item: any }): Promise<T>`
 - `userAppData.remove`: Delete a user data item by ID.
-  `remove(appId: string, itemId: string): Promise<Deleted>`
+  `remove(itemId: string, params: { appId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 

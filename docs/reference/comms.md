@@ -8,54 +8,54 @@ Communications namespace for sending notifications and managing user communicati
 ## Functions
 
 - `comms.getPushVapidPublicKey`: Public: Get VAPID public key used for Web Push subscriptions.
-  `getPushVapidPublicKey(collectionId: string): Promise<import("../types/comms").PushVapidResponse>`
+  `getPushVapidPublicKey(params: { collectionId: string }): Promise<import("../types/comms").PushVapidResponse>`
 - `comms.registerPush`: Public: Register a Web Push subscription under unified comms.
-  `registerPush(collectionId: string, body: import("../types/comms").RegisterPushMethodRequest): Promise<import("../types/comms").PushSubscribeResponse>`
+  `registerPush(params: { collectionId: string } & import("../types/comms").RegisterPushMethodRequest): Promise<import("../types/comms").PushSubscribeResponse>`
 - `comms.getSettings`: Admin: Get current comms settings for a collection.
-  `getSettings(collectionId: string, opts: { includeSecret?: boolean } = {}): Promise<import("../types/comms").CommsSettingsGetResponse>`
+  `getSettings(params: { collectionId: string } & { includeSecret?: boolean }): Promise<import("../types/comms").CommsSettingsGetResponse>`
 - `comms.updateSettings`: Admin: Patch comms settings for a collection.
-  `updateSettings(collectionId: string, body: import("../types/comms").CommsSettingsPatchBody): Promise<import("../types/comms").CommsSettingsGetResponse>`
+  `updateSettings(params: { collectionId: string } & import("../types/comms").CommsSettingsPatchBody): Promise<import("../types/comms").CommsSettingsGetResponse>`
 - `comms.getPublicTopics`: Public: Fetch configured topics for a collection.
-  `getPublicTopics(collectionId: string): Promise<import("../types/comms").CommsPublicTopicsResponse>`
+  `getPublicTopics(params: { collectionId: string }): Promise<import("../types/comms").CommsPublicTopicsResponse>`
 - `comms.unsubscribe`: Public: Unsubscribe a contact from a category or channel.
-  `unsubscribe(collectionId: string, query: import("../types/comms").UnsubscribeQuery): Promise<import("../types/comms").UnsubscribeResponse>`
+  `unsubscribe(params: { collectionId: string } & import("../types/comms").UnsubscribeQuery): Promise<import("../types/comms").UnsubscribeResponse>`
 - `comms.signup`: Public: sign an email address up for topics (a newsletter, updates) — works signed out.
-  `signup(collectionId: string, body: import("../types/comms").CommsSignupRequest): Promise<import("../types/comms").CommsSignupResponse>`
+  `signup(params: { collectionId: string } & import("../types/comms").CommsSignupRequest): Promise<import("../types/comms").CommsSignupResponse>`
 - `comms.upsertConsent`: Public: Upsert default consent for a contact.
-  `upsertConsent(collectionId: string, body: import("../types/comms").CommsConsentUpsertRequest): Promise<{ ok: true }>`
+  `upsertConsent(params: { collectionId: string } & import("../types/comms").CommsConsentUpsertRequest): Promise<{ ok: true }>`
 - `comms.upsertPreferences`: Public: Upsert preferences for a specific subject (or default if subject omitted).
-  `upsertPreferences(collectionId: string, body: import("../types/comms").CommsPreferencesUpsertRequest): Promise<{ ok: true }>`
+  `upsertPreferences(params: { collectionId: string } & import("../types/comms").CommsPreferencesUpsertRequest): Promise<{ ok: true }>`
 - `comms.subscribe`: Public: Subscribe/unsubscribe contact to a subject.
-  `subscribe(collectionId: string, body: import("../types/comms").CommsSubscribeRequest): Promise<import("../types/comms").CommsSubscribeResponse>`
+  `subscribe(params: { collectionId: string } & import("../types/comms").CommsSubscribeRequest): Promise<import("../types/comms").CommsSubscribeResponse>`
 - `comms.checkSubscription`: Public: Check subscription status for a subject.
-  `checkSubscription(collectionId: string, query: import("../types/comms").CommsSubscriptionCheckQuery): Promise<import("../types/comms").CommsSubscriptionCheckResponse>`
+  `checkSubscription(params: { collectionId: string } & import("../types/comms").CommsSubscriptionCheckQuery): Promise<import("../types/comms").CommsSubscriptionCheckResponse>`
 - `comms.listMethods`: Public: List registered contact methods.
-  `listMethods(collectionId: string, query: import("../types/comms").CommsListMethodsQuery): Promise<import("../types/comms").CommsListMethodsResponse>`
+  `listMethods(params: { collectionId: string } & import("../types/comms").CommsListMethodsQuery): Promise<import("../types/comms").CommsListMethodsResponse>`
 - `comms.registerEmail`: Public: Register email method for a contact.
-  `registerEmail(collectionId: string, body: import("../types/comms").RegisterEmailMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
+  `registerEmail(params: { collectionId: string } & import("../types/comms").RegisterEmailMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
 - `comms.registerSms`: Public: Register SMS method for a contact.
-  `registerSms(collectionId: string, body: import("../types/comms").RegisterSmsMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
+  `registerSms(params: { collectionId: string } & import("../types/comms").RegisterSmsMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
 - `comms.resolveSubscriptions`: Public: Resolve contacts for a subject with identity hints.
-  `resolveSubscriptions(collectionId: string, body: import("../types/comms").SubscriptionsResolveRequest): Promise<import("../types/comms").SubscriptionsResolveResponse>`
+  `resolveSubscriptions(params: { collectionId: string } & import("../types/comms").SubscriptionsResolveRequest): Promise<import("../types/comms").SubscriptionsResolveResponse>`
 - `comms.queryByUser`: Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body).
-  `queryByUser(collectionId: string, body: CommsQueryByUser = {}): Promise<ListResult<CommunicationEvent>>`
+  `queryByUser(params: { collectionId: string } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>`
   Uses [ListResult](shared-types.md#listresult).
 - `comms.queryRecipientIds`: Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body).
-  `queryRecipientIds(collectionId: string, body: CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>`
+  `queryRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>`
   Uses [ListResult](shared-types.md#listresult).
 - `comms.queryRecipientsWithoutInteraction`: Analytics: the recipients of a broadcast or journey who did NOT then do an interaction.
-  `queryRecipientsWithoutInteraction(collectionId: string, body: CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>`
+  `queryRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>`
   Uses [ListResult](shared-types.md#listresult).
 - `comms.queryRecipientsWithInteraction`: Analytics: the recipients of a broadcast or journey who then did an interaction.
-  `queryRecipientsWithInteraction(collectionId: string, body: CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
+  `queryRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
   Uses [ListResult](shared-types.md#listresult).
 - `comms.sendTransactional`: Send a single transactional message to one contact using a template.
-  `sendTransactional(collectionId: string, body: TransactionalSendRequest): Promise<TransactionalSendResult>`
+  `sendTransactional(params: { collectionId: string } & TransactionalSendRequest): Promise<TransactionalSendResult>`
 - `comms.logCommunicationEvent`: Logging: Append a single communication event.
-  `logCommunicationEvent(collectionId: string, body: LogCommunicationEventBody): Promise<AppendResult>`
+  `logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventBody): Promise<AppendResult>`
   Uses [AppendResult](shared-types.md#appendresult).
 - `comms.logBulkCommunicationEvents`: Logging: Append many communication events for a list of IDs.
-  `logBulkCommunicationEvents(collectionId: string, body: LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any })): Promise<AppendBulkResult>`
+  `logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))): Promise<AppendBulkResult>`
   Uses [AppendBulkResult](shared-types.md#appendbulkresult).
 
 ## Types

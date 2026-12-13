@@ -16,13 +16,13 @@ An *asset* is a proof; its *asset type* is the proof's product. Design note: pro
 import * as SL from '@proveanything/smartlinks'
 
 // What was scanned: the address on the tag (or { claimSetId, code })
-const tag = await SL.tagCodes.resolve(collectionId, { url: 'https://atag.co/4fK2qPx' })
+const tag = await SL.tagCodes.resolve({ collectionId, url: 'https://atag.co/4fK2qPx' })
 // → { claimSetId, code, url, computed: true, tagType: 'qr', status: 'free' }
 
-await SL.tagCodes.attach(collectionId, { url, productId: 'bed-sb755', proofId: 'bed14' })
+await SL.tagCodes.attach({ collectionId, url, productId: 'bed-sb755', proofId: 'bed14' })
 // → { …, status: 'attached', productId: 'bed-sb755', proofId: 'bed14' }
 
-await SL.tagCodes.detach(collectionId, { url })
+await SL.tagCodes.detach({ collectionId, url })
 // → { …, status: 'free', proofId: null }
 ```
 
@@ -64,16 +64,16 @@ The same three calls take an RFID or NFC chip by its id (`tagId`), or whatever a
 is read as a claim code, anything else as a chip id):
 
 ```ts
-await SL.tagCodes.resolve(collectionId, { scan: 'E28011700000020F1E2D3C4B' })
+await SL.tagCodes.resolve({ collectionId, scan: 'E28011700000020F1E2D3C4B' })
 // → { kind: 'chip', tagId, tagType: 'chip', status: 'free', on: null }
 ```
 
 A tag goes on **an item** or **a container** (it's the label on a box, a bag, a shelf, a cask), never both:
 
 ```ts
-await SL.tagCodes.attach(collectionId, { url, productId, proofId })            // on an item
-await SL.tagCodes.attach(collectionId, { tagId, containerId })                 // the label on an existing container
-await SL.tagCodes.attach(collectionId, { url, container: { name: 'Box 12', parentContainerId: storeRoomId } })  // a new box
+await SL.tagCodes.attach({ collectionId, url, productId, proofId })            // on an item
+await SL.tagCodes.attach({ collectionId, tagId, containerId })                 // the label on an existing container
+await SL.tagCodes.attach({ collectionId, url, container: { name: 'Box 12', parentContainerId: storeRoomId } })  // a new box
 ```
 
 `on` says what a tag is on: `{ type: 'item', productId, proofId }`, `{ type: 'container', containerId, name }`, or
@@ -84,7 +84,7 @@ where the tag is); a claim code's in its own row.
 ## Moving things
 
 ```ts
-await SL.places.move(collectionId, { to: vanId, items: [{ productId, proofId }, { containerId: boxId }], note: 'Acme job' })
+await SL.places.move({ collectionId, to: vanId, items: [{ productId, proofId }, { containerId: boxId }], note: 'Acme job' })
 // → { moved: [...], unchanged: [...], refused: [...] }
 ```
 

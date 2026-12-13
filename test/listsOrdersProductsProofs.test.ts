@@ -80,16 +80,16 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('interactions: types page by limit and cursor; event queries return items', async () => {
     const page = answer({ items: [{ id: 't1', appId: 'my-app' }], nextCursor: 'next-1' })
-    assert.deepEqual(await interactions.list('c1', { appId: 'my-app', limit: 100 }), page)
+    assert.deepEqual(await interactions.list({ collectionId: 'c1', appId: 'my-app', limit: 100 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/interactions/?appId=my-app&limit=100'])
-    await interactions.publicList('c1', { cursor: 'next-1' })
+    await interactions.publicList({ collectionId: 'c1', cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/interactions/?cursor=next-1'])
 
     const events = answer({ items: [{ interactionId: 't1', outcome: 'entered' }], nextCursor: null })
-    assert.deepEqual(await interactions.query('c1', { appId: 'my-app', limit: 500 }), events)
+    assert.deepEqual(await interactions.query({ collectionId: 'c1', appId: 'my-app', limit: 500 }), events)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/interactions/query'])
     assert.deepEqual(last().body, { appId: 'my-app', limit: 500 })
-    assert.deepEqual(await interactions.publicMyInteractions('c1', { appId: 'my-app' }), events)
+    assert.deepEqual(await interactions.publicMyInteractions({ collectionId: 'c1', body: { appId: 'my-app' } }), events)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/interactions/by-user'])
   })
 
@@ -103,7 +103,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
       const cursor = new URL(String(url)).searchParams.get('cursor')
       return new Response(JSON.stringify(pages[cursor || 'first']), { status: 200, headers: { 'content-type': 'application/json' } })
     }
-    const type = await interactions.ensureType('c1', { appId: 'my-app', key: 'vote' })
+    const type = await interactions.ensureType({ collectionId: 'c1', appId: 'my-app', key: 'vote' })
     assert.equal(type.id, 'b')
     assert.equal(calls.length, 2)
     assert.match(calls[0].url, /\?appId=my-app&limit=200$/)
@@ -113,17 +113,17 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('jobs and journeys page by limit and cursor', async () => {
     const page = answer({ items: [{ id: 7, task: 'send', status: 'errored' }], nextCursor: 'next-1' })
-    assert.deepEqual(await jobs.list('c1', { state: 'errored', limit: 50 }), page)
+    assert.deepEqual(await jobs.list({ collectionId: 'c1', state: 'errored', limit: 50 }), page)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/jobs?state=errored&limit=50'])
-    await jobs.list('c1', { cursor: 'next-1' })
+    await jobs.list({ collectionId: 'c1', cursor: 'next-1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/jobs?cursor=next-1'])
 
     const list = answer({ items: [{ id: 'j1', name: 'Welcome' }], nextCursor: null })
-    assert.deepEqual(await journeys.list('c1', { active: true, limit: 20, cursor: 'next-2' }), list)
+    assert.deepEqual(await journeys.list({ collectionId: 'c1', active: true, limit: 20, cursor: 'next-2' }), list)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/journeys/?active=true&limit=20&cursor=next-2'])
 
     const ids = answer({ items: ['ct1', 'ct2'], nextCursor: null })
-    assert.deepEqual(await journeysAnalytics.recipients('c1', 'j1', 's1', { status: 'entered', limit: 1000 }), ids)
+    assert.deepEqual(await journeysAnalytics.recipients({ collectionId: 'c1', journeyId: 'j1', stepId: 's1', status: 'entered', limit: 1000 }), ids)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/journeys.analytics/j1/steps/s1/recipients'])
     assert.deepEqual(last().body, { status: 'entered', limit: 1000 })
   })
@@ -145,11 +145,11 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
 
   test('location search and nfc tag lookup return items', async () => {
     const places = answer({ items: [{ locationId: 'l1', name: 'Islay' }], nextCursor: null })
-    assert.deepEqual(await locations.search('c1', { q: 'islay', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'desc' }] }), places)
+    assert.deepEqual(await locations.search({ collectionId: 'c1', q: 'islay', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'desc' }] }), places)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/location/search?q=islay&countryCode=GB&limit=10&orderBy=countryName%3Adesc'])
 
     const codes = answer({ items: [{ id: 'code1', tagId: '04A1', claimSetId: 'cs1' }], nextCursor: null })
-    assert.deepEqual(await nfc.resolveTag('04A1'), codes)
+    assert.deepEqual(await nfc.resolveTag({ tagId: '04A1' }), codes)
     assert.deepEqual(call(), ['GET', '/public/nfc/findByTag/04A1'])
   })
 

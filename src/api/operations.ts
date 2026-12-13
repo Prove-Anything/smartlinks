@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post } from "../http"
 import type { OperationsAdmin, OperationStep, WorkOrdersApi, StockApi, BomsApi, MadeFromApi } from "../types/operations"
 
@@ -29,7 +30,7 @@ export namespace operations {
    *
    * @example
    * ```typescript
-   * const ops = operations.admin('coll_123', { appId: 'production' })
+   * const ops = operations.admin({ collectionId: 'coll_123', appId: 'production' })
    *
    * const caps = await ops.stock.position({ productId: 'brass-cap', horizonDays: 90 })
    * caps.onHand.available      // 400
@@ -39,7 +40,9 @@ export namespace operations {
    * await ops.workOrders.setStatus('19264', 'on-hold', { reason: 'Waiting for caps' })
    * ```
    */
-  export function admin(collectionId: string, opts: { appId?: string } = {}): OperationsAdmin {
+  export function admin(params: { collectionId: string } & { appId?: string }): OperationsAdmin {
+    checkArgs("operations.admin({ collectionId, … })", arguments, false)
+    const { collectionId, ...opts } = params
     const qs = opts.appId ? `?appId=${encodeURIComponent(opts.appId)}` : ''
     const group = <T>(name: keyof typeof GROUPS): T =>
       Object.fromEntries(GROUPS[name].map((method) => [method, (...args: any[]) => post<any>(`${base(collectionId)}/${name}/${method}${qs}`, { args })])) as T
@@ -53,7 +56,9 @@ export namespace operations {
   }
 
   /** What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`. */
-  export async function describe(collectionId: string): Promise<{ groups: Record<string, string[]> }> {
+  export async function describe(params: { collectionId: string }): Promise<{ groups: Record<string, string[]> }> {
+    checkArgs("operations.describe({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<{ groups: Record<string, string[]> }>(base(collectionId))
   }
 }

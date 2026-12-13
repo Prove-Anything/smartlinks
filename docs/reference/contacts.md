@@ -33,11 +33,11 @@
 - `contacts.publicUpsert`
   `publicUpsert(params: { collectionId: string } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>`
 - `contacts.publicGetMine`
-  `publicGetMine(collectionId: string): Promise<PublicGetMyContactResponse>`
+  `publicGetMine(params: { collectionId: string }): Promise<PublicGetMyContactResponse>`
 - `contacts.publicUpdateMine`
-  `publicUpdateMine(collectionId: string, data: ContactPatch): Promise<PublicUpdateMyContactResponse>`
+  `publicUpdateMine(params: { collectionId: string } & ContactPatch): Promise<PublicUpdateMyContactResponse>`
 - `contacts.publicGetSchema`: Public: Get the contact schema for a collection.
-  `publicGetSchema(collectionId: string): Promise<ContactSchemaResponse>`
+  `publicGetSchema(params: { collectionId: string }): Promise<ContactSchemaResponse>`
 - `contacts.erase`
   `erase(contactId: string, params: { collectionId: string }): Promise<ContactResponse>`
 - `contacts.listDuplicates`: Admin: pairs of contacts that look like one person.

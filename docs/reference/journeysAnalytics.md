@@ -6,12 +6,12 @@
 ## Functions
 
 - `journeysAnalytics.stats`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/stats Computes journey stats over a time window; outcome defaults to 'success'.
-  `stats(collectionId: string, journeyId: string, body: JourneyStatsRequest = {}): Promise<JourneyStatsResponse>`
+  `stats(journeyId: string, params: { collectionId: string } & JourneyStatsRequest): Promise<JourneyStatsResponse>`
 - `journeysAnalytics.recipients`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the body).
-  `recipients(collectionId: string, journeyId: string, stepId: string, body: JourneyStepRecipientsRequest = {}): Promise<ListResult<string>>`
+  `recipients(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsRequest): Promise<ListResult<string>>`
   Uses [ListResult](shared-types.md#listresult).
 - `journeysAnalytics.funnelReport`: POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report Computes conversion, counts, and avg time across mapped steps in a period.
-  `funnelReport(collectionId: string, journeyId: string, body: JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>`
+  `funnelReport(journeyId: string, params: { collectionId: string } & JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>`
 
 ## Types
 

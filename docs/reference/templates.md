@@ -6,33 +6,33 @@
 ## Functions
 
 - `templates.list`: The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000).
-  `list(collectionId: string, options: ListOptions = {}): Promise<ListResult<Template>>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ListResult<Template>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `templates.get`
-  `get(collectionId: string, templateId: string): Promise<Template>`
+  `get(templateId: string, params: { collectionId: string }): Promise<Template>`
 - `templates.create`
-  `create(collectionId: string, data: TemplateInput): Promise<Template>`
+  `create(params: { collectionId: string } & TemplateInput): Promise<Template>`
 - `templates.update`
-  `update(collectionId: string, templateId: string, data: TemplateUpdate): Promise<Template>`
+  `update(templateId: string, params: { collectionId: string } & TemplateUpdate): Promise<Template>`
 - `templates.remove`
-  `remove(collectionId: string, templateId: string): Promise<Deleted>`
+  `remove(templateId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `templates.uploadAsset`
-  `uploadAsset(collectionId: string, templateId: string, file: File | Blob): Promise<{ url: string }>`
+  `uploadAsset(templateId: string, params: { collectionId: string; file: File | Blob }): Promise<{ url: string }>`
 - `templates.listAllowed`: The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000).
-  `listAllowed(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>>`
+  `listAllowed(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplatePublic>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `templates.publicGet`
-  `publicGet(collectionId: string, templateId: string): Promise<TemplatePublic>`
+  `publicGet(templateId: string, params: { collectionId: string }): Promise<TemplatePublic>`
 - `templates.getGlobal`
   `getGlobal(templateId: string): Promise<TemplatePublic>`
 - `templates.listAllowedGlobal`: The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000).
-  `listAllowedGlobal(collectionId: string, options: ListOptions = {}): Promise<ListResult<TemplatePublic>>`
+  `listAllowedGlobal(params: { collectionId: string } & ListOptions): Promise<ListResult<TemplatePublic>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `templates.render`
-  `render(collectionId: string, templateId: string, body: TemplateRenderRequest): Promise<TemplateRenderResponse>`
+  `render(templateId: string, params: { collectionId: string } & TemplateRenderRequest): Promise<TemplateRenderResponse>`
 - `templates.renderSource`
-  `renderSource(collectionId: string, body: TemplateRenderSourceRequest): Promise<TemplateRenderSourceResponse>`
+  `renderSource(params: { collectionId: string } & TemplateRenderSourceRequest): Promise<TemplateRenderSourceResponse>`
 
 ## Types
 

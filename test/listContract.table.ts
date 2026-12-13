@@ -34,11 +34,11 @@ export const SAMPLE = { C, DAY, END }
 
 export const ROWS: Row[] = [
   // ── jobs.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'jobs.list', call: (o) => SL.jobs.list(C, o), opts: { from: DAY, to: END } },
+  { name: 'jobs.list', call: (o) => SL.jobs.list({ ...o, collectionId: C }), opts: { from: DAY, to: END } },
 
   // ── comms.ts: two recipient lists that are not in the upgrade table's list entries (they were renamed) ──
-  { name: 'comms.queryRecipientsWithInteraction', call: (o) => SL.comms.queryRecipientsWithInteraction(C, { broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
-  { name: 'comms.queryRecipientsWithoutInteraction', call: (o) => SL.comms.queryRecipientsWithoutInteraction(C, { broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.queryRecipientsWithInteraction', call: (o) => SL.comms.queryRecipientsWithInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.queryRecipientsWithoutInteraction', call: (o) => SL.comms.queryRecipientsWithoutInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
 
   ...ROWS_A,
   ...ROWS_B,

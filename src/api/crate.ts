@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http"
 import {
   Crate,
@@ -30,27 +31,29 @@ export namespace crates {
    * @example
    * ```typescript
    * // Get first page
-   * const page1 = await crates.list('coll_123', { limit: 100 })
+   * const page1 = await crates.list({ collectionId: 'coll_123', limit: 100 })
    * console.log(`Found ${page1.items.length} crates`)
    *
    * // Get next page
    * if (page1.nextCursor) {
-   *   const page2 = await crates.list('coll_123', {
+   *   const page2 = await crates.list({
+   *     collectionId: 'coll_123',
    *     limit: 100,
    *     cursor: page1.nextCursor
    *   })
    * }
    *
    * // Include soft-deleted crates
-   * const withDeleted = await crates.list('coll_123', {
+   * const withDeleted = await crates.list({
+   *   collectionId: 'coll_123',
    *   includeDeleted: true
    * })
    * ```
    */
-  export async function list(
-    collectionId: string,
-    params?: ListCratesRequest
+  export async function list(named: { collectionId: string } & ListCratesRequest
   ): Promise<ListResult<Crate>> {
+    checkArgs("crates.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const query = listQuery({
       limit: params?.limit || undefined,
       cursor: params?.cursor,
@@ -70,14 +73,14 @@ export namespace crates {
    * 
    * @example
    * ```typescript
-   * const crate = await crates.get('coll_123', 'crate_abc123')
+   * const crate = await crates.get('crate_abc123', { collectionId: 'coll_123' })
    * console.log(`Crate has ${crate.items?.length ?? 0} items`)
    * ```
    */
-  export async function get(
-    collectionId: string,
-    crateId: string
+  export async function get(crateId: string, params: { collectionId: string }
   ): Promise<GetCrateResponse> {
+    checkArgs("crates.get(crateId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
     return request<GetCrateResponse>(path)
   }
@@ -92,7 +95,8 @@ export namespace crates {
    * 
    * @example
    * ```typescript
-   * const newCrate = await crates.create('coll_123', {
+   * const newCrate = await crates.create({
+   *   collectionId: 'coll_123',
    *   items: [
    *     {
    *       id: 'tag_001',
@@ -105,10 +109,10 @@ export namespace crates {
    * console.log(`Created crate ${newCrate.id}`)
    * ```
    */
-  export async function create(
-    collectionId: string,
-    data: CreateCrateRequest
+  export async function create(params: { collectionId: string } & CreateCrateRequest
   ): Promise<CreateCrateResponse> {
+    checkArgs("crates.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate`
     return post<CreateCrateResponse>(path, data)
   }
@@ -124,18 +128,18 @@ export namespace crates {
    * 
    * @example
    * ```typescript
-   * const updated = await crates.update('coll_123', 'crate_abc123', {
+   * const updated = await crates.update('crate_abc123', {
+   *   collectionId: 'coll_123',
    *   items: [
    *     { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' }
    *   ]
    * })
    * ```
    */
-  export async function update(
-    collectionId: string,
-    crateId: string,
-    data: UpdateCrateRequest
+  export async function update(crateId: string, params: { collectionId: string } & UpdateCrateRequest
   ): Promise<UpdateCrateResponse> {
+    checkArgs("crates.update(crateId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
     return put<UpdateCrateResponse>(path, data)
   }
@@ -151,13 +155,13 @@ export namespace crates {
    * 
    * @example
    * ```typescript
-   * await crates.remove('coll_123', 'crate_abc123')
+   * await crates.remove('crate_abc123', { collectionId: 'coll_123' })
    * ```
    */
-  export async function remove(
-    collectionId: string,
-    crateId: string
+  export async function remove(crateId: string, params: { collectionId: string }
   ): Promise<Deleted> {
+    checkArgs("crates.remove(crateId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`
     return del<Deleted>(path)
   }

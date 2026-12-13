@@ -20,7 +20,8 @@ const ANON_ID_KEY = '_pa_anon_id'
  * ```ts
  * import { utils } from '@proveanything/smartlinks'
  *
- * const response = await interactions.submitPublicEvent(collectionId, {
+ * const response = await interactions.submitPublicEvent({
+ *   collectionId,
  *   appId: 'my-app',
  *   interactionId: 'nps-score',
  *   outcome: '9',

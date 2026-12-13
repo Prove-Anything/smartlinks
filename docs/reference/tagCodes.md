@@ -8,11 +8,11 @@ Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attach
 ## Functions
 
 - `tagCodes.resolve`: What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
-  `resolve(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>`
+  `resolve(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
 - `tagCodes.attach`: Put a tag on an asset: its asset type (productId) and the asset itself (proofId).
-  `attach(collectionId: string, params: TagCodeAttachRequest): Promise<TagCodeState>`
+  `attach(named: { collectionId: string } & TagCodeAttachRequest): Promise<TagCodeState>`
 - `tagCodes.detach`: Take a tag off its asset.
-  `detach(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>`
+  `detach(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
 
 ## Types
 

@@ -261,7 +261,9 @@ export namespace integrations {
    * Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health
    * The flows are in `items` (always whole: no `limit` or `cursor`), with `summary` beside them.
    */
-  export async function getHealth(collectionId: string): Promise<IntegrationHealth> {
+  export async function getHealth(params: { collectionId: string }): Promise<IntegrationHealth> {
+    checkArgs("integrations.getHealth({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<IntegrationHealth>(`/admin/collection/${enc(collectionId)}/integrations/health`)
   }
 
@@ -303,7 +305,7 @@ export namespace integrations {
   // --- Connectors (docs/connectors.md) ------------------------------------
   // Connector apps installed on the collection: their declared contract, the installation's
   // non-secret settings, and which secrets are set. Secrets themselves go through
-  // `secrets.setValue(collectionId, name, value, { appId })` for the connector's appId.
+  // `secrets.setValue(name, { collectionId, value, appId })` for the connector's appId.
 
   const connectorsBase = (collectionId: string) =>
     `/admin/collection/${enc(collectionId)}/integrations/connectors`

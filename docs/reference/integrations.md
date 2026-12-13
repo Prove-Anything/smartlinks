@@ -47,7 +47,7 @@
 - `integrations.retryFailed`: Retry failed / dead records now (all of them when `ids` is omitted).
   `retryFailed(flowId: string, params: { collectionId: string; ids?: string[] }): Promise<{ retrying: number }>`
 - `integrations.getHealth`: Every flow at a glance: paused?, running?, last 24h, backlog.
-  `getHealth(collectionId: string): Promise<IntegrationHealth>`
+  `getHealth(params: { collectionId: string }): Promise<IntegrationHealth>`
 - `integrations.getFlowHealth`: One flow's health.
   `getFlowHealth(flowId: string, params: { collectionId: string }): Promise<FlowHealth>`
 - `integrations.getProductLineage`: Where a product's data came from (the provider record, when it was fetched and imported, by which run, with the current mapping or an older one) and where it went (each outbound flow's last delivery).

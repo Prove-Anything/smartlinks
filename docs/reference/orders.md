@@ -32,7 +32,7 @@ Order Management API Group scanned tags, proofs, or serial numbers into orders w
   `query(params: { collectionId: string } & QueryOrdersRequest): Promise<ListResult<Order>>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.reports`: Get reports and aggregations for orders.
-  `reports(collectionId: string, params?: ReportsParams): Promise<ReportsResponse>`
+  `reports(named: { collectionId: string } & ReportsParams): Promise<ReportsResponse>`
 - `orders.getAnalytics`: Get comprehensive scan analytics for all tags in an order.
   `getAnalytics(orderId: string, params: { collectionId: string }): Promise<OrderAnalyticsResponse>`
 - `orders.listTimeline`: Get chronological timeline of all scan events for an order's tags.
@@ -42,9 +42,9 @@ Order Management API Group scanned tags, proofs, or serial numbers into orders w
   `listLocationHistory(named: { collectionId: string; orderId: string } & LocationRequest): Promise<ListResult<LocationScan> & { orderRef: string; orderId: string }>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.getBulkAnalytics`: Get analytics summary for multiple orders at once.
-  `getBulkAnalytics(collectionId: string, data: BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>`
+  `getBulkAnalytics(params: { collectionId: string } & BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>`
 - `orders.getCollectionSummary`: Get collection-wide analytics summary across all orders.
-  `getCollectionSummary(collectionId: string, params?: SummaryRequest): Promise<CollectionSummaryResponse>`
+  `getCollectionSummary(named: { collectionId: string } & SummaryRequest): Promise<CollectionSummaryResponse>`
 
 ## Types
 

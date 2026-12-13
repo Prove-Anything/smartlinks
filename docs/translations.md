@@ -68,7 +68,8 @@ console.log(response.items.map((item) => item.translatedText))
 Use `lookup(...)` if you want the SDK to stay close to the backend contract.
 
 ```ts
-const response = await translations.lookup('collection-123', {
+const response = await translations.lookup({
+  collectionId: 'collection-123',
   targetLanguage: 'de',
   text: 'Claim your item',
 })
@@ -79,7 +80,8 @@ console.log(response.items[0].translatedText)
 ### Batch Lookup
 
 ```ts
-const response = await translations.lookup('collection-123', {
+const response = await translations.lookup({
+  collectionId: 'collection-123',
   targetLanguage: 'es',
   sourceLanguage: 'en',
   mode: 'cache-fill',
@@ -316,7 +318,8 @@ The namespace also exposes basic admin translation management.
 ### List
 
 ```ts
-const page = await translations.list('collection-123', {
+const page = await translations.list({
+  collectionId: 'collection-123',
   targetLanguage: 'fr',
   q: 'authenticity',
   limit: 20,
@@ -325,20 +328,21 @@ const page = await translations.list('collection-123', {
 
 // The next page: pass nextCursor back as cursor (null = that was the last page).
 if (page.nextCursor) {
-  await translations.list('collection-123', { targetLanguage: 'fr', q: 'authenticity', limit: 20, cursor: page.nextCursor })
+  await translations.list({ collectionId: 'collection-123', targetLanguage: 'fr', q: 'authenticity', limit: 20, cursor: page.nextCursor })
 }
 ```
 
 ### Get One
 
 ```ts
-const record = await translations.get('collection-123', 'translation-id')
+const record = await translations.get('translation-id', { collectionId: 'collection-123' })
 ```
 
 ### Update One
 
 ```ts
-const updated = await translations.update('collection-123', 'translation-id', {
+const updated = await translations.update('translation-id', {
+  collectionId: 'collection-123',
   translatedText: 'Bienvenue sur la page produit',
   isOverride: true,
   quality: 'human',
@@ -348,10 +352,10 @@ const updated = await translations.update('collection-123', 'translation-id', {
 ### Summary, places and reset (Studio's Translations screen)
 
 ```ts
-await translations.summary(collectionId)            // { languages: [{ language, total, edited }] }
-await translations.places(collectionId, 'de')       // { items: [{ contextKey, total, edited }], nextCursor, count }: 50 a page
-await translations.update(collectionId, id, { translatedText: 'Zum Warenkorb' }) // a person's edit: kept, never overwritten
-await translations.reset(collectionId, id)          // put a fresh machine translation back
+await translations.summary({ collectionId })            // { languages: [{ language, total, edited }] }
+await translations.places({ collectionId, targetLanguage: 'de' })       // { items: [{ contextKey, total, edited }], nextCursor, count }: 50 a page
+await translations.update(id, { collectionId, translatedText: 'Zum Warenkorb' }) // a person's edit: kept, never overwritten
+await translations.reset(id, { collectionId })          // put a fresh machine translation back
 ```
 
 ### Corrections reach returning visitors
@@ -369,7 +373,8 @@ pharmaceutical company whose leaflets must use regulatory wording. They apply to
 translation for that collection; existing translations are not changed.
 
 ```ts
-await translations.setRules(collectionId, {
+await translations.setRules({
+  collectionId,
   guidance: 'Patient information for prescription medicines. Formal register.',
   languages: { de: { guidance: 'Address the reader with Sie.' } },
   terms: [
@@ -377,8 +382,8 @@ await translations.setRules(collectionId, {
     { source: 'Lumora', keep: true, note: 'brand name' },   // never translated
   ],
 })
-await translations.rules(collectionId)                         // what is saved, with its version
-await translations.list(collectionId, { targetLanguage: 'de', termIssues: true }) // translations missing a required term
+await translations.rules({ collectionId })                         // what is saved, with its version
+await translations.list({ collectionId, targetLanguage: 'de', termIssues: true }) // translations missing a required term
 ```
 
 Only the terms a text mentions are sent with it. After translating, each result is checked: if the

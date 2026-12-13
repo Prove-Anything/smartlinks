@@ -6,12 +6,12 @@
 ## Functions
 
 - `adminCards.list`: The collection's dashboard: every card, in display order, with its cached payload and how fresh it is (`state`).
-  `list(collectionId: string): Promise<AdminCardsResponse>`
+  `list(params: { collectionId: string }): Promise<AdminCardsResponse>`
 - `adminCards.refresh`: Recompute one card now (the card's "refresh" button).
-  `refresh(collectionId: string, appId: string, cardId: string): Promise<AdminCard>`
+  `refresh(cardId: string, params: { collectionId: string; appId: string }): Promise<AdminCard>`
   Uses [AdminCard](shared-types.md#admincard).
 - `adminCards.setLayout`: Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it.
-  `setLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout>`
+  `setLayout(params: { collectionId: string } & StudioHomeLayout): Promise<StudioHomeLayout>`
 
 ## Types
 

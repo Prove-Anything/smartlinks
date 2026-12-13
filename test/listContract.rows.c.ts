@@ -9,7 +9,7 @@ const END = '2026-11-30T00:00:00Z'
 
 export const ROWS_C: Row[] = [
   // ── adminCards.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'adminCards.list', whole: true, call: () => SL.adminCards.list(C) },
+  { name: 'adminCards.list', whole: true, call: () => SL.adminCards.list({ collectionId: C }) },
 
   // ── ai.ts ──────────────────────────────────────────────────────────────────────────────────────
   { name: 'ai.agent.listTools', whole: true, call: () => SL.ai.agent.listTools(C, { allowCapabilities: 'read', only: 'knowledge.search' }) },
@@ -18,14 +18,14 @@ export const ROWS_C: Row[] = [
   { name: 'ai.public.sessions.list', call: (o) => SL.ai.public.sessions.list(C, { appId: 'a1', ...o }) },
 
   // ── dpp.ts ─────────────────────────────────────────────────────────────────────────────────────
-  { name: 'dpp.groups', whole: true, call: () => SL.dpp.groups(C) },
+  { name: 'dpp.groups', whole: true, call: () => SL.dpp.groups({ collectionId: C }) },
   { name: 'dpp.passports.list', call: (o) => SL.dpp.passports.list(C, { productId: 'p1', status: 'active', ...o }) },
   { name: 'dpp.passports.versions', call: (o) => SL.dpp.passports.versions(C, 'x1', o) },
   { name: 'dpp.registry.list', whole: true, call: () => SL.dpp.registry.list(C) },
   { name: 'dpp.tasks.list', call: (o) => SL.dpp.tasks.list(C, 'acc', o) },
 
   // ── files.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'files.list', call: (o) => SL.files.list(C, { origin: 'fetched', appId: 'a1', ...o }) },
+  { name: 'files.list', call: (o) => SL.files.list({ collectionId: C, origin: 'fetched', appId: 'a1', ...o }) },
 
   // ── functions.ts ─────────────────────────────────────────────────────────────
   // One route for an app's functions, one for a named release channel, one (older) for every app's.
@@ -34,7 +34,7 @@ export const ROWS_C: Row[] = [
   { name: 'functions.list (no app)', whole: true, call: () => { const was = getAppContext(); setAppContext(undefined); return SL.functions.list(C).finally(() => setAppContext(was)) } },
 
   // ── integrations.ts ────────────────────────────────────────────────────────────────────────────
-  { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth(C) },
+  { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth({ collectionId: C }) },
   { name: 'integrations.listConnectorActions', whole: true, call: () => SL.integrations.listConnectorActions({ collectionId: C, appId: 'a1' }) },
   { name: 'integrations.listConnectors', whole: true, call: () => SL.integrations.listConnectors({ collectionId: C }) },
   { name: 'integrations.listEntityRuns', call: (o) => SL.integrations.listEntityRuns({ ...o, collectionId: C, entityId: 'p1' }) },
@@ -51,21 +51,21 @@ export const ROWS_C: Row[] = [
   { name: 'knowledge.search', call: (o) => SL.knowledge.search({ collectionId: C, sets: ['manuals'], ...o }), opts: { q: 'descale' } },
 
   // ── location.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'locations.search', call: (o) => SL.locations.search(C, { countryCode: 'GB', ...o }), opts: { q: 'islay', orderBy: [{ countryName: 'desc' }] } },
+  { name: 'locations.search', call: (o) => SL.locations.search({ collectionId: C, countryCode: 'GB', ...o }), opts: { q: 'islay', orderBy: [{ countryName: 'desc' }] } },
 
   // ── partner.ts ─────────────────────────────────────────────────────────────────────────────────
   { name: 'partners.claimSets', call: (o) => SL.partners.claimSets('p1', o) },
   { name: 'partners.list', call: (o) => SL.partners.list(o) },
-  { name: 'partners.resolveTags', whole: true, call: () => SL.partners.resolveTags('p1', { uid: '04A1B2C3D4E5F6' }) },
-  { name: 'partners.tagAttempts', call: (o) => SL.partners.tagAttempts('p1', '04A1B2C3D4E5F6', o) },
+  { name: 'partners.resolveTags', whole: true, call: () => SL.partners.resolveTags({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }) },
+  { name: 'partners.tagAttempts', call: (o) => SL.partners.tagAttempts({ ...o, partnerId: 'p1', uid: '04A1B2C3D4E5F6' }) },
 
   // ── payments.ts ──────────────────────────────────────────────────────────────
-  { name: 'payments.admin.intents', call: (o) => SL.payments.admin.intents(C, { appId: 'a1', ...o }), opts: { from: DAY } },
+  { name: 'payments.admin.intents', call: (o) => SL.payments.admin.intents({ collectionId: C, appId: 'a1', ...o }), opts: { from: DAY } },
 
   // ── secrets.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'secrets.list', whole: true, call: () => SL.secrets.list(C, { purpose: 'integration' }) },
-  { name: 'secrets.listOwn', whole: true, call: () => SL.secrets.listOwn(C, { appId: 'a1' }) },
+  { name: 'secrets.list', whole: true, call: () => SL.secrets.list({ collectionId: C, purpose: 'integration' }) },
+  { name: 'secrets.listOwn', whole: true, call: () => SL.secrets.listOwn({ collectionId: C, appId: 'a1' }) },
 
   // ── serviceAccounts.ts ─────────────────────────────────────────────────────────────────────────
-  { name: 'serviceAccounts.list', call: (o) => SL.serviceAccounts.list(C, o) },
+  { name: 'serviceAccounts.list', call: (o) => SL.serviceAccounts.list({ ...o, collectionId: C }) },
 ]

@@ -257,7 +257,8 @@ const { items: records, nextCursor } = await attestations.list({
 #### Time-series summary
 
 ```typescript
-const { summary } = await attestations.summary('coll_123', {
+const { summary } = await attestations.summary({
+  collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
   attestationType: 'temperature',
@@ -272,7 +273,8 @@ const { summary } = await attestations.summary('coll_123', {
 Returns one entry per `attestationType` — the most recent record for each type:
 
 ```typescript
-const { latest } = await attestations.latest('coll_123', {
+const { latest } = await attestations.latest({
+  collectionId: 'coll_123',
   subjectType: 'container',
   subjectId:   'fridge-uuid',
 })
@@ -283,7 +285,8 @@ const { latest } = await attestations.latest('coll_123', {
 #### Verify hash chain
 
 ```typescript
-const result = await attestations.verify('coll_123', {
+const result = await attestations.verify({
+  collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
   attestationType: 'temperature',
@@ -298,7 +301,8 @@ if (!result.valid) {
 Aggregates attestations across an **entire container subtree** (BFS traversal from a root container):
 
 ```typescript
-const { summary, subjectCount } = await attestations.treeSummary('coll_123', {
+const { summary, subjectCount } = await attestations.treeSummary({
+  collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',
   valueField:      'celsius',
@@ -311,7 +315,8 @@ console.log(`Aggregated over ${subjectCount} subjects`)
 #### Tree latest snapshot
 
 ```typescript
-const { latest, subjectCount } = await attestations.treeLatest('coll_123', {
+const { latest, subjectCount } = await attestations.treeLatest({
+  collectionId: 'coll_123',
   subjectId:    'warehouse-uuid',
   includeItems: true,
 })
@@ -333,7 +338,8 @@ const { items: records, nextCursor, audience } = await attestations.publicList({
 #### Time-series summary (always public)
 
 ```typescript
-const { summary } = await attestations.publicSummary('coll_123', {
+const { summary } = await attestations.publicSummary({
+  collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
   attestationType: 'temperature',
@@ -344,7 +350,8 @@ const { summary } = await attestations.publicSummary('coll_123', {
 #### Latest snapshot
 
 ```typescript
-const { latest, audience } = await attestations.publicLatest('coll_123', {
+const { latest, audience } = await attestations.publicLatest({
+  collectionId: 'coll_123',
   subjectType: 'container',
   subjectId:   'cask-uuid',
 })
@@ -353,13 +360,15 @@ const { latest, audience } = await attestations.publicLatest('coll_123', {
 #### Tree variants
 
 ```typescript
-const { summary, subjectCount } = await attestations.publicTreeSummary('coll_123', {
+const { summary, subjectCount } = await attestations.publicTreeSummary({
+  collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',
   groupBy:         'day',
 })
 
-const { latest } = await attestations.publicTreeLatest('coll_123', {
+const { latest } = await attestations.publicTreeLatest({
+  collectionId: 'coll_123',
   subjectId: 'warehouse-uuid',
 })
 ```
@@ -522,7 +531,8 @@ SHA-256(subjectType + subjectId + attestationType + recordedAt + JSON(value) + p
 The tree endpoints enable queries like *"what was the average temperature inside the warehouse (and all sub-containers and their items) over the last 7 days?"*:
 
 ```typescript
-const { summary } = await attestations.publicTreeSummary('coll_123', {
+const { summary } = await attestations.publicTreeSummary({
+  collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',
   valueField:      'celsius',

@@ -8,34 +8,34 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
 ## Functions
 
 - `tags.create`: Create a single tag mapping (admin).
-  `create(collectionId: string, data: CreateTagRequest): Promise<CreateTagResponse>`
+  `create(params: { collectionId: string } & CreateTagRequest): Promise<CreateTagResponse>`
 - `tags.createBatch`: Batch-create tags (admin).
-  `createBatch(collectionId: string, data: BatchCreateTagRequest): Promise<BatchCreateResult>`
+  `createBatch(params: { collectionId: string } & BatchCreateTagRequest): Promise<BatchCreateResult>`
 - `tags.get`: Get a single tag by `tagId` (admin).
-  `get(collectionId: string, tagId: string): Promise<GetTagResponse>`
+  `get(tagId: string, params: { collectionId: string }): Promise<GetTagResponse>`
 - `tags.update`: Update a tag (admin).
-  `update(collectionId: string, tagId: string, data: UpdateTagRequest): Promise<UpdateTagResponse>`
+  `update(tagId: string, params: { collectionId: string } & UpdateTagRequest): Promise<UpdateTagResponse>`
 - `tags.remove`: Delete a tag (admin).
-  `remove(collectionId: string, tagId: string): Promise<Deleted>`
+  `remove(tagId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `tags.list`: List tags with optional filters, a page at a time (admin).
-  `list(collectionId: string, params?: ListTagsRequest): Promise<ListResult<Tag>>`
+  `list(named: { collectionId: string } & ListTagsRequest): Promise<ListResult<Tag>>`
   Uses [ListResult](shared-types.md#listresult).
 - `tags.byRef`: Reverse lookup — find all tags linked to a given object (admin).
-  `byRef(collectionId: string, params: ReverseTagLookupParams): Promise<ListResult<Tag>>`
+  `byRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ListResult<Tag>>`
   Uses [ListResult](shared-types.md#listresult).
 - `tags.resolveTag`: Global tag resolve — returns `{ tagId, collectionId }` only.
-  `resolveTag(tagId: string): Promise<TagIndexEntry>`
+  `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
 - `tags.publicGetByCollection`: Single tag lookup with optional embedded data (public).
-  `publicGetByCollection(collectionId: string, tagId: string, embed?: string): Promise<PublicGetTagResponse>`
+  `publicGetByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResponse>`
 - `tags.resolve`: Batch tag lookup via POST (public).
-  `resolve(collectionId: string, data: LookupTagsRequest): Promise<TagLookupResponse>`
+  `resolve(params: { collectionId: string } & LookupTagsRequest): Promise<TagLookupResponse>`
 - `tags.resolveQuery`: Batch tag lookup via GET (public).
-  `resolveQuery(collectionId: string, params: LookupTagsQueryRequest): Promise<TagLookupResponse>`
+  `resolveQuery(named: { collectionId: string } & LookupTagsQueryRequest): Promise<TagLookupResponse>`
 - `tags.publicByRef`: Reverse lookup by ref via GET (public).
-  `publicByRef(collectionId: string, params: ReverseTagLookupParams): Promise<ByRefResponse>`
+  `publicByRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ByRefResponse>`
 - `tags.publicByRefPost`: Reverse lookup by ref via POST (public).
-  `publicByRefPost(collectionId: string, data: ByRefRequest): Promise<ByRefResponse>`
+  `publicByRefPost(params: { collectionId: string } & ByRefRequest): Promise<ByRefResponse>`
 
 ## Types
 

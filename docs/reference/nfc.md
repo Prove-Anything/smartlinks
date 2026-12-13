@@ -10,7 +10,7 @@
 - `nfc.validate`: Validate an NFC tag payload (public).
   `validate(data: NfcValidateRequest): Promise<NfcValidateResponse>`
 - `nfc.resolveTag`: Lookup a tag by its ID (public): every code that tag is known as, a page at a time.
-  `resolveTag(tagId: string): Promise<ListResult<NfcTagInfo>>`
+  `resolveTag(params: { tagId: string }): Promise<ListResult<NfcTagInfo>>`
   Uses [ListResult](shared-types.md#listresult).
 
 ## Types

@@ -33,14 +33,15 @@ describe('interactions.ensureType', () => {
       { id: 'aaaa', appId: 'my-app', data: { interactionType: 'signup' } },
       { id: 'bbbb', appId: 'my-app', data: { interactionType: 'vote' } },
     ]
-    const t = await interactions.ensureType('c1', { appId: 'my-app', key: 'vote' })
+    const t = await interactions.ensureType({ collectionId: 'c1', appId: 'my-app', key: 'vote' })
     assert.equal(t.id, 'bbbb')
     assert.equal(calls.filter((c) => c.method === 'POST').length, 0)
     assert.match(calls[0].url, /\/admin\/collection\/c1\/interactions\/\?.*appId=my-app/)
   })
 
   test('creates it otherwise — key goes in data.interactionType, and no id is sent', async () => {
-    const t = await interactions.ensureType('c1', {
+    const t = await interactions.ensureType({
+      collectionId: 'c1',
       appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true }, display: { title: 'Vote' },
     })
     assert.equal(t.id, '52bab6fa-d868-4616-9342-6731b0f332b2')
@@ -51,6 +52,6 @@ describe('interactions.ensureType', () => {
   })
 
   test('appId and key are required', async () => {
-    await assert.rejects(interactions.ensureType('c1', { appId: '', key: 'vote' }), /appId and key are required/)
+    await assert.rejects(interactions.ensureType({ collectionId: 'c1', appId: '', key: 'vote' }), /appId and key are required/)
   })
 })

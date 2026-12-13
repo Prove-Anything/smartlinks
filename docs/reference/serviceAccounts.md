@@ -6,33 +6,23 @@
 ## Functions
 
 - `serviceAccounts.list`: The service accounts that work on this collection — its own (`home: true`, with `alsoOn`) and other collections' (`home: false`, with `homeCollection`) — never their keys, and the access levels that can be given (`access
-  `list(collectionId: string, options: ListOptions = {}): Promise<ServiceAccountList>`
+  `list(params: { collectionId: string } & ListOptions): Promise<ServiceAccountList>`
   Uses [ListOptions](shared-types.md#listoptions).
 - `serviceAccounts.create`: Make a service account → `{ serviceAccount, key }`.
-  `create(collectionId: string, input: CreateServiceAccountInput): Promise<CreateServiceAccountResult>`
+  `create(params: { collectionId: string } & CreateServiceAccountInput): Promise<CreateServiceAccountResult>`
 - `serviceAccounts.update`: Rename it (home collection only) and/or change its access on this collection.
-  `update(collectionId: string, id: string, input: UpdateServiceAccountInput): Promise<ServiceAccount>`
+  `update(id: string, params: { collectionId: string } & UpdateServiceAccountInput): Promise<ServiceAccount>`
 - `serviceAccounts.newKey`: Give it a new key → `{ key }` (shown once; home collection only); the old key stops working within a minute.
-  `newKey(collectionId: string, id: string): Promise<ServiceAccountKeyResult>`
+  `newKey(id: string, params: { collectionId: string }): Promise<ServiceAccountKeyResult>`
 - `serviceAccounts.addTo`: Let it work on another collection too, or change its access there.
-  `addTo(collectionId: string, id: string, input: AddServiceAccountToCollectionInput): Promise<ServiceAccount>`
+  `addTo(id: string, params: { collectionId: string; otherCollectionId: string; access: ServiceAccountAccess }): Promise<ServiceAccount>`
 - `serviceAccounts.removeFrom`: Stop it working on `otherCollectionId` (call on its home collection).
-  `removeFrom(collectionId: string, id: string, otherCollectionId: string): Promise<{ ok: true }>`
+  `removeFrom(id: string, params: { collectionId: string; otherCollectionId: string }): Promise<{ ok: true }>`
 - `serviceAccounts.remove`: On its home collection: delete it — its key stops working and its access is removed everywhere.
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types
-
-### AddServiceAccountToCollectionInput
-Let a service account work on another collection too (or change its access there).
-
-```ts
-interface AddServiceAccountToCollectionInput {
-    collectionId: string;
-    access: ServiceAccountAccess;
-}
-```
 
 ### CreateServiceAccountInput
 

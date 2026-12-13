@@ -121,9 +121,9 @@ Namespace containing helper functions for the new AuthKit API.
 - `authKit.invite`: Invite someone to be a member of a site with its own logins (admin).
   `invite(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>`
 - `authKit.schema`: Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
-  `schema(collectionId: string): Promise<AuthKitSchema>`
+  `schema(params: { collectionId: string }): Promise<AuthKitSchema>`
 - `authKit.setup`: Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ON
-  `setup(collectionId: string, body: AuthKitSetupRequest = {}): Promise<AuthKitSetupResponse>`
+  `setup(params: { collectionId: string } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>`
 - `authKit.settings`: What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
   `settings(authKitId: string, params: { collectionId: string }): Promise<AuthKitSettingsResponse>`
 - `authKit.redirectDomains`: Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the ca

@@ -1,3 +1,4 @@
+import { checkArgs } from "../args"
 import { request, post, put, del } from "../http";
 import type { ListResult, ListOptions } from "../types/list";
 import type { Form } from "../types/form";
@@ -14,7 +15,9 @@ export namespace forms {
    * @param formId – The form identifier
    * @param admin – If true, use admin endpoint; otherwise, use public
    */
-  export async function get<T = any>(collectionId: string, formId: string): Promise<Form<T>> {
+  export async function get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>> {
+    checkArgs("forms.get(formId, { collectionId })", arguments, true)
+    const { collectionId } = params
     return _get<T>(false, collectionId, formId)
   }
 
@@ -34,11 +37,13 @@ export namespace forms {
    *
    * @example
    * ```typescript
-   * let page = await forms.list(collectionId, true, { limit: 100 })
-   * while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
+   * let page = await forms.admin.list({ collectionId, limit: 100 })
+   * while (page.nextCursor) page = await forms.admin.list({ collectionId, limit: 100, cursor: page.nextCursor })
    * ```
    */
-  export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
+  export async function list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>> {
+    checkArgs("forms.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     return _list(false, collectionId, options)
   }
 
@@ -54,7 +59,9 @@ export namespace forms {
    * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
    *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
    */
-  export async function create<T = any>(collectionId: string, data: T): Promise<Form<T>> {
+  export async function create<T = any>(params: { collectionId: string } & T): Promise<Form<T>> {
+    checkArgs("forms.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
     return post<Form<T>>(path, data);
   }
@@ -66,7 +73,9 @@ export namespace forms {
    * @param data – The keys to change: each one replaces what is stored under it (a nested object is
    *   replaced whole). An id that does not exist yet makes a new form with that id.
    */
-  export async function update<T = any>(collectionId: string, formId: string, data: Partial<T>): Promise<Form<T>> {
+  export async function update<T = any>(formId: string, params: { collectionId: string } & Partial<T>): Promise<Form<T>> {
+    checkArgs("forms.update(formId, { collectionId, … })", arguments, true)
+    const { collectionId, ...data } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
     return put<Form<T>>(path, data);
   }
@@ -76,7 +85,9 @@ export namespace forms {
    * @param collectionId – The collection identifier
    * @param formId – The form identifier
    */
-  export async function remove(collectionId: string, formId: string): Promise<Deleted> {
+  export async function remove(formId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("forms.remove(formId, { collectionId })", arguments, true)
+    const { collectionId } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
     return del<Deleted>(path);
   }
@@ -87,12 +98,16 @@ export namespace forms {
    */
   export namespace admin {
     /** {@link forms.get} through the admin route. */
-    export async function get<T = any>(collectionId: string, formId: string): Promise<Form<T>> {
+    export async function get<T = any>(formId: string, params: { collectionId: string }): Promise<Form<T>> {
+    checkArgs("forms.admin.get(formId, { collectionId })", arguments, true)
+    const { collectionId } = params
       return _get<T>(true, collectionId, formId)
     }
 
     /** {@link forms.list} through the admin route. */
-    export async function list(collectionId: string, options: ListOptions = {}): Promise<ListResult<any>> {
+    export async function list(params: { collectionId: string } & ListOptions): Promise<ListResult<any>> {
+    checkArgs("forms.admin.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
       return _list(true, collectionId, options)
     }
   }

@@ -388,7 +388,8 @@ Top-level scalar metadata values are the most query-friendly today. You can filt
 Promoted fields such as `visitorId`, `referrerHost`, `pageId`, `entryType`, and `scanMethod` should be sent and queried as top-level fields, not inside `metadata`.
 
 ```typescript
-const grouped = await analytics.admin.breakdown('demo-collection', {
+const grouped = await analytics.admin.breakdown({
+  collectionId: 'demo-collection',
   source: 'tag',
   dimension: 'metadata',
   metadataKey: 'group',
@@ -410,12 +411,13 @@ POST /api/v1/admin/collection/:collectionId/analytics/...
 
 These are the easiest starting point if you are building dashboards similar to the older analytics app.
 
-#### `analytics.admin.web(collectionId, body)`
+#### `analytics.admin.web({ collectionId, ...body })`
 
 Returns page-view oriented dashboard data.
 
 ```typescript
-const dashboard = await analytics.admin.web('demo-collection', {
+const dashboard = await analytics.admin.web({
+  collectionId: 'demo-collection',
   startDate: '2026-03-01T00:00:00Z',
   endDate: '2026-03-31T23:59:59Z',
   productId: 'product_1',
@@ -425,12 +427,13 @@ console.log(dashboard.metrics.totalVisits)
 console.log(dashboard.charts.topPages)
 ```
 
-#### `analytics.admin.clicks(collectionId, body)`
+#### `analytics.admin.clicks({ collectionId, ...body })`
 
 Returns click-focused dashboard data.
 
 ```typescript
-const clicks = await analytics.admin.clicks('demo-collection', {
+const clicks = await analytics.admin.clicks({
+  collectionId: 'demo-collection',
   startDate: '2026-03-01T00:00:00Z',
   endDate: '2026-03-31T23:59:59Z',
 })
@@ -439,12 +442,13 @@ console.log(clicks.metrics.totalClicks)
 console.log(clicks.charts.topExternalLinks)
 ```
 
-#### `analytics.admin.tagScans(collectionId, body)`
+#### `analytics.admin.tagScans({ collectionId, ...body })`
 
 Returns tag scan dashboards, risk scoring, and suspicious activity charts.
 
 ```typescript
-const scans = await analytics.admin.tagScans('demo-collection', {
+const scans = await analytics.admin.tagScans({
+  collectionId: 'demo-collection',
   productId: 'product_1',
   startDate: '2026-03-01T00:00:00Z',
   endDate: '2026-03-31T23:59:59Z',
@@ -468,10 +472,10 @@ Example:
 
 ```typescript
 const [pages, referrers, campaigns, destinations] = await Promise.all([
-  analytics.admin.topPages('demo-collection', { limit: 10 }),
-  analytics.admin.topReferrers('demo-collection', { limit: 10 }),
-  analytics.admin.topCampaigns('demo-collection', { limit: 10 }),
-  analytics.admin.topDestinations('demo-collection', { limit: 10 }),
+  analytics.admin.topPages({ collectionId: 'demo-collection', limit: 10 }),
+  analytics.admin.topReferrers({ collectionId: 'demo-collection', limit: 10 }),
+  analytics.admin.topCampaigns({ collectionId: 'demo-collection', limit: 10 }),
+  analytics.admin.topDestinations({ collectionId: 'demo-collection', limit: 10 }),
 ])
 
 console.log(pages.rows)
@@ -480,30 +484,30 @@ console.log(campaigns.rows)
 console.log(destinations.rows)
 ```
 
-#### `analytics.admin.products(collectionId, body)`
+#### `analytics.admin.products({ collectionId, ...body })`
 
 Returns distinct product IDs across both analytics domains.
 
 ```typescript
-const products = await analytics.admin.products('demo-collection')
+const products = await analytics.admin.products({ collectionId: 'demo-collection' })
 console.log(products.products)
 ```
 
-#### `analytics.admin.qrCodes(collectionId, body)`
+#### `analytics.admin.qrCodes({ collectionId, ...body })`
 
 Returns QR/page identifiers extracted from event URLs.
 
 ```typescript
-const qrCodes = await analytics.admin.qrCodes('demo-collection')
+const qrCodes = await analytics.admin.qrCodes({ collectionId: 'demo-collection' })
 console.log(qrCodes)
 ```
 
-#### `analytics.admin.tags(collectionId, body)`
+#### `analytics.admin.tags({ collectionId, ...body })`
 
 Returns distinct tags with scan counts and active day counts.
 
 ```typescript
-const tags = await analytics.admin.tags('demo-collection')
+const tags = await analytics.admin.tags({ collectionId: 'demo-collection' })
 console.log(tags.tags)
 ```
 
@@ -516,7 +520,8 @@ Use these when you want charts, audits, or your own dashboard logic rather than 
 ### Summary
 
 ```typescript
-const summary = await analytics.admin.summary('demo-collection', {
+const summary = await analytics.admin.summary({
+  collectionId: 'demo-collection',
   source: 'events',
   eventType: 'page_view',
   from: '2026-03-01T00:00:00Z',
@@ -531,7 +536,8 @@ console.log(summary.summary.uniqueVisitors)
 ### Time series
 
 ```typescript
-const traffic = await analytics.admin.timeseries('demo-collection', {
+const traffic = await analytics.admin.timeseries({
+  collectionId: 'demo-collection',
   source: 'events',
   eventType: 'page_view',
   granularity: 'week',
@@ -546,7 +552,8 @@ const traffic = await analytics.admin.timeseries('demo-collection', {
 ### Breakdown
 
 ```typescript
-const countries = await analytics.admin.breakdown('demo-collection', {
+const countries = await analytics.admin.breakdown({
+  collectionId: 'demo-collection',
   source: 'events',
   eventType: 'page_view',
   dimension: 'country',
@@ -558,13 +565,15 @@ const countries = await analytics.admin.breakdown('demo-collection', {
 Breaking down or filtering by the new `source` *column* (web-events only) works the same way, just watch the naming: the request's own top-level `source: 'events'` is the pre-existing table selector, and it sits alongside a `sources` array that filters by the column's value. They are unrelated fields that happen to share a name.
 
 ```typescript
-const appSources = await analytics.admin.breakdown('demo-collection', {
+const appSources = await analytics.admin.breakdown({
+  collectionId: 'demo-collection',
   source: 'events',       // table selector: query web-events
   dimension: 'source',    // break down by the `source` column
   metric: 'count',
 })
 
-const portalOnly = await analytics.admin.events('demo-collection', {
+const portalOnly = await analytics.admin.events({
+  collectionId: 'demo-collection',
   source: 'events',       // table selector
   sources: ['portal'],    // column filter - single-element array for exact match
   limit: 100,
@@ -576,7 +585,8 @@ There is no singular `source` filter field for this reason - use `sources: ['por
 ### Raw events
 
 ```typescript
-const page = await analytics.admin.events('demo-collection', {
+const page = await analytics.admin.events({
+  collectionId: 'demo-collection',
   source: 'tag',
   eventType: 'scan_tag',
   from: '2026-03-01T00:00:00Z',
@@ -696,18 +706,21 @@ function trackAndNavigate(href: string) {
 ```typescript
 async function loadScanDashboard(collectionId: string) {
   const [summary, countries, suspicious] = await Promise.all([
-    analytics.admin.summary(collectionId, {
+    analytics.admin.summary({
+      collectionId,
       source: 'tag',
       eventType: 'scan_tag',
     }),
-    analytics.admin.breakdown(collectionId, {
+    analytics.admin.breakdown({
+      collectionId,
       source: 'tag',
       eventType: 'scan_tag',
       dimension: 'country',
       metric: 'count',
       limit: 10,
     }),
-    analytics.admin.tagScans(collectionId, {
+    analytics.admin.tagScans({
+      collectionId,
       startDate: '2026-03-01T00:00:00Z',
       endDate: '2026-03-31T23:59:59Z',
     }),

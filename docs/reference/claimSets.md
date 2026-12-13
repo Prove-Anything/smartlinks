@@ -26,19 +26,19 @@
   `listAssignedTags(params: { claimSetId: string; collectionId?: string } & ListOptions): Promise<ListResult<any> & Record<string, any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `claimSets.createTag`: Create a single tag inside a claim set.
-  `createTag(claimSetId: string, params: { collectionId?: string } & CreateClaimSetTagRequest = {}): Promise<CreateClaimSetTagResponse>`
+  `createTag(params: { claimSetId: string; collectionId?: string } & CreateClaimSetTagRequest): Promise<CreateClaimSetTagResponse>`
 - `claimSets.importTags`: Bulk import tags into a claim set.
   `importTags(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsRequest): Promise<ImportClaimSetTagsResponse>`
 - `claimSets.getReport`: How many times each code of a claim set has been tapped (collection-scoped): code id to its count.
   `getReport(claimSetId: string, params: { collectionId: string }): Promise<ClaimSetReport>`
 - `claimSets.getTagSummary`: The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
-  `getTagSummary(collectionId: string): Promise<ClaimSetTagSummary>`
+  `getTagSummary(params: { collectionId: string }): Promise<ClaimSetTagSummary>`
 - `claimSets.tagQuery`: The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some.
-  `tagQuery(collectionId: string, data: { productId: string }): Promise<ClaimSetTagSummary>`
+  `tagQuery(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary>`
 - `claimSets.assignClaims`: Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a run of them (`start` to `end`).
-  `assignClaims(collectionId: string, data: AssignClaimsRequest): Promise<AssignClaimsResponse>`
+  `assignClaims(params: { collectionId: string } & AssignClaimsRequest): Promise<AssignClaimsResponse>`
 - `claimSets.updateClaimData`: Save values on codes (collection-scoped).
-  `updateClaimData(collectionId: string, data: UpdateClaimDataRequest): Promise<UpdateClaimDataResponse>`
+  `updateClaimData(params: { collectionId: string } & UpdateClaimDataRequest): Promise<UpdateClaimDataResponse>`
 
 ### claimSets.ranges
 

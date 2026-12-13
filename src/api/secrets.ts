@@ -14,6 +14,7 @@
 //
 // Endpoints: /admin/collection/:collectionId/app/:appId/secrets, /admin/collection/:collectionId/secrets
 
+import { checkArgs } from "../args"
 import { request, post, put as put_, del, getAppContext } from "../http"
 import type {
   SecretMeta,
@@ -54,7 +55,9 @@ export namespace secrets {
    * from your admin screen as a collection admin. Write-only: returns `{ ref: name, hint }`, never
    * the value. PUT /app/:appId/secrets/:name
    */
-  export async function setValue(collectionId: string, name: string, value: string, opts: AppSecretOptions = {}): Promise<SetSecretResult> {
+  export async function setValue(name: string, params: { collectionId: string; value: string } & AppSecretOptions): Promise<SetSecretResult> {
+    checkArgs("secrets.setValue(name, { collectionId, value, … })", arguments, true)
+    const { collectionId, value, ...opts } = params
     return put_<SetSecretResult>(`${appBase(collectionId, opts)}/${enc(name)}`, { value })
   }
 
@@ -65,16 +68,20 @@ export namespace secrets {
    *
    * @example
    * ```typescript
-   * const { items } = await secrets.listOwn('coll_123')
+   * const { items } = await secrets.listOwn({ collectionId: 'coll_123' })
    * // items: [{ ref: 'shop-api-key', hint: '••••1234', ... }]
    * ```
    */
-  export async function listOwn(collectionId: string, opts: AppSecretOptions = {}): Promise<ListResult<SecretMeta>> {
+  export async function listOwn(params: { collectionId: string } & AppSecretOptions): Promise<ListResult<SecretMeta>> {
+    checkArgs("secrets.listOwn({ collectionId, … })", arguments, false)
+    const { collectionId, ...opts } = params
     return request<ListResult<SecretMeta>>(appBase(collectionId, opts))
   }
 
   /** Delete this app's secret `name`. DELETE /app/:appId/secrets/:name */
-  export async function removeOwn(collectionId: string, name: string, opts: AppSecretOptions = {}): Promise<Deleted> {
+  export async function removeOwn(name: string, params: { collectionId: string } & AppSecretOptions): Promise<Deleted> {
+    checkArgs("secrets.removeOwn(name, { collectionId, … })", arguments, true)
+    const { collectionId, ...opts } = params
     return del<Deleted>(`${appBase(collectionId, opts)}/${enc(name)}`)
   }
 
@@ -85,10 +92,12 @@ export namespace secrets {
    *
    * @example
    * ```typescript
-   * const { items } = await secrets.list('coll_123', { purpose: 'integration' })
+   * const { items } = await secrets.list({ collectionId: 'coll_123', purpose: 'integration' })
    * ```
    */
-  export async function list(collectionId: string, query: ListSecretsQuery = {}): Promise<ListResult<SecretMeta>> {
+  export async function list(params: { collectionId: string } & ListSecretsQuery): Promise<ListResult<SecretMeta>> {
+    checkArgs("secrets.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
     return request<ListResult<SecretMeta>>(`${base(collectionId)}${encodeQuery(query as any)}`)
   }
 
@@ -96,22 +105,30 @@ export namespace secrets {
    * Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a
    * flow. For a secret your app's server functions read by name, use `put` instead.
    */
-  export async function create(collectionId: string, input: SetSecretInput): Promise<SetSecretResult> {
+  export async function create(params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult> {
+    checkArgs("secrets.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...input } = params
     return post<SetSecretResult>(base(collectionId), input)
   }
 
   /** Metadata for one secret (never the value). GET /secrets/:ref */
-  export async function get(collectionId: string, ref: string): Promise<SecretMeta> {
+  export async function get(ref: string, params: { collectionId: string }): Promise<SecretMeta> {
+    checkArgs("secrets.get(ref, { collectionId })", arguments, true)
+    const { collectionId } = params
     return request<SecretMeta>(`${base(collectionId)}/${enc(ref)}`)
   }
 
   /** Rotate/update a secret's value (and optionally name/purpose). PUT /secrets/:ref → { ref, hint } */
-  export async function rotate(collectionId: string, ref: string, input: SetSecretInput): Promise<SetSecretResult> {
+  export async function rotate(ref: string, params: { collectionId: string } & SetSecretInput): Promise<SetSecretResult> {
+    checkArgs("secrets.rotate(ref, { collectionId, … })", arguments, true)
+    const { collectionId, ...input } = params
     return put_<SetSecretResult>(`${base(collectionId)}/${enc(ref)}`, input)
   }
 
   /** Soft-delete a secret. DELETE /secrets/:ref */
-  export async function remove(collectionId: string, ref: string): Promise<Deleted> {
+  export async function remove(ref: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("secrets.remove(ref, { collectionId })", arguments, true)
+    const { collectionId } = params
     return del<Deleted>(`${base(collectionId)}/${enc(ref)}`)
   }
 }

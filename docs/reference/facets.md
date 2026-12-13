@@ -32,7 +32,7 @@ Facet management and aggregation endpoints.
 - `facets.query`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`.
   `query(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
 - `facets.namespaces`: The facet namespaces in use (admin).
-  `namespaces(collectionId: string): Promise<FacetNamespaceListResponse>`
+  `namespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
 - `facets.publicList`: The collection's facets (public).
   `publicList(named: { collectionId: string } & PublicFacetListParams): Promise<FacetListResponse>`
 - `facets.publicGet`
@@ -45,7 +45,7 @@ Facet management and aggregation endpoints.
 - `facets.publicQuery`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`.
   `publicQuery(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
 - `facets.publicNamespaces`: The facet namespaces in use (public).
-  `publicNamespaces(collectionId: string): Promise<FacetNamespaceListResponse>`
+  `publicNamespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
 
 ## Types
 

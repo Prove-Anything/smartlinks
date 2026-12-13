@@ -12,7 +12,7 @@
 - `translations.normalizeText`
   `normalizeText(text: string, options?: TranslationHashOptions): string`
 - `translations.lookup`
-  `lookup(collectionId: string, body: TranslationLookupRequest): Promise<TranslationLookupResponse>`
+  `lookup(params: { collectionId: string } & TranslationLookupRequest): Promise<TranslationLookupResponse>`
 - `translations.onActivity`: Hear when content is being translated for the first time, in this window or in any app frame it embeds.
   `onActivity(cb: (activity: TranslationActivity) => void): () => void`
 - `translations.translatingMessage`: The "translating this page" line, in the language being translated into (for a host's banner).
@@ -22,23 +22,23 @@
 - `translations.resolve`
   `resolve(collectionId: string, body: TranslationLookupRequest, options: TranslationResolveOptions = {}): Promise<ResolvedTranslationResponse>`
 - `translations.list`: Admin: the collection's stored translations, a page at a time.
-  `list(collectionId: string, params?: TranslationListParams): Promise<ListResult<TranslationRecord>>`
+  `list(named: { collectionId: string } & TranslationListParams): Promise<ListResult<TranslationRecord>>`
   Uses [ListResult](shared-types.md#listresult).
 - `translations.get`
-  `get(collectionId: string, translationId: string): Promise<TranslationRecord>`
+  `get(translationId: string, params: { collectionId: string }): Promise<TranslationRecord>`
 - `translations.update`
-  `update(collectionId: string, translationId: string, body: TranslationUpdateRequest): Promise<TranslationRecord>`
+  `update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest): Promise<TranslationRecord>`
 - `translations.summary`: Admin: how many translations exist per language, and how many a person has edited.
-  `summary(collectionId: string): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }>`
+  `summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }>`
 - `translations.places`: Admin: where translated text appears for one language (context keys), with counts.
-  `places(collectionId: string, targetLanguage: string, options: ListOptions = {}): Promise<ListResult<{ contextKey: string; total: number; edited: number }>>`
+  `places(params: { collectionId: string; targetLanguage: string } & ListOptions): Promise<ListResult<{ contextKey: string; total: number; edited: number }>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `translations.reset`: Admin: undo a person's edit with a fresh machine translation.
-  `reset(collectionId: string, translationId: string): Promise<TranslationRecord>`
+  `reset(translationId: string, params: { collectionId: string }): Promise<TranslationRecord>`
 - `translations.rules`: Admin: the site's translation rules (brief, notes per language, required terms).
-  `rules(collectionId: string): Promise<TranslationRules>`
+  `rules(params: { collectionId: string }): Promise<TranslationRules>`
 - `translations.setRules`: Admin: replace the site's translation rules.
-  `setRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules>`
+  `setRules(params: { collectionId: string } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>)): Promise<TranslationRules>`
 - `translations.clearLocalCache`
   `clearLocalCache(collectionId?: string): Promise<void>`
 

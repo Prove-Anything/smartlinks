@@ -716,7 +716,9 @@ export namespace authKit {
    * =================================== */
 
   /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
-  export async function schema(collectionId: string): Promise<AuthKitSchema> {
+  export async function schema(params: { collectionId: string }): Promise<AuthKitSchema> {
+    checkArgs("authKit.schema({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<AuthKitSchema>(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/schema`)
   }
 
@@ -727,7 +729,9 @@ export namespace authKit {
    * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
    * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
    */
-  export async function setup(collectionId: string, body: AuthKitSetupRequest = {}): Promise<AuthKitSetupResponse> {
+  export async function setup(params: { collectionId: string } & AuthKitSetupRequest): Promise<AuthKitSetupResponse> {
+    checkArgs("authKit.setup({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
     return post<AuthKitSetupResponse>(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/setup`, body)
   }
 

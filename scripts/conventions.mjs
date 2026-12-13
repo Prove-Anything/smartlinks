@@ -33,6 +33,7 @@ export const RULES = {
   'get-returns-one': { family: 'verbs', says: '`get` returns one thing. Many things come from `list`, `query` or `search`.' },
   'one-positional': { family: 'arguments', says: 'At most one positional argument, first: the id of the thing the call is about. Everything else is named, in one object.' },
   'no-parent-positional': { family: 'arguments', says: 'A call about no one stored thing (list, create, query, search, resolve, upsert) takes no positional id: `collectionId` and the other parents are named.' },
+  'collection-is-a-parent': { family: 'arguments', says: 'Outside `collections`, `collectionId` is never positional: there the collection is where the thing lives, not the thing, so it is named like the other parents.' },
   'one-object': { family: 'arguments', says: 'One object for everything named: parent ids, the fields to write and the read options together, not a body and an options object.' },
   'admin-switch': { family: 'admin', says: 'A namespace whose `.admin` shares functions with its public ones has `adminIf(isAdmin)`, and no other namespace has it.' },
   'no-admin-flag': { family: 'admin', says: 'No `admin` flag, option or name suffix: the admin call is the twin in `<namespace>.admin`.' },
@@ -77,7 +78,10 @@ export function readFunctions(ts, entryFile = ENTRY) {
           const props = new Set(list.map((x) => x.getName()))
           // Which of them are a plain true/false (an `admin` flag, as against an `admin` block of data).
           const flags = new Set(list.filter((x) => /^(boolean|true|false)( \| undefined)?$/.test(checker.typeToString(checker.getTypeOfSymbolAtLocation(x, p)))).map((x) => x.getName()))
-          const object = !!(type.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) && !checker.isArrayType?.(type) && props.size > 0
+          // An object, or a choice of objects (`{ collectionId } & ({ userId } | { email })` comes out as a union).
+          const isObj = (t) => !!(t.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) && !checker.isArrayType?.(t)
+          const members = type.isUnion() ? type.types.filter((t) => !(t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null))) : [type]
+          const object = members.length > 0 && members.every(isObj) && props.size > 0
           return { name: p.name.getText(), optional: !!(p.questionToken || p.initializer), object, props, flags }
         })
         const sig = checker.getSignatureFromDeclaration(d)
@@ -126,6 +130,8 @@ export function breachesOf(fns) {
       out.push({ rule: 'one-positional', name: f.path, detail: `positional: ${positional.map((p) => p.name).join(', ')}` })
     } else if (positional.length === 1 && NO_OWN.has(verb) && ID.test(positional[0].name)) {
       out.push({ rule: 'no-parent-positional', name: f.path, detail: `${positional[0].name} on a ${verb}` })
+    } else if (positional.length === 1 && positional[0].name === 'collectionId' && !f.path.startsWith('collections.')) {
+      out.push({ rule: 'collection-is-a-parent', name: f.path, detail: '`collectionId` first, outside `collections`' })
     }
     if (objects.length > 1) out.push({ rule: 'one-object', name: f.path, detail: `${objects.map((p) => p.name).join(' + ')}` })
     const flag = f.params.find((p) => p.name === 'admin' || p.name === 'isAdmin' || (p.object && p.flags && p.flags.has('admin')))

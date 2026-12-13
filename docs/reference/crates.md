@@ -8,16 +8,16 @@ Crate Management API Manage crates (containers for tags/products) within collect
 ## Functions
 
 - `crates.list`: List crates for a collection, a page at a time.
-  `list(collectionId: string, params?: ListCratesRequest): Promise<ListResult<Crate>>`
+  `list(named: { collectionId: string } & ListCratesRequest): Promise<ListResult<Crate>>`
   Uses [ListResult](shared-types.md#listresult).
 - `crates.get`: Get a single crate by ID for a collection (admin only).
-  `get(collectionId: string, crateId: string): Promise<GetCrateResponse>`
+  `get(crateId: string, params: { collectionId: string }): Promise<GetCrateResponse>`
 - `crates.create`: Create a new crate for a collection (admin only).
-  `create(collectionId: string, data: CreateCrateRequest): Promise<CreateCrateResponse>`
+  `create(params: { collectionId: string } & CreateCrateRequest): Promise<CreateCrateResponse>`
 - `crates.update`: Update a crate for a collection (admin only).
-  `update(collectionId: string, crateId: string, data: UpdateCrateRequest): Promise<UpdateCrateResponse>`
+  `update(crateId: string, params: { collectionId: string } & UpdateCrateRequest): Promise<UpdateCrateResponse>`
 - `crates.remove`: Delete a crate for a collection (admin only).
-  `remove(collectionId: string, crateId: string): Promise<Deleted>`
+  `remove(crateId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ## Types
