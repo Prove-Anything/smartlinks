@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.27  |  Generated: 2026-12-13T12:15:30.745Z
+Version: 2.2.27  |  Generated: 2026-12-13T12:19:12.318Z
 
 This is a concise summary of all available API functions and types.
 
