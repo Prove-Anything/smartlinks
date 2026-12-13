@@ -3,7 +3,7 @@
 
 Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, QR codes, barcodes, etc.) and products, proofs, or any polymorphic object in the platform.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [tag-codes](../tag-codes.md)
 
 ## Functions
 

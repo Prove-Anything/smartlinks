@@ -3,7 +3,7 @@
 
 Wallet passes: an event ticket, booking, membership card or loyalty card in the person's Apple Wallet or Google Wallet, branded from the site (docs/wallet-passes.md).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [wallet-passes](../wallet-passes.md)
 
 ## Functions
 

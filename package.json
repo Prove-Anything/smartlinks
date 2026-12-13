@@ -5,6 +5,12 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": [
+    "./dist/cache.js",
+    "./dist/http.js",
+    "./dist/theme-boot.js",
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -45,11 +51,13 @@
     "scripts/headless-check.mjs",
     "scripts/lib/",
     "openapi.yaml",
-    "README.md"
+    "README.md",
+    "llms.txt"
   ],
   "scripts": {
     "test": "node test/run.cjs",
-    "build": "node scripts/write-version.mjs && node scripts/upgrade-table.mjs --check && tsc && node scripts/fix-esm-extensions.mjs && node generate-api-summary.cjs && node generate-openapi.cjs && node scripts/copy-docs-to-dist.cjs && node scripts/build-baseline.mjs",
+    "docs:guides": "node scripts/guides-index.mjs",
+    "build": "node scripts/write-version.mjs && node scripts/upgrade-table.mjs --check && tsc && node scripts/fix-esm-extensions.mjs && node generate-api-summary.cjs && node generate-openapi.cjs && node scripts/build-baseline.mjs && node scripts/bundle-check.mjs",
     "docs": "typedoc",
     "docs:summary": "node generate-api-summary.cjs",
     "docs:openapi": "node generate-openapi.cjs",
@@ -84,6 +92,7 @@
     "es-module-lexer": "^1.7.0"
   },
   "devDependencies": {
+    "esbuild": "^0.24.2",
     "ts-node": "^10.9.1",
     "typedoc": "^0.25.13",
     "typedoc-plugin-markdown": "^3.17.1",

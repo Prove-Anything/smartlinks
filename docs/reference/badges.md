@@ -3,7 +3,7 @@
 
 Badges: a person's key for stepping in on a shared device.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [badges](../badges.md)
 
 ## Functions
 

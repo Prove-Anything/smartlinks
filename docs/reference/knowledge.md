@@ -3,7 +3,7 @@
 
 Knowledge search: make a collection's content searchable by meaning and keywords, for people and for AI.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [knowledge](../knowledge.md)
 
 ## Functions
 

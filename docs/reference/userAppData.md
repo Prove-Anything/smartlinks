@@ -3,7 +3,7 @@
 
 User-specific app data storage.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [app-data-storage](../app-data-storage.md)
 
 ## Functions
 

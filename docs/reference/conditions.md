@@ -3,7 +3,7 @@
 
 Saved conditions: named rule sets kept per collection (e.g.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [utils](../utils.md)
 
 ## Functions
 

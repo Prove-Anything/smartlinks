@@ -3,7 +3,7 @@
 
 Moving things between places (docs/tag-codes.md, "Moving things").
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [operations](../operations.md)
 
 ## Functions
 

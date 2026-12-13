@@ -1,66 +1,16 @@
 # @proveanything/smartlinks
 
-Official JavaScript/TypeScript SDK for the Smartlinks API.
+JavaScript/TypeScript SDK for the SmartLinks API, for Node.js and the browser: products, proofs and tags, people and sign-in, business features (bookings, shop, memberships, payments), AI and server functions.
 
-Build Smartlinks-powered apps in Node.js or the browser: list collections and products, authenticate users, manage assets and attestations, and call admin endpoints with a clean, typed API.
+## Where to look
 
-• TypeScript-first types and intellisense
-• Works in Node.js and modern browsers
-• Simple auth helpers (login, verify token, request admin/public JWTs)
-• Rich resources: collections, products, proofs, assets, attestations, batches, variants, AI, and more
-• Optional iframe proxy mode for embedded apps
+Read in this order, and only as far as you need. For agents, [llms.txt](llms.txt) is the same map in a few KB.
 
-## Start here
+1. **[Conventions](docs/conventions.md)**: how every call is named and shaped. Know one call and you can guess the rest.
+2. **[Reference](docs/reference/index.md)**: every namespace, one line each. Each namespace has a page with its functions, their types, and the guides that explain them.
+3. **[Guides](docs/guides.md)**: every guide, one line each, grouped by task.
 
-If you're new to the SDK, this is the easiest path:
-
-1. Initialize the SDK with your SmartLinks API base URL.
-2. Pick the guide that matches what you're building.
-3. Copy one of the working examples and adapt it to your collection/product IDs.
-
-### Pick a guide
-
-- [docs/conventions.md](docs/conventions.md) — how every call is named and shaped (read this first: know one call, guess the rest)
-- [docs/ai.md](docs/ai.md) — AI responses, chat, RAG, voice, streaming, and product assistants
-- [docs/analytics.md](docs/analytics.md) — fire-and-forget web analytics, tag scan telemetry, and dashboard queries
-- [docs/proof-share-grants.md](docs/proof-share-grants.md) — delegated, scoped, revocable share links for a proof (album sharing, guest comments, proof-of-ownership)
-- [docs/assets.md](docs/assets.md) — asset uploads, including resumable uploads for large files (video)
-- [docs/files.md](docs/files.md) — temporary files, fetching web pages and documents once, and extracting text, Markdown, OCR or fields from them
-- [docs/app-objects.md](docs/app-objects.md) — cases, threads (comments), and records
-- [docs/translations.md](docs/translations.md) — runtime translation lookup, browser-side caching, and translation admin flows
-- [docs/widgets.md](docs/widgets.md) — embeddable React components
-- [docs/realtime.md](docs/realtime.md) — subscriptions and live updates
-- [docs/admin-cards.md](docs/admin-cards.md) — cards on the collection's Studio dashboard
-- [docs/iframe-responder.md](docs/iframe-responder.md) — iframe integration and parent/child messaging
-- [docs/utils.md](docs/utils.md) — helper utilities and portal path generation
-- [docs/versions.md](docs/versions.md) — more than one GS1 Digital Link for one product (collection versions, `?v=`)
-
-### Most common use cases
-
-- **Build an AI assistant** → start with [docs/ai.md](docs/ai.md)
-- **Track page views, clicks, or tag scans** → start with [docs/analytics.md](docs/analytics.md)
-- **Translate dynamic content with local browser caching** → start with [docs/translations.md](docs/translations.md)
-- **Share a proof / album by link, or add guest comments** → start with [docs/proof-share-grants.md](docs/proof-share-grants.md)
-- **Upload large video with resume-on-reconnect** → see [Resumable uploads](docs/assets.md#resumable-uploads-large-files-eg-video)
-- **Fetch collections/products** → see [Quick start](README.md#quick-start)
-- **Authenticate admins or end users** → see [Authentication](README.md#authentication)
-- **Upload and manage files** → see [Assets](README.md#assets)
-- **Browse the full surface area** → start at [the reference index](docs/reference/index.md): one line per namespace, a page for each
-
-For the full list of functions and types, start at [the reference index](docs/reference/index.md); everything in one file is the API summary:
-→ [API Summary](docs/API_SUMMARY.md)
-
-**Documentation:**
-- [AI & Chat Completions](docs/ai.md) - Chat completions, RAG, voice integration
-- [Analytics](docs/analytics.md) - Fire-and-forget analytics tracking, tag scans, and dashboard queries
-- [Proof Share Grants](docs/proof-share-grants.md) - Delegated, revocable share links; guest comments; proof-of-ownership
-- [Assets](docs/assets.md) - Uploads, resumable large-file uploads, token uploads, replace/versioning
-- [App Objects](docs/app-objects.md) - Cases, threads (comments), records
-- [Translations](docs/translations.md) - Runtime translation lookup, browser-side IndexedDB caching, and admin translation management
-- [Widgets](docs/widgets.md) - Embeddable React components
-- [Realtime](docs/realtime.md) - Realtime data updates
-- [iframe Responder](docs/iframe-responder.md) - iframe integration
-- [Utilities](docs/utils.md) - Helper functions for paths, URLs, and common tasks
+Building an app: [overview](docs/overview.md). Moving from SDK 2: [Moving from SDK 2](#moving-from-sdk-2) below, [upgrading-to-3](docs/upgrading-to-3.md) and `npx smartlinks-upgrade`.
 
 ## Install
 
@@ -598,7 +548,7 @@ const manual = await broadcasts.sendManual('broadcastId', {
 
 ## Communications Overview
 
-End-to-end explainer covering comms settings (unsubscribe, types), Web Push registration, and multi-channel broadcasts with SDK examples: [src/docs/smartlinks/comms-explainer.md](src/docs/smartlinks/comms-explainer.md)
+End-to-end explainer covering comms settings (unsubscribe, types), Web Push registration, and multi-channel broadcasts with SDK examples: [docs/comms.md](docs/comms.md)
 
 ### Async jobs
 
@@ -722,22 +672,9 @@ setNgrokSkipBrowserWarning(true)
 setExtraHeaders({ 'X-Debug': '1' })
 ```
 
-## Full API surface
+## More
 
-Explore every function, parameter, and type here:
-
-- [API_SUMMARY.md](docs/API_SUMMARY.md) - Complete API reference
-
-## Additional Documentation
-
-The SDK includes comprehensive guides for advanced features:
-
-- **[Liquid Templates](docs/liquid-templates.md)** - Dynamic templating for emails and notifications with personalized data
-- **[Real-Time Messaging](docs/realtime.md)** - Ably integration for live chat, presence, and real-time updates
-- **[Theme System](docs/theme.system.md)** - Dynamic theming for iframe apps with CSS variables and postMessage
-- **[Theme Defaults](docs/theme-defaults.md)** - Default theme configuration reference
-- **[Widgets](docs/widgets.md)** - React widget system for embeddable components
-- **[Internationalization](docs/i18n.md)** - Multi-language support and localization
+Every function and type: [the reference](docs/reference/index.md). Every guide, by task: [docs/guides.md](docs/guides.md).
 
 ## Requirements
 

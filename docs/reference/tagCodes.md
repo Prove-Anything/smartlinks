@@ -3,7 +3,7 @@
 
 Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attaching it to an asset (a proof), taking it off.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [tag-codes](../tag-codes.md)
 
 ## Functions
 

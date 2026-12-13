@@ -3,7 +3,7 @@
 
 Partners: organisations above collections (FanConnect, Zenith Coins, …) that own NFC claim sets and assign their tags into collections their people administer.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [tag-ranges](../tag-ranges.md)
 
 ## Functions
 

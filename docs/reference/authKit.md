@@ -3,7 +3,7 @@
 
 Namespace containing helper functions for the new AuthKit API.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [auth-kit](../auth-kit.md)
 
 ## Functions
 

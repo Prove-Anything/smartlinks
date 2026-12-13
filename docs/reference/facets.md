@@ -3,7 +3,7 @@
 
 Facet management and aggregation endpoints.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [PRODUCT_FACETS_SDK](../PRODUCT_FACETS_SDK.md)
 
 ## Functions
 

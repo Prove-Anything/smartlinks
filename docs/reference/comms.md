@@ -3,7 +3,7 @@
 
 Communications namespace for sending notifications and managing user communications.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [proof-comms-triggers](../proof-comms-triggers.md) · Guide: [comms](../comms.md)
 
 ## Functions
 

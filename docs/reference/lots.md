@@ -3,7 +3,7 @@
 
 Lots — collection-scoped production groupings that span one or more products.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [lots](../lots.md)
 
 ## Functions
 

@@ -1,12 +1,12 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.11  |  Generated: 2026-12-13T10:13:10.219Z
+Version: 3.0.0-alpha.11  |  Generated: 2026-12-13T13:48:24.533Z
 
 This is a concise summary of all available API functions and types.
 
 ## Documentation
 
-For detailed guides on specific features:
+Every guide, one line each by task: [guides.md](guides.md). Every namespace and function: [reference/index.md](reference/index.md). Some of the guides:
 
 - **[SmartLinks Microapp Overview](overview.md)** - Platform architecture, data model, auth patterns, storage, anti-patterns, and quick-reference for all SDK docs
 - **[Lists](lists.md)** - Every list returns `{ items, nextCursor, count? }` and pages with `limit` and `cursor`; `each` and `all` walk the pages
@@ -61,11 +61,9 @@ For detailed guides on specific features:
 - **[Forms](forms.md)** - Platform-managed form definitions, submissions, and schema-driven React form UI
 - **[App Objects: Cases, Threads & Records](app-objects.md)** - Generic app-scoped building blocks for support cases, discussions, bookings, registrations, and more
 - **[App Records Pattern](app-records-pattern.md)** - Canonical pattern for storing per-product, per-facet, or rule-targeted app data
-- **[Sequences & Claim-Order](sequences.md)** - Allocate a guaranteed-unique, monotonic number (raffle tickets, "Nth to claim", queue positions) and stamp it onto a record — atomic app-config counter + idempotent per-subject stamping, concurrency-safe at stadium scale
 - **[Communications](comms.md)** - Transactional sends, multi-channel broadcasts, consent management, push registration, and analytics
 - **[Interactions & Event Tracking](interactions.md)** - Log user events, count outcomes, query history, and define interaction types with permissions
 - **[Analytics](analytics.md)** - Web analytics, link-click tracking, QR/tag scan telemetry, and event reporting
-- **[Analytics Metadata Conventions](analytics-metadata-conventions.md)** - Standard recommended keys and conventions for analytics metadata fields
 - **[Loyalty: Points, Members & Earning Rules](loyalty.md)** - Loyalty schemes, automatic point earning via interaction rules, member balances, transaction history, and manual adjustments
 - **[Integrations](integrations.md)** - Inbound/outbound integration flows + the sealed-secret store; triggers (manual/event/schedule), event patterns, the event envelope (interaction/contact/event sources), identity policy, event mapping, signed deliveries, contact as a target, field mappings
 - **[Connectors](connectors.md)** - Connector apps (adapters for one external provider): a manifest `connector` block + server functions (testConnection/describeTarget/sample/fetch/shape/serialize/send/describeEvents/lookup); loyalty and CRM connectors; actions (provider operations on demand); core does the mapping
@@ -16548,7 +16546,7 @@ User-owned app data stored per user and app, shared across collections.
 Get user's config blob for an app. This is a single JSON object stored per user+app. ```typescript const config = await userAppData.getConfig('allergy-tracker'); // Returns: { allergies: ['peanuts'], notifications: true } ```
 
 **setConfig**(appId: string, params: { config: any }) → `Promise<T>`
-Set user's config blob for an app. ```typescript await userAppData.setConfig('allergy-tracker', { allergies: ['peanuts', 'shellfish'], notifications: true }); ```
+Set user's config blob for an app. ```typescript await userAppData.setConfig('allergy-tracker', { config: { allergies: ['peanuts', 'shellfish'], notifications: true }, }); ```
 
 **removeConfig**(appId: string) → `Promise<Deleted>`
 Delete user's config blob for an app. ```typescript await userAppData.removeConfig('allergy-tracker'); ```

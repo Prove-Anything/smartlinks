@@ -3,7 +3,7 @@
 
 Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, gtin.app or its own domain, to any web address or to anything in SmartLinks (its front page, a product, an item, a page).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [short-links](../short-links.md)
 
 ## Functions
 

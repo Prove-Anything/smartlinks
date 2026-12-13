@@ -3,7 +3,7 @@
 
 Files: temporary or kept files, web pages and documents fetched by address, and what's extracted from them (text, Markdown, OCR, typed fields).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [files](../files.md)
 
 ## Functions
 

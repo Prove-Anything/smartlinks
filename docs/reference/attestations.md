@@ -3,7 +3,7 @@
 
 Postgres-backed Attestations API (v2).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [attestations](../attestations.md)
 
 ## Functions
 

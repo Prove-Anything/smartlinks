@@ -80,8 +80,7 @@ export declare namespace userAppData {
      * @example
      * ```typescript
      * await userAppData.setConfig('allergy-tracker', {
-     *   allergies: ['peanuts', 'shellfish'],
-     *   notifications: true
+     *   config: { allergies: ['peanuts', 'shellfish'], notifications: true },
      * });
      * ```
      */

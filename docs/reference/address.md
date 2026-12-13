@@ -3,7 +3,7 @@
 
 The business's address in one place (admin): its name, what its front page shows, and its apps' pages under `/_apps/<name>/` (prove docs/design/business-address.md, app-page-addresses.md).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [websites](../websites.md)
 
 ## Functions
 

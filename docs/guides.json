@@ -1,0 +1,603 @@
+{
+  "$comment": "Every guide in docs/, one line each. scripts/guides-index.mjs builds docs/guides.md, llms.txt and the guide links on the reference pages from this, and fails the tests when a guide is missing here or a link is broken. Add a guide: write docs/<name>.md, then add it here under the right group.",
+  "groups": [
+    {
+      "title": "Start here",
+      "guides": [
+        {
+          "file": "conventions.md",
+          "summary": "How every call is named and shaped: know one call, guess the rest. Read first."
+        },
+        {
+          "file": "lists.md",
+          "summary": "Every list call answers the same way and pages the same way."
+        },
+        {
+          "file": "overview.md",
+          "summary": "Building a SmartLinks microapp: what an app is, how it's hosted, how it talks to the platform."
+        },
+        {
+          "file": "api-versions.md",
+          "summary": "Dated API versions: what each request is answered by, and how changes reach you without breaking you."
+        },
+        {
+          "file": "upgrading-to-3.md",
+          "summary": "Every change from SDK 2 to 3, and how `npx smartlinks-upgrade` makes most of them for you."
+        }
+      ]
+    },
+    {
+      "title": "Building an app",
+      "guides": [
+        {
+          "file": "app-manifest.md",
+          "summary": "`app.manifest.json` and `app.admin.json`: what an app declares to its hosts.",
+          "namespaces": [
+            "config"
+          ]
+        },
+        {
+          "file": "appConfig.md",
+          "summary": "`appConfig`: the collection settings contract, and which settings an app reads.",
+          "namespaces": [
+            "appConfiguration"
+          ]
+        },
+        {
+          "file": "host-dependency-contract.md",
+          "summary": "What hosts provide (React, router, the SDK, UI pieces) and what an app must not bundle."
+        },
+        {
+          "file": "building-react-components.md",
+          "summary": "Writing an app's React components to run inside Portal and the Hub."
+        },
+        {
+          "file": "widgets.md",
+          "summary": "Embeddable widgets: small app components other apps and pages show."
+        },
+        {
+          "file": "containers.md",
+          "summary": "Containers: an app's full public screen, loaded by the host with its own routes."
+        },
+        {
+          "file": "mobile-admin-container.md",
+          "summary": "A mobile admin container: an in-the-field operator screen for staff."
+        },
+        {
+          "file": "item-context.md",
+          "summary": "Item context: what an app is given when the address points at one product or proof."
+        },
+        {
+          "file": "mpa.md",
+          "summary": "Multi-page builds: separate public and admin bundles, so the public one stays small."
+        },
+        {
+          "file": "deploying-apps.md",
+          "summary": "Publishing and registering an app: builds, release channels and the hosts that serve it."
+        },
+        {
+          "file": "app-docs.md",
+          "summary": "The manual that ships with an app, read by people and by the assistant."
+        },
+        {
+          "file": "ui-utils.md",
+          "summary": "`@proveanything/smartlinks-utils-ui`: ready-made admin pieces (pickers, editors, lists)."
+        },
+        {
+          "file": "css-baseline.md",
+          "summary": "The `sl-baseline` stylesheet: the base classes every host provides."
+        },
+        {
+          "file": "theme-tokens.md",
+          "summary": "Theme tokens: the host theming contract an app's colours and type follow."
+        },
+        {
+          "file": "theme.system.md",
+          "summary": "Theming iframe apps: passing a brand's look in by URL or message."
+        },
+        {
+          "file": "theme-defaults.md",
+          "summary": "The default theme colours used when no theme is given."
+        },
+        {
+          "file": "i18n.md",
+          "summary": "An app's own words in several languages.",
+          "namespaces": [
+            "i18n"
+          ]
+        },
+        {
+          "file": "native-facade.md",
+          "summary": "`host.native` / `SL.native`: camera, NFC and other device features through one facade."
+        },
+        {
+          "file": "iframe-responder.md",
+          "summary": "Hosting an app in an iframe: the parent side of the message channel.",
+          "namespaces": [
+            "iframe"
+          ]
+        },
+        {
+          "file": "data-changed.md",
+          "summary": "Data changed: telling open screens to read again after a write."
+        },
+        {
+          "file": "caching.md",
+          "summary": "How the SDK caches answers, and how to clear or skip the cache.",
+          "namespaces": [
+            "cache"
+          ]
+        },
+        {
+          "file": "utils.md",
+          "summary": "Helpers: portal addresses, condition checks and other small utilities.",
+          "namespaces": [
+            "utils",
+            "conditions"
+          ]
+        },
+        {
+          "file": "liquid-templates.md",
+          "summary": "Liquid templates: filling text and pages with product, proof and contact values.",
+          "namespaces": [
+            "templates"
+          ]
+        },
+        {
+          "file": "deep-link-discovery.md",
+          "summary": "Declaring an app's screens so menus, other apps and the assistant can link straight to them.",
+          "namespaces": [
+            "navigation"
+          ]
+        },
+        {
+          "file": "executor.md",
+          "summary": "The executor model: how an app's actions run, and who runs them."
+        }
+      ]
+    },
+    {
+      "title": "Portal, Studio and the assistant",
+      "guides": [
+        {
+          "file": "portal-auth-broadcast.md",
+          "summary": "Telling the Portal about a sign-in that happened inside an app."
+        },
+        {
+          "file": "portal-back-button.md",
+          "summary": "The Portal's back button: going up a level inside an app."
+        },
+        {
+          "file": "portal-request-action.md",
+          "summary": "Asking the Portal to do a built-in action (share, scan, open a page)."
+        },
+        {
+          "file": "portal-request-login.md",
+          "summary": "Asking the Portal to sign a visitor in."
+        },
+        {
+          "file": "admin-views.md",
+          "summary": "An app's admin screens by name, so Studio and other apps can open them.",
+          "namespaces": [
+            "adminViews"
+          ]
+        },
+        {
+          "file": "admin-cards.md",
+          "summary": "Cards an app shows on a collection's Studio dashboard.",
+          "namespaces": [
+            "adminCards"
+          ]
+        },
+        {
+          "file": "admin-lists-and-pickers.md",
+          "summary": "Lists an admin edits: value lists, set-up types and pickers.",
+          "namespaces": [
+            "app"
+          ]
+        },
+        {
+          "file": "assistant-apps.md",
+          "summary": "How the Studio assistant uses an app: its questions, actions and data."
+        },
+        {
+          "file": "assistant-context.md",
+          "summary": "Telling the assistant what an app's data means."
+        },
+        {
+          "file": "agent-tools.md",
+          "summary": "Exposing an app's actions as tools the SmartLinks agent can call."
+        },
+        {
+          "file": "customer-guide.md",
+          "summary": "The customer guide: a business's assistant for its visitors, by voice or text."
+        },
+        {
+          "file": "headless-providers.md",
+          "summary": "Headless providers: an app's content (FAQs, galleries, pages) for other sites to show.",
+          "namespaces": [
+            "headless"
+          ]
+        },
+        {
+          "file": "websites.md",
+          "summary": "Websites: server-rendered pages on the SmartLinks site runtime.",
+          "namespaces": [
+            "site",
+            "address"
+          ]
+        },
+        {
+          "file": "site-seo.md",
+          "summary": "Websites for search engines and AI crawlers (SEO and GEO).",
+          "namespaces": [
+            "seo"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Data",
+      "guides": [
+        {
+          "file": "app-objects.md",
+          "summary": "App objects: cases, threads (comments) and records an app keeps.",
+          "namespaces": [
+            "app"
+          ]
+        },
+        {
+          "file": "app-records-pattern.md",
+          "summary": "The standard way to keep per-product, per-facet or rule-targeted data in app records.",
+          "namespaces": [
+            "app"
+          ]
+        },
+        {
+          "file": "app-data-storage.md",
+          "summary": "Where an app keeps data: per-user, per-collection and per-item storage.",
+          "namespaces": [
+            "userAppData",
+            "appConfiguration"
+          ]
+        },
+        {
+          "file": "standard-query.md",
+          "summary": "The standard query: one filter and sort shape for every list that searches."
+        },
+        {
+          "file": "PRODUCT_FACETS_SDK.md",
+          "summary": "Facets: the attributes products are grouped and filtered by.",
+          "namespaces": [
+            "facets"
+          ]
+        },
+        {
+          "file": "versions.md",
+          "summary": "Versions: more than one GS1 Digital Link for one product (`?v=`).",
+          "namespaces": [
+            "products"
+          ]
+        },
+        {
+          "file": "lots.md",
+          "summary": "Lots: production runs of a product, with their own data.",
+          "namespaces": [
+            "lots"
+          ]
+        },
+        {
+          "file": "files.md",
+          "summary": "Temporary files, fetching pages and documents once, and extracting text or fields from them.",
+          "namespaces": [
+            "files",
+            "research"
+          ]
+        },
+        {
+          "file": "assets.md",
+          "summary": "Assets: uploading images, video and files, including large resumable uploads.",
+          "namespaces": [
+            "assets"
+          ]
+        },
+        {
+          "file": "knowledge.md",
+          "summary": "Knowledge search: a business's own content, searchable by meaning and keywords.",
+          "namespaces": [
+            "knowledge"
+          ]
+        },
+        {
+          "file": "translations.md",
+          "summary": "Translating content at run time, with browser caching and admin review.",
+          "namespaces": [
+            "translations"
+          ]
+        },
+        {
+          "file": "forms.md",
+          "summary": "Forms: questions a business asks, and the answers it collects.",
+          "namespaces": [
+            "forms"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Products, proofs and tags",
+      "guides": [
+        {
+          "file": "proof-claiming-methods.md",
+          "summary": "How a person claims a proof: codes, tags, purchases and transfers.",
+          "namespaces": [
+            "proofs"
+          ]
+        },
+        {
+          "file": "proof-ownership-transfer.md",
+          "summary": "Moving a proof from one owner to another.",
+          "namespaces": [
+            "proofs"
+          ]
+        },
+        {
+          "file": "proof-product-data-scoping.md",
+          "summary": "Where custom data lives on products and proofs, and who can read and write it.",
+          "namespaces": [
+            "products",
+            "proofs"
+          ]
+        },
+        {
+          "file": "proof-share-grants.md",
+          "summary": "Share links for a proof: delegated, scoped and revocable.",
+          "namespaces": [
+            "proofs"
+          ]
+        },
+        {
+          "file": "proof-comms-triggers.md",
+          "summary": "Sending a message when something happens to a proof.",
+          "namespaces": [
+            "comms"
+          ]
+        },
+        {
+          "file": "attestations.md",
+          "summary": "Attestations: tamper-evident facts recorded about a product, proof or container.",
+          "namespaces": [
+            "attestations"
+          ]
+        },
+        {
+          "file": "tag-codes.md",
+          "summary": "Tag codes: attaching a scanned tag to an asset.",
+          "namespaces": [
+            "tagCodes",
+            "tags"
+          ]
+        },
+        {
+          "file": "tag-ranges.md",
+          "summary": "NFC tag ranges, and the partners who hold them.",
+          "namespaces": [
+            "claimSets",
+            "partners"
+          ]
+        },
+        {
+          "file": "container-tracking.md",
+          "summary": "Containers that hold items: nesting, membership and history.",
+          "namespaces": [
+            "containers"
+          ]
+        },
+        {
+          "file": "dpp.md",
+          "summary": "EU Digital Product Passports.",
+          "namespaces": [
+            "dpp"
+          ]
+        },
+        {
+          "file": "short-links.md",
+          "summary": "Short links on SmartLinks and a business's own short domain.",
+          "namespaces": [
+            "shortLinks"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "People and sign-in",
+      "guides": [
+        {
+          "file": "auth-kit.md",
+          "summary": "Signing people in: email, social, phone, passkeys and multi-factor.",
+          "namespaces": [
+            "authKit",
+            "auth"
+          ]
+        },
+        {
+          "file": "members.md",
+          "summary": "Members: signed-in people with a level.",
+          "namespaces": [
+            "contacts"
+          ]
+        },
+        {
+          "file": "memberships.md",
+          "summary": "Memberships: paid plans that keep a member's level.",
+          "namespaces": [
+            "memberships"
+          ]
+        },
+        {
+          "file": "entitlements.md",
+          "summary": "Entitlements: \"can this person do this?\" without copying their membership."
+        },
+        {
+          "file": "user-groups.md",
+          "summary": "User groups: named sets of people for access and messages.",
+          "namespaces": [
+            "userGroups"
+          ]
+        },
+        {
+          "file": "contact-search.md",
+          "summary": "Searching a collection's contacts (admin).",
+          "namespaces": [
+            "contacts"
+          ]
+        },
+        {
+          "file": "badges.md",
+          "summary": "Badges and paired devices: stepping in on a shared device.",
+          "namespaces": [
+            "badges",
+            "devices"
+          ]
+        },
+        {
+          "file": "service-accounts.md",
+          "summary": "Service accounts: keys for systems rather than people.",
+          "namespaces": [
+            "serviceAccounts"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business features",
+      "guides": [
+        {
+          "file": "business-tools.md",
+          "summary": "Which object to use for what: business tools built from a few standard objects."
+        },
+        {
+          "file": "bookings.md",
+          "summary": "Bookings: slots, bookings and allocations.",
+          "namespaces": [
+            "bookings"
+          ]
+        },
+        {
+          "file": "shop.md",
+          "summary": "Shop: products for sale, checkout and orders.",
+          "namespaces": [
+            "shop"
+          ]
+        },
+        {
+          "file": "payments.md",
+          "summary": "Payments: one Stripe account per business, for every app.",
+          "namespaces": [
+            "payments"
+          ]
+        },
+        {
+          "file": "wallet-passes.md",
+          "summary": "Wallet passes for Apple and Google Wallet.",
+          "namespaces": [
+            "walletPasses"
+          ]
+        },
+        {
+          "file": "loyalty.md",
+          "summary": "Loyalty: points, members and earning rules.",
+          "namespaces": [
+            "loyalty"
+          ]
+        },
+        {
+          "file": "operations.md",
+          "summary": "Operations: work orders, stock and what things are made of.",
+          "namespaces": [
+            "operations",
+            "places"
+          ]
+        },
+        {
+          "file": "workforce.md",
+          "summary": "Workforce: rotas, clock-in and timesheets."
+        },
+        {
+          "file": "comms.md",
+          "summary": "Messages and broadcasts: email, SMS and push to contacts.",
+          "namespaces": [
+            "comms",
+            "broadcasts",
+            "segments",
+            "journeys"
+          ]
+        },
+        {
+          "file": "interactions.md",
+          "summary": "Interactions: recording what people do, and counting it.",
+          "namespaces": [
+            "interactions"
+          ]
+        },
+        {
+          "file": "analytics.md",
+          "summary": "Analytics: page and scan tracking, and dashboard reports.",
+          "namespaces": [
+            "analytics"
+          ]
+        },
+        {
+          "file": "realtime.md",
+          "summary": "Realtime: subscribing to live updates.",
+          "namespaces": [
+            "realtime"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AI, server functions and integrations",
+      "guides": [
+        {
+          "file": "ai.md",
+          "summary": "AI: answers, chat, RAG, voice, streaming and product assistants.",
+          "namespaces": [
+            "ai"
+          ]
+        },
+        {
+          "file": "ai-tools-and-skills.md",
+          "summary": "The built-in AI tools and skills, and adding an app's own."
+        },
+        {
+          "file": "ai-guide-template.md",
+          "summary": "A template for an app's AI guide: the prose the assistant reads beside the manifest."
+        },
+        {
+          "file": "server-functions.md",
+          "summary": "Server functions: an app's own code on the server, with `ctx.sl`.",
+          "namespaces": [
+            "functions",
+            "jobs",
+            "secrets"
+          ]
+        },
+        {
+          "file": "integrations.md",
+          "summary": "Integrations: connections, flows and their secrets.",
+          "namespaces": [
+            "integrations"
+          ]
+        },
+        {
+          "file": "connectors.md",
+          "summary": "Integration connectors: signing in to other systems, and what each connector does.",
+          "namespaces": [
+            "integrations"
+          ]
+        }
+      ]
+    }
+  ]
+}

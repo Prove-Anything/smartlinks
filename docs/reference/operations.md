@@ -3,7 +3,7 @@
 
 Operations: work orders, stock, bills of materials and made-from, for admin screens.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [operations](../operations.md)
 
 ## Functions
 

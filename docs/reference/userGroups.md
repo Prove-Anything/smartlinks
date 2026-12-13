@@ -3,7 +3,7 @@
 
 User groups: named lists of people in a collection, used to say who may do what.
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [user-groups](../user-groups.md)
 
 ## Functions
 

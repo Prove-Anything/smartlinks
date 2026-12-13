@@ -3,7 +3,7 @@
 
 Shared devices paired to the business (a tablet on the floor, a till), where people step in with their badges (`badges.stepIn`).
 
-[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md)
+[All namespaces](index.md) · [Shared types](shared-types.md) · [Rules](../conventions.md) · Guide: [badges](../badges.md)
 
 ## Functions
 
