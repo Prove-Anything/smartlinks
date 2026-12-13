@@ -103,7 +103,8 @@ import { initializeApi, knowledge } from '@proveanything/smartlinks';
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' });
 
-const { items: results } = await knowledge.publicSearch('my-collection', {
+const { items: results } = await knowledge.publicSearch({
+  collectionId: 'my-collection',
   q: 'How do I descale this machine?',
   filters: { productId: 'coffee-maker-deluxe' },
   limit: 3
@@ -155,7 +156,8 @@ Public endpoints don't require an API key. Anonymous callers see public content 
 
 ```typescript
 // No API key needed
-const { items: results } = await knowledge.publicSearch('my-collection', {
+const { items: results } = await knowledge.publicSearch({
+  collectionId: 'my-collection',
   q: 'How do I clean this?'
 });
 ```
@@ -688,33 +690,38 @@ Knowledge search makes a collection's own content (product manuals, help article
 import { knowledge } from '@proveanything/smartlinks';
 
 // Create the set (or update the one with this key)
-await knowledge.upsertSet('my-collection', {
+await knowledge.upsertSet({
+  collectionId: 'my-collection',
   key: 'manuals',
   name: 'Product manuals',
   visibility: 'public'
 });
 
 // A web page or Markdown feed, read in the background
-await knowledge.addSource('my-collection', 'manuals', {
+await knowledge.addSource('manuals', {
+  collectionId: 'my-collection',
   kind: 'url',
   config: { url: 'https://example.com/manuals/coffee-maker' }
 });
 
 // Or documents your app pushes itself (up to 500 at a time)
-const source = await knowledge.addSource('my-collection', 'manuals', { kind: 'documents' });
+const source = await knowledge.addSource('manuals', { collectionId: 'my-collection', kind: 'documents' });
 
-await knowledge.upsertDocuments('my-collection', source.id, [
-  {
-    ref: 'coffee-maker-deluxe',
-    title: 'Coffee Maker Deluxe manual',
-    body: '## Descaling\n\nDescale once a month. Fill the tank with descaler...',
-    url: 'https://example.com/manuals/coffee-maker-deluxe',
-    meta: { productId: 'coffee-maker-deluxe' }
-  }
-]);
+await knowledge.upsertDocuments(source.id, {
+  collectionId: 'my-collection',
+  documents: [
+    {
+      ref: 'coffee-maker-deluxe',
+      title: 'Coffee Maker Deluxe manual',
+      body: '## Descaling\n\nDescale once a month. Fill the tank with descaler...',
+      url: 'https://example.com/manuals/coffee-maker-deluxe',
+      meta: { productId: 'coffee-maker-deluxe' }
+    }
+  ],
+});
 
 // Check progress: status is 'pending' | 'indexing' | 'ready' | 'failed'
-const { items: sources } = await knowledge.listSources('my-collection', 'manuals');
+const { items: sources } = await knowledge.listSources({ collectionId: 'my-collection', set: 'manuals' });
 ```
 
 ### Search from a website, Portal or Hub
@@ -722,7 +729,8 @@ const { items: sources } = await knowledge.listSources('my-collection', 'manuals
 `knowledge.publicSearch` needs no API key. Anyone sees `public` sets; a signed-in person sees `customer` sets too. `staff` sets are never searchable here.
 
 ```typescript
-const { items: results, mode } = await knowledge.publicSearch('my-collection', {
+const { items: results, mode } = await knowledge.publicSearch({
+  collectionId: 'my-collection',
   q: 'How do I descale my coffee maker?',
   sets: ['manuals'],                              // optional: ids or keys
   filters: { productId: 'coffee-maker-deluxe' },  // optional: exact matches on a document's meta
@@ -737,7 +745,7 @@ for (const r of results) {
 }
 ```
 
-`mode` says how the search ran: `hybrid` (meaning and keywords), `keywords`, or `none` (there were no sets to search). Admins can search every set, staff ones included, with `knowledge.search(collectionId, { q })`. Both searches return their matches as `items`, with `query` (what was searched for) and `mode` beside them.
+`mode` says how the search ran: `hybrid` (meaning and keywords), `keywords`, or `none` (there were no sets to search). Admins can search every set, staff ones included, with `knowledge.search({ collectionId, q })`. Both searches return their matches as `items`, with `query` (what was searched for) and `mode` beside them.
 
 ### AI-written answers (admin agent with `knowledge.search`)
 
@@ -801,7 +809,8 @@ if (ai.voice.isSupported()) {
   console.log('User said:', question);
   
   // Find the best passage in the manuals
-  const { items: results } = await knowledge.publicSearch('my-collection', {
+  const { items: results } = await knowledge.publicSearch({
+    collectionId: 'my-collection',
     q: question,
     filters: { productId: 'coffee-maker-deluxe' },
     limit: 1
@@ -826,7 +835,8 @@ class ProductVoiceAssistant {
     const question = await ai.voice.listen();
 
     // Find the best passage
-    const { items: results } = await knowledge.publicSearch(this.collectionId, {
+    const { items: results } = await knowledge.publicSearch({
+      collectionId: this.collectionId,
       q: question,
       filters: { productId: this.productId },
       limit: 1
@@ -1002,21 +1012,25 @@ import { knowledge } from '@proveanything/smartlinks';
 
 // Admin, once: a public set with the manual pushed into it
 async function setUpManual(collectionId: string) {
-  await knowledge.upsertSet(collectionId, { key: 'manuals', name: 'Product manuals', visibility: 'public' });
-  const source = await knowledge.addSource(collectionId, 'manuals', { kind: 'documents' });
-  await knowledge.upsertDocuments(collectionId, source.id, [{
-    ref: 'coffee-maker-deluxe',
-    title: 'Coffee Maker Deluxe manual',
-    body: '## Making espresso
-
-Fill the basket, tamp firmly, press the espresso button...',
-    meta: { productId: 'coffee-maker-deluxe' }
-  }]);
+  await knowledge.upsertSet({ collectionId, key: 'manuals', name: 'Product manuals', visibility: 'public' });
+  const source = await knowledge.addSource('manuals', { collectionId, kind: 'documents' });
+  await knowledge.upsertDocuments(source.id, {
+    collectionId,
+    documents: [{
+      ref: 'coffee-maker-deluxe',
+      title: 'Coffee Maker Deluxe manual',
+      body: '## Making espresso
+    
+    Fill the basket, tamp firmly, press the espresso button...',
+      meta: { productId: 'coffee-maker-deluxe' }
+    }],
+  });
 }
 
 // Website, any time: show the matching sections
 async function answerQuestion(collectionId: string, question: string) {
-  const { items: results } = await knowledge.publicSearch(collectionId, {
+  const { items: results } = await knowledge.publicSearch({
+    collectionId,
     q: question,
     filters: { productId: 'coffee-maker-deluxe' },
     limit: 3
@@ -1089,7 +1103,7 @@ export function useProductHelp(collectionId: string, productId: string) {
     setLoading(true);
     setError(null);
     try {
-      const res = await knowledge.publicSearch(collectionId, { q: query, filters: { productId }, limit: 3 });
+      const res = await knowledge.publicSearch({ collectionId, q: query, filters: { productId }, limit: 3 });
       setResults(res.items);
     } catch (err: any) {
       setError(err.message);
@@ -1343,7 +1357,7 @@ async function voiceAssistant() {
     const question = await ai.voice.listen();
 
     showStatus('Searching...');
-    const { items: results } = await knowledge.publicSearch('my-collection', { q: question, limit: 1 });
+    const { items: results } = await knowledge.publicSearch({ collectionId: 'my-collection', q: question, limit: 1 });
     const answer = results[0]?.text ?? "Sorry, I couldn't find that.";
 
     showStatus('Speaking...');
@@ -1584,7 +1598,8 @@ return {
 For the `rag` strategy to find anything, the product's documents must be in a knowledge set the visitor can read (`public`, or `customer` for signed-in people), with `productId` in each document's `meta`. A search scoped by the hint looks like this:
 
 ```typescript
-const { items: results } = await SL.knowledge.publicSearch(collectionId, {
+const { items: results } = await SL.knowledge.publicSearch({
+  collectionId,
   q: userQuestion,
   filters: { productId: ragHint.productId },
 });

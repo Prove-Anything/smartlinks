@@ -131,7 +131,8 @@ import { containers } from '@proveanything/smartlinks'
 #### Create a container
 
 ```typescript
-const cask = await containers.create('coll_123', {
+const cask = await containers.create({
+  collectionId: 'coll_123',
   containerType: 'cask',
   ref:           'CASK-0042',
   name:          'Cask 42 — Single Malt',
@@ -143,24 +144,26 @@ const cask = await containers.create('coll_123', {
 
 ```typescript
 // All active pallets
-const { items: pallets, nextCursor } = await containers.list('coll_123', {
+const { items: pallets, nextCursor } = await containers.list({
+  collectionId: 'coll_123',
   containerType: 'pallet',
   status:        'active',
   limit:         50,
 })
 
 // Top-level containers only (no parent)
-const { items: roots } = await containers.list('coll_123', { topLevel: true })
+const { items: roots } = await containers.list({ collectionId: 'coll_123', topLevel: true })
 ```
 
 #### Get a container — flat, tree, or with contents
 
 ```typescript
 // Flat (default)
-const cask = await containers.get('coll_123', 'cask-uuid')
+const cask = await containers.get('cask-uuid', { collectionId: 'coll_123' })
 
 // Full hierarchy tree (3 levels deep) with current contents
-const tree = await containers.get('coll_123', 'warehouse-uuid', {
+const tree = await containers.get('warehouse-uuid', {
+  collectionId: 'coll_123',
   tree:            true,
   treeDepth:       3,
   includeContents: true,
@@ -170,7 +173,8 @@ const tree = await containers.get('coll_123', 'warehouse-uuid', {
 #### Find containers currently holding an item
 
 ```typescript
-const { containers: holding } = await containers.listForItem('coll_123', {
+const { containers: holding } = await containers.listForItem({
+  collectionId: 'coll_123',
   itemType: 'proof',
   itemId:   'proof-uuid',
 })
@@ -179,19 +183,20 @@ const { containers: holding } = await containers.listForItem('coll_123', {
 #### Update a container
 
 ```typescript
-const updated = await containers.update('coll_123', 'cask-uuid', {
+const updated = await containers.update('cask-uuid', {
+  collectionId: 'coll_123',
   status:   'archived',
   metadata: { bottledAt: '2025-04-01' },
 })
 
 // Promote to top-level (remove parent)
-await containers.update('coll_123', 'cask-uuid', { parentContainerId: null })
+await containers.update('cask-uuid', { collectionId: 'coll_123', parentContainerId: null })
 ```
 
 #### Delete (soft) a container
 
 ```typescript
-await containers.remove('coll_123', 'cask-uuid')
+await containers.remove('cask-uuid', { collectionId: 'coll_123' })
 // deletedAt is set; record remains queryable by admins
 ```
 
@@ -200,13 +205,15 @@ await containers.remove('coll_123', 'cask-uuid')
 #### List current contents
 
 ```typescript
-const { items } = await containers.listItems('coll_123', 'pallet-uuid')
+const { items } = await containers.listItems({ collectionId: 'coll_123', containerId: 'pallet-uuid' })
 ```
 
 #### List full membership history (including removed items)
 
 ```typescript
-const { items: history } = await containers.listItems('coll_123', 'pallet-uuid', {
+const { items: history } = await containers.listItems({
+  collectionId: 'coll_123',
+  containerId: 'pallet-uuid',
   history: true,
 })
 // history includes items with removedAt !== null
@@ -215,7 +222,8 @@ const { items: history } = await containers.listItems('coll_123', 'pallet-uuid',
 #### Add items to a container
 
 ```typescript
-const { items } = await containers.addItems('coll_123', 'pallet-uuid', {
+const { items } = await containers.addItems('pallet-uuid', {
+  collectionId: 'coll_123',
   items: [
     { itemType: 'tag',       itemId: 'NFC-00AABBCC' },
     { itemType: 'proof',     itemId: 'proof-uuid',      productId: 'product-id' },
@@ -227,7 +235,8 @@ const { items } = await containers.addItems('coll_123', 'pallet-uuid', {
 #### Remove items from a container (soft)
 
 ```typescript
-const result = await containers.removeItems('coll_123', 'pallet-uuid', {
+const result = await containers.removeItems('pallet-uuid', {
+  collectionId: 'coll_123',
   ids: ['container-item-uuid-1', 'container-item-uuid-2'],
 })
 console.log(`Removed ${result.removedCount} items`)
@@ -237,17 +246,19 @@ console.log(`Removed ${result.removedCount} items`)
 
 ```typescript
 // List (excludes soft-deleted and non-public containers)
-const { items: list } = await containers.publicList('coll_123', {
+const { items: list } = await containers.publicList({
+  collectionId: 'coll_123',
   containerType: 'cask',
 })
 
 // Get with tree
-const tree = await containers.publicGet('coll_123', 'warehouse-uuid', {
+const tree = await containers.publicGet('warehouse-uuid', {
+  collectionId: 'coll_123',
   tree: true,
 })
 
 // Current contents only (no history on public side)
-const { items } = await containers.publicListItems('coll_123', 'cask-uuid')
+const { items } = await containers.publicListItems({ collectionId: 'coll_123', containerId: 'cask-uuid' })
 ```
 
 ---
@@ -333,7 +344,8 @@ Attestations (sensor readings, condition reports, etc.) are managed via the `att
 import { attestations } from '@proveanything/smartlinks'
 
 // Record a temperature reading against a cask
-await attestations.create('coll_123', {
+await attestations.create({
+  collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
   attestationType: 'temperature',
@@ -352,8 +364,9 @@ const { latest } = await attestations.latest('coll_123', {
 Public shortcuts pre-scoped to a container are also available:
 
 ```typescript
-const { latest } = await attestations.publicContainerLatest('coll_123', 'cask-uuid')
-const { summary } = await attestations.publicContainerSummary('coll_123', 'cask-uuid', {
+const { latest } = await attestations.publicContainerLatest('cask-uuid', { collectionId: 'coll_123' })
+const { summary } = await attestations.publicContainerSummary('cask-uuid', {
+  collectionId: 'coll_123',
   attestationType: 'temperature',
   valueField:      'celsius',
   groupBy:         'hour',
@@ -375,7 +388,9 @@ const proofId      = 'bottle-proof-uuid'
 const threshold    = 8  // °C
 
 // 1. Get the full item membership history for the fridge
-const { items: history } = await containers.listItems(collectionId, fridgeId, {
+const { items: history } = await containers.listItems({
+  collectionId,
+  containerId: fridgeId,
   history: true,
 })
 
@@ -388,7 +403,8 @@ const bottleIntervals = history
   }))
 
 // 3. Get temperature attestations for the fridge
-const { items: temps } = await attestations.list(collectionId, {
+const { items: temps } = await attestations.list({
+  collectionId,
   subjectType:     'container',
   subjectId:       fridgeId,
   attestationType: 'temperature',

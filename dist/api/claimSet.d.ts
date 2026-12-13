@@ -12,20 +12,24 @@ export declare namespace claimSets {
      *
      * @example
      * ```typescript
-     * let page = await claimSets.list('coll_123', { limit: 50 })
-     * while (page.nextCursor) page = await claimSets.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * let page = await claimSets.list({ collectionId: 'coll_123', limit: 50 })
+     * while (page.nextCursor) page = await claimSets.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      *
      * // Your own claim sets (no collection)
-     * const { items } = await claimSets.list(undefined, { limit: 50 })
+     * const { items } = await claimSets.list({ limit: 50 })
      * ```
      */
-    function list(collectionId?: string, options?: ListOptions): Promise<ListResult<any>>;
+    function list(params?: {
+        collectionId?: string;
+    } & ListOptions): Promise<ListResult<any>>;
     /**
      * Get a specific claim set by ID. A removed set is still returned, with `deleted: true`.
      * @param claimSetId – The claim set identifier
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function get(claimSetId: string, collectionId?: string): Promise<ClaimSet>;
+    function get(claimSetId: string, params?: {
+        collectionId?: string;
+    }): Promise<ClaimSet>;
     /**
      * Create a new claim set.
      * When collectionId is provided, creates it scoped to that collection.
@@ -33,7 +37,9 @@ export declare namespace claimSets {
      * @param params – Claim set creation parameters
      * @param collectionId – Optional collection identifier
      */
-    function create(params: CreateClaimSetRequest, collectionId?: string): Promise<ClaimSet>;
+    function create(named: {
+        collectionId?: string;
+    } & CreateClaimSetRequest): Promise<ClaimSet>;
     /**
      * Update a claim set. Send `written` back unchanged when you are not adding codes: the server works
      * the new count out from the one you send.
@@ -41,13 +47,17 @@ export declare namespace claimSets {
      * @param params – Fields to update
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function update(claimSetId: string, params: UpdateClaimSetRequest, collectionId?: string): Promise<ClaimSet>;
+    function update(claimSetId: string, named?: {
+        collectionId?: string;
+    } & UpdateClaimSetRequest): Promise<ClaimSet>;
     /**
      * Delete (soft-delete) a claim set.
      * @param claimSetId – The claim set identifier
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function remove(claimSetId: string, collectionId?: string): Promise<Deleted>;
+    function remove(claimSetId: string, params?: {
+        collectionId?: string;
+    }): Promise<Deleted>;
     /**
      * A claim set's tags: the tags are in `items`, with the claim set's own fields beside them. 50 a page
      * unless you say (at most 1000); follow `nextCursor`, or use `all()`, for the rest.
@@ -57,7 +67,10 @@ export declare namespace claimSets {
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      * @param options – `limit` and `cursor`
      */
-    function listTags(claimSetId: string, collectionId?: string, options?: ListOptions): Promise<ListResult<any> & Record<string, any>>;
+    function listTags(params: {
+        claimSetId: string;
+        collectionId?: string;
+    } & ListOptions): Promise<ListResult<any> & Record<string, any>>;
     /**
      * Get assigned tags for a claim set — tags soft-assigned to a collection or product. Returns
      * `{ items, nextCursor }` with the claim set's own fields (`id`, `name`, …) beside them: the tags are
@@ -69,35 +82,44 @@ export declare namespace claimSets {
      *
      * @example
      * ```typescript
-     * let page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50 })
+     * let page = await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50 })
      * console.log(`Assigned tags of ${page.name}:`, page.items)
      * while (page.nextCursor) {
-     *   page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
+     *   page = await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function listAssignedTags(claimSetId: string, collectionId?: string, options?: ListOptions): Promise<ListResult<any> & Record<string, any>>;
+    function listAssignedTags(params: {
+        claimSetId: string;
+        collectionId?: string;
+    } & ListOptions): Promise<ListResult<any> & Record<string, any>>;
     /**
      * Create a single tag inside a claim set.
      * @param claimSetId – The claim set identifier
      * @param data – Tag creation parameters
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function createTag(claimSetId: string, data: CreateClaimSetTagRequest, collectionId?: string): Promise<CreateClaimSetTagResponse>;
+    function createTag(claimSetId: string, params?: {
+        collectionId?: string;
+    } & CreateClaimSetTagRequest): Promise<CreateClaimSetTagResponse>;
     /**
      * Bulk import tags into a claim set.
      * @param claimSetId – The claim set identifier
      * @param data – Import parameters: tags array and optional mode ("upsert" | "replace")
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function importTags(claimSetId: string, data: ImportClaimSetTagsRequest, collectionId?: string): Promise<ImportClaimSetTagsResponse>;
+    function importTags(claimSetId: string, params: {
+        collectionId?: string;
+    } & ImportClaimSetTagsRequest): Promise<ImportClaimSetTagsResponse>;
     /**
      * How many times each code of a claim set has been tapped (collection-scoped): code id to its count.
      * Codes never tapped are left out.
      * @param collectionId – The collection identifier
      * @param claimSetId – The claim set identifier
      */
-    function getReport(collectionId: string, claimSetId: string): Promise<ClaimSetReport>;
+    function getReport(claimSetId: string, params: {
+        collectionId: string;
+    }): Promise<ClaimSetReport>;
     /**
      * The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
      * @param collectionId – The collection identifier

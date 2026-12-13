@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, patch, del } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -29,14 +41,16 @@ export var claimSets;
      *
      * @example
      * ```typescript
-     * let page = await claimSets.list('coll_123', { limit: 50 })
-     * while (page.nextCursor) page = await claimSets.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * let page = await claimSets.list({ collectionId: 'coll_123', limit: 50 })
+     * while (page.nextCursor) page = await claimSets.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      *
      * // Your own claim sets (no collection)
-     * const { items } = await claimSets.list(undefined, { limit: 50 })
+     * const { items } = await claimSets.list({ limit: 50 })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params = {}) {
+        checkArgs("claimSets.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`${base(collectionId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`);
     }
     claimSets.list = list;
@@ -45,7 +59,9 @@ export var claimSets;
      * @param claimSetId – The claim set identifier
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function get(claimSetId, collectionId) {
+    async function get(claimSetId, params = {}) {
+        checkArgs("claimSets.get(claimSetId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
     }
     claimSets.get = get;
@@ -56,7 +72,9 @@ export var claimSets;
      * @param params – Claim set creation parameters
      * @param collectionId – Optional collection identifier
      */
-    async function create(params, collectionId) {
+    async function create(named) {
+        checkArgs("claimSets.create({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         return post(base(collectionId), params);
     }
     claimSets.create = create;
@@ -67,7 +85,9 @@ export var claimSets;
      * @param params – Fields to update
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function update(claimSetId, params, collectionId) {
+    async function update(claimSetId, named = {}) {
+        checkArgs("claimSets.update(claimSetId, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         return put(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`, params);
     }
     claimSets.update = update;
@@ -76,7 +96,9 @@ export var claimSets;
      * @param claimSetId – The claim set identifier
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function remove(claimSetId, collectionId) {
+    async function remove(claimSetId, params = {}) {
+        checkArgs("claimSets.remove(claimSetId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${base(collectionId)}/${encodeURIComponent(claimSetId)}`);
     }
     claimSets.remove = remove;
@@ -89,7 +111,9 @@ export var claimSets;
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      * @param options – `limit` and `cursor`
      */
-    async function listTags(claimSetId, collectionId, options = {}) {
+    async function listTags(params) {
+        checkArgs("claimSets.listTags({ claimSetId, collectionId, … })", arguments, false);
+        const { claimSetId, collectionId } = params, options = __rest(params, ["claimSetId", "collectionId"]);
         return request(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/tags${listQuery({ limit: options.limit, cursor: options.cursor })}`);
     }
     claimSets.listTags = listTags;
@@ -104,14 +128,16 @@ export var claimSets;
      *
      * @example
      * ```typescript
-     * let page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50 })
+     * let page = await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50 })
      * console.log(`Assigned tags of ${page.name}:`, page.items)
      * while (page.nextCursor) {
-     *   page = await claimSets.listAssignedTags('12', 'coll_123', { limit: 50, cursor: page.nextCursor })
+     *   page = await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listAssignedTags(claimSetId, collectionId, options = {}) {
+    async function listAssignedTags(params) {
+        checkArgs("claimSets.listAssignedTags({ claimSetId, collectionId, … })", arguments, false);
+        const { claimSetId, collectionId } = params, options = __rest(params, ["claimSetId", "collectionId"]);
         return request(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/assignedTags${listQuery({ limit: options.limit, cursor: options.cursor })}`);
     }
     claimSets.listAssignedTags = listAssignedTags;
@@ -121,7 +147,9 @@ export var claimSets;
      * @param data – Tag creation parameters
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function createTag(claimSetId, data, collectionId) {
+    async function createTag(claimSetId, params = {}) {
+        checkArgs("claimSets.createTag(claimSetId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/createTag`, data);
     }
     claimSets.createTag = createTag;
@@ -131,7 +159,9 @@ export var claimSets;
      * @param data – Import parameters: tags array and optional mode ("upsert" | "replace")
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function importTags(claimSetId, data, collectionId) {
+    async function importTags(claimSetId, params) {
+        checkArgs("claimSets.importTags(claimSetId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/importTags`, data);
     }
     claimSets.importTags = importTags;
@@ -142,7 +172,9 @@ export var claimSets;
      * @param collectionId – The collection identifier
      * @param claimSetId – The claim set identifier
      */
-    async function getReport(collectionId, claimSetId) {
+    async function getReport(claimSetId, params) {
+        checkArgs("claimSets.getReport(claimSetId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/report`);
     }
     claimSets.getReport = getReport;

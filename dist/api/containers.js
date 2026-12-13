@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/containers.ts
+import { checkArgs } from "../args.js";
 import { request, post, patch, del, requestWithOptions } from "../http.js";
 import { listQuery } from "../list.js";
 // ─── Internal helper ──────────────────────────────────────────────────────────
@@ -48,7 +60,8 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const cask = await containers.create('coll_123', {
+     * const cask = await containers.create({
+     *   collectionId: 'coll_123',
      *   containerType: 'cask',
      *   ref:           'CASK-0042',
      *   name:          'Cask 42 — Single Malt',
@@ -56,7 +69,9 @@ export var containers;
      * })
      * ```
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("containers.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers`;
         return post(path, data);
     }
@@ -73,22 +88,25 @@ export var containers;
      * @example
      * ```typescript
      * // All active pallets
-     * let page = await containers.list('coll_123', {
+     * let page = await containers.list({
+     *   collectionId: 'coll_123',
      *   containerType: 'pallet',
      *   status:        'active',
      *   limit:         50,
      * })
      * const pallets = page.items
      * while (page.nextCursor) {
-     *   page = await containers.list('coll_123', { containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor })
+     *   page = await containers.list({ collectionId: 'coll_123', containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor })
      *   pallets.push(...page.items)
      * }
      *
      * // Top-level containers only
-     * const { items: roots } = await containers.list('coll_123', { topLevel: true })
+     * const { items: roots } = await containers.list({ collectionId: 'coll_123', topLevel: true })
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("containers.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers${qs}`;
         return request(path);
@@ -104,7 +122,8 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const { containers: holding, nextCursor } = await containers.listForItem('coll_123', {
+     * const { containers: holding, nextCursor } = await containers.listForItem({
+     *   collectionId: 'coll_123',
      *   itemType: 'proof',
      *   itemId:   'unit-0007',
      *   productId: 'drill',
@@ -112,7 +131,9 @@ export var containers;
      * })
      * ```
      */
-    async function listForItem(collectionId, params) {
+    async function listForItem(named) {
+        checkArgs("containers.listForItem({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/find-for-item${qs}`;
         return request(path);
@@ -132,17 +153,20 @@ export var containers;
      * @example
      * ```typescript
      * // Flat
-     * const cask = await containers.get('coll_123', 'cask-uuid')
+     * const cask = await containers.get('cask-uuid', { collectionId: 'coll_123' })
      *
      * // Full tree with contents
-     * const tree = await containers.get('coll_123', 'warehouse-uuid', {
+     * const tree = await containers.get('warehouse-uuid', {
+     *   collectionId: 'coll_123',
      *   tree:            true,
      *   treeDepth:       3,
      *   includeContents: true,
      * })
      * ```
      */
-    async function get(collectionId, containerId, params) {
+    async function get(containerId, named) {
+        checkArgs("containers.get(containerId, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildContainerQuery(params !== null && params !== void 0 ? params : {});
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}${qs}`;
         return request(path);
@@ -161,13 +185,16 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const updated = await containers.update('coll_123', 'cask-uuid', {
+     * const updated = await containers.update('cask-uuid', {
+     *   collectionId: 'coll_123',
      *   status:   'archived',
      *   metadata: { bottledAt: '2025-04-01' },
      * })
      * ```
      */
-    async function update(collectionId, containerId, data) {
+    async function update(containerId, params) {
+        checkArgs("containers.update(containerId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}`;
         return patch(path, data);
     }
@@ -182,7 +209,9 @@ export var containers;
      * @param containerId - Container UUID
      * @returns `{ success: true }`
      */
-    async function remove(collectionId, containerId) {
+    async function remove(containerId, params) {
+        checkArgs("containers.remove(containerId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}`;
         return del(path);
     }
@@ -204,13 +233,15 @@ export var containers;
      * @example
      * ```typescript
      * // Current contents
-     * const { items } = await containers.listItems('coll_123', 'cask-uuid')
+     * const { items } = await containers.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid' })
      *
      * // Full history including removed items
-     * const { items: history, nextCursor } = await containers.listItems('coll_123', 'cask-uuid', { history: true, limit: 200 })
+     * const { items: history, nextCursor } = await containers.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid', history: true, limit: 200 })
      * ```
      */
-    async function listItems(collectionId, containerId, params) {
+    async function listItems(named) {
+        checkArgs("containers.listItems({ collectionId, containerId, … })", arguments, false);
+        const { collectionId, containerId } = named, params = __rest(named, ["collectionId", "containerId"]);
         const qs = listQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items${qs}`;
         return request(path);
@@ -229,7 +260,8 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const { items } = await containers.addItems('coll_123', 'pallet-uuid', {
+     * const { items } = await containers.addItems('pallet-uuid', {
+     *   collectionId: 'coll_123',
      *   items: [
      *     { itemType: 'tag',   itemId: 'NFC-00AABBCC' },
      *     { itemType: 'proof', itemId: 'proof-uuid', productId: 'product-id' },
@@ -237,7 +269,9 @@ export var containers;
      * })
      * ```
      */
-    async function addItems(collectionId, containerId, data) {
+    async function addItems(containerId, params) {
+        checkArgs("containers.addItems(containerId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items`;
         return post(path, data);
     }
@@ -255,13 +289,16 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const result = await containers.removeItems('coll_123', 'pallet-uuid', {
+     * const result = await containers.removeItems('pallet-uuid', {
+     *   collectionId: 'coll_123',
      *   ids: ['container-item-uuid-1', 'container-item-uuid-2'],
      * })
      * console.log(`Removed ${result.removedCount} items`)
      * ```
      */
-    async function removeItems(collectionId, containerId, data) {
+    async function removeItems(containerId, params) {
+        checkArgs("containers.removeItems(containerId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items`;
         return requestWithOptions(path, {
             method: 'DELETE',
@@ -285,10 +322,12 @@ export var containers;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await containers.publicList('coll_123', { containerType: 'cask', limit: 50 })
+     * const { items, nextCursor } = await containers.publicList({ collectionId: 'coll_123', containerType: 'cask', limit: 50 })
      * ```
      */
-    async function publicList(collectionId, params) {
+    async function publicList(named) {
+        checkArgs("containers.publicList({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery(params);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/containers${qs}`;
         return request(path);
@@ -305,7 +344,9 @@ export var containers;
      * @param params - Optional display options
      * @returns `Container`
      */
-    async function publicGet(collectionId, containerId, params) {
+    async function publicGet(containerId, named) {
+        checkArgs("containers.publicGet(containerId, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildContainerQuery(params !== null && params !== void 0 ? params : {});
         const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}${qs}`;
         return request(path);
@@ -324,13 +365,15 @@ export var containers;
      *
      * @example
      * ```typescript
-     * let page = await containers.publicListItems('coll_123', 'cask-uuid', { limit: 50 })
+     * let page = await containers.publicListItems({ collectionId: 'coll_123', containerId: 'cask-uuid', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await containers.publicListItems('coll_123', 'cask-uuid', { limit: 50, cursor: page.nextCursor })
+     *   page = await containers.publicListItems({ collectionId: 'coll_123', containerId: 'cask-uuid', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function publicListItems(collectionId, containerId, options = {}) {
+    async function publicListItems(params) {
+        checkArgs("containers.publicListItems({ collectionId, containerId, … })", arguments, false);
+        const { collectionId, containerId } = params, options = __rest(params, ["collectionId", "containerId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/items${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }

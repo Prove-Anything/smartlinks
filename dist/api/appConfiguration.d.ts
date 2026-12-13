@@ -514,9 +514,15 @@ export declare namespace appConfiguration {
         collectionId: string;
     }): boolean | undefined;
     /**
+     * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
+     * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+     */
+    const OFF_UNTIL_SWITCHED: readonly string[];
+    /**
      * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
-     * key is on — only an explicit `false` is off. This is "does this business use it", not "does the
-     * plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+     * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
+     * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
+     * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
      */
     function resolveEnabled(cfg: {
         enabled?: Record<string, boolean>;

@@ -794,7 +794,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-284 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+423 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -1082,6 +1082,145 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `authKit.removeSecret(collectionId, authKitId, name)` | `authKit.removeSecret(authKitId, { collectionId, name })` |
 | `authKit.previewEmail(collectionId, authKitId, kind, draft)` | `authKit.previewEmail(authKitId, { collectionId, kind, draft })` |
 | `authKit.remove(collectionId, authKitId)` | `authKit.remove(authKitId, { collectionId })` |
+| `claimSets.list(collectionId, options)` | `claimSets.list({ collectionId, … })` |
+| `claimSets.get(claimSetId, collectionId)` | `claimSets.get(claimSetId, { collectionId })` |
+| `claimSets.create(params, collectionId)` | `claimSets.create({ collectionId, … })` |
+| `claimSets.update(claimSetId, params, collectionId)` | `claimSets.update(claimSetId, { collectionId, … })` |
+| `claimSets.remove(claimSetId, collectionId)` | `claimSets.remove(claimSetId, { collectionId })` |
+| `claimSets.listTags(claimSetId, collectionId, options)` | `claimSets.listTags({ claimSetId, collectionId, … })` |
+| `claimSets.listAssignedTags(claimSetId, collectionId, options)` | `claimSets.listAssignedTags({ claimSetId, collectionId, … })` |
+| `claimSets.createTag(claimSetId, data, collectionId)` | `claimSets.createTag(claimSetId, { collectionId, … })` |
+| `claimSets.importTags(claimSetId, data, collectionId)` | `claimSets.importTags(claimSetId, { collectionId, … })` |
+| `claimSets.getReport(collectionId, claimSetId)` | `claimSets.getReport(claimSetId, { collectionId })` |
+| `contacts.query(collectionId, body)` | `contacts.query({ collectionId, … })` |
+| `contacts.queryFields(collectionId)` | `contacts.queryFields({ collectionId })` |
+| `contacts.create(collectionId, data)` | `contacts.create({ collectionId, … })` |
+| `contacts.list(collectionId, params)` | `contacts.list({ collectionId, … })` |
+| `contacts.get(collectionId, contactId, params)` | `contacts.get(contactId, { collectionId, … })` |
+| `contacts.update(collectionId, contactId, data)` | `contacts.update(contactId, { collectionId, … })` |
+| `contacts.remove(collectionId, contactId)` | `contacts.remove(contactId, { collectionId })` |
+| `contacts.resolve(collectionId, params)` | `contacts.resolve({ collectionId, … })` |
+| `contacts.upsert(collectionId, data)` | `contacts.upsert({ collectionId, … })` |
+| `contacts.publicUpsert(collectionId, data)` | `contacts.publicUpsert({ collectionId, … })` |
+| `contacts.listDuplicates(collectionId, params)` | `contacts.listDuplicates({ collectionId, … })` |
+| `contacts.merge(collectionId, keepContactId, fromContactId)` | `contacts.merge(keepContactId, { collectionId, fromContactId })` |
+| `contacts.linkLogin(collectionId, userId)` | `contacts.linkLogin(userId, { collectionId })` |
+| `contacts.getUser(collectionId, userId)` | `contacts.getUser(userId, { collectionId })` |
+| `knowledge.listSets(collectionId, options)` | `knowledge.listSets({ collectionId, … })` |
+| `knowledge.upsertSet(collectionId, body)` | `knowledge.upsertSet({ collectionId, … })` |
+| `knowledge.getSet(collectionId, set)` | `knowledge.getSet(set, { collectionId })` |
+| `knowledge.updateSet(collectionId, set, body)` | `knowledge.updateSet(set, { collectionId, … })` |
+| `knowledge.removeSet(collectionId, set)` | `knowledge.removeSet(set, { collectionId })` |
+| `knowledge.listSources(collectionId, set, options)` | `knowledge.listSources({ collectionId, set, … })` |
+| `knowledge.addSource(collectionId, set, body)` | `knowledge.addSource(set, { collectionId, … })` |
+| `knowledge.updateSource(collectionId, sourceId, body)` | `knowledge.updateSource(sourceId, { collectionId, … })` |
+| `knowledge.removeSource(collectionId, sourceId)` | `knowledge.removeSource(sourceId, { collectionId })` |
+| `knowledge.reindex(collectionId, sourceId, opts)` | `knowledge.reindex(sourceId, { collectionId, … })` |
+| `knowledge.upsertDocuments(collectionId, sourceId, documents)` | `knowledge.upsertDocuments(sourceId, { collectionId, documents })` |
+| `knowledge.removeDocuments(collectionId, sourceId, refs)` | `knowledge.removeDocuments(sourceId, { collectionId, refs })` |
+| `knowledge.search(collectionId, body)` | `knowledge.search({ collectionId, … })` |
+| `knowledge.publicSearch(collectionId, body)` | `knowledge.publicSearch({ collectionId, … })` |
+| `orders.create(collectionId, data)` | `orders.create({ collectionId, … })` |
+| `orders.get(collectionId, orderId, params)` | `orders.get(orderId, { collectionId, … })` |
+| `orders.update(collectionId, orderId, data)` | `orders.update(orderId, { collectionId, … })` |
+| `orders.remove(collectionId, orderId)` | `orders.remove(orderId, { collectionId })` |
+| `orders.list(collectionId, params)` | `orders.list({ collectionId, … })` |
+| `orders.listItems(collectionId, orderId, params)` | `orders.listItems({ collectionId, orderId, … })` |
+| `orders.addItems(collectionId, orderId, data)` | `orders.addItems(orderId, { collectionId, … })` |
+| `orders.lineDone(collectionId, orderId, itemId, by)` | `orders.lineDone(itemId, { collectionId, orderId, by })` |
+| `orders.removeItems(collectionId, orderId, data)` | `orders.removeItems(orderId, { collectionId, … })` |
+| `orders.query(collectionId, data)` | `orders.query({ collectionId, … })` |
+| `orders.getAnalytics(collectionId, orderId)` | `orders.getAnalytics(orderId, { collectionId })` |
+| `orders.listTimeline(collectionId, orderId, params)` | `orders.listTimeline({ collectionId, orderId, … })` |
+| `orders.listLocationHistory(collectionId, orderId, params)` | `orders.listLocationHistory({ collectionId, orderId, … })` |
+| `attestations.create(collectionId, data)` | `attestations.create({ collectionId, … })` |
+| `attestations.createBatch(collectionId, items)` | `attestations.createBatch({ collectionId, items })` |
+| `attestations.list(collectionId, params)` | `attestations.list({ collectionId, … })` |
+| `attestations.publicList(collectionId, params)` | `attestations.publicList({ collectionId, … })` |
+| `attestations.publicCreate(collectionId, data)` | `attestations.publicCreate({ collectionId, … })` |
+| `attestations.moderate(collectionId, attestationId, input)` | `attestations.moderate(attestationId, { collectionId, … })` |
+| `attestations.publicContainerList(collectionId, containerId, params)` | `attestations.publicContainerList({ collectionId, containerId, … })` |
+| `attestations.publicContainerSummary(collectionId, containerId, params)` | `attestations.publicContainerSummary(containerId, { collectionId, … })` |
+| `attestations.publicContainerLatest(collectionId, containerId)` | `attestations.publicContainerLatest(containerId, { collectionId })` |
+| `attestations.publicContainerTreeSummary(collectionId, containerId, params)` | `attestations.publicContainerTreeSummary(containerId, { collectionId, … })` |
+| `attestations.publicContainerTreeLatest(collectionId, containerId, params)` | `attestations.publicContainerTreeLatest(containerId, { collectionId, … })` |
+| `containers.create(collectionId, data)` | `containers.create({ collectionId, … })` |
+| `containers.list(collectionId, params)` | `containers.list({ collectionId, … })` |
+| `containers.listForItem(collectionId, params)` | `containers.listForItem({ collectionId, … })` |
+| `containers.get(collectionId, containerId, params)` | `containers.get(containerId, { collectionId, … })` |
+| `containers.update(collectionId, containerId, data)` | `containers.update(containerId, { collectionId, … })` |
+| `containers.remove(collectionId, containerId)` | `containers.remove(containerId, { collectionId })` |
+| `containers.listItems(collectionId, containerId, params)` | `containers.listItems({ collectionId, containerId, … })` |
+| `containers.addItems(collectionId, containerId, data)` | `containers.addItems(containerId, { collectionId, … })` |
+| `containers.removeItems(collectionId, containerId, data)` | `containers.removeItems(containerId, { collectionId, … })` |
+| `containers.publicList(collectionId, params)` | `containers.publicList({ collectionId, … })` |
+| `containers.publicGet(collectionId, containerId, params)` | `containers.publicGet(containerId, { collectionId, … })` |
+| `containers.publicListItems(collectionId, containerId, options)` | `containers.publicListItems({ collectionId, containerId, … })` |
+| `lots.create(collectionId, lot)` | `lots.create({ collectionId, … })` |
+| `lots.list(collectionId, params)` | `lots.list({ collectionId, … })` |
+| `lots.get(collectionId, lotId, opts)` | `lots.get(lotId, { collectionId, … })` |
+| `lots.getByNumber(collectionId, lotNumber, opts)` | `lots.getByNumber(lotNumber, { collectionId, … })` |
+| `lots.update(collectionId, lotId, lot)` | `lots.update(lotId, { collectionId, … })` |
+| `lots.remove(collectionId, lotId)` | `lots.remove(lotId, { collectionId })` |
+| `lots.archive(collectionId, lotId)` | `lots.archive(lotId, { collectionId })` |
+| `lots.restore(collectionId, lotId)` | `lots.restore(lotId, { collectionId })` |
+| `lots.resolve(collectionId, lotId)` | `lots.resolve({ collectionId, lotId })` |
+| `lots.listProducts(collectionId, lotId, opts)` | `lots.listProducts({ collectionId, lotId, … })` |
+| `lots.publicList(collectionId, params)` | `lots.publicList({ collectionId, … })` |
+| `lots.publicGet(collectionId, lotId)` | `lots.publicGet(lotId, { collectionId })` |
+| `lots.publicGetByNumber(collectionId, lotNumber)` | `lots.publicGetByNumber(lotNumber, { collectionId })` |
+| `lots.publicListProducts(collectionId, lotId, opts)` | `lots.publicListProducts({ collectionId, lotId, … })` |
+| `loyalty.list(collectionId, params)` | `loyalty.list({ collectionId, … })` |
+| `loyalty.get(collectionId, schemeId)` | `loyalty.get(schemeId, { collectionId })` |
+| `loyalty.create(collectionId, body)` | `loyalty.create({ collectionId, … })` |
+| `loyalty.update(collectionId, schemeId, body)` | `loyalty.update(schemeId, { collectionId, … })` |
+| `loyalty.remove(collectionId, schemeId)` | `loyalty.remove(schemeId, { collectionId })` |
+| `loyalty.listEarningRules(collectionId, schemeId, options)` | `loyalty.listEarningRules({ collectionId, schemeId, … })` |
+| `loyalty.getEarningRule(collectionId, schemeId, ruleId)` | `loyalty.getEarningRule(ruleId, { collectionId, schemeId })` |
+| `loyalty.createEarningRule(collectionId, schemeId, body)` | `loyalty.createEarningRule({ collectionId, schemeId, … })` |
+| `loyalty.updateEarningRule(collectionId, schemeId, ruleId, body)` | `loyalty.updateEarningRule(ruleId, { collectionId, schemeId, … })` |
+| `loyalty.removeEarningRule(collectionId, schemeId, ruleId)` | `loyalty.removeEarningRule(ruleId, { collectionId, schemeId })` |
+| `loyalty.listMembers(collectionId, schemeId, params)` | `loyalty.listMembers({ collectionId, schemeId, … })` |
+| `loyalty.getMember(collectionId, schemeId, contactId)` | `loyalty.getMember(contactId, { collectionId, schemeId })` |
+| `loyalty.recordTransaction(collectionId, schemeId, contactId, body)` | `loyalty.recordTransaction(contactId, { collectionId, schemeId, … })` |
+| `loyalty.listMemberHistory(collectionId, schemeId, contactId, params)` | `loyalty.listMemberHistory({ collectionId, schemeId, contactId, … })` |
+| `loyalty.publicList(collectionId, options)` | `loyalty.publicList({ collectionId, … })` |
+| `loyalty.publicGet(collectionId, schemeId)` | `loyalty.publicGet(schemeId, { collectionId })` |
+| `loyalty.publicListEarningRules(collectionId, schemeId, options)` | `loyalty.publicListEarningRules({ collectionId, schemeId, … })` |
+| `loyalty.publicListMine(collectionId, options)` | `loyalty.publicListMine({ collectionId, … })` |
+| `loyalty.publicGetMine(collectionId, schemeId)` | `loyalty.publicGetMine(schemeId, { collectionId })` |
+| `loyalty.publicListMineHistory(collectionId, schemeId, params)` | `loyalty.publicListMineHistory({ collectionId, schemeId, … })` |
+| `integrations.listFlows(collectionId, query)` | `integrations.listFlows({ collectionId, … })` |
+| `integrations.listRecordTypes(collectionId)` | `integrations.listRecordTypes({ collectionId })` |
+| `integrations.createFlow(collectionId, input)` | `integrations.createFlow({ collectionId, … })` |
+| `integrations.getFlow(collectionId, id)` | `integrations.getFlow(id, { collectionId })` |
+| `integrations.updateFlow(collectionId, id, input)` | `integrations.updateFlow(id, { collectionId, … })` |
+| `integrations.removeFlow(collectionId, id)` | `integrations.removeFlow(id, { collectionId })` |
+| `integrations.runFlow(collectionId, id, options)` | `integrations.runFlow(id, { collectionId, … })` |
+| `integrations.listRuns(collectionId, flowId, query)` | `integrations.listRuns({ collectionId, flowId, … })` |
+| `integrations.getRun(collectionId, flowId, runId)` | `integrations.getRun(runId, { collectionId, flowId })` |
+| `integrations.listRunItems(collectionId, flowId, runId, query)` | `integrations.listRunItems({ collectionId, flowId, runId, … })` |
+| `integrations.listEntityRuns(collectionId, entityId, query)` | `integrations.listEntityRuns({ collectionId, entityId, … })` |
+| `integrations.getLogging(collectionId, connectionId)` | `integrations.getLogging(connectionId, { collectionId })` |
+| `integrations.setLogging(collectionId, connectionId, input)` | `integrations.setLogging(connectionId, { collectionId, … })` |
+| `integrations.listFailed(collectionId, flowId, query)` | `integrations.listFailed({ collectionId, flowId, … })` |
+| `integrations.retryFailed(collectionId, flowId, ids)` | `integrations.retryFailed(flowId, { collectionId, ids })` |
+| `integrations.getFlowHealth(collectionId, flowId)` | `integrations.getFlowHealth(flowId, { collectionId })` |
+| `integrations.getProductLineage(collectionId, productId, opts)` | `integrations.getProductLineage(productId, { collectionId, … })` |
+| `integrations.resumeFlow(collectionId, flowId)` | `integrations.resumeFlow(flowId, { collectionId })` |
+| `integrations.cancelLogging(collectionId, connectionId)` | `integrations.cancelLogging(connectionId, { collectionId })` |
+| `integrations.listConnectors(collectionId)` | `integrations.listConnectors({ collectionId })` |
+| `integrations.setConnectorInstallation(collectionId, appId, input)` | `integrations.setConnectorInstallation(appId, { collectionId, … })` |
+| `integrations.startConnectorConnect(collectionId, appId, opts)` | `integrations.startConnectorConnect(appId, { collectionId, … })` |
+| `integrations.completeConnectorConnect(collectionId, appId, connectionId)` | `integrations.completeConnectorConnect(appId, { collectionId, connectionId })` |
+| `integrations.disconnectConnector(collectionId, appId)` | `integrations.disconnectConnector(appId, { collectionId })` |
+| `integrations.setConnectorOAuthApp(collectionId, appId, input)` | `integrations.setConnectorOAuthApp(appId, { collectionId, … })` |
+| `integrations.removeConnectorOAuthApp(collectionId, appId)` | `integrations.removeConnectorOAuthApp(appId, { collectionId })` |
+| `integrations.runConnectorStep(collectionId, appId, step, input)` | `integrations.runConnectorStep(appId, { collectionId, step, … })` |
+| `integrations.runConnectorAction(collectionId, appId, action, input)` | `integrations.runConnectorAction(appId, { collectionId, action, … })` |
+| `integrations.listConnectorActions(collectionId, appId)` | `integrations.listConnectorActions({ collectionId, appId })` |
+| `integrations.callConnectorAction(collectionId, appId, action, input)` | `integrations.callConnectorAction(appId, { collectionId, action, … })` |
+| `contacts.erase(collectionId, contactId)` | `contacts.erase(contactId, { collectionId })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

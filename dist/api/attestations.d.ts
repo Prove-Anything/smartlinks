@@ -32,7 +32,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const a = await attestations.create('coll_123', {
+     * const a = await attestations.create({
+     *   collectionId: 'coll_123',
      *   subjectType:     'container',
      *   subjectId:       'uuid-of-cask',
      *   attestationType: 'temperature',
@@ -44,7 +45,9 @@ export declare namespace attestations {
      * })
      * ```
      */
-    function create(collectionId: string, data: CreateAttestationInput): Promise<Attestation>;
+    function create(params: {
+        collectionId: string;
+    } & CreateAttestationInput): Promise<Attestation>;
     /**
      * Batch-create attestations (admin).
      *
@@ -57,13 +60,19 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const records = await attestations.createBatch('coll_123', [
-     *   { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
-     *   { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
-     * ])
+     * const records = await attestations.createBatch({
+     *   collectionId: 'coll_123',
+     *   items: [
+     *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
+     *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
+     *   ],
+     * })
      * ```
      */
-    function createBatch(collectionId: string, items: CreateAttestationInput[]): Promise<Attestation[]>;
+    function createBatch(params: {
+        collectionId: string;
+        items: CreateAttestationInput[];
+    }): Promise<Attestation[]>;
     /**
      * List attestations for a subject (admin).
      *
@@ -83,13 +92,15 @@ export declare namespace attestations {
      *   attestationType: 'temperature',
      *   recordedAt:  { gte: '2025-01-01T00:00:00Z' },
      * } as const
-     * let page = await attestations.list('coll_123', { ...filters, limit: 50 })
+     * let page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50 })
      * const records = page.items
      * // next page: pass the cursor back with the same filters
-     * if (page.nextCursor) page = await attestations.list('coll_123', { ...filters, limit: 50, cursor: page.nextCursor })
+     * if (page.nextCursor) page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, params: ListAttestationsParams): Promise<ListAttestationsResponse>;
+    function list(named: {
+        collectionId: string;
+    } & ListAttestationsParams): Promise<ListAttestationsResponse>;
     /**
      * Time-series summary of attestations (admin).
      *
@@ -212,7 +223,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const { items: records, nextCursor, audience } = await attestations.publicList('coll_123', {
+     * const { items: records, nextCursor, audience } = await attestations.publicList({
+     *   collectionId: 'coll_123',
      *   subjectType: 'proof',
      *   subjectId:   'proof-uuid',
      *   recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' },
@@ -220,7 +232,9 @@ export declare namespace attestations {
      * })
      * ```
      */
-    function publicList(collectionId: string, params: ListAttestationsParams): Promise<PublicListAttestationsResponse>;
+    function publicList(named: {
+        collectionId: string;
+    } & ListAttestationsParams): Promise<PublicListAttestationsResponse>;
     /**
      * Create a public attestation — the counterpart to the admin {@link create}.
      * Authorised two ways, same call (the server decides from the request):
@@ -238,21 +252,25 @@ export declare namespace attestations {
      * POST /public/collection/:collectionId/attestations
      * ```ts
      * // Owner:
-     * await attestations.publicCreate('coll_123', {
+     * await attestations.publicCreate({
+     *   collectionId: 'coll_123',
      *   subjectType: 'proof', subjectId: 'proof_1',
      *   attestationType: 'condition-report',
      *   value: { grade: 'excellent' }, visibility: 'public',
      * })
      * // Contributor on a shared link:
      * setGrantToken(shareToken)
-     * await attestations.publicCreate('coll_123', {
+     * await attestations.publicCreate({
+     *   collectionId: 'coll_123',
      *   subjectType: 'proof', subjectId: 'proof_1',
      *   attestationType: 'photo', value: { url }, visibility: 'public',
      *   guestName: 'Sam',
      * })
      * ```
      */
-    function publicCreate(collectionId: string, data: OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>;
+    function publicCreate(params: {
+        collectionId: string;
+    } & OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>;
     /**
      * Moderate a contributed attestation (proof OWNER by identity, or collection
      * admin). `'approve'` releases it to its declared visibility; `'reject'` keeps
@@ -261,10 +279,12 @@ export declare namespace attestations {
      * {@link publicList} + `moderationStatus: 'pending'`.
      * POST /public/collection/:collectionId/attestations/:attestationId/moderate
      * ```ts
-     * await attestations.moderate('coll_123', 'att_uuid', { decision: 'approve' })
+     * await attestations.moderate('att_uuid', { collectionId: 'coll_123', decision: 'approve' })
      * ```
      */
-    function moderate(collectionId: string, attestationId: string, input: ModerateAttestationInput): Promise<ModerateAttestationResponse>;
+    function moderate(attestationId: string, params: {
+        collectionId: string;
+    } & ModerateAttestationInput): Promise<ModerateAttestationResponse>;
     /**
      * Time-series summary (public).
      *
@@ -318,14 +338,19 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const { items: records, nextCursor } = await attestations.publicContainerList('coll_123', containerId, {
+     * const { items: records, nextCursor } = await attestations.publicContainerList({
+     *   collectionId: 'coll_123',
+     *   containerId,
      *   attestationType: 'temperature',
      *   recordedAt: { gte: '2025-01-01T00:00:00Z' },
      *   limit: 50,
      * })
      * ```
      */
-    function publicContainerList(collectionId: string, containerId: string, params?: Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>): Promise<PublicListAttestationsResponse>;
+    function publicContainerList(named: {
+        collectionId: string;
+        containerId: string;
+    } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResponse>;
     /**
      * Time-series summary for a specific container (public shortcut).
      *
@@ -333,14 +358,18 @@ export declare namespace attestations {
      * @param containerId - Container UUID
      * @param params - `attestationType` is required
      */
-    function publicContainerSummary(collectionId: string, containerId: string, params: Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>): Promise<PublicAttestationSummaryResponse>;
+    function publicContainerSummary(containerId: string, named: {
+        collectionId: string;
+    } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResponse>;
     /**
      * Latest snapshot for a specific container (public shortcut).
      *
      * @param collectionId - Collection context
      * @param containerId - Container UUID
      */
-    function publicContainerLatest(collectionId: string, containerId: string): Promise<PublicAttestationLatestResponse>;
+    function publicContainerLatest(containerId: string, params: {
+        collectionId: string;
+    }): Promise<PublicAttestationLatestResponse>;
     /**
      * Tree time-series summary rooted at a specific container (public shortcut).
      *
@@ -348,7 +377,9 @@ export declare namespace attestations {
      * @param containerId - Root container UUID
      * @param params - `attestationType` is required
      */
-    function publicContainerTreeSummary(collectionId: string, containerId: string, params: Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>;
+    function publicContainerTreeSummary(containerId: string, named: {
+        collectionId: string;
+    } & Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>;
     /**
      * Tree latest snapshot rooted at a specific container (public shortcut).
      *
@@ -356,5 +387,7 @@ export declare namespace attestations {
      * @param containerId - Root container UUID
      * @param params - Optional `includeItems` flag
      */
-    function publicContainerTreeLatest(collectionId: string, containerId: string, params?: Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>;
+    function publicContainerTreeLatest(containerId: string, named: {
+        collectionId: string;
+    } & Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>;
 }

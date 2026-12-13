@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/order.ts
+import { checkArgs } from "../args.js";
 import { request, post, put, del, requestWithOptions } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -19,7 +31,8 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const order = await orders.create('coll_123', {
+     * const order = await orders.create({
+     *   collectionId: 'coll_123',
      *   orderRef: 'ORD-12345',
      *   customerId: 'CUST-789',
      *   items: [
@@ -35,7 +48,9 @@ export var orders;
      * })
      * ```
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("orders.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders`;
         return post(path, data);
     }
@@ -52,15 +67,17 @@ export var orders;
      * @example
      * ```typescript
      * // Get order without items (faster)
-     * const order = await orders.get('coll_123', 'order_abc123')
+     * const order = await orders.get('order_abc123', { collectionId: 'coll_123' })
      * console.log(`Order has ${order.itemCount} items`)
      *
      * // Get order with items
-     * const orderWithItems = await orders.get('coll_123', 'order_abc123', { includeItems: true })
+     * const orderWithItems = await orders.get('order_abc123', { collectionId: 'coll_123', includeItems: true })
      * console.log(orderWithItems.items) // Items array available
      * ```
      */
-    async function get(collectionId, orderId, params) {
+    async function get(orderId, named) {
+        checkArgs("orders.get(orderId, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const queryParams = new URLSearchParams();
         if (params === null || params === void 0 ? void 0 : params.includeItems)
             queryParams.append('includeItems', 'true');
@@ -81,7 +98,8 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const updated = await orders.update('coll_123', 'order_abc123', {
+     * const updated = await orders.update('order_abc123', {
+     *   collectionId: 'coll_123',
      *   status: 'shipped',
      *   metadata: {
      *     trackingNumber: '1Z999AA10123456784',
@@ -90,7 +108,9 @@ export var orders;
      * })
      * ```
      */
-    async function update(collectionId, orderId, data) {
+    async function update(orderId, params) {
+        checkArgs("orders.update(orderId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`;
         return put(path, data);
     }
@@ -105,10 +125,12 @@ export var orders;
      *
      * @example
      * ```typescript
-     * await orders.remove('coll_123', 'order_abc123')
+     * await orders.remove('order_abc123', { collectionId: 'coll_123' })
      * ```
      */
-    async function remove(collectionId, orderId) {
+    async function remove(orderId, params) {
+        checkArgs("orders.remove(orderId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}`;
         return del(path);
     }
@@ -125,25 +147,28 @@ export var orders;
      * @example
      * ```typescript
      * // The first page of orders (without items for better performance)
-     * const { items } = await orders.list('coll_123')
+     * const { items } = await orders.list({ collectionId: 'coll_123' })
      *
      * // List with filters, page by page
-     * let page = await orders.list('coll_123', { status: 'pending', limit: 50 })
+     * let page = await orders.list({ collectionId: 'coll_123', status: 'pending', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await orders.list('coll_123', { status: 'pending', limit: 50, cursor: page.nextCursor })
+     *   page = await orders.list({ collectionId: 'coll_123', status: 'pending', limit: 50, cursor: page.nextCursor })
      * }
      *
      * // Filter by customer with items
-     * const customerOrders = await orders.list('coll_123', {
+     * const customerOrders = await orders.list({
+     *   collectionId: 'coll_123',
      *   customerId: 'CUST-789',
      *   expand: ['items']
      * })
      *
      * // Purchase orders from one supplier
-     * const purchases = await orders.list('coll_123', { direction: 'purchase', partyId: supplierId })
+     * const purchases = await orders.list({ collectionId: 'coll_123', direction: 'purchase', partyId: supplierId })
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("orders.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders${listQuery(params)}`;
         return request(path);
     }
@@ -161,15 +186,17 @@ export var orders;
      * @example
      * ```typescript
      * // Get first page of items
-     * const page1 = await orders.listItems('coll_123', 'order_abc123', { limit: 100 })
+     * const page1 = await orders.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100 })
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await orders.listItems('coll_123', 'order_abc123', { limit: 100, cursor: page1.nextCursor })
+     *   const page2 = await orders.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: page1.nextCursor })
      * }
      * ```
      */
-    async function listItems(collectionId, orderId, params) {
+    async function listItems(named) {
+        checkArgs("orders.listItems({ collectionId, orderId, … })", arguments, false);
+        const { collectionId, orderId } = named, params = __rest(named, ["collectionId", "orderId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items${listQuery(params)}`;
         return request(path);
     }
@@ -185,7 +212,8 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const updated = await orders.addItems('coll_123', 'order_abc123', {
+     * const updated = await orders.addItems('order_abc123', {
+     *   collectionId: 'coll_123',
      *   items: [
      *     { itemType: 'tag', itemId: 'TAG003' },
      *     { itemType: 'proof', itemId: 'proof_xyz' }
@@ -194,7 +222,9 @@ export var orders;
      * console.log(`Order now has ${updated.itemCount} items`)
      * ```
      */
-    async function addItems(collectionId, orderId, data) {
+    async function addItems(orderId, params) {
+        checkArgs("orders.addItems(orderId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`;
         return post(path, data);
     }
@@ -210,7 +240,8 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const updated = await orders.removeItems('coll_123', 'order_abc123', {
+     * const updated = await orders.removeItems('order_abc123', {
+     *   collectionId: 'coll_123',
      *   itemIds: ['item_001', 'item_002']
      * })
      * ```
@@ -222,15 +253,19 @@ export var orders;
      * @example
      * ```typescript
      * // 20 more caps arrived against a purchase order line
-     * await orders.lineDone('coll_123', orderId, lineId, 20)
+     * await orders.lineDone(lineId, { collectionId: 'coll_123', orderId, by: 20 })
      * ```
      */
-    async function lineDone(collectionId, orderId, itemId, by) {
+    async function lineDone(itemId, params) {
+        checkArgs("orders.lineDone(itemId, { collectionId, orderId, by })", arguments, true);
+        const { collectionId, orderId, by } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/done`;
         return post(path, { by });
     }
     orders.lineDone = lineDone;
-    async function removeItems(collectionId, orderId, data) {
+    async function removeItems(orderId, params) {
+        checkArgs("orders.removeItems(orderId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/${encodeURIComponent(orderId)}/items`;
         // DELETE with body requires requestWithOptions since del() doesn't send body
         return requestWithOptions(path, {
@@ -261,7 +296,8 @@ export var orders;
      * @example
      * ```typescript
      * // Find pending orders created in January 2026, newest first
-     * const result = await orders.query('coll_123', {
+     * const result = await orders.query({
+     *   collectionId: 'coll_123',
      *   query: { status: 'pending' },
      *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
      *   orderBy: [{ createdAt: 'desc' }],
@@ -271,7 +307,8 @@ export var orders;
      *
      * // The next page: the same query with the cursor
      * if (result.nextCursor) {
-     *   const next = await orders.query('coll_123', {
+     *   const next = await orders.query({
+     *     collectionId: 'coll_123',
      *     query: { status: 'pending' },
      *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
      *     orderBy: [{ createdAt: 'desc' }],
@@ -281,7 +318,8 @@ export var orders;
      * }
      *
      * // Find orders with specific metadata and item count, with their items
-     * const highPriority = await orders.query('coll_123', {
+     * const highPriority = await orders.query({
+     *   collectionId: 'coll_123',
      *   query: {
      *     metadata: { priority: 'high' },
      *     minItemCount: 10,
@@ -291,7 +329,8 @@ export var orders;
      * })
      *
      * // Find orders containing a specific product batch
-     * const batchOrders = await orders.query('coll_123', {
+     * const batchOrders = await orders.query({
+     *   collectionId: 'coll_123',
      *   query: {
      *     productId: 'prod_789',
      *     batchId: 'BATCH-2024-001'
@@ -300,7 +339,8 @@ export var orders;
      * })
      *
      * // Find an order containing one of several specific items
-     * const matched = await orders.query('coll_123', {
+     * const matched = await orders.query({
+     *   collectionId: 'coll_123',
      *   query: {
      *     items: [
      *       { itemType: 'tag', itemId: 'TAG001' },
@@ -311,7 +351,9 @@ export var orders;
      * })
      * ```
      */
-    async function query(collectionId, data) {
+    async function query(params) {
+        checkArgs("orders.query({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         validateOrderQuery(data);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`;
         return post(path, data);
@@ -393,7 +435,7 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const analytics = await orders.getAnalytics('coll_123', 'order_abc123')
+     * const analytics = await orders.getAnalytics('order_abc123', { collectionId: 'coll_123' })
      *
      * if (analytics.analytics) {
      *   console.log(`Total scans: ${analytics.analytics.totalScans}`)
@@ -407,7 +449,9 @@ export var orders;
      * }
      * ```
      */
-    async function getAnalytics(collectionId, orderId) {
+    async function getAnalytics(orderId, params) {
+        checkArgs("orders.getAnalytics(orderId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}`;
         return post(path, {});
     }
@@ -426,24 +470,28 @@ export var orders;
      * @example
      * ```typescript
      * // The first page of scan events
-     * let timeline = await orders.listTimeline('coll_123', 'order_abc123')
+     * let timeline = await orders.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123' })
      *
      * timeline.items.forEach(event => {
      *   console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`)
      * })
      *
      * // The next page
-     * if (timeline.nextCursor) timeline = await orders.listTimeline('coll_123', 'order_abc123', { cursor: timeline.nextCursor })
+     * if (timeline.nextCursor) timeline = await orders.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123', cursor: timeline.nextCursor })
      *
      * // Get admin scans only from last week
-     * const adminScans = await orders.listTimeline('coll_123', 'order_abc123', {
+     * const adminScans = await orders.listTimeline({
+     *   collectionId: 'coll_123',
+     *   orderId: 'order_abc123',
      *   isAdmin: true,
      *   from: '2026-02-01T00:00:00Z',
      *   limit: 500
      * })
      * ```
      */
-    async function listTimeline(collectionId, orderId, params) {
+    async function listTimeline(named) {
+        checkArgs("orders.listTimeline({ collectionId, orderId, … })", arguments, false);
+        const { collectionId, orderId } = named, params = __rest(named, ["collectionId", "orderId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/timeline`;
         return post(path, params || {});
     }
@@ -461,7 +509,9 @@ export var orders;
      *
      * @example
      * ```typescript
-     * let locations = await orders.listLocationHistory('coll_123', 'order_abc123', {
+     * let locations = await orders.listLocationHistory({
+     *   collectionId: 'coll_123',
+     *   orderId: 'order_abc123',
      *   limit: 100
      * })
      *
@@ -471,11 +521,13 @@ export var orders;
      *
      * // The next page
      * if (locations.nextCursor) {
-     *   locations = await orders.listLocationHistory('coll_123', 'order_abc123', { limit: 100, cursor: locations.nextCursor })
+     *   locations = await orders.listLocationHistory({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: locations.nextCursor })
      * }
      * ```
      */
-    async function listLocationHistory(collectionId, orderId, params) {
+    async function listLocationHistory(named) {
+        checkArgs("orders.listLocationHistory({ collectionId, orderId, … })", arguments, false);
+        const { collectionId, orderId } = named, params = __rest(named, ["collectionId", "orderId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/${encodeURIComponent(orderId)}/locations`;
         return post(path, params || {});
     }

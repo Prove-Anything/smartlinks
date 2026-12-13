@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/loyalty.ts
+import { checkArgs } from "../args.js";
 import { request, post, patch, del } from "../http.js";
 import { listQuery } from "../list.js";
 export var loyalty;
@@ -10,27 +22,37 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.list('coll_123', { limit: 50 })
-     * while (page.nextCursor) page = await loyalty.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * let page = await loyalty.list({ collectionId: 'coll_123', limit: 50 })
+     * while (page.nextCursor) page = await loyalty.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, params = {}) {
+    async function list(named) {
+        checkArgs("loyalty.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme${listQuery(params)}`);
     }
     loyalty.list = list;
-    async function get(collectionId, schemeId) {
+    async function get(schemeId, params) {
+        checkArgs("loyalty.get(schemeId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`);
     }
     loyalty.get = get;
-    async function create(collectionId, body) {
+    async function create(params) {
+        checkArgs("loyalty.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme`, body);
     }
     loyalty.create = create;
-    async function update(collectionId, schemeId, body) {
+    async function update(schemeId, params) {
+        checkArgs("loyalty.update(schemeId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return patch(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`, body);
     }
     loyalty.update = update;
-    async function remove(collectionId, schemeId) {
+    async function remove(schemeId, params) {
+        checkArgs("loyalty.remove(schemeId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`);
     }
     loyalty.remove = remove;
@@ -41,27 +63,37 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.listEarningRules('coll_123', schemeId, { limit: 50 })
-     * while (page.nextCursor) page = await loyalty.listEarningRules('coll_123', schemeId, { limit: 50, cursor: page.nextCursor })
+     * let page = await loyalty.listEarningRules({ collectionId: 'coll_123', schemeId, limit: 50 })
+     * while (page.nextCursor) page = await loyalty.listEarningRules({ collectionId: 'coll_123', schemeId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function listEarningRules(collectionId, schemeId, options = {}) {
+    async function listEarningRules(params) {
+        checkArgs("loyalty.listEarningRules({ collectionId, schemeId, … })", arguments, false);
+        const { collectionId, schemeId } = params, options = __rest(params, ["collectionId", "schemeId"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule${listQuery(options)}`);
     }
     loyalty.listEarningRules = listEarningRules;
-    async function getEarningRule(collectionId, schemeId, ruleId) {
+    async function getEarningRule(ruleId, params) {
+        checkArgs("loyalty.getEarningRule(ruleId, { collectionId, schemeId })", arguments, true);
+        const { collectionId, schemeId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`);
     }
     loyalty.getEarningRule = getEarningRule;
-    async function createEarningRule(collectionId, schemeId, body) {
+    async function createEarningRule(params) {
+        checkArgs("loyalty.createEarningRule({ collectionId, schemeId, … })", arguments, false);
+        const { collectionId, schemeId } = params, body = __rest(params, ["collectionId", "schemeId"]);
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule`, body);
     }
     loyalty.createEarningRule = createEarningRule;
-    async function updateEarningRule(collectionId, schemeId, ruleId, body) {
+    async function updateEarningRule(ruleId, params) {
+        checkArgs("loyalty.updateEarningRule(ruleId, { collectionId, schemeId, … })", arguments, true);
+        const { collectionId, schemeId } = params, body = __rest(params, ["collectionId", "schemeId"]);
         return patch(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`, body);
     }
     loyalty.updateEarningRule = updateEarningRule;
-    async function removeEarningRule(collectionId, schemeId, ruleId) {
+    async function removeEarningRule(ruleId, params) {
+        checkArgs("loyalty.removeEarningRule(ruleId, { collectionId, schemeId })", arguments, true);
+        const { collectionId, schemeId } = params;
         return del(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule/${encodeURIComponent(ruleId)}`);
     }
     loyalty.removeEarningRule = removeEarningRule;
@@ -71,15 +103,19 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.listMembers('coll_123', schemeId, { limit: 100 })
-     * while (page.nextCursor) page = await loyalty.listMembers('coll_123', schemeId, { limit: 100, cursor: page.nextCursor })
+     * let page = await loyalty.listMembers({ collectionId: 'coll_123', schemeId, limit: 100 })
+     * while (page.nextCursor) page = await loyalty.listMembers({ collectionId: 'coll_123', schemeId, limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function listMembers(collectionId, schemeId, params = {}) {
+    async function listMembers(named) {
+        checkArgs("loyalty.listMembers({ collectionId, schemeId, … })", arguments, false);
+        const { collectionId, schemeId } = named, params = __rest(named, ["collectionId", "schemeId"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member${listQuery(params)}`);
     }
     loyalty.listMembers = listMembers;
-    async function getMember(collectionId, schemeId, contactId) {
+    async function getMember(contactId, params) {
+        checkArgs("loyalty.getMember(contactId, { collectionId, schemeId })", arguments, true);
+        const { collectionId, schemeId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/${encodeURIComponent(contactId)}`);
     }
     loyalty.getMember = getMember;
@@ -95,7 +131,9 @@ export var loyalty;
      * Points earned via interaction events are awarded automatically by the
      * server — this endpoint is for manual adjustments and admin overrides.
      */
-    async function recordTransaction(collectionId, schemeId, contactId, body) {
+    async function recordTransaction(contactId, params) {
+        checkArgs("loyalty.recordTransaction(contactId, { collectionId, schemeId, … })", arguments, true);
+        const { collectionId, schemeId } = params, body = __rest(params, ["collectionId", "schemeId"]);
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/${encodeURIComponent(contactId)}/transaction`, body);
     }
     loyalty.recordTransaction = recordTransaction;
@@ -104,10 +142,12 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await loyalty.listMemberHistory('coll_123', schemeId, contactId, { limit: 50 })
+     * const { items, nextCursor } = await loyalty.listMemberHistory({ collectionId: 'coll_123', schemeId, contactId, limit: 50 })
      * ```
      */
-    async function listMemberHistory(collectionId, schemeId, contactId, params = {}) {
+    async function listMemberHistory(named) {
+        checkArgs("loyalty.listMemberHistory({ collectionId, schemeId, contactId, … })", arguments, false);
+        const { collectionId, schemeId, contactId } = named, params = __rest(named, ["collectionId", "schemeId", "contactId"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/${encodeURIComponent(contactId)}/history${listQuery(params)}`);
     }
     loyalty.listMemberHistory = listMemberHistory;
@@ -118,18 +158,22 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicList('coll_123', { limit: 50 })
-     * while (page.nextCursor) page = await loyalty.publicList('coll_123', { limit: 50, cursor: page.nextCursor })
+     * let page = await loyalty.publicList({ collectionId: 'coll_123', limit: 50 })
+     * while (page.nextCursor) page = await loyalty.publicList({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function publicList(collectionId, options = {}) {
+    async function publicList(params) {
+        checkArgs("loyalty.publicList({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme${listQuery(options)}`);
     }
     loyalty.publicList = publicList;
     /**
      * Get a single active scheme. No authentication required.
      */
-    async function publicGet(collectionId, schemeId) {
+    async function publicGet(schemeId, params) {
+        checkArgs("loyalty.publicGet(schemeId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}`);
     }
     loyalty.publicGet = publicGet;
@@ -140,11 +184,13 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicListEarningRules('coll_123', schemeId, { limit: 50 })
-     * while (page.nextCursor) page = await loyalty.publicListEarningRules('coll_123', schemeId, { limit: 50, cursor: page.nextCursor })
+     * let page = await loyalty.publicListEarningRules({ collectionId: 'coll_123', schemeId, limit: 50 })
+     * while (page.nextCursor) page = await loyalty.publicListEarningRules({ collectionId: 'coll_123', schemeId, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function publicListEarningRules(collectionId, schemeId, options = {}) {
+    async function publicListEarningRules(params) {
+        checkArgs("loyalty.publicListEarningRules({ collectionId, schemeId, … })", arguments, false);
+        const { collectionId, schemeId } = params, options = __rest(params, ["collectionId", "schemeId"]);
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/earningRule${listQuery(options)}`);
     }
     loyalty.publicListEarningRules = publicListEarningRules;
@@ -163,12 +209,14 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicListMine('coll_123')
+     * let page = await loyalty.publicListMine({ collectionId: 'coll_123' })
      * for (const scheme of page.items) console.log(scheme.name, scheme.member?.balance ?? 0)
-     * while (page.nextCursor) page = await loyalty.publicListMine('coll_123', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await loyalty.publicListMine({ collectionId: 'coll_123', cursor: page.nextCursor })
      * ```
      */
-    async function publicListMine(collectionId, options = {}) {
+    async function publicListMine(params) {
+        checkArgs("loyalty.publicListMine({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/me${listQuery(options)}`);
     }
     loyalty.publicListMine = publicListMine;
@@ -176,7 +224,9 @@ export var loyalty;
      * Get the authenticated caller's membership (balance + lifetimePoints)
      * on a specific scheme. Requires authentication.
      */
-    async function publicGetMine(collectionId, schemeId) {
+    async function publicGetMine(schemeId, params) {
+        checkArgs("loyalty.publicGetMine(schemeId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/me`);
     }
     loyalty.publicGetMine = publicGetMine;
@@ -186,11 +236,13 @@ export var loyalty;
      *
      * @example
      * ```typescript
-     * let page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20 })
-     * while (page.nextCursor) page = await loyalty.publicListMineHistory('coll_123', schemeId, { limit: 20, cursor: page.nextCursor })
+     * let page = await loyalty.publicListMineHistory({ collectionId: 'coll_123', schemeId, limit: 20 })
+     * while (page.nextCursor) page = await loyalty.publicListMineHistory({ collectionId: 'coll_123', schemeId, limit: 20, cursor: page.nextCursor })
      * ```
      */
-    async function publicListMineHistory(collectionId, schemeId, params = {}) {
+    async function publicListMineHistory(named) {
+        checkArgs("loyalty.publicListMineHistory({ collectionId, schemeId, … })", arguments, false);
+        const { collectionId, schemeId } = named, params = __rest(named, ["collectionId", "schemeId"]);
         return request(`/public/collection/${encodeURIComponent(collectionId)}/loyaltyScheme/${encodeURIComponent(schemeId)}/member/me/history${listQuery(params)}`);
     }
     loyalty.publicListMineHistory = publicListMineHistory;

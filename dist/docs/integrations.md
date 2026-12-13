@@ -151,7 +151,8 @@ subject, time, datacontenttype, dataschema: 'urn:smartlinks:envelope:v1', data }
 bus, lake and serverless tool already consumes.
 
 ```ts
-const flow = await integrations.createFlow(collectionId, {
+const flow = await integrations.createFlow({
+  collectionId,
   appId: 'core-integrations', direction: 'outbound', name: 'Engagement → loyalty', status: 'active',
   eventTypes: ['interaction.*', 'tag.scanned:*'],
   sourceEntity: 'event',
@@ -269,7 +270,8 @@ const { items: list } = await secrets.list(collectionId)
 
 ```ts
 // 2. Create an outbound flow that pushes products to Acme, authed by the secret above.
-const flow = await integrations.createFlow(collectionId, {
+const flow = await integrations.createFlow({
+  collectionId,
   appId: 'my-integration-app',
   direction: 'outbound',
   name: 'Push products to Acme',
@@ -291,13 +293,13 @@ const flow = await integrations.createFlow(collectionId, {
 })
 
 // 3a. Test it now against one product — inline, returns a summary.
-const result = await integrations.runFlow(collectionId, flow.id, { entityId: 'P1045716' })
+const result = await integrations.runFlow(flow.id, { collectionId, entityId: 'P1045716' })
 if (integrations.isRunSummary(result)) {
   console.log(result) // { records: 1, sent: 1, failed: 0, status: 'success' }
 }
 
 // 3b. Or enqueue on the worker (returns immediately).
-await integrations.runFlow(collectionId, flow.id, { entityId: 'P1045716', async: true })
+await integrations.runFlow(flow.id, { collectionId, entityId: 'P1045716', async: true })
 ```
 
 Once `status: 'active'` with `eventTypes: ['product.updated']`, editing that product in the
@@ -309,12 +311,12 @@ admin API fires the flow automatically — no manual run needed.
 
 | Function | HTTP |
 |---|---|
-| `integrations.listFlows(collectionId, query?)` | `GET /integrations/flows` |
-| `integrations.createFlow(collectionId, input)` | `POST /integrations/flows` |
-| `integrations.getFlow(collectionId, id)` | `GET /integrations/flows/:id` |
-| `integrations.updateFlow(collectionId, id, input)` | `PUT /integrations/flows/:id` |
-| `integrations.removeFlow(collectionId, id)` | `DELETE /integrations/flows/:id` |
-| `integrations.runFlow(collectionId, id, opts?)` | `POST /integrations/flows/:id/run` |
+| `integrations.listFlows({ collectionId, ...query })` | `GET /integrations/flows` |
+| `integrations.createFlow({ collectionId, ...input })` | `POST /integrations/flows` |
+| `integrations.getFlow(id, { collectionId })` | `GET /integrations/flows/:id` |
+| `integrations.updateFlow(id, { collectionId, ...input })` | `PUT /integrations/flows/:id` |
+| `integrations.removeFlow(id, { collectionId })` | `DELETE /integrations/flows/:id` |
+| `integrations.runFlow(id, { collectionId, ...opts })` | `POST /integrations/flows/:id/run` |
 | `secrets.list(collectionId, query?)` | `GET /secrets` |
 | `secrets.create(collectionId, input)` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.setValue`, see server-functions.md) |
 | `secrets.get(collectionId, ref)` | `GET /secrets/:ref` |

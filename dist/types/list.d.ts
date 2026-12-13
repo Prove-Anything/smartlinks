@@ -4,8 +4,8 @@
  *
  * @example
  * ```typescript
- * let page = await contacts.list('coll_123', { limit: 50 })
- * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
+ * let page = await contacts.list({ collectionId: 'coll_123', limit: 50 })
+ * while (page.nextCursor) page = await contacts.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
  * ```
  */
 export interface ListResult<T> {

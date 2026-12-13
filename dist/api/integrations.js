@@ -17,6 +17,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 function enc(v) { return encodeURIComponent(v); }
@@ -29,13 +30,15 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * let page = await integrations.listFlows('coll_123', { direction: 'outbound', status: 'active' })
+     * let page = await integrations.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active' })
      * while (page.nextCursor) {
-     *   page = await integrations.listFlows('coll_123', { direction: 'outbound', status: 'active', cursor: page.nextCursor })
+     *   page = await integrations.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active', cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listFlows(collectionId, query = {}) {
+    async function listFlows(params) {
+        checkArgs("integrations.listFlows({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         return request(`${base(collectionId)}${listQuery(query)}`);
     }
     integrations.listFlows = listFlows;
@@ -47,31 +50,41 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listRecordTypes('coll_123')
+     * const { items } = await integrations.listRecordTypes({ collectionId: 'coll_123' })
      * // items: [{ appId: 'warranty', recordType: 'claim', count: 42 }, …]
      * ```
      */
-    async function listRecordTypes(collectionId) {
+    async function listRecordTypes(params) {
+        checkArgs("integrations.listRecordTypes({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/admin/collection/${enc(collectionId)}/integrations/record-types`);
     }
     integrations.listRecordTypes = listRecordTypes;
     /** Create a flow. POST /integrations/flows */
-    async function createFlow(collectionId, input) {
+    async function createFlow(params) {
+        checkArgs("integrations.createFlow({ collectionId, … })", arguments, false);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return post(base(collectionId), input);
     }
     integrations.createFlow = createFlow;
     /** Get one flow. GET /integrations/flows/:id */
-    async function getFlow(collectionId, id) {
+    async function getFlow(id, params) {
+        checkArgs("integrations.getFlow(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${enc(id)}`);
     }
     integrations.getFlow = getFlow;
     /** Update whitelisted fields. PUT /integrations/flows/:id */
-    async function updateFlow(collectionId, id, input) {
+    async function updateFlow(id, params) {
+        checkArgs("integrations.updateFlow(id, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return put(`${base(collectionId)}/${enc(id)}`, input);
     }
     integrations.updateFlow = updateFlow;
     /** Soft-delete a flow. DELETE /integrations/flows/:id */
-    async function removeFlow(collectionId, id) {
+    async function removeFlow(id, params) {
+        checkArgs("integrations.removeFlow(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${base(collectionId)}/${enc(id)}`);
     }
     integrations.removeFlow = removeFlow;
@@ -81,7 +94,9 @@ export var integrations;
      *   - options.async: enqueue on the worker, returns { enqueued: true }.
      * Pass options.entityId to run for a single source entity.
      */
-    async function runFlow(collectionId, id, options = {}) {
+    async function runFlow(id, params) {
+        checkArgs("integrations.runFlow(id, { collectionId, … })", arguments, true);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const { async: runAsync } = options, body = __rest(options, ["async"]);
         const qs = runAsync ? "?async=true" : "";
         return post(`${base(collectionId)}/${enc(id)}/run${qs}`, body);
@@ -106,18 +121,22 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * let page = await integrations.listRuns('coll_123', flowId, { status: 'failed', limit: 50 })
+     * let page = await integrations.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await integrations.listRuns('coll_123', flowId, { status: 'failed', limit: 50, cursor: page.nextCursor })
+     *   page = await integrations.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listRuns(collectionId, flowId, query = {}) {
+    async function listRuns(params) {
+        checkArgs("integrations.listRuns({ collectionId, flowId, … })", arguments, false);
+        const { collectionId, flowId } = params, query = __rest(params, ["collectionId", "flowId"]);
         return request(`${base(collectionId)}/${enc(flowId)}/runs${listQuery(query)}`);
     }
     integrations.listRuns = listRuns;
     /** Get one run's summary. GET /integrations/flows/:id/runs/:runId */
-    async function getRun(collectionId, flowId, runId) {
+    async function getRun(runId, params) {
+        checkArgs("integrations.getRun(runId, { collectionId, flowId })", arguments, true);
+        const { collectionId, flowId } = params;
         return request(`${base(collectionId)}/${enc(flowId)}/runs/${enc(runId)}`);
     }
     integrations.getRun = getRun;
@@ -128,10 +147,12 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await integrations.listRunItems('coll_123', flowId, runId, { status: 'failed', limit: 100 })
+     * const { items, nextCursor } = await integrations.listRunItems({ collectionId: 'coll_123', flowId, runId, status: 'failed', limit: 100 })
      * ```
      */
-    async function listRunItems(collectionId, flowId, runId, query = {}) {
+    async function listRunItems(params) {
+        checkArgs("integrations.listRunItems({ collectionId, flowId, runId, … })", arguments, false);
+        const { collectionId, flowId, runId } = params, query = __rest(params, ["collectionId", "flowId", "runId"]);
         return request(`${base(collectionId)}/${enc(flowId)}/runs/${enc(runId)}/items${listQuery(query)}`);
     }
     integrations.listRunItems = listRunItems;
@@ -142,13 +163,15 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * let page = await integrations.listEntityRuns('coll_123', productId, { limit: 20 })
+     * let page = await integrations.listEntityRuns({ collectionId: 'coll_123', entityId: productId, limit: 20 })
      * while (page.nextCursor) {
-     *   page = await integrations.listEntityRuns('coll_123', productId, { limit: 20, cursor: page.nextCursor })
+     *   page = await integrations.listEntityRuns({ collectionId: 'coll_123', entityId: productId, limit: 20, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listEntityRuns(collectionId, entityId, query = {}) {
+    async function listEntityRuns(params) {
+        checkArgs("integrations.listEntityRuns({ collectionId, entityId, … })", arguments, false);
+        const { collectionId, entityId } = params, query = __rest(params, ["collectionId", "entityId"]);
         return request(`/admin/collection/${enc(collectionId)}/integrations/runs/entity/${enc(entityId)}${listQuery(query)}`);
     }
     integrations.listEntityRuns = listEntityRuns;
@@ -157,12 +180,16 @@ export var integrations;
     // debugging; it applies to every flow on that connection and auto-expires (or runs until
     // cancelled). Bodies are redacted at capture and purged after 24h.
     /** Is enhanced logging active for a connection? GET /integrations/logging/:connectionId */
-    async function getLogging(collectionId, connectionId) {
+    async function getLogging(connectionId, params) {
+        checkArgs("integrations.getLogging(connectionId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`/admin/collection/${enc(collectionId)}/integrations/logging/${enc(connectionId)}`);
     }
     integrations.getLogging = getLogging;
     /** Enable enhanced logging. POST /integrations/logging/:connectionId (omit ttlMinutes = until cancelled) */
-    async function setLogging(collectionId, connectionId, input = {}) {
+    async function setLogging(connectionId, params) {
+        checkArgs("integrations.setLogging(connectionId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return post(`/admin/collection/${enc(collectionId)}/integrations/logging/${enc(connectionId)}`, input);
     }
     integrations.setLogging = setLogging;
@@ -175,19 +202,23 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * let page = await integrations.listFailed('coll_123', flowId, { status: 'dead', limit: 100 })
+     * let page = await integrations.listFailed({ collectionId: 'coll_123', flowId, status: 'dead', limit: 100 })
      * page.direction // 'inbound' | 'outbound'
      * while (page.nextCursor) {
-     *   page = await integrations.listFailed('coll_123', flowId, { status: 'dead', limit: 100, cursor: page.nextCursor })
+     *   page = await integrations.listFailed({ collectionId: 'coll_123', flowId, status: 'dead', limit: 100, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function listFailed(collectionId, flowId, query = {}) {
+    async function listFailed(params) {
+        checkArgs("integrations.listFailed({ collectionId, flowId, … })", arguments, false);
+        const { collectionId, flowId } = params, query = __rest(params, ["collectionId", "flowId"]);
         return request(`${base(collectionId)}/${enc(flowId)}/failed${listQuery(query)}`);
     }
     integrations.listFailed = listFailed;
     /** Retry failed / dead records now (all of them when `ids` is omitted). POST /integrations/flows/:id/failed/retry */
-    async function retryFailed(collectionId, flowId, ids) {
+    async function retryFailed(flowId, params) {
+        checkArgs("integrations.retryFailed(flowId, { collectionId, ids })", arguments, true);
+        const { collectionId, ids } = params;
         return post(`${base(collectionId)}/${enc(flowId)}/failed/retry`, ids ? { ids } : {});
     }
     integrations.retryFailed = retryFailed;
@@ -201,7 +232,9 @@ export var integrations;
     }
     integrations.getHealth = getHealth;
     /** One flow's health. GET /integrations/flows/:id/health */
-    async function getFlowHealth(collectionId, flowId) {
+    async function getFlowHealth(flowId, params) {
+        checkArgs("integrations.getFlowHealth(flowId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${enc(flowId)}/health`);
     }
     integrations.getFlowHealth = getFlowHealth;
@@ -211,17 +244,23 @@ export var integrations;
      * delivery). `payload: true` includes the provider records as received.
      * GET /integrations/lineage/product/:productId
      */
-    async function getProductLineage(collectionId, productId, opts = {}) {
+    async function getProductLineage(productId, params) {
+        checkArgs("integrations.getProductLineage(productId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         return request(`/admin/collection/${enc(collectionId)}/integrations/lineage/product/${enc(productId)}${opts.payload ? '?payload=1' : ''}`);
     }
     integrations.getProductLineage = getProductLineage;
     /** Resume a flow that paused itself (circuit open): held records go out now. POST /integrations/flows/:id/resume */
-    async function resumeFlow(collectionId, flowId) {
+    async function resumeFlow(flowId, params) {
+        checkArgs("integrations.resumeFlow(flowId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return post(`${base(collectionId)}/${enc(flowId)}/resume`, {});
     }
     integrations.resumeFlow = resumeFlow;
     /** Cancel enhanced logging now. DELETE /integrations/logging/:connectionId */
-    async function cancelLogging(collectionId, connectionId) {
+    async function cancelLogging(connectionId, params) {
+        checkArgs("integrations.cancelLogging(connectionId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`/admin/collection/${enc(collectionId)}/integrations/logging/${enc(connectionId)}`);
     }
     integrations.cancelLogging = cancelLogging;
@@ -236,15 +275,19 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listConnectors('coll_123')
+     * const { items } = await integrations.listConnectors({ collectionId: 'coll_123' })
      * ```
      */
-    async function listConnectors(collectionId) {
+    async function listConnectors(params) {
+        checkArgs("integrations.listConnectors({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(connectorsBase(collectionId));
     }
     integrations.listConnectors = listConnectors;
     /** Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation */
-    async function setConnectorInstallation(collectionId, appId, input) {
+    async function setConnectorInstallation(appId, params) {
+        checkArgs("integrations.setConnectorInstallation(appId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return put(`${connectorsBase(collectionId)}/${enc(appId)}/installation`, input);
     }
     integrations.setConnectorInstallation = setConnectorInstallation;
@@ -253,7 +296,9 @@ export var integrations;
      * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
      * on the existing connection. POST /integrations/connectors/:appId/connect
      */
-    async function startConnectorConnect(collectionId, appId, opts = {}) {
+    async function startConnectorConnect(appId, params) {
+        checkArgs("integrations.startConnectorConnect(appId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect`, opts);
     }
     integrations.startConnectorConnect = startConnectorConnect;
@@ -261,12 +306,16 @@ export var integrations;
      * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
      * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
      */
-    async function completeConnectorConnect(collectionId, appId, connectionId) {
+    async function completeConnectorConnect(appId, params) {
+        checkArgs("integrations.completeConnectorConnect(appId, { collectionId, connectionId })", arguments, true);
+        const { collectionId, connectionId } = params;
         return post(`${connectorsBase(collectionId)}/${enc(appId)}/connect/complete`, { connectionId });
     }
     integrations.completeConnectorConnect = completeConnectorConnect;
     /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
-    async function disconnectConnector(collectionId, appId) {
+    async function disconnectConnector(appId, params) {
+        checkArgs("integrations.disconnectConnector(appId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${connectorsBase(collectionId)}/${enc(appId)}/connect`);
     }
     integrations.disconnectConnector = disconnectConnector;
@@ -276,7 +325,9 @@ export var integrations;
      * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
      * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
      */
-    async function setConnectorOAuthApp(collectionId, appId, input) {
+    async function setConnectorOAuthApp(appId, params) {
+        checkArgs("integrations.setConnectorOAuthApp(appId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return put(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`, input);
     }
     integrations.setConnectorOAuthApp = setConnectorOAuthApp;
@@ -284,7 +335,9 @@ export var integrations;
      * Remove the business's own OAuth app (and an account connected through it).
      * DELETE /integrations/connectors/:appId/oauth-app
      */
-    async function removeConnectorOAuthApp(collectionId, appId) {
+    async function removeConnectorOAuthApp(appId, params) {
+        checkArgs("integrations.removeConnectorOAuthApp(appId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`);
     }
     integrations.removeConnectorOAuthApp = removeConnectorOAuthApp;
@@ -295,7 +348,9 @@ export var integrations;
      * The server adds the installation; pass `flowId` to layer that flow's settings.
      * POST /integrations/connectors/:appId/steps/:step
      */
-    async function runConnectorStep(collectionId, appId, step, input = {}) {
+    async function runConnectorStep(appId, params) {
+        checkArgs("integrations.runConnectorStep(appId, { collectionId, step, … })", arguments, true);
+        const { collectionId, step } = params, input = __rest(params, ["collectionId", "step"]);
         return post(`${connectorsBase(collectionId)}/${enc(appId)}/steps/${enc(step)}`, input);
     }
     integrations.runConnectorStep = runConnectorStep;
@@ -304,7 +359,9 @@ export var integrations;
      * coupon… The connector's function runs with its own credentials and is told who asked.
      * POST /integrations/connectors/:appId/actions/:action { input }
      */
-    async function runConnectorAction(collectionId, appId, action, input = {}) {
+    async function runConnectorAction(appId, params) {
+        checkArgs("integrations.runConnectorAction(appId, { collectionId, action, … })", arguments, true);
+        const { collectionId, action } = params, input = __rest(params, ["collectionId", "action"]);
         return post(`${connectorsBase(collectionId)}/${enc(appId)}/actions/${enc(action)}`, { input });
     }
     integrations.runConnectorAction = runConnectorAction;
@@ -316,11 +373,13 @@ export var integrations;
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listConnectorActions('coll_123', 'sessionm')
+     * const { items } = await integrations.listConnectorActions({ collectionId: 'coll_123', appId: 'sessionm' })
      * const canRedeem = items.some((a) => a.name === 'redeem')
      * ```
      */
-    async function listConnectorActions(collectionId, appId) {
+    async function listConnectorActions(params) {
+        checkArgs("integrations.listConnectorActions({ collectionId, appId })", arguments, false);
+        const { collectionId, appId } = params;
         return request(`/public/collection/${enc(collectionId)}/connectors/${enc(appId)}/actions`);
     }
     integrations.listConnectorActions = listConnectorActions;
@@ -330,7 +389,9 @@ export var integrations;
      * 400 with `missing[]` when a required input is absent.
      * POST /public/collection/:collectionId/connectors/:appId/actions/:action { input }
      */
-    async function callConnectorAction(collectionId, appId, action, input = {}) {
+    async function callConnectorAction(appId, params) {
+        checkArgs("integrations.callConnectorAction(appId, { collectionId, action, … })", arguments, true);
+        const { collectionId, action } = params, input = __rest(params, ["collectionId", "action"]);
         return post(`/public/collection/${enc(collectionId)}/connectors/${enc(appId)}/actions/${enc(action)}`, { input });
     }
     integrations.callConnectorAction = callConnectorAction;

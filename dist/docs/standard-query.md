@@ -6,7 +6,7 @@ that takes it. Learn it once.
 | Resource | Function | Call |
 |---|---|---|
 | Proofs | `proofs.query({ collectionId, …body })` | `POST /admin/collection/:id/proof/query` |
-| Contacts | `contacts.query(collectionId, body)` | `POST /admin/collection/:id/contacts/query` |
+| Contacts | `contacts.query({ collectionId, ...body })` | `POST /admin/collection/:id/contacts/query` |
 | Products | `products.standardQuery({ collectionId, ...body })` | `POST /admin/collection/:id/products/standard/query` |
 | App records | `app.records.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
 
@@ -120,7 +120,7 @@ A page holds at most 200 rows (`limit` 1–200). To read more, follow `nextCurso
 ```typescript
 let cursor: string | null = null
 do {
-  const page = await contacts.query(collectionId, { orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
+  const page = await contacts.query({ collectionId, orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
   if (!('items' in page)) break
   // …use page.items
   cursor = page.nextCursor

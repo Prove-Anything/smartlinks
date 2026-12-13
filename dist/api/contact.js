@@ -9,6 +9,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { checkArgs } from "../args.js";
 import { request, post, del, patch } from "../http.js";
 import { listQuery } from "../list.js";
 export var contacts;
@@ -22,14 +23,17 @@ export var contacts;
      * contacts are never returned.
      *
      * ```typescript
-     * await contacts.query(collectionId, {
+     * await contacts.query({
+     *   collectionId,
      *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
      *   select: ['contactId', 'firstName', 'email'], count: true,
      * })
-     * await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
+     * await contacts.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
      * ```
      */
-    async function query(collectionId, body = {}) {
+    async function query(params) {
+        checkArgs("contacts.query({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/query`;
         return post(path, body);
     }
@@ -38,12 +42,16 @@ export var contacts;
      * What a contacts query can use: its fields and what each can filter, sort, group or total.
      * GET /admin/collection/:collectionId/contacts/query
      */
-    async function queryFields(collectionId) {
+    async function queryFields(params) {
+        checkArgs("contacts.queryFields({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/query`;
         return request(path);
     }
     contacts.queryFields = queryFields;
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("contacts.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts`;
         return post(path, data);
     }
@@ -55,12 +63,14 @@ export var contacts;
      *
      * @example
      * ```typescript
-     * let page = await contacts.list('coll_123', { limit: 50 })
+     * let page = await contacts.list({ collectionId: 'coll_123', limit: 50 })
      * page.items // Contact[]
-     * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await contacts.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("contacts.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts${listQuery(params)}`;
         return request(path);
     }
@@ -90,7 +100,9 @@ export var contacts;
         return request(path);
     }
     contacts.search = search;
-    async function get(collectionId, contactId, params) {
+    async function get(contactId, named) {
+        checkArgs("contacts.get(contactId, { collectionId, … })", arguments, true);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const query = new URLSearchParams();
         if ((params === null || params === void 0 ? void 0 : params.includeDeleted) !== undefined)
             query.set("includeDeleted", String(params.includeDeleted));
@@ -99,17 +111,23 @@ export var contacts;
         return request(path);
     }
     contacts.get = get;
-    async function update(collectionId, contactId, data) {
+    async function update(contactId, params) {
+        checkArgs("contacts.update(contactId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`;
         return patch(path, data);
     }
     contacts.update = update;
-    async function remove(collectionId, contactId) {
+    async function remove(contactId, params) {
+        checkArgs("contacts.remove(contactId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}`;
         return del(path);
     }
     contacts.remove = remove;
-    async function resolve(collectionId, params) {
+    async function resolve(named) {
+        checkArgs("contacts.resolve({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const query = new URLSearchParams();
         if (params.email)
             query.set("email", params.email);
@@ -119,13 +137,17 @@ export var contacts;
         return request(path);
     }
     contacts.resolve = resolve;
-    async function upsert(collectionId, data) {
+    async function upsert(params) {
+        checkArgs("contacts.upsert({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/upsert`;
         return post(path, data);
     }
     contacts.upsert = upsert;
     // Public contact upsert (privacy-safe): returns only ok + contactId
-    async function publicUpsert(collectionId, data) {
+    async function publicUpsert(params) {
+        checkArgs("contacts.publicUpsert({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/contact`;
         return post(path, data);
     }
@@ -175,9 +197,11 @@ export var contacts;
         return request(path);
     }
     contacts.publicGetSchema = publicGetSchema;
-    async function erase(collectionId, contactId, body) {
+    async function erase(contactId, params) {
+        checkArgs("contacts.erase(contactId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/erase`;
-        return post(path, body || {});
+        return post(path, {});
     }
     contacts.erase = erase;
     /**
@@ -195,13 +219,15 @@ export var contacts;
      *
      * @example
      * ```typescript
-     * const { items: pairs } = await contacts.listDuplicates(collectionId)
+     * const { items: pairs } = await contacts.listDuplicates({ collectionId })
      * for (const pair of pairs) {
-     *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
+     *   await contacts.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
      * }
      * ```
      */
-    async function listDuplicates(collectionId, params) {
+    async function listDuplicates(named) {
+        checkArgs("contacts.listDuplicates({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/duplicates${listQuery(params)}`;
         return request(path);
     }
@@ -218,7 +244,9 @@ export var contacts;
      * Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins
      * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
      */
-    async function merge(collectionId, keepContactId, fromContactId) {
+    async function merge(keepContactId, params) {
+        checkArgs("contacts.merge(keepContactId, { collectionId, fromContactId })", arguments, true);
+        const { collectionId, fromContactId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(keepContactId)}/merge`;
         return post(path, { fromContactId });
     }
@@ -237,20 +265,24 @@ export var contacts;
      * ```typescript
      * let contactId: string
      * try {
-     *   contactId = (await contacts.linkLogin(collectionId, userId)).contactId
+     *   contactId = (await contacts.linkLogin(userId, { collectionId })).contactId
      * } catch (err) {
      *   if (err.statusCode !== 404) throw err
-     *   contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId
+     *   contactId = (await contacts.create({ collectionId, userId, source: 'my-service' })).contactId
      * }
      * ```
      */
-    async function linkLogin(collectionId, userId) {
+    async function linkLogin(userId, params) {
+        checkArgs("contacts.linkLogin(userId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/link-login`;
         return post(path, { userId });
     }
     contacts.linkLogin = linkLogin;
     // get user
-    async function getUser(collectionId, userId) {
+    async function getUser(userId, params) {
+        checkArgs("contacts.getUser(userId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/owner/${encodeURIComponent(userId)}`;
         return request(path);
     }

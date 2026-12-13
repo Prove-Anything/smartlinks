@@ -678,13 +678,19 @@ export var appConfiguration;
     }
     appConfiguration.isFeatureEnabledSync = isFeatureEnabledSync;
     /**
+     * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
+     * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+     */
+    appConfiguration.OFF_UNTIL_SWITCHED = ['workforce'];
+    /**
      * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
-     * key is on — only an explicit `false` is off. This is "does this business use it", not "does the
-     * plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
+     * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an
+     * explicit `true`. This is "does this business use it", not "does the plan allow it": for something a
+     * plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
      */
     function resolveEnabled(cfg, key) {
-        var _a;
-        return ((_a = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _a === void 0 ? void 0 : _a[key]) !== false;
+        var _a, _b;
+        return appConfiguration.OFF_UNTIL_SWITCHED.includes(key) ? ((_a = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _a === void 0 ? void 0 : _a[key]) === true : ((_b = cfg === null || cfg === void 0 ? void 0 : cfg.enabled) === null || _b === void 0 ? void 0 : _b[key]) !== false;
     }
     appConfiguration.resolveEnabled = resolveEnabled;
     /**

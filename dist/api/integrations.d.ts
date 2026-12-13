@@ -8,13 +8,15 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * let page = await integrations.listFlows('coll_123', { direction: 'outbound', status: 'active' })
+     * let page = await integrations.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active' })
      * while (page.nextCursor) {
-     *   page = await integrations.listFlows('coll_123', { direction: 'outbound', status: 'active', cursor: page.nextCursor })
+     *   page = await integrations.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active', cursor: page.nextCursor })
      * }
      * ```
      */
-    function listFlows(collectionId: string, query?: ListFlowsQuery): Promise<ListResult<IntegrationFlow>>;
+    function listFlows(params: {
+        collectionId: string;
+    } & ListFlowsQuery): Promise<ListResult<IntegrationFlow>>;
     /**
      * Discover the app-record types present in a collection + which app owns each
      * (introspected), for picking a sub-record source/trigger. A fixed set: always all of them in one
@@ -23,28 +25,40 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listRecordTypes('coll_123')
+     * const { items } = await integrations.listRecordTypes({ collectionId: 'coll_123' })
      * // items: [{ appId: 'warranty', recordType: 'claim', count: 42 }, …]
      * ```
      */
-    function listRecordTypes(collectionId: string): Promise<ListResult<RecordTypeInfo>>;
+    function listRecordTypes(params: {
+        collectionId: string;
+    }): Promise<ListResult<RecordTypeInfo>>;
     /** Create a flow. POST /integrations/flows */
-    function createFlow(collectionId: string, input: CreateFlowInput): Promise<IntegrationFlow>;
+    function createFlow(params: {
+        collectionId: string;
+    } & CreateFlowInput): Promise<IntegrationFlow>;
     /** Get one flow. GET /integrations/flows/:id */
-    function getFlow(collectionId: string, id: string): Promise<IntegrationFlow>;
+    function getFlow(id: string, params: {
+        collectionId: string;
+    }): Promise<IntegrationFlow>;
     /** Update whitelisted fields. PUT /integrations/flows/:id */
-    function updateFlow(collectionId: string, id: string, input: UpdateFlowInput): Promise<IntegrationFlow>;
+    function updateFlow(id: string, params: {
+        collectionId: string;
+    } & UpdateFlowInput): Promise<IntegrationFlow>;
     /** Soft-delete a flow. DELETE /integrations/flows/:id */
-    function removeFlow(collectionId: string, id: string): Promise<Deleted>;
+    function removeFlow(id: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
     /**
      * Run a flow now. POST /integrations/flows/:id/run
      *   - inline (default): resolves and returns the run summary.
      *   - options.async: enqueue on the worker, returns { enqueued: true }.
      * Pass options.entityId to run for a single source entity.
      */
-    function runFlow(collectionId: string, id: string, options?: RunFlowInput & {
+    function runFlow(id: string, params: {
+        collectionId: string;
+    } & (RunFlowInput & {
         async?: boolean;
-    }): Promise<RunFlowResult>;
+    })): Promise<RunFlowResult>;
     /** Type guard: the run executed inline and returned a summary. */
     function isRunSummary(r: RunFlowResult): r is RunFlowSummary;
     /** Type guard: the run was enqueued (async). */
@@ -54,15 +68,21 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * let page = await integrations.listRuns('coll_123', flowId, { status: 'failed', limit: 50 })
+     * let page = await integrations.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await integrations.listRuns('coll_123', flowId, { status: 'failed', limit: 50, cursor: page.nextCursor })
+     *   page = await integrations.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function listRuns(collectionId: string, flowId: string, query?: ListRunsQuery): Promise<ListResult<FlowRun>>;
+    function listRuns(params: {
+        collectionId: string;
+        flowId: string;
+    } & ListRunsQuery): Promise<ListResult<FlowRun>>;
     /** Get one run's summary. GET /integrations/flows/:id/runs/:runId */
-    function getRun(collectionId: string, flowId: string, runId: string): Promise<FlowRun>;
+    function getRun(runId: string, params: {
+        collectionId: string;
+        flowId: string;
+    }): Promise<FlowRun>;
     /**
      * List a run's per-record items. GET /integrations/flows/:id/runs/:runId/items
      * `request`/`response` are populated only for items captured while enhanced logging
@@ -70,10 +90,14 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await integrations.listRunItems('coll_123', flowId, runId, { status: 'failed', limit: 100 })
+     * const { items, nextCursor } = await integrations.listRunItems({ collectionId: 'coll_123', flowId, runId, status: 'failed', limit: 100 })
      * ```
      */
-    function listRunItems(collectionId: string, flowId: string, runId: string, query?: ListRunItemsQuery): Promise<ListResult<FlowRunItem>>;
+    function listRunItems(params: {
+        collectionId: string;
+        flowId: string;
+        runId: string;
+    } & ListRunItemsQuery): Promise<ListResult<FlowRunItem>>;
     /**
      * Every run touching an entity (e.g. a product), across flows, newest first. A page at a time:
      * `limit` says how many, `cursor` is the previous page's `nextCursor`.
@@ -81,19 +105,26 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * let page = await integrations.listEntityRuns('coll_123', productId, { limit: 20 })
+     * let page = await integrations.listEntityRuns({ collectionId: 'coll_123', entityId: productId, limit: 20 })
      * while (page.nextCursor) {
-     *   page = await integrations.listEntityRuns('coll_123', productId, { limit: 20, cursor: page.nextCursor })
+     *   page = await integrations.listEntityRuns({ collectionId: 'coll_123', entityId: productId, limit: 20, cursor: page.nextCursor })
      * }
      * ```
      */
-    function listEntityRuns(collectionId: string, entityId: string, query?: ListOptions): Promise<ListResult<FlowRun>>;
+    function listEntityRuns(params: {
+        collectionId: string;
+        entityId: string;
+    } & ListOptions): Promise<ListResult<FlowRun>>;
     /** Is enhanced logging active for a connection? GET /integrations/logging/:connectionId */
-    function getLogging(collectionId: string, connectionId: string): Promise<{
+    function getLogging(connectionId: string, params: {
+        collectionId: string;
+    }): Promise<{
         window: LoggingWindow | null;
     }>;
     /** Enable enhanced logging. POST /integrations/logging/:connectionId (omit ttlMinutes = until cancelled) */
-    function setLogging(collectionId: string, connectionId: string, input?: SetLoggingInput): Promise<{
+    function setLogging(connectionId: string, params: {
+        collectionId: string;
+    } & SetLoggingInput): Promise<{
         window: LoggingWindow;
     }>;
     /**
@@ -102,20 +133,26 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * let page = await integrations.listFailed('coll_123', flowId, { status: 'dead', limit: 100 })
+     * let page = await integrations.listFailed({ collectionId: 'coll_123', flowId, status: 'dead', limit: 100 })
      * page.direction // 'inbound' | 'outbound'
      * while (page.nextCursor) {
-     *   page = await integrations.listFailed('coll_123', flowId, { status: 'dead', limit: 100, cursor: page.nextCursor })
+     *   page = await integrations.listFailed({ collectionId: 'coll_123', flowId, status: 'dead', limit: 100, cursor: page.nextCursor })
      * }
      * ```
      */
-    function listFailed(collectionId: string, flowId: string, query?: ListOptions & {
+    function listFailed(params: {
+        collectionId: string;
+        flowId: string;
+    } & (ListOptions & {
         status?: 'failed' | 'dead';
-    }): Promise<ListResult<FailedRecord> & {
+    })): Promise<ListResult<FailedRecord> & {
         direction: FlowDirection;
     }>;
     /** Retry failed / dead records now (all of them when `ids` is omitted). POST /integrations/flows/:id/failed/retry */
-    function retryFailed(collectionId: string, flowId: string, ids?: string[]): Promise<{
+    function retryFailed(flowId: string, params: {
+        collectionId: string;
+        ids?: string[];
+    }): Promise<{
         retrying: number;
     }>;
     /**
@@ -124,22 +161,30 @@ export declare namespace integrations {
      */
     function getHealth(collectionId: string): Promise<IntegrationHealth>;
     /** One flow's health. GET /integrations/flows/:id/health */
-    function getFlowHealth(collectionId: string, flowId: string): Promise<FlowHealth>;
+    function getFlowHealth(flowId: string, params: {
+        collectionId: string;
+    }): Promise<FlowHealth>;
     /**
      * Where a product's data came from (the provider record, when it was fetched and imported, by which
      * run, with the current mapping or an older one) and where it went (each outbound flow's last
      * delivery). `payload: true` includes the provider records as received.
      * GET /integrations/lineage/product/:productId
      */
-    function getProductLineage(collectionId: string, productId: string, opts?: {
+    function getProductLineage(productId: string, params: {
+        collectionId: string;
+    } & {
         payload?: boolean;
     }): Promise<ProductLineage>;
     /** Resume a flow that paused itself (circuit open): held records go out now. POST /integrations/flows/:id/resume */
-    function resumeFlow(collectionId: string, flowId: string): Promise<{
+    function resumeFlow(flowId: string, params: {
+        collectionId: string;
+    }): Promise<{
         resumed: boolean;
     }>;
     /** Cancel enhanced logging now. DELETE /integrations/logging/:connectionId */
-    function cancelLogging(collectionId: string, connectionId: string): Promise<{
+    function cancelLogging(connectionId: string, params: {
+        collectionId: string;
+    }): Promise<{
         canceled: boolean;
     }>;
     /**
@@ -148,12 +193,16 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listConnectors('coll_123')
+     * const { items } = await integrations.listConnectors({ collectionId: 'coll_123' })
      * ```
      */
-    function listConnectors(collectionId: string): Promise<ListResult<InstalledConnector>>;
+    function listConnectors(params: {
+        collectionId: string;
+    }): Promise<ListResult<InstalledConnector>>;
     /** Save a connector's non-secret Connect-form values and/or settings. PUT /integrations/connectors/:appId/installation */
-    function setConnectorInstallation(collectionId: string, appId: string, input: SaveConnectorInstallationInput): Promise<{
+    function setConnectorInstallation(appId: string, params: {
+        collectionId: string;
+    } & SaveConnectorInstallationInput): Promise<{
         installation: {
             connection: Record<string, unknown>;
             settings: Record<string, unknown>;
@@ -164,18 +213,25 @@ export declare namespace integrations {
      * 'oauth2'). Returns a short-lived session for the provider's sign-in; `reconnect: true` signs in again
      * on the existing connection. POST /integrations/connectors/:appId/connect
      */
-    function startConnectorConnect(collectionId: string, appId: string, opts?: {
+    function startConnectorConnect(appId: string, params: {
+        collectionId: string;
+    } & {
         reconnect?: boolean;
     }): Promise<ConnectorConnectSession>;
     /**
      * Finish connecting: pass the connection id the sign-in returned. The server checks it was made for
      * this collection and connector before keeping it. POST /integrations/connectors/:appId/connect/complete
      */
-    function completeConnectorConnect(collectionId: string, appId: string, connectionId: string): Promise<{
+    function completeConnectorConnect(appId: string, params: {
+        collectionId: string;
+        connectionId: string;
+    }): Promise<{
         installation: InstalledConnector['installation'];
     }>;
     /** Disconnect the account signed in to a connector. DELETE /integrations/connectors/:appId/connect */
-    function disconnectConnector(collectionId: string, appId: string): Promise<{
+    function disconnectConnector(appId: string, params: {
+        collectionId: string;
+    }): Promise<{
         installation: InstalledConnector['installation'];
     }>;
     /**
@@ -184,7 +240,9 @@ export declare namespace integrations {
      * then signs in through it. The secret is sent to the sign-in service and never returned; leave it
      * out to keep the saved one. PUT /integrations/connectors/:appId/oauth-app
      */
-    function setConnectorOAuthApp(collectionId: string, appId: string, input: SaveConnectorOAuthAppInput): Promise<{
+    function setConnectorOAuthApp(appId: string, params: {
+        collectionId: string;
+    } & SaveConnectorOAuthAppInput): Promise<{
         installation: InstalledConnector['installation'];
         oauthApp: ConnectorOAuthApp;
     }>;
@@ -192,7 +250,9 @@ export declare namespace integrations {
      * Remove the business's own OAuth app (and an account connected through it).
      * DELETE /integrations/connectors/:appId/oauth-app
      */
-    function removeConnectorOAuthApp(collectionId: string, appId: string): Promise<{
+    function removeConnectorOAuthApp(appId: string, params: {
+        collectionId: string;
+    }): Promise<{
         installation: InstalledConnector['installation'];
         oauthApp: ConnectorOAuthApp;
     }>;
@@ -203,15 +263,21 @@ export declare namespace integrations {
      * The server adds the installation; pass `flowId` to layer that flow's settings.
      * POST /integrations/connectors/:appId/steps/:step
      */
-    function runConnectorStep<T = unknown>(collectionId: string, appId: string, step: ConnectorConsoleStep, input?: Record<string, unknown> & {
+    function runConnectorStep<T = unknown>(appId: string, params: {
+        collectionId: string;
+        step: ConnectorConsoleStep;
+    } & (Record<string, unknown> & {
         flowId?: string;
-    }): Promise<T>;
+    })): Promise<T>;
     /**
      * Invoke a connector ACTION from the console (any visibility): redeem, enrol, adjust points, issue a
      * coupon… The connector's function runs with its own credentials and is told who asked.
      * POST /integrations/connectors/:appId/actions/:action { input }
      */
-    function runConnectorAction<T = unknown>(collectionId: string, appId: string, action: string, input?: Record<string, unknown>): Promise<T>;
+    function runConnectorAction<T = unknown>(appId: string, params: {
+        collectionId: string;
+        action: string;
+    } & Record<string, unknown>): Promise<T>;
     /**
      * PUBLIC (the Hub, a site): the connector actions the caller may invoke — those declared `public`,
      * plus `member` ones when signed in. A fixed set: always all of them in one answer, so it takes no
@@ -220,11 +286,14 @@ export declare namespace integrations {
      *
      * @example
      * ```typescript
-     * const { items } = await integrations.listConnectorActions('coll_123', 'sessionm')
+     * const { items } = await integrations.listConnectorActions({ collectionId: 'coll_123', appId: 'sessionm' })
      * const canRedeem = items.some((a) => a.name === 'redeem')
      * ```
      */
-    function listConnectorActions(collectionId: string, appId: string): Promise<ListResult<{
+    function listConnectorActions(params: {
+        collectionId: string;
+        appId: string;
+    }): Promise<ListResult<{
         name: string;
         title: string;
         description?: string;
@@ -238,5 +307,8 @@ export declare namespace integrations {
      * 400 with `missing[]` when a required input is absent.
      * POST /public/collection/:collectionId/connectors/:appId/actions/:action { input }
      */
-    function callConnectorAction<T = unknown>(collectionId: string, appId: string, action: string, input?: Record<string, unknown>): Promise<T>;
+    function callConnectorAction<T = unknown>(appId: string, params: {
+        collectionId: string;
+        action: string;
+    } & Record<string, unknown>): Promise<T>;
 }

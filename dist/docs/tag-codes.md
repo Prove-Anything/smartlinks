@@ -93,5 +93,5 @@ await SL.places.move(collectionId, { to: vanId, items: [{ productId, proofId }, 
 - `to: null` takes things out of every place.
 - Each move leaves a history line: `asset.moved` on an item, `tag.moved` on a chip, `container.moved` on a container.
 
-Where something is: an item's place is `containers.listForItem(cid, { itemType: 'proof', itemId })` (its
+Where something is: an item's place is `containers.listForItem({ collectionId: cid, itemType: 'proof', itemId })` (its
 membership rows and the containers); a container's is its `parentContainerId`.

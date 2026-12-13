@@ -32,7 +32,8 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const cask = await containers.create('coll_123', {
+     * const cask = await containers.create({
+     *   collectionId: 'coll_123',
      *   containerType: 'cask',
      *   ref:           'CASK-0042',
      *   name:          'Cask 42 — Single Malt',
@@ -40,7 +41,9 @@ export declare namespace containers {
      * })
      * ```
      */
-    function create(collectionId: string, data: CreateContainerInput): Promise<Container>;
+    function create(params: {
+        collectionId: string;
+    } & CreateContainerInput): Promise<Container>;
     /**
      * List containers (admin), a page at a time.
      *
@@ -53,22 +56,25 @@ export declare namespace containers {
      * @example
      * ```typescript
      * // All active pallets
-     * let page = await containers.list('coll_123', {
+     * let page = await containers.list({
+     *   collectionId: 'coll_123',
      *   containerType: 'pallet',
      *   status:        'active',
      *   limit:         50,
      * })
      * const pallets = page.items
      * while (page.nextCursor) {
-     *   page = await containers.list('coll_123', { containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor })
+     *   page = await containers.list({ collectionId: 'coll_123', containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor })
      *   pallets.push(...page.items)
      * }
      *
      * // Top-level containers only
-     * const { items: roots } = await containers.list('coll_123', { topLevel: true })
+     * const { items: roots } = await containers.list({ collectionId: 'coll_123', topLevel: true })
      * ```
      */
-    function list(collectionId: string, params?: ListContainersParams): Promise<ListResult<Container>>;
+    function list(named: {
+        collectionId: string;
+    } & ListContainersParams): Promise<ListResult<Container>>;
     /**
      * Reverse lookup — find all containers currently holding a specific item (admin).
      *
@@ -79,7 +85,8 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const { containers: holding, nextCursor } = await containers.listForItem('coll_123', {
+     * const { containers: holding, nextCursor } = await containers.listForItem({
+     *   collectionId: 'coll_123',
      *   itemType: 'proof',
      *   itemId:   'unit-0007',
      *   productId: 'drill',
@@ -87,7 +94,9 @@ export declare namespace containers {
      * })
      * ```
      */
-    function listForItem(collectionId: string, params: FindContainersForItemParams): Promise<FindContainersForItemResponse>;
+    function listForItem(named: {
+        collectionId: string;
+    } & FindContainersForItemParams): Promise<FindContainersForItemResponse>;
     /**
      * Get a single container by ID (admin).
      *
@@ -102,17 +111,20 @@ export declare namespace containers {
      * @example
      * ```typescript
      * // Flat
-     * const cask = await containers.get('coll_123', 'cask-uuid')
+     * const cask = await containers.get('cask-uuid', { collectionId: 'coll_123' })
      *
      * // Full tree with contents
-     * const tree = await containers.get('coll_123', 'warehouse-uuid', {
+     * const tree = await containers.get('warehouse-uuid', {
+     *   collectionId: 'coll_123',
      *   tree:            true,
      *   treeDepth:       3,
      *   includeContents: true,
      * })
      * ```
      */
-    function get(collectionId: string, containerId: string, params?: GetContainerParams): Promise<Container>;
+    function get(containerId: string, named: {
+        collectionId: string;
+    } & GetContainerParams): Promise<Container>;
     /**
      * Partially update a container (admin).
      *
@@ -126,13 +138,16 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const updated = await containers.update('coll_123', 'cask-uuid', {
+     * const updated = await containers.update('cask-uuid', {
+     *   collectionId: 'coll_123',
      *   status:   'archived',
      *   metadata: { bottledAt: '2025-04-01' },
      * })
      * ```
      */
-    function update(collectionId: string, containerId: string, data: UpdateContainerInput): Promise<Container>;
+    function update(containerId: string, params: {
+        collectionId: string;
+    } & UpdateContainerInput): Promise<Container>;
     /**
      * Soft-delete a container (admin).
      *
@@ -143,7 +158,9 @@ export declare namespace containers {
      * @param containerId - Container UUID
      * @returns `{ success: true }`
      */
-    function remove(collectionId: string, containerId: string): Promise<Deleted>;
+    function remove(containerId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
     /**
      * List items currently (or historically) inside a container (admin).
      *
@@ -158,13 +175,16 @@ export declare namespace containers {
      * @example
      * ```typescript
      * // Current contents
-     * const { items } = await containers.listItems('coll_123', 'cask-uuid')
+     * const { items } = await containers.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid' })
      *
      * // Full history including removed items
-     * const { items: history, nextCursor } = await containers.listItems('coll_123', 'cask-uuid', { history: true, limit: 200 })
+     * const { items: history, nextCursor } = await containers.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid', history: true, limit: 200 })
      * ```
      */
-    function listItems(collectionId: string, containerId: string, params?: ListContainerItemsParams): Promise<ListResult<ContainerItem>>;
+    function listItems(named: {
+        collectionId: string;
+        containerId: string;
+    } & ListContainerItemsParams): Promise<ListResult<ContainerItem>>;
     /**
      * Add one or more items to a container (admin).
      *
@@ -178,7 +198,8 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const { items } = await containers.addItems('coll_123', 'pallet-uuid', {
+     * const { items } = await containers.addItems('pallet-uuid', {
+     *   collectionId: 'coll_123',
      *   items: [
      *     { itemType: 'tag',   itemId: 'NFC-00AABBCC' },
      *     { itemType: 'proof', itemId: 'proof-uuid', productId: 'product-id' },
@@ -186,7 +207,9 @@ export declare namespace containers {
      * })
      * ```
      */
-    function addItems(collectionId: string, containerId: string, data: AddContainerItemsInput): Promise<AddContainerItemsResponse>;
+    function addItems(containerId: string, params: {
+        collectionId: string;
+    } & AddContainerItemsInput): Promise<AddContainerItemsResponse>;
     /**
      * Soft-remove items from a container (admin).
      *
@@ -200,13 +223,16 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const result = await containers.removeItems('coll_123', 'pallet-uuid', {
+     * const result = await containers.removeItems('pallet-uuid', {
+     *   collectionId: 'coll_123',
      *   ids: ['container-item-uuid-1', 'container-item-uuid-2'],
      * })
      * console.log(`Removed ${result.removedCount} items`)
      * ```
      */
-    function removeItems(collectionId: string, containerId: string, data: RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>;
+    function removeItems(containerId: string, params: {
+        collectionId: string;
+    } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>;
     /**
      * List containers (public), a page at a time.
      *
@@ -219,10 +245,12 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await containers.publicList('coll_123', { containerType: 'cask', limit: 50 })
+     * const { items, nextCursor } = await containers.publicList({ collectionId: 'coll_123', containerType: 'cask', limit: 50 })
      * ```
      */
-    function publicList(collectionId: string, params?: PublicListContainersParams): Promise<ListResult<Container>>;
+    function publicList(named: {
+        collectionId: string;
+    } & PublicListContainersParams): Promise<ListResult<Container>>;
     /**
      * Get a single container (public).
      *
@@ -234,7 +262,9 @@ export declare namespace containers {
      * @param params - Optional display options
      * @returns `Container`
      */
-    function publicGet(collectionId: string, containerId: string, params?: GetContainerParams): Promise<Container>;
+    function publicGet(containerId: string, named: {
+        collectionId: string;
+    } & GetContainerParams): Promise<Container>;
     /**
      * List current contents of a container (public), a page at a time.
      *
@@ -248,11 +278,14 @@ export declare namespace containers {
      *
      * @example
      * ```typescript
-     * let page = await containers.publicListItems('coll_123', 'cask-uuid', { limit: 50 })
+     * let page = await containers.publicListItems({ collectionId: 'coll_123', containerId: 'cask-uuid', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await containers.publicListItems('coll_123', 'cask-uuid', { limit: 50, cursor: page.nextCursor })
+     *   page = await containers.publicListItems({ collectionId: 'coll_123', containerId: 'cask-uuid', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function publicListItems(collectionId: string, containerId: string, options?: ListOptions): Promise<ListResult<ContainerItem>>;
+    function publicListItems(params: {
+        collectionId: string;
+        containerId: string;
+    } & ListOptions): Promise<ListResult<ContainerItem>>;
 }

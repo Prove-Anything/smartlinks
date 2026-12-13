@@ -40,7 +40,8 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 ### Create a Scheme
 
 ```typescript
-const scheme = await SL.loyalty.create(collectionId, {
+const scheme = await SL.loyalty.create({
+  collectionId,
   name: 'Brand Rewards',
   type: 'points',
   data: {
@@ -55,19 +56,19 @@ const scheme = await SL.loyalty.create(collectionId, {
 
 ```typescript
 // Admin: all schemes including inactive/deleted
-const { items: schemes } = await SL.loyalty.list(collectionId);
-const scheme  = await SL.loyalty.get(collectionId, schemeId);
+const { items: schemes } = await SL.loyalty.list({ collectionId });
+const scheme  = await SL.loyalty.get(schemeId, { collectionId });
 
 // Public: active schemes only (no admin/owner data blocks)
-const { items: schemes } = await SL.loyalty.publicList(collectionId);
-const scheme  = await SL.loyalty.publicGet(collectionId, schemeId);
+const { items: schemes } = await SL.loyalty.publicList({ collectionId });
+const scheme  = await SL.loyalty.publicGet(schemeId, { collectionId });
 ```
 
 ### Update & Delete
 
 ```typescript
-await SL.loyalty.update(collectionId, schemeId, { active: false });
-await SL.loyalty.remove(collectionId, schemeId); // soft-delete
+await SL.loyalty.update(schemeId, { collectionId, active: false });
+await SL.loyalty.remove(schemeId, { collectionId }); // soft-delete
 ```
 
 ---
@@ -79,7 +80,7 @@ await SL.loyalty.remove(collectionId, schemeId); // soft-delete
 `publicListMine` is the primary entry point for any loyalty UI. It returns all active schemes with the caller's membership embedded — one request, everything you need.
 
 ```typescript
-const { items: schemes } = await SL.loyalty.publicListMine(collectionId);
+const { items: schemes } = await SL.loyalty.publicListMine({ collectionId });
 
 // schemes[0] looks like:
 // {
@@ -105,12 +106,12 @@ Unauthenticated callers get `member: null` on every scheme — useful for previe
 
 ```typescript
 // Current balance + lifetime points
-const member = await SL.loyalty.publicGetMine(collectionId, schemeId);
+const member = await SL.loyalty.publicGetMine(schemeId, { collectionId });
 
 // Transaction history (newest first, a page at a time)
-const { items, nextCursor } = await SL.loyalty.publicListMineHistory(collectionId, schemeId, { limit: 20 });
+const { items, nextCursor } = await SL.loyalty.publicListMineHistory({ collectionId, schemeId, limit: 20 });
 // The next page: pass the cursor back (nextCursor is null on the last page)
-if (nextCursor) await SL.loyalty.publicListMineHistory(collectionId, schemeId, { limit: 20, cursor: nextCursor });
+if (nextCursor) await SL.loyalty.publicListMineHistory({ collectionId, schemeId, limit: 20, cursor: nextCursor });
 ```
 
 ---
@@ -125,7 +126,9 @@ Every `interactionId` in a loyalty rule must reference an existing interaction t
 
 ```typescript
 // Award 50 points when a product is registered
-await SL.loyalty.createEarningRule(collectionId, schemeId, {
+await SL.loyalty.createEarningRule({
+  collectionId,
+  schemeId,
   interactionId: 'product-registration',
   points: 50,
   conditions: { outcome: 'activated' },  // only fires on this outcome
@@ -133,21 +136,27 @@ await SL.loyalty.createEarningRule(collectionId, schemeId, {
 });
 
 // Award 1 point for any vote, no limit, 24-hour cooldown
-await SL.loyalty.createEarningRule(collectionId, schemeId, {
+await SL.loyalty.createEarningRule({
+  collectionId,
+  schemeId,
   interactionId: 'competition-vote',
   points: 1,
   cooldownHours: 24,
 });
 
 // Award 10 points for winning — conditions match event fields
-await SL.loyalty.createEarningRule(collectionId, schemeId, {
+await SL.loyalty.createEarningRule({
+  collectionId,
+  schemeId,
   interactionId: 'spin-to-win',
   points: 10,
   conditions: { outcome: 'win' },
 });
 
 // Award 2 points for entering — same interaction, different rule
-await SL.loyalty.createEarningRule(collectionId, schemeId, {
+await SL.loyalty.createEarningRule({
+  collectionId,
+  schemeId,
   interactionId: 'spin-to-win',
   points: 2,
   conditions: { outcome: 'entered' },
@@ -172,7 +181,9 @@ Conditions are key-value pairs matched against the interaction event before a ru
 
 ```typescript
 // Only award points to gold-tier members in UK events
-await SL.loyalty.createEarningRule(collectionId, schemeId, {
+await SL.loyalty.createEarningRule({
+  collectionId,
+  schemeId,
   interactionId: 'competition-entry',
   points: 5,
   conditions: {
@@ -194,19 +205,21 @@ await SL.loyalty.createEarningRule(collectionId, schemeId, {
 
 ```typescript
 // List rules (admin)
-const { items: rules } = await SL.loyalty.listEarningRules(collectionId, schemeId);
+const { items: rules } = await SL.loyalty.listEarningRules({ collectionId, schemeId });
 
 // Public: show "how to earn" in UI (active rules only)
-const { items: rules } = await SL.loyalty.publicListEarningRules(collectionId, schemeId);
+const { items: rules } = await SL.loyalty.publicListEarningRules({ collectionId, schemeId });
 
 // Update
-await SL.loyalty.updateEarningRule(collectionId, schemeId, ruleId, {
+await SL.loyalty.updateEarningRule(ruleId, {
+  collectionId,
+  schemeId,
   points: 75,
   active: false,
 });
 
 // Delete
-await SL.loyalty.removeEarningRule(collectionId, schemeId, ruleId);
+await SL.loyalty.removeEarningRule(ruleId, { collectionId, schemeId });
 ```
 
 ---
@@ -217,14 +230,18 @@ For welcome bonuses, corrections, or admin overrides — points that aren't tied
 
 ```typescript
 // Award a welcome bonus
-await SL.loyalty.recordTransaction(collectionId, schemeId, contactId, {
+await SL.loyalty.recordTransaction(contactId, {
+  collectionId,
+  schemeId,
   points: 100,
   reason: 'Welcome bonus',
   idempotencyKey: `welcome-${contactId}`,  // prevents double-award on retry
 });
 
 // Deduct points (spend)
-await SL.loyalty.recordTransaction(collectionId, schemeId, contactId, {
+await SL.loyalty.recordTransaction(contactId, {
+  collectionId,
+  schemeId,
   points: -50,
   reason: 'Redeemed for discount',
   metadata: { redemptionRef: 'DISC-2026-0042' },
@@ -238,7 +255,9 @@ Deducting below zero returns HTTP 422 `INSUFFICIENT_BALANCE`. The transaction is
 Supply `idempotencyKey` whenever there is any risk of the request being retried (network failures, client retries, webhook replays). The key is scoped per scheme — reusing it on a different scheme is fine.
 
 ```typescript
-await SL.loyalty.recordTransaction(collectionId, schemeId, contactId, {
+await SL.loyalty.recordTransaction(contactId, {
+  collectionId,
+  schemeId,
   points: 50,
   reason: 'Referral reward',
   idempotencyKey: `referral-${referrerId}-${refereeId}`,
@@ -250,13 +269,13 @@ await SL.loyalty.recordTransaction(collectionId, schemeId, contactId, {
 
 ```typescript
 // All members in a scheme
-const { items } = await SL.loyalty.listMembers(collectionId, schemeId, { limit: 50 });
+const { items } = await SL.loyalty.listMembers({ collectionId, schemeId, limit: 50 });
 
 // A specific member
-const member = await SL.loyalty.getMember(collectionId, schemeId, contactId);
+const member = await SL.loyalty.getMember(contactId, { collectionId, schemeId });
 
 // Full transaction history for a member
-const { items, nextCursor } = await SL.loyalty.listMemberHistory(collectionId, schemeId, contactId, { limit: 100 });
+const { items, nextCursor } = await SL.loyalty.listMemberHistory({ collectionId, schemeId, contactId, limit: 100 });
 ```
 
 ---

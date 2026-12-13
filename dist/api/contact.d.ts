@@ -12,20 +12,27 @@ export declare namespace contacts {
      * contacts are never returned.
      *
      * ```typescript
-     * await contacts.query(collectionId, {
+     * await contacts.query({
+     *   collectionId,
      *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
      *   select: ['contactId', 'firstName', 'email'], count: true,
      * })
-     * await contacts.query(collectionId, { groupBy: ['company'], aggregates: { people: { count: true } } })
+     * await contacts.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
      * ```
      */
-    function query(collectionId: string, body?: StandardQuery): Promise<QueryResult>;
+    function query(params: {
+        collectionId: string;
+    } & StandardQuery): Promise<QueryResult>;
     /**
      * What a contacts query can use: its fields and what each can filter, sort, group or total.
      * GET /admin/collection/:collectionId/contacts/query
      */
-    function queryFields(collectionId: string): Promise<QueryDescription>;
-    function create(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>;
+    function queryFields(params: {
+        collectionId: string;
+    }): Promise<QueryDescription>;
+    function create(params: {
+        collectionId: string;
+    } & ContactCreateRequest): Promise<ContactResponse>;
     /**
      * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
      * deleted contacts. For filters, sorting and totals use `contacts.query` or `contacts.search`.
@@ -33,14 +40,16 @@ export declare namespace contacts {
      *
      * @example
      * ```typescript
-     * let page = await contacts.list('coll_123', { limit: 50 })
+     * let page = await contacts.list({ collectionId: 'coll_123', limit: 50 })
      * page.items // Contact[]
-     * while (page.nextCursor) page = await contacts.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await contacts.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, params?: ListOptions & {
+    function list(named: {
+        collectionId: string;
+    } & (ListOptions & {
         includeDeleted?: boolean;
-    }): Promise<ListResult<ContactResponse>>;
+    })): Promise<ListResult<ContactResponse>>;
     /**
      * Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead`
      * for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by
@@ -58,17 +67,29 @@ export declare namespace contacts {
      * ```
      */
     function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>;
-    function get(collectionId: string, contactId: string, params?: {
+    function get(contactId: string, named: {
+        collectionId: string;
+    } & {
         includeDeleted?: boolean;
     }): Promise<ContactResponse>;
-    function update(collectionId: string, contactId: string, data: ContactUpdateRequest): Promise<ContactResponse>;
-    function remove(collectionId: string, contactId: string): Promise<Deleted>;
-    function resolve(collectionId: string, params: {
+    function update(contactId: string, params: {
+        collectionId: string;
+    } & ContactUpdateRequest): Promise<ContactResponse>;
+    function remove(contactId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
+    function resolve(named: {
+        collectionId: string;
+    } & {
         email?: string;
         phone?: string;
     }): Promise<ContactResponse>;
-    function upsert(collectionId: string, data: ContactCreateRequest): Promise<ContactResponse>;
-    function publicUpsert(collectionId: string, data: PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>;
+    function upsert(params: {
+        collectionId: string;
+    } & ContactCreateRequest): Promise<ContactResponse>;
+    function publicUpsert(params: {
+        collectionId: string;
+    } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>;
     function publicGetMine(collectionId: string): Promise<PublicGetMyContactResponse>;
     function publicUpdateMine(collectionId: string, data: ContactPatch): Promise<PublicUpdateMyContactResponse>;
     /**
@@ -100,7 +121,9 @@ export declare namespace contacts {
      * ```
      */
     function publicGetSchema(collectionId: string): Promise<ContactSchemaResponse>;
-    function erase(collectionId: string, contactId: string, body?: any): Promise<ContactResponse>;
+    function erase(contactId: string, params: {
+        collectionId: string;
+    }): Promise<ContactResponse>;
     /**
      * Admin: pairs of contacts that look like one person.
      * GET /admin/collection/:collectionId/contacts/duplicates
@@ -116,13 +139,15 @@ export declare namespace contacts {
      *
      * @example
      * ```typescript
-     * const { items: pairs } = await contacts.listDuplicates(collectionId)
+     * const { items: pairs } = await contacts.listDuplicates({ collectionId })
      * for (const pair of pairs) {
-     *   await contacts.merge(collectionId, pair.keep.contactId, pair.merge.contactId)
+     *   await contacts.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
      * }
      * ```
      */
-    function listDuplicates(collectionId: string, params?: ListOptions): Promise<ContactDuplicatesResponse>;
+    function listDuplicates(named: {
+        collectionId: string;
+    } & ListOptions): Promise<ContactDuplicatesResponse>;
     /**
      * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
      * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
@@ -135,7 +160,10 @@ export declare namespace contacts {
      * Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins
      * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
      */
-    function merge(collectionId: string, keepContactId: string, fromContactId: string): Promise<ContactMergeResponse>;
+    function merge(keepContactId: string, params: {
+        collectionId: string;
+        fromContactId: string;
+    }): Promise<ContactMergeResponse>;
     /**
      * Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already
      * holds its verified email or phone.
@@ -150,13 +178,17 @@ export declare namespace contacts {
      * ```typescript
      * let contactId: string
      * try {
-     *   contactId = (await contacts.linkLogin(collectionId, userId)).contactId
+     *   contactId = (await contacts.linkLogin(userId, { collectionId })).contactId
      * } catch (err) {
      *   if (err.statusCode !== 404) throw err
-     *   contactId = (await contacts.create(collectionId, { userId, source: 'my-service' })).contactId
+     *   contactId = (await contacts.create({ collectionId, userId, source: 'my-service' })).contactId
      * }
      * ```
      */
-    function linkLogin(collectionId: string, userId: string): Promise<ContactLinkLoginResponse>;
-    function getUser(collectionId: string, userId: string): Promise<UserSearchResponse>;
+    function linkLogin(userId: string, params: {
+        collectionId: string;
+    }): Promise<ContactLinkLoginResponse>;
+    function getUser(userId: string, params: {
+        collectionId: string;
+    }): Promise<UserSearchResponse>;
 }
