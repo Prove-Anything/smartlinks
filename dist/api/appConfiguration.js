@@ -56,20 +56,23 @@ function buildAppPath(opts, type, admin) {
  * @example
  * ```typescript
  * // Store user's garden bed layout
- * await userAppData.set('garden-planner', {
- *   id: 'bed-1',
- *   name: 'Vegetable Bed',
- *   plants: ['tomatoes', 'peppers']
+ * await userAppData.set({
+ *   appId: 'garden-planner',
+ *   item: {
+ *     id: 'bed-1',
+ *     name: 'Vegetable Bed',
+ *     plants: ['tomatoes', 'peppers']
+ *   },
  * });
  *
  * // Get all user's data for this app
- * const { items: beds } = await userAppData.list('garden-planner', { limit: 50 });
+ * const { items: beds } = await userAppData.list({ appId: 'garden-planner', limit: 50 });
  *
  * // Get specific item
- * const bed = await userAppData.get('garden-planner', 'bed-1');
+ * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
  *
  * // Remove item
- * await userAppData.remove('garden-planner', 'bed-1');
+ * await userAppData.remove('bed-1', { appId: 'garden-planner' });
  * ```
  */
 export var userAppData;
@@ -106,7 +109,9 @@ export var userAppData;
      * });
      * ```
      */
-    async function setConfig(appId, config) {
+    async function setConfig(appId, params) {
+        checkArgs("userAppData.setConfig(appId, { config })", arguments, true);
+        const { config } = params;
         const path = `/public/auth/app/${encodeURIComponent(appId)}`;
         return post(path, config);
     }
@@ -136,12 +141,14 @@ export var userAppData;
      *
      * @example
      * ```typescript
-     * let page = await userAppData.list('garden-planner', { limit: 50 });
+     * let page = await userAppData.list({ appId: 'garden-planner', limit: 50 });
      * // page.items: [{ id: 'bed-1', name: 'Vegetables', ... }, { id: 'bed-2', ... }]
-     * while (page.nextCursor) page = await userAppData.list('garden-planner', { limit: 50, cursor: page.nextCursor });
+     * while (page.nextCursor) page = await userAppData.list({ appId: 'garden-planner', limit: 50, cursor: page.nextCursor });
      * ```
      */
-    async function list(appId, options = {}) {
+    async function list(params) {
+        checkArgs("userAppData.list({ appId, … })", arguments, false);
+        const { appId } = params, options = __rest(params, ["appId"]);
         const path = `/public/auth/app/${encodeURIComponent(appId)}/data${listQuery(options)}`;
         return request(path);
     }
@@ -155,11 +162,13 @@ export var userAppData;
      *
      * @example
      * ```typescript
-     * const bed = await userAppData.get('garden-planner', 'bed-1');
+     * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
      * // Returns: { id: 'bed-1', name: 'Vegetable Bed', plants: [...] }
      * ```
      */
-    async function get(appId, itemId) {
+    async function get(itemId, params) {
+        checkArgs("userAppData.get(itemId, { appId })", arguments, true);
+        const { appId } = params;
         const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`;
         return request(path);
     }
@@ -174,15 +183,20 @@ export var userAppData;
      *
      * @example
      * ```typescript
-     * await userAppData.set('garden-planner', {
-     *   id: 'bed-1',
-     *   name: 'Vegetable Bed',
-     *   plants: ['tomatoes', 'peppers'],
-     *   location: { x: 10, y: 20 }
+     * await userAppData.set({
+     *   appId: 'garden-planner',
+     *   item: {
+     *     id: 'bed-1',
+     *     name: 'Vegetable Bed',
+     *     plants: ['tomatoes', 'peppers'],
+     *     location: { x: 10, y: 20 }
+     *   },
      * });
      * ```
      */
-    async function set(appId, item) {
+    async function set(params) {
+        checkArgs("userAppData.set({ appId, item })", arguments, false);
+        const { appId, item } = params;
         const path = `/public/auth/app/${encodeURIComponent(appId)}/data`;
         return post(path, item);
     }
@@ -195,10 +209,12 @@ export var userAppData;
      *
      * @example
      * ```typescript
-     * await userAppData.remove('garden-planner', 'bed-1');
+     * await userAppData.remove('bed-1', { appId: 'garden-planner' });
      * ```
      */
-    async function remove(appId, itemId) {
+    async function remove(itemId, params) {
+        checkArgs("userAppData.remove(itemId, { appId })", arguments, true);
+        const { appId } = params;
         const path = `/public/auth/app/${encodeURIComponent(appId)}/data/${encodeURIComponent(itemId)}`;
         return del(path);
     }
@@ -612,11 +628,13 @@ export var appConfiguration;
      *
      * @example
      * ```typescript
-     * const cfg = await appConfiguration.getAppConfig(collectionId);
+     * const cfg = await appConfiguration.getAppConfig({ collectionId });
      * console.log(cfg.system?.features);
      * ```
      */
-    async function getAppConfig(collectionId, options) {
+    async function getAppConfig(params) {
+        checkArgs("appConfiguration.getAppConfig({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         const key = appConfigCacheKey(collectionId);
         if (options === null || options === void 0 ? void 0 : options.force)
             cache.invalidate(key);
@@ -646,7 +664,7 @@ export var appConfiguration;
     async function isFeatureEnabled(flag, params) {
         checkArgs("appConfiguration.isFeatureEnabled(flag, { collectionId, … })", arguments, true);
         const { collectionId } = params, options = __rest(params, ["collectionId"]);
-        const cfg = await getAppConfig(collectionId, options);
+        const cfg = await getAppConfig(Object.assign({ collectionId }, options));
         return resolveFeature(cfg === null || cfg === void 0 ? void 0 : cfg.system, flag);
     }
     appConfiguration.isFeatureEnabled = isFeatureEnabled;
@@ -706,7 +724,7 @@ export var appConfiguration;
     async function isEnabled(key, params) {
         checkArgs("appConfiguration.isEnabled(key, { collectionId, … })", arguments, true);
         const { collectionId } = params, options = __rest(params, ["collectionId"]);
-        return resolveEnabled(await getAppConfig(collectionId, options), key);
+        return resolveEnabled(await getAppConfig(Object.assign({ collectionId }, options)), key);
     }
     appConfiguration.isEnabled = isEnabled;
     /** Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load. */

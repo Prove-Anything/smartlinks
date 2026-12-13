@@ -117,7 +117,7 @@ into its response alongside the app catalog, so one call gets both:
 import * as SL from '@proveanything/smartlinks';
 
 // Recommended — one request, cached (see §6.0)
-const cfg = await SL.appConfiguration.getAppConfig(collectionId);
+const cfg = await SL.appConfiguration.getAppConfig({ collectionId });
 console.log(cfg.apps);            // app catalog (AppConfig[]) — see §3.1
 console.log(cfg.system?.features); // entitlements — see §4
 
@@ -419,14 +419,14 @@ whole thing once and resolve multiple flags off it with `resolveFeature()`
 absent key means "use the accountType default" (§4.4), not "off":
 
 ```ts
-const cfg = await SL.appConfiguration.getAppConfig(collectionId);
+const cfg = await SL.appConfiguration.getAppConfig({ collectionId });
 const enabled = SL.appConfiguration.resolveFeature(cfg?.system, flag);
 ```
 
 ### 6.2 App entitlement gate
 
 ```ts
-const cfg = await SL.appConfiguration.getAppConfig(collectionId);
+const cfg = await SL.appConfiguration.getAppConfig({ collectionId });
 const groups = new Set(cfg?.system?.entitledAppGroups ?? []);
 const canInstall = groups.size === 0 || groups.has(myModuleCategory.toLowerCase());
 ```
@@ -434,14 +434,14 @@ const canInstall = groups.size === 0 || groups.has(myModuleCategory.toLowerCase(
 ### 6.3 Enterprise detection
 
 ```ts
-const cfg = await SL.appConfiguration.getAppConfig(collectionId);
+const cfg = await SL.appConfiguration.getAppConfig({ collectionId });
 const isEnterprise = cfg?.system?.accountType === 'enterprise';
 ```
 
 ### 6.4 Meter lookup
 
 ```ts
-const cfg = await SL.appConfiguration.getAppConfig(collectionId);
+const cfg = await SL.appConfiguration.getAppConfig({ collectionId });
 const meter = cfg?.system?.meters?.[addOnKey];
 if (meter) reportUsage(meter.stripeMeterId, quantity);
 ```

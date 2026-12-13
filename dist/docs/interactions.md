@@ -21,7 +21,8 @@ Interactions have two distinct layers:
 
 ```typescript
 // 1. ADMIN / setup screen — find-or-create the type by your key, then store its minted id in app config.
-const vote = await SL.interactions.ensureType(collectionId, {
+const vote = await SL.interactions.ensureType({
+  collectionId,
   appId: 'my-app',
   key: 'vote',                                            // your readable name — NOT the id
   permissions: { allowPublicSubmit: true, uniquePerUser: true },
@@ -35,7 +36,8 @@ await SL.appConfiguration.setConfig({
 
 // 2. ANYWHERE ELSE (public widget, container, server function) — read the id from config.
 const { interactionIds } = await SL.appConfiguration.getConfig({ collectionId, appId: 'my-app' });
-await SL.interactions.submitPublicEvent(collectionId, {
+await SL.interactions.submitPublicEvent({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.vote,                     // the minted id, from config
   outcome: 'option-a',
@@ -74,7 +76,8 @@ Interaction types are defined once per collection and control permissions, displ
 Admin only. Returns the type record; its `id` is the minted UUID — store it in app config (see [the one rule](#the-one-rule-create-in-admin--store-the-id-in-config--read-it-everywhere)).
 
 ```typescript
-const vote = await SL.interactions.ensureType(collectionId, {
+const vote = await SL.interactions.ensureType({
+  collectionId,
   appId: 'my-app',
   key: 'vote',                       // stored as data.interactionType; how ensureType finds it again
   permissions: {
@@ -96,25 +99,26 @@ const vote = await SL.interactions.ensureType(collectionId, {
 
 ```typescript
 // Update permissions or display
-await SL.interactions.update(collectionId, interactionIds.vote, {
+await SL.interactions.update(interactionIds.vote, {
+  collectionId,
   permissions: { endAt: '2026-07-15T23:59:59Z' },
 });
 
 // Delete the definition (does not delete existing events) — and remove it from your config
-await SL.interactions.remove(collectionId, interactionIds.vote);
+await SL.interactions.remove(interactionIds.vote, { collectionId });
 ```
 
 ### List / Get Types
 
 ```typescript
 // Admin: list all types for an app (each has data.interactionType = its key)
-const { items } = await SL.interactions.list(collectionId, { appId: 'my-app' });
+const { items } = await SL.interactions.list({ collectionId, appId: 'my-app' });
 
 // Admin: get a single type
-const type = await SL.interactions.get(collectionId, interactionIds.vote);
+const type = await SL.interactions.get(interactionIds.vote, { collectionId });
 
 // Public: list available types (respects permissions)
-const { items } = await SL.interactions.publicList(collectionId, { appId: 'my-app' });
+const { items } = await SL.interactions.publicList({ collectionId, appId: 'my-app' });
 ```
 
 ---
@@ -128,7 +132,8 @@ Every `interactionId` below is a minted type id read from your app config (`inte
 Use on the server side or in admin flows. Requires `userId` **or** `contactId`.
 
 ```typescript
-await SL.interactions.appendEvent(collectionId, {
+await SL.interactions.appendEvent({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.vote,
   outcome: 'option-a',      // The result / choice — used by countsByOutcome()
@@ -145,7 +150,8 @@ Use in client-side app code. Hits the public endpoint and respects interaction p
 
 ```typescript
 // Authenticated submission
-await SL.interactions.submitPublicEvent(collectionId, {
+await SL.interactions.submitPublicEvent({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.competitionEntry,
   outcome: 'entered',
@@ -154,7 +160,8 @@ await SL.interactions.submitPublicEvent(collectionId, {
 });
 
 // Anonymous submission (interaction must have allowAnonymousSubmit: true)
-const response = await SL.interactions.submitPublicEvent(collectionId, {
+const response = await SL.interactions.submitPublicEvent({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.npsScore,
   outcome: '9',
@@ -175,7 +182,8 @@ if (!response.success) {
 ### Update an Existing Event
 
 ```typescript
-await SL.interactions.updateEvent(collectionId, {
+await SL.interactions.updateEvent({
+  collectionId,
   eventId: 'evt_abc123',    // Required — the event to update
   interactionId: interactionIds.vote,
   userId: 'user_abc123',
@@ -211,7 +219,8 @@ The primary analytics function — returns how many times each outcome was recor
 
 ```typescript
 // Admin (full access, deduplication options)
-const results = await SL.interactions.countsByOutcome(collectionId, {
+const results = await SL.interactions.countsByOutcome({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.vote,
   scope: 'round-1',       // Optional — filter by scope
@@ -223,9 +232,7 @@ const results = await SL.interactions.countsByOutcome(collectionId, {
 
 // Public (respects allowPublicSummary permission)
 const results = await SL.interactions.publicCountsByOutcome(
-  collectionId,
-  { appId: 'my-app', interactionId: interactionIds.vote },
-  authToken     // Optional — pass if user is authenticated
+  { collectionId, body: { appId: 'my-app', interactionId: interactionIds.vote }, authToken }     // Optional — pass if user is authenticated
 );
 ```
 
@@ -234,7 +241,8 @@ const results = await SL.interactions.publicCountsByOutcome(
 Flexible admin query for raw interaction events:
 
 ```typescript
-const { items: events } = await SL.interactions.query(collectionId, {
+const { items: events } = await SL.interactions.query({
+  collectionId,
   appId: 'my-app',
   interactionId: interactionIds.vote,
   userId: 'user_abc123',      // Filter by user
@@ -254,9 +262,7 @@ Lets authenticated users see their own events:
 
 ```typescript
 const { items: myEvents } = await SL.interactions.publicMyInteractions(
-  collectionId,
-  { appId: 'my-app', interactionId: interactionIds.vote },
-  authToken
+  { collectionId, body: { appId: 'my-app', interactionId: interactionIds.vote }, authToken }
 );
 ```
 
@@ -325,7 +331,8 @@ A failure in one effect is logged and swallowed; subsequent effects still run.
 Pass `data.effects` when creating or updating an interaction type:
 
 ```typescript
-await SL.interactions.ensureType(collectionId, {
+await SL.interactions.ensureType({
+  collectionId,
   appId: 'my-app',
   key: 'donation',
   permissions: { allowPublicSubmit: true },

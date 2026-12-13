@@ -16,7 +16,8 @@
  * ```ts
  * import { utils } from '@proveanything/smartlinks'
  *
- * const response = await interactions.submitPublicEvent(collectionId, {
+ * const response = await interactions.submitPublicEvent({
+ *   collectionId,
  *   appId: 'my-app',
  *   interactionId: 'nps-score',
  *   outcome: '9',

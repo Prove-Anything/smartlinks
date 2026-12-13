@@ -384,7 +384,7 @@ import { integrations, secrets } from '@proveanything/smartlinks'
 const { items: connectors } = await integrations.listConnectors({ collectionId })
 // → [{ appId, name, version, connector, installation: { connection, settings }, secrets: { 'provider-key': { set, hint } } }]
 
-await secrets.setValue(collectionId, 'provider-key', value, { appId })              // a secret field
+await secrets.setValue('provider-key', { collectionId, value, appId })              // a secret field
 await integrations.setConnectorInstallation(appId, { collectionId, connection: { environment: 'production' } })
 const test = await integrations.runConnectorStep(appId, { collectionId, step: 'testConnection' })
 const target = await integrations.runConnectorStep(appId, { collectionId, step: 'describeTarget' })

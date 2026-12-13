@@ -5,5 +5,7 @@ export declare namespace research {
      * JSON-LD (filtered by `type` when given). Firecrawl-primary, cached per collection.
      * POST /admin/collection/:collectionId/research/fetch
      */
-    function fetch(collectionId: string, body: ResearchFetchRequest): Promise<ResearchFetchResult>;
+    function fetch(params: {
+        collectionId: string;
+    } & ResearchFetchRequest): Promise<ResearchFetchResult>;
 }

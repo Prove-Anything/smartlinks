@@ -67,7 +67,9 @@ export var walletPasses;
     }
     walletPasses.mine = mine;
     /** Which wallets are switched on (admin). */
-    async function status(collectionId) {
+    async function status(params) {
+        checkArgs("walletPasses.status({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`${adm(collectionId)}/status`);
     }
     walletPasses.status = status;

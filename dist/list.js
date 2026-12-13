@@ -46,7 +46,7 @@ export function each(page) {
  *
  * @example
  * ```typescript
- * const tags = await all((cursor) => tags.list('coll_123', { cursor }))
+ * const tags = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
  * ```
  */
 export async function all(page, opts = {}) {

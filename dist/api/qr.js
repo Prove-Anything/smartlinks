@@ -1,5 +1,6 @@
 // src/api/qr.ts
 // QR / Short code lookup API
+import { checkArgs } from "../args.js";
 import { request } from "../http.js";
 /**
  * QR namespace for public short code lookups.
@@ -13,7 +14,9 @@ export var qr;
      * @param code - The actual code to look up
      * @returns Mapping with optional `collectionId`, `productId`, `proofId` and the `code`
      */
-    async function resolveShortCode(shortId, code) {
+    async function resolveShortCode(params) {
+        checkArgs("qr.resolveShortCode({ shortId, code })", arguments, false);
+        const { shortId, code } = params;
         const path = `/public/qr/lookupShortCode/${encodeURIComponent(shortId)}/${encodeURIComponent(code)}`;
         return request(path);
     }

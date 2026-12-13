@@ -19,24 +19,28 @@ export declare namespace crates {
      * @example
      * ```typescript
      * // Get first page
-     * const page1 = await crates.list('coll_123', { limit: 100 })
+     * const page1 = await crates.list({ collectionId: 'coll_123', limit: 100 })
      * console.log(`Found ${page1.items.length} crates`)
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await crates.list('coll_123', {
+     *   const page2 = await crates.list({
+     *     collectionId: 'coll_123',
      *     limit: 100,
      *     cursor: page1.nextCursor
      *   })
      * }
      *
      * // Include soft-deleted crates
-     * const withDeleted = await crates.list('coll_123', {
+     * const withDeleted = await crates.list({
+     *   collectionId: 'coll_123',
      *   includeDeleted: true
      * })
      * ```
      */
-    function list(collectionId: string, params?: ListCratesRequest): Promise<ListResult<Crate>>;
+    function list(named: {
+        collectionId: string;
+    } & ListCratesRequest): Promise<ListResult<Crate>>;
     /**
      * Get a single crate by ID for a collection (admin only).
      *
@@ -47,11 +51,13 @@ export declare namespace crates {
      *
      * @example
      * ```typescript
-     * const crate = await crates.get('coll_123', 'crate_abc123')
+     * const crate = await crates.get('crate_abc123', { collectionId: 'coll_123' })
      * console.log(`Crate has ${crate.items?.length ?? 0} items`)
      * ```
      */
-    function get(collectionId: string, crateId: string): Promise<GetCrateResponse>;
+    function get(crateId: string, params: {
+        collectionId: string;
+    }): Promise<GetCrateResponse>;
     /**
      * Create a new crate for a collection (admin only).
      *
@@ -62,7 +68,8 @@ export declare namespace crates {
      *
      * @example
      * ```typescript
-     * const newCrate = await crates.create('coll_123', {
+     * const newCrate = await crates.create({
+     *   collectionId: 'coll_123',
      *   items: [
      *     {
      *       id: 'tag_001',
@@ -75,7 +82,9 @@ export declare namespace crates {
      * console.log(`Created crate ${newCrate.id}`)
      * ```
      */
-    function create(collectionId: string, data: CreateCrateRequest): Promise<CreateCrateResponse>;
+    function create(params: {
+        collectionId: string;
+    } & CreateCrateRequest): Promise<CreateCrateResponse>;
     /**
      * Update a crate for a collection (admin only).
      *
@@ -87,14 +96,17 @@ export declare namespace crates {
      *
      * @example
      * ```typescript
-     * const updated = await crates.update('coll_123', 'crate_abc123', {
+     * const updated = await crates.update('crate_abc123', {
+     *   collectionId: 'coll_123',
      *   items: [
      *     { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' }
      *   ]
      * })
      * ```
      */
-    function update(collectionId: string, crateId: string, data: UpdateCrateRequest): Promise<UpdateCrateResponse>;
+    function update(crateId: string, params: {
+        collectionId: string;
+    } & UpdateCrateRequest): Promise<UpdateCrateResponse>;
     /**
      * Delete a crate for a collection (admin only).
      * This performs a soft delete.
@@ -106,8 +118,10 @@ export declare namespace crates {
      *
      * @example
      * ```typescript
-     * await crates.remove('coll_123', 'crate_abc123')
+     * await crates.remove('crate_abc123', { collectionId: 'coll_123' })
      * ```
      */
-    function remove(collectionId: string, crateId: string): Promise<Deleted>;
+    function remove(crateId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
 }

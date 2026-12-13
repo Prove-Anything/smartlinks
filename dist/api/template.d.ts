@@ -8,17 +8,30 @@ export declare namespace templates {
      *
      * @example
      * ```typescript
-     * let page = await templates.list('coll_123', { limit: 100 })
+     * let page = await templates.list({ collectionId: 'coll_123', limit: 100 })
      * page.items // Template[]
-     * while (page.nextCursor) page = await templates.list('coll_123', { limit: 100, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await templates.list({ collectionId: 'coll_123', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, options?: ListOptions): Promise<ListResult<Template>>;
-    function get(collectionId: string, templateId: string): Promise<Template>;
-    function create(collectionId: string, data: TemplateInput): Promise<Template>;
-    function update(collectionId: string, templateId: string, data: TemplateUpdate): Promise<Template>;
-    function remove(collectionId: string, templateId: string): Promise<Deleted>;
-    function uploadAsset(collectionId: string, templateId: string, file: File | Blob): Promise<{
+    function list(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<Template>>;
+    function get(templateId: string, params: {
+        collectionId: string;
+    }): Promise<Template>;
+    function create(params: {
+        collectionId: string;
+    } & TemplateInput): Promise<Template>;
+    function update(templateId: string, params: {
+        collectionId: string;
+    } & TemplateUpdate): Promise<Template>;
+    function remove(templateId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
+    function uploadAsset(templateId: string, params: {
+        collectionId: string;
+        file: File | Blob;
+    }): Promise<{
         url: string;
     }>;
     /**
@@ -28,12 +41,16 @@ export declare namespace templates {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await templates.listAllowed('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await templates.listAllowed({ collectionId: 'coll_123', limit: 100 })
      * items // TemplatePublic[]
      * ```
      */
-    function listAllowed(collectionId: string, options?: ListOptions): Promise<ListResult<TemplatePublic>>;
-    function publicGet(collectionId: string, templateId: string): Promise<TemplatePublic>;
+    function listAllowed(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<TemplatePublic>>;
+    function publicGet(templateId: string, params: {
+        collectionId: string;
+    }): Promise<TemplatePublic>;
     function getGlobal(templateId: string): Promise<TemplatePublic>;
     /**
      * The global templates this collection may use, 50 at a time unless you give a `limit` (at most
@@ -41,11 +58,17 @@ export declare namespace templates {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await templates.listAllowedGlobal('coll_123', { limit: 100 })
+     * const { items, nextCursor } = await templates.listAllowedGlobal({ collectionId: 'coll_123', limit: 100 })
      * items // TemplatePublic[]
      * ```
      */
-    function listAllowedGlobal(collectionId: string, options?: ListOptions): Promise<ListResult<TemplatePublic>>;
-    function render(collectionId: string, templateId: string, body: TemplateRenderRequest): Promise<TemplateRenderResponse>;
-    function renderSource(collectionId: string, body: TemplateRenderSourceRequest): Promise<TemplateRenderSourceResponse>;
+    function listAllowedGlobal(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<TemplatePublic>>;
+    function render(templateId: string, params: {
+        collectionId: string;
+    } & TemplateRenderRequest): Promise<TemplateRenderResponse>;
+    function renderSource(params: {
+        collectionId: string;
+    } & TemplateRenderSourceRequest): Promise<TemplateRenderSourceResponse>;
 }

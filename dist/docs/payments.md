@@ -25,7 +25,7 @@ import { payments } from '@proveanything/smartlinks'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
 
-const cfg = await payments.config(collectionId)
+const cfg = await payments.config({ collectionId })
 if (!cfg.ready) {
   // The business hasn't connected Stripe yet: say so, and point admins to Studio → Payments.
 }
@@ -33,7 +33,8 @@ if (!cfg.ready) {
 // The account id matters: the payment is made on the BUSINESS's account, not SmartLinks'.
 const stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! })
 
-const pi = await payments.createIntent(collectionId, {
+const pi = await payments.createIntent({
+  collectionId,
   appId: 'tap-to-donate',
   amount: 500,             // £5.00
   currency: 'GBP',
@@ -71,7 +72,7 @@ and `walletDomains` (each address and whether Apple Pay is active there). Regist
 on a website SmartLinks doesn't know about:
 
 ```typescript
-await payments.admin.registerDomain(collectionId, 'donate.example.org')  // → { applePay: 'active', … }
+await payments.admin.registerDomain({ collectionId, domain: 'donate.example.org' })  // → { applePay: 'active', … }
 ```
 
 ### Ways to pay
@@ -81,11 +82,11 @@ own Stripe account. The person running your app's admin often isn't the one who 
 send them to Stripe's dashboard: read and switch the setting from SmartLinks.
 
 ```typescript
-const { methods } = await payments.admin.methods(collectionId)
+const { methods } = await payments.admin.methods({ collectionId })
 // [{ id: 'google_pay', name: 'Google Pay', state: 'off', canChange: true, choice: 'default', needs: 'card' }, …]
 
 // The admin ticks "Offer Google Pay" in your app: switch it on in Stripe too.
-const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' })
 for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
 ```
 
@@ -102,11 +103,12 @@ for (const m of r.notChanged) showProblem(`${m.name}: ${m.reason}`)
 ## Admin: the business's account
 
 ```typescript
-const s = await payments.admin.status(collectionId, { appIds: ['tap-to-donate', 'shop'] })
+const s = await payments.admin.status({ collectionId, appIds: ['tap-to-donate', 'shop'] })
 // { connected, chargesEnabled, payoutsEnabled, detailsSubmitted, fees: [{ appId, percent }],
 //   apps: [{ appId, name, optional, why?, percent }] }  every app here that declares payments
 
-const { url } = await payments.admin.connect(collectionId, {
+const { url } = await payments.admin.connect({
+  collectionId,
   returnUrl: location.href,   // back here when done (or stopped): read status again
   refreshUrl: location.href,  // the link ran out: make another
 })
@@ -116,7 +118,7 @@ location.href = url
 `shop.admin.connect` does the same thing: there is one account per business, whichever app connects it.
 
 ```typescript
-await payments.admin.disconnect(collectionId)  // → { connected: false, disconnectedAccountId }
+await payments.admin.disconnect({ collectionId })  // → { connected: false, disconnectedAccountId }
 ```
 
 Disconnecting stops every app taking payments until an account is connected again. SmartLinks forgets the
@@ -128,9 +130,9 @@ Often the person with the business's Stripe login isn't the one in Studio: the f
 a business was built for. Email them a link instead of giving them a login:
 
 ```typescript
-await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam', note: 'For the donations page' })
+await payments.admin.requestSetup({ collectionId, email: 'finance@example.org', name: 'Sam', note: 'For the donations page' })
 // status(…).setupRequest → { email, status: 'pending' | 'expired' | 'done' | 'cancelled' | 'reported', stripeAccountName, … }
-await payments.admin.cancelSetupRequest(collectionId)   // the link stops working
+await payments.admin.cancelSetupRequest({ collectionId })   // the link stops working
 ```
 
 SmartLinks sends the email. Its link opens a SmartLinks page that only starts Stripe's set-up for this
@@ -142,9 +144,9 @@ they weren't expecting it (which cancels it).
 ### Reconciling an app's payments
 
 ```typescript
-let page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01' })
+let page = await payments.admin.intents({ collectionId, appId: 'tap-to-donate', from: '2026-12-01' })
 // page.items: [{ id, amount, status: 'succeeded', created, email, metadata }]  (100 a page unless you give limit, at most 500)
-while (page.nextCursor) page = await payments.admin.intents(collectionId, { appId: 'tap-to-donate', from: '2026-12-01', cursor: page.nextCursor })
+while (page.nextCursor) page = await payments.admin.intents({ collectionId, appId: 'tap-to-donate', from: '2026-12-01', cursor: page.nextCursor })
 ```
 
 ### Payment records: what Stripe says happened
@@ -177,6 +179,6 @@ its payment record: show it, so nothing is missed. Totals should use `amount - a
 Payments made before payment records existed, or whose events never arrived, are brought in with:
 
 ```typescript
-let r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate' })   // → { checked, saved, hasMore, next }
-while (r.hasMore) r = await payments.admin.sync(collectionId, { appId: 'tap-to-donate', after: r.next! })
+let r = await payments.admin.sync({ collectionId, appId: 'tap-to-donate' })   // → { checked, saved, hasMore, next }
+while (r.hasMore) r = await payments.admin.sync({ collectionId, appId: 'tap-to-donate', after: r.next! })
 ```

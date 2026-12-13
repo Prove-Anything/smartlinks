@@ -354,9 +354,9 @@ export var proofs;
      * response. Embed it in a share link and hand recipients {@link redeemGrant} /
      * {@link setGrantToken}.
      */
-    async function createGrant(proofId, params) {
-        checkArgs("proofs.createGrant(proofId, { collectionId, productId, … })", arguments, true);
-        const { collectionId, productId } = params, options = __rest(params, ["collectionId", "productId"]);
+    async function createGrant(params) {
+        checkArgs("proofs.createGrant({ collectionId, productId, proofId, … })", arguments, false);
+        const { collectionId, productId, proofId } = params, options = __rest(params, ["collectionId", "productId", "proofId"]);
         const body = { scope: options.scope };
         if (options.audience)
             body.audience = options.audience;

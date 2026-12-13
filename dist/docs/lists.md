@@ -19,7 +19,7 @@ interface ListResult<T> {
 ```typescript
 import { tags } from '@proveanything/smartlinks'
 
-const { items, nextCursor } = await tags.list('coll_123', { limit: 100 })
+const { items, nextCursor } = await tags.list({ collectionId: 'coll_123', limit: 100 })
 ```
 
 ## Paging
@@ -54,7 +54,7 @@ for await (const c of each((cursor) => contacts.list({ collectionId: 'coll_123',
   console.log(c.email)
 }
 
-const everyTag = await all((cursor) => tags.list('coll_123', { cursor }))
+const everyTag = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
 const allVariants = await all((cursor) => variants.list({ collectionId: 'coll_123', productId: 'prod_1', limit: 200, cursor }))
 ```
 

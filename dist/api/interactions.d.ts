@@ -11,25 +11,33 @@ export declare namespace interactions {
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
-     * let page = await interactions.query('coll_123', { ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
-     * while (page.nextCursor) page = await interactions.query('coll_123', { ...query, cursor: page.nextCursor })
+     * let page = await interactions.query({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
+     * while (page.nextCursor) page = await interactions.query({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
      * ```
      */
-    function query(collectionId: string, body: AdminInteractionsQueryRequest): Promise<ListResult<InteractionEventRow>>;
+    function query(params: {
+        collectionId: string;
+    } & AdminInteractionsQueryRequest): Promise<ListResult<InteractionEventRow>>;
     /**
      * POST /admin/collection/:collectionId/interactions/counts-by-outcome
      * Returns array of { outcome, count }.
      */
-    function countsByOutcome(collectionId: string, query?: AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>;
+    function countsByOutcome(params: {
+        collectionId: string;
+    } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>;
     /**
      * POST /admin/collection/:collectionId/interactions/aggregate
      * Returns grouped numeric aggregates (sum, avg, min, max, count).
      */
-    function aggregate(collectionId: string, body: AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+    function aggregate(params: {
+        collectionId: string;
+    } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
     /**
      * Legacy-friendly alias for aggregate().
      */
-    function aggregateByOutcome(collectionId: string, body: AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+    function aggregateByOutcome(params: {
+        collectionId: string;
+    } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
     /**
      * POST /admin/collection/:collectionId/interactions/append
       * Appends one interaction event.
@@ -37,10 +45,14 @@ export declare namespace interactions {
       * `interactionId` must reference an existing interaction type definition.
       * This endpoint does not create interaction definitions.
      */
-    function appendEvent(collectionId: string, body: AppendInteractionBody): Promise<{
+    function appendEvent(params: {
+        collectionId: string;
+    } & AppendInteractionBody): Promise<{
         success: true;
     }>;
-    function updateEvent(collectionId: string, body: UpdateInteractionBody): Promise<{
+    function updateEvent(params: {
+        collectionId: string;
+    } & UpdateInteractionBody): Promise<{
         success: true;
     }>;
     /**
@@ -53,19 +65,25 @@ export declare namespace interactions {
      * `contactId` is required. Pass `anonId` inside `metadata` to enable
      * device-level deduplication via `uniquePerAnonId`.
      */
-    function submitPublicEvent(collectionId: string, body: AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>;
-    function create(collectionId: string, body: CreateInteractionTypeBody): Promise<InteractionTypeRecord>;
+    function submitPublicEvent(params: {
+        collectionId: string;
+    } & AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>;
+    function create(params: {
+        collectionId: string;
+    } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>;
     /**
      * List the collection's interaction types (admin), optionally only one app's.
      * GET /admin/collection/:collectionId/interactions
      *
      * @example
      * ```typescript
-     * let page = await interactions.list('coll_123', { appId: 'my-app', limit: 100 })
-     * while (page.nextCursor) page = await interactions.list('coll_123', { appId: 'my-app', limit: 100, cursor: page.nextCursor })
+     * let page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 })
+     * while (page.nextCursor) page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, query?: ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
+    function list(params: {
+        collectionId: string;
+    } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
     /**
      * Find this app's interaction type by its readable `key` (data.interactionType), or create it.
      * Returns the type record — its `id` is the server-minted UUID every event must use.
@@ -73,7 +91,7 @@ export declare namespace interactions {
      * public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
      *
      * @example
-     * const vote = await SL.interactions.ensureType(collectionId, {
+     * const vote = await SL.interactions.ensureType({ collectionId,
      *   appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true },
      *   display: { title: 'Cast a vote', description: 'Someone voted in the poll' },
      * })
@@ -81,11 +99,23 @@ export declare namespace interactions {
      * // Always give display.title: it's the name staff see in the CRM, on activity and when choosing
      * // "everyone who voted" for a segment. (Without one the platform names it from the key.)
      */
-    function ensureType(collectionId: string, input: EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
-    function get(collectionId: string, id: string): Promise<InteractionTypeRecord>;
-    function update(collectionId: string, id: string, patchBody: UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
-    function remove(collectionId: string, id: string): Promise<Deleted>;
-    function publicCountsByOutcome(collectionId: string, body: PublicInteractionsCountsByOutcomeRequest, authToken?: string): Promise<OutcomeCount[]>;
+    function ensureType(params: {
+        collectionId: string;
+    } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
+    function get(id: string, params: {
+        collectionId: string;
+    }): Promise<InteractionTypeRecord>;
+    function update(id: string, params: {
+        collectionId: string;
+    } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
+    function remove(id: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
+    function publicCountsByOutcome(params: {
+        collectionId: string;
+        body: PublicInteractionsCountsByOutcomeRequest;
+        authToken?: string;
+    }): Promise<OutcomeCount[]>;
     /**
      * The signed-in person's own interaction events (where the type allows it), a page at a time
      * (`limit` and `cursor` in the body). The time window is `from` / `to`.
@@ -94,20 +124,28 @@ export declare namespace interactions {
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, limit: 50 }
-     * let page = await interactions.publicMyInteractions('coll_123', query)
-     * while (page.nextCursor) page = await interactions.publicMyInteractions('coll_123', { ...query, cursor: page.nextCursor })
+     * let page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: query })
+     * while (page.nextCursor) page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } })
      * ```
      */
-    function publicMyInteractions(collectionId: string, body: PublicInteractionsByUserRequest, authToken?: string): Promise<ListResult<InteractionEventRow>>;
+    function publicMyInteractions(params: {
+        collectionId: string;
+        body: PublicInteractionsByUserRequest;
+        authToken?: string;
+    }): Promise<ListResult<InteractionEventRow>>;
     /**
      * Public: list the collection's interaction types, optionally only one app's.
      * GET /public/collection/:collectionId/interactions
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await interactions.publicList('coll_123', { appId: 'my-app', limit: 50 })
+     * const { items, nextCursor } = await interactions.publicList({ collectionId: 'coll_123', appId: 'my-app', limit: 50 })
      * ```
      */
-    function publicList(collectionId: string, query?: ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
-    function publicGet(collectionId: string, id: string): Promise<InteractionTypeRecord>;
+    function publicList(params: {
+        collectionId: string;
+    } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
+    function publicGet(id: string, params: {
+        collectionId: string;
+    }): Promise<InteractionTypeRecord>;
 }

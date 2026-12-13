@@ -16,7 +16,7 @@ export declare namespace operations {
      *
      * @example
      * ```typescript
-     * const ops = operations.admin('coll_123', { appId: 'production' })
+     * const ops = operations.admin({ collectionId: 'coll_123', appId: 'production' })
      *
      * const caps = await ops.stock.position({ productId: 'brass-cap', horizonDays: 90 })
      * caps.onHand.available      // 400
@@ -26,11 +26,15 @@ export declare namespace operations {
      * await ops.workOrders.setStatus('19264', 'on-hold', { reason: 'Waiting for caps' })
      * ```
      */
-    function admin(collectionId: string, opts?: {
+    function admin(params: {
+        collectionId: string;
+    } & {
         appId?: string;
     }): OperationsAdmin;
     /** What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`. */
-    function describe(collectionId: string): Promise<{
+    function describe(params: {
+        collectionId: string;
+    }): Promise<{
         groups: Record<string, string[]>;
     }>;
 }

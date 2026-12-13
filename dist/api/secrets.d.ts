@@ -12,7 +12,10 @@ export declare namespace secrets {
      * from your admin screen as a collection admin. Write-only: returns `{ ref: name, hint }`, never
      * the value. PUT /app/:appId/secrets/:name
      */
-    function setValue(collectionId: string, name: string, value: string, opts?: AppSecretOptions): Promise<SetSecretResult>;
+    function setValue(name: string, params: {
+        collectionId: string;
+        value: string;
+    } & AppSecretOptions): Promise<SetSecretResult>;
     /**
      * This app's secrets on the collection: names + masked hints (never values). Returns
      * `{ items, nextCursor }`: the secrets are in `items`, each `ref` being the name you saved it under. The
@@ -20,13 +23,17 @@ export declare namespace secrets {
      *
      * @example
      * ```typescript
-     * const { items } = await secrets.listOwn('coll_123')
+     * const { items } = await secrets.listOwn({ collectionId: 'coll_123' })
      * // items: [{ ref: 'shop-api-key', hint: '••••1234', ... }]
      * ```
      */
-    function listOwn(collectionId: string, opts?: AppSecretOptions): Promise<ListResult<SecretMeta>>;
+    function listOwn(params: {
+        collectionId: string;
+    } & AppSecretOptions): Promise<ListResult<SecretMeta>>;
     /** Delete this app's secret `name`. DELETE /app/:appId/secrets/:name */
-    function removeOwn(collectionId: string, name: string, opts?: AppSecretOptions): Promise<Deleted>;
+    function removeOwn(name: string, params: {
+        collectionId: string;
+    } & AppSecretOptions): Promise<Deleted>;
     /**
      * List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the
      * secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`.
@@ -34,19 +41,29 @@ export declare namespace secrets {
      *
      * @example
      * ```typescript
-     * const { items } = await secrets.list('coll_123', { purpose: 'integration' })
+     * const { items } = await secrets.list({ collectionId: 'coll_123', purpose: 'integration' })
      * ```
      */
-    function list(collectionId: string, query?: ListSecretsQuery): Promise<ListResult<SecretMeta>>;
+    function list(params: {
+        collectionId: string;
+    } & ListSecretsQuery): Promise<ListResult<SecretMeta>>;
     /**
      * Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a
      * flow. For a secret your app's server functions read by name, use `put` instead.
      */
-    function create(collectionId: string, input: SetSecretInput): Promise<SetSecretResult>;
+    function create(params: {
+        collectionId: string;
+    } & SetSecretInput): Promise<SetSecretResult>;
     /** Metadata for one secret (never the value). GET /secrets/:ref */
-    function get(collectionId: string, ref: string): Promise<SecretMeta>;
+    function get(ref: string, params: {
+        collectionId: string;
+    }): Promise<SecretMeta>;
     /** Rotate/update a secret's value (and optionally name/purpose). PUT /secrets/:ref → { ref, hint } */
-    function rotate(collectionId: string, ref: string, input: SetSecretInput): Promise<SetSecretResult>;
+    function rotate(ref: string, params: {
+        collectionId: string;
+    } & SetSecretInput): Promise<SetSecretResult>;
     /** Soft-delete a secret. DELETE /secrets/:ref */
-    function remove(collectionId: string, ref: string): Promise<Deleted>;
+    function remove(ref: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
 }

@@ -355,7 +355,8 @@ await attestations.create({
 })
 
 // Latest readings on all attestation types
-const { latest } = await attestations.latest('coll_123', {
+const { latest } = await attestations.latest({
+  collectionId: 'coll_123',
   subjectType: 'container',
   subjectId:   'cask-uuid',
 })

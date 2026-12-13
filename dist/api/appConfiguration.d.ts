@@ -37,20 +37,23 @@ export type AppConfigOptions = {
  * @example
  * ```typescript
  * // Store user's garden bed layout
- * await userAppData.set('garden-planner', {
- *   id: 'bed-1',
- *   name: 'Vegetable Bed',
- *   plants: ['tomatoes', 'peppers']
+ * await userAppData.set({
+ *   appId: 'garden-planner',
+ *   item: {
+ *     id: 'bed-1',
+ *     name: 'Vegetable Bed',
+ *     plants: ['tomatoes', 'peppers']
+ *   },
  * });
  *
  * // Get all user's data for this app
- * const { items: beds } = await userAppData.list('garden-planner', { limit: 50 });
+ * const { items: beds } = await userAppData.list({ appId: 'garden-planner', limit: 50 });
  *
  * // Get specific item
- * const bed = await userAppData.get('garden-planner', 'bed-1');
+ * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
  *
  * // Remove item
- * await userAppData.remove('garden-planner', 'bed-1');
+ * await userAppData.remove('bed-1', { appId: 'garden-planner' });
  * ```
  */
 export declare namespace userAppData {
@@ -82,7 +85,9 @@ export declare namespace userAppData {
      * });
      * ```
      */
-    function setConfig<T = any>(appId: string, config: any): Promise<T>;
+    function setConfig<T = any>(appId: string, params: {
+        config: any;
+    }): Promise<T>;
     /**
      * Delete user's config blob for an app.
      *
@@ -104,12 +109,14 @@ export declare namespace userAppData {
      *
      * @example
      * ```typescript
-     * let page = await userAppData.list('garden-planner', { limit: 50 });
+     * let page = await userAppData.list({ appId: 'garden-planner', limit: 50 });
      * // page.items: [{ id: 'bed-1', name: 'Vegetables', ... }, { id: 'bed-2', ... }]
-     * while (page.nextCursor) page = await userAppData.list('garden-planner', { limit: 50, cursor: page.nextCursor });
+     * while (page.nextCursor) page = await userAppData.list({ appId: 'garden-planner', limit: 50, cursor: page.nextCursor });
      * ```
      */
-    function list(appId: string, options?: ListOptions): Promise<ListResult<any>>;
+    function list(params: {
+        appId: string;
+    } & ListOptions): Promise<ListResult<any>>;
     /**
      * Get a specific user data item by ID.
      *
@@ -119,11 +126,13 @@ export declare namespace userAppData {
      *
      * @example
      * ```typescript
-     * const bed = await userAppData.get('garden-planner', 'bed-1');
+     * const bed = await userAppData.get('bed-1', { appId: 'garden-planner' });
      * // Returns: { id: 'bed-1', name: 'Vegetable Bed', plants: [...] }
      * ```
      */
-    function get<T = any>(appId: string, itemId: string): Promise<T>;
+    function get<T = any>(itemId: string, params: {
+        appId: string;
+    }): Promise<T>;
     /**
      * Create or update a user data item.
      * The item object must include an `id` field.
@@ -134,15 +143,21 @@ export declare namespace userAppData {
      *
      * @example
      * ```typescript
-     * await userAppData.set('garden-planner', {
-     *   id: 'bed-1',
-     *   name: 'Vegetable Bed',
-     *   plants: ['tomatoes', 'peppers'],
-     *   location: { x: 10, y: 20 }
+     * await userAppData.set({
+     *   appId: 'garden-planner',
+     *   item: {
+     *     id: 'bed-1',
+     *     name: 'Vegetable Bed',
+     *     plants: ['tomatoes', 'peppers'],
+     *     location: { x: 10, y: 20 }
+     *   },
      * });
      * ```
      */
-    function set<T = any>(appId: string, item: any): Promise<T>;
+    function set<T = any>(params: {
+        appId: string;
+        item: any;
+    }): Promise<T>;
     /**
      * Delete a user data item by ID.
      *
@@ -151,10 +166,12 @@ export declare namespace userAppData {
      *
      * @example
      * ```typescript
-     * await userAppData.remove('garden-planner', 'bed-1');
+     * await userAppData.remove('bed-1', { appId: 'garden-planner' });
      * ```
      */
-    function remove(appId: string, itemId: string): Promise<Deleted>;
+    function remove(itemId: string, params: {
+        appId: string;
+    }): Promise<Deleted>;
 }
 /**
  * Collection/Product-scoped app configuration.
@@ -460,11 +477,13 @@ export declare namespace appConfiguration {
      *
      * @example
      * ```typescript
-     * const cfg = await appConfiguration.getAppConfig(collectionId);
+     * const cfg = await appConfiguration.getAppConfig({ collectionId });
      * console.log(cfg.system?.features);
      * ```
      */
-    function getAppConfig(collectionId: string, options?: {
+    function getAppConfig(params: {
+        collectionId: string;
+    } & {
         force?: boolean;
     }): Promise<AppsConfigResponse>;
     /**

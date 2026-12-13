@@ -151,7 +151,8 @@ export var attestations;
      *
      * @example
      * ```typescript
-     * const { summary } = await attestations.summary('coll_123', {
+     * const { summary } = await attestations.summary({
+     *   collectionId: 'coll_123',
      *   subjectType:     'container',
      *   subjectId:       'uuid-of-cask',
      *   attestationType: 'temperature',
@@ -161,7 +162,9 @@ export var attestations;
      * })
      * ```
      */
-    async function summary(collectionId, params) {
+    async function summary(named) {
+        checkArgs("attestations.summary({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`;
         return request(path);
@@ -179,7 +182,8 @@ export var attestations;
      *
      * @example
      * ```typescript
-     * const { latest } = await attestations.latest('coll_123', {
+     * const { latest } = await attestations.latest({
+     *   collectionId: 'coll_123',
      *   subjectType: 'container',
      *   subjectId:   'uuid-of-fridge',
      * })
@@ -187,7 +191,9 @@ export var attestations;
      * // latest[0].latest.value === { celsius: 4.1 }
      * ```
      */
-    async function latest(collectionId, params) {
+    async function latest(named) {
+        checkArgs("attestations.latest({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`;
         return request(path);
@@ -206,7 +212,8 @@ export var attestations;
      *
      * @example
      * ```typescript
-     * const result = await attestations.verify('coll_123', {
+     * const result = await attestations.verify({
+     *   collectionId: 'coll_123',
      *   subjectType:     'container',
      *   subjectId:       'uuid-of-cask',
      *   attestationType: 'temperature',
@@ -216,7 +223,9 @@ export var attestations;
      * }
      * ```
      */
-    async function verify(collectionId, params) {
+    async function verify(named) {
+        checkArgs("attestations.verify({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(params);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/verify${qs}`;
         return request(path);
@@ -236,7 +245,8 @@ export var attestations;
      *
      * @example
      * ```typescript
-     * const { summary, subjectCount } = await attestations.treeSummary('coll_123', {
+     * const { summary, subjectCount } = await attestations.treeSummary({
+     *   collectionId: 'coll_123',
      *   subjectId:       'root-warehouse-uuid',
      *   attestationType: 'temperature',
      *   valueField:      'celsius',
@@ -246,7 +256,9 @@ export var attestations;
      * console.log(`Aggregated over ${subjectCount} subjects`)
      * ```
      */
-    async function treeSummary(collectionId, params) {
+    async function treeSummary(named) {
+        checkArgs("attestations.treeSummary({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(Object.assign({ subjectType: 'container' }, params));
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`;
         return request(path);
@@ -262,7 +274,9 @@ export var attestations;
      * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
      * @returns `{ latest: LatestAttestation[], subjectCount: number }`
      */
-    async function treeLatest(collectionId, params) {
+    async function treeLatest(named) {
+        checkArgs("attestations.treeLatest({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(Object.assign({ subjectType: 'container' }, params));
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`;
         return request(path);
@@ -373,7 +387,9 @@ export var attestations;
      *   `attestationType` are required
      * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
      */
-    async function publicSummary(collectionId, params) {
+    async function publicSummary(named) {
+        checkArgs("attestations.publicSummary({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(params);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`;
         return request(path);
@@ -388,7 +404,9 @@ export var attestations;
      * @param params - `subjectType` and `subjectId` are required
      * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
      */
-    async function publicLatest(collectionId, params) {
+    async function publicLatest(named) {
+        checkArgs("attestations.publicLatest({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(params);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`;
         return request(path);
@@ -404,7 +422,9 @@ export var attestations;
      * @param params - `subjectId` and `attestationType` are required
      * @returns `{ summary: AttestationSummaryBucket[], audience: 'public', subjectCount: number }`
      */
-    async function publicTreeSummary(collectionId, params) {
+    async function publicTreeSummary(named) {
+        checkArgs("attestations.publicTreeSummary({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(Object.assign({ subjectType: 'container' }, params));
         const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`;
         return request(path);
@@ -417,7 +437,9 @@ export var attestations;
      * @param params - `subjectId` is required
      * @returns `{ latest: LatestAttestation[], audience: 'public', subjectCount: number }`
      */
-    async function publicTreeLatest(collectionId, params) {
+    async function publicTreeLatest(named) {
+        checkArgs("attestations.publicTreeLatest({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = buildAttestationQuery(Object.assign({ subjectType: 'container' }, params));
         const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`;
         return request(path);

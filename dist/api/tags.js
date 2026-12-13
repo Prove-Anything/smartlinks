@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/tags.ts
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -35,21 +47,25 @@ export var tags;
      * @example
      * ```typescript
      * // Auto-generate serial number
-     * const tag = await tags.create('coll_123', {
+     * const tag = await tags.create({
+     *   collectionId: 'coll_123',
      *   tagId:     'NFC-001',
      *   productId: 'prod_456',
      *   batchId:   'batch_2026_01',
      * })
      *
      * // Explicit proof + polymorphic ref
-     * const tag2 = await tags.create('coll_123', {
+     * const tag2 = await tags.create({
+     *   collectionId: 'coll_123',
      *   tagId:   'NFC-002',
      *   refType: 'container',
      *   refId:   'container-uuid',
      * })
      * ```
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("tags.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags`;
         return post(path, data);
     }
@@ -67,7 +83,8 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const result = await tags.createBatch('coll_123', {
+     * const result = await tags.createBatch({
+     *   collectionId: 'coll_123',
      *   tags: [
      *     { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' },
      *     { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' },
@@ -76,7 +93,9 @@ export var tags;
      * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
      * ```
      */
-    async function createBatch(collectionId, data) {
+    async function createBatch(params) {
+        checkArgs("tags.createBatch({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/batch`;
         return post(path, data);
     }
@@ -88,7 +107,9 @@ export var tags;
      * @param tagId - Physical tag identifier
      * @returns Full `Tag` record
      */
-    async function get(collectionId, tagId) {
+    async function get(tagId, params) {
+        checkArgs("tags.get(tagId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`;
         return request(path);
     }
@@ -107,16 +128,19 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const updated = await tags.update('coll_123', 'NFC-001', {
+     * const updated = await tags.update('NFC-001', {
+     *   collectionId: 'coll_123',
      *   variantId: 'var_premium',
      *   metadata:  { notes: 'Updated to premium variant' },
      * })
      *
      * // Clear polymorphic ref
-     * await tags.update('coll_123', 'NFC-001', { refType: null, refId: null })
+     * await tags.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
      * ```
      */
-    async function update(collectionId, tagId, data) {
+    async function update(tagId, params) {
+        checkArgs("tags.update(tagId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`;
         return put(path, data);
     }
@@ -130,7 +154,9 @@ export var tags;
      * @param tagId - Physical tag identifier
      * @returns `{ success: true }`
      */
-    async function remove(collectionId, tagId) {
+    async function remove(tagId, params) {
+        checkArgs("tags.remove(tagId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/${encodeURIComponent(tagId)}`;
         return del(path);
     }
@@ -145,19 +171,22 @@ export var tags;
      * @example
      * ```typescript
      * // Tags for a product, page by page
-     * let page = await tags.list('coll_123', { productId: 'prod_456', limit: 100 })
+     * let page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
      * while (page.nextCursor) {
-     *   page = await tags.list('coll_123', { productId: 'prod_456', limit: 100, cursor: page.nextCursor })
+     *   page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
      * }
      *
      * // Tags linked to a container
-     * const { items: linked } = await tags.list('coll_123', {
+     * const { items: linked } = await tags.list({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      * })
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("tags.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery({
             limit: (params === null || params === void 0 ? void 0 : params.limit) || undefined,
             cursor: params === null || params === void 0 ? void 0 : params.cursor,
@@ -183,13 +212,15 @@ export var tags;
      *
      * @example
      * ```typescript
-     * let page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50 })
+     * let page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
+     *   page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function byRef(collectionId, params) {
+    async function byRef(named) {
+        checkArgs("tags.byRef({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery({ refType: params.refType, refId: params.refId, limit: params.limit, cursor: params.cursor });
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/tags/by-ref${qs}`;
         return request(path);
@@ -214,15 +245,17 @@ export var tags;
      * @example
      * ```typescript
      * // Step 1: resolve collection
-     * const { collectionId } = await tags.resolveTag('NFC-001')
+     * const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' })
      *
      * // Step 2: full lookup with embedded data
      * const { tag, embedded } = await tags.publicGetByCollection(
-     *   collectionId, 'NFC-001', 'product,proof'
+     *   'NFC-001', { collectionId, embed: 'product,proof' }
      * )
      * ```
      */
-    async function resolveTag(tagId) {
+    async function resolveTag(params) {
+        checkArgs("tags.resolveTag({ tagId })", arguments, false);
+        const { tagId } = params;
         const path = `/public/tags/${encodeURIComponent(tagId)}`;
         return request(path);
     }
@@ -246,13 +279,15 @@ export var tags;
      * @example
      * ```typescript
      * const { tag, embedded } = await tags.publicGetByCollection(
-     *   'coll_123', 'NFC-001', 'product,proof'
+     *   'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' }
      * )
      * const product = embedded.products?.[tag.productId!]
      * const proof   = embedded.proofs?.[tag.proofId!]
      * ```
      */
-    async function publicGetByCollection(collectionId, tagId, embed) {
+    async function publicGetByCollection(tagId, params) {
+        checkArgs("tags.publicGetByCollection(tagId, { collectionId, embed })", arguments, true);
+        const { collectionId, embed } = params;
         const q = new URLSearchParams();
         if (embed)
             q.append('embed', embed);
@@ -278,10 +313,12 @@ export var tags;
      * ```typescript
      * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
      * // Every tag found comes back in the one answer: a look-up is never paged.
-     * const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' })
+     * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' })
      * ```
      */
-    async function resolve(collectionId, data) {
+    async function resolve(params) {
+        checkArgs("tags.resolve({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup`;
         return post(path, data);
     }
@@ -298,13 +335,16 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const { items, embedded } = await tags.resolveQuery('coll_123', {
+     * const { items, embedded } = await tags.resolveQuery({
+     *   collectionId: 'coll_123',
      *   tagIds: 'NFC-001,NFC-002',
      *   embed:  'product',
      * })
      * ```
      */
-    async function resolveQuery(collectionId, params) {
+    async function resolveQuery(named) {
+        checkArgs("tags.resolveQuery({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery({ tagIds: String(params.tagIds), embed: params.embed });
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup${qs}`;
         return request(path);
@@ -321,7 +361,8 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRef('coll_123', {
+     * const { items: linked, embedded, nextCursor } = await tags.publicByRef({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      *   embed:   'container',
@@ -330,7 +371,9 @@ export var tags;
      * const container = embedded.containers?.[containerId]
      * ```
      */
-    async function publicByRef(collectionId, params) {
+    async function publicByRef(named) {
+        checkArgs("tags.publicByRef({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const qs = listQuery({ refType: params.refType, refId: params.refId, embed: params.embed, limit: params.limit, cursor: params.cursor });
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref${qs}`;
         return request(path);
@@ -347,7 +390,8 @@ export var tags;
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost('coll_123', {
+     * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      *   embed:   'container',
@@ -355,7 +399,9 @@ export var tags;
      * })
      * ```
      */
-    async function publicByRefPost(collectionId, data) {
+    async function publicByRefPost(params) {
+        checkArgs("tags.publicByRefPost({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/by-ref`;
         return post(path, data);
     }

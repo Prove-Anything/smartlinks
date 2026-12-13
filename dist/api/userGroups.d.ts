@@ -18,36 +18,44 @@ export declare namespace userGroups {
      *
      * @example
      * ```typescript
-     * const { userGroups: mine } = await userGroups.mine('coll_123')
+     * const { userGroups: mine } = await userGroups.mine({ collectionId: 'coll_123' })
      * const canRelease = mine.includes('qc-controller')
      * ```
      */
-    function mine(collectionId: string): Promise<MyUserGroups>;
+    function mine(params: {
+        collectionId: string;
+    }): Promise<MyUserGroups>;
     /**
      * The collection's user groups (admin), a page at a time. Page with `limit` (50 unless you say)
      * and `cursor`.
      *
      * @example
      * ```typescript
-     * let page = await userGroups.list('coll_123', { limit: 50 })
+     * let page = await userGroups.list({ collectionId: 'coll_123', limit: 50 })
      * page.items.map((g) => g.name)
-     * while (page.nextCursor) page = await userGroups.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function list(collectionId: string, options?: ListOptions): Promise<ListResult<UserGroup>>;
+    function list(params: {
+        collectionId: string;
+    } & ListOptions): Promise<ListResult<UserGroup>>;
     /** One user group (admin). */
-    function get(collectionId: string, userGroupId: string): Promise<UserGroup>;
+    function get(userGroupId: string, params: {
+        collectionId: string;
+    }): Promise<UserGroup>;
     /**
      * Create a user group (admin). Its key is made from the name unless you give one.
      *
      * @example
      * ```typescript
-     * const qc = await userGroups.create('coll_123', { name: 'QC Controllers' })
+     * const qc = await userGroups.create({ collectionId: 'coll_123', name: 'QC Controllers' })
      * qc.key // 'qc-controllers'
      * ```
      * @throws `KEY_INVALID` / `KEY_TAKEN` for a bad or already-used key
      */
-    function create(collectionId: string, data: CreateUserGroupRequest): Promise<UserGroup>;
+    function create(params: {
+        collectionId: string;
+    } & CreateUserGroupRequest): Promise<UserGroup>;
     /**
      * Change a user group (admin): its name, description, or anything else you keep on it. The key stays.
      * To change who is in it, prefer `addMember` / `removeMember`: saving a whole `members` list here can
@@ -55,33 +63,45 @@ export declare namespace userGroups {
      *
      * @throws `KEY_FIXED` if you try to change a key that is already set
      */
-    function update(collectionId: string, userGroupId: string, data: UpdateUserGroupRequest): Promise<UserGroup>;
+    function update(userGroupId: string, params: {
+        collectionId: string;
+    } & UpdateUserGroupRequest): Promise<UserGroup>;
     /** Delete a user group (admin). Its members lose whatever it allowed. */
-    function remove(collectionId: string, userGroupId: string): Promise<Deleted>;
+    function remove(userGroupId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
     /**
      * The people in a user group, with name and email (admin), a page at a time. Page with `limit`
      * (50 unless you say) and `cursor`.
      *
      * @example
      * ```typescript
-     * let page = await userGroups.members('coll_123', qc.id, { limit: 50 })
+     * let page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50 })
      * page.items // [{ uid, name, email }]
-     * while (page.nextCursor) page = await userGroups.members('coll_123', qc.id, { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    function members(collectionId: string, userGroupId: string, options?: ListOptions): Promise<ListResult<UserGroupMember>>;
+    function members(params: {
+        collectionId: string;
+        userGroupId: string;
+    } & ListOptions): Promise<ListResult<UserGroupMember>>;
     /**
      * Add one person (admin), by user id or by email. By email, the person is found in the collection's
      * logins or added to them (no welcome email is sent). Adding someone who is already in changes nothing.
      *
      * @example
      * ```typescript
-     * await userGroups.addMember('coll_123', qc.id, { email: 'sam@example.com', name: 'Sam' })
+     * await userGroups.addMember(qc.id, { collectionId: 'coll_123', email: 'sam@example.com', name: 'Sam' })
      * ```
      */
-    function addMember(collectionId: string, userGroupId: string, who: AddUserGroupMemberRequest): Promise<UserGroup>;
+    function addMember(userGroupId: string, params: {
+        collectionId: string;
+    } & AddUserGroupMemberRequest): Promise<UserGroup>;
     /** Remove one person (admin). */
-    function removeMember(collectionId: string, userGroupId: string, userId: string): Promise<UserGroup>;
+    function removeMember(userGroupId: string, params: {
+        collectionId: string;
+        userId: string;
+    }): Promise<UserGroup>;
     /**
      * What changed, newest first (admin): user groups created, renamed and deleted, and every person added
      * or removed, each with the admin who did it (`actorId`) and when (`at`). Give `userGroupId` for one
@@ -92,24 +112,29 @@ export declare namespace userGroups {
      *
      * @example
      * ```typescript
-     * let page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
+     * let page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
      * // page.items: [{ at, type: 'usergroup.member-added', actorId: 'uid_admin', data: { key: 'qc-controllers', userId: 'uid_1', … } }]
      * while (page.nextCursor) {
-     *   page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
+     *   page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
      * }
      * ```
      */
-    function history(collectionId: string, params?: UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>;
+    function history(named: {
+        collectionId: string;
+    } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>;
     /**
      * The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you
      * say) and `cursor`.
      *
      * @example
      * ```typescript
-     * let page = await userGroups.ofUser('coll_123', 'uid_1')
+     * let page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1' })
      * page.items // [{ id, key, name }]
-     * while (page.nextCursor) page = await userGroups.ofUser('coll_123', 'uid_1', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1', cursor: page.nextCursor })
      * ```
      */
-    function ofUser(collectionId: string, userId: string, options?: ListOptions): Promise<ListResult<UserGroupRef>>;
+    function ofUser(params: {
+        collectionId: string;
+        userId: string;
+    } & ListOptions): Promise<ListResult<UserGroupRef>>;
 }

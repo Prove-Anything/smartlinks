@@ -1,4 +1,5 @@
 // src/api/nfc.ts
+import { checkArgs } from "../args.js";
 import { post, request } from "../http.js";
 export var nfc;
 (function (nfc) {
@@ -26,10 +27,12 @@ export var nfc;
      *
      * @example
      * ```typescript
-     * const { items } = await nfc.resolveTag('04A1B2C3D4E5F6')
+     * const { items } = await nfc.resolveTag({ tagId: '04A1B2C3D4E5F6' })
      * ```
      */
-    async function resolveTag(tagId) {
+    async function resolveTag(params) {
+        checkArgs("nfc.resolveTag({ tagId })", arguments, false);
+        const { tagId } = params;
         return request(`/public/nfc/findByTag/${encodeURIComponent(tagId)}`);
     }
     nfc.resolveTag = resolveTag;

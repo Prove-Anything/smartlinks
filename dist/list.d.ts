@@ -16,7 +16,7 @@ export declare function each<T>(page: (cursor?: string) => Promise<ListResult<T>
  *
  * @example
  * ```typescript
- * const tags = await all((cursor) => tags.list('coll_123', { cursor }))
+ * const tags = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
  * ```
  */
 export declare function all<T>(page: (cursor?: string) => Promise<ListResult<T>>, opts?: {

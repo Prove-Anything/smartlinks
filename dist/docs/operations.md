@@ -48,7 +48,7 @@ one list of the jobs.
 ```ts
 import { operations } from '@proveanything/smartlinks'
 
-const ops = operations.admin(collectionId, { appId: 'production' })
+const ops = operations.admin({ collectionId, appId: 'production' })
 await ops.stock.position({ productId: 'brass-cap', horizonDays: 90 })
 ```
 

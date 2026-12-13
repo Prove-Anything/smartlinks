@@ -1,3 +1,4 @@
+import { checkArgs } from "../args.js";
 import { post, request, setBearerToken, getApiHeaders, hasAuthCredentials, isProxyEnabled, invalidateCache } from "../http.js";
 import { SmartlinksApiError } from "../types/error.js";
 const DEFAULT_AUTH_LOCATION_CACHE_KEY = 'smartlinks.auth.location';
@@ -77,7 +78,9 @@ export var auth;
      * Login with email and password.
      * Sets the bearerToken for subsequent API calls.
      */
-    async function login(email, password) {
+    async function login(params) {
+        checkArgs("auth.login({ email, password })", arguments, false);
+        const { email, password } = params;
         const res = await post("/public/auth/login", { email, password });
         setBearerToken(res.bearerToken);
         invalidateCache();
@@ -114,7 +117,9 @@ export var auth;
      * Requests an admin JWT for the current user and a specific collection
      * Returns JWT if valid.
      */
-    async function requestAdminJWT(collectionId) {
+    async function requestAdminJWT(params) {
+        checkArgs("auth.requestAdminJWT({ collectionId })", arguments, false);
+        const { collectionId } = params;
         // Use the provided token, or the one from getApiHeaders
         return post("/admin/auth/requestJWT", { collectionId });
     }
@@ -123,7 +128,9 @@ export var auth;
      * Requests a JWT for the current user and a specific collection/product/proof
      * Validates if the user has access to the resource, and returns a JWT
      */
-    async function requestPublicJWT(collectionId, productId, proofId) {
+    async function requestPublicJWT(proofId, params) {
+        checkArgs("auth.requestPublicJWT(proofId, { collectionId, productId })", arguments, true);
+        const { collectionId, productId } = params;
         // Use the provided token, or the one from getApiHeaders
         return post("/public/auth/requestJWT", { collectionId, productId, proofId });
     }

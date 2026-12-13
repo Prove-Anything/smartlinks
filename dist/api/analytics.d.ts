@@ -36,9 +36,15 @@ export declare namespace analytics {
         function bindLinkTracking(binding?: AnalyticsLinkBindingOptions): () => void;
     }
     namespace admin {
-        function summary(collectionId: string, body: AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>;
-        function timeseries(collectionId: string, body: AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>;
-        function breakdown(collectionId: string, body: AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>;
+        function summary(params: {
+            collectionId: string;
+        } & AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>;
+        function timeseries(params: {
+            collectionId: string;
+        } & AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>;
+        function breakdown(params: {
+            collectionId: string;
+        } & AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>;
         /**
          * The raw events behind the reports, newest first unless `orderBy` says otherwise. Returns
          * `{ items, nextCursor, source, sort }`: the event rows are in `items`; `nextCursor` is `null` on
@@ -47,25 +53,53 @@ export declare namespace analytics {
          * @example
          * ```typescript
          * const query = { source: 'events' as const, eventType: 'page_view', from: '2026-11-01T00:00:00Z', limit: 100 }
-         * let page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }] })
+         * let page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }] })
          * while (page.nextCursor) {
-         *   page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
+         *   page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
          * }
          * ```
          */
-        function events(collectionId: string, body: AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>;
-        function web(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
-        function clicks(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
-        function tagScans(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
-        function products(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsProductsResponse>;
-        function qrCodes(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsQrCodesResponse>;
-        function tags(collectionId: string, body?: LegacyAnalyticsRequest): Promise<AnalyticsTagsResponse>;
-        function weekly(collectionId: string, body?: AnalyticsWeeklyRequest): Promise<AnalyticsTimeseriesResponse>;
-        function country(collectionId: string, body?: AnalyticsCountryRequest): Promise<AnalyticsBreakdownResponse>;
-        function topPages(collectionId: string, body?: AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
-        function topReferrers(collectionId: string, body?: AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
-        function topCampaigns(collectionId: string, body?: AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
-        function topSources(collectionId: string, body?: AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
-        function topDestinations(collectionId: string, body?: AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        function events(params: {
+            collectionId: string;
+        } & AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>;
+        function web(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        function clicks(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        function tagScans(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        function products(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsProductsResponse>;
+        function qrCodes(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsQrCodesResponse>;
+        function tags(params: {
+            collectionId: string;
+        } & LegacyAnalyticsRequest): Promise<AnalyticsTagsResponse>;
+        function weekly(params: {
+            collectionId: string;
+        } & AnalyticsWeeklyRequest): Promise<AnalyticsTimeseriesResponse>;
+        function country(params: {
+            collectionId: string;
+        } & AnalyticsCountryRequest): Promise<AnalyticsBreakdownResponse>;
+        function topPages(params: {
+            collectionId: string;
+        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        function topReferrers(params: {
+            collectionId: string;
+        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        function topCampaigns(params: {
+            collectionId: string;
+        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        function topSources(params: {
+            collectionId: string;
+        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        function topDestinations(params: {
+            collectionId: string;
+        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
     }
 }

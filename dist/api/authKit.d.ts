@@ -461,7 +461,9 @@ export declare namespace authKit {
         collectionId: string;
     } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>;
     /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
-    function schema(collectionId: string): Promise<AuthKitSchema>;
+    function schema(params: {
+        collectionId: string;
+    }): Promise<AuthKitSchema>;
     /**
      * Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with
      * email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it
@@ -469,7 +471,9 @@ export declare namespace authKit {
      * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
      * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
      */
-    function setup(collectionId: string, body?: AuthKitSetupRequest): Promise<AuthKitSetupResponse>;
+    function setup(params: {
+        collectionId: string;
+    } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>;
     /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
     function settings(authKitId: string, params: {
         collectionId: string;

@@ -6,7 +6,9 @@ export declare namespace journeysAnalytics {
      * Computes journey stats over a time window; outcome defaults to 'success'.
      * If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
      */
-    function stats(collectionId: string, journeyId: string, body?: JourneyStatsRequest): Promise<JourneyStatsResponse>;
+    function stats(journeyId: string, params: {
+        collectionId: string;
+    } & JourneyStatsRequest): Promise<JourneyStatsResponse>;
     /**
      * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients
      * Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the
@@ -16,17 +18,23 @@ export declare namespace journeysAnalytics {
      * @example
      * ```typescript
      * const query = { status: 'completed' as const, interactionId, idField: 'contactId' as const, limit: 1000 }
-     * let page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, query)
+     * let page = await journeysAnalytics.recipients({ ...query, collectionId: 'coll_123', journeyId, stepId })
      * page.items // contact ids
      * while (page.nextCursor) {
-     *   page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, { ...query, cursor: page.nextCursor })
+     *   page = await journeysAnalytics.recipients({ collectionId: 'coll_123', journeyId, stepId, ...query, cursor: page.nextCursor })
      * }
      * ```
      */
-    function recipients(collectionId: string, journeyId: string, stepId: string, body?: JourneyStepRecipientsRequest): Promise<ListResult<string>>;
+    function recipients(params: {
+        collectionId: string;
+        journeyId: string;
+        stepId: string;
+    } & JourneyStepRecipientsRequest): Promise<ListResult<string>>;
     /**
      * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
      * Computes conversion, counts, and avg time across mapped steps in a period.
      */
-    function funnelReport(collectionId: string, journeyId: string, body: JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>;
+    function funnelReport(journeyId: string, params: {
+        collectionId: string;
+    } & JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>;
 }

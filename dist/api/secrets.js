@@ -13,6 +13,18 @@
 //     integration flow's config.connection.auth.credentialRef.
 //
 // Endpoints: /admin/collection/:collectionId/app/:appId/secrets, /admin/collection/:collectionId/secrets
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put as put_, del, getAppContext } from "../http.js";
 function enc(v) { return encodeURIComponent(v); }
 function encodeQuery(params = {}) {
@@ -41,7 +53,9 @@ export var secrets;
      * from your admin screen as a collection admin. Write-only: returns `{ ref: name, hint }`, never
      * the value. PUT /app/:appId/secrets/:name
      */
-    async function setValue(collectionId, name, value, opts = {}) {
+    async function setValue(name, params) {
+        checkArgs("secrets.setValue(name, { collectionId, value, … })", arguments, true);
+        const { collectionId, value } = params, opts = __rest(params, ["collectionId", "value"]);
         return put_(`${appBase(collectionId, opts)}/${enc(name)}`, { value });
     }
     secrets.setValue = setValue;
@@ -52,16 +66,20 @@ export var secrets;
      *
      * @example
      * ```typescript
-     * const { items } = await secrets.listOwn('coll_123')
+     * const { items } = await secrets.listOwn({ collectionId: 'coll_123' })
      * // items: [{ ref: 'shop-api-key', hint: '••••1234', ... }]
      * ```
      */
-    async function listOwn(collectionId, opts = {}) {
+    async function listOwn(params) {
+        checkArgs("secrets.listOwn({ collectionId, … })", arguments, false);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         return request(appBase(collectionId, opts));
     }
     secrets.listOwn = listOwn;
     /** Delete this app's secret `name`. DELETE /app/:appId/secrets/:name */
-    async function removeOwn(collectionId, name, opts = {}) {
+    async function removeOwn(name, params) {
+        checkArgs("secrets.removeOwn(name, { collectionId, … })", arguments, true);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         return del(`${appBase(collectionId, opts)}/${enc(name)}`);
     }
     secrets.removeOwn = removeOwn;
@@ -72,10 +90,12 @@ export var secrets;
      *
      * @example
      * ```typescript
-     * const { items } = await secrets.list('coll_123', { purpose: 'integration' })
+     * const { items } = await secrets.list({ collectionId: 'coll_123', purpose: 'integration' })
      * ```
      */
-    async function list(collectionId, query = {}) {
+    async function list(params) {
+        checkArgs("secrets.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         return request(`${base(collectionId)}${encodeQuery(query)}`);
     }
     secrets.list = list;
@@ -83,22 +103,30 @@ export var secrets;
      * Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a
      * flow. For a secret your app's server functions read by name, use `put` instead.
      */
-    async function create(collectionId, input) {
+    async function create(params) {
+        checkArgs("secrets.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return post(base(collectionId), input);
     }
     secrets.create = create;
     /** Metadata for one secret (never the value). GET /secrets/:ref */
-    async function get(collectionId, ref) {
+    async function get(ref, params) {
+        checkArgs("secrets.get(ref, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${enc(ref)}`);
     }
     secrets.get = get;
     /** Rotate/update a secret's value (and optionally name/purpose). PUT /secrets/:ref → { ref, hint } */
-    async function rotate(collectionId, ref, input) {
+    async function rotate(ref, params) {
+        checkArgs("secrets.rotate(ref, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return put_(`${base(collectionId)}/${enc(ref)}`, input);
     }
     secrets.rotate = rotate;
     /** Soft-delete a secret. DELETE /secrets/:ref */
-    async function remove(collectionId, ref) {
+    async function remove(ref, params) {
+        checkArgs("secrets.remove(ref, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${base(collectionId)}/${enc(ref)}`);
     }
     secrets.remove = remove;

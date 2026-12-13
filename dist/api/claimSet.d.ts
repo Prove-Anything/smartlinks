@@ -99,7 +99,8 @@ export declare namespace claimSets {
      * @param data – Tag creation parameters
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    function createTag(claimSetId: string, params?: {
+    function createTag(params: {
+        claimSetId: string;
         collectionId?: string;
     } & CreateClaimSetTagRequest): Promise<CreateClaimSetTagResponse>;
     /**
@@ -124,14 +125,18 @@ export declare namespace claimSets {
      * The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
      * @param collectionId – The collection identifier
      */
-    function getTagSummary(collectionId: string): Promise<ClaimSetTagSummary>;
+    function getTagSummary(params: {
+        collectionId: string;
+    }): Promise<ClaimSetTagSummary>;
     /**
      * The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each
      * set that has some. For a secure set those codes include each tag's key.
      * @param collectionId – The collection identifier
      * @param data – The product to look for
      */
-    function tagQuery(collectionId: string, data: {
+    function tagQuery(params: {
+        collectionId: string;
+    } & {
         productId: string;
     }): Promise<ClaimSetTagSummary>;
     /**
@@ -141,14 +146,18 @@ export declare namespace claimSets {
      * @param collectionId – The collection identifier
      * @param data – Claims assignment data
      */
-    function assignClaims(collectionId: string, data: AssignClaimsRequest): Promise<AssignClaimsResponse>;
+    function assignClaims(params: {
+        collectionId: string;
+    } & AssignClaimsRequest): Promise<AssignClaimsResponse>;
     /**
      * Save values on codes (collection-scoped). Answers one item per code asked for, in the same order;
      * null where there is no such code.
      * @param collectionId – The collection identifier
      * @param data – Claim data to update
      */
-    function updateClaimData(collectionId: string, data: UpdateClaimDataRequest): Promise<UpdateClaimDataResponse>;
+    function updateClaimData(params: {
+        collectionId: string;
+    } & UpdateClaimDataRequest): Promise<UpdateClaimDataResponse>;
     namespace ranges {
         /**
          * The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns

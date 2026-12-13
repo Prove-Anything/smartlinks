@@ -7,11 +7,13 @@ export declare namespace payments {
      *
      * @example
      * ```typescript
-     * const cfg = await payments.config(collectionId)
+     * const cfg = await payments.config({ collectionId })
      * if (cfg.ready) stripePromise = loadStripe(cfg.publishableKey!, { stripeAccount: cfg.accountId! })
      * ```
      */
-    function config(collectionId: string): Promise<PaymentsPublicConfig>;
+    function config(params: {
+        collectionId: string;
+    }): Promise<PaymentsPublicConfig>;
     /**
      * Start an in-page payment on the business's account. Confirm it in the page with Stripe.js, using the
      * returned publishable key AND account id (`loadStripe(publishableKey, { stripeAccount: accountId })`).
@@ -22,25 +24,31 @@ export declare namespace payments {
      *
      * @example
      * ```typescript
-     * const pi = await payments.createIntent(collectionId, { appId: 'tap-to-donate', amount: 500, currency: 'GBP', email })
+     * const pi = await payments.createIntent({ collectionId, appId: 'tap-to-donate', amount: 500, currency: 'GBP', email })
      * const stripe = await loadStripe(pi.publishableKey, { stripeAccount: pi.accountId })
      * // <Elements stripe={stripe} options={{ clientSecret: pi.clientSecret }}> … stripe.confirmPayment(…)
      * ```
      */
-    function createIntent(collectionId: string, input: PaymentIntentInput): Promise<PaymentIntentResult>;
+    function createIntent(params: {
+        collectionId: string;
+    } & PaymentIntentInput): Promise<PaymentIntentResult>;
     namespace admin {
         /**
          * The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see
          * what SmartLinks takes from each.
          */
-        function status(collectionId: string, params?: {
+        function status(named: {
+            collectionId: string;
+        } & {
             appIds?: string[];
         }): Promise<PaymentsStatus>;
         /**
          * Stripe's page to connect (or finish connecting) the business's Stripe account. Send the person to
          * `url`. The account is made the first time; every app shares it.
          */
-        function connect(collectionId: string, input: PaymentsConnectInput): Promise<{
+        function connect(params: {
+            collectionId: string;
+        } & PaymentsConnectInput): Promise<{
             url: string;
             expiresAt: string;
         }>;
@@ -49,7 +57,9 @@ export declare namespace payments {
          * until one is connected again); the Stripe account itself stays the business's own, with the
          * payments already in it. Connecting again makes a new account.
          */
-        function disconnect(collectionId: string): Promise<{
+        function disconnect(params: {
+            collectionId: string;
+        }): Promise<{
             connected: false;
             disconnectedAccountId: string | null;
         }>;
@@ -62,28 +72,38 @@ export declare namespace payments {
          *
          * @example
          * ```typescript
-         * await payments.admin.requestSetup(collectionId, { email: 'finance@example.org', name: 'Sam' })
+         * await payments.admin.requestSetup({ collectionId, email: 'finance@example.org', name: 'Sam' })
          * ```
          */
-        function requestSetup(collectionId: string, input: PaymentSetupRequestInput): Promise<PaymentSetupRequest>;
+        function requestSetup(params: {
+            collectionId: string;
+        } & PaymentSetupRequestInput): Promise<PaymentSetupRequest>;
         /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
-        function cancelSetupRequest(collectionId: string): Promise<PaymentSetupRequest | null>;
+        function cancelSetupRequest(params: {
+            collectionId: string;
+        }): Promise<PaymentSetupRequest | null>;
         /**
          * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
          * unless you say, at most 500. Follow `nextCursor` for the rest.
          */
-        function intents(collectionId: string, params?: PaymentListParams): Promise<ListResult<PaymentRecord>>;
+        function intents(named: {
+            collectionId: string;
+        } & PaymentListParams): Promise<ListResult<PaymentRecord>>;
         /**
          * Bring the app's payment records up to date from Stripe (payments made before payment records
          * existed, or whose events never arrived). One Stripe page per call; call again with `next` while
          * `hasMore`. The records are app records of type `payment`: read them with `app.records.list`.
          */
-        function sync(collectionId: string, input?: PaymentSyncInput): Promise<PaymentSyncResult>;
+        function sync(params: {
+            collectionId: string;
+        } & PaymentSyncInput): Promise<PaymentSyncResult>;
         /**
          * Every way to pay in the business's own Stripe settings: on, off or still switching on, and whether
          * the business may change it. Also on `status().methods`.
          */
-        function methods(collectionId: string): Promise<PaymentMethodsResult>;
+        function methods(params: {
+            collectionId: string;
+        }): Promise<PaymentMethodsResult>;
         /**
          * Switch ways to pay on the business's Stripe account, from SmartLinks (nobody needs the business's
          * Stripe login). Use it when an app's admin offers a method: switch it on in Stripe too. Turning Apple
@@ -92,12 +112,17 @@ export declare namespace payments {
          *
          * @example
          * ```typescript
-         * const r = await payments.admin.setMethods(collectionId, { google_pay: 'on' })
+         * const r = await payments.admin.setMethods({ collectionId, google_pay: 'on' })
          * for (const m of r.notChanged) toast(`${m.name}: ${m.reason}`)
          * ```
          */
-        function setMethods(collectionId: string, choices: PaymentMethodChoices): Promise<PaymentMethodsChangeResult>;
+        function setMethods(params: {
+            collectionId: string;
+        } & PaymentMethodChoices): Promise<PaymentMethodsChangeResult>;
         /** Let Apple Pay and Google Pay run on a site's own domain (smartlinks.app needs nothing). */
-        function registerDomain(collectionId: string, domain: string): Promise<PaymentDomainResult>;
+        function registerDomain(params: {
+            collectionId: string;
+            domain: string;
+        }): Promise<PaymentDomainResult>;
     }
 }

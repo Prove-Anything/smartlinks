@@ -6,12 +6,18 @@ import { TagCodeRef, TagCodeAttachRequest, TagCodeState } from "../types/index.j
  */
 export declare namespace tagCodes {
     /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
-    function resolve(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>;
+    function resolve(params: {
+        collectionId: string;
+    } & TagCodeRef): Promise<TagCodeState>;
     /**
      * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
      * belongs to another organisation, or is already on another asset (detach it first).
      */
-    function attach(collectionId: string, params: TagCodeAttachRequest): Promise<TagCodeState>;
+    function attach(named: {
+        collectionId: string;
+    } & TagCodeAttachRequest): Promise<TagCodeState>;
     /** Take a tag off its asset. It stays this collection's, free to go on another. */
-    function detach(collectionId: string, tag: TagCodeRef): Promise<TagCodeState>;
+    function detach(params: {
+        collectionId: string;
+    } & TagCodeRef): Promise<TagCodeState>;
 }

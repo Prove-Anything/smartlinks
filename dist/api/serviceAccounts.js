@@ -17,6 +17,18 @@
 // account is made or given a new key; only its hash is kept.
 //
 // Endpoints: /admin/collection/:collectionId/service-accounts
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 function enc(v) { return encodeURIComponent(v); }
@@ -31,13 +43,15 @@ export var serviceAccounts;
      *
      * @example
      * ```typescript
-     * let page = await serviceAccounts.list('coll_123')
+     * let page = await serviceAccounts.list({ collectionId: 'coll_123' })
      * page.items  // ServiceAccount[]
      * page.access // ["User", "Reporter", "Assigner", "Admin"]
-     * while (page.nextCursor) page = await serviceAccounts.list('coll_123', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await serviceAccounts.list({ collectionId: 'coll_123', cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("serviceAccounts.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`${base(collectionId)}${listQuery(options)}`);
     }
     serviceAccounts.list = list;
@@ -45,18 +59,24 @@ export var serviceAccounts;
      * Make a service account → `{ serviceAccount, key }`. Show the key once — it can't be read again. You can't
      * give it more access than you have. POST /service-accounts
      */
-    async function create(collectionId, input) {
+    async function create(params) {
+        checkArgs("serviceAccounts.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         return post(base(collectionId), input);
     }
     serviceAccounts.create = create;
     /** Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id */
-    async function update(collectionId, id, input) {
+    async function update(id, params) {
+        checkArgs("serviceAccounts.update(id, { collectionId, … })", arguments, true);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         const out = await put(`${base(collectionId)}/${enc(id)}`, input);
         return out.serviceAccount;
     }
     serviceAccounts.update = update;
     /** Give it a new key → `{ key }` (shown once; home collection only); the old key stops working within a minute. POST /service-accounts/:id/key */
-    async function newKey(collectionId, id) {
+    async function newKey(id, params) {
+        checkArgs("serviceAccounts.newKey(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return post(`${base(collectionId)}/${enc(id)}/key`, {});
     }
     serviceAccounts.newKey = newKey;
@@ -65,13 +85,17 @@ export var serviceAccounts;
      * be an admin of `input.collectionId` as well, and can't give more access than you have there.
      * POST /service-accounts/:id/collections
      */
-    async function addTo(collectionId, id, input) {
-        const out = await post(`${base(collectionId)}/${enc(id)}/collections`, input);
+    async function addTo(id, params) {
+        checkArgs("serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })", arguments, true);
+        const { collectionId, otherCollectionId, access } = params;
+        const out = await post(`${base(collectionId)}/${enc(id)}/collections`, { collectionId: otherCollectionId, access });
         return out.serviceAccount;
     }
     serviceAccounts.addTo = addTo;
     /** Stop it working on `otherCollectionId` (call on its home collection). DELETE /service-accounts/:id/collections/:otherId */
-    async function removeFrom(collectionId, id, otherCollectionId) {
+    async function removeFrom(id, params) {
+        checkArgs("serviceAccounts.removeFrom(id, { collectionId, otherCollectionId })", arguments, true);
+        const { collectionId, otherCollectionId } = params;
         return del(`${base(collectionId)}/${enc(id)}/collections/${enc(otherCollectionId)}`);
     }
     serviceAccounts.removeFrom = removeFrom;
@@ -79,7 +103,9 @@ export var serviceAccounts;
      * On its home collection: delete it — its key stops working and its access is removed everywhere. On another
      * collection it works on: remove it from that collection only. DELETE /service-accounts/:id
      */
-    async function remove(collectionId, id) {
+    async function remove(id, params) {
+        checkArgs("serviceAccounts.remove(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${base(collectionId)}/${enc(id)}`);
     }
     serviceAccounts.remove = remove;

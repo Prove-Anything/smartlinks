@@ -8,11 +8,13 @@ export declare namespace dpp {
      *
      * @example
      * ```typescript
-     * const { items } = await dpp.groups(collectionId)
+     * const { items } = await dpp.groups({ collectionId })
      * items.map(g => g.productGroup) // ["BATTERIES", …]
      * ```
      */
-    function groups(collectionId: string): Promise<ListResult<DppGroup>>;
+    function groups(params: {
+        collectionId: string;
+    }): Promise<ListResult<DppGroup>>;
     /**
      * Read a passport as the public sees it, at its address (the EU JSON document), or an earlier version of it.
      * No sign-in needed. GET /public/dpp/:collectionId/:passportId
@@ -59,7 +61,9 @@ export declare namespace dpp {
          * to try publishing and registering before the brand is verified with the EU. Never the EU: label it as practice
          * wherever it's shown. POST /dpp/registry/practice/enrol
          */
-        function enrolPractice(collectionId: string): Promise<DppRegistryCheckResult>;
+        function enrolPractice(params: {
+            collectionId: string;
+        }): Promise<DppRegistryCheckResult>;
         /** Sign in to the registry and read its product groups — proves the connection works. POST /dpp/registry/:env/check */
         function check(collectionId: string, env: DppEnvironment): Promise<DppRegistryCheckResult>;
     }

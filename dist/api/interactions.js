@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/interactions.ts
+import { checkArgs } from "../args.js";
 import { request, post, patch, del } from "../http.js";
 import { listQuery } from "../list.js";
 export var interactions;
@@ -12,11 +24,13 @@ export var interactions;
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
-     * let page = await interactions.query('coll_123', { ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
-     * while (page.nextCursor) page = await interactions.query('coll_123', { ...query, cursor: page.nextCursor })
+     * let page = await interactions.query({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
+     * while (page.nextCursor) page = await interactions.query({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
      * ```
      */
-    async function query(collectionId, body) {
+    async function query(params) {
+        checkArgs("interactions.query({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/query`;
         return post(path, body);
     }
@@ -25,7 +39,9 @@ export var interactions;
      * POST /admin/collection/:collectionId/interactions/counts-by-outcome
      * Returns array of { outcome, count }.
      */
-    async function countsByOutcome(collectionId, query = {}) {
+    async function countsByOutcome(params) {
+        checkArgs("interactions.countsByOutcome({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/counts-by-outcome`;
         return post(path, query);
     }
@@ -34,7 +50,9 @@ export var interactions;
      * POST /admin/collection/:collectionId/interactions/aggregate
      * Returns grouped numeric aggregates (sum, avg, min, max, count).
      */
-    async function aggregate(collectionId, body) {
+    async function aggregate(params) {
+        checkArgs("interactions.aggregate({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/aggregate`;
         return post(path, body);
     }
@@ -42,8 +60,10 @@ export var interactions;
     /**
      * Legacy-friendly alias for aggregate().
      */
-    async function aggregateByOutcome(collectionId, body) {
-        return aggregate(collectionId, body);
+    async function aggregateByOutcome(params) {
+        checkArgs("interactions.aggregateByOutcome({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
+        return aggregate(Object.assign({ collectionId }, body));
     }
     interactions.aggregateByOutcome = aggregateByOutcome;
     // Deprecated endpoint removed: actorIdsByInteraction
@@ -54,7 +74,9 @@ export var interactions;
       * `interactionId` must reference an existing interaction type definition.
       * This endpoint does not create interaction definitions.
      */
-    async function appendEvent(collectionId, body) {
+    async function appendEvent(params) {
+        checkArgs("interactions.appendEvent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         if (!body.userId && !body.contactId) {
             throw new Error("AppendInteractionBody must include one of userId or contactId");
         }
@@ -62,7 +84,9 @@ export var interactions;
         return post(path, body);
     }
     interactions.appendEvent = appendEvent;
-    async function updateEvent(collectionId, body) {
+    async function updateEvent(params) {
+        checkArgs("interactions.updateEvent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         if (!body.userId && !body.contactId) {
             throw new Error("AppendInteractionBody must include one of userId or contactId");
         }
@@ -80,13 +104,17 @@ export var interactions;
      * `contactId` is required. Pass `anonId` inside `metadata` to enable
      * device-level deduplication via `uniquePerAnonId`.
      */
-    async function submitPublicEvent(collectionId, body) {
+    async function submitPublicEvent(params) {
+        checkArgs("interactions.submitPublicEvent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/submit`;
         return post(path, body);
     }
     interactions.submitPublicEvent = submitPublicEvent;
     // CRUD: Interaction Types (Postgres)
-    async function create(collectionId, body) {
+    async function create(params) {
+        checkArgs("interactions.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/`;
         return post(path, body);
     }
@@ -97,11 +125,13 @@ export var interactions;
      *
      * @example
      * ```typescript
-     * let page = await interactions.list('coll_123', { appId: 'my-app', limit: 100 })
-     * while (page.nextCursor) page = await interactions.list('coll_123', { appId: 'my-app', limit: 100, cursor: page.nextCursor })
+     * let page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 })
+     * while (page.nextCursor) page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, query = {}) {
+    async function list(params) {
+        checkArgs("interactions.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         const qs = listQuery(query);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${qs}`;
         return request(path);
@@ -114,7 +144,7 @@ export var interactions;
      * public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
      *
      * @example
-     * const vote = await SL.interactions.ensureType(collectionId, {
+     * const vote = await SL.interactions.ensureType({ collectionId,
      *   appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true },
      *   display: { title: 'Cast a vote', description: 'Someone voted in the poll' },
      * })
@@ -122,13 +152,15 @@ export var interactions;
      * // Always give display.title: it's the name staff see in the CRM, on activity and when choosing
      * // "everyone who voted" for a segment. (Without one the platform names it from the key.)
      */
-    async function ensureType(collectionId, input) {
+    async function ensureType(params) {
+        checkArgs("interactions.ensureType({ collectionId, … })", arguments, false);
+        const { collectionId } = params, input = __rest(params, ["collectionId"]);
         const { appId, key, permissions, display, data } = input;
         if (!appId || !key)
             throw new Error('interactions.ensureType: appId and key are required');
         let cursor;
         for (;;) {
-            const page = await list(collectionId, { appId, limit: 200, cursor });
+            const page = await list({ collectionId, appId, limit: 200, cursor });
             const found = (page.items || []).find((t) => t.data && t.data.interactionType === key);
             if (found)
                 return found;
@@ -136,26 +168,35 @@ export var interactions;
                 break;
             cursor = page.nextCursor;
         }
-        return create(collectionId, Object.assign(Object.assign({ appId }, (permissions ? { permissions } : {})), { data: Object.assign(Object.assign(Object.assign({}, (data || {})), { interactionType: key }), (display ? { display } : {})) }));
+        return create(Object.assign(Object.assign({ collectionId,
+            appId }, (permissions ? { permissions } : {})), { data: Object.assign(Object.assign(Object.assign({}, (data || {})), { interactionType: key }), (display ? { display } : {})) }));
     }
     interactions.ensureType = ensureType;
-    async function get(collectionId, id) {
+    async function get(id, params) {
+        checkArgs("interactions.get(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`;
         return request(path);
     }
     interactions.get = get;
-    async function update(collectionId, id, patchBody) {
+    async function update(id, params) {
+        checkArgs("interactions.update(id, { collectionId, … })", arguments, true);
+        const { collectionId } = params, patchBody = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`;
         return patch(path, patchBody);
     }
     interactions.update = update;
-    async function remove(collectionId, id) {
+    async function remove(id, params) {
+        checkArgs("interactions.remove(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`;
         return del(path);
     }
     interactions.remove = remove;
     // Public endpoints (permission-aware)
-    async function publicCountsByOutcome(collectionId, body, authToken) {
+    async function publicCountsByOutcome(params) {
+        checkArgs("interactions.publicCountsByOutcome({ collectionId, body, authToken })", arguments, false);
+        const { collectionId, body, authToken } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/counts-by-outcome`;
         const headers = authToken ? { AUTHORIZATION: `Bearer ${authToken}` } : undefined;
         return post(path, body, headers);
@@ -169,11 +210,13 @@ export var interactions;
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, limit: 50 }
-     * let page = await interactions.publicMyInteractions('coll_123', query)
-     * while (page.nextCursor) page = await interactions.publicMyInteractions('coll_123', { ...query, cursor: page.nextCursor })
+     * let page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: query })
+     * while (page.nextCursor) page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } })
      * ```
      */
-    async function publicMyInteractions(collectionId, body, authToken) {
+    async function publicMyInteractions(params) {
+        checkArgs("interactions.publicMyInteractions({ collectionId, body, authToken })", arguments, false);
+        const { collectionId, body, authToken } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/by-user`;
         const headers = authToken ? { AUTHORIZATION: `Bearer ${authToken}` } : undefined;
         return post(path, body, headers);
@@ -185,17 +228,21 @@ export var interactions;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await interactions.publicList('coll_123', { appId: 'my-app', limit: 50 })
+     * const { items, nextCursor } = await interactions.publicList({ collectionId: 'coll_123', appId: 'my-app', limit: 50 })
      * ```
      */
-    async function publicList(collectionId, query = {}) {
+    async function publicList(params) {
+        checkArgs("interactions.publicList({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         const qs = listQuery(query);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/${qs}`;
         return request(path);
     }
     interactions.publicList = publicList;
     // Public: get a single interaction definition (Postgres)
-    async function publicGet(collectionId, id) {
+    async function publicGet(id, params) {
+        checkArgs("interactions.publicGet(id, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/interactions/${encodeURIComponent(id)}`;
         return request(path);
     }

@@ -18,12 +18,13 @@ A file is an asset, with three differences:
 import { files } from '@proveanything/smartlinks'
 
 // The same address returns the same file while it's fresh; once stale, an unchanged page isn't downloaded again.
-const { file } = await files.fetch(collectionId, { url: 'https://supplier.example/spec.pdf', ttl: '7d' })
+const { file } = await files.fetch({ collectionId, url: 'https://supplier.example/spec.pdf', ttl: '7d' })
 
 // Each file is read each way once: asking again returns the same result (cached: true).
-const { text } = await files.extract(collectionId, file.id, { variant: 'markdown' })
+const { text } = await files.extract(file.id, { collectionId, variant: 'markdown' })
 
-const { data } = await files.extract(collectionId, file.id, {
+const { data } = await files.extract(file.id, {
+  collectionId,
   variant: 'json',
   schema: { type: 'object', properties: { gtin: { type: 'string' }, weightKg: { type: 'number' } } },
 })
@@ -42,12 +43,12 @@ lives as long as the source does.
 ## Your own files
 
 ```typescript
-const { file } = await files.create(collectionId, { name: 'notes.json', json: { step: 2 }, ttl: '1d' })
-const { text } = await files.read(collectionId, file.id)          // or 'base64'
-const { url } = await files.link(collectionId, file.id, 15)        // a signed link for 15 minutes
-await files.keep(collectionId, file.id)                            // permanent, public, shows in pickers
-await files.remove(collectionId, file.id)
-const { items: mine } = await files.list(collectionId, { appId: 'my-app', origin: 'fetched' })
+const { file } = await files.create({ collectionId, name: 'notes.json', json: { step: 2 }, ttl: '1d' })
+const { text } = await files.read(file.id, { collectionId })          // or 'base64'
+const { url } = await files.link(file.id, { collectionId, minutes: 15 })        // a signed link for 15 minutes
+await files.keep(file.id, { collectionId })                            // permanent, public, shows in pickers
+await files.remove(file.id, { collectionId })
+const { items: mine } = await files.list({ collectionId, appId: 'my-app', origin: 'fetched' })
 ```
 
 ## In a server function

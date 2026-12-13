@@ -114,7 +114,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const { summary } = await attestations.summary('coll_123', {
+     * const { summary } = await attestations.summary({
+     *   collectionId: 'coll_123',
      *   subjectType:     'container',
      *   subjectId:       'uuid-of-cask',
      *   attestationType: 'temperature',
@@ -124,7 +125,9 @@ export declare namespace attestations {
      * })
      * ```
      */
-    function summary(collectionId: string, params: AttestationSummaryParams): Promise<AttestationSummaryResponse>;
+    function summary(named: {
+        collectionId: string;
+    } & AttestationSummaryParams): Promise<AttestationSummaryResponse>;
     /**
      * Latest snapshot — one record per `attestationType` (admin).
      *
@@ -137,7 +140,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const { latest } = await attestations.latest('coll_123', {
+     * const { latest } = await attestations.latest({
+     *   collectionId: 'coll_123',
      *   subjectType: 'container',
      *   subjectId:   'uuid-of-fridge',
      * })
@@ -145,7 +149,9 @@ export declare namespace attestations {
      * // latest[0].latest.value === { celsius: 4.1 }
      * ```
      */
-    function latest(collectionId: string, params: AttestationLatestParams): Promise<AttestationLatestResponse>;
+    function latest(named: {
+        collectionId: string;
+    } & AttestationLatestParams): Promise<AttestationLatestResponse>;
     /**
      * Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin).
      *
@@ -159,7 +165,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const result = await attestations.verify('coll_123', {
+     * const result = await attestations.verify({
+     *   collectionId: 'coll_123',
      *   subjectType:     'container',
      *   subjectId:       'uuid-of-cask',
      *   attestationType: 'temperature',
@@ -169,7 +176,9 @@ export declare namespace attestations {
      * }
      * ```
      */
-    function verify(collectionId: string, params: AttestationVerifyParams): Promise<ChainVerifyResult>;
+    function verify(named: {
+        collectionId: string;
+    } & AttestationVerifyParams): Promise<ChainVerifyResult>;
     /**
      * Tree time-series summary — aggregates across an entire container subtree (admin).
      *
@@ -184,7 +193,8 @@ export declare namespace attestations {
      *
      * @example
      * ```typescript
-     * const { summary, subjectCount } = await attestations.treeSummary('coll_123', {
+     * const { summary, subjectCount } = await attestations.treeSummary({
+     *   collectionId: 'coll_123',
      *   subjectId:       'root-warehouse-uuid',
      *   attestationType: 'temperature',
      *   valueField:      'celsius',
@@ -194,7 +204,9 @@ export declare namespace attestations {
      * console.log(`Aggregated over ${subjectCount} subjects`)
      * ```
      */
-    function treeSummary(collectionId: string, params: AttestationTreeSummaryParams): Promise<AttestationTreeSummaryResponse>;
+    function treeSummary(named: {
+        collectionId: string;
+    } & AttestationTreeSummaryParams): Promise<AttestationTreeSummaryResponse>;
     /**
      * Tree latest snapshot — most-recent record per type across a container subtree (admin).
      *
@@ -205,7 +217,9 @@ export declare namespace attestations {
      * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
      * @returns `{ latest: LatestAttestation[], subjectCount: number }`
      */
-    function treeLatest(collectionId: string, params: AttestationTreeLatestParams): Promise<AttestationTreeLatestResponse>;
+    function treeLatest(named: {
+        collectionId: string;
+    } & AttestationTreeLatestParams): Promise<AttestationTreeLatestResponse>;
     /**
      * List attestations for a subject (public).
      *
@@ -295,7 +309,9 @@ export declare namespace attestations {
      *   `attestationType` are required
      * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
      */
-    function publicSummary(collectionId: string, params: AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>;
+    function publicSummary(named: {
+        collectionId: string;
+    } & AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>;
     /**
      * Latest snapshot per `attestationType` (public).
      *
@@ -305,7 +321,9 @@ export declare namespace attestations {
      * @param params - `subjectType` and `subjectId` are required
      * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
      */
-    function publicLatest(collectionId: string, params: AttestationLatestParams): Promise<PublicAttestationLatestResponse>;
+    function publicLatest(named: {
+        collectionId: string;
+    } & AttestationLatestParams): Promise<PublicAttestationLatestResponse>;
     /**
      * Tree time-series summary (public).
      *
@@ -316,7 +334,9 @@ export declare namespace attestations {
      * @param params - `subjectId` and `attestationType` are required
      * @returns `{ summary: AttestationSummaryBucket[], audience: 'public', subjectCount: number }`
      */
-    function publicTreeSummary(collectionId: string, params: AttestationTreeSummaryParams): Promise<PublicAttestationTreeSummaryResponse>;
+    function publicTreeSummary(named: {
+        collectionId: string;
+    } & AttestationTreeSummaryParams): Promise<PublicAttestationTreeSummaryResponse>;
     /**
      * Tree latest snapshot (public).
      *
@@ -324,7 +344,9 @@ export declare namespace attestations {
      * @param params - `subjectId` is required
      * @returns `{ latest: LatestAttestation[], audience: 'public', subjectCount: number }`
      */
-    function publicTreeLatest(collectionId: string, params: AttestationTreeLatestParams): Promise<PublicAttestationTreeLatestResponse>;
+    function publicTreeLatest(named: {
+        collectionId: string;
+    } & AttestationTreeLatestParams): Promise<PublicAttestationTreeLatestResponse>;
     /**
      * List attestations for a specific container (public shortcut).
      *

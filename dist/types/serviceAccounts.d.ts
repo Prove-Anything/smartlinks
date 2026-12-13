@@ -39,11 +39,6 @@ export interface ServiceAccountCollection {
     title: string;
     access: ServiceAccountAccess | null;
 }
-/** Let a service account work on another collection too (or change its access there). */
-export interface AddServiceAccountToCollectionInput {
-    collectionId: string;
-    access: ServiceAccountAccess;
-}
 /** What `serviceAccounts.list` returns: the service accounts (`items`) and the access levels that can be given. */
 export interface ServiceAccountList extends ListResult<ServiceAccount> {
     /** The access levels that can be given. */

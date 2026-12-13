@@ -153,13 +153,17 @@ export var contacts;
     }
     contacts.publicUpsert = publicUpsert;
     // Public: Get "my" contact (requires auth bearer token)
-    async function publicGetMine(collectionId) {
+    async function publicGetMine(params) {
+        checkArgs("contacts.publicGetMine({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`;
         return request(path);
     }
     contacts.publicGetMine = publicGetMine;
     // Public: Update "my" contact (requires auth bearer token)
-    async function publicUpdateMine(collectionId, data) {
+    async function publicUpdateMine(params) {
+        checkArgs("contacts.publicUpdateMine({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/me`;
         return patch(path, data);
     }
@@ -181,7 +185,7 @@ export var contacts;
      * ```typescript
      * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
      *
-     * const schema = await contacts.publicGetSchema(collectionId)
+     * const schema = await contacts.publicGetSchema({ collectionId })
      *
      * for (const fieldId of schema.fieldOrder) {
      *   const property = schema.schema.properties[fieldId]
@@ -192,7 +196,9 @@ export var contacts;
      * }
      * ```
      */
-    async function publicGetSchema(collectionId) {
+    async function publicGetSchema(params) {
+        checkArgs("contacts.publicGetSchema({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/contact/schema`;
         return request(path);
     }

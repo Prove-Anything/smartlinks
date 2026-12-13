@@ -303,14 +303,16 @@ export declare namespace orders {
      * @example
      * ```typescript
      * // Get order counts by status
-     * const statusReport = await orders.reports('coll_123', {
+     * const statusReport = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByStatus: true
      * })
      * console.log(statusReport.ordersByStatus)
      * // { pending: 45, shipped: 123, completed: 789 }
      *
      * // Get comprehensive analytics
-     * const fullReport = await orders.reports('coll_123', {
+     * const fullReport = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByStatus: true,
      *   groupByProduct: true,
      *   includeItemStats: true,
@@ -319,13 +321,16 @@ export declare namespace orders {
      * console.log(fullReport.itemStats?.avgItemsPerOrder)
      *
      * // Get top 10 customers by order count
-     * const topCustomers = await orders.reports('coll_123', {
+     * const topCustomers = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByCustomer: true,
      *   topN: 10
      * })
      * ```
      */
-    function reports(collectionId: string, params?: ReportsParams): Promise<ReportsResponse>;
+    function reports(named: {
+        collectionId: string;
+    } & ReportsParams): Promise<ReportsResponse>;
     /**
      * Get comprehensive scan analytics for all tags in an order.
      * Returns scan counts, timestamps, locations, devices, and per-tag summaries.
@@ -441,7 +446,8 @@ export declare namespace orders {
      *
      * @example
      * ```typescript
-     * const bulk = await orders.getBulkAnalytics('coll_123', {
+     * const bulk = await orders.getBulkAnalytics({
+     *   collectionId: 'coll_123',
      *   orderIds: ['order_1', 'order_2', 'order_3'],
      *   from: '2026-01-01T00:00:00Z'
      * })
@@ -453,7 +459,9 @@ export declare namespace orders {
      * })
      * ```
      */
-    function getBulkAnalytics(collectionId: string, data: BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>;
+    function getBulkAnalytics(params: {
+        collectionId: string;
+    } & BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>;
     /**
      * Get collection-wide analytics summary across all orders.
      * Returns daily scan counts and admin activity overview.
@@ -466,7 +474,7 @@ export declare namespace orders {
      * @example
      * ```typescript
      * // Get all-time collection summary
-     * const summary = await orders.getCollectionSummary('coll_123')
+     * const summary = await orders.getCollectionSummary({ collectionId: 'coll_123' })
      *
      * console.log(`Admin activity count: ${summary.adminActivity.count}`)
      * console.log('Scans by day:')
@@ -475,11 +483,14 @@ export declare namespace orders {
      * })
      *
      * // Get summary for last 30 days
-     * const recentSummary = await orders.getCollectionSummary('coll_123', {
+     * const recentSummary = await orders.getCollectionSummary({
+     *   collectionId: 'coll_123',
      *   from: '2026-01-08T00:00:00Z',
      *   to: '2026-02-08T00:00:00Z'
      * })
      * ```
      */
-    function getCollectionSummary(collectionId: string, params?: SummaryRequest): Promise<CollectionSummaryResponse>;
+    function getCollectionSummary(named: {
+        collectionId: string;
+    } & SummaryRequest): Promise<CollectionSummaryResponse>;
 }

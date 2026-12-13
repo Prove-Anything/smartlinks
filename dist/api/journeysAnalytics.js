@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/journeysAnalytics.ts
+import { checkArgs } from "../args.js";
 import { post } from "../http.js";
 export var journeysAnalytics;
 (function (journeysAnalytics) {
@@ -7,7 +19,9 @@ export var journeysAnalytics;
      * Computes journey stats over a time window; outcome defaults to 'success'.
      * If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
      */
-    async function stats(collectionId, journeyId, body = {}) {
+    async function stats(journeyId, params) {
+        checkArgs("journeysAnalytics.stats(journeyId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/stats`;
         return post(path, body);
     }
@@ -21,14 +35,16 @@ export var journeysAnalytics;
      * @example
      * ```typescript
      * const query = { status: 'completed' as const, interactionId, idField: 'contactId' as const, limit: 1000 }
-     * let page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, query)
+     * let page = await journeysAnalytics.recipients({ ...query, collectionId: 'coll_123', journeyId, stepId })
      * page.items // contact ids
      * while (page.nextCursor) {
-     *   page = await journeysAnalytics.recipients('coll_123', journeyId, stepId, { ...query, cursor: page.nextCursor })
+     *   page = await journeysAnalytics.recipients({ collectionId: 'coll_123', journeyId, stepId, ...query, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function recipients(collectionId, journeyId, stepId, body = {}) {
+    async function recipients(params) {
+        checkArgs("journeysAnalytics.recipients({ collectionId, journeyId, stepId, … })", arguments, false);
+        const { collectionId, journeyId, stepId } = params, body = __rest(params, ["collectionId", "journeyId", "stepId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/steps/${encodeURIComponent(stepId)}/recipients`;
         return post(path, body);
     }
@@ -37,7 +53,9 @@ export var journeysAnalytics;
      * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
      * Computes conversion, counts, and avg time across mapped steps in a period.
      */
-    async function funnelReport(collectionId, journeyId, body) {
+    async function funnelReport(journeyId, params) {
+        checkArgs("journeysAnalytics.funnelReport(journeyId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/journeys.analytics/${encodeURIComponent(journeyId)}/funnel-report`;
         return post(path, body);
     }

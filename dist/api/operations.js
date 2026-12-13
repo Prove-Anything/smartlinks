@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post } from "../http.js";
 /**
  * Operations: work orders, stock, bills of materials and made-from, for admin screens.
@@ -26,7 +38,7 @@ export var operations;
      *
      * @example
      * ```typescript
-     * const ops = operations.admin('coll_123', { appId: 'production' })
+     * const ops = operations.admin({ collectionId: 'coll_123', appId: 'production' })
      *
      * const caps = await ops.stock.position({ productId: 'brass-cap', horizonDays: 90 })
      * caps.onHand.available      // 400
@@ -36,7 +48,9 @@ export var operations;
      * await ops.workOrders.setStatus('19264', 'on-hold', { reason: 'Waiting for caps' })
      * ```
      */
-    function admin(collectionId, opts = {}) {
+    function admin(params) {
+        checkArgs("operations.admin({ collectionId, … })", arguments, false);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         const qs = opts.appId ? `?appId=${encodeURIComponent(opts.appId)}` : '';
         const group = (name) => Object.fromEntries(GROUPS[name].map((method) => [method, (...args) => post(`${base(collectionId)}/${name}/${method}${qs}`, { args })]));
         return {
@@ -49,7 +63,9 @@ export var operations;
     }
     operations.admin = admin;
     /** What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`. */
-    async function describe(collectionId) {
+    async function describe(params) {
+        checkArgs("operations.describe({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(base(collectionId));
     }
     operations.describe = describe;

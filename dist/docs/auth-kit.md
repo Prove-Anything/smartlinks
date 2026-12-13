@@ -29,19 +29,19 @@ someone says "set up login".
 
 A collection's sign-in is one **AuthKit config** — one shape, validated by the server on every write
 (`INVALID_CONFIG` 400 lists every problem as `problems: [{ path, message }]`), with safe defaults for
-everything left out. `authKit.schema(collectionId)` returns every field with its default and what reads
+everything left out. `authKit.schema({ collectionId })` returns every field with its default and what reads
 it (`screens` = the sign-in UI `@proveanything/smartlinks-auth-ui`, `server` = the API enforces it).
 
 ### The calls
 
 | Call | What it does |
 |---|---|
-| `authKit.setup(collectionId, { name?, ownLogins?, settings? })` | Find the collection's sign-in, or make one (email + Google; confirm the email, then signed in) and make it the collection's default. `ownLogins: true` gives it its own members (**one way**, needed for invite-only). `settings` = a first patch. Safe to repeat; `changed` says what it did. |
+| `authKit.setup({ collectionId, name?, ownLogins?, settings? })` | Find the collection's sign-in, or make one (email + Google; confirm the email, then signed in) and make it the collection's default. `ownLogins: true` gives it its own members (**one way**, needed for invite-only). `settings` = a first patch. Safe to repeat; `changed` says what it did. |
 | `authKit.settings(authKitId, { collectionId })` | What sign-in does now: `config` (stored), `effective` (defaults filled in), `secrets` (set or not, masked hint), `checks` (problems / warnings in plain words, each naming the setting to change). **Read this before and after every change.** |
 | `authKit.update(authKitId, { collectionId, ...patch })` | Change settings. Each top-level field replaces the stored one (send the whole `branding`, `emailTemplates`, `mfa`… object you want). |
 | `authKit.previewEmail(authKitId, { collectionId, kind, draft? })` | `{ subject, html }` of an account email as it will be sent — with draft `emailTemplates` / `emailBranding` / `branding` if given (nothing saved). |
 | `authKit.secretEntryLink(authKitId, { collectionId, name })` | `{ url, expiresAt }`: a SmartLinks page where the **person** types a secret. Works once, 30 minutes. Never ask anyone to paste a secret into a chat. |
-| `authKit.schema(collectionId)` | The field list (paths, defaults, descriptions). |
+| `authKit.schema({ collectionId })` | The field list (paths, defaults, descriptions). |
 | `authKit.invite(authKitId, { collectionId, email, firstName?, customFields? })` | Invite a member (invite-only sites). |
 
 The collection's sign-in id: `collection.defaultAuthKitId` (`setup` returns it as `authKit.id`).
@@ -121,7 +121,8 @@ domain), not set here. Plain words only — scripts and event handlers are refus
 ### Worked example: an invite-only club with magic link
 
 ```ts
-const { authKit: kit } = await authKit.setup(collectionId, {
+const { authKit: kit } = await authKit.setup({
+  collectionId,
   name: 'Riverside Club sign-in',
   ownLogins: true,                       // members are the club's own (one way) — invite-only needs it
   settings: {
@@ -147,7 +148,7 @@ await authKit.invite(kit.id, { collectionId, email: 'sam@example.com', firstName
 ### Worked example: Google + password with a branded reset email
 
 ```ts
-const { authKit: kit } = await authKit.setup(collectionId, { name: 'Shop sign-in' })
+const { authKit: kit } = await authKit.setup({ collectionId, name: 'Shop sign-in' })
 await authKit.update(kit.id, {
   collectionId,
   enabledProviders: ['email', 'google'],

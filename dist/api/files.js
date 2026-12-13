@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, del } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -14,9 +26,10 @@ import { listQuery } from "../list.js";
  *
  * @example
  * ```typescript
- * const page = await files.fetch('coll_123', { url: 'https://supplier.example/spec.pdf', ttl: '7d' })
- * const { text } = await files.extract('coll_123', page.file.id, { variant: 'markdown' })
- * const { data } = await files.extract('coll_123', page.file.id, {
+ * const page = await files.fetch({ collectionId: 'coll_123', url: 'https://supplier.example/spec.pdf', ttl: '7d' })
+ * const { text } = await files.extract(page.file.id, { collectionId: 'coll_123', variant: 'markdown' })
+ * const { data } = await files.extract(page.file.id, {
+ *   collectionId: 'coll_123',
  *   variant: 'json',
  *   schema: { type: 'object', properties: { gtin: { type: 'string' }, weightKg: { type: 'number' } } },
  * })
@@ -32,18 +45,22 @@ export var files;
      *
      * @example
      * ```typescript
-     * let page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50 })
+     * let page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
+     *   page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function list(collectionId, query = {}) {
+    async function list(params) {
+        checkArgs("files.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         return request(`${adm(collectionId)}${listQuery(query)}`);
     }
     files.list = list;
     /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-    async function create(collectionId, body) {
+    async function create(params) {
+        checkArgs("files.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return post(adm(collectionId), body);
     }
     files.create = create;
@@ -51,22 +68,30 @@ export var files;
      * A web address's contents as a file, cached by address.
      * @throws `BAD_URL`, `PRIVATE_ADDRESS`, `FETCH_FAILED`, `TOO_LARGE` (over 50 MB)
      */
-    async function fetch(collectionId, body) {
+    async function fetch(params) {
+        checkArgs("files.fetch({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return post(`${adm(collectionId)}/fetch`, body);
     }
     files.fetch = fetch;
     /** One file. @throws `NOT_FOUND`, `EXPIRED` */
-    async function get(collectionId, fileId) {
+    async function get(fileId, params) {
+        checkArgs("files.get(fileId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(one(collectionId, fileId));
     }
     files.get = get;
     /** A file's contents, as text (default) or base64 (up to 25 MB). */
-    async function read(collectionId, fileId, as = "text") {
+    async function read(fileId, params) {
+        checkArgs("files.read(fileId, { collectionId, as })", arguments, true);
+        const { collectionId, as = "text" } = params;
         return request(`${one(collectionId, fileId)}/read?as=${as}`);
     }
     files.read = read;
     /** A signed link to a private file (default 15 minutes), or a kept file's permanent address. */
-    async function link(collectionId, fileId, minutes) {
+    async function link(fileId, params) {
+        checkArgs("files.link(fileId, { collectionId, minutes })", arguments, true);
+        const { collectionId, minutes } = params;
         return request(`${one(collectionId, fileId)}/link${minutes ? `?minutes=${minutes}` : ""}`);
     }
     files.link = link;
@@ -75,12 +100,16 @@ export var files;
      * `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
      * @throws `BAD_VARIANT`, `SCHEMA_REQUIRED`, `USE_OCR` (text from an image), `NOT_AN_IMAGE`, `NOTHING_FOUND`
      */
-    async function extract(collectionId, fileId, body) {
+    async function extract(fileId, params) {
+        checkArgs("files.extract(fileId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return post(`${one(collectionId, fileId)}/extract`, body);
     }
     files.extract = extract;
     /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
-    async function keep(collectionId, fileId) {
+    async function keep(fileId, params) {
+        checkArgs("files.keep(fileId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return post(`${one(collectionId, fileId)}/keep`, {});
     }
     files.keep = keep;
@@ -88,7 +117,9 @@ export var files;
      * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer
      * then says `softDeleted: true`. A file that is not there rejects with a 404.
      */
-    async function remove(collectionId, fileId) {
+    async function remove(fileId, params) {
+        checkArgs("files.remove(fileId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(one(collectionId, fileId));
     }
     files.remove = remove;

@@ -733,7 +733,7 @@ someone to marketing is the double opt-in flow (`comms.signup`, see comms.md).
 ### `interactions.record(event)` — "they did X"
 
 Records an event of one of **your app's interaction types**: create the type once in admin with
-`SL.interactions.ensureType(collectionId, { appId, key: 'raffle-entry' })`, keep its id in your app
+`SL.interactions.ensureType({ collectionId, appId, key: 'raffle-entry' })`, keep its id in your app
 config, and pass that id. Unknown ids are refused (`INTERACTION_TYPE_NOT_FOUND`). The event runs the
 type's effects and emits `interaction.submitted`, like any submission.
 
@@ -1008,9 +1008,9 @@ has its own. Your app's **admin screen** saves it; your **functions** read it by
 **2. Save it from your admin screen**, signed in as a collection admin:
 
 ```ts
-await SL.secrets.setValue(collectionId, 'shop-api-key', apiKeyFromTheForm)   // create or replace
-const { items: secrets } = await SL.secrets.listOwn(collectionId)       // names + masked hints, e.g. "••••1234"
-await SL.secrets.removeOwn(collectionId, 'shop-api-key')
+await SL.secrets.setValue('shop-api-key', { collectionId, value: apiKeyFromTheForm })   // create or replace
+const { items: secrets } = await SL.secrets.listOwn({ collectionId })       // names + masked hints, e.g. "••••1234"
+await SL.secrets.removeOwn('shop-api-key', { collectionId })
 ```
 
 The app comes from the SDK's app context (`initializeApi({ appId })`), or pass `{ appId }` as the

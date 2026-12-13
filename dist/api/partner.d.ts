@@ -33,9 +33,13 @@ export declare namespace partners {
      */
     function claimSets(partnerId: string, options?: ListOptions): Promise<ListResult<PartnerClaimSet>>;
     /** One of the partner's claim sets. */
-    function getClaimSet(partnerId: string, claimSetId: string): Promise<PartnerClaimSet>;
+    function getClaimSet(claimSetId: string, params: {
+        partnerId: string;
+    }): Promise<PartnerClaimSet>;
     /** A new claim set for the partner, on one of its tap domains (owners and admins). */
-    function createClaimSet(partnerId: string, params: CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>;
+    function createClaimSet(named: {
+        partnerId: string;
+    } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>;
     /**
      * Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare).
      * Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in
@@ -44,10 +48,12 @@ export declare namespace partners {
      *
      * @example
      * ```typescript
-     * const { items: hits } = await partners.resolveTags(partnerId, { uid: '04A1B2C3D4E5F6' })
+     * const { items: hits } = await partners.resolveTags({ partnerId, uid: '04A1B2C3D4E5F6' })
      * ```
      */
-    function resolveTags(partnerId: string, query: {
+    function resolveTags(params: {
+        partnerId: string;
+    } & {
         uid?: string;
         code?: string;
     }): Promise<ListResult<PartnerTagHit>>;
@@ -59,8 +65,11 @@ export declare namespace partners {
      *
      * @example
      * ```typescript
-     * const { items: attempts } = await partners.tagAttempts(partnerId, '04A1B2C3D4E5F6', { limit: 20 })
+     * const { items: attempts } = await partners.tagAttempts({ partnerId, uid: '04A1B2C3D4E5F6', limit: 20 })
      * ```
      */
-    function tagAttempts(partnerId: string, uid: string, options?: ListOptions): Promise<ListResult<ClientErrorEvent>>;
+    function tagAttempts(params: {
+        partnerId: string;
+        uid: string;
+    } & ListOptions): Promise<ListResult<ClientErrorEvent>>;
 }

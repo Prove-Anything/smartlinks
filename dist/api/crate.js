@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -19,24 +31,28 @@ export var crates;
      * @example
      * ```typescript
      * // Get first page
-     * const page1 = await crates.list('coll_123', { limit: 100 })
+     * const page1 = await crates.list({ collectionId: 'coll_123', limit: 100 })
      * console.log(`Found ${page1.items.length} crates`)
      *
      * // Get next page
      * if (page1.nextCursor) {
-     *   const page2 = await crates.list('coll_123', {
+     *   const page2 = await crates.list({
+     *     collectionId: 'coll_123',
      *     limit: 100,
      *     cursor: page1.nextCursor
      *   })
      * }
      *
      * // Include soft-deleted crates
-     * const withDeleted = await crates.list('coll_123', {
+     * const withDeleted = await crates.list({
+     *   collectionId: 'coll_123',
      *   includeDeleted: true
      * })
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("crates.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const query = listQuery({
             limit: (params === null || params === void 0 ? void 0 : params.limit) || undefined,
             cursor: params === null || params === void 0 ? void 0 : params.cursor,
@@ -56,11 +72,13 @@ export var crates;
      *
      * @example
      * ```typescript
-     * const crate = await crates.get('coll_123', 'crate_abc123')
+     * const crate = await crates.get('crate_abc123', { collectionId: 'coll_123' })
      * console.log(`Crate has ${crate.items?.length ?? 0} items`)
      * ```
      */
-    async function get(collectionId, crateId) {
+    async function get(crateId, params) {
+        checkArgs("crates.get(crateId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return request(path);
     }
@@ -75,7 +93,8 @@ export var crates;
      *
      * @example
      * ```typescript
-     * const newCrate = await crates.create('coll_123', {
+     * const newCrate = await crates.create({
+     *   collectionId: 'coll_123',
      *   items: [
      *     {
      *       id: 'tag_001',
@@ -88,7 +107,9 @@ export var crates;
      * console.log(`Created crate ${newCrate.id}`)
      * ```
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("crates.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate`;
         return post(path, data);
     }
@@ -104,14 +125,17 @@ export var crates;
      *
      * @example
      * ```typescript
-     * const updated = await crates.update('coll_123', 'crate_abc123', {
+     * const updated = await crates.update('crate_abc123', {
+     *   collectionId: 'coll_123',
      *   items: [
      *     { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' }
      *   ]
      * })
      * ```
      */
-    async function update(collectionId, crateId, data) {
+    async function update(crateId, params) {
+        checkArgs("crates.update(crateId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return put(path, data);
     }
@@ -127,10 +151,12 @@ export var crates;
      *
      * @example
      * ```typescript
-     * await crates.remove('coll_123', 'crate_abc123')
+     * await crates.remove('crate_abc123', { collectionId: 'coll_123' })
      * ```
      */
-    async function remove(collectionId, crateId) {
+    async function remove(crateId, params) {
+        checkArgs("crates.remove(crateId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/crate/${encodeURIComponent(crateId)}`;
         return del(path);
     }

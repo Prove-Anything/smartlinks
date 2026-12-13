@@ -52,7 +52,9 @@ export declare namespace walletPasses {
         collectionId: string;
     } & ListOptions): Promise<ListResult<WalletPassSummary>>;
     /** Which wallets are switched on (admin). */
-    function status(collectionId: string): Promise<{
+    function status(params: {
+        collectionId: string;
+    }): Promise<{
         ok: true;
         google: boolean;
         apple: boolean;

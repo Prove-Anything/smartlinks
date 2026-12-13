@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post } from "../http.js";
 /**
  * The business's address in one place (admin): its name, what its front page shows, and its apps' pages
@@ -14,10 +26,12 @@ export var address;
      * Resolves null when the app has no page on that collection (not installed, or a connector).
      *
      * @example
-     * const link = await SL.address.page(collectionId, appId)
+     * const link = await SL.address.page(appId, { collectionId })
      * window.open(`${link?.url ?? fallback}#/play`, '_blank')
      */
-    async function page(collectionId, appId) {
+    async function page(appId, params) {
+        checkArgs("address.page(appId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         try {
             return await request(`/public/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/page`);
         }
@@ -29,12 +43,16 @@ export var address;
     }
     address.page = page;
     /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
-    async function get(collectionId) {
+    async function get(params) {
+        checkArgs("address.get({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(base(collectionId));
     }
     address.get = get;
     /** Is this name free? (lower-case letters, numbers and hyphens) */
-    async function checkName(collectionId, name) {
+    async function checkName(params) {
+        checkArgs("address.checkName({ collectionId, name })", arguments, false);
+        const { collectionId, name } = params;
         return request(`${base(collectionId)}/available?${new URLSearchParams({ name })}`);
     }
     address.checkName = checkName;
@@ -42,7 +60,9 @@ export var address;
      * Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
      * @throws ErrorResponse 400 BAD_NAME, 409 NAME_TAKEN
      */
-    async function setName(collectionId, name) {
+    async function setName(params) {
+        checkArgs("address.setName({ collectionId, name })", arguments, false);
+        const { collectionId, name } = params;
         return post(`${base(collectionId)}/name`, { name });
     }
     address.setName = setName;
@@ -51,7 +71,9 @@ export var address;
      * together. A website must be installed and live; a redirect must be https and not one of its own addresses.
      * @throws ErrorResponse 400 BAD_FRONT | BAD_URL | REDIRECT_LOOP, 404 APP_NOT_INSTALLED, 409 PRODUCTION_ONLY | NOT_A_WEBSITE
      */
-    async function setFront(collectionId, front) {
+    async function setFront(params) {
+        checkArgs("address.setFront({ collectionId, … })", arguments, false);
+        const { collectionId } = params, front = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/front`, front);
     }
     address.setFront = setFront;
@@ -59,7 +81,9 @@ export var address;
      * Rename an app's page (old names keep redirecting) and/or show it on the holding page.
      * @throws ErrorResponse 400 PAGE_NAME_INVALID, 404 APP_NOT_INSTALLED, 409 PAGE_NAME_TAKEN
      */
-    async function setPage(collectionId, appId, change) {
+    async function setPage(appId, params) {
+        checkArgs("address.setPage(appId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, change = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/pages/${encodeURIComponent(appId)}`, change);
     }
     address.setPage = setPage;

@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { isProxyEnabled, patch, post, put, request } from '../http.js';
 import { clearCachedTranslations, deriveTranslationContextKey, getCachedTranslations, getDefaultTranslationCacheTtlMs, hashTranslationText, normalizeTranslationText, setCachedTranslations, } from '../translationCache.js';
 import { trackTranslation, onActivity as onTranslationActivity, activity as translationActivity, translatingMessage as translatingLine } from '../translationActivity.js';
@@ -100,7 +112,9 @@ export var translations;
         return normalizeTranslationText(text, options);
     }
     translations.normalizeText = normalizeText;
-    async function lookup(collectionId, body) {
+    async function lookup(params) {
+        checkArgs("translations.lookup({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/translations/lookup`;
         const normalized = normalizeLookupRequest(body);
         // A request that may create translations can take a while the first time: say so, so a host
@@ -214,7 +228,8 @@ export var translations;
             uniqueMissLookup.set(hash, { firstIndex: index, indexes: [index] });
             uniqueMisses.push({ index, hash, text: normalized.texts[index] });
         }
-        const remoteResponse = await lookup(collectionId, {
+        const remoteResponse = await lookup({
+            collectionId,
             targetLanguage: normalized.targetLanguage,
             sourceLanguage: body.sourceLanguage,
             mode: body.mode,
@@ -272,50 +287,66 @@ export var translations;
      *
      * @example
      * ```typescript
-     * let page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50 })
+     * let page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 })
      * page.items // TranslationRecord[]
      * while (page.nextCursor) {
-     *   page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
+     *   page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    async function list(collectionId, params) {
+    async function list(named) {
+        checkArgs("translations.list({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations${listQuery(params)}`;
         return request(path);
     }
     translations.list = list;
-    async function get(collectionId, translationId) {
+    async function get(translationId, params) {
+        checkArgs("translations.get(translationId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`;
         return request(path);
     }
     translations.get = get;
-    async function update(collectionId, translationId, body) {
+    async function update(translationId, params) {
+        checkArgs("translations.update(translationId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`;
         return patch(path, body);
     }
     translations.update = update;
     /** Admin: how many translations exist per language, and how many a person has edited. */
-    async function summary(collectionId) {
+    async function summary(params) {
+        checkArgs("translations.summary({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`);
     }
     translations.summary = summary;
     /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
-    async function places(collectionId, targetLanguage, options = {}) {
+    async function places(params) {
+        checkArgs("translations.places({ collectionId, targetLanguage, … })", arguments, false);
+        const { collectionId, targetLanguage } = params, options = __rest(params, ["collectionId", "targetLanguage"]);
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`);
     }
     translations.places = places;
     /** Admin: undo a person's edit with a fresh machine translation. */
-    async function reset(collectionId, translationId) {
+    async function reset(translationId, params) {
+        checkArgs("translations.reset(translationId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}/reset`, {});
     }
     translations.reset = reset;
     /** Admin: the site's translation rules (brief, notes per language, required terms). */
-    async function rules(collectionId) {
+    async function rules(params) {
+        checkArgs("translations.rules({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`);
     }
     translations.rules = rules;
     /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-    async function setRules(collectionId, body) {
+    async function setRules(params) {
+        checkArgs("translations.setRules({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return put(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body);
     }
     translations.setRules = setRules;

@@ -16,9 +16,10 @@ import type { Deleted } from "../types/common.js";
  *
  * @example
  * ```typescript
- * const page = await files.fetch('coll_123', { url: 'https://supplier.example/spec.pdf', ttl: '7d' })
- * const { text } = await files.extract('coll_123', page.file.id, { variant: 'markdown' })
- * const { data } = await files.extract('coll_123', page.file.id, {
+ * const page = await files.fetch({ collectionId: 'coll_123', url: 'https://supplier.example/spec.pdf', ttl: '7d' })
+ * const { text } = await files.extract(page.file.id, { collectionId: 'coll_123', variant: 'markdown' })
+ * const { data } = await files.extract(page.file.id, {
+ *   collectionId: 'coll_123',
  *   variant: 'json',
  *   schema: { type: 'object', properties: { gtin: { type: 'string' }, weightKg: { type: 'number' } } },
  * })
@@ -31,15 +32,19 @@ export declare namespace files {
      *
      * @example
      * ```typescript
-     * let page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50 })
+     * let page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await files.list('coll_123', { appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
+     *   page = await files.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function list(collectionId: string, query?: ListFilesQuery): Promise<ListResult<AdminAsset>>;
+    function list(params: {
+        collectionId: string;
+    } & ListFilesQuery): Promise<ListResult<AdminAsset>>;
     /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
-    function create(collectionId: string, body: PutFileRequest): Promise<{
+    function create(params: {
+        collectionId: string;
+    } & PutFileRequest): Promise<{
         ok: true;
         file: AdminAsset;
     }>;
@@ -47,27 +52,41 @@ export declare namespace files {
      * A web address's contents as a file, cached by address.
      * @throws `BAD_URL`, `PRIVATE_ADDRESS`, `FETCH_FAILED`, `TOO_LARGE` (over 50 MB)
      */
-    function fetch(collectionId: string, body: FetchFileRequest): Promise<{
+    function fetch(params: {
+        collectionId: string;
+    } & FetchFileRequest): Promise<{
         ok: true;
         file: FetchedFile;
     }>;
     /** One file. @throws `NOT_FOUND`, `EXPIRED` */
-    function get(collectionId: string, fileId: string): Promise<{
+    function get(fileId: string, params: {
+        collectionId: string;
+    }): Promise<{
         ok: true;
         file: AdminAsset;
     }>;
     /** A file's contents, as text (default) or base64 (up to 25 MB). */
-    function read(collectionId: string, fileId: string, as?: "text" | "base64"): Promise<ReadFileResponse>;
+    function read(fileId: string, params: {
+        collectionId: string;
+        as?: "text" | "base64";
+    }): Promise<ReadFileResponse>;
     /** A signed link to a private file (default 15 minutes), or a kept file's permanent address. */
-    function link(collectionId: string, fileId: string, minutes?: number): Promise<FileLinkResponse>;
+    function link(fileId: string, params: {
+        collectionId: string;
+        minutes?: number;
+    }): Promise<FileLinkResponse>;
     /**
      * What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a
      * `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
      * @throws `BAD_VARIANT`, `SCHEMA_REQUIRED`, `USE_OCR` (text from an image), `NOT_AN_IMAGE`, `NOTHING_FOUND`
      */
-    function extract(collectionId: string, fileId: string, body: ExtractFileRequest): Promise<ExtractFileResponse>;
+    function extract(fileId: string, params: {
+        collectionId: string;
+    } & ExtractFileRequest): Promise<ExtractFileResponse>;
     /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
-    function keep(collectionId: string, fileId: string): Promise<{
+    function keep(fileId: string, params: {
+        collectionId: string;
+    }): Promise<{
         ok: true;
         file: AdminAsset;
     }>;
@@ -75,7 +94,9 @@ export declare namespace files {
      * Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer
      * then says `softDeleted: true`. A file that is not there rejects with a 404.
      */
-    function remove(collectionId: string, fileId: string): Promise<Deleted & {
+    function remove(fileId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted & {
         softDeleted?: true;
     }>;
 }

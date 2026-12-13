@@ -441,7 +441,7 @@ treat that as "not visible to me" rather than "unset".
 ### Worked example — CRM app resolving a proof
 
 ```ts
-const { fields } = await SL.collection.getSettings(collectionId, 'proofFields');
+const { fields } = await SL.collections.getSettings(collectionId, { settingGroup: 'proofFields' });
 const uid = (await SL.auth.getAccount())?.id;
 
 for (const f of fields) {

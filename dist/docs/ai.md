@@ -707,17 +707,20 @@ await knowledge.addSource('manuals', {
 // Or documents your app pushes itself (up to 500 at a time)
 const source = await knowledge.addSource('manuals', { collectionId: 'my-collection', kind: 'documents' });
 
-await knowledge.upsertDocuments(source.id, {
-  collectionId: 'my-collection',
-  documents: [
-    {
-      ref: 'coffee-maker-deluxe',
-      title: 'Coffee Maker Deluxe manual',
-      body: '## Descaling\n\nDescale once a month. Fill the tank with descaler...',
-      url: 'https://example.com/manuals/coffee-maker-deluxe',
-      meta: { productId: 'coffee-maker-deluxe' }
-    }
-  ],
+await knowledge.upsertDocuments({
+  collectionId: source.id,
+  sourceId: {
+    collectionId: 'my-collection',
+    documents: [
+      {
+        ref: 'coffee-maker-deluxe',
+        title: 'Coffee Maker Deluxe manual',
+        body: '## Descaling\n\nDescale once a month. Fill the tank with descaler...',
+        url: 'https://example.com/manuals/coffee-maker-deluxe',
+        meta: { productId: 'coffee-maker-deluxe' }
+      }
+    ],
+  },
 });
 
 // Check progress: status is 'pending' | 'indexing' | 'ready' | 'failed'
@@ -1014,16 +1017,19 @@ import { knowledge } from '@proveanything/smartlinks';
 async function setUpManual(collectionId: string) {
   await knowledge.upsertSet({ collectionId, key: 'manuals', name: 'Product manuals', visibility: 'public' });
   const source = await knowledge.addSource('manuals', { collectionId, kind: 'documents' });
-  await knowledge.upsertDocuments(source.id, {
-    collectionId,
-    documents: [{
-      ref: 'coffee-maker-deluxe',
-      title: 'Coffee Maker Deluxe manual',
-      body: '## Making espresso
-    
-    Fill the basket, tamp firmly, press the espresso button...',
-      meta: { productId: 'coffee-maker-deluxe' }
-    }],
+  await knowledge.upsertDocuments({
+    collectionId: source.id,
+    sourceId: {
+      collectionId,
+      documents: [{
+        ref: 'coffee-maker-deluxe',
+        title: 'Coffee Maker Deluxe manual',
+        body: '## Making espresso
+      
+      Fill the basket, tamp firmly, press the espresso button...',
+        meta: { productId: 'coffee-maker-deluxe' }
+      }],
+    },
   });
 }
 

@@ -147,9 +147,9 @@ export var claimSets;
      * @param data – Tag creation parameters
      * @param collectionId – Optional collection identifier; omit for user-scoped access
      */
-    async function createTag(claimSetId, params = {}) {
-        checkArgs("claimSets.createTag(claimSetId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
+    async function createTag(params) {
+        checkArgs("claimSets.createTag({ claimSetId, collectionId, … })", arguments, false);
+        const { claimSetId, collectionId } = params, data = __rest(params, ["claimSetId", "collectionId"]);
         return post(`${base(collectionId)}/${encodeURIComponent(claimSetId)}/createTag`, data);
     }
     claimSets.createTag = createTag;
@@ -182,7 +182,9 @@ export var claimSets;
      * The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
      * @param collectionId – The collection identifier
      */
-    async function getTagSummary(collectionId) {
+    async function getTagSummary(params) {
+        checkArgs("claimSets.getTagSummary({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/tagSummary`);
     }
     claimSets.getTagSummary = getTagSummary;
@@ -192,7 +194,9 @@ export var claimSets;
      * @param collectionId – The collection identifier
      * @param data – The product to look for
      */
-    async function tagQuery(collectionId, data) {
+    async function tagQuery(params) {
+        checkArgs("claimSets.tagQuery({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/tagQuery`, data);
     }
     claimSets.tagQuery = tagQuery;
@@ -203,7 +207,9 @@ export var claimSets;
      * @param collectionId – The collection identifier
      * @param data – Claims assignment data
      */
-    async function assignClaims(collectionId, data) {
+    async function assignClaims(params) {
+        checkArgs("claimSets.assignClaims({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/${encodeURIComponent(data.id)}/assignClaims`, data);
     }
     claimSets.assignClaims = assignClaims;
@@ -213,7 +219,9 @@ export var claimSets;
      * @param collectionId – The collection identifier
      * @param data – Claim data to update
      */
-    async function updateClaimData(collectionId, data) {
+    async function updateClaimData(params) {
+        checkArgs("claimSets.updateClaimData({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/updateClaimData`, data);
     }
     claimSets.updateClaimData = updateClaimData;

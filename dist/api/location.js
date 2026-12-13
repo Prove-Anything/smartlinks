@@ -1,4 +1,16 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/location.ts
+import { checkArgs } from "../args.js";
 import { request, post } from "../http.js";
 import { listQuery } from "../list.js";
 export var locations;
@@ -16,7 +28,9 @@ export var locations;
      * Admin: Create a collection-scoped location
      * POST /admin/collection/:collectionId/location
      */
-    async function create(collectionId, params) {
+    async function create(named) {
+        checkArgs("locations.create({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/location`;
         return post(path, params);
     }
@@ -29,12 +43,15 @@ export var locations;
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await locations.search('coll_123', {
+     * const { items, nextCursor } = await locations.search({
+     *   collectionId: 'coll_123',
      *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
      * })
      * ```
      */
-    async function search(collectionId, query = {}) {
+    async function search(params) {
+        checkArgs("locations.search({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
         const qs = listQuery(query);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/location/search${qs}`;
         return request(path);
@@ -53,7 +70,9 @@ export var locations;
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId
      */
-    async function getPublicForCollection(collectionId, locationId) {
+    async function getPublicForCollection(locationId, params) {
+        checkArgs("locations.getPublicForCollection(locationId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/location/${encodeURIComponent(locationId)}`;
         return request(path);
     }

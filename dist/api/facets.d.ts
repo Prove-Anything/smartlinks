@@ -100,10 +100,12 @@ export declare namespace facets {
      *
      * @example
      * ```typescript
-     * const { items } = await facets.namespaces('coll_123') // items: string[]
+     * const { items } = await facets.namespaces({ collectionId: 'coll_123' }) // items: string[]
      * ```
      */
-    function namespaces(collectionId: string): Promise<FacetNamespaceListResponse>;
+    function namespaces(params: {
+        collectionId: string;
+    }): Promise<FacetNamespaceListResponse>;
     /**
      * The collection's facets (public). A small fixed set: all of them come back in one answer, so there is
      * no `limit` or `cursor` and `nextCursor` is always null.
@@ -160,8 +162,10 @@ export declare namespace facets {
      *
      * @example
      * ```typescript
-     * const { items } = await facets.publicNamespaces('coll_123') // items: string[]
+     * const { items } = await facets.publicNamespaces({ collectionId: 'coll_123' }) // items: string[]
      * ```
      */
-    function publicNamespaces(collectionId: string): Promise<FacetNamespaceListResponse>;
+    function publicNamespaces(params: {
+        collectionId: string;
+    }): Promise<FacetNamespaceListResponse>;
 }

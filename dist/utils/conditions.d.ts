@@ -252,7 +252,7 @@ export interface UserInfo {
     uid?: string;
     location?: UserLocation;
     /**
-     * The user groups this person is in: keys and/or ids. Fill it from `userGroups.mine(collectionId)`
+     * The user groups this person is in: keys and/or ids. Fill it from `userGroups.mine({ collectionId })`
      * (`[...userGroups, ...userGroupIds]`) so a `group` condition can be checked.
      */
     groups?: string[];

@@ -57,6 +57,10 @@ await proofs.listForProduct({ collectionId, productId, limit: 50 })
   (`cancel`, `confirm`). It is the only argument whose meaning comes from its place.
 - **A call about no one stored thing takes no positional id:** `list`, `create`, `query`, `search`,
   `resolve`, `upsert`. Its `collectionId` and other parents are named like everything else.
+- **`collectionId` is positional only in `collections`:** everywhere else the collection is where the
+  thing lives, so it is named, even when nothing else is: `jobs.enqueue({ collectionId, task })`,
+  `analytics.admin.summary({ collectionId, from, to })`, `address.setFront({ collectionId, … })`. One
+  rule, with no judgment about when the collection counts as the thing.
 - **One object, flat:** the parents' ids (`collectionId`, `productId`, `appId`), the fields to write and
   the read options (`limit`, `cursor`, `embed`) sit side by side. There is no separate body and
   options object, so there is nothing to put in the wrong one.

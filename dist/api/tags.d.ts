@@ -31,21 +31,25 @@ export declare namespace tags {
      * @example
      * ```typescript
      * // Auto-generate serial number
-     * const tag = await tags.create('coll_123', {
+     * const tag = await tags.create({
+     *   collectionId: 'coll_123',
      *   tagId:     'NFC-001',
      *   productId: 'prod_456',
      *   batchId:   'batch_2026_01',
      * })
      *
      * // Explicit proof + polymorphic ref
-     * const tag2 = await tags.create('coll_123', {
+     * const tag2 = await tags.create({
+     *   collectionId: 'coll_123',
      *   tagId:   'NFC-002',
      *   refType: 'container',
      *   refId:   'container-uuid',
      * })
      * ```
      */
-    function create(collectionId: string, data: CreateTagRequest): Promise<CreateTagResponse>;
+    function create(params: {
+        collectionId: string;
+    } & CreateTagRequest): Promise<CreateTagResponse>;
     /**
      * Batch-create tags (admin).
      *
@@ -59,7 +63,8 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const result = await tags.createBatch('coll_123', {
+     * const result = await tags.createBatch({
+     *   collectionId: 'coll_123',
      *   tags: [
      *     { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' },
      *     { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' },
@@ -68,7 +73,9 @@ export declare namespace tags {
      * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
      * ```
      */
-    function createBatch(collectionId: string, data: BatchCreateTagRequest): Promise<BatchCreateResult>;
+    function createBatch(params: {
+        collectionId: string;
+    } & BatchCreateTagRequest): Promise<BatchCreateResult>;
     /**
      * Get a single tag by `tagId` (admin).
      *
@@ -76,7 +83,9 @@ export declare namespace tags {
      * @param tagId - Physical tag identifier
      * @returns Full `Tag` record
      */
-    function get(collectionId: string, tagId: string): Promise<GetTagResponse>;
+    function get(tagId: string, params: {
+        collectionId: string;
+    }): Promise<GetTagResponse>;
     /**
      * Update a tag (admin).
      *
@@ -91,16 +100,19 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const updated = await tags.update('coll_123', 'NFC-001', {
+     * const updated = await tags.update('NFC-001', {
+     *   collectionId: 'coll_123',
      *   variantId: 'var_premium',
      *   metadata:  { notes: 'Updated to premium variant' },
      * })
      *
      * // Clear polymorphic ref
-     * await tags.update('coll_123', 'NFC-001', { refType: null, refId: null })
+     * await tags.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
      * ```
      */
-    function update(collectionId: string, tagId: string, data: UpdateTagRequest): Promise<UpdateTagResponse>;
+    function update(tagId: string, params: {
+        collectionId: string;
+    } & UpdateTagRequest): Promise<UpdateTagResponse>;
     /**
      * Delete a tag (admin).
      *
@@ -110,7 +122,9 @@ export declare namespace tags {
      * @param tagId - Physical tag identifier
      * @returns `{ success: true }`
      */
-    function remove(collectionId: string, tagId: string): Promise<Deleted>;
+    function remove(tagId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
     /**
      * List tags with optional filters, a page at a time (admin).
      *
@@ -121,19 +135,22 @@ export declare namespace tags {
      * @example
      * ```typescript
      * // Tags for a product, page by page
-     * let page = await tags.list('coll_123', { productId: 'prod_456', limit: 100 })
+     * let page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
      * while (page.nextCursor) {
-     *   page = await tags.list('coll_123', { productId: 'prod_456', limit: 100, cursor: page.nextCursor })
+     *   page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
      * }
      *
      * // Tags linked to a container
-     * const { items: linked } = await tags.list('coll_123', {
+     * const { items: linked } = await tags.list({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      * })
      * ```
      */
-    function list(collectionId: string, params?: ListTagsRequest): Promise<ListResult<Tag>>;
+    function list(named: {
+        collectionId: string;
+    } & ListTagsRequest): Promise<ListResult<Tag>>;
     /**
      * Reverse lookup — find all tags linked to a given object (admin).
      *
@@ -146,13 +163,15 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * let page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50 })
+     * let page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await tags.byRef('coll_123', { refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
+     *   page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function byRef(collectionId: string, params: ReverseTagLookupParams): Promise<ListResult<Tag>>;
+    function byRef(named: {
+        collectionId: string;
+    } & ReverseTagLookupParams): Promise<ListResult<Tag>>;
     /**
      * Global tag resolve — returns `{ tagId, collectionId }` only.
      *
@@ -169,15 +188,17 @@ export declare namespace tags {
      * @example
      * ```typescript
      * // Step 1: resolve collection
-     * const { collectionId } = await tags.resolveTag('NFC-001')
+     * const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' })
      *
      * // Step 2: full lookup with embedded data
      * const { tag, embedded } = await tags.publicGetByCollection(
-     *   collectionId, 'NFC-001', 'product,proof'
+     *   'NFC-001', { collectionId, embed: 'product,proof' }
      * )
      * ```
      */
-    function resolveTag(tagId: string): Promise<TagIndexEntry>;
+    function resolveTag(params: {
+        tagId: string;
+    }): Promise<TagIndexEntry>;
     /**
      * Single tag lookup with optional embedded data (public).
      *
@@ -194,13 +215,16 @@ export declare namespace tags {
      * @example
      * ```typescript
      * const { tag, embedded } = await tags.publicGetByCollection(
-     *   'coll_123', 'NFC-001', 'product,proof'
+     *   'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' }
      * )
      * const product = embedded.products?.[tag.productId!]
      * const proof   = embedded.proofs?.[tag.proofId!]
      * ```
      */
-    function publicGetByCollection(collectionId: string, tagId: string, embed?: string): Promise<PublicGetTagResponse>;
+    function publicGetByCollection(tagId: string, params: {
+        collectionId: string;
+        embed?: string;
+    }): Promise<PublicGetTagResponse>;
     /**
      * Batch tag lookup via POST (public).
      *
@@ -218,10 +242,12 @@ export declare namespace tags {
      * ```typescript
      * const tagIds = ['NFC-001', 'NFC-002', 'NFC-003']
      * // Every tag found comes back in the one answer: a look-up is never paged.
-     * const { items, embedded } = await tags.resolve('coll_123', { tagIds, embed: 'product,proof' })
+     * const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' })
      * ```
      */
-    function resolve(collectionId: string, data: LookupTagsRequest): Promise<TagLookupResponse>;
+    function resolve(params: {
+        collectionId: string;
+    } & LookupTagsRequest): Promise<TagLookupResponse>;
     /**
      * Batch tag lookup via GET (public).
      *
@@ -234,13 +260,16 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items, embedded } = await tags.resolveQuery('coll_123', {
+     * const { items, embedded } = await tags.resolveQuery({
+     *   collectionId: 'coll_123',
      *   tagIds: 'NFC-001,NFC-002',
      *   embed:  'product',
      * })
      * ```
      */
-    function resolveQuery(collectionId: string, params: LookupTagsQueryRequest): Promise<TagLookupResponse>;
+    function resolveQuery(named: {
+        collectionId: string;
+    } & LookupTagsQueryRequest): Promise<TagLookupResponse>;
     /**
      * Reverse lookup by ref via GET (public).
      *
@@ -252,7 +281,8 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRef('coll_123', {
+     * const { items: linked, embedded, nextCursor } = await tags.publicByRef({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      *   embed:   'container',
@@ -261,7 +291,9 @@ export declare namespace tags {
      * const container = embedded.containers?.[containerId]
      * ```
      */
-    function publicByRef(collectionId: string, params: ReverseTagLookupParams): Promise<ByRefResponse>;
+    function publicByRef(named: {
+        collectionId: string;
+    } & ReverseTagLookupParams): Promise<ByRefResponse>;
     /**
      * Reverse lookup by ref via POST (public).
      *
@@ -273,7 +305,8 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost('coll_123', {
+     * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost({
+     *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
      *   embed:   'container',
@@ -281,5 +314,7 @@ export declare namespace tags {
      * })
      * ```
      */
-    function publicByRefPost(collectionId: string, data: ByRefRequest): Promise<ByRefResponse>;
+    function publicByRefPost(params: {
+        collectionId: string;
+    } & ByRefRequest): Promise<ByRefResponse>;
 }

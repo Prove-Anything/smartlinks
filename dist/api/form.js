@@ -1,3 +1,15 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
@@ -11,7 +23,9 @@ export var forms;
      * @param formId – The form identifier
      * @param admin – If true, use admin endpoint; otherwise, use public
      */
-    async function get(collectionId, formId) {
+    async function get(formId, params) {
+        checkArgs("forms.get(formId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return _get(false, collectionId, formId);
     }
     forms.get = get;
@@ -30,11 +44,13 @@ export var forms;
      *
      * @example
      * ```typescript
-     * let page = await forms.list(collectionId, true, { limit: 100 })
-     * while (page.nextCursor) page = await forms.list(collectionId, true, { limit: 100, cursor: page.nextCursor })
+     * let page = await forms.admin.list({ collectionId, limit: 100 })
+     * while (page.nextCursor) page = await forms.admin.list({ collectionId, limit: 100, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("forms.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return _list(false, collectionId, options);
     }
     forms.list = list;
@@ -49,7 +65,9 @@ export var forms;
      * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
      *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("forms.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
         return post(path, data);
     }
@@ -61,7 +79,9 @@ export var forms;
      * @param data – The keys to change: each one replaces what is stored under it (a nested object is
      *   replaced whole). An id that does not exist yet makes a new form with that id.
      */
-    async function update(collectionId, formId, data) {
+    async function update(formId, params) {
+        checkArgs("forms.update(formId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
         return put(path, data);
     }
@@ -71,7 +91,9 @@ export var forms;
      * @param collectionId – The collection identifier
      * @param formId – The form identifier
      */
-    async function remove(collectionId, formId) {
+    async function remove(formId, params) {
+        checkArgs("forms.remove(formId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
         return del(path);
     }
@@ -83,12 +105,16 @@ export var forms;
     let admin;
     (function (admin) {
         /** {@link forms.get} through the admin route. */
-        async function get(collectionId, formId) {
+        async function get(formId, params) {
+            checkArgs("forms.admin.get(formId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             return _get(true, collectionId, formId);
         }
         admin.get = get;
         /** {@link forms.list} through the admin route. */
-        async function list(collectionId, options = {}) {
+        async function list(params) {
+            checkArgs("forms.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = params, options = __rest(params, ["collectionId"]);
             return _list(true, collectionId, options);
         }
         admin.list = list;

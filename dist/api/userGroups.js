@@ -9,6 +9,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -30,11 +31,13 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * const { userGroups: mine } = await userGroups.mine('coll_123')
+     * const { userGroups: mine } = await userGroups.mine({ collectionId: 'coll_123' })
      * const canRelease = mine.includes('qc-controller')
      * ```
      */
-    async function mine(collectionId) {
+    async function mine(params) {
+        checkArgs("userGroups.mine({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/public/collection/${encodeURIComponent(collectionId)}/userGroups/mine`);
     }
     userGroups.mine = mine;
@@ -44,17 +47,21 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * let page = await userGroups.list('coll_123', { limit: 50 })
+     * let page = await userGroups.list({ collectionId: 'coll_123', limit: 50 })
      * page.items.map((g) => g.name)
-     * while (page.nextCursor) page = await userGroups.list('coll_123', { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function list(collectionId, options = {}) {
+    async function list(params) {
+        checkArgs("userGroups.list({ collectionId, … })", arguments, false);
+        const { collectionId } = params, options = __rest(params, ["collectionId"]);
         return request(`${base(collectionId)}${listQuery(options)}`);
     }
     userGroups.list = list;
     /** One user group (admin). */
-    async function get(collectionId, userGroupId) {
+    async function get(userGroupId, params) {
+        checkArgs("userGroups.get(userGroupId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`);
     }
     userGroups.get = get;
@@ -63,12 +70,14 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * const qc = await userGroups.create('coll_123', { name: 'QC Controllers' })
+     * const qc = await userGroups.create({ collectionId: 'coll_123', name: 'QC Controllers' })
      * qc.key // 'qc-controllers'
      * ```
      * @throws `KEY_INVALID` / `KEY_TAKEN` for a bad or already-used key
      */
-    async function create(collectionId, data) {
+    async function create(params) {
+        checkArgs("userGroups.create({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(base(collectionId), data);
     }
     userGroups.create = create;
@@ -79,12 +88,16 @@ export var userGroups;
      *
      * @throws `KEY_FIXED` if you try to change a key that is already set
      */
-    async function update(collectionId, userGroupId, data) {
+    async function update(userGroupId, params) {
+        checkArgs("userGroups.update(userGroupId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return put(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`, data);
     }
     userGroups.update = update;
     /** Delete a user group (admin). Its members lose whatever it allowed. */
-    async function remove(collectionId, userGroupId) {
+    async function remove(userGroupId, params) {
+        checkArgs("userGroups.remove(userGroupId, { collectionId })", arguments, true);
+        const { collectionId } = params;
         return del(`${base(collectionId)}/${encodeURIComponent(userGroupId)}`);
     }
     userGroups.remove = remove;
@@ -94,12 +107,14 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * let page = await userGroups.members('coll_123', qc.id, { limit: 50 })
+     * let page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50 })
      * page.items // [{ uid, name, email }]
-     * while (page.nextCursor) page = await userGroups.members('coll_123', qc.id, { limit: 50, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50, cursor: page.nextCursor })
      * ```
      */
-    async function members(collectionId, userGroupId, options = {}) {
+    async function members(params) {
+        checkArgs("userGroups.members({ collectionId, userGroupId, … })", arguments, false);
+        const { collectionId, userGroupId } = params, options = __rest(params, ["collectionId", "userGroupId"]);
         return request(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/users${listQuery(options)}`);
     }
     userGroups.members = members;
@@ -109,15 +124,19 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * await userGroups.addMember('coll_123', qc.id, { email: 'sam@example.com', name: 'Sam' })
+     * await userGroups.addMember(qc.id, { collectionId: 'coll_123', email: 'sam@example.com', name: 'Sam' })
      * ```
      */
-    async function addMember(collectionId, userGroupId, who) {
+    async function addMember(userGroupId, params) {
+        checkArgs("userGroups.addMember(userGroupId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, who = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/members`, who);
     }
     userGroups.addMember = addMember;
     /** Remove one person (admin). */
-    async function removeMember(collectionId, userGroupId, userId) {
+    async function removeMember(userGroupId, params) {
+        checkArgs("userGroups.removeMember(userGroupId, { collectionId, userId })", arguments, true);
+        const { collectionId, userId } = params;
         return del(`${base(collectionId)}/${encodeURIComponent(userGroupId)}/members/${encodeURIComponent(userId)}`);
     }
     userGroups.removeMember = removeMember;
@@ -131,14 +150,16 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * let page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
+     * let page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z' })
      * // page.items: [{ at, type: 'usergroup.member-added', actorId: 'uid_admin', data: { key: 'qc-controllers', userId: 'uid_1', … } }]
      * while (page.nextCursor) {
-     *   page = await userGroups.history('coll_123', { userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
+     *   page = await userGroups.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor })
      * }
      * ```
      */
-    async function history(collectionId, params = {}) {
+    async function history(named) {
+        checkArgs("userGroups.history({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const { userGroupId } = params, query = __rest(params, ["userGroupId"]);
         const path = userGroupId ? `${base(collectionId)}/${encodeURIComponent(userGroupId)}/history` : `${base(collectionId)}/history`;
         return request(`${path}${listQuery(query)}`);
@@ -150,12 +171,14 @@ export var userGroups;
      *
      * @example
      * ```typescript
-     * let page = await userGroups.ofUser('coll_123', 'uid_1')
+     * let page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1' })
      * page.items // [{ id, key, name }]
-     * while (page.nextCursor) page = await userGroups.ofUser('coll_123', 'uid_1', { cursor: page.nextCursor })
+     * while (page.nextCursor) page = await userGroups.ofUser({ collectionId: 'coll_123', userId: 'uid_1', cursor: page.nextCursor })
      * ```
      */
-    async function ofUser(collectionId, userId, options = {}) {
+    async function ofUser(params) {
+        checkArgs("userGroups.ofUser({ collectionId, userId, … })", arguments, false);
+        const { collectionId, userId } = params, options = __rest(params, ["collectionId", "userId"]);
         return request(`${base(collectionId)}/of/${encodeURIComponent(userId)}${listQuery(options)}`);
     }
     userGroups.ofUser = ofUser;

@@ -90,8 +90,12 @@ export declare namespace contacts {
     function publicUpsert(params: {
         collectionId: string;
     } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>;
-    function publicGetMine(collectionId: string): Promise<PublicGetMyContactResponse>;
-    function publicUpdateMine(collectionId: string, data: ContactPatch): Promise<PublicUpdateMyContactResponse>;
+    function publicGetMine(params: {
+        collectionId: string;
+    }): Promise<PublicGetMyContactResponse>;
+    function publicUpdateMine(params: {
+        collectionId: string;
+    } & ContactPatch): Promise<PublicUpdateMyContactResponse>;
     /**
      * Public: Get the contact schema for a collection.
      * GET /public/collection/:collectionId/contact/schema
@@ -109,7 +113,7 @@ export declare namespace contacts {
      * ```typescript
      * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
      *
-     * const schema = await contacts.publicGetSchema(collectionId)
+     * const schema = await contacts.publicGetSchema({ collectionId })
      *
      * for (const fieldId of schema.fieldOrder) {
      *   const property = schema.schema.properties[fieldId]
@@ -120,7 +124,9 @@ export declare namespace contacts {
      * }
      * ```
      */
-    function publicGetSchema(collectionId: string): Promise<ContactSchemaResponse>;
+    function publicGetSchema(params: {
+        collectionId: string;
+    }): Promise<ContactSchemaResponse>;
     function erase(contactId: string, params: {
         collectionId: string;
     }): Promise<ContactResponse>;

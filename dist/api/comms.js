@@ -1,5 +1,17 @@
 // src/api/comms.ts
 // Communications and notifications API for Smartlinks
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
+import { checkArgs } from "../args.js";
 import { post, request, patch } from "../http.js";
 /**
  * Communications namespace for sending notifications and managing user communications.
@@ -17,7 +29,9 @@ export var comms;
      * GET /public/collection/:collectionId/comm/push/vapidPublicKey
      * Note: Key may be global; path is collection-scoped for consistency.
      */
-    async function getPushVapidPublicKey(collectionId) {
+    async function getPushVapidPublicKey(params) {
+        checkArgs("comms.getPushVapidPublicKey({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/push/vapidPublicKey`;
         return request(path);
     }
@@ -26,7 +40,9 @@ export var comms;
      * Public: Register a Web Push subscription under unified comms.
      * POST /public/collection/:collectionId/comm/push/register
      */
-    async function registerPush(collectionId, body) {
+    async function registerPush(params) {
+        checkArgs("comms.registerPush({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/push/register`;
         return post(path, body);
     }
@@ -37,11 +53,13 @@ export var comms;
      * GET /admin/collection/:collectionId/comm.settings
      * Optional query: includeSecret=true to include unsub.secret in response.
      */
-    async function getSettings(collectionId, opts = {}) {
-        const params = new URLSearchParams();
+    async function getSettings(params) {
+        checkArgs("comms.getSettings({ collectionId, … })", arguments, false);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
+        const search = new URLSearchParams();
         if (opts.includeSecret)
-            params.set('includeSecret', 'true');
-        const qs = params.toString() ? `?${params.toString()}` : '';
+            search.set('includeSecret', 'true');
+        const qs = search.toString() ? `?${search.toString()}` : '';
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings${qs}`;
         return request(path);
     }
@@ -50,7 +68,9 @@ export var comms;
      * Admin: Patch comms settings for a collection.
      * PATCH /admin/collection/:collectionId/comm.settings
      */
-    async function updateSettings(collectionId, body) {
+    async function updateSettings(params) {
+        checkArgs("comms.updateSettings({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings`;
         return patch(path, body);
     }
@@ -59,7 +79,9 @@ export var comms;
      * Public: Fetch configured topics for a collection.
      * GET /public/collection/:collectionId/comm/topics
      */
-    async function getPublicTopics(collectionId) {
+    async function getPublicTopics(params) {
+        checkArgs("comms.getPublicTopics({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/topics`;
         return request(path);
     }
@@ -68,17 +90,19 @@ export var comms;
      * Public: Unsubscribe a contact from a category or channel.
      * GET /public/collection/:collectionId/comm/unsubscribe
      */
-    async function unsubscribe(collectionId, query) {
-        const params = new URLSearchParams();
+    async function unsubscribe(params) {
+        checkArgs("comms.unsubscribe({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
+        const search = new URLSearchParams();
         if (query.contactId)
-            params.set('contactId', query.contactId);
+            search.set('contactId', query.contactId);
         if (query.topic)
-            params.set('topic', query.topic);
+            search.set('topic', query.topic);
         if (query.channel)
-            params.set('channel', query.channel);
+            search.set('channel', query.channel);
         if (query.token)
-            params.set('token', query.token);
-        const qs = `?${params.toString()}`;
+            search.set('token', query.token);
+        const qs = `?${search.toString()}`;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/unsubscribe${qs}`;
         return request(path);
     }
@@ -91,7 +115,9 @@ export var comms;
      * Set comm settings `signup.confirmedUrl` to send people to your own page after confirming.
      * POST /public/collection/:collectionId/comm/signup
      */
-    async function signup(collectionId, body) {
+    async function signup(params) {
+        checkArgs("comms.signup({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/signup`;
         return post(path, body);
     }
@@ -100,7 +126,9 @@ export var comms;
      * Public: Upsert default consent for a contact.
      * POST /public/collection/:collectionId/comm/consent
      */
-    async function upsertConsent(collectionId, body) {
+    async function upsertConsent(params) {
+        checkArgs("comms.upsertConsent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/consent`;
         return post(path, body);
     }
@@ -109,7 +137,9 @@ export var comms;
      * Public: Upsert preferences for a specific subject (or default if subject omitted).
      * POST /public/collection/:collectionId/comm/preferences
      */
-    async function upsertPreferences(collectionId, body) {
+    async function upsertPreferences(params) {
+        checkArgs("comms.upsertPreferences({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/preferences`;
         return post(path, body);
     }
@@ -118,7 +148,9 @@ export var comms;
      * Public: Subscribe/unsubscribe contact to a subject.
      * POST /public/collection/:collectionId/comm/subscribe
      */
-    async function subscribe(collectionId, body) {
+    async function subscribe(params) {
+        checkArgs("comms.subscribe({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscribe`;
         return post(path, body);
     }
@@ -127,15 +159,17 @@ export var comms;
      * Public: Check subscription status for a subject.
      * GET /public/collection/:collectionId/comm/subscription/check
      */
-    async function checkSubscription(collectionId, query) {
-        const params = new URLSearchParams();
+    async function checkSubscription(params) {
+        checkArgs("comms.checkSubscription({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
+        const search = new URLSearchParams();
         if (query.contactId)
-            params.set('contactId', query.contactId);
-        params.set('subjectType', query.subjectType);
-        params.set('subjectId', query.subjectId);
+            search.set('contactId', query.contactId);
+        search.set('subjectType', query.subjectType);
+        search.set('subjectId', query.subjectId);
         if (query.productId)
-            params.set('productId', String(query.productId));
-        const qs = `?${params.toString()}`;
+            search.set('productId', String(query.productId));
+        const qs = `?${search.toString()}`;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscription/check${qs}`;
         return request(path);
     }
@@ -147,16 +181,18 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const { items: methods } = await comms.listMethods(collectionId, { type: 'email' })
+     * const { items: methods } = await comms.listMethods({ collectionId, type: 'email' })
      * ```
      */
-    async function listMethods(collectionId, query) {
-        const params = new URLSearchParams();
+    async function listMethods(params) {
+        checkArgs("comms.listMethods({ collectionId, … })", arguments, false);
+        const { collectionId } = params, query = __rest(params, ["collectionId"]);
+        const search = new URLSearchParams();
         if (query.contactId)
-            params.set('contactId', query.contactId);
+            search.set('contactId', query.contactId);
         if (query.type)
-            params.set('type', query.type);
-        const qs = `?${params.toString()}`;
+            search.set('type', query.type);
+        const qs = `?${search.toString()}`;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/methods${qs}`;
         return request(path);
     }
@@ -165,7 +201,9 @@ export var comms;
      * Public: Register email method for a contact.
      * POST /public/collection/:collectionId/comm/email/register
      */
-    async function registerEmail(collectionId, body) {
+    async function registerEmail(params) {
+        checkArgs("comms.registerEmail({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/email/register`;
         return post(path, body);
     }
@@ -174,7 +212,9 @@ export var comms;
      * Public: Register SMS method for a contact.
      * POST /public/collection/:collectionId/comm/sms/register
      */
-    async function registerSms(collectionId, body) {
+    async function registerSms(params) {
+        checkArgs("comms.registerSms({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/sms/register`;
         return post(path, body);
     }
@@ -183,7 +223,9 @@ export var comms;
      * Public: Resolve contacts for a subject with identity hints.
      * POST /public/collection/:collectionId/comm/subscriptions/resolve
      */
-    async function resolveSubscriptions(collectionId, body) {
+    async function resolveSubscriptions(params) {
+        checkArgs("comms.resolveSubscriptions({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/comm/subscriptions/resolve`;
         return post(path, body);
     }
@@ -196,12 +238,14 @@ export var comms;
      * @example
      * ```typescript
      * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-     * let page = await comms.queryByUser(collectionId, query)
+     * let page = await comms.queryByUser({ ...query, collectionId })
      * page.items // CommunicationEvent[]
-     * while (page.nextCursor) page = await comms.queryByUser(collectionId, { ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    async function queryByUser(collectionId, body = {}) {
+    async function queryByUser(params) {
+        checkArgs("comms.queryByUser({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`;
         return post(path, body);
     }
@@ -214,12 +258,14 @@ export var comms;
      * @example
      * ```typescript
      * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-     * let page = await comms.queryRecipientIds(collectionId, query)
+     * let page = await comms.queryRecipientIds({ ...query, collectionId })
      * page.items // the ids
-     * while (page.nextCursor) page = await comms.queryRecipientIds(collectionId, { ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    async function queryRecipientIds(collectionId, body) {
+    async function queryRecipientIds(params) {
+        checkArgs("comms.queryRecipientIds({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`;
         return post(path, body);
     }
@@ -231,10 +277,12 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const { items: ids } = await comms.queryRecipientsWithoutInteraction(collectionId, { broadcastId, interactionId: 'survey-done' })
+     * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
      * ```
      */
-    async function queryRecipientsWithoutInteraction(collectionId, body) {
+    async function queryRecipientsWithoutInteraction(params) {
+        checkArgs("comms.queryRecipientsWithoutInteraction({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`;
         return post(path, body);
     }
@@ -246,10 +294,12 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const { items } = await comms.queryRecipientsWithInteraction(collectionId, { broadcastId, interactionId: 'survey-done', includeOutcome: true })
+     * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
      * ```
      */
-    async function queryRecipientsWithInteraction(collectionId, body) {
+    async function queryRecipientsWithInteraction(params) {
+        checkArgs("comms.queryRecipientsWithInteraction({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`;
         return post(path, body);
     }
@@ -263,7 +313,8 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const result = await comms.sendTransactional(collectionId, {
+     * const result = await comms.sendTransactional({
+     *   collectionId,
      *   contactId:  'e4f2a1b0-...',
      *   templateId: 'warranty-update',
      *   channel:    'preferred',
@@ -279,7 +330,9 @@ export var comms;
      * }
      * ```
      */
-    async function sendTransactional(collectionId, body) {
+    async function sendTransactional(params) {
+        checkArgs("comms.sendTransactional({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const encodedCollectionId = encodeURIComponent(collectionId);
         const path = `/admin/collection/${encodedCollectionId}/comm/send`;
         try {
@@ -299,7 +352,9 @@ export var comms;
      * Logging: Append a single communication event.
      * POST /admin/collection/:collectionId/comm/log
      */
-    async function logCommunicationEvent(collectionId, body) {
+    async function logCommunicationEvent(params) {
+        checkArgs("comms.logCommunicationEvent({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`;
         return post(path, body);
     }
@@ -308,7 +363,9 @@ export var comms;
      * Logging: Append many communication events for a list of IDs.
      * POST /admin/collection/:collectionId/comm/log/bulk
      */
-    async function logBulkCommunicationEvents(collectionId, body) {
+    async function logBulkCommunicationEvents(params) {
+        checkArgs("comms.logBulkCommunicationEvents({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`;
         return post(path, body);
     }

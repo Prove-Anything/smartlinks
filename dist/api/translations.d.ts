@@ -7,7 +7,9 @@ export declare namespace translations {
     function hashText(text: string, options?: TranslationHashOptions): Promise<string>;
     function hashTexts(texts: string[], options?: TranslationHashOptions): Promise<string[]>;
     function normalizeText(text: string, options?: TranslationHashOptions): string;
-    function lookup(collectionId: string, body: TranslationLookupRequest): Promise<TranslationLookupResponse>;
+    function lookup(params: {
+        collectionId: string;
+    } & TranslationLookupRequest): Promise<TranslationLookupResponse>;
     /**
      * Hear when content is being translated for the first time, in this window or in any app frame
      * it embeds. Hosts use it to show a "translating this page" notice; apps never have to.
@@ -30,18 +32,26 @@ export declare namespace translations {
      *
      * @example
      * ```typescript
-     * let page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50 })
+     * let page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 })
      * page.items // TranslationRecord[]
      * while (page.nextCursor) {
-     *   page = await translations.list('coll_123', { targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
+     *   page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    function list(collectionId: string, params?: TranslationListParams): Promise<ListResult<TranslationRecord>>;
-    function get(collectionId: string, translationId: string): Promise<TranslationRecord>;
-    function update(collectionId: string, translationId: string, body: TranslationUpdateRequest): Promise<TranslationRecord>;
+    function list(named: {
+        collectionId: string;
+    } & TranslationListParams): Promise<ListResult<TranslationRecord>>;
+    function get(translationId: string, params: {
+        collectionId: string;
+    }): Promise<TranslationRecord>;
+    function update(translationId: string, params: {
+        collectionId: string;
+    } & TranslationUpdateRequest): Promise<TranslationRecord>;
     /** Admin: how many translations exist per language, and how many a person has edited. */
-    function summary(collectionId: string): Promise<{
+    function summary(params: {
+        collectionId: string;
+    }): Promise<{
         languages: Array<{
             language: string;
             total: number;
@@ -50,16 +60,25 @@ export declare namespace translations {
         }>;
     }>;
     /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
-    function places(collectionId: string, targetLanguage: string, options?: ListOptions): Promise<ListResult<{
+    function places(params: {
+        collectionId: string;
+        targetLanguage: string;
+    } & ListOptions): Promise<ListResult<{
         contextKey: string;
         total: number;
         edited: number;
     }>>;
     /** Admin: undo a person's edit with a fresh machine translation. */
-    function reset(collectionId: string, translationId: string): Promise<TranslationRecord>;
+    function reset(translationId: string, params: {
+        collectionId: string;
+    }): Promise<TranslationRecord>;
     /** Admin: the site's translation rules (brief, notes per language, required terms). */
-    function rules(collectionId: string): Promise<TranslationRules>;
+    function rules(params: {
+        collectionId: string;
+    }): Promise<TranslationRules>;
     /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-    function setRules(collectionId: string, body: Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>): Promise<TranslationRules>;
+    function setRules(params: {
+        collectionId: string;
+    } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>)): Promise<TranslationRules>;
     function clearLocalCache(collectionId?: string): Promise<void>;
 }

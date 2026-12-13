@@ -12,19 +12,29 @@ export declare namespace address {
      * Resolves null when the app has no page on that collection (not installed, or a connector).
      *
      * @example
-     * const link = await SL.address.page(collectionId, appId)
+     * const link = await SL.address.page(appId, { collectionId })
      * window.open(`${link?.url ?? fallback}#/play`, '_blank')
      */
-    function page(collectionId: string, appId: string): Promise<AppPageLink | null>;
+    function page(appId: string, params: {
+        collectionId: string;
+    }): Promise<AppPageLink | null>;
     /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
-    function get(collectionId: string): Promise<AddressResponse>;
+    function get(params: {
+        collectionId: string;
+    }): Promise<AddressResponse>;
     /** Is this name free? (lower-case letters, numbers and hyphens) */
-    function checkName(collectionId: string, name: string): Promise<AddressNameAvailability>;
+    function checkName(params: {
+        collectionId: string;
+        name: string;
+    }): Promise<AddressNameAvailability>;
     /**
      * Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
      * @throws ErrorResponse 400 BAD_NAME, 409 NAME_TAKEN
      */
-    function setName(collectionId: string, name: string): Promise<{
+    function setName(params: {
+        collectionId: string;
+        name: string;
+    }): Promise<{
         name: string;
         host: string;
     }>;
@@ -33,14 +43,18 @@ export declare namespace address {
      * together. A website must be installed and live; a redirect must be https and not one of its own addresses.
      * @throws ErrorResponse 400 BAD_FRONT | BAD_URL | REDIRECT_LOOP, 404 APP_NOT_INSTALLED, 409 PRODUCTION_ONLY | NOT_A_WEBSITE
      */
-    function setFront(collectionId: string, front: AddressFront): Promise<{
+    function setFront(params: {
+        collectionId: string;
+    } & AddressFront): Promise<{
         front: AddressFront;
     }>;
     /**
      * Rename an app's page (old names keep redirecting) and/or show it on the holding page.
      * @throws ErrorResponse 400 PAGE_NAME_INVALID, 404 APP_NOT_INSTALLED, 409 PAGE_NAME_TAKEN
      */
-    function setPage(collectionId: string, appId: string, change: {
+    function setPage(appId: string, params: {
+        collectionId: string;
+    } & {
         name?: string;
         listed?: boolean;
     }): Promise<{

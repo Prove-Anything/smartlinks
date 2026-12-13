@@ -19,7 +19,10 @@ export declare namespace auth {
      * Login with email and password.
      * Sets the bearerToken for subsequent API calls.
      */
-    function login(email: string, password: string): Promise<LoginResponse>;
+    function login(params: {
+        email: string;
+        password: string;
+    }): Promise<LoginResponse>;
     /**
      * Logout (clears bearerToken for future API calls).
      */
@@ -33,12 +36,17 @@ export declare namespace auth {
      * Requests an admin JWT for the current user and a specific collection
      * Returns JWT if valid.
      */
-    function requestAdminJWT(collectionId: string): Promise<string>;
+    function requestAdminJWT(params: {
+        collectionId: string;
+    }): Promise<string>;
     /**
      * Requests a JWT for the current user and a specific collection/product/proof
      * Validates if the user has access to the resource, and returns a JWT
      */
-    function requestPublicJWT(collectionId: string, productId: string, proofId: string): Promise<string>;
+    function requestPublicJWT(proofId: string, params: {
+        collectionId: string;
+        productId: string;
+    }): Promise<string>;
     /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */

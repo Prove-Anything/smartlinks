@@ -10,7 +10,9 @@ export declare namespace locations {
      * Admin: Create a collection-scoped location
      * POST /admin/collection/:collectionId/location
      */
-    function create(collectionId: string, params: LocationPayload): Promise<Location>;
+    function create(named: {
+        collectionId: string;
+    } & LocationPayload): Promise<Location>;
     /**
      * Admin: Search locations to pick during setup (combines collection + global). `q` is the search
      * text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's
@@ -19,12 +21,15 @@ export declare namespace locations {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await locations.search('coll_123', {
+     * const { items, nextCursor } = await locations.search({
+     *   collectionId: 'coll_123',
      *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
      * })
      * ```
      */
-    function search(collectionId: string, query?: LocationSearchQuery): Promise<ListResult<Location>>;
+    function search(params: {
+        collectionId: string;
+    } & LocationSearchQuery): Promise<ListResult<Location>>;
     /**
      * Public: Fetch a global location by ID
      * GET /public/location/:locationId
@@ -34,5 +39,7 @@ export declare namespace locations {
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId
      */
-    function getPublicForCollection(collectionId: string, locationId: string): Promise<Location>;
+    function getPublicForCollection(locationId: string, params: {
+        collectionId: string;
+    }): Promise<Location>;
 }

@@ -371,14 +371,16 @@ export var orders;
      * @example
      * ```typescript
      * // Get order counts by status
-     * const statusReport = await orders.reports('coll_123', {
+     * const statusReport = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByStatus: true
      * })
      * console.log(statusReport.ordersByStatus)
      * // { pending: 45, shipped: 123, completed: 789 }
      *
      * // Get comprehensive analytics
-     * const fullReport = await orders.reports('coll_123', {
+     * const fullReport = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByStatus: true,
      *   groupByProduct: true,
      *   includeItemStats: true,
@@ -387,13 +389,16 @@ export var orders;
      * console.log(fullReport.itemStats?.avgItemsPerOrder)
      *
      * // Get top 10 customers by order count
-     * const topCustomers = await orders.reports('coll_123', {
+     * const topCustomers = await orders.reports({
+     *   collectionId: 'coll_123',
      *   groupByCustomer: true,
      *   topN: 10
      * })
      * ```
      */
-    async function reports(collectionId, params) {
+    async function reports(named) {
+        checkArgs("orders.reports({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const queryParams = new URLSearchParams();
         if (params === null || params === void 0 ? void 0 : params.groupByStatus)
             queryParams.append('groupByStatus', 'true');
@@ -543,7 +548,8 @@ export var orders;
      *
      * @example
      * ```typescript
-     * const bulk = await orders.getBulkAnalytics('coll_123', {
+     * const bulk = await orders.getBulkAnalytics({
+     *   collectionId: 'coll_123',
      *   orderIds: ['order_1', 'order_2', 'order_3'],
      *   from: '2026-01-01T00:00:00Z'
      * })
@@ -555,7 +561,9 @@ export var orders;
      * })
      * ```
      */
-    async function getBulkAnalytics(collectionId, data) {
+    async function getBulkAnalytics(params) {
+        checkArgs("orders.getBulkAnalytics({ collectionId, … })", arguments, false);
+        const { collectionId } = params, data = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/bulk`;
         return post(path, data);
     }
@@ -572,7 +580,7 @@ export var orders;
      * @example
      * ```typescript
      * // Get all-time collection summary
-     * const summary = await orders.getCollectionSummary('coll_123')
+     * const summary = await orders.getCollectionSummary({ collectionId: 'coll_123' })
      *
      * console.log(`Admin activity count: ${summary.adminActivity.count}`)
      * console.log('Scans by day:')
@@ -581,13 +589,16 @@ export var orders;
      * })
      *
      * // Get summary for last 30 days
-     * const recentSummary = await orders.getCollectionSummary('coll_123', {
+     * const recentSummary = await orders.getCollectionSummary({
+     *   collectionId: 'coll_123',
      *   from: '2026-01-08T00:00:00Z',
      *   to: '2026-02-08T00:00:00Z'
      * })
      * ```
      */
-    async function getCollectionSummary(collectionId, params) {
+    async function getCollectionSummary(named) {
+        checkArgs("orders.getCollectionSummary({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/analytics/summary`;
         return post(path, params || {});
     }

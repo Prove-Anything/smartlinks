@@ -7,7 +7,7 @@
 // qualified e-seal, on the EU's site) and adds a Service Account holding SmartLinks' public key. From then on
 // SmartLinks registers for it:
 //
-// To try it all before the brand is verified with the EU: dpp.registry.enrolPractice(collectionId), then use 'practice'
+// To try it all before the brand is verified with the EU: dpp.registry.enrolPractice({ collectionId }), then use 'practice'
 // wherever 'acc' appears below (the SmartLinks practice registry — never the EU).
 //
 //   1. dpp.registry.makeKey(collectionId, 'acc')            → show registry.publicPem to upload to the Service Account
@@ -20,6 +20,7 @@
 // anyone, and the restricted views only to the EU registry for that brand.
 //
 // Endpoints: /admin/collection/:collectionId/dpp/…  and  /public/dpp/:collectionId/:passportId
+import { checkArgs } from "../args.js";
 import { request, post, put } from "../http.js";
 import { listQuery } from "../list.js";
 function enc(v) { return encodeURIComponent(v); }
@@ -41,11 +42,13 @@ export var dpp;
      *
      * @example
      * ```typescript
-     * const { items } = await dpp.groups(collectionId)
+     * const { items } = await dpp.groups({ collectionId })
      * items.map(g => g.productGroup) // ["BATTERIES", …]
      * ```
      */
-    async function groups(collectionId) {
+    async function groups(params) {
+        checkArgs("dpp.groups({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`${base(collectionId)}/groups`);
     }
     dpp.groups = groups;
@@ -111,7 +114,9 @@ export var dpp;
          * to try publishing and registering before the brand is verified with the EU. Never the EU: label it as practice
          * wherever it's shown. POST /dpp/registry/practice/enrol
          */
-        async function enrolPractice(collectionId) {
+        async function enrolPractice(params) {
+            checkArgs("dpp.registry.enrolPractice({ collectionId })", arguments, false);
+            const { collectionId } = params;
             return post(`${base(collectionId)}/registry/practice/enrol`, {});
         }
         registry.enrolPractice = enrolPractice;

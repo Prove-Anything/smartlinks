@@ -253,14 +253,15 @@ masked hints + metadata) and delete — but a value never comes back over the AP
 import { secrets, integrations } from '@proveanything/smartlinks'
 
 // 1. Store the destination credential — keep the returned ref.
-const { ref } = await secrets.create(collectionId, {
+const { ref } = await secrets.create({
+  collectionId,
   name: 'Acme API key',
   purpose: 'integration',
   value: 'sk_live_…',           // sent once; never retrievable
 })
 
 // list shows refs + masked hints only (safe to render)
-const { items: list } = await secrets.list(collectionId)
+const { items: list } = await secrets.list({ collectionId })
 // → [{ ref, name: 'Acme API key', hint: '…live_1a2b', purpose, createdAt, ... }]
 ```
 
@@ -317,8 +318,8 @@ admin API fires the flow automatically — no manual run needed.
 | `integrations.updateFlow(id, { collectionId, ...input })` | `PUT /integrations/flows/:id` |
 | `integrations.removeFlow(id, { collectionId })` | `DELETE /integrations/flows/:id` |
 | `integrations.runFlow(id, { collectionId, ...opts })` | `POST /integrations/flows/:id/run` |
-| `secrets.list(collectionId, query?)` | `GET /secrets` |
-| `secrets.create(collectionId, input)` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.setValue`, see server-functions.md) |
-| `secrets.get(collectionId, ref)` | `GET /secrets/:ref` |
-| `secrets.rotate(collectionId, ref, input)` | `PUT /secrets/:ref` |
-| `secrets.remove(collectionId, ref)` | `DELETE /secrets/:ref` |
+| `secrets.list({ collectionId, ...query })` | `GET /secrets` |
+| `secrets.create({ collectionId, ...input })` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.setValue`, see server-functions.md) |
+| `secrets.get(ref, { collectionId })` | `GET /secrets/:ref` |
+| `secrets.rotate(ref, { collectionId, ...input })` | `PUT /secrets/:ref` |
+| `secrets.remove(ref, { collectionId })` | `DELETE /secrets/:ref` |

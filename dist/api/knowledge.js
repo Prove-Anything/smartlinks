@@ -29,11 +29,14 @@ import { listQuery } from "../list.js";
  * ```typescript
  * await knowledge.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Product manuals', visibility: 'public' })
  * const src = await knowledge.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
- * await knowledge.upsertDocuments(src.id, {
- *   collectionId: 'coll_123',
- *   documents: [
- *     { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
- *   ],
+ * await knowledge.upsertDocuments({
+ *   collectionId: src.id,
+ *   sourceId: {
+ *     collectionId: 'coll_123',
+ *     documents: [
+ *       { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
+ *     ],
+ *   },
  * })
  * const { items } = await knowledge.publicSearch({ collectionId: 'coll_123', q: 'how do I descale', filters: { productId: 'p1' } })
  * ```
@@ -129,9 +132,9 @@ export var knowledge;
     }
     knowledge.reindex = reindex;
     /** Push documents into a `documents` source; the same `ref` replaces its earlier version. Up to 500 at a time (admin). */
-    async function upsertDocuments(sourceId, params) {
-        checkArgs("knowledge.upsertDocuments(sourceId, { collectionId, documents })", arguments, true);
-        const { collectionId, documents } = params;
+    async function upsertDocuments(params) {
+        checkArgs("knowledge.upsertDocuments({ collectionId, sourceId, documents })", arguments, false);
+        const { collectionId, sourceId, documents } = params;
         return post(`${adm(collectionId)}/sources/${enc(sourceId)}/documents`, { documents });
     }
     knowledge.upsertDocuments = upsertDocuments;

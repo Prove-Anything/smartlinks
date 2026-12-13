@@ -18,11 +18,14 @@ import type { Deleted } from "../types/common.js";
  * ```typescript
  * await knowledge.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Product manuals', visibility: 'public' })
  * const src = await knowledge.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
- * await knowledge.upsertDocuments(src.id, {
- *   collectionId: 'coll_123',
- *   documents: [
- *     { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
- *   ],
+ * await knowledge.upsertDocuments({
+ *   collectionId: src.id,
+ *   sourceId: {
+ *     collectionId: 'coll_123',
+ *     documents: [
+ *       { ref: 'kettle', title: 'Kettle manual', body: '## Descaling\n\nDescale monthly…', meta: { productId: 'p1' } },
+ *     ],
+ *   },
  * })
  * const { items } = await knowledge.publicSearch({ collectionId: 'coll_123', q: 'how do I descale', filters: { productId: 'p1' } })
  * ```
@@ -89,8 +92,9 @@ export declare namespace knowledge {
         queued: boolean;
     }>;
     /** Push documents into a `documents` source; the same `ref` replaces its earlier version. Up to 500 at a time (admin). */
-    function upsertDocuments(sourceId: string, params: {
+    function upsertDocuments(params: {
         collectionId: string;
+        sourceId: string;
         documents: KnowledgeDocument[];
     }): Promise<{
         documents: number;

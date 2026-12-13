@@ -33,17 +33,20 @@ await knowledge.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Pro
 
 // Documents your app pushes. The same ref replaces its earlier version.
 const src = await knowledge.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
-await knowledge.upsertDocuments(src.id, {
-  collectionId: 'coll_123',
-  documents: [
-    {
-      ref: 'kettle-k200',
-      title: 'K200 kettle manual',
-      body: '## Descaling\n\nDescale every month with citric acid…',
-      url: 'https://brand.example/manuals/k200',
-      meta: { productId: 'prod_k200' },
-    },
-  ],
+await knowledge.upsertDocuments({
+  collectionId: src.id,
+  sourceId: {
+    collectionId: 'coll_123',
+    documents: [
+      {
+        ref: 'kettle-k200',
+        title: 'K200 kettle manual',
+        body: '## Descaling\n\nDescale every month with citric acid…',
+        url: 'https://brand.example/manuals/k200',
+        meta: { productId: 'prod_k200' },
+      },
+    ],
+  },
 })
 
 // Or a page / a Markdown feed, re-read every 24 hours

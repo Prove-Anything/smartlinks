@@ -10,5 +10,8 @@ export declare namespace qr {
      * @param code - The actual code to look up
      * @returns Mapping with optional `collectionId`, `productId`, `proofId` and the `code`
      */
-    function resolveShortCode(shortId: string, code: string): Promise<QrShortCodeLookupResponse>;
+    function resolveShortCode(params: {
+        shortId: string;
+        code: string;
+    }): Promise<QrShortCodeLookupResponse>;
 }

@@ -159,7 +159,9 @@ export declare namespace integrations {
      * Every flow at a glance: paused?, running?, last 24h, backlog. GET /integrations/health
      * The flows are in `items` (always whole: no `limit` or `cursor`), with `summary` beside them.
      */
-    function getHealth(collectionId: string): Promise<IntegrationHealth>;
+    function getHealth(params: {
+        collectionId: string;
+    }): Promise<IntegrationHealth>;
     /** One flow's health. GET /integrations/flows/:id/health */
     function getFlowHealth(flowId: string, params: {
         collectionId: string;

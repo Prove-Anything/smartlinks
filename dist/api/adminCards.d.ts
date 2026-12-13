@@ -10,12 +10,19 @@ export declare namespace adminCards {
      *
      * @example
      * ```typescript
-     * const { items: cards, hidden, layout } = await adminCards.list(collectionId)
+     * const { items: cards, hidden, layout } = await adminCards.list({ collectionId })
      * ```
      */
-    function list(collectionId: string): Promise<AdminCardsResponse>;
+    function list(params: {
+        collectionId: string;
+    }): Promise<AdminCardsResponse>;
     /** Recompute one card now (the card's "refresh" button). Rate-limited per card. */
-    function refresh(collectionId: string, appId: string, cardId: string): Promise<AdminCard>;
+    function refresh(cardId: string, params: {
+        collectionId: string;
+        appId: string;
+    }): Promise<AdminCard>;
     /** Save the collection's dashboard layout (order, sizes, hidden cards) — every admin sees it. */
-    function setLayout(collectionId: string, layout: StudioHomeLayout): Promise<StudioHomeLayout>;
+    function setLayout(params: {
+        collectionId: string;
+    } & StudioHomeLayout): Promise<StudioHomeLayout>;
 }

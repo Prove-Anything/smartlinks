@@ -160,6 +160,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection:
     post:
       tags:
@@ -1776,16 +1783,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -1813,41 +1810,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
       responses:
         200:
           description: Success
@@ -1875,16 +1837,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -1912,41 +1864,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -1972,21 +1889,6 @@ paths:
         - name: collectionId
           in: path
           required: true
-          schema:
-            type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
           schema:
             type: string
       responses:
@@ -3043,8 +2945,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/CommsSettingsPatchBody"
   /admin/collection/{collectionId}/comm/log:
     post:
       tags:
@@ -3110,8 +3011,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/LogBulkCommunicationEventsBody"
   /admin/collection/{collectionId}/comm/query/by-user:
     post:
       tags:
@@ -3980,11 +3880,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: includeDeleted
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -6300,66 +6195,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: groupByStatus
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: groupByCollection
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: groupByCustomer
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: groupByDate
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: groupByItemType
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: groupByProduct
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: includeItemStats
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: includeCount
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: topN
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: status
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: createdAfter
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: createdBefore
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -6651,8 +6486,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/PlaceMoveItem"
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/getSN:
     get:
       tags:
@@ -7826,6 +7660,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/segments/{id}/recipients:
     get:
       tags:
@@ -7880,31 +7721,6 @@ paths:
         - name: collectionId
           in: path
           required: true
-          schema:
-            type: string
-        - name: productId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: variantId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: batchId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: refType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: refId
-          in: query
-          required: false
           schema:
             type: string
       responses:
@@ -7998,21 +7814,6 @@ paths:
         - name: collectionId
           in: path
           required: true
-          schema:
-            type: string
-        - name: refType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: refId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: embed
-          in: query
-          required: false
           schema:
             type: string
       responses:
@@ -8517,6 +8318,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/updateUserAccess:
     post:
       tags:
@@ -10414,6 +10222,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /public/auth/register:
     post:
       tags:
@@ -10462,6 +10277,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /public/auth/verify:
     post:
       tags:
@@ -11126,16 +10948,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -11162,41 +10974,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
       responses:
         200:
           description: Success
@@ -11223,16 +11000,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -11259,41 +11026,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -11376,8 +11108,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/RegisterEmailMethodRequest"
   /public/collection/{collectionId}/comm/methods:
     get:
       tags:
@@ -11400,7 +11131,7 @@ paths:
           in: query
           required: false
           schema:
-            type: string
+            $ref: "#/components/schemas/BroadcastChannel"
       responses:
         200:
           description: Success
@@ -11447,8 +11178,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/RegisterPushMethodRequest"
   /public/collection/{collectionId}/comm/push/vapidPublicKey:
     get:
       tags:
@@ -11508,8 +11238,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/CommsSignupRequest"
   /public/collection/{collectionId}/comm/sms/register:
     post:
       tags:
@@ -11542,8 +11271,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/RegisterSmsMethodRequest"
   /public/collection/{collectionId}/comm/subscribe:
     post:
       tags:
@@ -11576,8 +11304,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/CommsSubscribeRequest"
   /public/collection/{collectionId}/comm/subscription/check:
     get:
       tags:
@@ -11600,7 +11327,7 @@ paths:
           in: query
           required: false
           schema:
-            type: string
+            $ref: "#/components/schemas/SubjectType"
         - name: subjectId
           in: query
           required: false
@@ -11657,8 +11384,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/SubscriptionsResolveRequest"
   /public/collection/{collectionId}/comm/topics:
     get:
       tags:
@@ -11713,7 +11439,7 @@ paths:
           in: query
           required: false
           schema:
-            type: string
+            $ref: "#/components/schemas/BroadcastChannel"
         - name: token
           in: query
           required: false
@@ -12339,7 +12065,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PublicInteractionsByUserRequest"
+              type: object
+              additionalProperties: true
   /public/collection/{collectionId}/interactions/counts-by-outcome:
     post:
       tags:
@@ -12373,7 +12100,8 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PublicInteractionsCountsByOutcomeRequest"
+              type: object
+              additionalProperties: true
   /public/collection/{collectionId}/interactions/submit:
     post:
       tags:
@@ -13262,21 +12990,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: refType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: refId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: embed
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -13332,16 +13045,6 @@ paths:
         - name: collectionId
           in: path
           required: true
-          schema:
-            type: string
-        - name: tagIds
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: embed
-          in: query
-          required: false
           schema:
             type: string
       responses:
@@ -19473,6 +19176,17 @@ components:
     ServerFunctionBookings:
       type: object
       properties:
+        from:
+          type: string
+          enum:
+            - "15m"
+            - "1h"
+            - day
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
         slots:
           type: object
           additionalProperties: true
@@ -19480,6 +19194,8 @@ components:
           type: object
           additionalProperties: true
       required:
+        - from
+        - rows
         - slots
         - blocks
     AppHistoryEvent:
@@ -19620,9 +19336,6 @@ components:
         ai:
           $ref: "#/components/schemas/ServerFunctionAi"
         products: {}
-        attestations: {}
-        appData:
-          $ref: "#/components/schemas/AppDataHandle"
       required:
         - workOrders
         - stock
@@ -19644,8 +19357,6 @@ components:
         - assets
         - ai
         - products
-        - attestations
-        - appData
     ServerFunctionAsset:
       type: object
       properties:
@@ -36521,16 +36232,6 @@ components:
       required:
         - collectionId
         - title
-        - access
-    AddServiceAccountToCollectionInput:
-      type: object
-      properties:
-        collectionId:
-          type: string
-        access:
-          $ref: "#/components/schemas/ServiceAccountAccess"
-      required:
-        - collectionId
         - access
     ServiceAccountList:
       type: object

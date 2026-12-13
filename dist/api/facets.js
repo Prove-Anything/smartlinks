@@ -164,10 +164,12 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items } = await facets.namespaces('coll_123') // items: string[]
+     * const { items } = await facets.namespaces({ collectionId: 'coll_123' }) // items: string[]
      * ```
      */
-    async function namespaces(collectionId) {
+    async function namespaces(params) {
+        checkArgs("facets.namespaces({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/namespaces`;
         return request(path);
     }
@@ -246,10 +248,12 @@ export var facets;
      *
      * @example
      * ```typescript
-     * const { items } = await facets.publicNamespaces('coll_123') // items: string[]
+     * const { items } = await facets.publicNamespaces({ collectionId: 'coll_123' }) // items: string[]
      * ```
      */
-    async function publicNamespaces(collectionId) {
+    async function publicNamespaces(params) {
+        checkArgs("facets.publicNamespaces({ collectionId })", arguments, false);
+        const { collectionId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/namespaces`;
         return request(path);
     }

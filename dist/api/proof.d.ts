@@ -287,9 +287,10 @@ export declare namespace proofs {
      * response. Embed it in a share link and hand recipients {@link redeemGrant} /
      * {@link setGrantToken}.
      */
-    function createGrant(proofId: string, params: {
+    function createGrant(params: {
         collectionId: string;
         productId: string;
+        proofId: string;
     } & CreateGrantOptions): Promise<ProofGrant>;
     /**
      * List the active + past grants on a proof (owner / collection admin only), a page at a time.

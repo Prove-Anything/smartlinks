@@ -9,6 +9,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
+import { checkArgs } from "../args.js";
 import { post, getBaseURL, getApiHeaders } from "../http.js";
 const analyticsBrowserState = {
     config: {
@@ -487,18 +488,25 @@ export var analytics;
     (function (admin) {
         async function classicBreakdown(collectionId, body, config) {
             const { metric = 'count', limit = 10, source = 'events', eventType } = body, rest = __rest(body, ["metric", "limit", "source", "eventType"]);
-            return breakdown(collectionId, Object.assign({ source, dimension: config.dimension, metadataKey: config.metadataKey, metric,
+            return breakdown(Object.assign({ collectionId,
+                source, dimension: config.dimension, metadataKey: config.metadataKey, metric,
                 limit, eventType: eventType !== null && eventType !== void 0 ? eventType : config.defaultEventType }, rest));
         }
-        async function summary(collectionId, body) {
+        async function summary(params) {
+            checkArgs("analytics.admin.summary({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/summary`, body);
         }
         admin.summary = summary;
-        async function timeseries(collectionId, body) {
+        async function timeseries(params) {
+            checkArgs("analytics.admin.timeseries({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/timeseries`, body);
         }
         admin.timeseries = timeseries;
-        async function breakdown(collectionId, body) {
+        async function breakdown(params) {
+            checkArgs("analytics.admin.breakdown({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/breakdown`, body);
         }
         admin.breakdown = breakdown;
@@ -510,49 +518,69 @@ export var analytics;
          * @example
          * ```typescript
          * const query = { source: 'events' as const, eventType: 'page_view', from: '2026-11-01T00:00:00Z', limit: 100 }
-         * let page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }] })
+         * let page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }] })
          * while (page.nextCursor) {
-         *   page = await analytics.admin.events(collectionId, { ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
+         *   page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor })
          * }
          * ```
          */
-        async function events(collectionId, body) {
+        async function events(params) {
+            checkArgs("analytics.admin.events({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/events`, body);
         }
         admin.events = events;
-        async function web(collectionId, body = {}) {
+        async function web(params) {
+            checkArgs("analytics.admin.web({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/web`, body);
         }
         admin.web = web;
-        async function clicks(collectionId, body = {}) {
+        async function clicks(params) {
+            checkArgs("analytics.admin.clicks({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/clicks`, body);
         }
         admin.clicks = clicks;
-        async function tagScans(collectionId, body = {}) {
+        async function tagScans(params) {
+            checkArgs("analytics.admin.tagScans({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tag-scans`, body);
         }
         admin.tagScans = tagScans;
-        async function products(collectionId, body = {}) {
+        async function products(params) {
+            checkArgs("analytics.admin.products({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/products`, body);
         }
         admin.products = products;
-        async function qrCodes(collectionId, body = {}) {
+        async function qrCodes(params) {
+            checkArgs("analytics.admin.qrCodes({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/qr-codes`, body);
         }
         admin.qrCodes = qrCodes;
-        async function tags(collectionId, body = {}) {
+        async function tags(params) {
+            checkArgs("analytics.admin.tags({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tags`, body);
         }
         admin.tags = tags;
-        async function weekly(collectionId, body = {}) {
+        async function weekly(params) {
+            checkArgs("analytics.admin.weekly({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/weekly`, body);
         }
         admin.weekly = weekly;
-        async function country(collectionId, body = {}) {
+        async function country(params) {
+            checkArgs("analytics.admin.country({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/country`, body);
         }
         admin.country = country;
-        async function topPages(collectionId, body = {}) {
+        async function topPages(params) {
+            checkArgs("analytics.admin.topPages({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return classicBreakdown(collectionId, body, {
                 dimension: 'metadata',
                 metadataKey: 'pagePath',
@@ -560,7 +588,9 @@ export var analytics;
             });
         }
         admin.topPages = topPages;
-        async function topReferrers(collectionId, body = {}) {
+        async function topReferrers(params) {
+            checkArgs("analytics.admin.topReferrers({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return classicBreakdown(collectionId, body, {
                 dimension: 'metadata',
                 metadataKey: 'referrerHost',
@@ -568,7 +598,9 @@ export var analytics;
             });
         }
         admin.topReferrers = topReferrers;
-        async function topCampaigns(collectionId, body = {}) {
+        async function topCampaigns(params) {
+            checkArgs("analytics.admin.topCampaigns({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return classicBreakdown(collectionId, body, {
                 dimension: 'metadata',
                 metadataKey: 'utmCampaign',
@@ -576,7 +608,9 @@ export var analytics;
             });
         }
         admin.topCampaigns = topCampaigns;
-        async function topSources(collectionId, body = {}) {
+        async function topSources(params) {
+            checkArgs("analytics.admin.topSources({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return classicBreakdown(collectionId, body, {
                 dimension: 'metadata',
                 metadataKey: 'utmSource',
@@ -584,7 +618,9 @@ export var analytics;
             });
         }
         admin.topSources = topSources;
-        async function topDestinations(collectionId, body = {}) {
+        async function topDestinations(params) {
+            checkArgs("analytics.admin.topDestinations({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return classicBreakdown(collectionId, body, {
                 dimension: 'metadata',
                 metadataKey: 'destinationDomain',

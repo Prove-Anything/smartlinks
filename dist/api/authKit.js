@@ -708,7 +708,9 @@ export var authKit;
      * Setting up sign-in (admin) — everything an assistant needs; see docs/auth-kit.md "Setting up sign-in"
      * =================================== */
     /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
-    async function schema(collectionId) {
+    async function schema(params) {
+        checkArgs("authKit.schema({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/schema`);
     }
     authKit.schema = schema;
@@ -719,7 +721,9 @@ export var authKit;
      * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
      * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
      */
-    async function setup(collectionId, body = {}) {
+    async function setup(params) {
+        checkArgs("authKit.setup({ collectionId, … })", arguments, false);
+        const { collectionId } = params, body = __rest(params, ["collectionId"]);
         return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/setup`, body);
     }
     authKit.setup = setup;

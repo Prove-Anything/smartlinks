@@ -15,35 +15,47 @@ export declare namespace comms {
      * GET /public/collection/:collectionId/comm/push/vapidPublicKey
      * Note: Key may be global; path is collection-scoped for consistency.
      */
-    function getPushVapidPublicKey(collectionId: string): Promise<import("../types/comms.js").PushVapidResponse>;
+    function getPushVapidPublicKey(params: {
+        collectionId: string;
+    }): Promise<import("../types/comms.js").PushVapidResponse>;
     /**
      * Public: Register a Web Push subscription under unified comms.
      * POST /public/collection/:collectionId/comm/push/register
      */
-    function registerPush(collectionId: string, body: import("../types/comms.js").RegisterPushMethodRequest): Promise<import("../types/comms.js").PushSubscribeResponse>;
+    function registerPush(params: {
+        collectionId: string;
+    } & import("../types/comms.js").RegisterPushMethodRequest): Promise<import("../types/comms.js").PushSubscribeResponse>;
     /**
      * Admin: Get current comms settings for a collection.
      * GET /admin/collection/:collectionId/comm.settings
      * Optional query: includeSecret=true to include unsub.secret in response.
      */
-    function getSettings(collectionId: string, opts?: {
+    function getSettings(params: {
+        collectionId: string;
+    } & {
         includeSecret?: boolean;
     }): Promise<import("../types/comms.js").CommsSettingsGetResponse>;
     /**
      * Admin: Patch comms settings for a collection.
      * PATCH /admin/collection/:collectionId/comm.settings
      */
-    function updateSettings(collectionId: string, body: import("../types/comms.js").CommsSettingsPatchBody): Promise<import("../types/comms.js").CommsSettingsGetResponse>;
+    function updateSettings(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsSettingsPatchBody): Promise<import("../types/comms.js").CommsSettingsGetResponse>;
     /**
      * Public: Fetch configured topics for a collection.
      * GET /public/collection/:collectionId/comm/topics
      */
-    function getPublicTopics(collectionId: string): Promise<import("../types/comms.js").CommsPublicTopicsResponse>;
+    function getPublicTopics(params: {
+        collectionId: string;
+    }): Promise<import("../types/comms.js").CommsPublicTopicsResponse>;
     /**
      * Public: Unsubscribe a contact from a category or channel.
      * GET /public/collection/:collectionId/comm/unsubscribe
      */
-    function unsubscribe(collectionId: string, query: import("../types/comms.js").UnsubscribeQuery): Promise<import("../types/comms.js").UnsubscribeResponse>;
+    function unsubscribe(params: {
+        collectionId: string;
+    } & import("../types/comms.js").UnsubscribeQuery): Promise<import("../types/comms.js").UnsubscribeResponse>;
     /**
      * Public: sign an email address up for topics (a newsletter, updates) — works signed out.
      * Double opt-in: nothing is consented until the address's owner clicks the confirmation link
@@ -52,31 +64,41 @@ export declare namespace comms {
      * Set comm settings `signup.confirmedUrl` to send people to your own page after confirming.
      * POST /public/collection/:collectionId/comm/signup
      */
-    function signup(collectionId: string, body: import("../types/comms.js").CommsSignupRequest): Promise<import("../types/comms.js").CommsSignupResponse>;
+    function signup(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsSignupRequest): Promise<import("../types/comms.js").CommsSignupResponse>;
     /**
      * Public: Upsert default consent for a contact.
      * POST /public/collection/:collectionId/comm/consent
      */
-    function upsertConsent(collectionId: string, body: import("../types/comms.js").CommsConsentUpsertRequest): Promise<{
+    function upsertConsent(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsConsentUpsertRequest): Promise<{
         ok: true;
     }>;
     /**
      * Public: Upsert preferences for a specific subject (or default if subject omitted).
      * POST /public/collection/:collectionId/comm/preferences
      */
-    function upsertPreferences(collectionId: string, body: import("../types/comms.js").CommsPreferencesUpsertRequest): Promise<{
+    function upsertPreferences(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsPreferencesUpsertRequest): Promise<{
         ok: true;
     }>;
     /**
      * Public: Subscribe/unsubscribe contact to a subject.
      * POST /public/collection/:collectionId/comm/subscribe
      */
-    function subscribe(collectionId: string, body: import("../types/comms.js").CommsSubscribeRequest): Promise<import("../types/comms.js").CommsSubscribeResponse>;
+    function subscribe(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsSubscribeRequest): Promise<import("../types/comms.js").CommsSubscribeResponse>;
     /**
      * Public: Check subscription status for a subject.
      * GET /public/collection/:collectionId/comm/subscription/check
      */
-    function checkSubscription(collectionId: string, query: import("../types/comms.js").CommsSubscriptionCheckQuery): Promise<import("../types/comms.js").CommsSubscriptionCheckResponse>;
+    function checkSubscription(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsSubscriptionCheckQuery): Promise<import("../types/comms.js").CommsSubscriptionCheckResponse>;
     /**
      * Public: List registered contact methods. All of them come back in one answer: `nextCursor` is
      * always null.
@@ -84,25 +106,33 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const { items: methods } = await comms.listMethods(collectionId, { type: 'email' })
+     * const { items: methods } = await comms.listMethods({ collectionId, type: 'email' })
      * ```
      */
-    function listMethods(collectionId: string, query: import("../types/comms.js").CommsListMethodsQuery): Promise<import("../types/comms.js").CommsListMethodsResponse>;
+    function listMethods(params: {
+        collectionId: string;
+    } & import("../types/comms.js").CommsListMethodsQuery): Promise<import("../types/comms.js").CommsListMethodsResponse>;
     /**
      * Public: Register email method for a contact.
      * POST /public/collection/:collectionId/comm/email/register
      */
-    function registerEmail(collectionId: string, body: import("../types/comms.js").RegisterEmailMethodRequest): Promise<import("../types/comms.js").RegisterMethodResponse>;
+    function registerEmail(params: {
+        collectionId: string;
+    } & import("../types/comms.js").RegisterEmailMethodRequest): Promise<import("../types/comms.js").RegisterMethodResponse>;
     /**
      * Public: Register SMS method for a contact.
      * POST /public/collection/:collectionId/comm/sms/register
      */
-    function registerSms(collectionId: string, body: import("../types/comms.js").RegisterSmsMethodRequest): Promise<import("../types/comms.js").RegisterMethodResponse>;
+    function registerSms(params: {
+        collectionId: string;
+    } & import("../types/comms.js").RegisterSmsMethodRequest): Promise<import("../types/comms.js").RegisterMethodResponse>;
     /**
      * Public: Resolve contacts for a subject with identity hints.
      * POST /public/collection/:collectionId/comm/subscriptions/resolve
      */
-    function resolveSubscriptions(collectionId: string, body: import("../types/comms.js").SubscriptionsResolveRequest): Promise<import("../types/comms.js").SubscriptionsResolveResponse>;
+    function resolveSubscriptions(params: {
+        collectionId: string;
+    } & import("../types/comms.js").SubscriptionsResolveRequest): Promise<import("../types/comms.js").SubscriptionsResolveResponse>;
     /**
      * Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor`
      * in the body). The time window is `from` / `to`.
@@ -111,12 +141,14 @@ export declare namespace comms {
      * @example
      * ```typescript
      * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-     * let page = await comms.queryByUser(collectionId, query)
+     * let page = await comms.queryByUser({ ...query, collectionId })
      * page.items // CommunicationEvent[]
-     * while (page.nextCursor) page = await comms.queryByUser(collectionId, { ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    function queryByUser(collectionId: string, body?: CommsQueryByUser): Promise<ListResult<CommunicationEvent>>;
+    function queryByUser(params: {
+        collectionId: string;
+    } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>;
     /**
      * Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in
      * the body). The time window is `from` / `to`.
@@ -125,12 +157,14 @@ export declare namespace comms {
      * @example
      * ```typescript
      * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-     * let page = await comms.queryRecipientIds(collectionId, query)
+     * let page = await comms.queryRecipientIds({ ...query, collectionId })
      * page.items // the ids
-     * while (page.nextCursor) page = await comms.queryRecipientIds(collectionId, { ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    function queryRecipientIds(collectionId: string, body: CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>;
+    function queryRecipientIds(params: {
+        collectionId: string;
+    } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>;
     /**
      * Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come
      * back in one answer (`nextCursor` is always null); `limit` is the most it returns.
@@ -138,10 +172,12 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const { items: ids } = await comms.queryRecipientsWithoutInteraction(collectionId, { broadcastId, interactionId: 'survey-done' })
+     * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
      * ```
      */
-    function queryRecipientsWithoutInteraction(collectionId: string, body: CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>;
+    function queryRecipientsWithoutInteraction(params: {
+        collectionId: string;
+    } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>;
     /**
      * Analytics: the recipients of a broadcast or journey who then did an interaction. With
      * `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages.
@@ -149,10 +185,12 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const { items } = await comms.queryRecipientsWithInteraction(collectionId, { broadcastId, interactionId: 'survey-done', includeOutcome: true })
+     * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
      * ```
      */
-    function queryRecipientsWithInteraction(collectionId: string, body: CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>;
+    function queryRecipientsWithInteraction(params: {
+        collectionId: string;
+    } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>;
     /**
      * Send a single transactional message to one contact using a template.
      * No broadcast record is created. The send is logged to the contact's
@@ -162,7 +200,8 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const result = await comms.sendTransactional(collectionId, {
+     * const result = await comms.sendTransactional({
+     *   collectionId,
      *   contactId:  'e4f2a1b0-...',
      *   templateId: 'warranty-update',
      *   channel:    'preferred',
@@ -178,20 +217,26 @@ export declare namespace comms {
      * }
      * ```
      */
-    function sendTransactional(collectionId: string, body: TransactionalSendRequest): Promise<TransactionalSendResult>;
+    function sendTransactional(params: {
+        collectionId: string;
+    } & TransactionalSendRequest): Promise<TransactionalSendResult>;
     /**
      * Logging: Append a single communication event.
      * POST /admin/collection/:collectionId/comm/log
      */
-    function logCommunicationEvent(collectionId: string, body: LogCommunicationEventBody): Promise<AppendResult>;
+    function logCommunicationEvent(params: {
+        collectionId: string;
+    } & LogCommunicationEventBody): Promise<AppendResult>;
     /**
      * Logging: Append many communication events for a list of IDs.
      * POST /admin/collection/:collectionId/comm/log/bulk
      */
-    function logBulkCommunicationEvents(collectionId: string, body: LogBulkCommunicationEventsBody | ({
+    function logBulkCommunicationEvents(params: {
+        collectionId: string;
+    } & (LogBulkCommunicationEventsBody | ({
         sourceId: string;
         ids: string[];
         idField?: 'userId' | 'contactId';
         [k: string]: any;
-    })): Promise<AppendBulkResult>;
+    }))): Promise<AppendBulkResult>;
 }
