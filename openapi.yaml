@@ -124,6 +124,8 @@ tags:
     description: secrets API
   - name: segments
     description: Contact segmentation rules.
+  - name: shortLinks
+    description: shortLinks API
   - name: tags
     description: Tagging and tag analytics.
   - name: templates
@@ -1715,31 +1717,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: moderationStatus
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationModerationStatus"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
       responses:
         200:
           description: Success
@@ -3385,6 +3362,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/contacts/lookup:
     get:
       tags:
@@ -3679,6 +3663,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/contacts/{keepContactId}/merge:
     post:
       tags:
@@ -3711,6 +3702,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/containers:
     get:
       tags:
@@ -3725,31 +3723,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: containerType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/ContainerStatus"
-        - name: ref
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: parentContainerId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: topLevel
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -3810,21 +3783,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: itemType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/ContainerItemType"
-        - name: itemId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: productId
-          in: query
-          required: false
-          schema:
-            type: string
       responses:
         200:
           description: Success
@@ -3857,21 +3815,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: tree
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: treeDepth
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: includeContents
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -3972,11 +3915,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: history
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -5737,6 +5675,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/lots/{lotId}/restore:
     post:
       tags:
@@ -5769,6 +5714,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/loyaltyScheme:
     post:
       tags:
@@ -6265,7 +6217,7 @@ paths:
     post:
       tags:
         - orders
-      summary: Get comprehensive scan analytics for all tags in an order.
+      summary: orders.getAnalytics
       operationId: orders_getAnalytics
       security:
         - bearerAuth: []
@@ -6293,6 +6245,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/orders/query:
     post:
       tags:
@@ -6433,11 +6392,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -6626,6 +6580,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/owner/{userId}:
     get:
       tags:
@@ -11108,31 +11069,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: moderationStatus
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationModerationStatus"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
       responses:
         200:
           description: Success
@@ -11957,21 +11893,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: tree
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - name: treeDepth
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: includeContents
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -12003,31 +11924,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: moderationStatus
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationModerationStatus"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
       responses:
         200:
           description: Success
@@ -12090,41 +11986,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectType
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationSubjectType"
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
       responses:
         200:
           description: Success
@@ -12156,16 +12017,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -12197,41 +12048,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: subjectId
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: attestationType
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: valueField
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: groupBy
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/AttestationGroupBy"
-        - name: recordedAt
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/DateRange"
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: number
-        - name: includeItems
-          in: query
-          required: false
-          schema:
-            type: boolean
       responses:
         200:
           description: Success
@@ -14460,6 +14276,57 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AddClaimSetRangeMemberRequest"
+  /{linkId}:
+    get:
+      tags:
+        - shortLinks
+      summary: One link.
+      operationId: shortLinks_get
+      security: []
+      parameters:
+        - name: linkId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShortLink"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    delete:
+      tags:
+        - shortLinks
+      summary: "Delete a link: it stops working, its opens stay in the totals, and its code is never given out again."
+      operationId: shortLinks_remove
+      security: []
+      parameters:
+        - name: linkId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{name}:
     delete:
       tags:
@@ -37311,6 +37178,250 @@ components:
         - partly-refunded
         - refunded
         - expired
+    ShortLinkUtm:
+      type: object
+      properties:
+        source:
+          type: string
+        medium:
+          type: string
+        campaign:
+          type: string
+        term:
+          type: string
+        content:
+          type: string
+    ShortLink:
+      type: object
+      properties:
+        id:
+          type: string
+        host:
+          type: string
+        code:
+          type: string
+        shortUrl:
+          type: string
+        name:
+          type: string
+        campaign:
+          type: string
+        target:
+          $ref: "#/components/schemas/ShortLinkTarget"
+        url:
+          type: string
+        utm:
+          $ref: "#/components/schemas/ShortLinkUtm"
+        allowParams:
+          type: boolean
+        status:
+          type: object
+          additionalProperties: true
+        endsAt:
+          type: string
+        afterEndUrl:
+          type: string
+        safety:
+          type: object
+          additionalProperties: true
+        opensTotal:
+          type: number
+        lastOpenedAt:
+          type: string
+        moved:
+          type: boolean
+        importedDays:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - host
+        - code
+        - shortUrl
+        - name
+        - campaign
+        - target
+        - url
+        - utm
+        - allowParams
+        - status
+        - endsAt
+        - afterEndUrl
+        - safety
+        - opensTotal
+        - lastOpenedAt
+        - moved
+        - createdAt
+        - updatedAt
+    ShortLinkCreateInput:
+      type: object
+      properties:
+        target:
+          $ref: "#/components/schemas/ShortLinkTarget"
+        host:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        campaign:
+          type: string
+        utm:
+          $ref: "#/components/schemas/ShortLinkUtm"
+        allowParams:
+          type: boolean
+        endsAt:
+          type: string
+        afterEndUrl:
+          type: string
+      required:
+        - target
+    ShortLinkUpdateInput:
+      type: object
+      properties:
+        target:
+          $ref: "#/components/schemas/ShortLinkTarget"
+        name:
+          type: string
+        campaign:
+          type: string
+        utm:
+          $ref: "#/components/schemas/ShortLinkUtm"
+        allowParams:
+          type: boolean
+        status:
+          type: object
+          additionalProperties: true
+        endsAt:
+          type: string
+        afterEndUrl:
+          type: string
+    ShortLinkListOptions:
+      type: object
+      properties:
+        q:
+          type: string
+        host:
+          type: string
+        campaign:
+          type: string
+        status:
+          type: object
+          additionalProperties: true
+        sort:
+          type: object
+          additionalProperties: true
+    ShortDomain:
+      type: object
+      properties:
+        host:
+          type: string
+        kind:
+          type: object
+          additionalProperties: true
+        isDefault:
+          type: boolean
+        active:
+          type: boolean
+        takesLinks:
+          type: boolean
+      required:
+        - host
+        - kind
+        - isDefault
+        - active
+        - takesLinks
+    ShortLinkCodeCheck:
+      type: object
+      properties:
+        host:
+          type: string
+        code:
+          type: string
+        available:
+          type: boolean
+        reason:
+          type: object
+          additionalProperties: true
+      required:
+        - host
+        - code
+        - available
+        - reason
+    ShortLinkOpensOptions:
+      type: object
+      properties:
+        by:
+          $ref: "#/components/schemas/ShortLinkOpensBy"
+        from:
+          type: string
+        to:
+          type: string
+        days:
+          type: number
+        limit:
+          type: number
+    ShortLinkOpensDay:
+      type: object
+      properties:
+        day:
+          type: string
+        opens:
+          type: number
+        qrOpens:
+          type: number
+        nfcOpens:
+          type: number
+        uniqueVisitors:
+          type: number
+      required:
+        - day
+        - opens
+        - qrOpens
+        - nfcOpens
+        - uniqueVisitors
+    ShortLinkOpensRow:
+      type: object
+      properties:
+        key:
+          type: string
+        opens:
+          type: number
+        uniqueVisitors:
+          type: number
+      required:
+        - key
+        - opens
+        - uniqueVisitors
+    ShortLinkOpens:
+      type: object
+      properties:
+        by:
+          $ref: "#/components/schemas/ShortLinkOpensBy"
+        from:
+          type: string
+        to:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - by
+        - from
+        - to
+        - items
+    ShortLinkTarget:
+      type: object
+      additionalProperties: true
+    ShortLinkOpensBy:
+      type: object
+      additionalProperties: true
     Tag:
       type: object
       properties:
