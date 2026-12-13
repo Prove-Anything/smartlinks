@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.11  |  Generated: 2026-12-13T13:48:24.533Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-14T13:36:11.010Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2905,11 +2905,12 @@ interface ServerFunctionAsset {
   width: number | null;
   height: number | null;
   hash: string | null;
-  url: string;
+  url: string | null;
   assetUrl: string | null;
   thumbnail: string | null;
   labels: string[];
   metadata: Record<string, any>;
+  access: AssetAccess;
   versions: number;
   status: string;
   createdAt: string;
@@ -2924,7 +2925,8 @@ interface ServerFunctionAssets {
   list(params?: { productId?: string | null; proofId?: string | null; appId?: string | null; labels?: string | string[]; assetType?: string; limit?: number; offset?: number }): Promise<ServerFunctionAsset[]>;
   read(assetId: string, opts?: { as?: 'base64' }): Promise<{ id: string; name: string; contentType: string; size: number; base64: string }>;
   read(assetId: string, opts: { as: 'text' }): Promise<{ id: string; name: string; contentType: string; size: number; text: string }>;
-  create(input: ServerFunctionFileInput & { name: string; productId?: string; proofId?: string; labels?: string[]; metadata?: Record<string, any> }): Promise<ServerFunctionAsset>;
+  create(input: ServerFunctionFileInput & { name: string; productId?: string; proofId?: string; labels?: string[]; metadata?: Record<string, any>; private?: boolean }): Promise<ServerFunctionAsset>;
+  link(assetId: string, opts?: { minutes?: number }): Promise<AdminAssetLink>;
   replace(assetId: string, input: ServerFunctionFileInput & { name?: string }): Promise<ServerFunctionAsset>;
   update(assetId: string, patch: { name?: string; labels?: string[]; metadata?: Record<string, any> }): Promise<ServerFunctionAsset>;
   remove(assetId: string): Promise<{ id: string; deleted: true }>;
@@ -4003,7 +4005,9 @@ interface Asset {
   productId: string | null
   proofId: string | null
   appId: string | null
-  url: string
+  url: string | null
+  access: AssetAccess
+  link?: AssetLink
   assetUrl: string | null
   thumbnail: string | null
   name: string
@@ -4046,6 +4050,7 @@ interface UploadAssetOptions {
   onProgress?: (percent: number) => void
   appId?: string
   signal?: AbortSignal
+  private?: boolean
 }
 ```
 
@@ -4195,6 +4200,7 @@ interface CreateResumableUploadOptions {
   appId?: string
   token?: string
   replaceAssetId?: string
+  private?: boolean
 }
 ```
 
@@ -4217,7 +4223,44 @@ interface ResumableUploadHandle {
 }
 ```
 
+**AssetLink** (interface)
+```typescript
+interface AssetLink {
+  url: string
+  thumbnail?: string
+  poster?: string
+  expiresAt: string
+}
+```
+
+**RecordAssetRef** (interface)
+```typescript
+interface RecordAssetRef {
+  $asset: string
+  access?: AssetAccess
+  url?: string
+  thumbnail?: string
+  poster?: string
+  expiresAt?: string
+  mimeType?: string
+  assetType?: 'Image' | 'Video' | 'Audio' | 'Document'
+  width?: number
+  height?: number
+  name?: string
+}
+```
+
+**AssetLinkOptions** (interface)
+```typescript
+interface AssetLinkOptions {
+  collectionId: string
+  purpose?: 'view' | 'once'
+}
+```
+
 **AssetStatus** = `'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted'`
+
+**AssetAccess** = `'public' | 'private'`
 
 ### attestation
 
@@ -14018,13 +14061,16 @@ One data item as the business sees it. Takes what {@link getDataItem} takes.
 ### assets
 
 **upload**(options: UploadAssetOptions) → `Promise<Asset>`
-Upload an asset file
+Upload an asset file ```typescript // A customer's photo on their own proof, kept private (docs/private-assets.md) const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true }) show(photo.link!.url)                                 // works for about an hour await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link ```
 
 **uploadFromUrl**(options: UploadFromUrlOptions) → `Promise<Asset>`
 Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
 
+**link**(assetId: string, params: AssetLinkOptions) → `Promise<AssetLink>`
+A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md). Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else, and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist. Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link shown on a page has passed its `expiresAt`, or an image stops loading. ```typescript if (assetLinkExpired(memory.data.photo)) { const fresh = await assets.link(memory.data.photo.$asset, { collectionId }) img.src = fresh.url } ```
+
 **getForCollection**(assetId: string, params: { collectionId: string }) → `Promise<Asset>`
-Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
+A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md). Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else, and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist. Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link shown on a page has passed its `expiresAt`, or an image stops loading. ```typescript if (assetLinkExpired(memory.data.photo)) { const fresh = await assets.link(memory.data.photo.$asset, { collectionId }) img.src = fresh.url } ```
 
 **listForCollection**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 The collection's own assets (public). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100 }) while (page.nextCursor) page = await assets.listForCollection({ collectionId: 'my-collection', limit: 100, cursor: page.nextCursor }) ```
@@ -14105,6 +14151,9 @@ Approve a public upload that is waiting for review: it shows in public lists fro
 
 **reject**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Reject a public upload that is waiting for review: it stays out of public lists and its asset address is withdrawn. Its file's versioned `url` still works for anyone who has it.
+
+**link**(assetId: string, params: AssetLinkOptions) → `Promise<AdminAssetLink>`
+A link to any of the business's assets (docs/private-assets.md). For a private asset: `{ url, thumbnail?, poster?, expiresAt }`, 15 minutes unless `purpose: 'view'` (about an hour); every admin link is logged, so the customer can be told who looked. For a public asset: its lasting address, with `permanent: true` and no `expiresAt`.
 
 **restore**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Restore a soft-deleted asset (clears `deletedAt`).
@@ -15248,8 +15297,8 @@ A signed link to a private file (default 15 minutes), or a kept file's permanent
 **extract**(fileId: string, params: { collectionId: string } & ExtractFileRequest) → `Promise<ExtractFileResponse>`
 What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
 
-**keep**(fileId: string, params: { collectionId: string }) → `Promise<`
-Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload.
+**keep**(fileId: string, params: { collectionId: string; private?: boolean }) → `Promise<`
+Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. With `private: true` it's kept for good but stays private (docs/private-assets.md): no address of its own, `access: 'private'`, read only through links that expire (`files.link`, `assets.link`, or a record's `{ $asset }` reference). A private file is never made public by `keep`.
 
 **remove**(fileId: string, params: { collectionId: string }) → `Promise<Deleted &`
 Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer then says `softDeleted: true`. A file that is not there rejects with a 404.

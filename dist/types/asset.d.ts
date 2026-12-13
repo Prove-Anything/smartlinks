@@ -42,7 +42,19 @@ export interface Asset {
      * Address of the asset's current **file**. Versioned: it changes when the file is replaced (the old one moves
      * to `versions[]`). For static content, use `assetUrl` instead.
      */
-    url: string;
+    url: string | null;
+    /**
+     * Who can open the file. `public` (the default): anyone with its address, which lasts. `private`: nobody without
+     * a link the API hands out (docs/private-assets.md). A private asset answers `url: null`, `assetUrl: null`,
+     * `thumbnail: null` and no `versions`; read it through `link`, a record's `{ $asset }` reference, or
+     * {@link assets.link}.
+     */
+    access: AssetAccess;
+    /**
+     * A private asset's link, on the answers that carry one: the upload that made it, and a proof's file list for its
+     * owner side. It stops working at `expiresAt`; never store it.
+     */
+    link?: AssetLink;
     /**
      * The **asset's** own address: `https://cdn.smartlinks.app/sites/{collectionId}/a/{assetId}`.
      *
@@ -54,13 +66,13 @@ export interface Asset {
      * Use it in static content: a built site's HTML and CSS, emails, banners. Product and collection images are
      * different: they are references in the record (`AssetRef`), and a new image is a record change.
      *
-     * `null` for an outside link, and for an asset made before asset addresses existed until it's given one
+     * `null` for a private asset, for an outside link, and for an asset made before asset addresses existed until it's given one
      * ({@link assets.ensureAssetUrl}).
      */
     assetUrl: string | null;
     /**
      * CDN URL of the WebP thumbnail (max 512px longest edge, no crop).
-     * Always .webp — null until thumbnail generation has run.
+     * Always .webp — null until thumbnail generation has run, and always null for a private asset (see `link`).
      */
     thumbnail: string | null;
     /** Original filename */
@@ -145,6 +157,17 @@ export interface UploadAssetOptions {
     appId?: string;
     /** Optional: Abort the in-flight upload (browser fetch/XHR only) */
     signal?: AbortSignal;
+    /**
+     * Keep the file private: its bytes go where only the API can read them, it gets no lasting address, and it is
+     * opened only through links that expire (docs/private-assets.md). The answer has `access: 'private'`,
+     * `url: null` and a `link`. Store `{ $asset: asset.id }` ({@link RecordAssetRef}), never the link.
+     * A private file can't be replaced (409 `PRIVATE_ASSET_REPLACE`); upload a new one.
+     *
+     * Uploaded by the business (`assets.admin.upload`) with an `appId` on a collection scope, it's one of that app's
+     * own files, such as what the Shop sells as downloads: only the business's admins (`assets.admin.link`, logged)
+     * and that app's server code (`ctx.sl.assets`) open it, and the app hands out links to whoever should have it.
+     */
+    private?: boolean;
 }
 /**
  * Options for uploading an asset from a URL.
@@ -241,9 +264,10 @@ export interface AdminListAssetsOptions extends ListOptions {
     orderBy?: OrderBy<'createdAt' | 'name' | 'size' | 'assetType'>;
     /**
      * Also list files that are normally left out: `temporary` (not kept yet) and `derived` (text, Markdown or fields
-     * extracted from another file). Lists show only what people put there unless asked.
+     * extracted from another file), and `private` (private uploads, such as customers' photos: the moderation view).
+     * Lists show only what people put there, and nothing private, unless asked.
      */
-    include?: Array<'temporary' | 'derived'>;
+    include?: Array<'temporary' | 'derived' | 'private'>;
     /** Only assets in this state, or one of these: `'pending_review'` lists the uploads waiting for a decision. */
     status?: AssetStatus | AssetStatus[];
 }
@@ -354,9 +378,20 @@ export interface CreateResumableUploadOptions {
     /**
      * Replace this asset's file instead of creating a new asset (admin). The id and `assetUrl` stay the same,
      * so everything using `assetUrl` shows the new file; the previous file goes into `versions[]`. Any size —
-     * use this to replace a large video.
+     * use this to replace a large video. Not for a private asset.
      */
     replaceAssetId?: string;
+    /**
+     * Keep the file private (with an upload `token`, the app's upload policy decides instead): its bytes go where only the API can read them, it gets no lasting address, and it is
+     * opened only through links that expire (docs/private-assets.md). The answer has `access: 'private'`,
+     * `url: null` and a `link`. Store `{ $asset: asset.id }` ({@link RecordAssetRef}), never the link.
+     * A private file can't be replaced (409 `PRIVATE_ASSET_REPLACE`); upload a new one.
+     *
+     * Uploaded by the business (`assets.admin.upload`) with an `appId` on a collection scope, it's one of that app's
+     * own files, such as what the Shop sells as downloads: only the business's admins (`assets.admin.link`, logged)
+     * and that app's server code (`ctx.sl.assets`) open it, and the app hands out links to whoever should have it.
+     */
+    private?: boolean;
 }
 export interface ResumableStartOptions {
     /** Progress callback (0-100), driven by bytes confirmed by storage. */
@@ -381,3 +416,87 @@ export interface ResumableUploadHandle {
     /** Resume a paused transfer. */
     resume(options?: ResumableStartOptions): Promise<Asset>;
 }
+/** Who can open an asset's file: anyone with its lasting address (`public`), or only through links (`private`). */
+export type AssetAccess = 'public' | 'private';
+/**
+ * A link to a private asset's files. Every address in it stops working at `expiresAt` (about an hour for a page,
+ * 15 minutes for an admin's look, never more than a day). Show it; never store it, send it in an email or put it in
+ * a record. When it has expired, read the record again or call {@link assets.link}.
+ */
+export interface AssetLink {
+    /** The file itself. */
+    url: string;
+    /** Its 512px WebP thumbnail (images, once made). */
+    thumbnail?: string;
+    /** A video's poster still, when it has one. */
+    poster?: string;
+    /** When the link stops working (ISO 8601). */
+    expiresAt: string;
+}
+/**
+ * What `assets.admin.link` answers: a private asset's link, or for a public asset its lasting address, marked
+ * `permanent: true` and with no `expiresAt`.
+ */
+export interface AdminAssetLink extends Omit<AssetLink, 'expiresAt'> {
+    /** When the link stops working (ISO 8601). Absent for a public asset's lasting address. */
+    expiresAt?: string;
+    /** The asset is public and `url` is its lasting address. */
+    permanent?: true;
+}
+/**
+ * A pointer to an asset, stored in an app record's `data`, `owner` or `admin` (or a proof value). Store just
+ * `{ $asset: id }` ({@link assetRef}); never a URL. Every time the API answers the record it fills the reference in
+ * for whoever is reading:
+ *
+ * - a private asset the reader may open gets a fresh `url` (and `thumbnail` / `poster`) with `expiresAt`;
+ * - a public asset gets its lasting `url` (its `assetUrl`) and `thumbnail`, with no `expiresAt`;
+ * - a private asset on another proof, or one the reader may not open, comes back with `access: 'private'` and no
+ *   `url`; an id that isn't there comes back bare.
+ *
+ * On every write the API removes the filled-in fields and keeps only `$asset`, so the record can be saved back as it
+ * came. A private asset may only be pointed at from a record on its own proof, by the proof's owner or editor or the
+ * person who uploaded it; anything else is refused (422 `PRIVATE_ASSET_NOT_YOURS`).
+ *
+ * (Not to be confused with {@link AssetRef}, the `{ id, url, thumbnail }` a product or collection image carries.)
+ */
+export interface RecordAssetRef {
+    /** The asset's id: the only part that is stored. */
+    $asset: string;
+    /** Filled in on answers: who can open it. */
+    access?: AssetAccess;
+    /** Filled in on answers: the file's address (a link that expires, for a private asset). Absent when not yours to open. */
+    url?: string;
+    /** Filled in on answers: the thumbnail's address, when there is one. */
+    thumbnail?: string;
+    /** Filled in on answers: a video's poster still, when there is one (private assets). */
+    poster?: string;
+    /** Filled in on answers for a private asset: when `url`, `thumbnail` and `poster` stop working (ISO 8601). */
+    expiresAt?: string;
+    mimeType?: string;
+    assetType?: 'Image' | 'Video' | 'Audio' | 'Document';
+    width?: number;
+    height?: number;
+    name?: string;
+}
+/** `assets.link` options. */
+export interface AssetLinkOptions {
+    collectionId: string;
+    /**
+     * `view` (default for the public route): showing it in a page, about an hour, the same address for everyone in
+     * that hour so browsers cache it. `once` (default for the admin route): one look or a download, 15 minutes.
+     */
+    purpose?: 'view' | 'once';
+}
+/** A reference to store in a record: `{ $asset: id }`. Pass an asset, or its id. */
+export declare function assetRef(asset: string | {
+    id: string;
+} | RecordAssetRef): RecordAssetRef;
+/** Is this value a `{ $asset }` reference (filled in or not)? */
+export declare function isRecordAssetRef(value: unknown): value is RecordAssetRef;
+/**
+ * Has a filled-in reference's link run out (or will it within `marginMs`, default a minute)? `false` for a public
+ * asset, which has no `expiresAt`, and for a reference with no link.
+ */
+export declare function assetLinkExpired(ref: {
+    expiresAt?: string | null;
+} | null | undefined, marginMs?: number, now?: number): boolean;

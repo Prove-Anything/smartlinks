@@ -25,7 +25,7 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 - `files.extract`: What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`).
   `extract(fileId: string, params: { collectionId: string } & ExtractFileRequest): Promise<ExtractFileResponse>`
 - `files.keep`: Keep a file: permanent and public, with an `assetUrl`.
-  `keep(fileId: string, params: { collectionId: string }): Promise<{ ok: true; file: AdminAsset }>`
+  `keep(fileId: string, params: { collectionId: string; private?: boolean }): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `files.remove`: Remove a file.
   `remove(fileId: string, params: { collectionId: string }): Promise<Deleted & { softDeleted?: true }>`

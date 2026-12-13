@@ -49,6 +49,7 @@ const { file } = await files.create({ collectionId, name: 'notes.json', json: { 
 const { text } = await files.read(file.id, { collectionId })          // or 'base64'
 const { url } = await files.link(file.id, { collectionId, minutes: 15 })        // a signed link for 15 minutes
 await files.keep(file.id, { collectionId })                            // permanent, public, shows in pickers
+await files.keep(file.id, { collectionId, private: true })             // permanent but private: links only (private-assets.md)
 await files.remove(file.id, { collectionId })
 const { items: mine } = await files.list({ collectionId, appId: 'my-app', origin: 'fetched' })
 ```

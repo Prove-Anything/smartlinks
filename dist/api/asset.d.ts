@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
 export declare namespace assets {
     /**
@@ -12,8 +12,16 @@ export declare namespace assets {
     }
     /**
      * Upload an asset file
-     * @returns The uploaded asset with its public URL
+     * @returns The uploaded asset with its public URL; with `private: true`, `url: null` and a `link` that expires
      * @throws AssetUploadError if upload fails
+     *
+     * @example
+     * ```typescript
+     * // A customer's photo on their own proof, kept private (docs/private-assets.md)
+     * const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true })
+     * show(photo.link!.url)                                 // works for about an hour
+     * await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link
+     * ```
      */
     function upload(options: UploadAssetOptions): Promise<Asset>;
     /**
@@ -44,6 +52,24 @@ export declare namespace assets {
      * ```
      */
     function uploadFromUrl(options: UploadFromUrlOptions): Promise<Asset>;
+    /**
+     * A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md).
+     * Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a
+     * record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else,
+     * and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist.
+     *
+     * Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link
+     * shown on a page has passed its `expiresAt`, or an image stops loading.
+     *
+     * @example
+     * ```typescript
+     * if (assetLinkExpired(memory.data.photo)) {
+     *   const fresh = await assets.link(memory.data.photo.$asset, { collectionId })
+     *   img.src = fresh.url
+     * }
+     * ```
+     */
+    function link(assetId: string, params: AssetLinkOptions): Promise<AssetLink>;
     function getForCollection(assetId: string, params: {
         collectionId: string;
     }): Promise<Asset>;
@@ -246,6 +272,13 @@ export declare namespace assets {
         function reject(assetId: string, params: {
             collectionId: string;
         }): Promise<AdminAsset>;
+        /**
+         * A link to any of the business's assets (docs/private-assets.md). For a private asset:
+         * `{ url, thumbnail?, poster?, expiresAt }`, 15 minutes unless `purpose: 'view'` (about an hour); every admin
+         * link is logged, so the customer can be told who looked. For a public asset: its lasting address, with
+         * `permanent: true` and no `expiresAt`.
+         */
+        function link(assetId: string, params: AssetLinkOptions): Promise<AdminAssetLink>;
         /**
          * Restore a soft-deleted asset (clears `deletedAt`).
          */

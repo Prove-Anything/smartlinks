@@ -11,6 +11,10 @@
   `all<T>(page: (cursor?: string) => Promise<ListResult<T>>, opts: { max?: number } = {}): Promise<T[]>`
 - `appRoleFamily`
   `appRoleFamily(role: string): string`
+- `assetLinkExpired`
+  `assetLinkExpired(ref: { expiresAt?: string | null } | null | undefined, marginMs = 60_000, now = Date.now()): boolean`
+- `assetRef`
+  `assetRef(asset: string | { id: string } | RecordAssetRef): RecordAssetRef`
 - `buildIframeSrc`
   `buildIframeSrc(options: { appUrl: string; collectionId: string; appId: string; productId?: string; proofId?: string; isAdmin?: boolean; dark?: boolean; theme?: { primary?: string; secondary?: string }; initialPath?: string; /** The page's own params; the context params above always win. */ params?: Record<string, string>; }): string`
 - `collectAdminCardTodo`
@@ -65,6 +69,8 @@
   `isInitialized(): boolean`
 - `isProxyEnabled`
   `isProxyEnabled(): boolean`
+- `isRecordAssetRef`
+  `isRecordAssetRef(value: unknown): value is RecordAssetRef`
 - `normaliseAdminCardPayload`
   `normaliseAdminCardPayload(raw: unknown): AdminCardPayload`
 - `onDataChanged`
@@ -193,6 +199,25 @@ Options for {@link invalidateCache}.
 ```ts
 interface InvalidateCacheOptions {
     exact?: boolean;
+}
+```
+
+### RecordAssetRef
+A pointer to an asset, stored in an app record's `data`, `owner` or `admin` (or a proof value).
+
+```ts
+interface RecordAssetRef {
+    $asset: string;
+    access?: AssetAccess;
+    url?: string;
+    thumbnail?: string;
+    poster?: string;
+    expiresAt?: string;
+    mimeType?: string;
+    assetType?: 'Image' | 'Video' | 'Audio' | 'Document';
+    width?: number;
+    height?: number;
+    name?: string;
 }
 ```
 

@@ -48,6 +48,7 @@ The SmartLinks SDK (`@proveanything/smartlinks`) includes comprehensive document
 | **API Reference** | `docs/reference/index.md` | Every namespace, one line each; a page per namespace with its functions and types |
 | **All guides** | `docs/guides.md` | Every guide, one line each, by task |
 | **Assets** | `docs/assets.md` | Asset object, AssetRef, upload, replace, soft-delete, restore, bulk-delete, public token-based uploads |
+| **Private assets** | `docs/private-assets.md` | Files only opened through links that expire: `private: true` uploads, `{ $asset }` references in records, `assets.link` |
 | **Files** | `docs/files.md` | Temporary or kept files, fetched by address, and text / Markdown / OCR / fields extracted from them; hidden from asset lists until kept |
 | **Building React Components** | `docs/building-react-components.md` | **READ THIS FIRST** — Dual-mode rendering, router rules, useAppContext pattern |
 | **Multi-Page Architecture** | `docs/mpa.md` | Build pipeline, entry points, multi-page setup, content hashing |

@@ -874,7 +874,9 @@ const video = await ctx.sl.assets.finishUpload(uploadId)
 
   To read a large file, fetch its `url` (declare the CDN host, `network:cdn.smartlinks.app`).
 - **Who can open the file.** An asset's file is served from the CDN under an unguessable address, as
-  every asset is. Keep the address to the people who should have it.
+  every asset is. Keep the address to the people who should have it. For a file nobody should open without
+  your app's say-so, `create({ …, private: true })`: it gets no address, and `link(id, { minutes })` hands out
+  one that expires (see [private-assets.md](private-assets.md#an-apps-own-files)).
 
 ## Temporary and fetched files — `ctx.sl.files`
 

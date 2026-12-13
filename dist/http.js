@@ -298,6 +298,9 @@ function shouldSkipCache(path) {
     // nothing. Cached here as well, a list just saved would look unchanged for a minute.
     if (/\/app\/[^/]+\/options\//i.test(path))
         return true;
+    // A private asset's link is for one caller and expires (docs/private-assets.md): always asked afresh.
+    if (/\/asset\/[^/]+\/link(\?|$)/i.test(path))
+        return true;
     return false;
 }
 /**

@@ -7,6 +7,10 @@ Reference for asset types, endpoints, and public (token-based) uploads.
 > **Showing an asset in a page, email or other static content? Use `assetUrl`.** It's the asset's own
 > address and always shows its current file, so replacing the file needs no code change or redeploy. See
 > [Asset addresses: `assetUrl` vs `url`](#asset-addresses-asseturl-vs-url).
+>
+> **A file that must not be open to anyone with the address** (customers' photos, signed documents)? Upload it
+> with `private: true` and store `{ $asset: id }` in your records, never a URL. See
+> [private-assets.md](private-assets.md).
 
 ---
 
@@ -23,7 +27,9 @@ interface Asset {
   appId:        string | null     // app that owns this asset, e.g. 'homepage'
 
   // File
-  url:          string            // address of the current FILE — versioned, changes when the file is replaced
+  url:          string | null     // address of the current FILE — versioned, changes when the file is replaced
+                                  // null for a private asset (see private-assets.md)
+  access:       'public' | 'private' // private: no lasting address; opened only through links that expire
   assetUrl:     string | null     // the ASSET's own address — always its current file; use in static content
                                   // (see "Asset addresses" below)
   thumbnail:    string | null     // CDN URL of WebP thumbnail (max 512px longest edge, no crop)

@@ -290,6 +290,8 @@ function shouldSkipCache(path: string): boolean {
   // Pickers: the server caches them and clears them on every save, and a repeat with `version` costs
   // nothing. Cached here as well, a list just saved would look unchanged for a minute.
   if (/\/app\/[^/]+\/options\//i.test(path)) return true
+  // A private asset's link is for one caller and expires (docs/private-assets.md): always asked afresh.
+  if (/\/asset\/[^/]+\/link(\?|$)/i.test(path)) return true
   return false
 }
 

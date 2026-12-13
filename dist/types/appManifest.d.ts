@@ -1,6 +1,7 @@
 /// <reference types="node" />
 /// <reference types="node" />
 import type { AppRole } from './roles.js';
+import type { AssetAccess, AdminAssetLink } from './asset.js';
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
 import type { AppManifestAdminCards } from './adminCards.js';
@@ -900,11 +901,14 @@ export interface ServerFunctionAsset {
     width: number | null;
     height: number | null;
     hash: string | null;
-    url: string;
+    /** `null` for a private file: open it with `link` or `read`. */
+    url: string | null;
     assetUrl: string | null;
     thumbnail: string | null;
     labels: string[];
     metadata: Record<string, any>;
+    /** `private`: one of this app's own private files (docs/private-assets.md); opened only through `link` or `read`. */
+    access: AssetAccess;
     /** How many earlier files replace() has kept. */
     versions: number;
     status: string;
@@ -921,7 +925,9 @@ export type ServerFunctionFileInput = {
 };
 /** `ctx.sl.assets` - the collection's files from server code. */
 export interface ServerFunctionAssets {
+    /** Another app's private file answers `null`, as if it weren't there. */
     get(assetId: string): Promise<ServerFunctionAsset | null>;
+    /** This app's own private files are listed only when `appId` is this app's id; another app's never. */
     list(params?: {
         productId?: string | null;
         proofId?: string | null;
@@ -949,13 +955,23 @@ export interface ServerFunctionAssets {
         size: number;
         text: string;
     }>;
+    /** `private: true` keeps it as one of this app's own private files: no address, never listed, opened only by the business's admins and this app (docs/private-assets.md). */
     create(input: ServerFunctionFileInput & {
         name: string;
         productId?: string;
         proofId?: string;
         labels?: string[];
         metadata?: Record<string, any>;
+        private?: boolean;
     }): Promise<ServerFunctionAsset>;
+    /**
+     * A link to the file. A private file of this app: a link that works for `minutes` (15 unless asked, at most a
+     * day), logged. A public file: its lasting address, `permanent: true`. Hand it to the person who should have it;
+     * don't store it.
+     */
+    link(assetId: string, opts?: {
+        minutes?: number;
+    }): Promise<AdminAssetLink>;
     /** A new file for one of this app's assets: same id and address, the old file kept as a version. */
     replace(assetId: string, input: ServerFunctionFileInput & {
         name?: string;

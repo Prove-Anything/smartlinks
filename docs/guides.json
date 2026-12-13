@@ -302,6 +302,13 @@
           ]
         },
         {
+          "file": "private-assets.md",
+          "summary": "Private files: opened only through links that expire; `{ $asset }` in records; an app's own files (Shop downloads).",
+          "namespaces": [
+            "assets"
+          ]
+        },
+        {
           "file": "knowledge.md",
           "summary": "Knowledge search: a business's own content, searchable by meaning and keywords.",
           "namespaces": [

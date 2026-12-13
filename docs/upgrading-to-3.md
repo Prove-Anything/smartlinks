@@ -269,6 +269,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.getAdmin` | `assets.admin.get` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `asset.updateAdmin` | `assets.admin.update` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `asset.restoreAdmin` | `assets.admin.restore` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
+| `asset.linkAdmin` | `assets.admin.link` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `authKit.deleteAccount` | `authKit.removeAccount` | Deleting is `remove` in every namespace. |
 | `claimSet.getAll` | `claimSets.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `claimSet.getAllTags` | `claimSets.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
@@ -795,7 +796,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-682 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+683 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -888,6 +889,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `assets.ensureAssetUrl(collectionId, assetId)` | `assets.ensureAssetUrl(assetId, { collectionId })` |
 | `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
 | `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
+| `assets.admin.link(collectionId, assetId, options)` | `assets.admin.link(assetId, { collectionId, purpose })` |
 | `appConfiguration.listWidgets(collectionId, options)` | `appConfiguration.listWidgets({ collectionId, … })` |
 | `appConfiguration.isFeatureEnabled(collectionId, flag, options)` | `appConfiguration.isFeatureEnabled(flag, { collectionId, … })` |
 | `appConfiguration.isFeatureEnabledSync(collectionId, flag)` | `appConfiguration.isFeatureEnabledSync(flag, { collectionId })` |

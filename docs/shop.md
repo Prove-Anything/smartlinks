@@ -111,10 +111,11 @@ await shop.admin.connectStatus({ collectionId })       // { connected, chargesEn
 
 // Put things on sale
 await shop.admin.setPrice({ collectionId, productId: 'soap', amount: 1200, trackStock: true })
+const ebook = await assets.admin.upload({ file, scope: { type: 'collection', collectionId }, appId: 'shop', private: true })
 await shop.admin.setPrice({
   collectionId,
   productId: 'soap-book', amount: 800, delivery: 'digital',
-  deliveryConfig: { kind: 'download', assetIds: ['asset_1'], maxDownloads: 5 },
+  deliveryConfig: { kind: 'download', assetIds: [ebook.id], maxDownloads: 5 },   // the Shop's own private files
 })
 await shop.admin.setPrice({ collectionId, productId: 'founder-cert', amount: 2500, delivery: 'digital', deliveryConfig: { kind: 'proof' } })
 
@@ -142,10 +143,15 @@ or stock that sold out while the buyer was paying late (`STOCK_SHORT`).
 
 | Kind | What the buyer gets |
 |---|---|
-| `download` | Links to the files, by email and on the thank-you page (signed, 7 days; `maxDownloads` per file) |
+| `download` | Links to the files, by email and on the thank-you page (signed, 7 days; `maxDownloads` per file; each press opens a 15-minute link) |
 | `proof` | A proof of ownership per unit, minted for their account |
 | `access` | Membership of a user group (`userGroupId`), for members-only content |
 | `app` | Your app delivers it on `order.paid`, then calls `shop.admin.markDelivered` |
+
+**Download files are private.** Upload them as the Shop's own files (`appId: 'shop'`, `private: true`, as above):
+nobody can open one without buying it. A price naming a picture or file already on the product is refused (422
+`NOT_A_SHOP_FILE`), because anyone could open those at their address. See
+[private-assets.md](private-assets.md#an-apps-own-files).
 
 ## Emails, flows and integrations
 

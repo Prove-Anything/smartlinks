@@ -313,6 +313,13 @@
     },
     {
       "kind": "renamed",
+      "name": "asset.linkAdmin",
+      "to": "assets.admin.link",
+      "mechanical": true,
+      "note": "The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`."
+    },
+    {
+      "kind": "renamed",
       "name": "authKit.deleteAccount",
       "to": "authKit.removeAccount",
       "mechanical": true,
@@ -7557,6 +7564,19 @@
       "own": "assetId",
       "spread": null,
       "usage": "assets.admin.restore(assetId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "assets.admin.link",
+      "from": [
+        "collectionId",
+        "assetId",
+        "options"
+      ],
+      "own": "assetId",
+      "spread": "options",
+      "usage": "assets.admin.link(assetId, { collectionId, purpose })",
       "mechanical": true
     },
     {

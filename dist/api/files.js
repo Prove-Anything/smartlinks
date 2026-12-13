@@ -20,7 +20,8 @@ import { listQuery } from "../list.js";
  * - Fetch once, read many times: the same address returns the same file while it's fresh, and an unchanged page
  *   isn't downloaded again.
  * - Extract once: each file is read each way only once; the result is kept beside it.
- * - `keep` makes a file permanent and public (an `assetUrl`), and it then shows in asset lists like any upload.
+ * - `keep` makes a file permanent and public (an `assetUrl`), and it then shows in asset lists like any upload;
+ *   `keep(id, { collectionId, private: true })` makes it permanent but private (docs/private-assets.md).
  *
  * In a server function the same calls are `ctx.sl.files.*` (needs `sl:files:read` / `sl:files:write`).
  *
@@ -106,11 +107,17 @@ export var files;
         return post(`${one(collectionId, fileId)}/extract`, body);
     }
     files.extract = extract;
-    /** Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload. */
+    /**
+     * Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload.
+     *
+     * With `private: true` it's kept for good but stays private (docs/private-assets.md): no address of its own,
+     * `access: 'private'`, read only through links that expire (`files.link`, `assets.link`, or a record's
+     * `{ $asset }` reference). A private file is never made public by `keep`.
+     */
     async function keep(fileId, params) {
-        checkArgs("files.keep(fileId, { collectionId })", arguments, true);
+        checkArgs("files.keep(fileId, { collectionId, private })", arguments, true);
         const { collectionId } = params;
-        return post(`${one(collectionId, fileId)}/keep`, {});
+        return post(`${one(collectionId, fileId)}/keep`, params.private ? { private: true } : {});
     }
     files.keep = keep;
     /**

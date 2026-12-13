@@ -505,7 +505,9 @@ interface Asset {
     productId: string | null;
     proofId: string | null;
     appId: string | null;
-    url: string;
+    url: string | null;
+    access: AssetAccess;
+    link?: AssetLink;
     assetUrl: string | null;
     thumbnail: string | null;
     name: string;
@@ -532,6 +534,25 @@ interface Asset {
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
+}
+```
+
+### AssetAccess
+Who can open an asset's file: anyone with its lasting address (`public`), or only through links (`private`).
+
+```ts
+type AssetAccess = 'public' | 'private';
+```
+
+### AssetLink
+A link to a private asset's files.
+
+```ts
+interface AssetLink {
+    url: string;
+    thumbnail?: string;
+    poster?: string;
+    expiresAt: string;
 }
 ```
 

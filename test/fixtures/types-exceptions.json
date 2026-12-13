@@ -3,6 +3,12 @@
  "entries": [
   {
    "rule": "admin-not-extension",
+   "name": "assets.admin.link",
+   "status": "allowed",
+   "reason": "The public route answers private assets only, so its link always expires; the admin route also answers a public asset's lasting address, with permanent: true and no expiresAt."
+  },
+  {
+   "rule": "admin-not-extension",
    "name": "memberships.admin.cancel",
    "status": "to-fix",
    "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."

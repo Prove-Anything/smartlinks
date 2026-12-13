@@ -258,6 +258,7 @@ paths:
               enum:
                 - temporary
                 - derived
+                - private
         - name: status
           in: query
           required: false
@@ -1566,6 +1567,51 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /admin/collection/{collectionId}/asset/{assetId}/link:
+    get:
+      tags:
+        - admin
+      summary: "A link to any of the business's assets (docs/private-assets.md)."
+      operationId: admin_link
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: purpose
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - view
+              - once
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAssetLink"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/asset/{assetId}/restore:
     post:
       tags:
@@ -10872,6 +10918,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Asset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /public/collection/{collectionId}/asset/{assetId}/link:
+    get:
+      tags:
+        - assets
+      summary: "A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md)."
+      operationId: assets_link
+      security: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: purpose
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - view
+              - once
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetLink"
         400:
           description: Bad request
         401:
@@ -21627,6 +21717,10 @@ components:
           type: string
         url:
           type: string
+        access:
+          $ref: "#/components/schemas/AssetAccess"
+        link:
+          $ref: "#/components/schemas/AssetLink"
         assetUrl:
           type: string
         thumbnail:
@@ -21704,6 +21798,7 @@ components:
         - proofId
         - appId
         - url
+        - access
         - assetUrl
         - thumbnail
         - name
@@ -21754,6 +21849,8 @@ components:
         appId:
           type: string
         signal: {}
+        private:
+          type: boolean
       required:
         - file
     UploadFromUrlOptions:
@@ -21827,6 +21924,7 @@ components:
             enum:
               - temporary
               - derived
+              - private
         status:
           type: array
           items:
@@ -22012,6 +22110,8 @@ components:
           type: string
         replaceAssetId:
           type: string
+        private:
+          type: boolean
       required:
         - file
     ResumableStartOptions:
@@ -22028,6 +22128,68 @@ components:
       required:
         - id
         - size
+    AssetLink:
+      type: object
+      properties:
+        url:
+          type: string
+        thumbnail:
+          type: string
+        poster:
+          type: string
+        expiresAt:
+          type: string
+      required:
+        - url
+        - expiresAt
+    AdminAssetLink:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+        permanent:
+          type: object
+          additionalProperties: true
+    RecordAssetRef:
+      type: object
+      properties:
+        access:
+          $ref: "#/components/schemas/AssetAccess"
+        url:
+          type: string
+        thumbnail:
+          type: string
+        poster:
+          type: string
+        expiresAt:
+          type: string
+        mimeType:
+          type: string
+        assetType:
+          type: string
+          enum:
+            - Image
+            - Video
+            - Audio
+            - Document
+        width:
+          type: number
+        height:
+          type: number
+        name:
+          type: string
+    AssetLinkOptions:
+      type: object
+      properties:
+        collectionId:
+          type: string
+        purpose:
+          type: string
+          enum:
+            - view
+            - once
+      required:
+        - collectionId
     AssetStatus:
       type: string
       enum:
@@ -22036,6 +22198,11 @@ components:
         - approved
         - rejected
         - deleted
+    AssetAccess:
+      type: string
+      enum:
+        - public
+        - private
     AttestationResponse:
       type: object
       properties:

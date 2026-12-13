@@ -22,6 +22,9 @@ import {
   CreateResumableUploadOptions,
   ResumableStartOptions,
   ResumableUploadHandle,
+  AssetLink,
+  AdminAssetLink,
+  AssetLinkOptions,
 } from "../types/asset"
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
@@ -72,8 +75,16 @@ export namespace assets {
 
   /**
    * Upload an asset file
-   * @returns The uploaded asset with its public URL
+   * @returns The uploaded asset with its public URL; with `private: true`, `url: null` and a `link` that expires
    * @throws AssetUploadError if upload fails
+   *
+   * @example
+   * ```typescript
+   * // A customer's photo on their own proof, kept private (docs/private-assets.md)
+   * const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true })
+   * show(photo.link!.url)                                 // works for about an hour
+   * await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link
+   * ```
    */
   export async function upload(options: UploadAssetOptions): Promise<Asset> {
     return uploadVia(options, false)
@@ -91,6 +102,7 @@ export namespace assets {
     formData.append("file", options.file)
     if (options.name) formData.append("name", options.name)
     if (options.metadata) formData.append("metadata", JSON.stringify(options.metadata))
+    if (options.private) formData.append("private", "true")
 
     // If progress callback provided and NOT in proxy mode, use XHR for progress events (browser-only)
     if (options.onProgress && typeof window !== "undefined" && !isProxyEnabled()) {
@@ -227,6 +239,31 @@ export namespace assets {
     if (status === 429) return 'QUOTA_EXCEEDED'
     if (status === 0) return 'NETWORK_ERROR'
     return 'UNKNOWN'
+  }
+
+  /**
+   * A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md).
+   * Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a
+   * record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else,
+   * and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist.
+   *
+   * Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link
+   * shown on a page has passed its `expiresAt`, or an image stops loading.
+   *
+   * @example
+   * ```typescript
+   * if (assetLinkExpired(memory.data.photo)) {
+   *   const fresh = await assets.link(memory.data.photo.$asset, { collectionId })
+   *   img.src = fresh.url
+   * }
+   * ```
+   */
+  export async function link(assetId: string, params: AssetLinkOptions): Promise<AssetLink> {
+    checkArgs("assets.link(assetId, { collectionId, purpose })", arguments, true)
+    const { collectionId, purpose } = params
+    const qs = purpose ? `?purpose=${encodeURIComponent(purpose)}` : ''
+    const path = `/public/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/link${qs}`
+    return request<AssetLink>(path)
   }
 
   // Collection-level
@@ -637,6 +674,7 @@ export namespace assets {
     if (scope.type !== 'collection') startBody.productId = scope.productId
     if (scope.type === 'proof') startBody.proofId = scope.proofId
     if (options.replaceAssetId) startBody.replaceAssetId = options.replaceAssetId
+    if (options.private) startBody.private = true
 
     const started = await post<{ uploadId: string; sessionUrl: string; expiresAt: string }>(
       base,
@@ -768,6 +806,20 @@ export namespace assets {
     export async function reject(assetId: string, params: { collectionId: string }): Promise<AdminAsset> {
       const path = `/admin/collection/${encodeURIComponent(params.collectionId)}/asset/${encodeURIComponent(assetId)}/reject`
       return post<AdminAsset>(path, {})
+    }
+
+    /**
+     * A link to any of the business's assets (docs/private-assets.md). For a private asset:
+     * `{ url, thumbnail?, poster?, expiresAt }`, 15 minutes unless `purpose: 'view'` (about an hour); every admin
+     * link is logged, so the customer can be told who looked. For a public asset: its lasting address, with
+     * `permanent: true` and no `expiresAt`.
+     */
+    export async function link(assetId: string, params: AssetLinkOptions): Promise<AdminAssetLink> {
+      checkArgs("assets.admin.link(assetId, { collectionId, purpose })", arguments, true)
+      const { collectionId, purpose } = params
+      const qs = purpose ? `?purpose=${encodeURIComponent(purpose)}` : ''
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/link${qs}`
+      return request<AdminAssetLink>(path)
     }
 
     /**
