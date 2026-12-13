@@ -124,6 +124,8 @@ tags:
     description: Product research service.
   - name: segments
     description: Contact segmentation rules.
+  - name: signInHistory
+    description: signInHistory API
   - name: tags
     description: Tagging and tag analytics.
   - name: template
@@ -3637,6 +3639,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContactResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /admin/collection/{collectionId}/contacts/{contactId}/sign-ins:
+    get:
+      tags:
+        - signInHistory
+      summary: "A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their email or phone)."
+      operationId: signInHistory_contact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SignInOutcome"
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInHistoryPage"
         400:
           description: Bad request
         401:
@@ -8876,6 +8925,38 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/sign-ins/staff:
+    get:
+      tags:
+        - signInHistory
+      summary: "The business's staff sign-ins — on its own sign-ins and on SmartLinks Studio — each with `person`."
+      operationId: signInHistory_staff
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: userId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInHistoryPage"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/tags:
     get:
       tags:
@@ -9978,6 +10059,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /authkit/{clientId}/account/sign-ins:
+    get:
+      tags:
+        - signInHistory
+      summary: "Your own recent sign-ins, newest first: on every site that uses your login (the shared SmartLinks login), or on this site when it has its own logins."
+      operationId: signInHistory_mine
+      security: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SignInOutcome"
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInHistoryPage"
         400:
           description: Bad request
         401:
@@ -11261,6 +11383,42 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LocationPayload"
+  /platform/sign-ins:
+    get:
+      tags:
+        - signInHistory
+      summary: "Platform admins: any person's sign-ins on the shared SmartLinks login."
+      operationId: signInHistory_platform
+      security: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SignInOutcome"
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInHistoryPage"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /public/auth/account:
     get:
       tags:
@@ -39939,6 +40097,115 @@ components:
         - partly-refunded
         - refunded
         - expired
+    SignInEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+        outcome:
+          $ref: "#/components/schemas/SignInOutcome"
+        method:
+          $ref: "#/components/schemas/SignInMethod"
+        methodLabel:
+          type: string
+        detail:
+          type: string
+        reason:
+          type: string
+        reasonLabel:
+          type: string
+        site:
+          type: string
+        device:
+          type: string
+        ip:
+          type: string
+        country:
+          type: string
+        city:
+          type: string
+        network:
+          type: string
+          enum:
+            - tor
+            - relay
+            - hosting
+        newDevice:
+          type: boolean
+        newPlace:
+          type: boolean
+        person:
+          $ref: "#/components/schemas/SignInPerson"
+      required:
+        - id
+        - at
+        - outcome
+        - method
+        - methodLabel
+        - detail
+        - reason
+        - reasonLabel
+        - site
+        - device
+        - ip
+        - country
+        - city
+        - network
+        - newDevice
+        - newPlace
+    SignInPerson:
+      type: object
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        access:
+          type: string
+      required:
+        - uid
+        - name
+        - email
+        - access
+    SignInHistoryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SignInEntry"
+        nextCursor:
+          type: string
+      required:
+        - items
+        - nextCursor
+    SignInHistoryParams:
+      type: object
+      properties:
+        limit:
+          type: number
+        cursor:
+          type: string
+        outcome:
+          $ref: "#/components/schemas/SignInOutcome"
+    StaffSignInHistoryParams:
+      type: object
+      properties:
+        userId:
+          type: string
+    SignInOutcome:
+      type: string
+      enum:
+        - success
+        - failed
+        - second_step
+    SignInMethod:
+      type: object
+      additionalProperties: true
     Tag:
       type: object
       properties:

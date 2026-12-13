@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.29  |  Generated: 2026-12-13T13:55:08.593Z
+Version: 2.2.30  |  Generated: 2026-12-13T14:10:42.824Z
 
 This is a concise summary of all available API functions and types.
 
@@ -173,6 +173,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **secrets** - Functions for secrets operations
 - **serviceAccounts** - Functions for serviceAccounts operations
 - **shop** - Functions for shop operations
+- **signInHistory** - Functions for signInHistory operations
 - **tagCodes** - Functions for tagCodes operations
 - **tags** - Functions for tags operations
 - **template** - Functions for template operations
@@ -13405,6 +13406,62 @@ interface ShopRefundInput {
 
 **ShopOrderStatus** = `'pending-payment' | 'paid' | 'fulfilled' | 'partly-refunded' | 'refunded' | 'expired'`
 
+### signInHistory
+
+**SignInEntry** (interface)
+```typescript
+interface SignInEntry {
+  id: string
+  at: string
+  outcome: SignInOutcome
+  method: SignInMethod
+  methodLabel: string
+  detail: string | null
+  reason: string | null
+  reasonLabel: string | null
+  site: string | null
+  device: string | null
+  ip: string | null
+  country: string | null
+  city: string | null
+  network: 'tor' | 'relay' | 'hosting' | null
+  newDevice: boolean | null
+  newPlace: boolean | null
+  person?: SignInPerson | null
+}
+```
+
+**SignInPerson** (interface)
+```typescript
+interface SignInPerson {
+  uid: string
+  name: string | null
+  email: string | null
+  access: string
+}
+```
+
+**SignInHistoryPage** (interface)
+```typescript
+interface SignInHistoryPage {
+  items: SignInEntry[]
+  nextCursor: string | null
+}
+```
+
+**SignInHistoryParams** (interface)
+```typescript
+interface SignInHistoryParams {
+  limit?: number
+  cursor?: string
+  outcome?: SignInOutcome
+}
+```
+
+**SignInOutcome** = `'success' | 'failed' | 'second_step'`
+
+**SignInMethod** = ``
+
 ### tags
 
 **Tag** (interface)
@@ -17567,6 +17624,20 @@ An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done
 
 **cancelCheckout**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
 Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING`
+
+### signInHistory
+
+**mine**(clientId: string, params?: SignInHistoryParams) → `Promise<SignInHistoryPage>`
+Your own recent sign-ins, newest first: on every site that uses your login (the shared SmartLinks login), or on this site when it has its own logins. Needs you signed in. GET /authkit/:clientId/account/sign-ins
+
+**contact**(collectionId: string, contactId: string, params?: SignInHistoryParams) → `Promise<SignInHistoryPage>`
+A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their email or phone). Admin. GET /admin/collection/:collectionId/contacts/:contactId/sign-ins
+
+**staff**(collectionId: string, params?: StaffSignInHistoryParams) → `Promise<SignInHistoryPage>`
+The business's staff sign-ins — on its own sign-ins and on SmartLinks Studio — each with `person`. An audit view: owners and admins only, people only (not agents or service accounts). GET /admin/collection/:collectionId/sign-ins/staff
+
+**platform**(userId: string, params?: SignInHistoryParams) → `Promise<SignInHistoryPage>`
+Platform admins: any person's sign-ins on the shared SmartLinks login. GET /platform/sign-ins
 
 ### skills
 
