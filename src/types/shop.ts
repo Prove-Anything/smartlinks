@@ -40,6 +40,7 @@ export interface ShopPrice {
   trackStock: boolean
   active: boolean
   sort: number
+  /** Free-form. `lowStockAt`: this product's own low-stock level (overrides `settings.stockAlerts.at`). */
   metadata: Record<string, any>
   createdAt: string
   updatedAt: string
@@ -102,6 +103,11 @@ export interface ShopSettings {
   stripe: { accountId: string | null }
   /** Where shop stock is held (any container with stock when not set). */
   stockContainerId: string | null
+  /**
+   * Low-stock alerts: when a sale leaves `at` or fewer of a product, the team is told (a `stock.low` event; the
+   * Shop's email pack emails them). A price's `metadata.lowStockAt` overrides it. `at: null` = no alerts.
+   */
+  stockAlerts: { at: number | null }
   checkout: {
     /** Where Stripe sends the buyer after paying; `?session_id=` is added. */
     successUrl: string | null
@@ -410,6 +416,41 @@ export interface ShopOrderListParams {
   includeExpired?: boolean
   limit?: number
   offset?: number
+}
+
+/** `shop.admin.exportOrders`: which orders go in the spreadsheet. */
+export interface ShopOrderExportParams {
+  /** First day, YYYY-MM-DD (inclusive), on the date paid (UTC). */
+  from?: string
+  /** Last day, YYYY-MM-DD (inclusive). */
+  to?: string
+  /** One status or several, comma-separated. Default: every paid order (never-paid checkouts left out). */
+  status?: string
+}
+
+/** A spreadsheet of shop orders, one row per order (CSV, UTF-8 with a byte order mark for Excel). */
+export interface ShopOrderExport {
+  /** "shop-orders-2026-12-01-to-2026-12-31.csv" */
+  filename: string
+  contentType: 'text/csv'
+  csv: string
+  /** Orders in the file. */
+  count: number
+  /** More than 20,000 orders: narrow the dates. */
+  truncated: boolean
+}
+
+/** How many of a tracked product are left to sell, and its low-stock level. */
+export interface ShopStockLevel {
+  priceId: string
+  productId: string
+  variantId: string | null
+  /** Available to sell now (held checkouts excluded), in the shop's stock place when it has one. */
+  left: number
+  /** Alert at this many or fewer: the price's own `metadata.lowStockAt`, else the shop's `stockAlerts.at`. */
+  level: number | null
+  /** `left <= level`. */
+  low: boolean
 }
 
 export interface ShopPage<T> {

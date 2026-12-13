@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.28  |  Generated: 2026-12-13T13:29:07.052Z
+Version: 2.2.29  |  Generated: 2026-12-13T13:55:08.593Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13058,6 +13058,7 @@ interface ShopSettings {
   policies: { returns?: string; terms?: string; privacy?: string }
   stripe: { accountId: string | null }
   stockContainerId: string | null
+  stockAlerts: { at: number | null }
   checkout: {
   successUrl: string | null
   cancelUrl: string | null
@@ -13324,6 +13325,38 @@ interface ShopOrderListParams {
   includeExpired?: boolean
   limit?: number
   offset?: number
+}
+```
+
+**ShopOrderExportParams** (interface)
+```typescript
+interface ShopOrderExportParams {
+  from?: string
+  to?: string
+  status?: string
+}
+```
+
+**ShopOrderExport** (interface)
+```typescript
+interface ShopOrderExport {
+  filename: string
+  contentType: 'text/csv'
+  csv: string
+  count: number
+  truncated: boolean
+}
+```
+
+**ShopStockLevel** (interface)
+```typescript
+interface ShopStockLevel {
+  priceId: string
+  productId: string
+  variantId: string | null
+  left: number
+  level: number | null
+  low: boolean
 }
 ```
 
@@ -17514,8 +17547,14 @@ Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instea
 **listOrders**(collectionId: string, params?: ShopOrderListParams) → `Promise<ShopPage<ShopAdminOrder>>`
 Shop orders, newest first. Unpaid and expired checkouts are left out unless asked for.
 
+**exportOrders**(collectionId: string, params?: ShopOrderExportParams) → `Promise<ShopOrderExport>`
+Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`. ```typescript const file = await shop.admin.exportOrders(collectionId, { from: '2026-10-01', to: '2026-12-31' }) const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType })) ```
+
+**stockLevels**(collectionId: string) → `Promise<`
+How many are left to sell of every product that tracks stock, with its low-stock level.
+
 **getOrder**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
-Shop orders, newest first. Unpaid and expired checkouts are left out unless asked for.
+How many are left to sell of every product that tracks stock, with its low-stock level.
 
 **ship**(collectionId: string, orderId: string, input: ShopShipInput = {}) → `Promise<ShopAdminOrder>`
 Send some or all of what's left, with tracking. The held stock leaves; the buyer's "shipped" email goes out if the shop has one. @throws `NOT_SHIPPABLE`, `NOTHING_TO_SHIP`

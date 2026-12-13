@@ -102,6 +102,17 @@ describe('shop', () => {
     assert.equal(path(), '/admin/collection/c1/shop/orders?discountCodeId=d1')
   })
 
+  test('order export and stock levels', async () => {
+    await shop.admin.exportOrders('c1', { from: '2026-10-01', to: '2026-12-31' })
+    assert.deepEqual([last().method, path()], ['GET', '/admin/collection/c1/shop/orders/export?from=2026-10-01&to=2026-12-31&as=json'])
+    await shop.admin.exportOrders('c1')
+    assert.equal(path(), '/admin/collection/c1/shop/orders/export?as=json')
+    await shop.admin.stockLevels('c1')
+    assert.deepEqual([last().method, path()], ['GET', '/admin/collection/c1/shop/stock'])
+    await shop.admin.updateSettings('c1', { stockAlerts: { at: 5 } })
+    assert.deepEqual([last().method, last().body], ['PUT', { stockAlerts: { at: 5 } }])
+  })
+
   test('formatMoney: minor units as the person reads them', () => {
     assert.equal(shop.formatMoney(1299, 'GBP', 'en-GB'), '£12.99')
     assert.equal(shop.formatMoney(500, 'EUR', 'en-GB'), '€5.00')

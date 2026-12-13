@@ -39197,6 +39197,9 @@ components:
           additionalProperties: true
         stockContainerId:
           type: string
+        stockAlerts:
+          type: object
+          additionalProperties: true
         checkout:
           type: object
           additionalProperties: true
@@ -39228,6 +39231,7 @@ components:
         - policies
         - stripe
         - stockContainerId
+        - stockAlerts
         - checkout
         - successUrl
         - cancelUrl
@@ -39804,6 +39808,58 @@ components:
           type: number
         offset:
           type: number
+    ShopOrderExportParams:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        status:
+          type: string
+    ShopOrderExport:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+          enum:
+            - text/csv
+        csv:
+          type: string
+        count:
+          type: number
+        truncated:
+          type: boolean
+      required:
+        - filename
+        - contentType
+        - csv
+        - count
+        - truncated
+    ShopStockLevel:
+      type: object
+      properties:
+        priceId:
+          type: string
+        productId:
+          type: string
+        variantId:
+          type: string
+        left:
+          type: number
+        level:
+          type: number
+        low:
+          type: boolean
+      required:
+        - priceId
+        - productId
+        - variantId
+        - left
+        - level
+        - low
     ShopPage:
       type: object
       properties:

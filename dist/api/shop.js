@@ -195,6 +195,26 @@ export var shop;
             return request(`${adm(collectionId)}/orders${qs(params)}`);
         }
         admin.listOrders = listOrders;
+        /**
+         * Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and
+         * pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`.
+         *
+         * @example
+         * ```typescript
+         * const file = await shop.admin.exportOrders(collectionId, { from: '2026-10-01', to: '2026-12-31' })
+         * const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType }))
+         * ```
+         * @throws `INVALID_INPUT` (a date that isn't YYYY-MM-DD, or `from` after `to`)
+         */
+        async function exportOrders(collectionId, params) {
+            return request(`${adm(collectionId)}/orders/export${qs(Object.assign(Object.assign({}, (params || {})), { as: 'json' }))}`);
+        }
+        admin.exportOrders = exportOrders;
+        /** How many are left to sell of every product that tracks stock, with its low-stock level. */
+        async function stockLevels(collectionId) {
+            return request(`${adm(collectionId)}/stock`);
+        }
+        admin.stockLevels = stockLevels;
         async function getOrder(collectionId, orderId) {
             return request(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}`);
         }

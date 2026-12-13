@@ -181,7 +181,28 @@ await shop.admin.setPrice(collectionId, { productId: 'founder-cert', amount: 250
 const { items } = await shop.admin.listOrders(collectionId, { status: 'paid' })
 await shop.admin.ship(collectionId, orderId, { carrier: 'Royal Mail', trackingNumber: 'AB123456789GB' })
 await shop.admin.refund(collectionId, orderId, { lines: [{ itemId, quantity: 1 }], reason: 'Arrived damaged' })
+
+// A spreadsheet of orders for the accountant: one row per order, by the date paid
+const file = await shop.admin.exportOrders(collectionId, { from: '2026-10-01', to: '2026-12-31' })
+const a = document.createElement('a')
+a.href = URL.createObjectURL(new Blob([file.csv], { type: file.contentType }))
+a.download = file.filename
+a.click()
+
+// Stock: what's left to sell, and low-stock alerts to the team
+await shop.admin.updateSettings(collectionId, { stockAlerts: { at: 5 } })      // 5 or fewer left: tell the team
+await shop.admin.updatePrice(collectionId, priceId, { metadata: { ...price.metadata, lowStockAt: 2 } })  // this one: at 2
+const { items: stock } = await shop.admin.stockLevels(collectionId)            // [{ priceId, left, level, low }]
 ```
+
+**Order export** columns: Order, Date paid, Status, Customer, Email, Items ("2 × Lavender soap; 1 × The soap
+book"), Currency, Items total, Discount, Discount code, Delivery, Total, VAT included, Refunded, SmartLinks fee,
+Delivery method, and the address. Money is in pounds and pence (`12.34`); never-paid checkouts are left out
+unless `status` names them; up to 20,000 orders a file (`truncated` past that).
+
+**Low-stock alerts** go when a checkout takes a product from above its level to at or below it, at most once a
+day per product: a `stock.low` event on the shop's app, for a flow to email the team (below). A product
+already low isn't announced on every sale; a restock re-arms it.
 
 **An order's life:**
 
@@ -227,7 +248,8 @@ emails (`docs/bookings.md`, "Confirmations and messages"): a site's `cloud/flows
 ```
 
 - **Events:** `order.paid`, `order.shipped`, `order.fulfilled`, `order.refunded`, `order.expired`,
-  `order.needs_attention`. `when.status` narrows to the order's status; `when.delivery` (`physical` /
+  `order.needs_attention`, and `stock.low` (a product running low: `{{ stock.name }}`, `{{ stock.left }}`,
+  `{{ stock.level }}`, `{{ stock.soldOut }}`, read when the email goes; send it `"to": "team"`). `when.status` narrows to the order's status; `when.delivery` (`physical` /
   `digital`) to orders with a line delivered that way.
 - **`{{ order }}`:** `reference`, `status`, `placedAt`, `subtotal`, `shipping`, `shippingMethod`, `vat`, `total`,
   `refunded` (all formatted, such as "£12.99"), `lines[]` (`name`, `quantity`, `unitPrice`, `total`, `delivery`),
