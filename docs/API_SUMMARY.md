@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.10  |  Generated: 2026-12-13T08:42:33.674Z
+Version: 3.0.0-alpha.10  |  Generated: 2026-12-13T09:44:49.497Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2770,10 +2770,15 @@ interface ServerFunctionBookings {
   checkout(input: BookingCheckoutInput): Promise<Omit<BookingCheckoutResult, 'editToken'> & { replayed?: boolean }>;
   refund(bookingId: string, opts?: { amount?: number; reason?: string }): Promise<{ booking: Booking; refunded: number; pending: boolean }>;
   move(bookingId: string, input: MoveBookingInput): Promise<Booking>;
+  reassign(bookingId: string, input: { contactId?: string | null; replace?: Array<{ from: string | { type: string; id: string }; to: string | { type: string; id: string } }> }): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
   freebusy(q: FreeBusyQuery): Promise<FreeBusyResponse>;
+  demand(q: { from: string; to: string; bucket?: '15m' | '1h' | 'day'; apps?: string[]; timezone?: string }): Promise<{
+  from: string; to: string; bucket: '15m' | '1h' | 'day'; timezone: string;
+  rows: Array<{ appId: string; bucketStart: string; slots: number; capacity: number; booked: number; open: number }>;
+  }>;
   message(input: MessageBookersInput): Promise<MessageBookersResult>;
   slots: {
   create(input: CreateSlotInput): Promise<BookingSlot>;
@@ -2860,7 +2865,10 @@ interface ServerFunctionSl {
   query(params?: AppHistoryQuery): Promise<AppHistoryEvent[]>;
   };
   counters: ServerFunctionCounters;
-  tags: { resolve(id: string): Promise<ResolvedTag | null> };
+  tags: {
+  resolve(id: string): Promise<ResolvedTag | null>;
+  verifyTap(input: { claimSetId: string; code: string; d?: string; c?: string; purpose?: string }): Promise<{ valid: boolean; fresh: boolean; reason?: string; secure: boolean; tag: ResolvedTag | null; counter?: number }>;
+  };
   contacts: {
   upsert(details: ContactUpsertDetails): Promise<{ contactId: string; created: boolean }>;
   forCaller(): Promise<CallerContact | null>;
@@ -2882,9 +2890,6 @@ interface ServerFunctionSl {
   assets: ServerFunctionAssets;
   ai: ServerFunctionAi;
   products: any;
-  attestations: any;
-  appData: AppDataHandle & { global: AppDataHandle; collection: AppDataHandle };
-  app(appId: string): { data: Pick<AppDataHandle, 'get' | 'getData'> };
 }
 ```
 

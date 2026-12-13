@@ -526,11 +526,26 @@ export interface ServerFunctionBookings {
   refund(bookingId: string, opts?: { amount?: number; reason?: string }): Promise<{ booking: Booking; refunded: number; pending: boolean }>;
   /** All-or-nothing move to new claims. */
   move(bookingId: string, input: MoveBookingInput): Promise<Booking>;
+  /**
+   * Hand a held / pending / confirmed booking to someone else in one step, never empty in between: a shift
+   * swapped, an appointment moved to another stylist. `replace` swaps exclusive resources ("type:id" or
+   * `{ type, id }`); the new one must be free. docs/workforce.md.
+   */
+  reassign(bookingId: string, input: { contactId?: string | null; replace?: Array<{ from: string | { type: string; id: string }; to: string | { type: string; id: string } }> }): Promise<Booking>;
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
   /** Busy intervals per resource — feed them to `utils.freeTimes` with your schedule. */
   freebusy(q: FreeBusyQuery): Promise<FreeBusyResponse>;
+  /**
+   * How busy: slots, capacity and places booked per app and time bucket across the collection's apps, no
+   * names (covers in the restaurant, places at an event). At most 92 days. docs/workforce.md.
+   */
+  demand(q: { from: string; to: string; bucket?: '15m' | '1h' | 'day'; apps?: string[]; timezone?: string }): Promise<{
+    from: string; to: string; bucket: '15m' | '1h' | 'day'; timezone: string;
+    /** One row per app per bucket. */
+    rows: Array<{ appId: string; bucketStart: string; slots: number; capacity: number; booked: number; open: number }>;
+  }>;
   /** A template to everyone booked on a slot / in a range, each hydrated with their booking. */
   message(input: MessageBookersInput): Promise<MessageBookersResult>;
   slots: {
@@ -690,7 +705,14 @@ export interface ServerFunctionSl {
   /** Atomic named counters for this app in this collection (`sl:data:write` / `sl:data:read`). */
   counters: ServerFunctionCounters;
   /** Tags (`sl:tags:read`): `resolve(id)` → the real tag in THIS collection, or `null` for a made-up id. */
-  tags: { resolve(id: string): Promise<ResolvedTag | null> };
+  tags: {
+    resolve(id: string): Promise<ResolvedTag | null>;
+    /**
+     * "This phone touched that tag just now": pass what the tap URL carried and a purpose ('clock').
+     * `fresh` = a secure tag, not replayed, and this tap not used for this purpose before.
+     */
+    verifyTap(input: { claimSetId: string; code: string; d?: string; c?: string; purpose?: string }): Promise<{ valid: boolean; fresh: boolean; reason?: string; secure: boolean; tag: ResolvedTag | null; counter?: number }>;
+  };
   /**
    * Contacts (`sl:contacts:write`). `upsert` finds by email/phone or creates, and only FILLS EMPTY
    * fields — never overwrites (details typed by a visitor are unverified). `forCaller` is the signed-in
@@ -755,7 +777,12 @@ export interface ServerFunctionSl {
   ai: ServerFunctionAi;
   /** Products, scoped by caller authority + declared capability. */
   products: any;
-  /** Attestations, scoped by caller authority + declared capability. */
+  /**
+   * Attestations, scoped by caller authority + declared capability: `create(fields)` (a correction:
+   * `correctsId` + `reason`), `list({ subjectType, subjectId } | { attestationType }, recordedAfter?,
+   * recordedBefore?, withCorrected?, limit? })` → an array, and `summary({ subjects, attestationType,
+   * groupBy, bySubject? })`. docs/attestations.md, docs/workforce.md.
+   */
   attestations: any;
   /**
    * THIS app's durable data/config. Default scope follows the function's declared `dataScope`
