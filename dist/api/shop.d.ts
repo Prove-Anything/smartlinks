@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProduct, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -21,6 +21,18 @@ export declare namespace shop {
         currency: string;
         items: ShopProduct[];
     }>;
+    /**
+     * A product's own page: its name, full description, all its pictures, and the options a buyer chooses from
+     * (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
+     *
+     * @example
+     * ```typescript
+     * const { product, options } = await shop.product(collectionId, 'farm-tee')
+     * // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …]
+     * ```
+     * @throws `NOT_FOR_SALE` (404) when it isn't on sale
+     */
+    function product(collectionId: string, productId: string): Promise<ShopProductPage>;
     /**
      * Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the
      * buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`).

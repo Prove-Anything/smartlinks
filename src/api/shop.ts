@@ -7,6 +7,7 @@ import { formatMinor } from '../utils/money'
 import type {
   ShopPublicConfig,
   ShopProduct,
+  ShopProductPage,
   ShopCheckoutInput,
   ShopCheckoutResult,
   ShopBuyerOrder,
@@ -66,6 +67,21 @@ export namespace shop {
    */
   export async function products(collectionId: string, params?: { productIds?: string[] }): Promise<{ currency: string; items: ShopProduct[] }> {
     return request(`${pub(collectionId)}/products${qs({ productIds: params?.productIds })}`)
+  }
+
+  /**
+   * A product's own page: its name, full description, all its pictures, and the options a buyer chooses from
+   * (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
+   *
+   * @example
+   * ```typescript
+   * const { product, options } = await shop.product(collectionId, 'farm-tee')
+   * // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …]
+   * ```
+   * @throws `NOT_FOR_SALE` (404) when it isn't on sale
+   */
+  export async function product(collectionId: string, productId: string): Promise<ShopProductPage> {
+    return request<ShopProductPage>(`${pub(collectionId)}/products/${encodeURIComponent(productId)}`)
   }
 
   /**

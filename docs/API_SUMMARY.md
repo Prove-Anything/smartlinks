@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.30  |  Generated: 2026-12-13T14:10:42.824Z
+Version: 2.2.31  |  Generated: 2026-12-13T14:49:16.760Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13109,6 +13109,7 @@ interface ShopProduct {
   priceId: string
   productId: string
   variantId: string | null
+  variantName: string | null
   name: string
   description: string | null
   heroImage: any
@@ -13120,6 +13121,39 @@ interface ShopProduct {
   needsSignIn: boolean
   available: number | null
   inStock: boolean
+}
+```
+
+**ShopImage** (interface)
+```typescript
+interface ShopImage {
+  url: string
+  thumbnail: string
+  width?: number
+  height?: number
+}
+```
+
+**ShopProductPage** (interface)
+```typescript
+interface ShopProductPage {
+  currency: string
+  product: {
+  id: string
+  name: string
+  description: string | null
+  images: ShopImage[]
+  }
+  options: ShopProduct[]
+}
+```
+
+**ShopPriceMetadata** (interface)
+```typescript
+interface ShopPriceMetadata {
+  options?: string[]
+  lowStockAt?: number
+  [key: string]: any
 }
 ```
 
@@ -17544,6 +17578,9 @@ What a shop front shows: currency, the seller's details (UK law: shown before pa
 
 **products**(collectionId: string, params?: { productIds?: string[] }) → `Promise<`
 What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). ```typescript const { items } = await shop.products(collectionId) items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) ```
+
+**product**(collectionId: string, productId: string) → `Promise<ShopProductPage>`
+A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock). Put one in the basket as `{ productId, variantId }`. ```typescript const { product, options } = await shop.product(collectionId, 'farm-tee') // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …] ```
 
 **checkout**(collectionId: string, input: ShopCheckoutInput) → `Promise<ShopCheckoutResult>`
 Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout(collectionId, { lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once, `free` is true and `checkoutUrl` is your success page (`session_id=free_…`). `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged), the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`

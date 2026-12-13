@@ -36,6 +36,29 @@ location.href = checkoutUrl
 
 The basket is yours to keep: in the page's state or local storage. `shop.checkout` only needs the lines.
 
+### A product's page, and options
+
+`shop.product(collectionId, productId)` is a product's own page: `product` (name, full description, `images`: the
+main picture first, then its other pictures) and `options`, what the buyer chooses from.
+
+A product can be sold in **options** (sizes, colours: the product's variants). The seller lists them on the
+product's price (`metadata.options: ['S', 'M', 'L']`, in order); each sells at its own price if the seller set one
+for that variant, else at the product's price, and each has its own stock. In `shop.products` such a product
+appears once per option, with the same `productId` and its own `variantId` / `variantName`; group by `productId`
+for a grid ("from £15.00", "Choose a size"). Put the chosen one in the basket as `{ productId, variantId }`:
+checkout refuses the product without one of its options (`OPTION_REQUIRED`), and the order line is named
+"Farm T-shirt (Medium)".
+
+```typescript
+const { product, options } = await shop.product(collectionId, 'farm-tee')
+const pick = options.find((o) => o.variantName === 'Medium' && o.inStock)
+basket.push({ productId: product.id, variantId: pick.variantId, quantity: 1 })
+
+// The seller's side: sell the T-shirt in three sizes, Medium for more
+await shop.admin.setPrice(collectionId, { productId: 'farm-tee', amount: 1500, trackStock: true, metadata: { options: ['S', 'M', 'L'] } })
+await shop.admin.setPrice(collectionId, { productId: 'farm-tee', variantId: 'M', amount: 1700, trackStock: true })
+```
+
 **Return pages** (`successUrl`, `cancelUrl`) must be on one of the business's own addresses: smartlinks.app, its
 name on smartlinks.host, or a domain it connected in Studio (its own site, `shop.brand.com`), or a host listed in
 the shop's checkout settings. Anything else is refused with `INVALID_INPUT`. Stripe can't be shown inside a frame:

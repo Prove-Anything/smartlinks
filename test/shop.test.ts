@@ -102,6 +102,11 @@ describe('shop', () => {
     assert.equal(path(), '/admin/collection/c1/shop/orders?discountCodeId=d1')
   })
 
+  test("a product's own page", async () => {
+    await shop.product('c1', 'farm tee')
+    assert.deepEqual([last().method, path()], ['GET', '/public/collection/c1/shop/products/farm%20tee'])
+  })
+
   test('order export and stock levels', async () => {
     await shop.admin.exportOrders('c1', { from: '2026-10-01', to: '2026-12-31' })
     assert.deepEqual([last().method, path()], ['GET', '/admin/collection/c1/shop/orders/export?from=2026-10-01&to=2026-12-31&as=json'])

@@ -39475,6 +39475,8 @@ components:
           type: string
         variantId:
           type: string
+        variantName:
+          type: string
         name:
           type: string
         description:
@@ -39500,6 +39502,7 @@ components:
         - priceId
         - productId
         - variantId
+        - variantName
         - name
         - description
         - heroImage
@@ -39511,6 +39514,59 @@ components:
         - needsSignIn
         - available
         - inStock
+    ShopImage:
+      type: object
+      properties:
+        url:
+          type: string
+        thumbnail:
+          type: string
+        width:
+          type: number
+        height:
+          type: number
+      required:
+        - url
+        - thumbnail
+    ShopProductPage:
+      type: object
+      properties:
+        currency:
+          type: string
+        product:
+          type: object
+          additionalProperties: true
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopImage"
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopProduct"
+      required:
+        - currency
+        - product
+        - id
+        - name
+        - description
+        - images
+        - options
+    ShopPriceMetadata:
+      type: object
+      properties:
+        options:
+          type: array
+          items:
+            type: string
+        lowStockAt:
+          type: number
     ShopCheckoutLine:
       type: object
       properties:

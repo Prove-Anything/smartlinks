@@ -42,6 +42,21 @@ export var shop;
     }
     shop.products = products;
     /**
+     * A product's own page: its name, full description, all its pictures, and the options a buyer chooses from
+     * (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
+     *
+     * @example
+     * ```typescript
+     * const { product, options } = await shop.product(collectionId, 'farm-tee')
+     * // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …]
+     * ```
+     * @throws `NOT_FOR_SALE` (404) when it isn't on sale
+     */
+    async function product(collectionId, productId) {
+        return request(`${pub(collectionId)}/products/${encodeURIComponent(productId)}`);
+    }
+    shop.product = product;
+    /**
      * Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the
      * buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`).
      *

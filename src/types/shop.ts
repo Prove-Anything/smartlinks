@@ -165,10 +165,17 @@ export interface ShopPublicConfig {
 }
 
 /** One thing for sale, as a shop front shows it. */
+/**
+ * One thing a buyer can put in the basket: a product, or one of its options (a size, a colour: one of the
+ * product's variants the seller offers, `variantId` + `variantName`). A product sold in options appears once per
+ * option, all with the same `productId`; group them by it for a shop front.
+ */
 export interface ShopProduct {
   priceId: string
   productId: string
   variantId: string | null
+  /** The option's name ("Medium"), or null for a product without options. */
+  variantName: string | null
   name: string
   description: string | null
   heroImage: any
@@ -182,6 +189,43 @@ export interface ShopProduct {
   /** How many can be bought now (tracked stock), or null when stock isn't tracked. */
   available: number | null
   inStock: boolean
+}
+
+/** A picture of a product: `thumbnail` for a grid, `url` full size. */
+export interface ShopImage {
+  url: string
+  thumbnail: string
+  width?: number
+  height?: number
+}
+
+/** `shop.product`: a product's own page. */
+export interface ShopProductPage {
+  currency: string
+  product: {
+    id: string
+    name: string
+    /** Plain text; keep its line breaks. */
+    description: string | null
+    /** The main picture first, then the product's other pictures (never a file the shop sells). */
+    images: ShopImage[]
+  }
+  /**
+   * What the buyer chooses from: one entry for a product without options; one per option otherwise (the
+   * buyer must choose one: checkout refuses the product without it, `OPTION_REQUIRED`).
+   */
+  options: ShopProduct[]
+}
+
+/**
+ * What a product's price may say in `metadata` (`shop.admin.setPrice` / `updatePrice`): `options`, the product's
+ * variants buyers choose from, in order. An option sells at its own price when it has one (a price set for that
+ * variant), else at the product's price; stock is counted per option. `lowStockAt`: its own low-stock level.
+ */
+export interface ShopPriceMetadata {
+  options?: string[]
+  lowStockAt?: number
+  [key: string]: any
 }
 
 export interface ShopCheckoutLine {
