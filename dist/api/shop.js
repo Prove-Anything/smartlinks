@@ -55,13 +55,37 @@ export var shop;
      * })
      * location.href = checkoutUrl
      * ```
+     * With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once,
+     * `free` is true and `checkoutUrl` is your success page (`session_id=free_…`).
+     *
      * @throws `SHOP_NOT_READY`, `NOT_FOR_SALE`, `OUT_OF_STOCK`, `SHIPPING_REQUIRED`, `SIGN_IN_REQUIRED`,
-     *   `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged)
+     *   `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged),
+     *   the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
      */
     async function checkout(collectionId, input) {
         return post(`${pub(collectionId)}/checkout`, input);
     }
     shop.checkout = checkout;
+    /**
+     * The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the
+     * checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code.
+     *
+     * @example
+     * ```typescript
+     * try {
+     *   const q = await shop.checkDiscount(collectionId, { code: 'SUMMER10', lines, shippingRateId: 'std' })
+     *   show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ ..., discountCode: q.code })
+     * } catch (e) {
+     *   show(e.errorText)   // "This code has ended.", "Spend a little more to use this code."…
+     * }
+     * ```
+     * @throws `DISCOUNT_NOT_FOUND`, `DISCOUNT_NOT_STARTED`, `DISCOUNT_ENDED`, `DISCOUNT_USED_UP`, `DISCOUNT_ALREADY_USED`,
+     *   `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
+     */
+    async function checkDiscount(collectionId, input) {
+        return post(`${pub(collectionId)}/discount`, input);
+    }
+    shop.checkDiscount = checkDiscount;
     /**
      * The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL.
      * Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly.
@@ -132,6 +156,40 @@ export var shop;
             return del(`${adm(collectionId)}/prices/${encodeURIComponent(priceId)}`);
         }
         admin.removePrice = removePrice;
+        /** Discount codes, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). */
+        async function listDiscounts(collectionId, params) {
+            return request(`${adm(collectionId)}/discounts${qs(params)}`);
+        }
+        admin.listDiscounts = listDiscounts;
+        async function getDiscount(collectionId, discountId) {
+            return request(`${adm(collectionId)}/discounts/${encodeURIComponent(discountId)}`);
+        }
+        admin.getDiscount = getDiscount;
+        /**
+         * Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with
+         * an optional minimum spend, dates, use limit, once per customer, and products it is limited to.
+         *
+         * @example
+         * ```typescript
+         * await shop.admin.createDiscount(collectionId, { code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01', usageLimit: 100 })
+         * await shop.admin.createDiscount(collectionId, { code: 'FREEPOST', freeDelivery: true, minSpend: 2000 })
+         * ```
+         * @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN`
+         */
+        async function createDiscount(collectionId, input) {
+            return post(`${adm(collectionId)}/discounts`, input);
+        }
+        admin.createDiscount = createDiscount;
+        /** Change a code; `{ active: false }` switches it off at once. @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN` */
+        async function updateDiscount(collectionId, discountId, changes) {
+            return patch(`${adm(collectionId)}/discounts/${encodeURIComponent(discountId)}`, changes);
+        }
+        admin.updateDiscount = updateDiscount;
+        /** Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead) */
+        async function removeDiscount(collectionId, discountId) {
+            return del(`${adm(collectionId)}/discounts/${encodeURIComponent(discountId)}`);
+        }
+        admin.removeDiscount = removeDiscount;
         /** Shop orders, newest first. Unpaid and expired checkouts are left out unless asked for. */
         async function listOrders(collectionId, params) {
             return request(`${adm(collectionId)}/orders${qs(params)}`);

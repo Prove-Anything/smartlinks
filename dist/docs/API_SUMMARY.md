@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.27  |  Generated: 2026-12-13T12:19:12.318Z
+Version: 2.2.28  |  Generated: 2026-12-13T13:29:07.052Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13139,6 +13139,20 @@ interface ShopCheckoutInput {
   successUrl?: string
   cancelUrl?: string
   acceptances?: { digitalImmediate?: boolean }
+  discountCode?: string
+  shippingAddress?: ShopAddress
+}
+```
+
+**ShopAddress** (interface)
+```typescript
+interface ShopAddress {
+  name?: string
+  line1: string
+  line2?: string
+  city: string
+  postal_code: string
+  country?: string
 }
 ```
 
@@ -13147,9 +13161,94 @@ interface ShopCheckoutInput {
 interface ShopCheckoutResult {
   orderId: string
   checkoutUrl: string
-  expiresAt: string
+  expiresAt: string | null
   total: number
+  discount?: number
   currency: string
+  free?: boolean
+}
+```
+
+**ShopDiscountQuote** (interface)
+```typescript
+interface ShopDiscountQuote {
+  code: string
+  percentOff?: number
+  amountOff?: number
+  freeDelivery: boolean
+  currency: string
+  subtotal: number
+  discount: number
+  delivery: number
+  shipping: number
+  total: number
+  free: boolean
+  needsAddress: boolean
+  lines: { productId: string; variantId: string | null; discount: number }[]
+}
+```
+
+**ShopDiscountCode** (interface)
+```typescript
+interface ShopDiscountCode {
+  id: string
+  code: string
+  description: string | null
+  percentOff: number | null
+  amountOff: number | null
+  currency: string | null
+  freeDelivery: boolean
+  minSpend: number | null
+  startsAt: string | null
+  endsAt: string | null
+  usageLimit: number | null
+  oncePerCustomer: boolean
+  productIds: string[]
+  active: boolean
+  createdAt: string
+  updatedAt: string
+  uses?: number
+  paying?: number
+}
+```
+
+**ShopDiscountCodeInput** (interface)
+```typescript
+interface ShopDiscountCodeInput {
+  code: string
+  description?: string | null
+  percentOff?: number | null
+  amountOff?: number | null
+  freeDelivery?: boolean
+  minSpend?: number | null
+  startsAt?: string | null
+  endsAt?: string | null
+  usageLimit?: number | null
+  oncePerCustomer?: boolean
+  productIds?: string[]
+  active?: boolean
+}
+```
+
+**ShopDiscountListParams** (interface)
+```typescript
+interface ShopDiscountListParams {
+  active?: boolean
+  search?: string
+  limit?: number
+  offset?: number
+}
+```
+
+**ShopOrderDiscount** (interface)
+```typescript
+interface ShopOrderDiscount {
+  code: string
+  percentOff?: number
+  amountOff?: number
+  freeDelivery: boolean
+  amount: number
+  delivery: number
 }
 ```
 
@@ -13163,6 +13262,7 @@ interface ShopOrderLine {
   quantity: number
   unitAmount: number | null
   lineTotal: number | null
+  discount: number
   delivery: ShopDelivery | null
   deliveryKind: ShopDigitalKind | null
   quantityDone: number
@@ -13197,6 +13297,7 @@ interface ShopOrder {
   contactId: string | null
   currency: string
   subtotal: number | null
+  discount: number
   shipping: number | null
   tax: number | null
   total: number | null
@@ -13209,6 +13310,7 @@ interface ShopOrder {
   shippingChoice: ShopShippingRate | null
   shippingAddress: Record<string, any> | null
   shipments: ShopShipment[]
+  discountCode: ShopOrderDiscount | null
   lines: ShopOrderLine[]
 }
 ```
@@ -13218,6 +13320,7 @@ interface ShopOrder {
 interface ShopOrderListParams {
   status?: string
   contactId?: string
+  discountCodeId?: string
   includeExpired?: boolean
   limit?: number
   offset?: number
@@ -13264,6 +13367,8 @@ interface ShopRefundInput {
 **ShopPriceUpdate** = `Partial<Omit<ShopPriceInput, 'productId' | 'variantId' | 'currency'>>`
 
 **ShopSettingsPatch** = `Partial<Omit<ShopSettings, 'stripe' | 'shipping' | 'checkout' | 'vat' | 'seller' | 'digital' | 'interaction'>> & {`
+
+**ShopDiscountCodeUpdate** = `Partial<ShopDiscountCodeInput>`
 
 **ShopOrderStatus** = `'pending-payment' | 'paid' | 'fulfilled' | 'partly-refunded' | 'refunded' | 'expired'`
 
@@ -17351,7 +17456,10 @@ What a shop front shows: currency, the seller's details (UK law: shown before pa
 What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). ```typescript const { items } = await shop.products(collectionId) items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) ```
 
 **checkout**(collectionId: string, input: ShopCheckoutInput) → `Promise<ShopCheckoutResult>`
-Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout(collectionId, { lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged)
+Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout(collectionId, { lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once, `free` is true and `checkoutUrl` is your success page (`session_id=free_…`). `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged), the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
+
+**checkDiscount**(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; email?: string }) → `Promise<ShopDiscountQuote>`
+The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code. ```typescript try { const q = await shop.checkDiscount(collectionId, { code: 'SUMMER10', lines, shippingRateId: 'std' }) show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ ..., discountCode: q.code }) } catch (e) { show(e.errorText)   // "This code has ended.", "Spend a little more to use this code."… } ``` `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
 
 **orderBySession**(collectionId: string, sessionId: string) → `Promise<ShopBuyerOrder>`
 The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL. Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly. `downloads` has links for bought files once it's paid.
@@ -17387,6 +17495,21 @@ Put a product (or variant) on sale, or change its price in that currency (one pr
 
 **removePrice**(collectionId: string, priceId: string) → `Promise<`
 Take it off sale for good (or set `active: false` to pause).
+
+**listDiscounts**(collectionId: string, params?: ShopDiscountListParams) → `Promise<ShopPage<ShopDiscountCode>>`
+Discount codes, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`).
+
+**getDiscount**(collectionId: string, discountId: string) → `Promise<ShopDiscountCode>`
+Discount codes, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`).
+
+**createDiscount**(collectionId: string, input: ShopDiscountCodeInput) → `Promise<ShopDiscountCode>`
+Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with an optional minimum spend, dates, use limit, once per customer, and products it is limited to. ```typescript await shop.admin.createDiscount(collectionId, { code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01', usageLimit: 100 }) await shop.admin.createDiscount(collectionId, { code: 'FREEPOST', freeDelivery: true, minSpend: 2000 }) ```
+
+**updateDiscount**(collectionId: string, discountId: string, changes: ShopDiscountCodeUpdate) → `Promise<ShopDiscountCode>`
+Change a code; `{ active: false }` switches it off at once. @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN`
+
+**removeDiscount**(collectionId: string, discountId: string) → `Promise<`
+Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead)
 
 **listOrders**(collectionId: string, params?: ShopOrderListParams) → `Promise<ShopPage<ShopAdminOrder>>`
 Shop orders, newest first. Unpaid and expired checkouts are left out unless asked for.

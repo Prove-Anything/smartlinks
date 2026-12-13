@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProduct, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProduct, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -35,10 +35,36 @@ export declare namespace shop {
      * })
      * location.href = checkoutUrl
      * ```
+     * With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once,
+     * `free` is true and `checkoutUrl` is your success page (`session_id=free_…`).
+     *
      * @throws `SHOP_NOT_READY`, `NOT_FOR_SALE`, `OUT_OF_STOCK`, `SHIPPING_REQUIRED`, `SIGN_IN_REQUIRED`,
-     *   `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged)
+     *   `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged),
+     *   the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
      */
     function checkout(collectionId: string, input: ShopCheckoutInput): Promise<ShopCheckoutResult>;
+    /**
+     * The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the
+     * checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code.
+     *
+     * @example
+     * ```typescript
+     * try {
+     *   const q = await shop.checkDiscount(collectionId, { code: 'SUMMER10', lines, shippingRateId: 'std' })
+     *   show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ ..., discountCode: q.code })
+     * } catch (e) {
+     *   show(e.errorText)   // "This code has ended.", "Spend a little more to use this code."…
+     * }
+     * ```
+     * @throws `DISCOUNT_NOT_FOUND`, `DISCOUNT_NOT_STARTED`, `DISCOUNT_ENDED`, `DISCOUNT_USED_UP`, `DISCOUNT_ALREADY_USED`,
+     *   `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
+     */
+    function checkDiscount(collectionId: string, input: {
+        code: string;
+        lines: ShopCheckoutInput['lines'];
+        shippingRateId?: string;
+        email?: string;
+    }): Promise<ShopDiscountQuote>;
     /**
      * The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL.
      * Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly.
@@ -84,6 +110,27 @@ export declare namespace shop {
         function updatePrice(collectionId: string, priceId: string, changes: ShopPriceUpdate): Promise<ShopPrice>;
         /** Take it off sale for good (or set `active: false` to pause). */
         function removePrice(collectionId: string, priceId: string): Promise<{
+            deleted: true;
+        }>;
+        /** Discount codes, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). */
+        function listDiscounts(collectionId: string, params?: ShopDiscountListParams): Promise<ShopPage<ShopDiscountCode>>;
+        function getDiscount(collectionId: string, discountId: string): Promise<ShopDiscountCode>;
+        /**
+         * Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with
+         * an optional minimum spend, dates, use limit, once per customer, and products it is limited to.
+         *
+         * @example
+         * ```typescript
+         * await shop.admin.createDiscount(collectionId, { code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01', usageLimit: 100 })
+         * await shop.admin.createDiscount(collectionId, { code: 'FREEPOST', freeDelivery: true, minSpend: 2000 })
+         * ```
+         * @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN`
+         */
+        function createDiscount(collectionId: string, input: ShopDiscountCodeInput): Promise<ShopDiscountCode>;
+        /** Change a code; `{ active: false }` switches it off at once. @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN` */
+        function updateDiscount(collectionId: string, discountId: string, changes: ShopDiscountCodeUpdate): Promise<ShopDiscountCode>;
+        /** Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead) */
+        function removeDiscount(collectionId: string, discountId: string): Promise<{
             deleted: true;
         }>;
         /** Shop orders, newest first. Unpaid and expired checkouts are left out unless asked for. */

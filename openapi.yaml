@@ -39378,8 +39378,31 @@ components:
         acceptances:
           type: object
           additionalProperties: true
+        discountCode:
+          type: string
+        shippingAddress:
+          $ref: "#/components/schemas/ShopAddress"
       required:
         - lines
+    ShopAddress:
+      type: object
+      properties:
+        name:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        postal_code:
+          type: string
+        country:
+          type: string
+      required:
+        - line1
+        - city
+        - postal_code
     ShopCheckoutResult:
       type: object
       properties:
@@ -39391,14 +39414,182 @@ components:
           type: string
         total:
           type: number
+        discount:
+          type: number
         currency:
           type: string
+        free:
+          type: boolean
       required:
         - orderId
         - checkoutUrl
         - expiresAt
         - total
         - currency
+    ShopDiscountQuote:
+      type: object
+      properties:
+        code:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        currency:
+          type: string
+        subtotal:
+          type: number
+        discount:
+          type: number
+        delivery:
+          type: number
+        shipping:
+          type: number
+        total:
+          type: number
+        free:
+          type: boolean
+        needsAddress:
+          type: boolean
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - code
+        - freeDelivery
+        - currency
+        - subtotal
+        - discount
+        - delivery
+        - shipping
+        - total
+        - free
+        - needsAddress
+        - lines
+    ShopDiscountCode:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        currency:
+          type: string
+        freeDelivery:
+          type: boolean
+        minSpend:
+          type: number
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        usageLimit:
+          type: number
+        oncePerCustomer:
+          type: boolean
+        productIds:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        uses:
+          type: number
+        paying:
+          type: number
+      required:
+        - id
+        - code
+        - description
+        - percentOff
+        - amountOff
+        - currency
+        - freeDelivery
+        - minSpend
+        - startsAt
+        - endsAt
+        - usageLimit
+        - oncePerCustomer
+        - productIds
+        - active
+        - createdAt
+        - updatedAt
+    ShopDiscountCodeInput:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        minSpend:
+          type: number
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        usageLimit:
+          type: number
+        oncePerCustomer:
+          type: boolean
+        productIds:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+      required:
+        - code
+    ShopDiscountListParams:
+      type: object
+      properties:
+        active:
+          type: boolean
+        search:
+          type: string
+        limit:
+          type: number
+        offset:
+          type: number
+    ShopOrderDiscount:
+      type: object
+      properties:
+        code:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        amount:
+          type: number
+        delivery:
+          type: number
+      required:
+        - code
+        - freeDelivery
+        - amount
+        - delivery
     ShopOrderLine:
       type: object
       properties:
@@ -39415,6 +39606,8 @@ components:
         unitAmount:
           type: number
         lineTotal:
+          type: number
+        discount:
           type: number
         delivery:
           $ref: "#/components/schemas/ShopDelivery"
@@ -39443,6 +39636,7 @@ components:
         - quantity
         - unitAmount
         - lineTotal
+        - discount
         - delivery
         - deliveryKind
         - quantityDone
@@ -39492,6 +39686,8 @@ components:
           type: string
         subtotal:
           type: number
+        discount:
+          type: number
         shipping:
           type: number
         tax:
@@ -39519,6 +39715,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ShopShipment"
+        discountCode:
+          $ref: "#/components/schemas/ShopOrderDiscount"
         lines:
           type: array
           items:
@@ -39532,6 +39730,7 @@ components:
         - contactId
         - currency
         - subtotal
+        - discount
         - shipping
         - tax
         - total
@@ -39544,6 +39743,7 @@ components:
         - shippingChoice
         - shippingAddress
         - shipments
+        - discountCode
         - lines
     ShopAdminOrder:
       type: object
@@ -39569,6 +39769,8 @@ components:
         fee:
           type: object
           additionalProperties: true
+        discountCodeId:
+          type: string
       required:
         - payment
         - refunds
@@ -39576,6 +39778,7 @@ components:
         - acceptances
         - paymentRef
         - fee
+        - discountCodeId
     ShopBuyerOrder:
       type: object
       properties:
@@ -39592,6 +39795,8 @@ components:
         status:
           type: string
         contactId:
+          type: string
+        discountCodeId:
           type: string
         includeExpired:
           type: boolean
@@ -39667,6 +39872,8 @@ components:
       $ref: "#/components/schemas/ShopPriceInput"
     ShopSettingsPatch:
       $ref: "#/components/schemas/ShopSettings"
+    ShopDiscountCodeUpdate:
+      $ref: "#/components/schemas/ShopDiscountCodeInput"
     ShopOrderStatus:
       type: string
       enum:
