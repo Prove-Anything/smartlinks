@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.26  |  Generated: 2026-12-12T18:21:47.285Z
+Version: 2.2.27  |  Generated: 2026-12-13T12:15:30.745Z
 
 This is a concise summary of all available API functions and types.
 
@@ -9378,6 +9378,52 @@ interface InstalledConnector {
   }
   secrets: Record<string, { set: boolean; hint?: string | null }>
   oauthApp?: ConnectorOAuthApp
+  library?: LibraryConnectorInfo
+}
+```
+
+**LibraryConnectorInfo** (interface)
+```typescript
+interface LibraryConnectorInfo {
+  slug: string
+  version: string
+  signIn: LibrarySignIn
+  logoUrl: string | null
+  categories: string[]
+}
+```
+
+**LibraryPiece** (interface)
+```typescript
+interface LibraryPiece {
+  id: string
+  slug: string
+  name: string
+  description: string | null
+  logoUrl: string | null
+  categories: string[]
+  signIn: LibrarySignIn
+  actions: number
+  triggers: number
+  version: string
+  added: boolean
+}
+```
+
+**LibraryActionField** (interface)
+```typescript
+interface LibraryActionField {
+  name: string
+  type: 'text' | 'longText' | 'number' | 'boolean' | 'date' | 'choice' | 'choices' | 'fields' | 'object' | 'list' | 'file' | 'note' | 'secret'
+  title: string
+  description?: string
+  required?: boolean
+  default?: unknown
+  options?: Array<{ label: string; value: unknown }>
+  dynamic?: boolean
+  refreshers?: string[]
+  items?: LibraryActionField[]
+  text?: string
 }
 ```
 
@@ -9694,6 +9740,10 @@ interface RecordTypesResponse {
 **FlowTargetEntity** = `'product' | 'contact'`
 
 **UpdateFlowInput** = `Partial<Omit<CreateFlowInput, 'direction'>> & {`
+
+**LibrarySignIn** = `'oauth2' | 'key' | 'login' | 'form' | 'none'`
+
+**LibraryFieldOptions** = ``
 
 **ConnectorConsoleStep** = `'testConnection' | 'describeTarget' | 'sample' | 'shape' | 'serialize' | 'describeEvents' | 'lookup'`
 
@@ -16216,6 +16266,30 @@ Save the business's own OAuth app for a connector's provider: the client id and 
 **removeConnectorOAuthApp**(collectionId: string,
     appId: string) → `Promise<`
 Remove the business's own OAuth app (and an account connected through it). DELETE /integrations/connectors/:appId/oauth-app
+
+**listLibrary**(collectionId: string) → `Promise<`
+The integrations on offer, and which this collection has added. GET /integrations/connectors/library
+
+**addLibraryConnector**(collectionId: string, slug: string) → `Promise<`
+Add an integration from the library (idempotent). POST /integrations/connectors/library { slug }
+
+**removeLibraryConnector**(collectionId: string, appId: string) → `Promise<`
+Remove an integration added from the library: disconnects its account and clears its saved keys. DELETE /integrations/connectors/:appId
+
+**getConnector**(collectionId: string, appId: string) → `Promise<`
+One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId
+
+**connectorActionOptions**(collectionId: string,
+    appId: string,
+    action: string,
+    prop: string,
+    values: Record<string, unknown> = {}) → `Promise<LibraryFieldOptions>`
+A library action's `dynamic` field, built from the connected account: a choice field's options, or a `fields` field's fields. Pass the values the form holds so far. POST /integrations/connectors/:appId/actions/:action/options { prop, values }
+
+**setConnectorAgentActions**(collectionId: string,
+    appId: string,
+    actions: string[]) → `Promise<`
+Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25). PUT /integrations/connectors/:appId/agent-actions { actions }
 
 **runConnectorStep**(collectionId: string,
     appId: string,

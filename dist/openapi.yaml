@@ -32594,6 +32594,8 @@ components:
             additionalProperties: true
         oauthApp:
           $ref: "#/components/schemas/ConnectorOAuthApp"
+        library:
+          $ref: "#/components/schemas/LibraryConnectorInfo"
       required:
         - appId
         - name
@@ -32605,6 +32607,115 @@ components:
         - settings
         - oauth
         - secrets
+    LibraryConnectorInfo:
+      type: object
+      properties:
+        slug:
+          type: string
+        version:
+          type: string
+        signIn:
+          $ref: "#/components/schemas/LibrarySignIn"
+        logoUrl:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+        - slug
+        - version
+        - signIn
+        - logoUrl
+        - categories
+    LibraryPiece:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        signIn:
+          $ref: "#/components/schemas/LibrarySignIn"
+        actions:
+          type: number
+        triggers:
+          type: number
+        version:
+          type: string
+        added:
+          type: boolean
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - logoUrl
+        - categories
+        - signIn
+        - actions
+        - triggers
+        - version
+        - added
+    LibraryActionField:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - text
+            - longText
+            - number
+            - boolean
+            - date
+            - choice
+            - choices
+            - fields
+            - object
+            - list
+            - file
+            - note
+            - secret
+        title:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+        default: {}
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        dynamic:
+          type: boolean
+        refreshers:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryActionField"
+        text:
+          type: string
+      required:
+        - name
+        - type
+        - title
     ConnectorOAuthApp:
       type: object
       properties:
@@ -33167,6 +33278,17 @@ components:
         - contact
     UpdateFlowInput:
       $ref: "#/components/schemas/CreateFlowInput"
+    LibrarySignIn:
+      type: string
+      enum:
+        - oauth2
+        - key
+        - login
+        - form
+        - none
+    LibraryFieldOptions:
+      type: object
+      additionalProperties: true
     ConnectorConsoleStep:
       type: string
       enum:

@@ -32,6 +32,8 @@ import type {
   ConnectorConnectSession,
   ConnectorOAuthApp,
   SaveConnectorOAuthAppInput,
+  LibraryPiece,
+  LibraryFieldOptions,
   FailedRecordList,
   FlowHealth,
   IntegrationHealth,
@@ -293,6 +295,61 @@ export namespace integrations {
     appId: string
   ): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }> {
     return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`)
+  }
+
+  // --- The integration library (docs/connectors.md, "The integration library") --------------------
+  // Ready-made integrations a business adds instead of installing an app: HubSpot, Slack, Xero, Google
+  // Sheets… Once added (connector id `lib.<slug>`), one lists, signs in (connect / own OAuth app, or its
+  // key as a secret under that id) and runs actions exactly like any connector.
+
+  /** The integrations on offer, and which this collection has added. GET /integrations/connectors/library */
+  export async function listLibrary(collectionId: string): Promise<{ pieces: LibraryPiece[] }> {
+    return request<{ pieces: LibraryPiece[] }>(`${connectorsBase(collectionId)}/library`)
+  }
+
+  /** Add an integration from the library (idempotent). POST /integrations/connectors/library { slug } */
+  export async function addLibraryConnector(collectionId: string, slug: string): Promise<{ connector: InstalledConnector }> {
+    return post<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/library`, { slug })
+  }
+
+  /**
+   * Remove an integration added from the library: disconnects its account and clears its saved keys.
+   * DELETE /integrations/connectors/:appId
+   */
+  export async function removeLibraryConnector(collectionId: string, appId: string): Promise<{ id: string; deleted: true }> {
+    return del<{ id: string; deleted: true }>(`${connectorsBase(collectionId)}/${enc(appId)}`)
+  }
+
+  /** One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId */
+  export async function getConnector(collectionId: string, appId: string): Promise<{ connector: InstalledConnector }> {
+    return request<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/${enc(appId)}`)
+  }
+
+  /**
+   * A library action's `dynamic` field, built from the connected account: a choice field's options, or
+   * a `fields` field's fields. Pass the values the form holds so far.
+   * POST /integrations/connectors/:appId/actions/:action/options { prop, values }
+   */
+  export async function connectorActionOptions(
+    collectionId: string,
+    appId: string,
+    action: string,
+    prop: string,
+    values: Record<string, unknown> = {}
+  ): Promise<LibraryFieldOptions> {
+    return post<LibraryFieldOptions>(`${connectorsBase(collectionId)}/${enc(appId)}/actions/${enc(action)}/options`, { prop, values })
+  }
+
+  /**
+   * Which of a library connector's actions admin-side AI agents may use without asking each time (at
+   * most 25). PUT /integrations/connectors/:appId/agent-actions { actions }
+   */
+  export async function setConnectorAgentActions(
+    collectionId: string,
+    appId: string,
+    actions: string[]
+  ): Promise<{ connector: InstalledConnector }> {
+    return put<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/${enc(appId)}/agent-actions`, { actions })
   }
 
   /**

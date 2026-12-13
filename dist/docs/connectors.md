@@ -22,6 +22,9 @@ SnapLogic (endpoint Snaps vs the Mapper), MuleSoft and Airbyte all draw.
 A flow that only posts JSON to a webhook or an Event Hub needs no connector; it uses the engine's
 generic transports (see [integrations.md](integrations.md)).
 
+For the common services (HubSpot, Slack, Xero, Google Sheets, Mailchimp…) there is usually no need to
+build one: a business **adds** a ready-made integration from the [integration library](#the-integration-library).
+
 **No AI at run time.** The AI helps an admin *author* a mapping in the console (from the connector's
 target schema plus real sample records); a person approves it, and it is saved as data and runs
 deterministically. A connector's `shape` and `serialize` must be deterministic too.
@@ -395,6 +398,57 @@ const wire = await integrations.runConnectorStep(collectionId, appId, 'serialize
 
 `send` and `fetch` only run inside a flow. A flow run's summary carries `sent` (outbound) or
 `created` / `updated` / `skipped` (inbound), and every run, inbound or outbound, is in the run history.
+
+---
+
+## The integration library
+
+Ready-made integrations for common services, which a business **adds** rather than installs as an app.
+Each is a pinned, checked copy of an open-source integration (from Activepieces' MIT-licensed library)
+that runs in the isolated runner. Once added it is a connector like any other: it lists in
+`listConnectors`, signs in the same ways, and its actions run with `runConnectorAction`, from a
+server function (`ctx.sl.connectors.call`) or as an agent tool.
+
+```ts
+import { integrations, secrets } from '@proveanything/smartlinks'
+
+const { pieces } = await integrations.listLibrary(collectionId)
+// → [{ id: 'lib.hubspot', slug: 'hubspot', name: 'HubSpot', signIn: 'oauth2', actions: 54, triggers: 24, added: false, … }]
+
+const { connector } = await integrations.addLibraryConnector(collectionId, 'hubspot')   // id 'lib.hubspot'
+```
+
+**Signing in**, by `connector.library.signIn`:
+
+| signIn | What the business does |
+|---|---|
+| `oauth2` | Connect the account: `startConnectorConnect` / `completeConnectorConnect`, with SmartLinks' app or its own (see [Signing in with an account](#signing-in-with-an-account-oauth)). |
+| `key` | Save its API key: `secrets.put(collectionId, 'secret_text', key, { appId: 'lib.<slug>' })`. |
+| `login` | Save `username` with `saveConnectorInstallation` and `password` as a secret. |
+| `form` | Fill `connector.connection.fields`: plain ones with `saveConnectorInstallation`, ones with `secret` as secrets. |
+
+**Actions.** `listConnectors` lists each action's name, title and description. `getConnector` adds its
+form: `fields` (`LibraryActionField`) and `input` (a JSON schema of the plain values). Some fields are
+`dynamic`: their options, or a whole set of fields, come from the connected account (HubSpot's lists,
+a Google Sheet's columns). Ask for them with the values the form holds so far:
+
+```ts
+const { connector: full } = await integrations.getConnector(collectionId, 'lib.hubspot')
+const lists = await integrations.connectorActionOptions(collectionId, 'lib.hubspot', 'add_contact_to_list', 'listId')
+// → { options: [{ label: 'VIPs', value: '12' }] }
+const out = await integrations.runConnectorAction(collectionId, 'lib.hubspot', 'create-contact', { objectProperties: { email } })
+```
+
+An action fails with the provider's own message (`502 CONNECTOR_ACTION_FAILED`), `409 OAUTH_NOT_CONNECTED`
+until an account is connected, or `409 CONNECTION_INCOMPLETE` while a key or field is missing.
+
+**Agents.** `setConnectorAgentActions(collectionId, appId, ['create-contact'])` picks which actions
+admin-side AI agents may use without asking (at most 25). The Studio assistant can run any action
+through the admin API, with the admin's Allow for each call.
+
+**Removing** (`removeLibraryConnector`) disconnects the account and clears its saved keys.
+
+Not yet: triggers (new HubSpot contact, new Slack message) and actions that take files.
 
 ---
 

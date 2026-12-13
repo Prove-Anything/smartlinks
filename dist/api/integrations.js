@@ -229,6 +229,50 @@ export var integrations;
         return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`);
     }
     integrations.removeConnectorOAuthApp = removeConnectorOAuthApp;
+    // --- The integration library (docs/connectors.md, "The integration library") --------------------
+    // Ready-made integrations a business adds instead of installing an app: HubSpot, Slack, Xero, Google
+    // Sheets… Once added (connector id `lib.<slug>`), one lists, signs in (connect / own OAuth app, or its
+    // key as a secret under that id) and runs actions exactly like any connector.
+    /** The integrations on offer, and which this collection has added. GET /integrations/connectors/library */
+    async function listLibrary(collectionId) {
+        return request(`${connectorsBase(collectionId)}/library`);
+    }
+    integrations.listLibrary = listLibrary;
+    /** Add an integration from the library (idempotent). POST /integrations/connectors/library { slug } */
+    async function addLibraryConnector(collectionId, slug) {
+        return post(`${connectorsBase(collectionId)}/library`, { slug });
+    }
+    integrations.addLibraryConnector = addLibraryConnector;
+    /**
+     * Remove an integration added from the library: disconnects its account and clears its saved keys.
+     * DELETE /integrations/connectors/:appId
+     */
+    async function removeLibraryConnector(collectionId, appId) {
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}`);
+    }
+    integrations.removeLibraryConnector = removeLibraryConnector;
+    /** One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId */
+    async function getConnector(collectionId, appId) {
+        return request(`${connectorsBase(collectionId)}/${enc(appId)}`);
+    }
+    integrations.getConnector = getConnector;
+    /**
+     * A library action's `dynamic` field, built from the connected account: a choice field's options, or
+     * a `fields` field's fields. Pass the values the form holds so far.
+     * POST /integrations/connectors/:appId/actions/:action/options { prop, values }
+     */
+    async function connectorActionOptions(collectionId, appId, action, prop, values = {}) {
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/actions/${enc(action)}/options`, { prop, values });
+    }
+    integrations.connectorActionOptions = connectorActionOptions;
+    /**
+     * Which of a library connector's actions admin-side AI agents may use without asking each time (at
+     * most 25). PUT /integrations/connectors/:appId/agent-actions { actions }
+     */
+    async function setConnectorAgentActions(collectionId, appId, actions) {
+        return put(`${connectorsBase(collectionId)}/${enc(appId)}/agent-actions`, { actions });
+    }
+    integrations.setConnectorAgentActions = setConnectorAgentActions;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →
