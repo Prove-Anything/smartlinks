@@ -88,6 +88,71 @@ const { items } = await shop.myOrders(collectionId)       // signed in: their or
 | `INVALID_INPUT` | For example, a return page that isn't one of the business's own addresses |
 | `PAYMENT_UNAVAILABLE` | Stripe couldn't be reached; try again |
 
+## Discount codes
+
+A seller makes codes in the Shop app (or `shop.admin.createDiscount`); the buyer types one in the basket. The
+server works out the discount when it prices the basket, so the shop front never decides an amount: check the
+code with `shop.checkDiscount`, show what it takes off, then send it with the checkout.
+
+```typescript
+const lines = basket.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity }))
+
+// "Have a code?" → Apply
+try {
+  const q = await shop.checkDiscount(collectionId, { code: typed, lines, shippingRateId, email })
+  // q.discount (off the goods), q.delivery (delivery waived), q.total, q.free, q.needsAddress
+  showDiscount(`${q.code}: −${shop.formatMoney(q.discount, q.currency)}`)
+  appliedCode = q.code
+} catch (e: any) {
+  showCodeError(e.errorText)          // plain words, for the buyer: "This code has ended."
+}
+
+// Pay, with the code
+const r = await shop.checkout(collectionId, { lines, shippingRateId, discountCode: appliedCode, successUrl, cancelUrl })
+location.href = r.checkoutUrl          // Stripe's page shows the code and the amount off
+```
+
+- **One code per order.** Codes aren't case-sensitive.
+- What a code can do: a percentage **or** an amount off, and/or **free delivery**; a **minimum spend** (on the
+  goods it applies to); **start and end dates**; a **use limit**; **once per customer** (by account, or by email
+  for a guest: pass `email`, or `DISCOUNT_EMAIL_REQUIRED`); **only some products**.
+- The checkout checks the code again and holds one of its uses while the buyer pays; a checkout that runs out
+  gives it back. Two buyers can't both take a code's last use.
+- **Card minimum:** a discount never leaves less than the smallest card payment (30p, 50 cents): it is lowered
+  instead. `checkDiscount` already shows the lowered amount.
+- **Free orders:** a code that leaves nothing to pay skips Stripe. `checkout` confirms the order at once and
+  returns `free: true` with `checkoutUrl` = your success page (`session_id=free_…`, which `orderBySession`
+  reads as usual). A guest must give `email`; if something is posted (`q.needsAddress`), send
+  `shippingAddress: { name, line1, line2?, city, postal_code }` (UK).
+- **On the order:** `order.discount` (off the goods), `order.discountCode` (`{ code, amount, delivery, … }`),
+  and each line's `discount` (the buyer paid `lineTotal − discount`). Refunds pay back what was paid. In
+  emails: `{{ order.discount.code }}`, `{{ order.discount.amount }}` ("£4.80").
+
+| Code | The buyer sees |
+|---|---|
+| `DISCOUNT_NOT_FOUND` | We don't recognise that code |
+| `DISCOUNT_NOT_STARTED` / `DISCOUNT_ENDED` | Not yet / no longer valid |
+| `DISCOUNT_USED_UP` | Used up |
+| `DISCOUNT_ALREADY_USED` | Once per customer, and they've used it |
+| `DISCOUNT_EMAIL_REQUIRED` | Once per customer: give an email or sign in |
+| `DISCOUNT_MIN_SPEND` | Spend more (`details.minSpend`, minor units) |
+| `DISCOUNT_NOT_APPLICABLE` | Nothing in the basket it applies to (or nothing posted, for free delivery) |
+| `DISCOUNT_CHANGED` | The seller changed the code while the buyer was paying: check again |
+| `EMAIL_REQUIRED` / `ADDRESS_REQUIRED` | A free order needs an email / a delivery address |
+
+The seller's side:
+
+```typescript
+await shop.admin.createDiscount(collectionId, { code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01T00:00:00Z', usageLimit: 100 })
+await shop.admin.createDiscount(collectionId, { code: 'FREEPOST', freeDelivery: true, minSpend: 2000 })
+await shop.admin.createDiscount(collectionId, { code: 'BOOKS5', amountOff: 500, productIds: ['ebook'], oncePerCustomer: true })
+
+const { items } = await shop.admin.listDiscounts(collectionId)   // each with uses and paying
+await shop.admin.updateDiscount(collectionId, id, { active: false })   // switch off
+await shop.admin.removeDiscount(collectionId, id)                // only if no order used it (DISCOUNT_IN_USE)
+await shop.admin.listOrders(collectionId, { discountCodeId: id }) // the orders that used it
+```
+
 ## The seller's side (`shop.admin`)
 
 For the Shop app and Studio (collection admins).

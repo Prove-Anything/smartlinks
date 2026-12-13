@@ -81,6 +81,27 @@ describe('shop', () => {
     assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/shop/orders/o1/expire'])
   })
 
+  test('discount codes: the basket checks a code, the checkout carries it; the seller manages codes', async () => {
+    const lines = [{ productId: 'soap', quantity: 2 }]
+    await shop.checkDiscount('c1', { code: 'SUMMER10', lines, shippingRateId: 'std', email: 'a@b.test' })
+    assert.deepEqual([last().method, path(), last().body], ['POST', '/public/collection/c1/shop/discount', { code: 'SUMMER10', lines, shippingRateId: 'std', email: 'a@b.test' }])
+    await shop.checkout('c1', { lines, discountCode: 'SUMMER10', shippingAddress: { line1: '1 High St', city: 'Bath', postal_code: 'BA1 1AA' } })
+    assert.deepEqual(last().body, { lines, discountCode: 'SUMMER10', shippingAddress: { line1: '1 High St', city: 'Bath', postal_code: 'BA1 1AA' } })
+
+    await shop.admin.listDiscounts('c1', { active: true, search: 'sum' })
+    assert.deepEqual([last().method, path()], ['GET', '/admin/collection/c1/shop/discounts?active=true&search=sum'])
+    await shop.admin.getDiscount('c1', 'd1')
+    assert.equal(path(), '/admin/collection/c1/shop/discounts/d1')
+    await shop.admin.createDiscount('c1', { code: 'SUMMER10', percentOff: 10, usageLimit: 100 })
+    assert.deepEqual([last().method, path(), last().body], ['POST', '/admin/collection/c1/shop/discounts', { code: 'SUMMER10', percentOff: 10, usageLimit: 100 }])
+    await shop.admin.updateDiscount('c1', 'd1', { active: false })
+    assert.deepEqual([last().method, path(), last().body], ['PATCH', '/admin/collection/c1/shop/discounts/d1', { active: false }])
+    await shop.admin.removeDiscount('c1', 'd1')
+    assert.deepEqual([last().method, path()], ['DELETE', '/admin/collection/c1/shop/discounts/d1'])
+    await shop.admin.listOrders('c1', { discountCodeId: 'd1' })
+    assert.equal(path(), '/admin/collection/c1/shop/orders?discountCodeId=d1')
+  })
+
   test('formatMoney: minor units as the person reads them', () => {
     assert.equal(shop.formatMoney(1299, 'GBP', 'en-GB'), '£12.99')
     assert.equal(shop.formatMoney(500, 'EUR', 'en-GB'), '€5.00')
