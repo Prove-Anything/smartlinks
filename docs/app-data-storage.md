@@ -61,9 +61,8 @@ import { userAppData } from '@proveanything/smartlinks';
 const config = await userAppData.getConfig('allergy-tracker');
 
 // Save user's config
-await userAppData.setConfig('allergy-tracker', { 
-  allergies: ['peanuts', 'shellfish'],
-  notifications: true 
+await userAppData.setConfig('allergy-tracker', {
+  config: { allergies: ['peanuts', 'shellfish'], notifications: true },
 });
 
 // Delete user's config

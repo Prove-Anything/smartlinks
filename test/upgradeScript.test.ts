@@ -149,6 +149,22 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.match(report, /## The passes/)
   })
 
+  test('an SDK 2 call whose own second argument was an object is moved, not taken for the new shape', async () => {
+    await run({ 'src/u.ts': [
+      "import { userAppData } from '@proveanything/smartlinks'",
+      'export const a = (cfg: Record<string, unknown>) => userAppData.setConfig(\'prefs\', { ...cfg, theme: \'dark\' })',
+      'export const b = () => userAppData.setConfig(\'prefs\', { theme: \'dark\' })',
+      'export const c = (cfg: Record<string, unknown>) => userAppData.setConfig(\'prefs\', cfg)',
+      'export const d = () => userAppData.setConfig(\'prefs\', { config: { theme: \'dark\' } })',
+      '',
+    ].join('\n') }, { write: true })
+    const out = read('src/u.ts')
+    assert.match(out, /setConfig\('prefs', \{ config: \{ \.\.\.cfg, theme: 'dark' \} \}\)/)
+    assert.match(out, /setConfig\('prefs', \{ config: \{ theme: 'dark' \} \}\)\nexport const c/)
+    assert.match(out, /setConfig\('prefs', \{ config: cfg \}\)/)
+    assert.match(out, /export const d = \(\) => userAppData\.setConfig\('prefs', \{ config: \{ theme: 'dark' \} \}\)/)
+  })
+
   test('the two job namespaces become one: async.* and the old jobs names move to jobs.*', async () => {
     await run({ 'src/j.ts': [
       "import { async as slAsync, jobs } from '@proveanything/smartlinks'",

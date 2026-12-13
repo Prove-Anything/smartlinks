@@ -298,6 +298,16 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (t.flags & ts.TypeFlags.Object) return true
     return null
   }
+  // Does this object hold only the call's named keys (true), something else (false), or can't it be told (null)?
+  const namedOnly = (shape, a) => {
+    const keys = new Set(shape.from.filter((p) => p !== shape.own).map((p) => (shape.as && shape.as[p]) || p))
+    if (ts.isObjectLiteralExpression(a)) {
+      return a.properties.length > 0 && a.properties.every((pr) => !ts.isSpreadAssignment(pr) && pr.name && !ts.isComputedPropertyName(pr.name) && keys.has(pr.name.getText(sf).replace(/^['"]|['"]$/g, '')))
+    }
+    const props = checker.getTypeAtLocation(a).getProperties().map((x) => x.getName())
+    if (!props.length) return null
+    return props.every((p) => keys.has(p)) ? true : false
+  }
   const colOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).character
   const isUndefinedArg = (a) => (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
   /**
@@ -312,8 +322,13 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     const hand = (why) => { if (!markedAt(line)) push('by-hand', node, name, { to: shape.usage, note: `${why} Write it as \`${shape.usage}\`.` }) }
     if (!args.length) return
     if (args.some((a) => ts.isSpreadElement(a))) return hand('Its arguments are spread from an array, so the script can\'t move them.')
-    // Already the new shape.
-    if (shape.own && args.length === 2 && objectArg(args[1]) === true) return
+    // Already the new shape. Where nothing is spread, the new object holds only the named keys, so an SDK 2 call
+    // whose own second argument was an object (`userAppData.setConfig(appId, { ...cfg, theme })`) isn't taken for it.
+    if (shape.own && args.length === 2 && objectArg(args[1]) === true) {
+      const fits = shape.spread ? true : namedOnly(shape, args[1])
+      if (fits === true) return
+      if (fits === null) return hand('Its second argument is an object built elsewhere, so the script can\'t tell which shape it is in.')
+    }
     if (!shape.own && args.length === 1 && objectArg(args[0]) === true) return
     // A change the script can't make safely (a field inside an object changes meaning): a person writes it.
     if (shape.mechanical === false) return hand(shape.note || 'The script can\'t move its arguments safely.')
