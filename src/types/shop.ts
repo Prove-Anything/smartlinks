@@ -9,7 +9,9 @@ export type ShopDelivery = 'physical' | 'digital'
 /**
  * How a digital price is delivered:
  * - `proof`     a proof of ownership minted for the buyer (needs a signed-in buyer)
- * - `download`  files from the product's assets
+ * - `download`  files the buyer gets: the selling app's own private files, uploaded for it
+ *               (`asset.upload({ scope: { type: 'collection', collectionId }, admin: true, appId: 'shop', private: true, file })`).
+ *               A picture on the product can't be sold (NOT_A_SHOP_FILE). A buyer gets a link that works for 15 minutes.
  * - `access`    membership of a user group (needs a signed-in buyer)
  * - `app`       an app delivers it on `order.paid` and marks the line delivered
  */

@@ -20,6 +20,7 @@ import {
   CreateResumableUploadOptions,
   ResumableStartOptions,
   ResumableUploadHandle,
+  AssetLink,
 } from "../types/asset"
 
 export namespace asset {
@@ -83,6 +84,7 @@ export namespace asset {
     formData.append("file", options.file)
     if (options.name) formData.append("name", options.name)
     if (options.metadata) formData.append("metadata", JSON.stringify(options.metadata))
+    if (options.private) formData.append("private", "true")
 
     // If progress callback provided and NOT in proxy mode, use XHR for progress events (browser-only)
     if (options.onProgress && typeof window !== "undefined" && !isProxyEnabled()) {
@@ -376,6 +378,22 @@ export namespace asset {
   export async function getAdmin(collectionId: string, assetId: string): Promise<Asset> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
     return request<Asset>(path)
+  }
+
+  /**
+   * A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15
+   * minutes (`purpose: 'view'`: until the hour after next). Each one is logged: the business can see who
+   * opened what. For a public asset: its lasting address, `permanent: true`.
+   *
+   * ```ts
+   * const { url } = await asset.linkAdmin(collectionId, fileId)
+   * window.open(url)
+   * ```
+   */
+  export async function linkAdmin(collectionId: string, assetId: string, opts: { purpose?: 'once' | 'view' } = {}): Promise<AssetLink> {
+    const qs = opts.purpose ? `?purpose=${encodeURIComponent(opts.purpose)}` : ''
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/link${qs}`
+    return request<AssetLink>(path)
   }
 
   /**
@@ -685,6 +703,7 @@ export namespace asset {
     if (scope.type !== 'collection') startBody.productId = scope.productId
     if (scope.type === 'proof') startBody.proofId = scope.proofId
     if (options.replaceAssetId) startBody.replaceAssetId = options.replaceAssetId
+    if (options.private) startBody.private = true
 
     const started = await post<{ uploadId: string; sessionUrl: string; expiresAt: string }>(
       base,

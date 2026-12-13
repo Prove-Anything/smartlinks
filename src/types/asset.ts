@@ -42,6 +42,13 @@ export interface Asset {
   proofId: string | null
   /** App that owns this asset, e.g. 'homepage' */
   appId: string | null
+  /**
+   * `public` (the default): on the CDN, with a lasting address. `private`: no address of its own (`url` and
+   * `assetUrl` are null); read only through links that expire. An app's own private files (with `appId`, no
+   * proof) are opened only by the business's admins ({@link asset.linkAdmin}, logged) and by that app's server
+   * side; no list shows a private asset unless asked.
+   */
+  access?: 'public' | 'private'
 
   // File
   /**
@@ -170,6 +177,13 @@ export interface UploadAssetOptions {
 
   /** Optional: Upload via admin route instead of public */
   admin?: boolean
+
+  /**
+   * Keep the file private: no lasting address, never in a list, read only through links that expire. With
+   * `admin` and `appId` on a collection scope it's one of that app's own files, e.g. what the Shop sells as a
+   * download. Answered with `access: 'private'` and `url: null`.
+   */
+  private?: boolean
 
   /** Optional: Abort the in-flight upload (browser fetch/XHR only) */
   signal?: AbortSignal
@@ -376,6 +390,8 @@ export interface CreateResumableUploadOptions {
   appId?: string
   /** Upload via admin route (default) or, when set, the public token route. */
   admin?: boolean
+  /** Keep the file private (see {@link UploadAssetOptions.private}). Not with `replaceAssetId`. */
+  private?: boolean
   /**
    * Upload token id (from {@link requestUploadToken}) for public/unauthenticated
    * uploads. When provided, the public resumable route is used.
@@ -412,4 +428,16 @@ export interface ResumableUploadHandle {
   pause(): void
   /** Resume a paused transfer. */
   resume(options?: ResumableStartOptions): Promise<Asset>
+}
+
+/**
+ * A link to a private asset's files: `url` (the file), `thumbnail` and `poster` when it has them, working until
+ * `expiresAt`. For a public asset: its lasting address and `permanent: true`.
+ */
+export interface AssetLink {
+  url: string
+  thumbnail?: string
+  poster?: string
+  expiresAt?: string
+  permanent?: boolean
 }

@@ -1,4 +1,4 @@
-import { Asset, AssetResponse, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, AdminListAssetsResponse, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle } from "../types/asset.js";
+import { Asset, AssetResponse, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, AdminListAssetsResponse, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink } from "../types/asset.js";
 export declare namespace asset {
     /**
      * Error type for asset uploads
@@ -81,6 +81,19 @@ export declare namespace asset {
      * Get a single asset by ID (admin).
      */
     function getAdmin(collectionId: string, assetId: string): Promise<Asset>;
+    /**
+     * A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15
+     * minutes (`purpose: 'view'`: until the hour after next). Each one is logged: the business can see who
+     * opened what. For a public asset: its lasting address, `permanent: true`.
+     *
+     * ```ts
+     * const { url } = await asset.linkAdmin(collectionId, fileId)
+     * window.open(url)
+     * ```
+     */
+    function linkAdmin(collectionId: string, assetId: string, opts?: {
+        purpose?: 'once' | 'view';
+    }): Promise<AssetLink>;
     /**
      * Update asset metadata (admin). Use `replaceFile` to swap the file.
      */

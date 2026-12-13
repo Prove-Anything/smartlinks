@@ -1462,6 +1462,38 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /admin/collection/{collectionId}/asset/{assetId}/link:
+    get:
+      tags:
+        - asset
+      summary: "A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15 minutes (`purpose: 'view'`: until the hour after next)."
+      operationId: asset_linkAdmin
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetLink"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /admin/collection/{collectionId}/asset/{assetId}/restore:
     post:
       tags:
@@ -24319,6 +24351,11 @@ components:
           type: string
         appId:
           type: string
+        access:
+          type: string
+          enum:
+            - public
+            - private
         url:
           type: string
         assetUrl:
@@ -24458,6 +24495,8 @@ components:
         appId:
           type: string
         admin:
+          type: boolean
+        private:
           type: boolean
         signal: {}
       required:
@@ -24749,6 +24788,8 @@ components:
           type: string
         admin:
           type: boolean
+        private:
+          type: boolean
         token:
           type: string
         replaceAssetId:
@@ -24769,6 +24810,21 @@ components:
       required:
         - id
         - size
+    AssetLink:
+      type: object
+      properties:
+        url:
+          type: string
+        thumbnail:
+          type: string
+        poster:
+          type: string
+        expiresAt:
+          type: string
+        permanent:
+          type: boolean
+      required:
+        - url
     AssetResponse:
       $ref: "#/components/schemas/Asset"
     AttestationResponse:

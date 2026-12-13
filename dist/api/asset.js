@@ -65,6 +65,8 @@ export var asset;
             formData.append("name", options.name);
         if (options.metadata)
             formData.append("metadata", JSON.stringify(options.metadata));
+        if (options.private)
+            formData.append("private", "true");
         // If progress callback provided and NOT in proxy mode, use XHR for progress events (browser-only)
         if (options.onProgress && typeof window !== "undefined" && !isProxyEnabled()) {
             const url = resolveApiUrl(path);
@@ -349,6 +351,22 @@ export var asset;
         return request(path);
     }
     asset.getAdmin = getAdmin;
+    /**
+     * A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15
+     * minutes (`purpose: 'view'`: until the hour after next). Each one is logged: the business can see who
+     * opened what. For a public asset: its lasting address, `permanent: true`.
+     *
+     * ```ts
+     * const { url } = await asset.linkAdmin(collectionId, fileId)
+     * window.open(url)
+     * ```
+     */
+    async function linkAdmin(collectionId, assetId, opts = {}) {
+        const qs = opts.purpose ? `?purpose=${encodeURIComponent(opts.purpose)}` : '';
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/link${qs}`;
+        return request(path);
+    }
+    asset.linkAdmin = linkAdmin;
     /**
      * Update asset metadata (admin). Use `replaceFile` to swap the file.
      */
@@ -686,6 +704,8 @@ export var asset;
             startBody.proofId = scope.proofId;
         if (options.replaceAssetId)
             startBody.replaceAssetId = options.replaceAssetId;
+        if (options.private)
+            startBody.private = true;
         const started = await post(base, startBody, token ? { 'X-Upload-Token': token } : undefined);
         const finalizePath = `${base}/${encodeURIComponent(started.uploadId)}/complete`;
         const finalizeBody = {};

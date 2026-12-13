@@ -221,10 +221,14 @@ await shop.admin.connectStatus(collectionId)       // { connected, chargesEnable
 
 // Put things on sale
 await shop.admin.setPrice(collectionId, { productId: 'soap', amount: 1200, trackStock: true })
+// A download sells files uploaded for it: the shop's own private files, never a picture on the product
+const file = await asset.upload({ scope: { type: 'collection', collectionId }, admin: true, appId: 'shop', private: true, file: pdf })
 await shop.admin.setPrice(collectionId, {
   productId: 'soap-book', amount: 800, delivery: 'digital',
-  deliveryConfig: { kind: 'download', assetIds: ['asset_1'], maxDownloads: 5 },
+  deliveryConfig: { kind: 'download', assetIds: [file.id], maxDownloads: 5 },
+  metadata: { fileNames: [file.name] },
 })
+const { url } = await asset.linkAdmin(collectionId, file.id)   // the seller checks it: 15 minutes, logged
 await shop.admin.setPrice(collectionId, { productId: 'founder-cert', amount: 2500, delivery: 'digital', deliveryConfig: { kind: 'proof' } })
 
 // Orders
@@ -271,10 +275,16 @@ or stock that sold out while the buyer was paying late (`STOCK_SHORT`).
 
 | Kind | What the buyer gets |
 |---|---|
-| `download` | Links to the files, by email and on the thank-you page (signed, 7 days; `maxDownloads` per file) |
+| `download` | Links to the files, by email and on the thank-you page (signed, 7 days; `maxDownloads` per file). Each opens the file through a link that works for 15 minutes and saves it under its own name |
 | `proof` | A proof of ownership per unit, minted for their account |
 | `access` | Membership of a user group (`userGroupId`), for members-only content |
 | `app` | Your app delivers it on `order.paid`, then calls `shop.admin.markDelivered` |
+
+**Download files are private.** The files a download sells are the selling app's own private files: upload them
+with `asset.upload({ …, admin: true, appId: 'shop', private: true })` (large files: `asset.createResumableUpload`
+with `private: true`). They have no address of their own and no list shows them, so nobody can open one without
+buying it. A price refuses anything else, such as a picture already on the product, with `NOT_A_SHOP_FILE`
+(422). An app selling through the shop with its own `appId` uploads files under that id.
 
 ## Emails, flows and integrations
 

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.33  |  Generated: 2026-12-13T23:13:14.664Z
+Version: 2.2.34  |  Generated: 2026-12-13T23:18:16.202Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4140,6 +4140,7 @@ interface Asset {
   productId: string | null
   proofId: string | null
   appId: string | null
+  access?: 'public' | 'private'
   url: string
   assetUrl: string | null
   thumbnail: string | null
@@ -4193,6 +4194,7 @@ interface UploadAssetOptions {
   onProgress?: (percent: number) => void
   appId?: string
   admin?: boolean
+  private?: boolean
   signal?: AbortSignal
 }
 ```
@@ -4385,6 +4387,7 @@ interface CreateResumableUploadOptions {
   metadata?: Record<string, any>
   appId?: string
   admin?: boolean
+  private?: boolean
   token?: string
   replaceAssetId?: string
 }
@@ -4406,6 +4409,17 @@ interface ResumableUploadHandle {
   start(options?: ResumableStartOptions): Promise<Asset>
   pause(): void
   resume(options?: ResumableStartOptions): Promise<Asset>
+}
+```
+
+**AssetLink** (interface)
+```typescript
+interface AssetLink {
+  url: string
+  thumbnail?: string
+  poster?: string
+  expiresAt?: string
+  permanent?: boolean
 }
 ```
 
@@ -15188,6 +15202,9 @@ List assets for a collection with full filtering options.
 
 **getAdmin**(collectionId: string, assetId: string) → `Promise<Asset>`
 Get a single asset by ID (admin).
+
+**linkAdmin**(collectionId: string, assetId: string, opts: { purpose?: 'once' | 'view' } = {}) → `Promise<AssetLink>`
+A link to open a private asset's file (admin): `{ url, thumbnail?, poster?, expiresAt }`, working for 15 minutes (`purpose: 'view'`: until the hour after next). Each one is logged: the business can see who opened what. For a public asset: its lasting address, `permanent: true`. ```ts const { url } = await asset.linkAdmin(collectionId, fileId) window.open(url) ```
 
 **updateAdmin**(options: UpdateAssetOptions) → `Promise<Asset>`
 Update asset metadata (admin). Use `replaceFile` to swap the file.

@@ -173,6 +173,22 @@ POST /asset
 
 Use the existing `Api.asset.upload()` method (file) or `Api.asset.uploadFromUrl()` (URL import).
 
+#### Private files
+
+`private: true` keeps the file private. It has no address (`url` and `assetUrl` are `null`, `access: 'private'`),
+no list shows it, and it's read only through links that expire. On a collection scope with `admin` and `appId`,
+it is one of that **app's own files**: the business's admins can open it by asking, and that app's server side
+can open it. Nobody else can, except through a link the app hands out. The Shop keeps the files it sells as
+downloads this way.
+
+```ts
+const file = await asset.upload({ scope: { type: 'collection', collectionId }, admin: true, appId: 'shop', private: true, file })
+const { url, expiresAt } = await asset.linkAdmin(collectionId, file.id)   // 15 minutes; logged
+```
+
+`asset.createResumableUpload` takes `private: true` too. A private file's file can't be replaced in place:
+upload a new one.
+
 ---
 
 ### Update asset metadata
