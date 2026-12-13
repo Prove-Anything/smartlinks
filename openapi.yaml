@@ -39358,6 +39358,9 @@ components:
         stockAlerts:
           type: object
           additionalProperties: true
+        returns:
+          type: object
+          additionalProperties: true
         checkout:
           type: object
           additionalProperties: true
@@ -39390,6 +39393,7 @@ components:
         - stripe
         - stockContainerId
         - stockAlerts
+        - returns
         - checkout
         - successUrl
         - cancelUrl
@@ -39453,6 +39457,9 @@ components:
         policies:
           type: object
           additionalProperties: true
+        returns:
+          type: object
+          additionalProperties: true
         digital:
           type: object
           additionalProperties: true
@@ -39464,6 +39471,7 @@ components:
         - vat
         - shipping
         - policies
+        - returns
         - digital
         - ready
     ShopProduct:
@@ -39592,6 +39600,8 @@ components:
         successUrl:
           type: string
         cancelUrl:
+          type: string
+        orderPageUrl:
           type: string
         acceptances:
           type: object
@@ -39939,6 +39949,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ShopOrderLine"
+        pageUrl:
+          type: string
       required:
         - id
         - collectionId
@@ -39963,6 +39975,51 @@ components:
         - shipments
         - discountCode
         - lines
+        - pageUrl
+    ShopAttention:
+      type: object
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+        at:
+          type: string
+        itemId:
+          type: string
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reason:
+          type: string
+        resolvedAt:
+          type: string
+        resolvedBy:
+          type: string
+      required:
+        - code
+        - text
+    ShopOrderAftercare:
+      type: object
+      properties:
+        canCancel:
+          type: boolean
+        canReturn:
+          type: boolean
+        returnUntil:
+          type: string
+        requests:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - canCancel
+        - canReturn
+        - returnUntil
+        - requests
     ShopAdminOrder:
       type: object
       properties:
@@ -39977,8 +40034,7 @@ components:
         attention:
           type: array
           items:
-            type: object
-            additionalProperties: true
+            $ref: "#/components/schemas/ShopAttention"
         acceptances:
           type: object
           additionalProperties: true
@@ -40005,8 +40061,33 @@ components:
           items:
             type: object
             additionalProperties: true
+        aftercare:
+          $ref: "#/components/schemas/ShopOrderAftercare"
+        key:
+          type: string
       required:
         - downloads
+        - aftercare
+        - key
+    ShopOrderRequestInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - cancel
+            - return
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reason:
+          type: string
+        key:
+          type: string
+      required:
+        - kind
     ShopOrderListParams:
       type: object
       properties:
@@ -40120,6 +40201,8 @@ components:
         amount:
           type: number
         restock:
+          type: boolean
+        returned:
           type: boolean
         reason:
           type: string

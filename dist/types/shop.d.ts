@@ -123,6 +123,13 @@ export interface ShopSettings {
     stockAlerts: {
         at: number | null;
     };
+    /**
+     * Buyers can ask to return posted goods from their order page for `days` after they were sent (default 30);
+     * 0 = not from the page (the shop takes returns another way).
+     */
+    returns: {
+        days: number;
+    };
     checkout: {
         /** Where Stripe sends the buyer after paying; `?session_id=` is added. */
         successUrl: string | null;
@@ -188,6 +195,7 @@ export interface ShopPublicConfig {
     };
     shipping: ShopSettings['shipping'];
     policies: ShopSettings['policies'];
+    returns: ShopSettings['returns'];
     digital: {
         euBuyers: boolean;
     };
@@ -268,6 +276,11 @@ export interface ShopCheckoutInput {
     /** Defaults to the shop's checkout pages. Must be on an allowed host. */
     successUrl?: string;
     cancelUrl?: string;
+    /**
+     * The buyer's order page on your site (`shop.order`): its link, with the order and its key added, goes in the
+     * confirmation email (`{{ order.page }}`). Must be on the site's own addresses, like the return pages.
+     */
+    orderPageUrl?: string;
     /** Digital items: the buyer agreed to delivery straight away, ending the 14-day right to cancel. Required for them. */
     acceptances?: {
         digitalImmediate?: boolean;
@@ -456,6 +469,47 @@ export interface ShopOrder {
     /** The discount code used, if any. */
     discountCode: ShopOrderDiscount | null;
     lines: ShopOrderLine[];
+    /** The order page the buyer checked out from (`orderPageUrl`), if one was given. */
+    pageUrl: string | null;
+}
+/** A note on an order for the team: a buyer's request, a delivery that failed, a payment that didn't match. */
+export interface ShopAttention {
+    /** CANCEL_REQUESTED, RETURN_REQUESTED, AMOUNT_MISMATCH, STOCK_SHORT, DELIVERY_FAILED, RESTOCK_BY_HAND… */
+    code: string;
+    text: string;
+    at?: string;
+    itemId?: string;
+    /** A return request: which items and how many. */
+    lines?: {
+        itemId: string;
+        name: string | null;
+        quantity: number;
+    }[];
+    /** The buyer's own words. */
+    reason?: string;
+    /** Dealt with (`shop.admin.resolveAttention`). */
+    resolvedAt?: string;
+    resolvedBy?: string;
+}
+/** What the buyer can ask for on their order page, and what they've asked. */
+export interface ShopOrderAftercare {
+    /** Nothing has been sent and they haven't already asked. */
+    canCancel: boolean;
+    /** Something posted can still come back, within the shop's return window. */
+    canReturn: boolean;
+    /** The last day to ask for a return, or null (nothing sent, or returns not taken from the page). */
+    returnUntil: string | null;
+    requests: {
+        kind: 'cancel' | 'return';
+        at: string | null;
+        lines?: {
+            itemId: string;
+            name: string | null;
+            quantity: number;
+        }[];
+        reason?: string;
+        resolved: boolean;
+    }[];
 }
 /** The seller's view: payment, refunds, anything that needs a look, and SmartLinks' fee. */
 export interface ShopAdminOrder extends ShopOrder {
@@ -482,15 +536,15 @@ export interface ShopAdminOrder extends ShopOrder {
         }[];
         shipping?: number;
         restock?: boolean;
+        returned?: {
+            itemId: string;
+            quantity: number;
+        }[];
         reason?: string;
         external?: boolean;
     }[];
-    /** AMOUNT_MISMATCH, STOCK_SHORT, DELIVERY_FAILED, PROOF_NOT_WITHDRAWN, DISCOUNT_OVER_LIMIT… */
-    attention: {
-        code: string;
-        text: string;
-        itemId?: string;
-    }[];
+    /** Notes for the team, oldest first; an index here is what `resolveAttention` takes. */
+    attention: ShopAttention[];
     acceptances: {
         digitalImmediate?: boolean;
         at: string;
@@ -507,6 +561,22 @@ export interface ShopBuyerOrder extends ShopOrder {
         name: string;
         url: string;
     }[];
+    /** What they can ask for (cancel, return) and what they've asked. */
+    aftercare: ShopOrderAftercare;
+    /** The order's key: `shop.order(collectionId, id, key)` opens it without signing in. Keep it in the page's link. */
+    key: string;
+}
+/** `shop.requestChange`: ask the shop to cancel or take something back. */
+export interface ShopOrderRequestInput {
+    kind: 'cancel' | 'return';
+    /** For a return: which sent items and how many (all of them when left out). */
+    lines?: {
+        itemId: string;
+        quantity?: number;
+    }[];
+    reason?: string;
+    /** The order's key, unless the buyer is signed in. */
+    key?: string;
 }
 export interface ShopOrderListParams {
     /** One status or several, comma-separated. Unpaid and expired checkouts are left out unless asked for. */
@@ -579,5 +649,10 @@ export interface ShopRefundInput {
     amount?: number;
     /** Unsent held stock goes back to available. Default true. */
     restock?: boolean;
+    /**
+     * The buyer sent sent goods back: put them back in stock (where they left from, or the shop's stock place).
+     * A line whose stock isn't counted gets a `RESTOCK_BY_HAND` note instead.
+     */
+    returned?: boolean;
     reason?: string;
 }

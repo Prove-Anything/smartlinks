@@ -102,6 +102,17 @@ describe('shop', () => {
     assert.equal(path(), '/admin/collection/c1/shop/orders?discountCodeId=d1')
   })
 
+  test("a buyer's order page", async () => {
+    await shop.findOrder('c1', { reference: 'AB12CD34', email: 'bo@x.test' })
+    assert.deepEqual([last().method, path()], ['POST', '/public/collection/c1/shop/orders/find'])
+    await shop.order('c1', 'o1', 'k.1')
+    assert.deepEqual([last().method, path()], ['GET', '/public/collection/c1/shop/orders/o1?key=k.1'])
+    await shop.requestChange('c1', 'o1', { kind: 'return', key: 'k.1' })
+    assert.deepEqual([last().method, path()], ['POST', '/public/collection/c1/shop/orders/o1/requests'])
+    await shop.admin.resolveAttention('c1', 'o1', 0)
+    assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/shop/orders/o1/attention/0/resolve'])
+  })
+
   test("a product's own page", async () => {
     await shop.product('c1', 'farm tee')
     assert.deepEqual([last().method, path()], ['GET', '/public/collection/c1/shop/products/farm%20tee'])

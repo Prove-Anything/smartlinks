@@ -80,6 +80,33 @@ Leave the buy button off while `config.ready` is false.
 **Signing in:** guests can buy physical goods and downloads. A **proof** or **access** goes to an account, so those
 items have `needsSignIn: true`. Ask the person to sign in first, or checkout refuses with `SIGN_IN_REQUIRED`.
 
+### The buyer's order page (after the sale)
+
+Most buyers check out as guests, so an order has its own page that works without an account. Pass
+`orderPageUrl` to `shop.checkout` (a page on your site, like the return pages); the confirmation email then links
+to it with the order and its key added (`{{ order.page }}`).
+
+```typescript
+// From the email's link: ?orderId=…&key=…
+const order = await shop.order(collectionId, orderId, key)      // signed-in buyers need no key for their own
+order.aftercare   // { canCancel, canReturn, returnUntil, requests }
+
+// No link to hand? Order number + email
+const { orderId, key } = await shop.findOrder(collectionId, { reference: 'AB12CD34', email })
+
+// Ask the shop: it goes on the order for the team, who refund it. Nothing is paid back by this call.
+await shop.requestChange(collectionId, orderId, { kind: 'cancel', key })                          // nothing sent yet
+await shop.requestChange(collectionId, orderId, { kind: 'return', key, lines: [{ itemId, quantity: 1 }], reason: 'Too small' })
+```
+
+A return can be asked for until `returnUntil`: the shop's `returns.days` (30 by default) after the last parcel went.
+Every buyer view of an order (`orderBySession`, `myOrders`, `order`) carries its `key`, so the thank-you page can link
+to the order page.
+
+**The seller's side:** a request arrives as a note on the order (`attention`, codes `CANCEL_REQUESTED`,
+`RETURN_REQUESTED`) and fires `order.needs_attention`. Refund it as usual; when goods came back, refund with
+`returned: true` and they go back into stock. Then `shop.admin.resolveAttention(collectionId, orderId, index)`.
+
 ### The thank-you page
 
 ```typescript

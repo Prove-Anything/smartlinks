@@ -8,6 +8,7 @@ import type {
   ShopPublicConfig,
   ShopProduct,
   ShopProductPage,
+  ShopOrderRequestInput,
   ShopCheckoutInput,
   ShopCheckoutResult,
   ShopBuyerOrder,
@@ -136,6 +137,31 @@ export namespace shop {
    */
   export async function orderBySession(collectionId: string, sessionId: string): Promise<ShopBuyerOrder> {
     return request<ShopBuyerOrder>(`${pub(collectionId)}/orders/by-session/${encodeURIComponent(sessionId)}`)
+  }
+
+  /**
+   * A guest's way back to their order: its number (as in their email) and the email they bought with.
+   * → `{ orderId, key }` for `shop.order`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+   */
+  export async function findOrder(collectionId: string, input: { reference: string; email: string }): Promise<{ orderId: string; key: string }> {
+    return post(`${pub(collectionId)}/orders/find`, input)
+  }
+
+  /**
+   * The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with
+   * its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`
+   */
+  export async function order(collectionId: string, orderId: string, key?: string): Promise<ShopBuyerOrder> {
+    return request<ShopBuyerOrder>(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}${qs({ key })}`)
+  }
+
+  /**
+   * Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window).
+   * It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is
+   * `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
+   */
+  export async function requestChange(collectionId: string, orderId: string, input: ShopOrderRequestInput): Promise<{ asked: true; already?: true; order: ShopBuyerOrder }> {
+    return post(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/requests`, input)
   }
 
   /** The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED` */
@@ -280,6 +306,11 @@ export namespace shop {
     /** An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done. */
     export async function markDelivered(collectionId: string, orderId: string, itemId: string, input: { note?: string; reference?: string } = {}): Promise<ShopAdminOrder> {
       return post<ShopAdminOrder>(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/lines/${encodeURIComponent(itemId)}/delivered`, input)
+    }
+
+    /** A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look. */
+    export async function resolveAttention(collectionId: string, orderId: string, index: number): Promise<ShopAdminOrder> {
+      return post<ShopAdminOrder>(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/attention/${index}/resolve`, {})
     }
 
     /** Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING` */

@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopOrderRequestInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -83,6 +83,32 @@ export declare namespace shop {
      * `downloads` has links for bought files once it's paid.
      */
     function orderBySession(collectionId: string, sessionId: string): Promise<ShopBuyerOrder>;
+    /**
+     * A guest's way back to their order: its number (as in their email) and the email they bought with.
+     * → `{ orderId, key }` for `shop.order`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+     */
+    function findOrder(collectionId: string, input: {
+        reference: string;
+        email: string;
+    }): Promise<{
+        orderId: string;
+        key: string;
+    }>;
+    /**
+     * The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with
+     * its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`
+     */
+    function order(collectionId: string, orderId: string, key?: string): Promise<ShopBuyerOrder>;
+    /**
+     * Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window).
+     * It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is
+     * `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
+     */
+    function requestChange(collectionId: string, orderId: string, input: ShopOrderRequestInput): Promise<{
+        asked: true;
+        already?: true;
+        order: ShopBuyerOrder;
+    }>;
     /** The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED` */
     function myOrders(collectionId: string, params?: {
         limit?: number;
@@ -179,6 +205,8 @@ export declare namespace shop {
             note?: string;
             reference?: string;
         }): Promise<ShopAdminOrder>;
+        /** A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look. */
+        function resolveAttention(collectionId: string, orderId: string, index: number): Promise<ShopAdminOrder>;
         /** Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING` */
         function cancelCheckout(collectionId: string, orderId: string): Promise<ShopAdminOrder>;
     }

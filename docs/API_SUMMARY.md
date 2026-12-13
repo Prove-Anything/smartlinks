@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.32  |  Generated: 2026-12-13T18:54:04.114Z
+Version: 2.2.33  |  Generated: 2026-12-13T23:13:14.664Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13060,6 +13060,7 @@ interface ShopSettings {
   stripe: { accountId: string | null }
   stockContainerId: string | null
   stockAlerts: { at: number | null }
+  returns: { days: number }
   checkout: {
   successUrl: string | null
   cancelUrl: string | null
@@ -13098,6 +13099,7 @@ interface ShopPublicConfig {
   vat: { registered: boolean; rate: number }
   shipping: ShopSettings['shipping']
   policies: ShopSettings['policies']
+  returns: ShopSettings['returns']
   digital: { euBuyers: boolean }
   ready: boolean
 }
@@ -13174,6 +13176,7 @@ interface ShopCheckoutInput {
   email?: string
   successUrl?: string
   cancelUrl?: string
+  orderPageUrl?: string
   acceptances?: { digitalImmediate?: boolean }
   discountCode?: string
   shippingAddress?: ShopAddress
@@ -13348,6 +13351,41 @@ interface ShopOrder {
   shipments: ShopShipment[]
   discountCode: ShopOrderDiscount | null
   lines: ShopOrderLine[]
+  pageUrl: string | null
+}
+```
+
+**ShopAttention** (interface)
+```typescript
+interface ShopAttention {
+  code: string
+  text: string
+  at?: string
+  itemId?: string
+  lines?: { itemId: string; name: string | null; quantity: number }[]
+  reason?: string
+  resolvedAt?: string
+  resolvedBy?: string
+}
+```
+
+**ShopOrderAftercare** (interface)
+```typescript
+interface ShopOrderAftercare {
+  canCancel: boolean
+  canReturn: boolean
+  returnUntil: string | null
+  requests: { kind: 'cancel' | 'return'; at: string | null; lines?: { itemId: string; name: string | null; quantity: number }[]; reason?: string; resolved: boolean }[]
+}
+```
+
+**ShopOrderRequestInput** (interface)
+```typescript
+interface ShopOrderRequestInput {
+  kind: 'cancel' | 'return'
+  lines?: { itemId: string; quantity?: number }[]
+  reason?: string
+  key?: string
 }
 ```
 
@@ -13422,6 +13460,7 @@ interface ShopRefundInput {
   shipping?: boolean
   amount?: number
   restock?: boolean
+  returned?: boolean
   reason?: string
 }
 ```
@@ -17634,6 +17673,15 @@ The basket's "Apply": what a discount code takes off this basket, before paying.
 **orderBySession**(collectionId: string, sessionId: string) → `Promise<ShopBuyerOrder>`
 The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL. Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly. `downloads` has links for bought files once it's paid.
 
+**findOrder**(collectionId: string, input: { reference: string; email: string }) → `Promise<`
+A guest's way back to their order: its number (as in their email) and the email they bought with. → `{ orderId, key }` for `shop.order`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+
+**order**(collectionId: string, orderId: string, key?: string) → `Promise<ShopBuyerOrder>`
+The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`
+
+**requestChange**(collectionId: string, orderId: string, input: ShopOrderRequestInput) → `Promise<`
+Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window). It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
+
 **myOrders**(collectionId: string, params?: { limit?: number; offset?: number }) → `Promise<ShopPage<ShopBuyerOrder>>`
 The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED`
 
@@ -17701,6 +17749,9 @@ Refund through Stripe: lines, shipping, a goodwill amount, or everything left. U
 
 **markDelivered**(collectionId: string, orderId: string, itemId: string, input: { note?: string; reference?: string } = {}) → `Promise<ShopAdminOrder>`
 An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done.
+
+**resolveAttention**(collectionId: string, orderId: string, index: number) → `Promise<ShopAdminOrder>`
+A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look.
 
 **cancelCheckout**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
 Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING`

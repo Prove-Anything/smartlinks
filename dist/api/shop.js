@@ -110,6 +110,31 @@ export var shop;
         return request(`${pub(collectionId)}/orders/by-session/${encodeURIComponent(sessionId)}`);
     }
     shop.orderBySession = orderBySession;
+    /**
+     * A guest's way back to their order: its number (as in their email) and the email they bought with.
+     * → `{ orderId, key }` for `shop.order`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+     */
+    async function findOrder(collectionId, input) {
+        return post(`${pub(collectionId)}/orders/find`, input);
+    }
+    shop.findOrder = findOrder;
+    /**
+     * The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with
+     * its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`
+     */
+    async function order(collectionId, orderId, key) {
+        return request(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}${qs({ key })}`);
+    }
+    shop.order = order;
+    /**
+     * Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window).
+     * It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is
+     * `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
+     */
+    async function requestChange(collectionId, orderId, input) {
+        return post(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/requests`, input);
+    }
+    shop.requestChange = requestChange;
     /** The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED` */
     async function myOrders(collectionId, params) {
         return request(`${pub(collectionId)}/orders/mine${qs(params)}`);
@@ -255,6 +280,11 @@ export var shop;
             return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/lines/${encodeURIComponent(itemId)}/delivered`, input);
         }
         admin.markDelivered = markDelivered;
+        /** A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look. */
+        async function resolveAttention(collectionId, orderId, index) {
+            return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/attention/${index}/resolve`, {});
+        }
+        admin.resolveAttention = resolveAttention;
         /** Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING` */
         async function cancelCheckout(collectionId, orderId) {
             return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/expire`, {});
