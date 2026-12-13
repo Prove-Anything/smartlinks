@@ -92,8 +92,33 @@ order", "move my booking to Friday", "cancel my membership". An app offers one b
 
 With the business's hand-over set to "Send to the inbox" (Studio → Customer guide), the guide writes a short
 summary of what the visitor needs and the host shows it for them to check and send (`onHandOver`). It opens a
-conversation in that inbox in Messages, and the inbox's person is told; the reply goes out by email. Once per
-conversation. A host without `onHandOver` isn't offered it.
+conversation in that inbox in Messages, and the inbox's person is told. Once per conversation. A host without
+`onHandOver` isn't offered it.
+
+The chat so far goes with it, so staff see the whole chat: by default what the visitor typed and what the guide
+answered. A host that shows more (what was said by voice) passes its own: `send({ message, transcript })`, with
+`transcript` as `[{ who: 'visitor' | 'guide', text }]` (the latest 40 turns are kept).
+
+### Then: talking with the team
+
+When `send()` answers `{ ok: true, chat: true }`, the chat carries on with a person at the business. Open it,
+and keep the session id to open it again if the page reloads:
+
+```ts
+const sessionId = handle.session()
+localStorage.setItem('guide-chat', sessionId)
+const chat = await SL.ai.guide.teamChat(collectionId, sessionId, {
+  onMessages: (all) => render(all), // [{ id, who: 'you' | 'team' | 'guide', text, by?, cut?, earlier?, at }], oldest first
+})
+await chat?.send('Thanks, which day will it come?')
+chat?.close() // when the visitor closes the chat
+```
+
+While the chat is open (the SDK checks in every 30 seconds), the business's answer appears in it at once.
+Once it's closed, the answer goes by email instead, and shows here too next time (`by: 'email'`; `cut` when
+only the start of a long email is shown). `earlier` marks the chat with the guide before the hand-over: a page
+that still shows it can leave those out. A visitor's messages are theirs alone: a signed-in visitor's chat
+needs their sign-in, an anonymous one its session id. At most 60 messages a day per chat.
 
 ## For an app: say what your screen shows
 

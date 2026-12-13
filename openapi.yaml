@@ -41531,8 +41531,61 @@ components:
           type: boolean
         message:
           type: string
+        chat:
+          type: boolean
       required:
         - ok
+    GuideTurn:
+      type: object
+      properties:
+        who:
+          type: string
+          enum:
+            - visitor
+            - guide
+        text:
+          type: string
+      required:
+        - who
+        - text
+    GuideTeamMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        who:
+          type: string
+          enum:
+            - you
+            - team
+            - guide
+        text:
+          type: string
+        by:
+          type: string
+        cut:
+          type: boolean
+        earlier:
+          type: boolean
+        at:
+          type: string
+      required:
+        - id
+        - who
+        - text
+        - at
+    GuideTeamChatOptions:
+      type: object
+      properties:
+        pollMs:
+          type: number
+    GuideTeamChat:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
     GuideCard:
       type: object
       properties:

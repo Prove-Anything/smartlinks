@@ -53,6 +53,46 @@ export interface GuideCardResult {
     ok: boolean;
     /** Why it didn't work, in plain words (English). */
     message?: string;
+    /**
+     * After a hand-over: a person at the business can answer in this chat. Open it with
+     * ai.guide.teamChat(collectionId, handle.session()).
+     */
+    chat?: boolean;
+}
+/** One turn of the chat with the guide, as the page showed it (sent with a hand-over). */
+export interface GuideTurn {
+    who: 'visitor' | 'guide';
+    text: string;
+}
+/** One message in the visitor's chat with the business, after a hand-over. */
+export interface GuideTeamMessage {
+    id: string;
+    /** you: the visitor; team: a person at the business; guide: the guide, earlier in the chat. */
+    who: 'you' | 'team' | 'guide';
+    text: string;
+    /** An answer that went another way, because the chat wasn't open then (e.g. 'email'). */
+    by?: string;
+    /** Only the start of a long email: the whole of it is in their inbox. */
+    cut?: boolean;
+    /** The chat with the guide before the hand-over (a page that showed it already can leave it out). */
+    earlier?: boolean;
+    at: string;
+}
+export interface GuideTeamChatOptions {
+    /** The whole chat, each time something is new (oldest first). */
+    onMessages: (messages: GuideTeamMessage[]) => void;
+    /** How often to check when the live stream isn't available, and to keep the chat counted as open. Default 30 s. */
+    pollMs?: number;
+}
+/**
+ * The visitor's chat with a person at the business, after a hand-over. While it is open the business's
+ * answers come into it at once; once it's closed (close(), or the page left), they go by email instead.
+ */
+export interface GuideTeamChat {
+    sessionId: string;
+    messages: () => GuideTeamMessage[];
+    send: (text: string) => Promise<GuideCardResult>;
+    close: () => void;
 }
 /** Products the guide found, for the screen: each row can take the visitor there. */
 export interface GuideCard {
@@ -111,6 +151,7 @@ export interface GuideStartOptions {
         message: string;
         email?: string;
         name?: string;
+        transcript?: GuideTurn[];
     }) => Promise<GuideCardResult>) => void;
     onState?: (s: LiveState) => void;
     onCaption?: (text: string) => void;
@@ -124,6 +165,11 @@ export declare namespace guide {
     function get(collectionId: string, surface?: GuideSurface): Promise<GuideInfo>;
     /** Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text. */
     function start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle>;
+    /**
+     * After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't
+     * handed over). Keep the session id (handle.session()) to open it again after the page reloads.
+     */
+    function teamChat(collectionId: string, sessionId: string, options: GuideTeamChatOptions): Promise<GuideTeamChat | null>;
 }
 type ContentHandler = (ctx: {
     reason?: string;

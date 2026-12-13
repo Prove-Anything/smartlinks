@@ -2,6 +2,7 @@
 //
 //   ai.guide.get(collectionId, surface)       is the guide on here, its name, modes and opening questions
 //   ai.guide.start(collectionId, options)     a live conversation with it, by voice or by text
+//   ai.guide.teamChat(collectionId, sessionId) after a hand-over: the visitor's chat with a person at the business
 //   ai.content.provide(handler)               an app says what its screen shows, in words
 //   ai.content.request(options)               a host asks the app on screen what it shows
 //
@@ -61,6 +62,9 @@ export var guide;
                 return { shown: handoff.kind };
             },
         };
+        // The chat so far, for a hand-over: what the visitor typed and what the guide answered (a page that shows
+        // more, such as what was said by voice, passes its own transcript to send()).
+        const turns = [];
         const opts = {
             mode: options.mode,
             build: 'sdk-guide-1',
@@ -129,10 +133,16 @@ export var guide;
                 const form = reply['handOver'];
                 if (form && options.onHandOver) {
                     options.onHandOver({ summary: String(form.summary || ''), needEmail: !!form.needEmail }, async (input) => {
+                        var _a;
                         try {
-                            await post(`${base(collectionId)}/handover`, { sessionId: live === null || live === void 0 ? void 0 : live.session(), message: input.message, email: input.email, name: input.name });
-                            live === null || live === void 0 ? void 0 : live.report('[Handed over] The message has gone to the business; they will reply by email.');
-                            return { ok: true };
+                            const out = await post(`${base(collectionId)}/handover`, {
+                                sessionId: live === null || live === void 0 ? void 0 : live.session(), message: input.message, email: input.email, name: input.name,
+                                transcript: ((_a = input.transcript) !== null && _a !== void 0 ? _a : turns).slice(-40),
+                            });
+                            live === null || live === void 0 ? void 0 : live.report((out === null || out === void 0 ? void 0 : out.chat)
+                                ? '[Handed over] The message has gone to the business. A person will answer here in this chat, or by email if the visitor has left by then.'
+                                : '[Handed over] The message has gone to the business; they will reply by email.');
+                            return { ok: true, chat: !!(out === null || out === void 0 ? void 0 : out.chat) };
                         }
                         catch (e) {
                             return failed(e);
@@ -142,14 +152,118 @@ export var guide;
             },
             onState: options.onState,
             onCaption: options.onCaption,
-            onReply: options.onReply,
+            onReply: (text) => {
+                var _a;
+                if (text)
+                    turns.push({ who: 'guide', text });
+                (_a = options.onReply) === null || _a === void 0 ? void 0 : _a.call(options, text);
+            },
             onError: options.onError,
             onMuted: options.onMuted,
         };
         live = await startLive(opts);
+        const say = live.send;
+        live.send = (text) => {
+            if (text && text.trim())
+                turns.push({ who: 'visitor', text: text.trim() });
+            say(text);
+        };
         return live;
     }
     guide.start = start;
+    /**
+     * After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't
+     * handed over). Keep the session id (handle.session()) to open it again after the page reloads.
+     */
+    async function teamChat(collectionId, sessionId, options) {
+        var _a;
+        const path = `${base(collectionId)}/chat?sessionId=${encodeURIComponent(sessionId)}`;
+        let all = [];
+        let closed = false;
+        let stream = null;
+        let poll = null;
+        let renew = null;
+        let reading = null;
+        const merge = (list) => {
+            let changed = false;
+            for (const m of list) {
+                if (!all.some((x) => x.id === m.id)) {
+                    all.push(m);
+                    changed = true;
+                }
+            }
+            if (!changed)
+                return;
+            all = [...all].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+            options.onMessages([...all]);
+        };
+        const openStream = (live) => {
+            if (closed || typeof EventSource === 'undefined' || live.transport !== 'sse' || !live.url)
+                return;
+            stream === null || stream === void 0 ? void 0 : stream.close();
+            stream = new EventSource(live.url);
+            stream.onmessage = () => { void read(false); };
+            // The stream's key lasts an hour: a new one shortly before.
+            if (renew)
+                clearTimeout(renew);
+            const wait = Math.max(60000, (live.expiresAt || Date.now() + 3600000) - Date.now() - 120000);
+            renew = setTimeout(() => { void read(true); }, wait);
+        };
+        const read = (live) => {
+            if (closed)
+                return Promise.resolve(null);
+            if (reading && !live)
+                return reading;
+            const last = all.length ? all[all.length - 1].at : null;
+            const run = request(`${path}${last ? `&after=${encodeURIComponent(last)}` : ''}${live ? '&live=1' : ''}`)
+                .then((r) => {
+                merge(r.messages || []);
+                if (live && r.live)
+                    openStream(r.live);
+                return r;
+            })
+                .catch(() => null)
+                .finally(() => { if (reading === run)
+                reading = null; });
+            reading = run;
+            return run;
+        };
+        const first = await request(`${path}&live=1`);
+        if (!first.handedOver)
+            return null;
+        merge(first.messages || []);
+        if (first.live)
+            openStream(first.live);
+        // Checking in keeps the chat counted as open (and catches anything the stream missed).
+        poll = setInterval(() => { void read(false); }, Math.max(10000, (_a = options.pollMs) !== null && _a !== void 0 ? _a : 30000));
+        return {
+            sessionId,
+            messages: () => [...all],
+            send: async (text) => {
+                if (closed)
+                    return { ok: false, message: 'This chat is closed.' };
+                try {
+                    const out = await post(`${base(collectionId)}/chat`, { sessionId, text });
+                    if (out.message)
+                        merge([out.message]);
+                    return { ok: true };
+                }
+                catch (e) {
+                    return { ok: false, message: (e === null || e === void 0 ? void 0 : e.message) || "That didn't send." };
+                }
+            },
+            close: () => {
+                closed = true;
+                stream === null || stream === void 0 ? void 0 : stream.close();
+                stream = null;
+                if (poll)
+                    clearInterval(poll);
+                if (renew)
+                    clearTimeout(renew);
+            },
+        };
+    }
+    guide.teamChat = teamChat;
 })(guide || (guide = {}));
 const REQUEST = 'smartlinks:ai-content-request';
 const REPLY = 'smartlinks:ai-content';

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.31  |  Generated: 2026-12-13T14:49:16.760Z
+Version: 2.2.32  |  Generated: 2026-12-13T18:54:04.114Z
 
 This is a concise summary of all available API functions and types.
 
@@ -14277,6 +14277,46 @@ interface GuideHandOver {
 interface GuideCardResult {
   ok: boolean
   message?: string
+  chat?: boolean
+}
+```
+
+**GuideTurn** (interface)
+```typescript
+interface GuideTurn {
+  who: 'visitor' | 'guide'
+  text: string
+}
+```
+
+**GuideTeamMessage** (interface)
+```typescript
+interface GuideTeamMessage {
+  id: string
+  who: 'you' | 'team' | 'guide'
+  text: string
+  by?: string
+  cut?: boolean
+  earlier?: boolean
+  at: string
+}
+```
+
+**GuideTeamChatOptions** (interface)
+```typescript
+interface GuideTeamChatOptions {
+  onMessages: (messages: GuideTeamMessage[]) => void
+  pollMs?: number
+}
+```
+
+**GuideTeamChat** (interface)
+```typescript
+interface GuideTeamChat {
+  sessionId: string
+  messages: () => GuideTeamMessage[]
+  send: (text: string) => Promise<GuideCardResult>
+  close: () => void
 }
 ```
 
@@ -14307,7 +14347,7 @@ interface GuideStartOptions {
   onShow?: (card: GuideCard) => void
   offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void
   onConfirm?: (card: GuideConfirm, answer: { yes: () => Promise<GuideCardResult>; no: () => void }) => void
-  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string }) => Promise<GuideCardResult>) => void
+  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string; transcript?: GuideTurn[] }) => Promise<GuideCardResult>) => void
   onState?: (s: LiveState) => void
   onCaption?: (text: string) => void
   onReply?: (text: string) => void
@@ -16375,6 +16415,9 @@ Is the guide on for this surface, and how does it present itself?
 
 **start**(collectionId: string, options: GuideStartOptions) → `Promise<LiveHandle>`
 Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text.
+
+**teamChat**(collectionId: string, sessionId: string, options: GuideTeamChatOptions) → `Promise<GuideTeamChat | null>`
+After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't handed over). Keep the session id (handle.session()) to open it again after the page reloads.
 
 ### http
 
