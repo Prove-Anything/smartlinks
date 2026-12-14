@@ -5,6 +5,9 @@ WhatsApp, Google, Apple, Microsoft, LinkedIn, second steps): when, whether it wo
 site, a short device summary ("Chrome on Windows"), the IP address and country, and whether the device or
 country is new for the person. It never holds a password, code or token.
 
+Sign-outs are in it too (`outcome: 'signed_out'`, `method: 'sign_out'`): when someone signs out and the
+session they end is found. Closing a tab or letting a session run out is not a sign-out.
+
 Entries are kept for a year (failed attempts that match no account, 30 days). Erasing a contact removes
 their entries on the business's own sign-ins; deleting a login removes all of its entries.
 
@@ -29,7 +32,7 @@ import { signInHistory } from '@proveanything/smartlinks'
 
 const page = await signInHistory.contact(collectionId, contactId, { limit: 20 })
 for (const e of page.items) {
-  // e.at, e.outcome ('success' | 'failed' | 'second_step'), e.methodLabel ("Password"),
+  // e.at, e.outcome ('success' | 'failed' | 'second_step' | 'signed_out'), e.methodLabel ("Password"),
   // e.reasonLabel ("Wrong email or password"), e.site, e.device, e.ip, e.country, e.city,
   // e.newDevice / e.newPlace (true, false, or null when there was nothing earlier to compare with)
 }

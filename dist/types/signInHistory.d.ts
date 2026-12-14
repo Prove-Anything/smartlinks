@@ -1,7 +1,10 @@
-/** What happened: signed in, refused, or the first step passed and a second step was asked for. */
-export type SignInOutcome = 'success' | 'failed' | 'second_step';
+/**
+ * What happened: signed in, refused, the first step passed and a second step was asked for, or signed out
+ * (a session ended from its own device; `method` is then 'sign_out').
+ */
+export type SignInOutcome = 'success' | 'failed' | 'second_step' | 'signed_out';
 /** How the person signed in. */
-export type SignInMethod = 'password' | 'magic_link' | 'phone' | 'whatsapp' | 'google' | 'apple' | 'microsoft' | 'linkedin' | 'email_link' | 'password_reset' | 'second_step' | 'handoff' | (string & {});
+export type SignInMethod = 'password' | 'magic_link' | 'phone' | 'whatsapp' | 'google' | 'apple' | 'microsoft' | 'linkedin' | 'email_link' | 'password_reset' | 'second_step' | 'handoff' | 'sign_out' | (string & {});
 /** One sign-in attempt. Never a password, code or token. */
 export interface SignInEntry {
     id: string;

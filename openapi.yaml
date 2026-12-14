@@ -40698,6 +40698,7 @@ components:
         - success
         - failed
         - second_step
+        - signed_out
     SignInMethod:
       type: object
       additionalProperties: true

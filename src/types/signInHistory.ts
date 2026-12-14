@@ -1,7 +1,10 @@
 // src/types/signInHistory.ts — sign-in history (docs/sign-in-history.md)
 
-/** What happened: signed in, refused, or the first step passed and a second step was asked for. */
-export type SignInOutcome = 'success' | 'failed' | 'second_step'
+/**
+ * What happened: signed in, refused, the first step passed and a second step was asked for, or signed out
+ * (a session ended from its own device; `method` is then 'sign_out').
+ */
+export type SignInOutcome = 'success' | 'failed' | 'second_step' | 'signed_out'
 
 /** How the person signed in. */
 export type SignInMethod =
@@ -17,6 +20,7 @@ export type SignInMethod =
   | 'password_reset'
   | 'second_step'
   | 'handoff'
+  | 'sign_out'
   | (string & {})
 
 /** One sign-in attempt. Never a password, code or token. */

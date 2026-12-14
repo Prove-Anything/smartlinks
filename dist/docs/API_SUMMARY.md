@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.39  |  Generated: 2026-12-14T09:53:39.685Z
+Version: 2.2.40  |  Generated: 2026-12-14T09:55:36.742Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13682,7 +13682,7 @@ interface SignInHistoryParams {
 }
 ```
 
-**SignInOutcome** = `'success' | 'failed' | 'second_step'`
+**SignInOutcome** = `'success' | 'failed' | 'second_step' | 'signed_out'`
 
 **SignInMethod** = ``
 
