@@ -39263,6 +39263,11 @@ components:
     ServiceAccountAccess:
       type: object
       additionalProperties: true
+    ShopPostedConfig:
+      type: object
+      properties:
+        weight:
+          type: number
     ShopPrice:
       type: object
       properties:
@@ -39335,7 +39340,9 @@ components:
         delivery:
           $ref: "#/components/schemas/ShopDelivery"
         deliveryConfig:
-          $ref: "#/components/schemas/ShopDeliveryConfig"
+          anyOf:
+            - $ref: "#/components/schemas/ShopDeliveryConfig"
+            - $ref: "#/components/schemas/ShopPostedConfig"
         trackStock:
           type: boolean
         active:

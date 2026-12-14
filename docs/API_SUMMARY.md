@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.40  |  Generated: 2026-12-14T09:55:36.742Z
+Version: 2.2.41  |  Generated: 2026-12-14T09:58:13.669Z
 
 This is a concise summary of all available API functions and types.
 
@@ -12996,6 +12996,13 @@ interface ServiceAccountKeyResult {
 
 ### shop
 
+**ShopPostedConfig** (interface)
+```typescript
+interface ShopPostedConfig {
+  weight?: number
+}
+```
+
 **ShopPrice** (interface)
 ```typescript
 interface ShopPrice {
@@ -13028,7 +13035,7 @@ interface ShopPriceInput {
   amount: number
   compareAtAmount?: number | null
   delivery?: ShopDelivery
-  deliveryConfig?: ShopDeliveryConfig
+  deliveryConfig?: ShopDeliveryConfig | ShopPostedConfig
   trackStock?: boolean
   active?: boolean
   sort?: number

@@ -22,8 +22,11 @@ export type ShopDeliveryConfig =
   | { kind: 'download'; assetIds: string[]; maxDownloads?: number }
   | { kind: 'access'; userGroupId: string }
   | { kind: 'app'; appId: string }
-  /** Posted goods: the weight in grams, for delivery charged by weight (`ShopShippingRate.bands`). */
-  | { weight?: number }
+
+/** Posted goods' deliveryConfig: the weight in grams, for delivery charged by weight (`ShopShippingRate.bands`). */
+export interface ShopPostedConfig {
+  weight?: number
+}
 
 /** One price: a product (or variant) for sale in one currency. For sale = has an active price. */
 export interface ShopPrice {
@@ -39,6 +42,7 @@ export interface ShopPrice {
   /** A "was" price to show crossed out. */
   compareAtAmount: number | null
   delivery: ShopDelivery
+  /** Digital: how it's delivered. Posted: `{}`, or `{ weight }` (read it as `ShopPostedConfig`). */
   deliveryConfig: ShopDeliveryConfig | Record<string, never>
   /** Sell only what stock says is available; it's held while the buyer pays. */
   trackStock: boolean
@@ -60,7 +64,8 @@ export interface ShopPriceInput {
   amount: number
   compareAtAmount?: number | null
   delivery?: ShopDelivery
-  deliveryConfig?: ShopDeliveryConfig
+  /** Digital: how it's delivered (required). Posted: optional `{ weight }` in grams; `{}` takes it off. */
+  deliveryConfig?: ShopDeliveryConfig | ShopPostedConfig
   trackStock?: boolean
   active?: boolean
   sort?: number
