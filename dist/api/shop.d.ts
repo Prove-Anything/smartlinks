@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopOrderRequestInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -109,6 +109,16 @@ export declare namespace shop {
         already?: true;
         order: ShopBuyerOrder;
     }>;
+    /**
+     * The order's receipt: a VAT receipt (each line's VAT, the seller's VAT number) when the seller is VAT-registered,
+     * numbered in the shop's own sequence. With the order's `key`, or as its signed-in buyer. @throws `NOT_FOUND`
+     */
+    function receipt(collectionId: string, orderId: string, key?: string): Promise<ShopReceipt>;
+    /**
+     * A business buyer's name, address and VAT number on the receipt, for a full VAT invoice. Empty `name` and
+     * `address` take them off. → the receipt. @throws `INVALID_INPUT`, `NOT_FOUND`
+     */
+    function setReceiptDetails(collectionId: string, orderId: string, input: ShopReceiptDetailsInput): Promise<ShopReceipt>;
     /** The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED` */
     function myOrders(collectionId: string, params?: {
         limit?: number;
@@ -207,6 +217,8 @@ export declare namespace shop {
         }): Promise<ShopAdminOrder>;
         /** A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look. */
         function resolveAttention(collectionId: string, orderId: string, index: number): Promise<ShopAdminOrder>;
+        /** The order's receipt, as its buyer gets it (`shop.receipt`). @throws `NOT_FOUND` before it is paid */
+        function receipt(collectionId: string, orderId: string): Promise<ShopReceipt>;
         /** Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING` */
         function cancelCheckout(collectionId: string, orderId: string): Promise<ShopAdminOrder>;
     }

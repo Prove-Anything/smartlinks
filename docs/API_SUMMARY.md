@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.34  |  Generated: 2026-12-13T23:18:16.202Z
+Version: 2.2.35  |  Generated: 2026-12-14T08:47:31.049Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13403,6 +13403,39 @@ interface ShopOrderRequestInput {
 }
 ```
 
+**ShopReceipt** (interface)
+```typescript
+interface ShopReceipt {
+  number: string
+  kind: 'vat' | 'receipt'
+  orderId: string
+  reference: string
+  issuedAt: string
+  paidAt: string | null
+  currency: string
+  seller: { name: string | null; address: string | null; email: string | null; phone: string | null; vatNumber: string | null }
+  buyer: { name: string | null; address: string[]; email: string | null; vatNumber: string | null; business: boolean }
+  vatRate: number | null
+  lines: { name: string; quantity: number; unitAmount: number; discount: number; total: number; vat: number; net: number }[]
+  delivery: { label: string; total: number; vat: number; net: number } | null
+  discountCode: string | null
+  totals: { net: number; vat: number; total: number }
+  paidWith: string
+  refunded: number
+  refunds: { at: string | null; amount: number }[]
+}
+```
+
+**ShopReceiptDetailsInput** (interface)
+```typescript
+interface ShopReceiptDetailsInput {
+  name: string
+  address: string
+  vatNumber?: string
+  key?: string
+}
+```
+
 **ShopOrderListParams** (interface)
 ```typescript
 interface ShopOrderListParams {
@@ -17699,6 +17732,12 @@ The order's own page: the order with its downloads, and what the buyer can ask f
 **requestChange**(collectionId: string, orderId: string, input: ShopOrderRequestInput) → `Promise<`
 Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window). It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
 
+**receipt**(collectionId: string, orderId: string, key?: string) → `Promise<ShopReceipt>`
+The order's receipt: a VAT receipt (each line's VAT, the seller's VAT number) when the seller is VAT-registered, numbered in the shop's own sequence. With the order's `key`, or as its signed-in buyer. @throws `NOT_FOUND`
+
+**setReceiptDetails**(collectionId: string, orderId: string, input: ShopReceiptDetailsInput) → `Promise<ShopReceipt>`
+A business buyer's name, address and VAT number on the receipt, for a full VAT invoice. Empty `name` and `address` take them off. → the receipt. @throws `INVALID_INPUT`, `NOT_FOUND`
+
 **myOrders**(collectionId: string, params?: { limit?: number; offset?: number }) → `Promise<ShopPage<ShopBuyerOrder>>`
 The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED`
 
@@ -17769,6 +17808,9 @@ An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done
 
 **resolveAttention**(collectionId: string, orderId: string, index: number) → `Promise<ShopAdminOrder>`
 A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look.
+
+**receipt**(collectionId: string, orderId: string) → `Promise<ShopReceipt>`
+The order's receipt, as its buyer gets it (`shop.receipt`). @throws `NOT_FOUND` before it is paid
 
 **cancelCheckout**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
 Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING`

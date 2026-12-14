@@ -40144,6 +40144,88 @@ components:
           type: string
       required:
         - kind
+    ShopReceipt:
+      type: object
+      properties:
+        number:
+          type: string
+        kind:
+          type: string
+          enum:
+            - vat
+            - receipt
+        orderId:
+          type: string
+        reference:
+          type: string
+        issuedAt:
+          type: string
+        paidAt:
+          type: string
+        currency:
+          type: string
+        seller:
+          type: object
+          additionalProperties: true
+        buyer:
+          type: object
+          additionalProperties: true
+        vatRate:
+          type: number
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        delivery:
+          type: object
+          additionalProperties: true
+        discountCode:
+          type: string
+        totals:
+          type: object
+          additionalProperties: true
+        paidWith:
+          type: string
+        refunded:
+          type: number
+        refunds:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - number
+        - kind
+        - orderId
+        - reference
+        - issuedAt
+        - paidAt
+        - currency
+        - seller
+        - buyer
+        - vatRate
+        - lines
+        - delivery
+        - discountCode
+        - totals
+        - paidWith
+        - refunded
+        - refunds
+    ShopReceiptDetailsInput:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        vatNumber:
+          type: string
+        key:
+          type: string
+      required:
+        - name
+        - address
     ShopOrderListParams:
       type: object
       properties:

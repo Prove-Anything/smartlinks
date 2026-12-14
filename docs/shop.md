@@ -107,6 +107,26 @@ to the order page.
 `RETURN_REQUESTED`) and fires `order.needs_attention`. Refund it as usual; when goods came back, refund with
 `returned: true` and they go back into stock. Then `shop.admin.resolveAttention(collectionId, orderId, index)`.
 
+### Receipts (and VAT invoices)
+
+Every paid order has a receipt, numbered in the shop's own sequence (00001, 00002 …) in the order payments arrive.
+When the seller is VAT-registered it is a VAT invoice: the seller's VAT number, the tax point (`paidAt`), the rate the
+order was sold at, and the VAT on each line and on delivery (they add up to the order's VAT exactly).
+
+```typescript
+const r = await shop.receipt(collectionId, orderId, key)          // the buyer (key, or signed in)
+const r2 = await shop.admin.receipt(collectionId, orderId)          // the seller
+r.kind        // 'vat' | 'receipt'
+r.lines       // [{ name, quantity, unitAmount, discount, total, vat, net }]
+r.totals      // { net, vat, total }
+
+// A business buyer wants their own name and address on it (a full VAT invoice):
+await shop.setReceiptDetails(collectionId, orderId, { key, name: 'Bath Spa Ltd', address: '3 Spa Lane\nBath BA1 2BB', vatNumber: 'GB123456789' })
+```
+
+Print it from your page (the Shop app's receipt page prints or saves as PDF). Refunds are listed under it with their
+dates; the receipt itself still shows what was sold.
+
 ### The thank-you page
 
 ```typescript

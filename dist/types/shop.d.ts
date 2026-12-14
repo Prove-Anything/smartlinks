@@ -580,6 +580,77 @@ export interface ShopOrderRequestInput {
     /** The order's key, unless the buyer is signed in. */
     key?: string;
 }
+/**
+ * A paid order's receipt (`shop.receipt`, `shop.admin.receipt`). `kind: 'vat'` when the seller is VAT-registered:
+ * then it's a VAT invoice (number in sequence, the seller's VAT number, the tax point `paidAt`, the VAT on each line).
+ * Money in minor units; amounts include VAT unless named `net`.
+ */
+export interface ShopReceipt {
+    /** The shop's own sequence, shown as 00042. */
+    number: string;
+    kind: 'vat' | 'receipt';
+    orderId: string;
+    /** The order number the buyer knows. */
+    reference: string;
+    issuedAt: string;
+    /** When it was paid: the tax point. */
+    paidAt: string | null;
+    currency: string;
+    seller: {
+        name: string | null;
+        address: string | null;
+        email: string | null;
+        phone: string | null;
+        vatNumber: string | null;
+    };
+    /** The delivery name and address, or the business details the buyer added (`business: true`). */
+    buyer: {
+        name: string | null;
+        address: string[];
+        email: string | null;
+        vatNumber: string | null;
+        business: boolean;
+    };
+    /** The VAT rate it was sold at (percent), or null when there's no VAT. */
+    vatRate: number | null;
+    lines: {
+        name: string;
+        quantity: number;
+        unitAmount: number;
+        discount: number;
+        total: number;
+        vat: number;
+        net: number;
+    }[];
+    delivery: {
+        label: string;
+        total: number;
+        vat: number;
+        net: number;
+    } | null;
+    discountCode: string | null;
+    totals: {
+        net: number;
+        vat: number;
+        total: number;
+    };
+    /** 'card', or 'nothing to pay' when a discount made it free. */
+    paidWith: string;
+    refunded: number;
+    refunds: {
+        at: string | null;
+        amount: number;
+    }[];
+}
+/** `shop.setReceiptDetails`: a business buyer's details for a full VAT invoice. */
+export interface ShopReceiptDetailsInput {
+    name: string;
+    /** Lines separated by new lines or commas. */
+    address: string;
+    vatNumber?: string;
+    /** The order's key, unless the buyer is signed in. */
+    key?: string;
+}
 export interface ShopOrderListParams {
     /** One status or several, comma-separated. Unpaid and expired checkouts are left out unless asked for. */
     status?: string;

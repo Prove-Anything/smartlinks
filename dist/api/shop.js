@@ -135,6 +135,22 @@ export var shop;
         return post(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/requests`, input);
     }
     shop.requestChange = requestChange;
+    /**
+     * The order's receipt: a VAT receipt (each line's VAT, the seller's VAT number) when the seller is VAT-registered,
+     * numbered in the shop's own sequence. With the order's `key`, or as its signed-in buyer. @throws `NOT_FOUND`
+     */
+    async function receipt(collectionId, orderId, key) {
+        return request(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/receipt${qs({ key })}`);
+    }
+    shop.receipt = receipt;
+    /**
+     * A business buyer's name, address and VAT number on the receipt, for a full VAT invoice. Empty `name` and
+     * `address` take them off. → the receipt. @throws `INVALID_INPUT`, `NOT_FOUND`
+     */
+    async function setReceiptDetails(collectionId, orderId, input) {
+        return put(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/receipt`, input);
+    }
+    shop.setReceiptDetails = setReceiptDetails;
     /** The signed-in buyer's orders, newest first, with their download links. @throws `SIGN_IN_REQUIRED` */
     async function myOrders(collectionId, params) {
         return request(`${pub(collectionId)}/orders/mine${qs(params)}`);
@@ -285,6 +301,11 @@ export var shop;
             return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/attention/${index}/resolve`, {});
         }
         admin.resolveAttention = resolveAttention;
+        /** The order's receipt, as its buyer gets it (`shop.receipt`). @throws `NOT_FOUND` before it is paid */
+        async function receipt(collectionId, orderId) {
+            return request(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/receipt`);
+        }
+        admin.receipt = receipt;
         /** Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING` */
         async function cancelCheckout(collectionId, orderId) {
             return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/expire`, {});
