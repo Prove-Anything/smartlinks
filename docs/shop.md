@@ -36,6 +36,24 @@ location.href = checkoutUrl
 
 The basket is yours to keep: in the page's state or local storage. `shop.checkout` only needs the lines.
 
+### Browsing: categories, search, sort
+
+`shop.products` also says which categories the shop has: the values of the products' **category** facet (the
+platform's own, set on each product in Studio; a seller can pick another facet in the Shop's settings, or none),
+in the seller's order, with how many products each has. Filter, search and sort on the server:
+
+```typescript
+const { categories } = await shop.products(collectionId)          // [{ key: 'gifts', name: 'Gifts', count: 4 }, …]
+const { items } = await shop.products(collectionId, {
+  category: 'gifts',      // a category's key
+  q: 'lavender',          // words in the name, description, option name or SKU; case and accents ignored
+  sort: 'price-low',      // 'featured' (the seller's order, the default), 'price-low', 'price-high', 'newest', 'name'
+})
+```
+
+`categories` doesn't change with the filters, so it can stay on screen as the shop's menu. Each item carries its
+own `categories` keys.
+
 ### Delivery abroad
 
 `config.shipping.rates` (with `freeOver` and `collection`) are the UK's. A shop that sends abroad adds zones in

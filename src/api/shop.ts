@@ -7,6 +7,8 @@ import { formatMinor } from '../utils/money'
 import type {
   ShopPublicConfig,
   ShopProduct,
+  ShopProductsParams,
+  ShopProductList,
   ShopProductPage,
   ShopOrderRequestInput,
   ShopReceipt,
@@ -62,14 +64,17 @@ export namespace shop {
    * What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must
    * sign in first (`needsSignIn`: a proof or access goes to an account).
    *
+   * Browsing: `categories` are the shop's categories (with how many products each has); filter with `category`,
+   * search with `q`, order with `sort` (`'featured'`, the seller's order, by default).
+   *
    * @example
    * ```typescript
-   * const { items } = await shop.products(collectionId)
+   * const { items, categories } = await shop.products(collectionId, { category: 'gifts', q: 'lavender', sort: 'price-low' })
    * items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`)
    * ```
    */
-  export async function products(collectionId: string, params?: { productIds?: string[] }): Promise<{ currency: string; items: ShopProduct[] }> {
-    return request(`${pub(collectionId)}/products${qs({ productIds: params?.productIds })}`)
+  export async function products(collectionId: string, params?: ShopProductsParams): Promise<ShopProductList> {
+    return request(`${pub(collectionId)}/products${qs({ productIds: params?.productIds, category: params?.category, q: params?.q, sort: params?.sort })}`)
   }
 
   /**

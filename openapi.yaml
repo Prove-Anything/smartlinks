@@ -39469,6 +39469,9 @@ components:
         digital:
           type: object
           additionalProperties: true
+        browse:
+          type: object
+          additionalProperties: true
         interaction:
           type: object
           additionalProperties: true
@@ -39492,6 +39495,7 @@ components:
         - expiresMinutes
         - allowedHosts
         - digital
+        - browse
         - interaction
     ShopReadiness:
       type: object
@@ -39555,6 +39559,9 @@ components:
         digital:
           type: object
           additionalProperties: true
+        browse:
+          type: object
+          additionalProperties: true
         ready:
           type: boolean
       required:
@@ -39565,6 +39572,7 @@ components:
         - policies
         - returns
         - digital
+        - browse
         - ready
     ShopProduct:
       type: object
@@ -39598,6 +39606,10 @@ components:
           type: number
         inStock:
           type: boolean
+        categories:
+          type: array
+          items:
+            type: string
       required:
         - priceId
         - productId
@@ -39614,6 +39626,49 @@ components:
         - needsSignIn
         - available
         - inStock
+    ShopCategory:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        count:
+          type: number
+      required:
+        - key
+        - name
+        - count
+    ShopProductsParams:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        q:
+          type: string
+        sort:
+          $ref: "#/components/schemas/ShopSort"
+    ShopProductList:
+      type: object
+      properties:
+        currency:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopProduct"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopCategory"
+      required:
+        - currency
+        - items
+        - categories
     ShopImage:
       type: object
       properties:
@@ -40401,6 +40456,14 @@ components:
       $ref: "#/components/schemas/ShopPriceInput"
     ShopSettingsPatch:
       $ref: "#/components/schemas/ShopSettings"
+    ShopSort:
+      type: string
+      enum:
+        - featured
+        - price-low
+        - price-high
+        - newest
+        - name
     ShopDiscountCodeUpdate:
       $ref: "#/components/schemas/ShopDiscountCodeInput"
     ShopOrderStatus:

@@ -163,6 +163,10 @@ export interface ShopSettings {
     digital: {
         euBuyers: boolean;
     };
+    /** The product facet whose values are the shop's categories ('category' unless changed; null = none). */
+    browse: {
+        categories: string | null;
+    };
     /** Record a purchase interaction when an order is paid. */
     interaction: {
         interactionId: string | null;
@@ -220,6 +224,7 @@ export interface ShopPublicConfig {
     digital: {
         euBuyers: boolean;
     };
+    browse: ShopSettings['browse'];
     /** false until the shop can take payments. */
     ready: boolean;
 }
@@ -248,6 +253,31 @@ export interface ShopProduct {
     /** How many can be bought now (tracked stock), or null when stock isn't tracked. */
     available: number | null;
     inStock: boolean;
+    /** Its categories (keys of `ShopProductList.categories`). */
+    categories?: string[];
+}
+/** A category in use in the shop (a value of the categories facet), with how many products it has. */
+export interface ShopCategory {
+    key: string;
+    name: string;
+    count: number;
+}
+/** How `shop.products` orders the list. `featured` is the seller's own order. */
+export type ShopSort = 'featured' | 'price-low' | 'price-high' | 'newest' | 'name';
+export interface ShopProductsParams {
+    /** Only these products (a basket's, say). */
+    productIds?: string[];
+    /** Only products in this category (a `ShopCategory.key`). */
+    category?: string;
+    /** Words to look for in the name, description, option name or SKU (case and accents ignored). */
+    q?: string;
+    sort?: ShopSort;
+}
+export interface ShopProductList {
+    currency: string;
+    items: ShopProduct[];
+    /** The categories in use, in the seller's order; the same whatever the filters. Empty when there are none. */
+    categories: ShopCategory[];
 }
 /** A picture of a product: `thumbnail` for a grid, `url` full size. */
 export interface ShopImage {

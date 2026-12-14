@@ -31,14 +31,17 @@ export var shop;
      * What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must
      * sign in first (`needsSignIn`: a proof or access goes to an account).
      *
+     * Browsing: `categories` are the shop's categories (with how many products each has); filter with `category`,
+     * search with `q`, order with `sort` (`'featured'`, the seller's order, by default).
+     *
      * @example
      * ```typescript
-     * const { items } = await shop.products(collectionId)
+     * const { items, categories } = await shop.products(collectionId, { category: 'gifts', q: 'lavender', sort: 'price-low' })
      * items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`)
      * ```
      */
     async function products(collectionId, params) {
-        return request(`${pub(collectionId)}/products${qs({ productIds: params === null || params === void 0 ? void 0 : params.productIds })}`);
+        return request(`${pub(collectionId)}/products${qs({ productIds: params === null || params === void 0 ? void 0 : params.productIds, category: params === null || params === void 0 ? void 0 : params.category, q: params === null || params === void 0 ? void 0 : params.q, sort: params === null || params === void 0 ? void 0 : params.sort })}`);
     }
     shop.products = products;
     /**

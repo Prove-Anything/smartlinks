@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProduct, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -9,18 +9,16 @@ export declare namespace shop {
      * What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must
      * sign in first (`needsSignIn`: a proof or access goes to an account).
      *
+     * Browsing: `categories` are the shop's categories (with how many products each has); filter with `category`,
+     * search with `q`, order with `sort` (`'featured'`, the seller's order, by default).
+     *
      * @example
      * ```typescript
-     * const { items } = await shop.products(collectionId)
+     * const { items, categories } = await shop.products(collectionId, { category: 'gifts', q: 'lavender', sort: 'price-low' })
      * items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`)
      * ```
      */
-    function products(collectionId: string, params?: {
-        productIds?: string[];
-    }): Promise<{
-        currency: string;
-        items: ShopProduct[];
-    }>;
+    function products(collectionId: string, params?: ShopProductsParams): Promise<ShopProductList>;
     /**
      * A product's own page: its name, full description, all its pictures, and the options a buyer chooses from
      * (each with its price and stock). Put one in the basket as `{ productId, variantId }`.

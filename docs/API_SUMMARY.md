@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.36  |  Generated: 2026-12-14T09:10:00.892Z
+Version: 2.2.37  |  Generated: 2026-12-14T09:21:28.911Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13094,6 +13094,7 @@ interface ShopSettings {
   allowedHosts: string[]
   }
   digital: { euBuyers: boolean }
+  browse: { categories: string | null }
   interaction: { interactionId: string | null }
 }
 ```
@@ -13127,6 +13128,7 @@ interface ShopPublicConfig {
   policies: ShopSettings['policies']
   returns: ShopSettings['returns']
   digital: { euBuyers: boolean }
+  browse: ShopSettings['browse']
   ready: boolean
 }
 ```
@@ -13149,6 +13151,35 @@ interface ShopProduct {
   needsSignIn: boolean
   available: number | null
   inStock: boolean
+  categories?: string[]
+}
+```
+
+**ShopCategory** (interface)
+```typescript
+interface ShopCategory {
+  key: string
+  name: string
+  count: number
+}
+```
+
+**ShopProductsParams** (interface)
+```typescript
+interface ShopProductsParams {
+  productIds?: string[]
+  category?: string
+  q?: string
+  sort?: ShopSort
+}
+```
+
+**ShopProductList** (interface)
+```typescript
+interface ShopProductList {
+  currency: string
+  items: ShopProduct[]
+  categories: ShopCategory[]
 }
 ```
 
@@ -13534,6 +13565,8 @@ interface ShopRefundInput {
 **ShopPriceUpdate** = `Partial<Omit<ShopPriceInput, 'productId' | 'variantId' | 'currency'>>`
 
 **ShopSettingsPatch** = `Partial<Omit<ShopSettings, 'stripe' | 'shipping' | 'checkout' | 'vat' | 'seller' | 'digital' | 'interaction'>> & {`
+
+**ShopSort** = `'featured' | 'price-low' | 'price-high' | 'newest' | 'name'`
 
 **ShopDiscountCodeUpdate** = `Partial<ShopDiscountCodeInput>`
 
@@ -17721,8 +17754,8 @@ Archive (soft-delete) a session.
 **config**(collectionId: string) → `Promise<ShopPublicConfig>`
 What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
 
-**products**(collectionId: string, params?: { productIds?: string[] }) → `Promise<`
-What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). ```typescript const { items } = await shop.products(collectionId) items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) ```
+**products**(collectionId: string, params?: ShopProductsParams) → `Promise<ShopProductList>`
+What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). Browsing: `categories` are the shop's categories (with how many products each has); filter with `category`, search with `q`, order with `sort` (`'featured'`, the seller's order, by default). ```typescript const { items, categories } = await shop.products(collectionId, { category: 'gifts', q: 'lavender', sort: 'price-low' }) items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) ```
 
 **product**(collectionId: string, productId: string) → `Promise<ShopProductPage>`
 A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock). Put one in the basket as `{ productId, variantId }`. ```typescript const { product, options } = await shop.product(collectionId, 'farm-tee') // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …] ```
