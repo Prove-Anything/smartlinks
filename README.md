@@ -30,6 +30,7 @@ If you're new to the SDK, this is the easiest path:
 - [docs/widgets.md](docs/widgets.md) — embeddable React components
 - [docs/realtime.md](docs/realtime.md) — subscriptions and live updates
 - [docs/admin-cards.md](docs/admin-cards.md) — cards on the collection's Studio dashboard
+- [docs/conversation-extensions.md](docs/conversation-extensions.md) — panels, actions and suggested replies beside a conversation in Messages
 - [docs/iframe-responder.md](docs/iframe-responder.md) — iframe integration and parent/child messaging
 - [docs/utils.md](docs/utils.md) — helper utilities and portal path generation
 - [docs/versions.md](docs/versions.md) — more than one GS1 Digital Link for one product (collection versions, `?v=`)

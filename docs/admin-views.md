@@ -132,6 +132,10 @@ SL.adminViews.openApp({ appId: 'crm', view: 'contact', params: { contactId } })
 - **Name the views you link to** in your docs (`crm: contact`, `messages: log` with `contact`), and
   keep their ids stable: other apps use them.
 
+**Beside a conversation in Messages.** An action declared in `conversations.actions` opens one of your
+views with the conversation as params (`conversationId`, `contactId`, …). See
+[conversation-extensions.md](conversation-extensions.md).
+
 ## Opening the platform's screens: `open` by name
 
 Your admin screens sit inside Studio, next to the platform's own screens. **Link to them; don't copy them.**
