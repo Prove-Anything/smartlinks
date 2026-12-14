@@ -770,6 +770,11 @@ export interface ShopOrderListParams {
     /** Orders that used this discount code. */
     discountCodeId?: string;
     includeExpired?: boolean;
+    /**
+     * Only orders with something still to post: paid or partly refunded, with a posted line not yet all sent or
+     * refunded (the same count as `summary().toSend`).
+     */
+    toSend?: boolean;
     limit?: number;
     offset?: number;
 }

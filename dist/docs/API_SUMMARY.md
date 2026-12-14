@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.41  |  Generated: 2026-12-14T09:58:13.669Z
+Version: 2.2.42  |  Generated: 2026-12-14T12:21:04.090Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13523,6 +13523,7 @@ interface ShopOrderListParams {
   contactId?: string
   discountCodeId?: string
   includeExpired?: boolean
+  toSend?: boolean
   limit?: number
   offset?: number
 }

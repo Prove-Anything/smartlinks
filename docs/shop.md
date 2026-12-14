@@ -334,7 +334,7 @@ const { url } = await asset.linkAdmin(collectionId, file.id)   // the seller che
 await shop.admin.setPrice(collectionId, { productId: 'founder-cert', amount: 2500, delivery: 'digital', deliveryConfig: { kind: 'proof' } })
 
 // Orders
-const { items } = await shop.admin.listOrders(collectionId, { status: 'paid' })
+const { items } = await shop.admin.listOrders(collectionId, { toSend: true }) // paid or partly refunded, goods still to post
 await shop.admin.ship(collectionId, orderId, { carrier: 'Royal Mail', trackingNumber: 'AB123456789GB' })
 await shop.admin.refund(collectionId, orderId, { lines: [{ itemId, quantity: 1 }], reason: 'Arrived damaged' })
 
