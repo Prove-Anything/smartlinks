@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -111,6 +111,21 @@ export declare namespace shop {
         orderId: string;
         key: string;
     }>;
+    /**
+     * What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey`
+     * = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+     * @throws `NOT_FOUND` (a wrong key, or an order that was paid)
+     */
+    function restoreBasket(collectionId: string, orderId: string, key: string): Promise<ShopRestoredBasket>;
+    /**
+     * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
+     * posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't
+     * offer it). Free delivery over a threshold is separate.
+     */
+    function shippingCharge(rate: ShopShippingRate, parcel: {
+        items: number;
+        weight: number;
+    }): number | null;
     /**
      * The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with
      * its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`

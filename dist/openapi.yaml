@@ -39374,9 +39374,25 @@ components:
           type: number
         days:
           type: string
+        perItem:
+          type: number
+        bands:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopWeightBand"
       required:
         - id
         - label
+        - amount
+    ShopWeightBand:
+      type: object
+      properties:
+        upTo:
+          type: number
+        amount:
+          type: number
+      required:
+        - upTo
         - amount
     ShopShippingZone:
       type: object
@@ -39472,6 +39488,9 @@ components:
         browse:
           type: object
           additionalProperties: true
+        reminders:
+          type: object
+          additionalProperties: true
         interaction:
           type: object
           additionalProperties: true
@@ -39496,6 +39515,7 @@ components:
         - allowedHosts
         - digital
         - browse
+        - reminders
         - interaction
     ShopReadiness:
       type: object
@@ -39562,6 +39582,9 @@ components:
         browse:
           type: object
           additionalProperties: true
+        reminders:
+          type: object
+          additionalProperties: true
         ready:
           type: boolean
       required:
@@ -39573,6 +39596,7 @@ components:
         - returns
         - digital
         - browse
+        - reminders
         - ready
     ShopProduct:
       type: object
@@ -39610,6 +39634,8 @@ components:
           type: array
           items:
             type: string
+        weight:
+          type: number
       required:
         - priceId
         - productId
@@ -39760,6 +39786,10 @@ components:
         shippingAddress:
           $ref: "#/components/schemas/ShopAddress"
         note:
+          type: string
+        remind:
+          type: boolean
+        basketUrl:
           type: string
       required:
         - lines
@@ -40104,6 +40134,12 @@ components:
             $ref: "#/components/schemas/ShopOrderLine"
         pageUrl:
           type: string
+        basketUrl:
+          type: string
+        remind:
+          type: boolean
+        remindedAt:
+          type: string
       required:
         - id
         - collectionId
@@ -40129,6 +40165,22 @@ components:
         - discountCode
         - lines
         - pageUrl
+    ShopRestoredBasket:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        shipTo:
+          type: string
+        discountCode:
+          type: string
+      required:
+        - lines
+        - shipTo
+        - discountCode
     ShopAttention:
       type: object
       properties:

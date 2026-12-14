@@ -22,6 +22,8 @@ export type ShopDeliveryConfig =
   | { kind: 'download'; assetIds: string[]; maxDownloads?: number }
   | { kind: 'access'; userGroupId: string }
   | { kind: 'app'; appId: string }
+  /** Posted goods: the weight in grams, for delivery charged by weight (`ShopShippingRate.bands`). */
+  | { weight?: number }
 
 /** One price: a product (or variant) for sale in one currency. For sale = has an active price. */
 export interface ShopPrice {
@@ -79,10 +81,24 @@ export interface ShopPriceListParams {
 export interface ShopShippingRate {
   id: string
   label: string
-  /** Minor units. */
+  /** Minor units: the charge (for the first item, with `perItem`). Not used with `bands`. */
   amount: number
   /** "2-3 working days" */
   days?: string
+  /** Added for each posted item after the first ("£3.95, then £1 for each extra item"). */
+  perItem?: number
+  /**
+   * Charged by the parcel's weight instead: the first band it fits (`upTo` grams). Heavier than the last band and
+   * the option isn't offered (`TOO_HEAVY`). Weight = each posted item's `weight` × how many; none counts as 0.
+   */
+  bands?: ShopWeightBand[]
+}
+
+export interface ShopWeightBand {
+  /** Grams. */
+  upTo: number
+  /** Minor units. */
+  amount: number
 }
 
 /**
@@ -148,6 +164,12 @@ export interface ShopSettings {
   digital: { euBuyers: boolean }
   /** The product facet whose values are the shop's categories ('category' unless changed; null = none). */
   browse: { categories: string | null }
+  /**
+   * `checkout`: one "Finish your order" email (an `order.checkout_reminder` event; the Shop's email pack sends it)
+   * to a buyer who ticked the box (`ShopCheckoutInput.remind`) and didn't finish, an hour after the checkout ran
+   * out. Off by default.
+   */
+  reminders: { checkout: boolean }
   /** Record a purchase interaction when an order is paid. */
   interaction: { interactionId: string | null }
 }
@@ -192,6 +214,8 @@ export interface ShopPublicConfig {
   returns: ShopSettings['returns']
   digital: { euBuyers: boolean }
   browse: ShopSettings['browse']
+  /** Show the basket's "Email me once if I don't finish" box when `checkout` is on. */
+  reminders: ShopSettings['reminders']
   /** false until the shop can take payments. */
   ready: boolean
 }
@@ -223,6 +247,8 @@ export interface ShopProduct {
   inStock: boolean
   /** Its categories (keys of `ShopProductList.categories`). */
   categories?: string[]
+  /** Posted goods with a weight set: grams, to work out a delivery charged by weight (`shippingCharge`). */
+  weight?: number
 }
 
 /** A category in use in the shop (a value of the categories facet), with how many products it has. */
@@ -325,6 +351,14 @@ export interface ShopCheckoutInput {
   shippingAddress?: ShopAddress
   /** A note to the seller ("It's a gift"), up to 500 characters: on the order and in the emails ({{ order.note }}). */
   note?: string
+  /**
+   * The buyer ticked "Email me once if I don't finish" (show it when `config.reminders.checkout`). Needs `email`
+   * or a signed-in buyer. The email links to `basketUrl` with `restore` and `rkey` added: pass them to
+   * `shop.restoreBasket` to fill the basket again.
+   */
+  remind?: boolean
+  /** Your basket page, for that link. Must be on the site's own addresses, like the return pages. */
+  basketUrl?: string
 }
 
 export interface ShopAddress {
@@ -508,6 +542,18 @@ export interface ShopOrder {
   lines: ShopOrderLine[]
   /** The order page the buyer checked out from (`orderPageUrl`), if one was given. */
   pageUrl: string | null
+  /** The basket page (`basketUrl`), for the checkout reminder. */
+  basketUrl?: string | null
+  /** The buyer asked for a reminder if they didn't finish; `remindedAt` once it went. */
+  remind?: boolean
+  remindedAt?: string | null
+}
+
+/** What an unfinished checkout held (`shop.restoreBasket`), to put back in the basket. */
+export interface ShopRestoredBasket {
+  lines: { productId: string; variantId: string | null; quantity: number }[]
+  shipTo: string | null
+  discountCode: string | null
 }
 
 /** A note on an order for the team: a buyer's request, a delivery that failed, a payment that didn't match. */

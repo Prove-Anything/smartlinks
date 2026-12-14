@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.38  |  Generated: 2026-12-14T09:38:12.715Z
+Version: 2.2.39  |  Generated: 2026-12-14T09:53:39.685Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13055,6 +13055,16 @@ interface ShopShippingRate {
   label: string
   amount: number
   days?: string
+  perItem?: number
+  bands?: ShopWeightBand[]
+}
+```
+
+**ShopWeightBand** (interface)
+```typescript
+interface ShopWeightBand {
+  upTo: number
+  amount: number
 }
 ```
 
@@ -13095,6 +13105,7 @@ interface ShopSettings {
   }
   digital: { euBuyers: boolean }
   browse: { categories: string | null }
+  reminders: { checkout: boolean }
   interaction: { interactionId: string | null }
 }
 ```
@@ -13129,6 +13140,7 @@ interface ShopPublicConfig {
   returns: ShopSettings['returns']
   digital: { euBuyers: boolean }
   browse: ShopSettings['browse']
+  reminders: ShopSettings['reminders']
   ready: boolean
 }
 ```
@@ -13152,6 +13164,7 @@ interface ShopProduct {
   available: number | null
   inStock: boolean
   categories?: string[]
+  weight?: number
 }
 ```
 
@@ -13239,6 +13252,8 @@ interface ShopCheckoutInput {
   discountCode?: string
   shippingAddress?: ShopAddress
   note?: string
+  remind?: boolean
+  basketUrl?: string
 }
 ```
 
@@ -13412,6 +13427,18 @@ interface ShopOrder {
   discountCode: ShopOrderDiscount | null
   lines: ShopOrderLine[]
   pageUrl: string | null
+  basketUrl?: string | null
+  remind?: boolean
+  remindedAt?: string | null
+}
+```
+
+**ShopRestoredBasket** (interface)
+```typescript
+interface ShopRestoredBasket {
+  lines: { productId: string; variantId: string | null; quantity: number }[]
+  shipTo: string | null
+  discountCode: string | null
 }
 ```
 
@@ -17805,6 +17832,12 @@ The thank-you page: the order a Stripe checkout paid for, from the `session_id` 
 
 **findOrder**(collectionId: string, input: { reference: string; email: string }) → `Promise<`
 A guest's way back to their order: its number (as in their email) and the email they bought with. → `{ orderId, key }` for `shop.order`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+
+**restoreBasket**(collectionId: string, orderId: string, key: string) → `Promise<ShopRestoredBasket>`
+What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+
+**shippingCharge**(rate: ShopShippingRate, parcel: { items: number; weight: number }) → `number | null`
+What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't offer it). Free delivery over a threshold is separate.
 
 **order**(collectionId: string, orderId: string, key?: string) → `Promise<ShopBuyerOrder>`
 The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`

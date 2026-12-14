@@ -139,6 +139,28 @@ export var shop;
     }
     shop.findOrder = findOrder;
     /**
+     * What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey`
+     * = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+     * @throws `NOT_FOUND` (a wrong key, or an order that was paid)
+     */
+    async function restoreBasket(collectionId, orderId, key) {
+        return request(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/basket${qs({ key })}`);
+    }
+    shop.restoreBasket = restoreBasket;
+    /**
+     * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
+     * posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't
+     * offer it). Free delivery over a threshold is separate.
+     */
+    function shippingCharge(rate, parcel) {
+        if (rate.bands && rate.bands.length) {
+            const band = [...rate.bands].sort((a, b) => a.upTo - b.upTo).find((b) => parcel.weight <= b.upTo);
+            return band ? band.amount : null;
+        }
+        return rate.amount + (rate.perItem || 0) * Math.max(0, parcel.items - 1);
+    }
+    shop.shippingCharge = shippingCharge;
+    /**
      * The order's own page: the order with its downloads, and what the buyer can ask for (`aftercare`). Open it with
      * its `key` (from the email's link or `findOrder`), or as its signed-in buyer without one. @throws `NOT_FOUND`
      */

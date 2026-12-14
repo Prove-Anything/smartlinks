@@ -86,6 +86,38 @@ goes. Leave `shipTo` out for the UK. A country with no zone is `NOT_DELIVERED_TH
 and VAT don't change for abroad: tell buyers that import charges may be due when the parcel arrives. The order's
 `shippingChoice` carries `country` (and `zone` when abroad).
 
+### Delivery by weight or per item
+
+Any delivery option (the UK's or a zone's) can charge by the parcel: `perItem` adds a charge for each posted item
+after the first ("£3.95, then £1 for each extra item"), or `bands` charges by weight (`[{ upTo: 2000, amount: 595 },
+{ upTo: 10000, amount: 995 }]`, grams). The seller sets each posted product's weight on its price
+(`deliveryConfig: { weight: 900 }`; an option can have its own), and `shop.products` shows it as `weight`. Work out
+what to show with the server's own sum:
+
+```typescript
+const posted = basket.filter((l) => byId[l.productId].delivery === 'physical')
+const parcel = { items: posted.reduce((a, l) => a + l.quantity, 0), weight: posted.reduce((a, l) => a + (byId[l.productId].weight ?? 0) * l.quantity, 0) }
+const options = config.shipping.rates.map((r) => ({ ...r, charge: shop.shippingCharge(r, parcel) })).filter((o) => o.charge != null)
+```
+
+An option whose bands the parcel is too heavy for comes back `null`: don't offer it (checkout says `TOO_HEAVY`).
+
+### Finish your order (a reminder)
+
+When `config.reminders.checkout` is on, offer a box under the email in the basket, "Email me once if I don't finish",
+and send `remind: true` with `basketUrl` (your basket page). If the checkout runs out unpaid, the buyer gets one
+"Finish your order" email an hour later (the `order.checkout_reminder` event; `{{ order.basket }}` is the link),
+unless they've paid for an order since. The link is your `basketUrl` with `restore` and `rkey` added:
+
+```typescript
+const u = new URL(location.href)
+const restore = u.searchParams.get('restore'), rkey = u.searchParams.get('rkey')
+if (restore && rkey) {
+  const { lines, shipTo, discountCode } = await shop.restoreBasket(collectionId, restore, rkey)
+  // put the lines back in the basket (anything no longer for sale is refused at checkout as usual)
+}
+```
+
 ### A product's page, and options
 
 `shop.product(collectionId, productId)` is a product's own page: `product` (name, full description, `images`: the

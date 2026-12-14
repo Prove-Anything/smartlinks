@@ -15,6 +15,8 @@ import type {
   ShopReceiptDetailsInput,
   ShopCheckoutInput,
   ShopCheckoutResult,
+  ShopRestoredBasket,
+  ShopShippingRate,
   ShopBuyerOrder,
   ShopPage,
   ShopSettingsView,
@@ -171,6 +173,28 @@ export namespace shop {
    */
   export async function findOrder(collectionId: string, input: { reference: string; email: string }): Promise<{ orderId: string; key: string }> {
     return post(`${pub(collectionId)}/orders/find`, input)
+  }
+
+  /**
+   * What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey`
+   * = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+   * @throws `NOT_FOUND` (a wrong key, or an order that was paid)
+   */
+  export async function restoreBasket(collectionId: string, orderId: string, key: string): Promise<ShopRestoredBasket> {
+    return request<ShopRestoredBasket>(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/basket${qs({ key })}`)
+  }
+
+  /**
+   * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
+   * posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't
+   * offer it). Free delivery over a threshold is separate.
+   */
+  export function shippingCharge(rate: ShopShippingRate, parcel: { items: number; weight: number }): number | null {
+    if (rate.bands && rate.bands.length) {
+      const band = [...rate.bands].sort((a, b) => a.upTo - b.upTo).find((b) => parcel.weight <= b.upTo)
+      return band ? band.amount : null
+    }
+    return rate.amount + (rate.perItem || 0) * Math.max(0, parcel.items - 1)
   }
 
   /**
