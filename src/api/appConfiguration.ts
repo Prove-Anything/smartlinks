@@ -753,9 +753,10 @@ export namespace appConfiguration {
 
   /**
    * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-   * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+   * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+   * docs/appConfig.md §8a.
    */
-  export const OFF_UNTIL_SWITCHED: readonly string[] = ['workforce']
+  export const OFF_UNTIL_SWITCHED: readonly string[] = ['workforce', 'assetManagement']
 
   /**
    * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing

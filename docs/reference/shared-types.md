@@ -21,6 +21,11 @@ interface AdminAsset extends Asset {
     uploaderContactId: string | null;
     uploadTokenId: string | null;
     uploaderIp: string | null;
+    reviewState?: AssetReviewState;
+    rightsUntil?: string | null;
+    review?: AssetReview;
+    rights?: AssetRights;
+    fields?: Record<string, string | number | null>;
 }
 ```
 
@@ -564,6 +569,44 @@ interface AssetRef {
     id: string;
     url: string;
     thumbnail: string | null;
+}
+```
+
+### AssetReview
+
+```ts
+interface AssetReview {
+    step?: number;
+    stepKey?: string;
+    stepName?: string;
+    group?: string | null;
+    dueAt?: string | null;
+    note?: string | null;
+    comment?: string | null;
+    submittedAt?: string;
+    submittedBy?: string | null;
+    approvedAt?: string;
+    version?: string;
+    liveUrl?: string;
+}
+```
+
+### AssetReviewState
+Where a file is in the business's approval.
+
+```ts
+type AssetReviewState = 'none' | 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'withdrawn';
+```
+
+### AssetRights
+
+```ts
+interface AssetRights {
+    licence?: string | null;
+    credit?: string | null;
+    holder?: string | null;
+    territory?: string | null;
+    notes?: string | null;
 }
 ```
 

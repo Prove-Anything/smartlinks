@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.12  |  Generated: 2026-12-14T13:36:11.010Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T08:42:30.526Z
 
 This is a concise summary of all available API functions and types.
 
@@ -4258,9 +4258,102 @@ interface AssetLinkOptions {
 }
 ```
 
+**AssetReview** (interface)
+```typescript
+interface AssetReview {
+  step?: number
+  stepKey?: string
+  stepName?: string
+  group?: string | null
+  dueAt?: string | null
+  note?: string | null
+  comment?: string | null
+  submittedAt?: string
+  submittedBy?: string | null
+  approvedAt?: string
+  version?: string
+  liveUrl?: string
+}
+```
+
+**AssetRights** (interface)
+```typescript
+interface AssetRights {
+  licence?: string | null
+  credit?: string | null
+  holder?: string | null
+  territory?: string | null
+  notes?: string | null
+}
+```
+
+**AssetApprovalStep** (interface)
+```typescript
+interface AssetApprovalStep {
+  key?: string
+  name: string
+  group?: string | null
+  dueDays?: number | null
+}
+```
+
+**AssetField** (interface)
+```typescript
+interface AssetField {
+  key?: string
+  label: string
+  type?: 'text' | 'textarea' | 'select' | 'date' | 'number'
+  required?: boolean
+  options?: string[]
+}
+```
+
+**AssetManagementSettings** (interface)
+```typescript
+interface AssetManagementSettings {
+  approvalRequired: boolean
+  steps: Array<Required<Pick<AssetApprovalStep, 'key' | 'name'>> & { group: string | null; dueDays: number | null }>
+  fields: Array<Required<Pick<AssetField, 'key' | 'label' | 'type' | 'required'>> & { options?: string[] }>
+}
+```
+
+**AssetManagementState** (interface)
+```typescript
+interface AssetManagementState {
+  on: boolean
+  inPlan: boolean
+}
+```
+
+**AssetRightsInput** (interface)
+```typescript
+interface AssetRightsInput {
+  until?: string | null
+  licence?: string | null
+  credit?: string | null
+  holder?: string | null
+  territory?: string | null
+  notes?: string | null
+}
+```
+
+**AssetHistoryEntry** (interface)
+```typescript
+interface AssetHistoryEntry {
+  id: string
+  attestationType: string
+  value: Record<string, any> | null
+  authorId?: string | null
+  createdAt: string
+  [key: string]: any
+}
+```
+
 **AssetStatus** = `'active' | 'pending_review' | 'approved' | 'rejected' | 'deleted'`
 
 **AssetAccess** = `'public' | 'private'`
+
+**AssetReviewState** = `'none' | 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'withdrawn'`
 
 ### attestation
 
@@ -14157,6 +14250,35 @@ A link to any of the business's assets (docs/private-assets.md). For a private a
 
 **restore**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Restore a soft-deleted asset (clears `deletedAt`).
+
+### assets.management
+
+**getSettings**(params: { collectionId: string }) → `Promise<`
+Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off. ```typescript const { state, settings } = await assets.management.getSettings({ collectionId }) if (state.on && settings.approvalRequired) { // offer only usable files const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] }) } ```
+
+**updateSettings**(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[] }) → `Promise<`
+Change the settings: whether files need approval, the approval steps (in order, at most 6, each decided by a user group or any admin) and the business's own fields (at most 40). Only what you give changes. Answers the saved settings.
+
+**submit**(assetId: string, params: { collectionId: string; note?: string }) → `Promise<AdminAsset>`
+Send a file for approval: it goes to the first step and `asset.review_requested` fires.
+
+**decide**(assetId: string, params: { collectionId: string; decision: 'approve' | 'changes'; comment?: string }) → `Promise<AdminAsset>`
+Decide the current step: `approve` moves it to the next step (or approves the file after the last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in the step's user group may decide it. `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
+
+**setFields**(assetId: string, params: { collectionId: string; values: Record<string, string | number | null> }) → `Promise<AdminAsset>`
+Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
+
+**setRights**(assetId: string, params: { collectionId: string } & AssetRightsInput) → `Promise<AdminAsset>`
+Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the asset address is withdrawn (checked hourly, and at once for a date already past); `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is switched off later.
+
+**withdraw**(assetId: string, params: { collectionId: string; reason?: string }) → `Promise<AdminAsset>`
+Take a file out of use: its asset address stops working; nothing is deleted.
+
+**reinstate**(assetId: string, params: { collectionId: string; reason?: string }) → `Promise<AdminAsset>`
+Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended).
+
+**history**(assetId: string, params: { collectionId: string } & ListOptions) → `Promise<ListResult<AssetHistoryEntry>>`
+Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws. Pages like every list: pass `nextCursor` back as `cursor`.
 
 ### attestation
 

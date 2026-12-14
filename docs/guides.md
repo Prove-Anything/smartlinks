@@ -68,6 +68,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [files](files.md): Temporary files, fetching pages and documents once, and extracting text or fields from them. Reference: [files](reference/files.md), [research](reference/research.md).
 - [assets](assets.md): Assets: uploading images, video and files, including large resumable uploads. Reference: [assets](reference/assets.md).
 - [private-assets](private-assets.md): Private files: opened only through links that expire; `{ $asset }` in records; an app's own files (Shop downloads). Reference: [assets](reference/assets.md).
+- [asset-management](asset-management.md): Asset management (paid add-on): approval steps, usage rights with an end date, the business's own fields, withdraw. Reference: [assets](reference/assets.md).
 - [knowledge](knowledge.md): Knowledge search: a business's own content, searchable by meaning and keywords. Reference: [knowledge](reference/knowledge.md).
 - [translations](translations.md): Translating content at run time, with browser caching and admin review. Reference: [translations](reference/translations.md).
 - [forms](forms.md): Forms: questions a business asks, and the answers it collects. Reference: [forms](reference/forms.md).

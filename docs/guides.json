@@ -309,6 +309,13 @@
           ]
         },
         {
+          "file": "asset-management.md",
+          "summary": "Asset management (paid add-on): approval steps, usage rights with an end date, the business's own fields, withdraw.",
+          "namespaces": [
+            "assets"
+          ]
+        },
+        {
           "file": "knowledge.md",
           "summary": "Knowledge search: a business's own content, searchable by meaning and keywords.",
           "namespaces": [

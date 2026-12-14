@@ -591,6 +591,12 @@
   },
   {
    "rule": "plural-namespace",
+   "name": "assets.management",
+   "status": "allowed",
+   "reason": "A paid add-on's calls on assets (approval, usage rights, fields), not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
    "name": "attestation",
    "status": "allowed",
    "reason": "The old attestation calls, held as they are until they retire; `attestations` is the current namespace."

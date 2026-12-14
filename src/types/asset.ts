@@ -142,6 +142,19 @@ export interface AdminAsset extends Asset {
   uploadTokenId: string | null
   /** Address it was uploaded from. */
   uploaderIp: string | null
+  /**
+   * Asset management (a paid add-on): where the file is in the business's approval. `'none'` when
+   * approval doesn't apply to it. See docs/asset-management.md.
+   */
+  reviewState?: AssetReviewState
+  /** Asset management: when the business's right to use the file ends. Past it, the asset address is withdrawn. */
+  rightsUntil?: string | null
+  /** Asset management: the current approval step, due date, note and last comment. */
+  review?: AssetReview
+  /** Asset management: the licence details that go with `rightsUntil`. */
+  rights?: AssetRights
+  /** Asset management: the business's own fields, by key (see `AssetManagementSettings.fields`). */
+  fields?: Record<string, string | number | null>
 }
 
 // ---------------------------------------------------------------------------
@@ -267,6 +280,11 @@ export interface AdminListAssetsOptions extends ListOptions {
   include?: Array<'temporary' | 'derived' | 'private'>
   /** Only assets in this state, or one of these: `'pending_review'` lists the uploads waiting for a decision. */
   status?: AssetStatus | AssetStatus[]
+  /**
+   * Asset management: only files in these approval states. A picker that may only offer usable files
+   * while the business requires approval asks for `['none', 'approved']`.
+   */
+  reviewState?: AssetReviewState | AssetReviewState[]
 }
 
 export interface UpdateAssetOptions {
@@ -526,4 +544,115 @@ export function assetLinkExpired(ref: { expiresAt?: string | null } | null | und
   if (!ref || !ref.expiresAt) return false
   const at = Date.parse(ref.expiresAt)
   return Number.isFinite(at) && at - marginMs <= now
+}
+
+// ---------------------------------------------------------------------------
+// Asset management (a paid add-on): approval, usage rights, the business's own fields
+// ---------------------------------------------------------------------------
+
+/**
+ * Where a file is in the business's approval.
+ * - `none`: approval doesn't apply (the add-on is off, or the file was there before approval was required)
+ * - `draft`: uploaded while approval is required; no asset address yet
+ * - `in_review`: waiting for a step (`review.stepName`)
+ * - `changes_requested`: a reviewer asked for changes (`review.comment`)
+ * - `approved`: approved by every step
+ * - `withdrawn`: taken out of use; nothing deleted
+ */
+export type AssetReviewState = 'none' | 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'withdrawn'
+
+export interface AssetReview {
+  /** Index of the current step. */
+  step?: number
+  stepKey?: string
+  stepName?: string
+  /** The user group that decides the current step; `null` = any admin. */
+  group?: string | null
+  /** When the current step should be decided by. */
+  dueAt?: string | null
+  /** The note sent with the file for approval. */
+  note?: string | null
+  /** The last reviewer's comment (needed when asking for changes). */
+  comment?: string | null
+  submittedAt?: string
+  submittedBy?: string | null
+  approvedAt?: string
+  /** The file version (`url`) being reviewed. */
+  version?: string
+  /**
+   * While a replacement of an approved file is in review, the approved version the asset address
+   * still serves. Cleared when the new version is approved.
+   */
+  liveUrl?: string
+}
+
+export interface AssetRights {
+  licence?: string | null
+  credit?: string | null
+  holder?: string | null
+  /** Where the file may be used, e.g. "UK and Ireland". */
+  territory?: string | null
+  notes?: string | null
+}
+
+export interface AssetApprovalStep {
+  /** Made from the name when left out. */
+  key?: string
+  name: string
+  /** The user group that decides this step; `null` or left out = any admin. */
+  group?: string | null
+  /** Days to decide; the hourly check fires `asset.review_overdue` once past it. */
+  dueDays?: number | null
+}
+
+export interface AssetField {
+  /** Made from the label when left out. */
+  key?: string
+  label: string
+  type?: 'text' | 'textarea' | 'select' | 'date' | 'number'
+  /** Empty required fields block the final approval, not the upload. */
+  required?: boolean
+  /** For `select`. */
+  options?: string[]
+}
+
+export interface AssetManagementSettings {
+  /** New library uploads start as drafts and get an asset address only once approved. */
+  approvalRequired: boolean
+  /** In order; at most 6. None = one approval by any admin. */
+  steps: Array<Required<Pick<AssetApprovalStep, 'key' | 'name'>> & { group: string | null; dueDays: number | null }>
+  /** At most 40. */
+  fields: Array<Required<Pick<AssetField, 'key' | 'label' | 'type' | 'required'>> & { options?: string[] }>
+}
+
+export interface AssetManagementState {
+  /** In the plan AND switched on. */
+  on: boolean
+  /** The plan includes it (`appConfig.system.features.assetManagement`). */
+  inPlan: boolean
+}
+
+export interface AssetRightsInput {
+  /**
+   * When the right to use the file ends (ISO date-time); `null` = no end. Left out = unchanged.
+   * A date already past withdraws the asset address at once; moving it on brings it back.
+   */
+  until?: string | null
+  licence?: string | null
+  credit?: string | null
+  holder?: string | null
+  territory?: string | null
+  notes?: string | null
+}
+
+/** One thing that happened to a file: a submit, a decision, a rights change, a withdraw. Can't be edited. */
+export interface AssetHistoryEntry {
+  id: string
+  /** e.g. `asset.review_submitted`, `asset.review_decision`, `asset.rights_set`, `asset.withdrawn`, `asset.reinstated`, `asset.rights_expired`. */
+  attestationType: string
+  value: Record<string, any> | null
+  /** Who did it (user id), when known. */
+  authorId?: string | null
+  createdAt: string
+  [key: string]: any
 }

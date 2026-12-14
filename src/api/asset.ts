@@ -25,6 +25,12 @@ import {
   AssetLink,
   AdminAssetLink,
   AssetLinkOptions,
+  AssetManagementSettings,
+  AssetManagementState,
+  AssetApprovalStep,
+  AssetField,
+  AssetRightsInput,
+  AssetHistoryEntry,
 } from "../types/asset"
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
@@ -753,6 +759,7 @@ export namespace assets {
         // not a list word here: sent comma-joined, as the route reads it
         include: options.include && options.include.length ? options.include.join(',') : undefined,
         status: Array.isArray(options.status) ? options.status.join(',') : options.status,
+        reviewState: Array.isArray(options.reviewState) ? options.reviewState.join(',') : options.reviewState,
       })
       const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`
       return request<ListResult<AdminAsset>>(path)
@@ -830,6 +837,121 @@ export namespace assets {
     const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/restore`
       return post<AdminAsset>(path, {})
+    }
+  }
+
+  /**
+   * Asset management, a paid add-on (docs/asset-management.md): the business's approval steps, usage rights
+   * with an end date, its own fields, withdraw and reinstate. Admin calls; each answers `403`
+   * `ASSET_MANAGEMENT_OFF` (or `ASSET_MANAGEMENT_NOT_IN_PLAN`) unless the add-on is on, except `getSettings`,
+   * which says why it's off. Every change is recorded and can't be edited (`history`).
+   */
+  export namespace management {
+    const base = (collectionId: string, assetId: string) =>
+      `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
+
+    /**
+     * Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
+     *
+     * @example
+     * ```typescript
+     * const { state, settings } = await assets.management.getSettings({ collectionId })
+     * if (state.on && settings.approvalRequired) {
+     *   // offer only usable files
+     *   const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] })
+     * }
+     * ```
+     */
+    export async function getSettings(params: { collectionId: string }): Promise<{ state: AssetManagementState; settings: AssetManagementSettings }> {
+      checkArgs("assets.management.getSettings({ collectionId })", arguments, false)
+      return request(`/admin/collection/${encodeURIComponent(params.collectionId)}/asset-management`)
+    }
+
+    /**
+     * Change the settings: whether files need approval, the approval steps (in order, at most 6, each
+     * decided by a user group or any admin) and the business's own fields (at most 40). Only what you
+     * give changes. Answers the saved settings.
+     *
+     * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
+     */
+    export async function updateSettings(params: { collectionId: string; approvalRequired?: boolean; steps?: AssetApprovalStep[]; fields?: AssetField[] }): Promise<{ settings: AssetManagementSettings }> {
+      checkArgs("assets.management.updateSettings({ collectionId, approvalRequired?, steps?, fields? })", arguments, false)
+      const { collectionId, ...body } = params
+      return put(`/admin/collection/${encodeURIComponent(collectionId)}/asset-management`, body)
+    }
+
+    /**
+     * Send a file for approval: it goes to the first step and `asset.review_requested` fires.
+     *
+     * @throws `WITHDRAWN`, `IN_REVIEW`, `APPROVED` (replace the file to review a new version)
+     */
+    export async function submit(assetId: string, params: { collectionId: string; note?: string }): Promise<AdminAsset> {
+      checkArgs("assets.management.submit(assetId, { collectionId, note? })", arguments, true)
+      const { collectionId, ...body } = params
+      return post<AdminAsset>(`${base(collectionId, assetId)}/submit`, body)
+    }
+
+    /**
+     * Decide the current step: `approve` moves it to the next step (or approves the file after the
+     * last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in
+     * the step's user group may decide it.
+     *
+     * @throws `NOT_A_REVIEWER` (403), `NOT_IN_REVIEW`, `COMMENT_REQUIRED`, `INVALID_DECISION`,
+     *   `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
+     */
+    export async function decide(assetId: string, params: { collectionId: string; decision: 'approve' | 'changes'; comment?: string }): Promise<AdminAsset> {
+      checkArgs("assets.management.decide(assetId, { collectionId, decision, comment? })", arguments, true)
+      const { collectionId, ...body } = params
+      return post<AdminAsset>(`${base(collectionId, assetId)}/decision`, body)
+    }
+
+    /**
+     * Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
+     *
+     * @throws `UNKNOWN_FIELD`, `INVALID_FIELD`
+     */
+    export async function setFields(assetId: string, params: { collectionId: string; values: Record<string, string | number | null> }): Promise<AdminAsset> {
+      checkArgs("assets.management.setFields(assetId, { collectionId, values })", arguments, true)
+      const { collectionId, values } = params
+      return put<AdminAsset>(`${base(collectionId, assetId)}/fields`, { values })
+    }
+
+    /**
+     * Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the
+     * asset address is withdrawn (checked hourly, and at once for a date already past);
+     * `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is
+     * switched off later.
+     *
+     * @throws `INVALID_DATE`
+     */
+    export async function setRights(assetId: string, params: { collectionId: string } & AssetRightsInput): Promise<AdminAsset> {
+      checkArgs("assets.management.setRights(assetId, { collectionId, until?, licence?, credit?, holder?, territory?, notes? })", arguments, true)
+      const { collectionId, ...body } = params
+      return put<AdminAsset>(`${base(collectionId, assetId)}/rights`, body)
+    }
+
+    /** Take a file out of use: its asset address stops working; nothing is deleted. */
+    export async function withdraw(assetId: string, params: { collectionId: string; reason?: string }): Promise<AdminAsset> {
+      checkArgs("assets.management.withdraw(assetId, { collectionId, reason? })", arguments, true)
+      const { collectionId, ...body } = params
+      return post<AdminAsset>(`${base(collectionId, assetId)}/withdraw`, body)
+    }
+
+    /** Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended). */
+    export async function reinstate(assetId: string, params: { collectionId: string; reason?: string }): Promise<AdminAsset> {
+      checkArgs("assets.management.reinstate(assetId, { collectionId, reason? })", arguments, true)
+      const { collectionId, ...body } = params
+      return post<AdminAsset>(`${base(collectionId, assetId)}/reinstate`, body)
+    }
+
+    /**
+     * Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws.
+     * Pages like every list: pass `nextCursor` back as `cursor`.
+     */
+    export async function history(assetId: string, params: { collectionId: string } & ListOptions): Promise<ListResult<AssetHistoryEntry>> {
+      checkArgs("assets.management.history(assetId, { collectionId, limit?, cursor? })", arguments, true)
+      const { collectionId, limit, cursor } = params
+      return request<ListResult<AssetHistoryEntry>>(`${base(collectionId, assetId)}/history${listQuery({ limit, cursor })}`)
     }
   }
 
