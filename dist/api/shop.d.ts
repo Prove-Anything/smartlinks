@@ -75,6 +75,7 @@ export declare namespace shop {
         code: string;
         lines: ShopCheckoutInput['lines'];
         shippingRateId?: string;
+        shipTo?: string;
         email?: string;
     }): Promise<ShopDiscountQuote>;
     /**

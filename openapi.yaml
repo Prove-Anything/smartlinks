@@ -39378,6 +39378,38 @@ components:
         - id
         - label
         - amount
+    ShopShippingZone:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        countries:
+          type: array
+          items:
+            type: string
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShippingRate"
+        freeOver:
+          type: number
+      required:
+        - id
+        - name
+        - countries
+        - rates
+        - freeOver
+    ShopShippingChoice:
+      type: object
+      properties:
+        country:
+          type: string
+        zone:
+          type: string
+        free:
+          type: boolean
     ShopSettings:
       type: object
       properties:
@@ -39403,6 +39435,10 @@ components:
         collection:
           type: object
           additionalProperties: true
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShippingZone"
         policies:
           type: object
           additionalProperties: true
@@ -39650,6 +39686,8 @@ components:
           items:
             $ref: "#/components/schemas/ShopCheckoutLine"
         shippingRateId:
+          type: string
+        shipTo:
           type: string
         email:
           type: string
@@ -39991,7 +40029,7 @@ components:
         email:
           type: string
         shippingChoice:
-          $ref: "#/components/schemas/ShopShippingRate"
+          $ref: "#/components/schemas/ShopShippingChoice"
         shippingAddress:
           type: object
           additionalProperties: true

@@ -85,6 +85,25 @@ export interface ShopShippingRate {
   days?: string
 }
 
+/**
+ * Delivery outside the UK: a zone's countries (two-letter codes, or `['*']` for everywhere else) with its own
+ * options and free delivery. The UK's options are `shipping.rates`.
+ */
+export interface ShopShippingZone {
+  id: string
+  name: string
+  countries: string[]
+  rates: ShopShippingRate[]
+  freeOver: number | null
+}
+
+/** The delivery chosen on an order: the option, with where it goes (and the zone's name when abroad). */
+export interface ShopShippingChoice extends ShopShippingRate {
+  country?: string
+  zone?: string
+  free?: boolean
+}
+
 /** The shop's settings (admin). Nothing here is secret; SmartLinks' own Stripe keys are server-side. */
 export interface ShopSettings {
   currency: string
@@ -99,6 +118,8 @@ export interface ShopSettings {
     freeOver: number | null
     /** Offer collection in person. */
     collection: { label: string } | null
+    /** Delivery abroad, zone by zone (none: the UK only). Saved with the rest of `shipping`. */
+    zones?: ShopShippingZone[]
   }
   policies: { returns?: string; terms?: string; privacy?: string }
   /** Set by connecting Stripe (`shop.admin.connect`), never directly. */
@@ -246,6 +267,11 @@ export interface ShopCheckoutInput {
   lines: ShopCheckoutLine[]
   /** Needed for physical items when the shop has several rates (collection is `'collection'`). */
   shippingRateId?: string
+  /**
+   * Where it's going: a two-letter country code (the UK when left out). Its zone's options are the ones to pick
+   * from, and Stripe only takes an address there. @throws `NOT_DELIVERED_THERE` where the shop doesn't send
+   */
+  shipTo?: string
   /** Pre-fills Stripe's form; the order's email comes from the payment. */
   email?: string
   /** Defaults to the shop's checkout pages. Must be on an allowed host. */
@@ -262,7 +288,7 @@ export interface ShopCheckoutInput {
   discountCode?: string
   /**
    * Only for a free order that is posted (a code left nothing to pay, so Stripe isn't there to ask for the
-   * address): `checkDiscount` says `needsAddress`. UK addresses.
+   * address): `checkDiscount` says `needsAddress`. In the `shipTo` country (the UK by default).
    */
   shippingAddress?: ShopAddress
 }
@@ -438,7 +464,7 @@ export interface ShopOrder {
   createdAt: string
   updatedAt: string
   email: string | null
-  shippingChoice: ShopShippingRate | null
+  shippingChoice: ShopShippingChoice | null
   shippingAddress: Record<string, any> | null
   shipments: ShopShipment[]
   /** The discount code used, if any. */

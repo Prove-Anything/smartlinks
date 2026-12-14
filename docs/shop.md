@@ -36,6 +36,22 @@ location.href = checkoutUrl
 
 The basket is yours to keep: in the page's state or local storage. `shop.checkout` only needs the lines.
 
+### Delivery abroad
+
+`config.shipping.rates` (with `freeOver` and `collection`) are the UK's. A shop that sends abroad adds zones in
+`config.shipping.zones`: each has a name, its countries (two-letter codes, or `['*']` for everywhere else), its own
+options and its own free delivery. Ask where it's going first, then offer that zone's options:
+
+```typescript
+const zone = config.shipping.zones?.find((z) => z.countries.includes('FR')) ?? config.shipping.zones?.find((z) => z.countries.includes('*'))
+const { checkoutUrl } = await shop.checkout(collectionId, { lines, shipTo: 'FR', shippingRateId: zone.rates[0].id, successUrl, cancelUrl })
+```
+
+Stripe's address form then only takes an address in that country, so the price paid is the price for where it
+goes. Leave `shipTo` out for the UK. A country with no zone is `NOT_DELIVERED_THERE`; collection is UK-only. Prices
+and VAT don't change for abroad: tell buyers that import charges may be due when the parcel arrives. The order's
+`shippingChoice` carries `country` (and `zone` when abroad).
+
 ### A product's page, and options
 
 `shop.product(collectionId, productId)` is a product's own page: `product` (name, full description, `images`: the

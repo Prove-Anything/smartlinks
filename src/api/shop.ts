@@ -128,7 +128,7 @@ export namespace shop {
    * @throws `DISCOUNT_NOT_FOUND`, `DISCOUNT_NOT_STARTED`, `DISCOUNT_ENDED`, `DISCOUNT_USED_UP`, `DISCOUNT_ALREADY_USED`,
    *   `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
    */
-  export async function checkDiscount(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; email?: string }): Promise<ShopDiscountQuote> {
+  export async function checkDiscount(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }): Promise<ShopDiscountQuote> {
     return post<ShopDiscountQuote>(`${pub(collectionId)}/discount`, input)
   }
 

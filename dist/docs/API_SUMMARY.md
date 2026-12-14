@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.35  |  Generated: 2026-12-14T08:47:31.049Z
+Version: 2.2.36  |  Generated: 2026-12-14T09:10:00.892Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13058,6 +13058,17 @@ interface ShopShippingRate {
 }
 ```
 
+**ShopShippingZone** (interface)
+```typescript
+interface ShopShippingZone {
+  id: string
+  name: string
+  countries: string[]
+  rates: ShopShippingRate[]
+  freeOver: number | null
+}
+```
+
 **ShopSettings** (interface)
 ```typescript
 interface ShopSettings {
@@ -13069,6 +13080,7 @@ interface ShopSettings {
   rates: ShopShippingRate[]
   freeOver: number | null
   collection: { label: string } | null
+  zones?: ShopShippingZone[]
   }
   policies: { returns?: string; terms?: string; privacy?: string }
   stripe: { accountId: string | null }
@@ -13187,6 +13199,7 @@ interface ShopCheckoutLine {
 interface ShopCheckoutInput {
   lines: ShopCheckoutLine[]
   shippingRateId?: string
+  shipTo?: string
   email?: string
   successUrl?: string
   cancelUrl?: string
@@ -13360,7 +13373,7 @@ interface ShopOrder {
   createdAt: string
   updatedAt: string
   email: string | null
-  shippingChoice: ShopShippingRate | null
+  shippingChoice: ShopShippingChoice | null
   shippingAddress: Record<string, any> | null
   shipments: ShopShipment[]
   discountCode: ShopOrderDiscount | null
@@ -17717,7 +17730,7 @@ A product's own page: its name, full description, all its pictures, and the opti
 **checkout**(collectionId: string, input: ShopCheckoutInput) → `Promise<ShopCheckoutResult>`
 Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout(collectionId, { lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once, `free` is true and `checkoutUrl` is your success page (`session_id=free_…`). `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged), the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
 
-**checkDiscount**(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; email?: string }) → `Promise<ShopDiscountQuote>`
+**checkDiscount**(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }) → `Promise<ShopDiscountQuote>`
 The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code. ```typescript try { const q = await shop.checkDiscount(collectionId, { code: 'SUMMER10', lines, shippingRateId: 'std' }) show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ ..., discountCode: q.code }) } catch (e) { show(e.errorText)   // "This code has ended.", "Spend a little more to use this code."… } ``` `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
 
 **orderBySession**(collectionId: string, sessionId: string) → `Promise<ShopBuyerOrder>`
