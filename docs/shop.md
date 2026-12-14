@@ -54,6 +54,22 @@ const { items } = await shop.products(collectionId, {
 `categories` doesn't change with the filters, so it can stay on screen as the shop's menu. Each item carries its
 own `categories` keys.
 
+### Back in stock, and a note to the seller
+
+On something sold out, offer "Tell me when it's back": `shop.notifyWhenBack(collectionId, productId, { variantId,
+email, pageUrl })`. When the shop has it again, the buyer gets one email: the Shop's "Back in stock" email, on the
+`stock.back` event, with `{{ stock.name }}`, `{{ stock.price }}` and `{{ stock.link }}` (the `pageUrl` they asked
+on). Requests run out after six months. `shop.admin.stockLevels` says how many are `waiting` for each.
+
+`shop.checkout` takes `note` (up to 500 characters: "It's a gift, no prices inside please"). It's on the order
+(`order.note`), in emails as `{{ order.note }}`, and in the order export.
+
+### Sales at a glance
+
+`shop.admin.summary(collectionId, { from?, to? })`: orders, sales, refunds, net, average order, discounts, delivery,
+items sold, every day's sales (`byDay`, for a chart), the ten best sellers and how many orders are still `toSend`.
+The last 30 days by default, counted by the day paid, like the export.
+
 ### Delivery abroad
 
 `config.shipping.rates` (with `freeOver` and `collection`) are the UK's. A shop that sends abroad adds zones in

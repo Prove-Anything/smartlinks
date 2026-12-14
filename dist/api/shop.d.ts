@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -69,6 +69,24 @@ export declare namespace shop {
      * @throws `DISCOUNT_NOT_FOUND`, `DISCOUNT_NOT_STARTED`, `DISCOUNT_ENDED`, `DISCOUNT_USED_UP`, `DISCOUNT_ALREADY_USED`,
      *   `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
      */
+    /**
+     * "Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their
+     * email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`).
+     * Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is
+     * the link in the email.
+     *
+     * @example
+     * ```typescript
+     * const r = await shop.notifyWhenBack(collectionId, 'farm-tee', { variantId: 'M', email, pageUrl: location.href })
+     * if (r.inStock) refresh() // it came back meanwhile
+     * ```
+     * @throws `EMAIL_REQUIRED`, `OPTION_REQUIRED` (a product sold in options needs `variantId`), `NOT_FOR_SALE`
+     */
+    function notifyWhenBack(collectionId: string, productId: string, input: {
+        variantId?: string | null;
+        email?: string;
+        pageUrl?: string;
+    }): Promise<ShopNotifyResult>;
     function checkDiscount(collectionId: string, input: {
         code: string;
         lines: ShopCheckoutInput['lines'];
@@ -194,7 +212,23 @@ export declare namespace shop {
          * @throws `INVALID_INPUT` (a date that isn't YYYY-MM-DD, or `from` after `to`)
          */
         function exportOrders(collectionId: string, params?: ShopOrderExportParams): Promise<ShopOrderExport>;
-        /** How many are left to sell of every product that tracks stock, with its low-stock level. */
+        /**
+         * Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers,
+         * and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both
+         * included; at most 400).
+         *
+         * @example
+         * ```typescript
+         * const s = await shop.admin.summary(collectionId)
+         * `${s.orders} orders, ${shop.formatMoney(s.net, s.currency)} after refunds; ${s.toSend} to send`
+         * ```
+         * @throws `INVALID_INPUT` (a date that isn't YYYY-MM-DD, `from` after `to`, or more than 400 days)
+         */
+        function summary(collectionId: string, params?: {
+            from?: string;
+            to?: string;
+        }): Promise<ShopSummary>;
+        /** How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`). */
         function stockLevels(collectionId: string): Promise<{
             items: ShopStockLevel[];
         }>;

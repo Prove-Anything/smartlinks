@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.37  |  Generated: 2026-12-14T09:21:28.911Z
+Version: 2.2.38  |  Generated: 2026-12-14T09:38:12.715Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13238,6 +13238,7 @@ interface ShopCheckoutInput {
   acceptances?: { digitalImmediate?: boolean }
   discountCode?: string
   shippingAddress?: ShopAddress
+  note?: string
 }
 ```
 
@@ -13406,6 +13407,7 @@ interface ShopOrder {
   email: string | null
   shippingChoice: ShopShippingChoice | null
   shippingAddress: Record<string, any> | null
+  note?: string | null
   shipments: ShopShipment[]
   discountCode: ShopOrderDiscount | null
   lines: ShopOrderLine[]
@@ -13521,6 +13523,35 @@ interface ShopStockLevel {
   left: number
   level: number | null
   low: boolean
+  waiting?: number
+}
+```
+
+**ShopNotifyResult** (interface)
+```typescript
+interface ShopNotifyResult {
+  waiting?: boolean
+  inStock?: boolean
+}
+```
+
+**ShopSummary** (interface)
+```typescript
+interface ShopSummary {
+  currency: string
+  from: string
+  to: string
+  orders: number
+  sales: number
+  refunded: number
+  net: number
+  averageOrder: number
+  discounts: number
+  delivery: number
+  itemsSold: number
+  byDay: { day: string; orders: number; sales: number }[]
+  bestSellers: { productId: string; variantId: string | null; name: string; quantity: number; sales: number }[]
+  toSend: number
 }
 ```
 
@@ -17763,8 +17794,11 @@ A product's own page: its name, full description, all its pictures, and the opti
 **checkout**(collectionId: string, input: ShopCheckoutInput) → `Promise<ShopCheckoutResult>`
 Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout(collectionId, { lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once, `free` is true and `checkoutUrl` is your success page (`session_id=free_…`). `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged), the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
 
+**notifyWhenBack**(collectionId: string, productId: string, input: { variantId?: string | null; email?: string; pageUrl?: string }) → `Promise<ShopNotifyResult>`
+"Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`). Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is the link in the email. ```typescript const r = await shop.notifyWhenBack(collectionId, 'farm-tee', { variantId: 'M', email, pageUrl: location.href }) if (r.inStock) refresh() // it came back meanwhile ```
+
 **checkDiscount**(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }) → `Promise<ShopDiscountQuote>`
-The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code. ```typescript try { const q = await shop.checkDiscount(collectionId, { code: 'SUMMER10', lines, shippingRateId: 'std' }) show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ ..., discountCode: q.code }) } catch (e) { show(e.errorText)   // "This code has ended.", "Spend a little more to use this code."… } ``` `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
+"Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`). Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is the link in the email. ```typescript const r = await shop.notifyWhenBack(collectionId, 'farm-tee', { variantId: 'M', email, pageUrl: location.href }) if (r.inStock) refresh() // it came back meanwhile ```
 
 **orderBySession**(collectionId: string, sessionId: string) → `Promise<ShopBuyerOrder>`
 The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL. Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly. `downloads` has links for bought files once it's paid.
@@ -17837,11 +17871,14 @@ Shop orders, newest first. Unpaid and expired checkouts are left out unless aske
 **exportOrders**(collectionId: string, params?: ShopOrderExportParams) → `Promise<ShopOrderExport>`
 Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`. ```typescript const file = await shop.admin.exportOrders(collectionId, { from: '2026-10-01', to: '2026-12-31' }) const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType })) ```
 
+**summary**(collectionId: string, params?: { from?: string; to?: string }) → `Promise<ShopSummary>`
+Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both included; at most 400). ```typescript const s = await shop.admin.summary(collectionId) `${s.orders} orders, ${shop.formatMoney(s.net, s.currency)} after refunds; ${s.toSend} to send` ```
+
 **stockLevels**(collectionId: string) → `Promise<`
-How many are left to sell of every product that tracks stock, with its low-stock level.
+How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`).
 
 **getOrder**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
-How many are left to sell of every product that tracks stock, with its low-stock level.
+How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`).
 
 **ship**(collectionId: string, orderId: string, input: ShopShipInput = {}) → `Promise<ShopAdminOrder>`
 Send some or all of what's left, with tracking. The held stock leaves; the buyer's "shipped" email goes out if the shop has one. @throws `NOT_SHIPPABLE`, `NOTHING_TO_SHIP`

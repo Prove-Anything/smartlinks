@@ -36,6 +36,8 @@ import type {
   ShopOrderExportParams,
   ShopOrderExport,
   ShopStockLevel,
+  ShopNotifyResult,
+  ShopSummary,
 } from '../types/shop'
 
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/shop`
@@ -133,6 +135,23 @@ export namespace shop {
    * @throws `DISCOUNT_NOT_FOUND`, `DISCOUNT_NOT_STARTED`, `DISCOUNT_ENDED`, `DISCOUNT_USED_UP`, `DISCOUNT_ALREADY_USED`,
    *   `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
    */
+  /**
+   * "Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their
+   * email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`).
+   * Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is
+   * the link in the email.
+   *
+   * @example
+   * ```typescript
+   * const r = await shop.notifyWhenBack(collectionId, 'farm-tee', { variantId: 'M', email, pageUrl: location.href })
+   * if (r.inStock) refresh() // it came back meanwhile
+   * ```
+   * @throws `EMAIL_REQUIRED`, `OPTION_REQUIRED` (a product sold in options needs `variantId`), `NOT_FOR_SALE`
+   */
+  export async function notifyWhenBack(collectionId: string, productId: string, input: { variantId?: string | null; email?: string; pageUrl?: string }): Promise<ShopNotifyResult> {
+    return post<ShopNotifyResult>(`${pub(collectionId)}/products/${encodeURIComponent(productId)}/notify`, input)
+  }
+
   export async function checkDiscount(collectionId: string, input: { code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }): Promise<ShopDiscountQuote> {
     return post<ShopDiscountQuote>(`${pub(collectionId)}/discount`, input)
   }
@@ -301,7 +320,23 @@ export namespace shop {
       return request<ShopOrderExport>(`${adm(collectionId)}/orders/export${qs({ ...(params || {}), as: 'json' })}`)
     }
 
-    /** How many are left to sell of every product that tracks stock, with its low-stock level. */
+    /**
+     * Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers,
+     * and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both
+     * included; at most 400).
+     *
+     * @example
+     * ```typescript
+     * const s = await shop.admin.summary(collectionId)
+     * `${s.orders} orders, ${shop.formatMoney(s.net, s.currency)} after refunds; ${s.toSend} to send`
+     * ```
+     * @throws `INVALID_INPUT` (a date that isn't YYYY-MM-DD, `from` after `to`, or more than 400 days)
+     */
+    export async function summary(collectionId: string, params?: { from?: string; to?: string }): Promise<ShopSummary> {
+      return request<ShopSummary>(`${adm(collectionId)}/summary${qs(params || {})}`)
+    }
+
+    /** How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`). */
     export async function stockLevels(collectionId: string): Promise<{ items: ShopStockLevel[] }> {
       return request<{ items: ShopStockLevel[] }>(`${adm(collectionId)}/stock`)
     }

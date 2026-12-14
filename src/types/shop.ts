@@ -323,6 +323,8 @@ export interface ShopCheckoutInput {
    * address): `checkDiscount` says `needsAddress`. In the `shipTo` country (the UK by default).
    */
   shippingAddress?: ShopAddress
+  /** A note to the seller ("It's a gift"), up to 500 characters: on the order and in the emails ({{ order.note }}). */
+  note?: string
 }
 
 export interface ShopAddress {
@@ -498,6 +500,8 @@ export interface ShopOrder {
   email: string | null
   shippingChoice: ShopShippingChoice | null
   shippingAddress: Record<string, any> | null
+  /** The buyer's note to the seller, from the checkout. */
+  note?: string | null
   shipments: ShopShipment[]
   /** The discount code used, if any. */
   discountCode: ShopOrderDiscount | null
@@ -650,6 +654,42 @@ export interface ShopStockLevel {
   level: number | null
   /** `left <= level`. */
   low: boolean
+  /** Buyers waiting to be told it's back in stock (`shop.notifyWhenBack`). */
+  waiting?: number
+}
+
+/** What `shop.notifyWhenBack` says: they'll be told, or it's in stock now (so nothing to wait for). */
+export interface ShopNotifyResult {
+  waiting?: boolean
+  inStock?: boolean
+}
+
+/** Sales at a glance (`shop.admin.summary`). Money in minor units, in the shop's currency. */
+export interface ShopSummary {
+  currency: string
+  /** The days counted (both included), by the day paid. */
+  from: string
+  to: string
+  /** Paid orders (refunded ones included). */
+  orders: number
+  /** What buyers paid: goods and delivery, after discount codes. */
+  sales: number
+  refunded: number
+  /** sales - refunded */
+  net: number
+  averageOrder: number
+  /** Taken off by discount codes. */
+  discounts: number
+  /** Delivery charged. */
+  delivery: number
+  /** Items sold, refunded ones taken off. */
+  itemsSold: number
+  /** Every day of the range, quiet ones included. */
+  byDay: { day: string; orders: number; sales: number }[]
+  /** The ten that sold most (by how many, then money); options named "Farm T-shirt (Medium)". */
+  bestSellers: { productId: string; variantId: string | null; name: string; quantity: number; sales: number }[]
+  /** Orders with something still to post, whatever the days. */
+  toSend: number
 }
 
 export interface ShopPage<T> {

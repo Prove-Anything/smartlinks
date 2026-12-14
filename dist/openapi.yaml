@@ -39759,6 +39759,8 @@ components:
           type: string
         shippingAddress:
           $ref: "#/components/schemas/ShopAddress"
+        note:
+          type: string
       required:
         - lines
     ShopAddress:
@@ -40088,6 +40090,8 @@ components:
         shippingAddress:
           type: object
           additionalProperties: true
+        note:
+          type: string
         shipments:
           type: array
           items:
@@ -40379,6 +40383,8 @@ components:
           type: number
         low:
           type: boolean
+        waiting:
+          type: number
       required:
         - priceId
         - productId
@@ -40386,6 +40392,65 @@ components:
         - left
         - level
         - low
+    ShopNotifyResult:
+      type: object
+      properties:
+        waiting:
+          type: boolean
+        inStock:
+          type: boolean
+    ShopSummary:
+      type: object
+      properties:
+        currency:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        orders:
+          type: number
+        sales:
+          type: number
+        refunded:
+          type: number
+        net:
+          type: number
+        averageOrder:
+          type: number
+        discounts:
+          type: number
+        delivery:
+          type: number
+        itemsSold:
+          type: number
+        byDay:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bestSellers:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        toSend:
+          type: number
+      required:
+        - currency
+        - from
+        - to
+        - orders
+        - sales
+        - refunded
+        - net
+        - averageOrder
+        - discounts
+        - delivery
+        - itemsSold
+        - byDay
+        - bestSellers
+        - toSend
     ShopPage:
       type: object
       properties:
