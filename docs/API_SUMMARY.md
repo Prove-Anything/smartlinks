@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T12:04:26.247Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T13:52:12.963Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13018,6 +13018,48 @@ interface ShopOrderExport {
 }
 ```
 
+**ShopImportOption** (interface)
+```typescript
+interface ShopImportOption {
+  name: string
+  sku?: string
+  gtin?: string
+  amount?: number
+  compareAtAmount?: number
+  weight?: number
+  stock?: number
+}
+```
+
+**ShopImportItem** (interface)
+```typescript
+interface ShopImportItem {
+  productId: string
+  amount?: number
+  compareAtAmount?: number
+  weight?: number
+  stock?: number
+  options?: ShopImportOption[]
+}
+```
+
+**ShopImportSaleInput** (interface)
+```typescript
+interface ShopImportSaleInput {
+  currency?: string
+  items: ShopImportItem[]
+}
+```
+
+**ShopImportSaleResult** (interface)
+```typescript
+interface ShopImportSaleResult {
+  currency: string
+  results: Array<{ productId: string; prices: number; optionsAdded: number; stock: boolean; problems: string[] }>
+  counts: { products: number; prices: number; optionsAdded: number; failed: number }
+}
+```
+
 **ShopStockLevel** (interface)
 ```typescript
 interface ShopStockLevel {
@@ -17160,6 +17202,9 @@ The order's receipt, as its buyer gets it (`shop.getReceipt`). @throws `NOT_FOUN
 
 **cancelCheckout**(orderId: string, params: { collectionId: string }) → `Promise<ShopAdminOrder>`
 Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING`
+
+**importSale**(params: { collectionId: string } & ShopImportSaleInput) → `Promise<ShopImportSaleResult>`
+Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
 
 ### shortLinks
 

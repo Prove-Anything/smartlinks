@@ -15698,6 +15698,18 @@
       "mechanical": true
     },
     {
+      "kind": "arguments",
+      "name": "shop.admin.importSale",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.admin.importSale({ collectionId, items, … })",
+      "mechanical": true
+    },
+    {
       "kind": "removed",
       "name": "ConversationPanelPayload",
       "to": "AdminCardPayload",

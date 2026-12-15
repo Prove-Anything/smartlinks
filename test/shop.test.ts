@@ -179,6 +179,17 @@ describe('shop', () => {
     assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/shop/orders/o1/expire'])
   })
 
+  test('the seller: moving a shop in puts imported products on sale', async () => {
+    const items = [{ productId: 'tee', weight: 200, options: [{ name: 'Small', sku: 'TEE-S', amount: 1500, stock: 3 }] }]
+    await shop.admin.importSale({ collectionId: 'c1', currency: 'GBP', items })
+    assert.deepEqual([last().method, path()], ['POST', '/admin/collection/c1/shop/import'])
+    assert.deepEqual(last().body, { currency: 'GBP', items })
+    // The SDK 2 shape is refused before anything is sent.
+    const sent = calls.length
+    await assert.rejects((shop.admin.importSale as any)('c1', { items }), /shop\.admin\.importSale\(\{ collectionId, items/)
+    assert.equal(calls.length, sent)
+  })
+
   test('formatMoney: minor units as the person reads them', () => {
     assert.equal(shop.formatMoney(1299, 'GBP', 'en-GB'), '£12.99')
     assert.equal(shop.formatMoney(500, 'EUR', 'en-GB'), '€5.00')

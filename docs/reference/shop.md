@@ -103,6 +103,8 @@
   `getReceipt(orderId: string, params: { collectionId: string }): Promise<ShopReceipt>`
 - `shop.admin.cancelCheckout`: Cancel a checkout that hasn't been paid (its stock is released).
   `cancelCheckout(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
+- `shop.admin.importSale`: Put imported products on sale: the sale side of a product import (moving a shop in).
+  `importSale(params: { collectionId: string } & ShopImportSaleInput): Promise<ShopImportSaleResult>`
 
 ## Types
 
@@ -397,6 +399,65 @@ interface ShopImage {
     thumbnail: string;
     width?: number;
     height?: number;
+}
+```
+
+### ShopImportItem
+One product to put on sale (`shop.admin.importSale`).
+
+```ts
+interface ShopImportItem {
+    productId: string;
+    amount?: number;
+    compareAtAmount?: number;
+    weight?: number;
+    stock?: number;
+    options?: ShopImportOption[];
+}
+```
+
+### ShopImportOption
+One option of an imported product (`shop.admin.importSale`): found by name among the product's variants, else added.
+
+```ts
+interface ShopImportOption {
+    name: string;
+    sku?: string;
+    gtin?: string;
+    amount?: number;
+    compareAtAmount?: number;
+    weight?: number;
+    stock?: number;
+}
+```
+
+### ShopImportSaleInput
+
+```ts
+interface ShopImportSaleInput {
+    currency?: string;
+    items: ShopImportItem[];
+}
+```
+
+### ShopImportSaleResult
+
+```ts
+interface ShopImportSaleResult {
+    currency: string;
+    results: Array<{
+        productId: string;
+        prices: number;
+        optionsAdded: number;
+        stock: boolean;
+        problems: string[];
+    }>;
+    counts: {
+        products: number;
+        prices: number;
+        optionsAdded: number;
+        failed: number;
+    };
 }
 ```
 

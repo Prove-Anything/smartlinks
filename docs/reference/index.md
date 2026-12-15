@@ -65,7 +65,7 @@ The whole SDK, one line per namespace. Open a namespace's page for its functions
 - [segments](segments.md) (7) create, list, get, update, remove, calculate, recipients
 - [seo](seo.md) (2) head, jsonLd
 - [serviceAccounts](serviceAccounts.md) (7) list, create, update, newKey, addTo, removeFrom, remove
-- [shop](shop.md) (42) config, products, product, notifyWhenBack, checkout, checkDiscount, orderBySession, resolveOrder, restoreBasket, feedUrl, shippingCharge, getOrder, …
+- [shop](shop.md) (43) config, products, product, notifyWhenBack, checkout, checkDiscount, orderBySession, resolveOrder, restoreBasket, feedUrl, shippingCharge, getOrder, …
 - [shortLinks](shortLinks.md): Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, gtin.app or its own domain, to any web address or to anything in SmartLinks (its front page, a product, an item, a page). (9) list, get, create, update, remove, checkCode, opens, opensAll, domains
 - [signInHistory](signInHistory.md) (4) mine, listForContact, listStaff, listForUser
 - [site](site.md) (2) fromRequest, current

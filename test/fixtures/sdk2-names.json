@@ -1,5 +1,5 @@
 {
- "sdk2": "2.2.43",
+ "sdk2": "2.2.44",
  "values": [
   "ADMIN_CARD_CSS",
   "ADMIN_CARD_MAX_BYTES",
@@ -853,6 +853,7 @@
   "shop.admin.exportOrders",
   "shop.admin.getDiscount",
   "shop.admin.getOrder",
+  "shop.admin.importSale",
   "shop.admin.listDiscounts",
   "shop.admin.listOrders",
   "shop.admin.listPrices",
@@ -2193,6 +2194,10 @@
   "ShopDiscountListParams",
   "ShopDiscountQuote",
   "ShopImage",
+  "ShopImportItem",
+  "ShopImportOption",
+  "ShopImportSaleInput",
+  "ShopImportSaleResult",
   "ShopNotifyResult",
   "ShopOrder",
   "ShopOrderAftercare",

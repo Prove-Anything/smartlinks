@@ -870,7 +870,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-713 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+714 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -1587,6 +1587,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `integrations.setConnectorAgentActions(collectionId, appId, actions)` | `integrations.setConnectorAgentActions(appId, { collectionId, actions })` |
 | `ai.guide.teamChat(collectionId, sessionId, options)` | `ai.guide.teamChat(sessionId, { collectionId, onMessages })` |
 | `shop.feedUrl(collectionId)` | `shop.feedUrl({ collectionId })` |
+| `shop.admin.importSale(collectionId, input)` | `shop.admin.importSale({ collectionId, items, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went
