@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopPage, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopImportSaleInput, ShopImportSaleResult, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -258,6 +258,13 @@ export declare namespace shop {
         function stockLevels(collectionId: string): Promise<{
             items: ShopStockLevel[];
         }>;
+        /**
+         * Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the
+         * products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by
+         * name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running
+         * it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
+         */
+        function importSale(collectionId: string, input: ShopImportSaleInput): Promise<ShopImportSaleResult>;
         function getOrder(collectionId: string, orderId: string): Promise<ShopAdminOrder>;
         /**
          * Send some or all of what's left, with tracking. The held stock leaves; the buyer's "shipped" email

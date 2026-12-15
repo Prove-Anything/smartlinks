@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.43  |  Generated: 2026-12-15T08:59:34.879Z
+Version: 2.2.44  |  Generated: 2026-12-15T11:29:05.804Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13669,6 +13669,48 @@ interface ShopOrderExport {
 }
 ```
 
+**ShopImportOption** (interface)
+```typescript
+interface ShopImportOption {
+  name: string
+  sku?: string
+  gtin?: string
+  amount?: number
+  compareAtAmount?: number
+  weight?: number
+  stock?: number
+}
+```
+
+**ShopImportItem** (interface)
+```typescript
+interface ShopImportItem {
+  productId: string
+  amount?: number
+  compareAtAmount?: number
+  weight?: number
+  stock?: number
+  options?: ShopImportOption[]
+}
+```
+
+**ShopImportSaleInput** (interface)
+```typescript
+interface ShopImportSaleInput {
+  currency?: string
+  items: ShopImportItem[]
+}
+```
+
+**ShopImportSaleResult** (interface)
+```typescript
+interface ShopImportSaleResult {
+  currency: string
+  results: Array<{ productId: string; prices: number; optionsAdded: number; stock: boolean; problems: string[] }>
+  counts: { products: number; prices: number; optionsAdded: number; failed: number }
+}
+```
+
 **ShopStockLevel** (interface)
 ```typescript
 interface ShopStockLevel {
@@ -18041,8 +18083,11 @@ Sales at a glance: orders, sales, refunds, average order, items sold, every day'
 **stockLevels**(collectionId: string) → `Promise<`
 How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`).
 
+**importSale**(collectionId: string, input: ShopImportSaleInput) → `Promise<ShopImportSaleResult>`
+Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
+
 **getOrder**(collectionId: string, orderId: string) → `Promise<ShopAdminOrder>`
-How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`).
+Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
 
 **ship**(collectionId: string, orderId: string, input: ShopShipInput = {}) → `Promise<ShopAdminOrder>`
 Send some or all of what's left, with tracking. The held stock leaves; the buyer's "shipped" email goes out if the shop has one. @throws `NOT_SHIPPABLE`, `NOTHING_TO_SHIP`

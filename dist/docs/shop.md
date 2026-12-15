@@ -388,6 +388,38 @@ with `private: true`). They have no address of their own and no list shows them,
 buying it. A price refuses anything else, such as a picture already on the product, with `NOT_A_SHOP_FILE`
 (422). An app selling through the shop with its own `appId` uploads files under that id.
 
+### Moving a shop in (importing products with their prices)
+
+A shop moving from Shopify, WooCommerce, Etsy or Squarespace brings its products through the business's normal
+product import (a spreadsheet, a connected store, pasted links), not a separate shop import. When the Shop is on,
+that import puts the products on sale in the same run: create the products first, then send what the old shop
+knew about selling them, up to 200 products a call:
+
+```typescript
+const { results, counts } = await shop.admin.importSale(collectionId, {
+  items: [
+    { productId: 'soap', amount: 1200, compareAtAmount: 1500, weight: 120, stock: 40 },
+    { productId: 'tee', weight: 200, options: [            // Shopify's Option1 values
+      { name: 'Small', sku: 'TEE-S', amount: 1500, stock: 3 },
+      { name: 'Large', sku: 'TEE-L', amount: 1700, stock: 0 },
+    ] },
+  ],
+})
+// counts: { products: 2, prices: 3, optionsAdded: 2, failed: 0 }; results[i].problems: plain-English reasons
+```
+
+- **Options** are the product's variants, found by name (any case) or added, and listed on the product's price
+  in the order given. An option gets a price of its own only when it differs from the product's; the product's
+  price is the cheapest option's when it isn't given ("from £15").
+- **Stock** is set to the count given, not added to, in the shop's stock place (Settings), else a "Shop stock"
+  place made once. Giving any stock turns stock tracking on. A count lower than what other places already hold
+  isn't changed; the result says so.
+- **Running it again updates**: prices are replaced, options found again by name, stock set again. What the
+  import doesn't say (stock tracking, weight, low-stock levels) stays as the seller set it.
+- A product already sold another way (a download, access, a proof, an app) is left alone and reported. A bad
+  value anywhere (an amount that isn't whole minor units, a product with no price at all) refuses the whole call
+  with `INVALID_INPUT` before anything is written.
+
 ## Search engines and shopping listings
 
 The shop is a piece inside a site, never a site of its own: the site (Hub, Portal, a website) owns its pages,

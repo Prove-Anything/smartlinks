@@ -22,6 +22,8 @@ import type {
   ShopSettingsView,
   ShopSettingsPatch,
   ShopConnectStatus,
+  ShopImportSaleInput,
+  ShopImportSaleResult,
   ShopPrice,
   ShopPriceInput,
   ShopPriceUpdate,
@@ -378,6 +380,16 @@ export namespace shop {
     /** How many are left to sell of every product that tracks stock, with its low-stock level (and `waiting`). */
     export async function stockLevels(collectionId: string): Promise<{ items: ShopStockLevel[] }> {
       return request<{ items: ShopStockLevel[] }>(`${adm(collectionId)}/stock`)
+    }
+
+    /**
+     * Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the
+     * products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by
+     * name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running
+     * it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
+     */
+    export async function importSale(collectionId: string, input: ShopImportSaleInput): Promise<ShopImportSaleResult> {
+      return post<ShopImportSaleResult>(`${adm(collectionId)}/import`, input)
     }
 
     export async function getOrder(collectionId: string, orderId: string): Promise<ShopAdminOrder> {
