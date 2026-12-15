@@ -37,17 +37,17 @@ Communications namespace for sending notifications and managing user communicati
   `registerSms(params: { collectionId: string } & import("../types/comms").RegisterSmsMethodRequest): Promise<import("../types/comms").RegisterMethodResponse>`
 - `comms.resolveSubscriptions`: Public: Resolve contacts for a subject with identity hints.
   `resolveSubscriptions(params: { collectionId: string } & import("../types/comms").SubscriptionsResolveRequest): Promise<import("../types/comms").SubscriptionsResolveResponse>`
-- `comms.queryByUser`: Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body).
-  `queryByUser(params: { collectionId: string } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>`
+- `comms.listByUser`: Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body).
+  `listByUser(params: { collectionId: string } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>`
   Uses [ListResult](shared-types.md#listresult).
-- `comms.queryRecipientIds`: Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body).
-  `queryRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>`
+- `comms.listRecipientIds`: Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body).
+  `listRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>`
   Uses [ListResult](shared-types.md#listresult).
-- `comms.queryRecipientsWithoutInteraction`: Analytics: the recipients of a broadcast or journey who did NOT then do an interaction.
-  `queryRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>`
+- `comms.listRecipientsWithoutInteraction`: Analytics: the recipients of a broadcast or journey who did NOT then do an interaction.
+  `listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>`
   Uses [ListResult](shared-types.md#listresult).
-- `comms.queryRecipientsWithInteraction`: Analytics: the recipients of a broadcast or journey who then did an interaction.
-  `queryRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
+- `comms.listRecipientsWithInteraction`: Analytics: the recipients of a broadcast or journey who then did an interaction.
+  `listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>`
   Uses [ListResult](shared-types.md#listresult).
 - `comms.sendTransactional`: Send a single transactional message to one contact using a template.
   `sendTransactional(params: { collectionId: string } & TransactionalSendRequest): Promise<TransactionalSendResult>`
@@ -113,7 +113,7 @@ interface CommsPublicTopicsResponse {
 ```
 
 ### CommsQueryByUser
-`comms.queryByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`.
+`comms.listByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`.
 
 ```ts
 interface CommsQueryByUser extends ListOptions {
@@ -125,7 +125,7 @@ interface CommsQueryByUser extends ListOptions {
 ```
 
 ### CommsRecipientIdsQuery
-`comms.queryRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`.
+`comms.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`.
 
 ```ts
 interface CommsRecipientIdsQuery extends ListOptions {

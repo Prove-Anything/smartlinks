@@ -30,6 +30,46 @@ export function loadTable(major = '3') {
   return JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'upgrade', `${major}.json`), 'utf8'))
 }
 
+/** This package's version: what an app has been moved to once the script's changes are written. */
+export function ownVersion() {
+  return JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'package.json'), 'utf8')).version
+}
+
+/**
+ * The app's record of the last run that wrote changes: `{ "sdk": "<this package's version then>" }`.
+ * A change in the table may say when it arrived (`since`). One that an earlier run already made is not
+ * made again. Most changes retire an old name, so a second run finds nothing; a change that REUSES a
+ * name (`products.query` was the older search and is the standard query now) has no other way to tell
+ * an upgraded call from one still to upgrade.
+ */
+export const MARKER = '.smartlinks-upgrade.json'
+export function readMarker(appDir) {
+  try {
+    const sdk = JSON.parse(fs.readFileSync(path.join(appDir, MARKER), 'utf8')).sdk
+    return typeof sdk === 'string' && /^\d+\.\d+\.\d+/.test(sdk) ? sdk : null
+  } catch { return null }
+}
+
+/** -1, 0 or 1: versions in order, a pre-release (3.0.0-alpha.9) before its release and by its number. */
+export function compareVersions(a, b) {
+  const parse = (v) => {
+    const [core, pre = ''] = String(v).split('-')
+    return { core: core.split('.').map((n) => Number(n) || 0), pre: pre ? pre.split('.').map((x) => (/^\d+$/.test(x) ? Number(x) : x)) : null }
+  }
+  const x = parse(a), y = parse(b)
+  for (let i = 0; i < 3; i++) if ((x.core[i] || 0) !== (y.core[i] || 0)) return (x.core[i] || 0) > (y.core[i] || 0) ? 1 : -1
+  if (!x.pre || !y.pre) return x.pre ? -1 : y.pre ? 1 : 0
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i], q = y.pre[i]
+    if (p === q) continue
+    if (p === undefined) return -1
+    if (q === undefined) return 1
+    if (typeof p === 'number' && typeof q === 'number') return p > q ? 1 : -1
+    return String(p) > String(q) ? 1 : -1
+  }
+  return 0
+}
+
 /** TypeScript's parser: the app's own copy if it has one, else whatever this package can reach. */
 export function loadTypeScript(appDir) {
   for (const from of [path.join(appDir, 'package.json'), path.join(here, 'package.json')]) {
@@ -55,8 +95,9 @@ function sourceFiles(appDir) {
 
 // ── the table, indexed ───────────────────────────────────────────────────────────────────────────
 
-function indexTable(table) {
+function indexTable(table, applied = null) {
   const renames = new Map() // old full name → new full name, mechanical only
+  const unless = new Map() // a renamed name → argument keys that show the call is the NEW owner of that name
   const removed = new Map() // name → entry (also renames a script must not do)
   const lists = new Map()
   const options = new Map() // name → [entries]
@@ -65,6 +106,9 @@ function indexTable(table) {
   const admin = new Map() // name → entry: an admin flag that went; `true` is now the function's twin in `.admin`
   const args = new Map() // name → entry: ids in a row became (ownId?, { named… }) (docs/conventions.md)
   for (const c of table.changes) {
+    // Made by an earlier run already (see readMarker).
+    if (c.since && applied && compareVersions(applied, c.since) >= 0) continue
+    if (c.kind === 'renamed' && c.mechanical && c.unless) unless.set(c.name, c.unless)
     if (c.kind === 'admin') admin.set(c.name, c)
     else if (c.kind === 'arguments') args.set(c.name, c)
     else if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
@@ -78,7 +122,7 @@ function indexTable(table) {
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
   const adminIf = new Set((table.adminIf && table.adminIf.namespaces) || []) // namespaces with adminIf(isAdmin)
-  return { renames, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  return { renames, unless, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -542,6 +586,12 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       const v = node.arguments[0]
       if (v.kind === ts.SyntaxKind.TrueKeyword) edits.push({ start: node.expression.name.getStart(sf), end: node.getEnd(), text: 'admin' })
       else if (v.kind === ts.SyntaxKind.FalseKeyword) edits.push({ start: node.expression.expression.getEnd(), end: node.getEnd(), text: '' })
+      // A function renamed inside its namespace is renamed through the switch too
+      // (`products.adminIf(isAdmin).query` → `.search`): the switch only reaches functions both sides have.
+      const ns = sdkPath(node.expression.expression).join('.')
+      const fn = node.parent.name
+      const to = idx.renames.get(`${ns}.${fn.text}`)
+      if (to && to.startsWith(ns + '.') && !to.slice(ns.length + 1).includes('.')) edits.push({ start: fn.getStart(sf), end: fn.getEnd(), text: to.slice(ns.length + 1) })
     }
 
     const isChainTop = (ts.isPropertyAccessExpression(node) || ts.isIdentifier(node))
@@ -553,8 +603,13 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         let name = p.join('.')
         const call = node.parent && ts.isCallExpression(node.parent) && node.parent.expression === node ? node.parent : null
 
+        // A name that was handed to another call (`products.query`): arguments that only the new owner
+        // takes show this call is that one already, so it keeps its name.
+        const newOwner = call && idx.unless.has(name) && call.arguments.some((a) => ts.isObjectLiteralExpression(a)
+          && a.properties.some((pr) => pr.name && !ts.isComputedPropertyName(pr.name) && idx.unless.get(name).includes(pr.name.getText(sf).replace(/^['"]|['"]$/g, ''))))
+
         // A call that only changed name.
-        if (idx.renames.has(name)) {
+        if (idx.renames.has(name) && !newOwner) {
           const to = idx.renames.get(name)
           const [fromHead, toHead] = [name.split('.')[0], to.split('.')[0]]
           const [fromLast, toLast] = [name.split('.').pop(), to.split('.').pop()]
@@ -873,10 +928,12 @@ function applyEdits(text, edits) {
  * Plan (and with `write: true`, make) the move.
  * Returns { table, files: [{ file, edits }], work: [...], manifest, packages, changed: [...paths] }.
  */
-export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) {
+export function upgradeApp({ dir, major = '3', write = false, ts = null, from = null } = {}) {
   const appDir = path.resolve(dir || process.cwd())
   const table = loadTable(major)
-  const idx = indexTable(table)
+  // What an earlier run already made: the app's own record, or `from` when the caller knows better.
+  const applied = from || readMarker(appDir)
+  const idx = indexTable(table, applied)
   ts = ts || loadTypeScript(appDir)
   if (!ts) throw new Error('TypeScript was not found. Install it in the app (npm install -D typescript) and run again.')
 
@@ -890,7 +947,7 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) 
   const appSdkFiles = [...local.modules.keys()].map((f) => path.basename(f).replace(/\.[^.]+$/, ''))
   const mentionsAppSdk = (text) => appSdkFiles.some((b) => text.includes('/' + b + "'") || text.includes('/' + b + '"'))
 
-  const result = { table, dir: appDir, files: [], work: [], changed: [], manifest: null, packages: [] }
+  const result = { table, dir: appDir, files: [], work: [], changed: [], manifest: null, packages: [], applied, skipped: table.changes.filter((c) => c.since && applied && compareVersions(applied, c.since) >= 0).length }
   for (const file of files) {
     const sf = program.getSourceFile(file)
     if (!sf || !(/smartlinks|\bSL3?\b|errorCode/.test(sf.text) || mentionsAppSdk(sf.text))) continue
@@ -943,6 +1000,19 @@ export function upgradeApp({ dir, major = '3', write = false, ts = null } = {}) 
       const newEnough = !min || versionAtLeast(pkg.version, min)
       result.packages.push({ name, version: pkg.version, range: range || null, min, rangeOk, newEnough, ok: rangeOk && newEnough })
     } catch { /* not installed */ }
+  }
+
+  // Record what this run brought the app to, so the next run doesn't make a dated change twice.
+  if (write) {
+    // This package's version, or the newest change in its table where that is later (a table being
+    // written for the next release is ahead of the version until it is published).
+    let sdk = ownVersion()
+    for (const c of table.changes) if (c.since && compareVersions(c.since, sdk) > 0) sdk = c.since
+    if (applied && compareVersions(applied, sdk) > 0) sdk = applied
+    const text = JSON.stringify({ about: 'Written by smartlinks-upgrade --write: the SDK version this app\'s code was last moved to. Keep it with the app.', sdk }, null, 2) + '\n'
+    const p = path.join(appDir, MARKER)
+    if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) fs.writeFileSync(p, text)
+    result.marker = sdk
   }
 
   result.fields = idx.fields

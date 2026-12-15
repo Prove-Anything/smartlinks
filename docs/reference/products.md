@@ -20,14 +20,14 @@
 - `products.remove`
   `remove(productId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `products.query`: Query products in a collection with search, filtering, sorting, and paging.
-  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<Product> & { meta?: ProductQueryMeta }>`
-  Uses [ProductQueryRequest](shared-types.md#productqueryrequest), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
-- `products.standardQuery`: The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet.
-  `standardQuery(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
+- `products.search`: Search products in a collection: free text, the product filters, sorting and paging.
+  `search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<Product> & { meta?: ProductSearchMeta }>`
+  Uses [ProductSearchRequest](shared-types.md#productsearchrequest), [ListResult](shared-types.md#listresult), [Product](shared-types.md#product).
+- `products.query`: The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
+  `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
-- `products.standardQueryFields`: What a products standard query can use: its fields and what each can filter, sort, group or total.
-  `standardQueryFields(params: { collectionId: string }): Promise<QueryDescription>`
+- `products.queryFields`: What a products standard query can use: its fields and what each can filter, sort, group or total.
+  `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 - `products.clone`
   `clone(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }): Promise<AdminProduct>`
@@ -63,9 +63,9 @@
 - `products.admin.list`: {@link products.list} through the admin route.
   `list(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> })): Promise<ListResult<AdminProduct>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `products.admin.query`: {@link products.query} through the admin route.
-  `query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }>`
-  Uses [ProductQueryRequest](shared-types.md#productqueryrequest), [ListResult](shared-types.md#listresult).
+- `products.admin.search`: {@link products.search} through the admin route.
+  `search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>`
+  Uses [ProductSearchRequest](shared-types.md#productsearchrequest), [ListResult](shared-types.md#listresult).
 - `products.admin.listAssets`: {@link products.listAssets} through the admin route.
   `listAssets(params: { collectionId: string; productId: string } & ListOptions): Promise<ListResult<AdminAsset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
@@ -114,11 +114,11 @@ interface ProductImageUrlInput {
 }
 ```
 
-### ProductQueryMeta
-How a products.query() was run: returned as `meta` beside the list.
+### ProductSearchMeta
+How a products.search() was run: returned as `meta` beside the list.
 
 ```ts
-interface ProductQueryMeta {
+interface ProductSearchMeta {
     apiVersion?: 'v1';
     mode?: 'canonical-products' | 'legacy-product-compatibility';
     source?: 'postgres' | 'firestore' | 'compatibility-layer';

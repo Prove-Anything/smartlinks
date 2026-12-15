@@ -337,7 +337,7 @@ export interface FacetValueResponse {
 ## Query types
 
 ```ts
-export interface FacetQueryRequest {
+export interface FacetCountsRequest {
   facetKeys?: string[]
   includeEmpty?: boolean
   includeDeleted?: boolean
@@ -365,7 +365,7 @@ export interface FacetBucket {
 
 export type FacetNamespaceListResponse = ListResult<string>
 
-export interface FacetQueryResponse extends ListResult<{
+export interface FacetCountsResponse extends ListResult<{
   facet: FacetDefinition
   values: FacetValue[]
 }> {

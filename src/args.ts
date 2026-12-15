@@ -24,3 +24,24 @@ export function checkArgs(usage: string, args: ArrayLike<unknown>, ownId: boolea
     : args.length <= 1 && (args[0] === undefined || isObject(args[0]))
   if (!ok) throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage)
 }
+
+/** A call was written for the function that used to have this name. */
+export class SdkRenamedCallError extends Error {
+  readonly code = 'SDK_RENAMED_CALL'
+  constructor(readonly fn: string, readonly now: string, detail: string) {
+    super(`${fn} was called with the arguments of ${now}. ${detail}`)
+    this.name = 'SdkRenamedCallError'
+  }
+}
+
+/**
+ * `products.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
+ * the search's own words is a call that still means the search: say so before anything is sent.
+ */
+export function checkNotSearch(fn: string, search: string, params: unknown, words: string[]): void {
+  if (!isObject(params)) return
+  const found = words.filter((w) => (params as Record<string, unknown>)[w] !== undefined)
+  if (found.length) {
+    throw new SdkRenamedCallError(fn, search, `${fn} is the standard query (where, orderBy, select, count, groupBy, aggregates, expand); ${found.map((w) => '`' + w + '`').join(', ')} belong${found.length === 1 ? 's' : ''} to ${search}, which takes the same arguments this call was written with.`)
+  }
+}

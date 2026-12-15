@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T09:27:45.250Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T12:04:26.247Z
 
 This is a concise summary of all available API functions and types.
 
@@ -11,7 +11,7 @@ Every guide, one line each by task: [guides.md](guides.md). Every namespace and 
 - **[SmartLinks Microapp Overview](overview.md)** - Platform architecture, data model, auth patterns, storage, anti-patterns, and quick-reference for all SDK docs
 - **[Lists](lists.md)** - Every list returns `{ items, nextCursor, count? }` and pages with `limit` and `cursor`; `each` and `all` walk the pages
 - **[Upgrading to SDK 3](upgrading-to-3.md)** - What changed from SDK 2 and how to move each call (the same changes as data: `upgrade/3.json`)
-- **[The Standard Query](standard-query.md)** - One request body to filter, sort, page, count, total and follow links, the same on proofs, contacts, products and app records: `proof.query`, `contact.query`, `products.standardQuery`, `app.records.query`
+- **[The Standard Query](standard-query.md)** - One request body to filter, sort, page, count, total and follow links, the same on proofs, contacts, products and app records: `proof.query`, `contact.query`, `products.query`, `app.records.query`
 - **[Assets](assets.md)** - Asset object, AssetRef, upload, replace, soft-delete, restore, bulk-delete, and public token-based uploads
 - **[AI & Chat Completions](ai.md)** - Chat completions, RAG (document-grounded Q&A), voice integration, streaming, tool calling, podcast generation
 - **[Translations](translations.md)** - Runtime translation lookup, browser-side IndexedDB caching, and admin translation management
@@ -7365,7 +7365,7 @@ export interface CommunicationEvent {
   [k: string]: any
 }
 
-/** `comms.queryByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.listByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsQueryByUser extends ListOptions {
   userId?: string
   contactId?: string
@@ -7376,7 +7376,7 @@ export interface CommsQueryByUser extends ListOptions {
 export type RecipientId = string
 export interface RecipientWithOutcome { id: string; outcome: string }
 
-/** `comms.queryRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsRecipientIdsQuery extends ListOptions {
   broadcastId?: string
   journeyId?: string
@@ -8715,9 +8715,9 @@ interface FacetValueResponse {
 }
 ```
 
-**FacetQueryRequest** (interface)
+**FacetCountsRequest** (interface)
 ```typescript
-interface FacetQueryRequest {
+interface FacetCountsRequest {
   facetKeys?: string[]
   includeEmpty?: boolean
   includeDeleted?: boolean
@@ -8725,7 +8725,7 @@ interface FacetQueryRequest {
   q?: string
   createdAt?: DateRange
   updatedAt?: DateRange
-  query?: ProductQueryRequest["query"] & {
+  query?: ProductSearchRequest["query"] & {
   facetEquals?: Record<string, JsonValue | JsonValue[]>
   }
 }
@@ -11942,9 +11942,9 @@ interface ProductWriteInput {
 }
 ```
 
-**ProductQueryMeta** (interface)
+**ProductSearchMeta** (interface)
 ```typescript
-interface ProductQueryMeta {
+interface ProductSearchMeta {
   apiVersion?: 'v1'
   mode?: 'canonical-products' | 'legacy-product-compatibility'
   source?: 'postgres' | 'firestore' | 'compatibility-layer'
@@ -13371,14 +13371,6 @@ interface BatchCreateResult {
 ```typescript
 interface LookupTagsRequest {
   tagIds: string[]
-  embed?: string
-}
-```
-
-**LookupTagsQueryRequest** (interface)
-```typescript
-interface LookupTagsQueryRequest {
-  tagIds: string
   embed?: string
 }
 ```
@@ -15454,7 +15446,7 @@ How many times each code of a claim set has been tapped (collection-scoped): cod
 **getTagSummary**(params: { collectionId: string }) → `Promise<ClaimSetTagSummary>`
 The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
 
-**tagQuery**(params: { collectionId: string } & { productId: string }) → `Promise<ClaimSetTagSummary>`
+**getTagSummaryForProduct**(params: { collectionId: string } & { productId: string }) → `Promise<ClaimSetTagSummary>`
 The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some. For a secure set those codes include each tag's key.
 
 **assignClaims**(params: { collectionId: string } & AssignClaimsRequest) → `Promise<AssignClaimsResponse>`
@@ -15633,17 +15625,17 @@ Public: Register SMS method for a contact. POST /public/collection/:collectionId
 **resolveSubscriptions**(params: { collectionId: string } & import("../types/comms") → `void`
 Public: Resolve contacts for a subject with identity hints. POST /public/collection/:collectionId/comm/subscriptions/resolve
 
-**queryByUser**(params: { collectionId: string } & CommsQueryByUser) → `Promise<ListResult<CommunicationEvent>>`
-Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/by-user ```typescript const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 } let page = await comms.queryByUser({ ...query, collectionId }) page.items // CommunicationEvent[] while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor }) ```
+**listByUser**(params: { collectionId: string } & CommsQueryByUser) → `Promise<ListResult<CommunicationEvent>>`
+Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/by-user ```typescript const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 } let page = await comms.listByUser({ ...query, collectionId }) page.items // CommunicationEvent[] while (page.nextCursor) page = await comms.listByUser({ collectionId, ...query, cursor: page.nextCursor }) ```
 
-**queryRecipientIds**(params: { collectionId: string } & CommsRecipientIdsQuery) → `Promise<ListResult<RecipientId>>`
-Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/recipient-ids ```typescript const query = { broadcastId, idField: 'contactId' as const, limit: 500 } let page = await comms.queryRecipientIds({ ...query, collectionId }) page.items // the ids while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor }) ```
+**listRecipientIds**(params: { collectionId: string } & CommsRecipientIdsQuery) → `Promise<ListResult<RecipientId>>`
+Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/recipient-ids ```typescript const query = { broadcastId, idField: 'contactId' as const, limit: 500 } let page = await comms.listRecipientIds({ ...query, collectionId }) page.items // the ids while (page.nextCursor) page = await comms.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor }) ```
 
-**queryRecipientsWithoutInteraction**(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery) → `Promise<ListResult<RecipientId>>`
-Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come back in one answer (`nextCursor` is always null); `limit` is the most it returns. POST /admin/collection/:collectionId/comm/query/recipients/without-interaction ```typescript const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' }) ```
+**listRecipientsWithoutInteraction**(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery) → `Promise<ListResult<RecipientId>>`
+Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come back in one answer (`nextCursor` is always null); `limit` is the most it returns. POST /admin/collection/:collectionId/comm/query/recipients/without-interaction ```typescript const { items: ids } = await comms.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' }) ```
 
-**queryRecipientsWithInteraction**(params: { collectionId: string } & CommsRecipientsWithInteractionQuery) → `Promise<ListResult<RecipientId | RecipientWithOutcome>>`
-Analytics: the recipients of a broadcast or journey who then did an interaction. With `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages. POST /admin/collection/:collectionId/comm/query/recipients/with-interaction ```typescript const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true }) ```
+**listRecipientsWithInteraction**(params: { collectionId: string } & CommsRecipientsWithInteractionQuery) → `Promise<ListResult<RecipientId | RecipientWithOutcome>>`
+Analytics: the recipients of a broadcast or journey who then did an interaction. With `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages. POST /admin/collection/:collectionId/comm/query/recipients/with-interaction ```typescript const { items } = await comms.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true }) ```
 
 **sendTransactional**(params: { collectionId: string } & TransactionalSendRequest) → `Promise<TransactionalSendResult>`
 Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'. POST /admin/collection/:collectionId/comm/send ```typescript const result = await comms.sendTransactional({ collectionId, contactId:  'e4f2a1b0-...', templateId: 'warranty-update', channel:    'preferred', props:      { claimRef: 'CLM-0042', decision: 'approved' }, include:    { productId: 'prod-abc123', appCase: 'c9d1e2f3-...' }, ref:        'warranty-decision-notification', appId:      'warrantyApp', }) if (result.ok) { console.log(`Sent via ${result.channel}`, result.messageId) } else { console.error('Send failed:', result.error) } ```
@@ -15944,8 +15936,8 @@ One facet and its values (admin), a page at a time. The values are in `items`; p
 **removeValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<Deleted &`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**query**(params: { collectionId: string } & FacetQueryRequest) → `Promise<FacetQueryResponse>`
-Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.query`. ```typescript const { items, buckets, meta } = await facets.query({ collectionId: 'coll_123', facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, query: { facetEquals: { brand: 'acme' } }, }) ```
+**counts**(params: { collectionId: string } & FacetCountsRequest) → `Promise<FacetCountsResponse>`
+Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets, meta } = await facets.counts({ collectionId: 'coll_123', facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, query: { facetEquals: { brand: 'acme' } }, }) ```
 
 **namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResponse>`
 The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.namespaces({ collectionId: 'coll_123' }) // items: string[] ```
@@ -15962,8 +15954,8 @@ One facet and its values (public), a page at a time. The values are in `items`; 
 **publicGetValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<FacetValueResponse>`
 One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript const { facet, items, nextCursor } = await facets.publicListValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 }) ```
 
-**publicQuery**(params: { collectionId: string } & FacetQueryRequest) → `Promise<FacetQueryResponse>`
-Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.query`. ```typescript const { items, buckets } = await facets.publicQuery({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' }) ```
+**publicCounts**(params: { collectionId: string } & FacetCountsRequest) → `Promise<FacetCountsResponse>`
+Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets } = await facets.publicCounts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' }) ```
 
 **publicNamespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResponse>`
 The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.publicNamespaces({ collectionId: 'coll_123' }) // items: string[] ```
@@ -16213,8 +16205,8 @@ PUBLIC (the Hub, a site): invoke a connector action — e.g. redeem a reward for
 
 ### interactions
 
-**query**(params: { collectionId: string } & AdminInteractionsQueryRequest) → `Promise<ListResult<InteractionEventRow>>`
-POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's interaction type along with `expand: ['interaction']`. ```typescript const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 } let page = await interactions.query({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] }) while (page.nextCursor) page = await interactions.query({ collectionId: 'coll_123', ...query, cursor: page.nextCursor }) ```
+**listEvents**(params: { collectionId: string } & ListInteractionEventsRequest) → `Promise<ListResult<InteractionEventRow>>`
+POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's interaction type along with `expand: ['interaction']`. ```typescript const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 } let page = await interactions.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] }) while (page.nextCursor) page = await interactions.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor }) ```
 
 **countsByOutcome**(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest) → `Promise<OutcomeCount[]>`
 POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
@@ -16625,8 +16617,8 @@ Add to (or take from) how much of a line has been shipped or received. Atomic, s
 **removeItems**(orderId: string, params: { collectionId: string } & RemoveItemsRequest) → `Promise<RemoveItemsResponse>`
 Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await orders.lineDone(lineId, { collectionId: 'coll_123', orderId, by: 20 }) ```
 
-**query**(params: { collectionId: string } & QueryOrdersRequest) → `Promise<ListResult<Order>>`
-Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.query({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.query({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.query({ collectionId: 'coll_123', query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.query({ collectionId: 'coll_123', query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.query({ collectionId: 'coll_123', query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
+**search**(params: { collectionId: string } & OrderSearchRequest) → `Promise<ListResult<Order>>`
+Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.search({ collectionId: 'coll_123', query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.search({ collectionId: 'coll_123', query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.search({ collectionId: 'coll_123', query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
 **reports**(named: { collectionId: string } & ReportsParams) → `Promise<ReportsResponse>`
 Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc. ```typescript // Get order counts by status const statusReport = await orders.reports({ collectionId: 'coll_123', groupByStatus: true }) console.log(statusReport.ordersByStatus) // { pending: 45, shipped: 123, completed: 789 } // Get comprehensive analytics const fullReport = await orders.reports({ collectionId: 'coll_123', groupByStatus: true, groupByProduct: true, includeItemStats: true, createdAfter: '2026-01-01T00:00:00Z' }) console.log(fullReport.itemStats?.avgItemsPerOrder) // Get top 10 customers by order count const topCustomers = await orders.reports({ collectionId: 'coll_123', groupByCustomer: true, topN: 10 }) ```
@@ -16728,28 +16720,28 @@ Get podcast generation status
 **get**(productId: string, params: { collectionId: string }) → `Promise<Product>`
 
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
 **create**(params: { collectionId: string } & ProductCreateRequest) → `Promise<AdminProduct>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
 **update**(productId: string, params: { collectionId: string } & ProductUpdateRequest) → `Promise<AdminProduct>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
 **remove**(productId: string, params: { collectionId: string }) → `Promise<Deleted>`
-The products in a collection, a page at a time. For searching, filtering and sorting use `products.query`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
+The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**query**(params: { collectionId: string } & ProductQueryRequest) → `Promise<ListResult<Product> &`
-Query products in a collection with search, filtering, sorting, and paging. and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public query (default) const { items, nextCursor, count } = await products.query({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same query with the cursor if (nextCursor) { await products.query({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.query({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, query: { status: ['active'] }, expand: ['facets'], }) // Admin query (authenticated) await products.admin.query({ collectionId, q: 'cabernet' }) ```
+**search**(params: { collectionId: string } & ProductSearchRequest) → `Promise<ListResult<Product> &`
+Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public search (default) const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same search with the cursor if (nextCursor) { await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.search({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, query: { status: ['active'] }, expand: ['facets'], }) // As the business await products.admin.search({ collectionId, q: 'cabernet' }) ```
 
-**standardQuery**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet. It sits beside `products.query`, whose own body is unchanged. POST /admin/collection/:collectionId/products/standard/query Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.standardQuery({ collectionId, where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md). For free text and the product filters visitors use, see `products.search`. POST /admin/collection/:collectionId/products/query Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent. Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.query({ collectionId, where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
 
-**standardQueryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
-What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/standard/query
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
+What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/query
 
 **clone**(productId: string, params: { collectionId: string; data?: Record<string, JsonValue> }) → `Promise<AdminProduct>`
-What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/standard/query
+What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/query
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
@@ -16789,8 +16781,8 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `pr
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
 {@link products.list} through the admin route.
 
-**query**(params: { collectionId: string } & ProductQueryRequest) → `Promise<ListResult<AdminProduct> &`
-{@link products.query} through the admin route.
+**search**(params: { collectionId: string } & ProductSearchRequest) → `Promise<ListResult<AdminProduct> &`
+{@link products.search} through the admin route.
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminAsset>>`
 {@link products.listAssets} through the admin route.
@@ -17262,9 +17254,6 @@ Single tag lookup with optional embedded data (public). `GET /public/collection/
 
 **resolve**(params: { collectionId: string } & LookupTagsRequest) → `Promise<TagLookupResponse>`
 Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' }) ```
-
-**resolveQuery**(named: { collectionId: string } & LookupTagsQueryRequest) → `Promise<TagLookupResponse>`
-Batch tag lookup via GET (public). `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product` the tags found, a page at a time ```typescript const { items, embedded } = await tags.resolveQuery({ collectionId: 'coll_123', tagIds: 'NFC-001,NFC-002', embed:  'product', }) ```
 
 **publicByRef**(named: { collectionId: string } & ReverseTagLookupParams) → `Promise<ByRefResponse>`
 Reverse lookup by ref via GET (public). `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&embed=ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.publicByRef({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) const container = embedded.containers?.[containerId] ```

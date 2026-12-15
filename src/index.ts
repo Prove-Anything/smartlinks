@@ -4,7 +4,7 @@
 export { initializeApi, isInitialized, hasAuthCredentials, configureSdkCache, invalidateCache, getHttpCacheDiagnostics, resetHttpCacheDiagnostics, request, post, put, patch, del, sendCustomProxyMessage, getApiHeaders, getClientHeaders, getApiVersion, getBaseURL, isProxyEnabled, setBearerToken, getBearerToken, setGrantToken, getGrantToken, getAppContext, setAppContext, getAppChannel, setAppChannel } from "./http"
 export * from "./api"
 export * from "./types"
-export { SdkArgumentsError } from "./args"
+export { SdkArgumentsError, SdkRenamedCallError } from "./args"
 // Iframe namespace
 export { iframe } from "./iframe"
 // App context reader (props → hash → search), for pages and containers alike
@@ -157,8 +157,8 @@ export type {
   ProductFacetValue,
   ProductImageUrlInput,
   ProductKey,
-  ProductQueryMeta,
-  ProductQueryRequest,
+  ProductSearchMeta,
+  ProductSearchRequest,
   ProductUpdateRequest,
   Product,
   ProductWriteInput,
@@ -197,8 +197,8 @@ export type {
   FacetListParams,
   FacetListResponse,
   FacetNamespaceListResponse,
-  FacetQueryRequest,
-  FacetQueryResponse,
+  FacetCountsRequest,
+  FacetCountsResponse,
   FacetValue,
   FacetValueDefinition,
   FacetValueGetParams,

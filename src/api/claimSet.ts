@@ -225,8 +225,8 @@ export namespace claimSets {
    * @param collectionId – The collection identifier
    * @param data – The product to look for
    */
-  export async function tagQuery(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary> {
-    checkArgs("claimSets.tagQuery({ collectionId, … })", arguments, false)
+  export async function getTagSummaryForProduct(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary> {
+    checkArgs("claimSets.getTagSummaryForProduct({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     return post<ClaimSetTagSummary>(`${base(collectionId)}/tagQuery`, data);
   }

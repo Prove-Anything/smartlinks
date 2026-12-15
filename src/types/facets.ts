@@ -1,4 +1,4 @@
-import type { JsonValue, ProductQueryRequest } from "./product"
+import type { JsonValue, ProductSearchRequest } from "./product"
 import type { ListResult, ListOptions, DateRange } from "./list"
 
 export interface FacetDefinition {
@@ -90,11 +90,11 @@ export interface FacetValueResponse {
 }
 
 /**
- * Body for `facets.query` / `facets.publicQuery`: which facets to count, and which products to count
- * them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.query`). The answer
+ * Body for `facets.counts` / `facets.publicCounts`: which facets to count, and which products to count
+ * them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`). The answer
  * is always complete, so there is no `limit` or `cursor`.
  */
-export interface FacetQueryRequest {
+export interface FacetCountsRequest {
   facetKeys?: string[]
   includeEmpty?: boolean
   includeDeleted?: boolean
@@ -105,7 +105,7 @@ export interface FacetQueryRequest {
   createdAt?: DateRange
   /** Count only products last updated in this range. */
   updatedAt?: DateRange
-  query?: ProductQueryRequest["query"] & {
+  query?: ProductSearchRequest["query"] & {
     facetEquals?: Record<string, JsonValue | JsonValue[]>
   }
 }
@@ -118,10 +118,10 @@ export interface FacetBucket {
 }
 
 /**
- * What `facets.query` / `facets.publicQuery` return: each facet with its values in `items`
+ * What `facets.counts` / `facets.publicCounts` return: each facet with its values in `items`
  * (`nextCursor` is always null), and the counts in `buckets`.
  */
-export interface FacetQueryResponse extends ListResult<{
+export interface FacetCountsResponse extends ListResult<{
   facet: FacetDefinition
   values: FacetValue[]
 }> {

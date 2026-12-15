@@ -50,12 +50,12 @@ export interface ProductFacetValue {
 export type ProductFacetMap = Record<string, string[]>
 
 /**
- * Body for products.query(): search, sorting, date ranges and filters, with `limit` (default 50) and
+ * Body for products.search(): search, sorting, date ranges and filters, with `limit` (default 50) and
  * `cursor` for paging.
  *
  * @example
  * ```typescript
- * await products.query({
+ * await products.search({
  *   collectionId,
  *   q: 'cabernet',
  *   orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
@@ -66,7 +66,7 @@ export type ProductFacetMap = Record<string, string[]>
  * })
  * ```
  */
-export interface ProductQueryRequest extends ListOptions {
+export interface ProductSearchRequest extends ListOptions {
   /** Search text. */
   q?: string
   /** What to sort by, most important first. */
@@ -166,8 +166,8 @@ export interface ProductWriteInput {
   validCollections?: string[]
 }
 
-/** How a products.query() was run: returned as `meta` beside the list. */
-export interface ProductQueryMeta {
+/** How a products.search() was run: returned as `meta` beside the list. */
+export interface ProductSearchMeta {
   apiVersion?: 'v1'
   mode?: 'canonical-products' | 'legacy-product-compatibility'
   source?: 'postgres' | 'firestore' | 'compatibility-layer'

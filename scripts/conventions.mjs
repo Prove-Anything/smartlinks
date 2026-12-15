@@ -31,6 +31,7 @@ export const RULES = {
   'plural-namespace': { family: 'names', says: 'A namespace of things that are stored is plural (`contacts`, `orders`); a service is singular (`auth`, `i18n`).' },
   'standard-verb': { family: 'verbs', says: 'Reads are `get`, `list`, `query`, `search` or `resolve`; writes `create`, `update`, `upsert`, `set`, `remove`. Not `fetch`, `find`, `lookup`, `load`, `retrieve`, `save`, `put`, `post` or `patch`.' },
   'get-returns-one': { family: 'verbs', says: '`get` returns one thing. Many things come from `list`, `query` or `search`.' },
+  'query-is-standard': { family: 'verbs', says: '`query` is the standard query (`where`, `orderBy`, `groupBy`, …), with `queryFields` beside it. Nothing else has `query` in its name: free text and a resource\'s own filters are `search`, a filtered list is `list…`.' },
   'one-positional': { family: 'arguments', says: 'At most one positional argument, first: the id of the thing the call is about. Everything else is named, in one object.' },
   'no-parent-positional': { family: 'arguments', says: 'A call about no one stored thing (list, create, query, search, resolve, upsert) takes no positional id: `collectionId` and the other parents are named.' },
   'collection-is-a-parent': { family: 'arguments', says: 'Outside `collections`, `collectionId` is never positional: there the collection is where the thing lives, not the thing, so it is named like the other parents.' },
@@ -96,6 +97,9 @@ export function readFunctions(ts, entryFile = ENTRY) {
   return out.sort((a, b) => (a.path < b.path ? -1 : 1))
 }
 
+/** The keys that mark a body as the standard query (docs/standard-query.md). */
+const STANDARD_QUERY = ['where', 'groupBy', 'aggregates']
+
 const lastWord = (name) => (name.match(/[A-Z]?[a-z0-9]+$/) || [name])[0].toLowerCase()
 const verbOf = (fn) => { const f = fn.replace(/^public(?=[A-Z])/, ''); return ((f[0] || '').toLowerCase() + f.slice(1)).match(/^[a-z]+/)?.[0] ?? '' }
 
@@ -123,6 +127,14 @@ export function breachesOf(fns) {
     const verb = verbOf(f.fn)
     if (SYNONYMS.has(verb)) out.push({ rule: 'standard-verb', name: f.path, detail: `leads with \`${verb}\`` })
     if (verb === 'get' && f.returnsMany) out.push({ rule: 'get-returns-one', name: f.path, detail: 'returns many' })
+    // `query` means one thing: the standard query. Told by its body (`where` + `groupBy` + `aggregates`).
+    const standard = f.params.some((p) => p.object && STANDARD_QUERY.every((k) => p.props.has(k)))
+    const bare = f.fn.replace(/^public(?=[A-Z])/, '')
+    const named = bare === 'query' || bare === 'Query'
+    if (named && !standard) out.push({ rule: 'query-is-standard', name: f.path, detail: 'named `query`, but its body is not the standard query' })
+    else if (named && !paths.has(nsOf(f) + '.' + f.fn + 'Fields')) out.push({ rule: 'query-is-standard', name: f.path, detail: 'no `queryFields` beside it' })
+    else if (!named && standard) out.push({ rule: 'query-is-standard', name: f.path, detail: 'the standard query under another name' })
+    else if (!named && /query/i.test(bare) && !(bare === 'queryFields' && paths.has(nsOf(f) + '.query'))) out.push({ rule: 'query-is-standard', name: f.path, detail: '`query` in its name' })
     // Rule B: at most one positional (first, the thing's own id); everything else in one named object.
     const positional = f.params.filter((p) => !p.object)
     const objects = f.params.filter((p) => p.object)

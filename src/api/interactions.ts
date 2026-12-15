@@ -4,7 +4,7 @@ import { request, post, patch, del } from "../http"
 import type {
   // Admin/public analytics
   AdminInteractionsCountsByOutcomeRequest,
-  AdminInteractionsQueryRequest,
+  ListInteractionEventsRequest,
   AdminInteractionsAggregateRequest,
   AdminInteractionsAggregateResponse,
   AppendInteractionBody,
@@ -37,13 +37,13 @@ export namespace interactions {
    * @example
    * ```typescript
    * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
-   * let page = await interactions.query({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
-   * while (page.nextCursor) page = await interactions.query({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
+   * let page = await interactions.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
+   * while (page.nextCursor) page = await interactions.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
    * ```
    */
-  export async function query(params: { collectionId: string } & AdminInteractionsQueryRequest
+  export async function listEvents(params: { collectionId: string } & ListInteractionEventsRequest
   ): Promise<ListResult<InteractionEventRow>> {
-    checkArgs("interactions.query({ collectionId, … })", arguments, false)
+    checkArgs("interactions.listEvents({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/query`
     return post<ListResult<InteractionEventRow>>(path, body)

@@ -94,7 +94,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(read('src/f.ts'), "import { product, products } from '@proveanything/smartlinks'\nexport const a = (c: string) => product.find(c, {})\nexport const b = (c: string) => products.get('1', { collectionId: c })\nexport const all = products\n")
     const gone = work.filter((w) => w.kind === 'removed')
     assert.equal(gone.length, 1)
-    assert.deepEqual([gone[0].name, gone[0].to, gone[0].file, gone[0].line], ['product.find', 'products.query', 'src/f.ts', 2])
+    assert.deepEqual([gone[0].name, gone[0].to, gone[0].file, gone[0].line], ['product.find', 'products.search', 'src/f.ts', 2])
   })
 
   test('renamed types follow their imports, type-only ones included', async () => {
@@ -667,5 +667,130 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     ].join('\n') }, { write: false })
     assert.deepEqual(result.work.filter((w: any) => w.kind === 'untyped').map((w: any) => [w.line, w.name]), [[2, 'products.get'], [3, 'products.get']])
     assert.match(report, /## 7\. Calls the type-check can't see \(2 left\)/)
+  })
+
+  // `query` means one thing (docs/conventions.md). `products.query` was the product search and is the
+  // standard query now: the one name that changed hands, so the script has to know what it has done.
+  const QUERY_APP = [
+    "import { products, order, interactions, facets, comms, claimSet } from '@proveanything/smartlinks'",
+    'export async function f(c: string) {',
+    "  await products.query(c, { query: { search: 'oak' } })",
+    "  await products.query(c, { query: { search: 'oak' } }, true)",
+    "  await products.standardQuery(c, { where: { status: 'active' }, count: true })",
+    '  await products.standardQueryFields(c)',
+    "  await order.query(c, { query: { status: 'paid' } })",
+    "  await interactions.query(c, { interactionId: 'vote' })",
+    "  await facets.query(c, { facetKeys: ['brand'] })",
+    "  await facets.publicQuery(c, { facetKeys: ['brand'] })",
+    "  await comms.queryByUser(c, { userId: 'u1' })",
+    "  await claimSet.tagQuery(c, { productId: 'p1' })",
+    '}',
+    '',
+  ].join('\n')
+  const QUERY_APP_MOVED = [
+    "import { products, orders, interactions, facets, comms, claimSets } from '@proveanything/smartlinks'",
+    'export async function f(c: string) {',
+    "  await products.search({ collectionId: c, query: { search: 'oak' } })",
+    "  await products.admin.search({ collectionId: c, query: { search: 'oak' } })",
+    "  await products.query({ collectionId: c, where: { status: 'active' }, count: true })",
+    '  await products.queryFields({ collectionId: c })',
+    "  await orders.search({ collectionId: c, query: { status: 'paid' } })",
+    "  await interactions.listEvents({ collectionId: c, interactionId: 'vote' })",
+    "  await facets.counts({ collectionId: c, facetKeys: ['brand'] })",
+    "  await facets.publicCounts({ collectionId: c, facetKeys: ['brand'] })",
+    "  await comms.listByUser({ collectionId: c, userId: 'u1' })",
+    "  await claimSets.getTagSummaryForProduct({ collectionId: c, productId: 'p1' })",
+    '}',
+    '',
+  ].join('\n')
+
+  test('query means one thing: an SDK 2 app has its search moved to `search` and its standard query to `query`, once', async () => {
+    const { result } = await run({ 'src/q.ts': QUERY_APP })
+    assert.equal(read('src/q.ts'), QUERY_APP_MOVED)
+    // What it brought the app to is recorded, for the next run.
+    const { ownVersion, upgradeApp, compareVersions, MARKER } = await load
+    assert.equal(JSON.parse(read(MARKER)).sdk, result.marker)
+    assert.ok(compareVersions(result.marker, ownVersion()) >= 0 && compareVersions(result.marker, '3.0.0-alpha.13') >= 0)
+    // Run again: `products.query` is the standard query now and must NOT become `products.search`.
+    const again = upgradeApp({ dir, major: '3', write: true })
+    assert.equal(again.files.length, 0)
+    assert.equal(read('src/q.ts'), QUERY_APP_MOVED)
+    assert.ok(again.skipped > 0)
+    // Even a standard query that passes only paging, which nothing else could tell from the old search.
+    write('src/p.ts', "import { products } from '@proveanything/smartlinks'\nexport const page = (c: string) => products.query({ collectionId: c, limit: 20 })\n")
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.match(read('src/p.ts'), /products\.query\(\{ collectionId: c, limit: 20 \}\)/)
+  })
+
+  test('query means one thing: an app already on an SDK 3 alpha moves its alpha names, and an upgraded standard query is left alone', async () => {
+    const alpha = [
+      "import { products, orders, claimSets } from '@proveanything/smartlinks'",
+      'export async function f(c: string, page: { limit: number }) {',
+      "  await products.query({ collectionId: c, q: 'oak' })",
+      '  await products.query({ collectionId: c, ...page })',
+      "  await products.admin.query({ collectionId: c, q: 'oak' })",
+      "  await products.standardQuery({ collectionId: c, where: { status: 'active' } })",
+      "  await orders.query({ collectionId: c, q: 'paid' })",
+      "  await claimSets.tagQuery({ collectionId: c, productId: 'p1' })",
+      "  await products.adminIf(page.limit > 1).query({ collectionId: c, q: 'oak' })",
+      '}',
+      '',
+    ].join('\n')
+    const moved = [
+      "import { products, orders, claimSets } from '@proveanything/smartlinks'",
+      'export async function f(c: string, page: { limit: number }) {',
+      "  await products.search({ collectionId: c, q: 'oak' })",
+      '  await products.search({ collectionId: c, ...page })',
+      "  await products.admin.search({ collectionId: c, q: 'oak' })",
+      "  await products.query({ collectionId: c, where: { status: 'active' } })",
+      "  await orders.search({ collectionId: c, q: 'paid' })",
+      "  await claimSets.getTagSummaryForProduct({ collectionId: c, productId: 'p1' })",
+      "  await products.adminIf(page.limit > 1).search({ collectionId: c, q: 'oak' })",
+      '}',
+      '',
+    ].join('\n')
+    const { upgradeApp, MARKER } = await load
+    // Its code is at alpha.12 (said with --from, or by the file a run at alpha.12 would have left).
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/q.ts', alpha)
+    write(MARKER, JSON.stringify({ sdk: '3.0.0-alpha.12' }))
+    upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/q.ts'), moved)
+    // The same with --from and no file.
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/q.ts', alpha)
+    upgradeApp({ dir, major: '3', write: true, from: '3.0.0-alpha.12' })
+    assert.equal(read('src/q.ts'), moved)
+    // Its code is already at alpha.13: nothing is renamed, the paging-only standard query included.
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/q.ts', moved)
+    write(MARKER, JSON.stringify({ sdk: '3.0.0-alpha.13' }))
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.equal(read('src/q.ts'), moved)
+  })
+
+  test('query means one thing: with no record of an earlier run, a call that passes the standard query\'s own words keeps its name', async () => {
+    // No .smartlinks-upgrade.json (deleted, or the app was moved by hand). `where`, `select`, `count`,
+    // `groupBy` and `aggregates` are only the standard query's, so these calls are the new owner already.
+    const src = [
+      "import { products } from '@proveanything/smartlinks'",
+      'export async function f(c: string) {',
+      "  await products.query({ collectionId: c, where: { status: 'active' }, limit: 20 })",
+      "  await products.query({ collectionId: c, groupBy: ['status'], aggregates: { n: { count: true } } })",
+      "  await products.query({ collectionId: c, q: 'oak' })",
+      '}',
+      '',
+    ].join('\n')
+    await run({ 'src/q.ts': src })
+    assert.equal(read('src/q.ts'), src.replace("products.query({ collectionId: c, q: 'oak' })", "products.search({ collectionId: c, q: 'oak' })"))
+  })
+
+  test('versions are compared as versions: alpha.9 is before alpha.13, and a release is after its alphas', async () => {
+    const { compareVersions } = await load
+    assert.equal(compareVersions('3.0.0-alpha.9', '3.0.0-alpha.13'), -1)
+    assert.equal(compareVersions('3.0.0-alpha.13', '3.0.0-alpha.13'), 0)
+    assert.equal(compareVersions('3.0.0', '3.0.0-alpha.13'), 1)
+    assert.equal(compareVersions('2.2.43', '3.0.0-alpha.1'), -1)
+    assert.equal(compareVersions('3.1.0', '3.0.9'), 1)
   })
 })

@@ -41,13 +41,13 @@ describe('lists: the calls settled for SDK 3', () => {
 
   test('recipients with and without an interaction go to the routes the API has, with interactionId', async () => {
     replies = [{ items: ['ct1', 'ct2'], nextCursor: null }]
-    const without = await comms.queryRecipientsWithoutInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done' })
+    const without = await comms.listRecipientsWithoutInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/comm/query/recipients/without-interaction'])
     assert.deepEqual(last().body, { broadcastId: 'b1', interactionId: 'survey-done' })
     assert.deepEqual(without.items, ['ct1', 'ct2'])
 
     replies = [{ items: [{ id: 'ct1', outcome: 'yes' }], nextCursor: null }]
-    const withIt = await comms.queryRecipientsWithInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done', includeOutcome: true })
+    const withIt = await comms.listRecipientsWithInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done', includeOutcome: true })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/comm/query/recipients/with-interaction'])
     assert.deepEqual(withIt.items, [{ id: 'ct1', outcome: 'yes' }])
   })

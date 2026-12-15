@@ -25,8 +25,10 @@ const code = (v) => (v ? '`' + String(v).replace(/`/g, '') + '`' : '')
 const rows = (kind) => table.changes.filter((c) => c.kind === kind)
 
 function names() {
-  const renamed = rows('renamed')
-  const removed = rows('removed')
+  // A change marked `alpha` is for an app already on an SDK 3 alpha: its old name was never SDK 2's.
+  const renamed = rows('renamed').filter((c) => !c.alpha)
+  const removed = rows('removed').filter((c) => !c.alpha)
+  const alpha = [...rows('renamed'), ...rows('removed')].filter((c) => c.alpha)
   const out = []
   if (renamed.length) {
     out.push('**Renamed** (the same call under a new name):', '', '| SDK 2 | SDK 3 | Note |', '|---|---|---|')
@@ -36,6 +38,12 @@ function names() {
   if (removed.length) {
     out.push('**Removed** (no like-for-like call):', '', '| SDK 2 | Do this instead |', '|---|---|')
     for (const c of removed) out.push(`| ${code(c.name)} | ${cell([c.to ? 'Use ' + code(c.to) + '.' : '', c.note].filter(Boolean).join(' '))} |`)
+    out.push('')
+  }
+  if (alpha.length) {
+    out.push('**Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):', '',
+      '| SDK 3 alpha | SDK 3 | From | Note |', '|---|---|---|---|')
+    for (const c of alpha) out.push(`| ${code(c.name)} | ${code(c.to)}${c.kind === 'removed' ? ' (by hand)' : ''} | ${cell(c.since)} | ${cell(c.note)} |`)
     out.push('')
   }
   return out

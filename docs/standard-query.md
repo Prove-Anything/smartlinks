@@ -9,14 +9,15 @@ that takes it. Learn it once.
 |---|---|---|
 | Proofs | `proofs.query({ collectionId, …body })` | `POST /admin/collection/:id/proof/query` |
 | Contacts | `contacts.query({ collectionId, ...body })` | `POST /admin/collection/:id/contacts/query` |
-| Products | `products.standardQuery({ collectionId, ...body })` | `POST /admin/collection/:id/products/standard/query` |
+| Products | `products.query({ collectionId, ...body })` | `POST /admin/collection/:id/products/query` |
 | App records | `app.records.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
 
-All are admin calls and read-only. Products also keep `products.query`, whose own body is unchanged;
-`standardQuery` sits beside it.
+All are admin calls and read-only. `query` is this body wherever you see it, and nothing else is
+called `query`. For free text and the product filters visitors use, there is `products.search`
+(public, and `products.admin.search` as the business); orders have `orders.search`.
 
 Each resource says what its query can use: `proofs.queryFields`, `contacts.queryFields`,
-`products.standardQueryFields`, `app.records.queryFields` (a `GET` on the same address). It returns the
+`products.queryFields`, `app.records.queryFields` (a `GET` on the same address). It returns the
 fields, what each can be used for, and the links.
 
 ## The body
@@ -77,7 +78,7 @@ A product's `facets` are filtered by key. Name the facet by its key or its name,
 key or its name, in any letter case. Every facet given must match.
 
 ```typescript
-await products.standardQuery({
+await products.query({
   collectionId,
   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } } },
 })
@@ -191,7 +192,7 @@ that runs for more than 5 seconds is stopped with `QUERY_TOO_SLOW`: narrow `wher
 "How many people own a Breville toaster, and who registered one most recently?"
 
 ```typescript
-const found = await products.standardQuery({
+const found = await products.query({
   collectionId,
   where: { facets: { brand: 'Breville', category: 'Toasters' } }, select: ['id'],
 })

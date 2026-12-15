@@ -27,8 +27,8 @@ export const ROWS_B: Row[] = [
 
   // ── comms.ts ───────────────────────────────────────────────────────────────────────────────────
   { name: 'comms.listMethods', whole: true, call: () => SL.comms.listMethods({ collectionId: C, type: 'email' }) },
-  { name: 'comms.queryByUser', call: (o) => SL.comms.queryByUser({ collectionId: C, contactId: 'ct1', ...o }), opts: { from: DAY, to: END } },
-  { name: 'comms.queryRecipientIds', call: (o) => SL.comms.queryRecipientIds({ collectionId: C, broadcastId: 'b1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.listByUser', call: (o) => SL.comms.listByUser({ collectionId: C, contactId: 'ct1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.listRecipientIds', call: (o) => SL.comms.listRecipientIds({ collectionId: C, broadcastId: 'b1', ...o }), opts: { from: DAY, to: END } },
 
   // ── conditions.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'conditions.list', call: (o) => SL.conditions.list({ ...o, collectionId: C }) },
@@ -43,7 +43,7 @@ export const ROWS_B: Row[] = [
   { name: 'interactions.list', call: (o) => SL.interactions.list({ collectionId: C, appId: 'app1', ...o }) },
   { name: 'interactions.publicList', call: (o) => SL.interactions.publicList({ collectionId: C, appId: 'app1', ...o }) },
   { name: 'interactions.publicMyInteractions', call: (o) => SL.interactions.publicMyInteractions({ collectionId: C, body: { appId: 'app1', ...o } }), opts: { from: DAY, to: END } },
-  { name: 'interactions.query', call: (o) => SL.interactions.query({ collectionId: C, appId: 'app1', ...o }), opts: { orderBy: [{ timestamp: 'desc' }], from: DAY, to: END, expand: ['interaction'] } },
+  { name: 'interactions.listEvents', call: (o) => SL.interactions.listEvents({ collectionId: C, appId: 'app1', ...o }), opts: { orderBy: [{ timestamp: 'desc' }], from: DAY, to: END, expand: ['interaction'] } },
 
   // ── journeys.ts ────────────────────────────────────────────────────────────────────────────────
   { name: 'journeys.list', call: (o) => SL.journeys.list({ collectionId: C, active: true, ...o }) },
@@ -67,8 +67,8 @@ export const ROWS_B: Row[] = [
   { name: 'orders.listTimeline', call: (o) => SL.orders.listTimeline({ collectionId: C, orderId: 'o1', isAdmin: true, ...o }), opts: { from: DAY, to: END } },
   { name: 'orders.list', call: (o) => SL.orders.list({ collectionId: C, status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
   {
-    name: 'orders.query',
-    call: (o) => SL.orders.query({ collectionId: C, query: { status: 'pending' }, ...o }),
+    name: 'orders.search',
+    call: (o) => SL.orders.search({ collectionId: C, query: { status: 'pending' }, ...o }),
     opts: { orderBy: [{ status: 'asc' }, { createdAt: 'desc' }], createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: END }, expand: ['items'] },
   },
 

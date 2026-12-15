@@ -1198,11 +1198,11 @@ Capability ladder for `system.productMode`, low → high.
 type ProductMode = 'simple_redirect' | 'rich_redirect' | 'inform' | 'engage';
 ```
 
-### ProductQueryRequest
-Body for products.query(): search, sorting, date ranges and filters, with `limit` (default 50) and `cursor` for paging.
+### ProductSearchRequest
+Body for products.search(): search, sorting, date ranges and filters, with `limit` (default 50) and `cursor` for paging.
 
 ```ts
-interface ProductQueryRequest extends ListOptions {
+interface ProductSearchRequest extends ListOptions {
     q?: string;
     orderBy?: OrderBy<'id' | 'name' | 'status' | 'category' | 'type' | 'schemaType' | 'sku' | 'gtin' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'groupKey'>;
     createdAt?: DateRange;

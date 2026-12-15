@@ -13,7 +13,6 @@ import type {
   GetTagResponse,
   ListTagsRequest,
   LookupTagsRequest,
-  LookupTagsQueryRequest,
   TagLookupResponse,
   PublicGetTagResponse,
   ByRefRequest,
@@ -343,34 +342,6 @@ export namespace tags {
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup`
     return post<TagLookupResponse>(path, data)
-  }
-
-  /**
-   * Batch tag lookup via GET (public).
-   *
-   * `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product`
-   *
-   * @param collectionId - Collection context
-   * @param params - `tagIds` is comma-separated; `embed` is optional; plus `limit` (default 50) and `cursor`
-   * @returns `{ items: Tag[], nextCursor: string | null, count: number, embedded: TagEmbedded }`:
-   *   the tags found, a page at a time
-   *
-   * @example
-   * ```typescript
-   * const { items, embedded } = await tags.resolveQuery({
-   *   collectionId: 'coll_123',
-   *   tagIds: 'NFC-001,NFC-002',
-   *   embed:  'product',
-   * })
-   * ```
-   */
-  export async function resolveQuery(named: { collectionId: string } & LookupTagsQueryRequest
-  ): Promise<TagLookupResponse> {
-    checkArgs("tags.resolveQuery({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = listQuery({ tagIds: String(params.tagIds), embed: params.embed })
-    const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup${qs}`
-    return request<TagLookupResponse>(path)
   }
 
   /**

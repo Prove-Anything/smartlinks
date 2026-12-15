@@ -133,9 +133,9 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(path(), `${C}/files?origin=fetched`)
     assert.deepEqual(await comms.listMethods({ collectionId: 'c1', type: 'email' }), whole)
     assert.equal(path(), `${P}/comm/methods?type=email`)
-    assert.deepEqual(await comms.queryByUser({ collectionId: 'c1', contactId: 'a', limit: 10 }), whole)
+    assert.deepEqual(await comms.listByUser({ collectionId: 'c1', contactId: 'a', limit: 10 }), whole)
     assert.deepEqual(last().body, { contactId: 'a', limit: 10 })
-    assert.deepEqual(await comms.queryRecipientIds({ collectionId: 'c1', broadcastId: 'b1' }), whole)
+    assert.deepEqual(await comms.listRecipientIds({ collectionId: 'c1', broadcastId: 'b1' }), whole)
   })
 
   test('facets keep what the route says beside the list', async () => {
@@ -147,7 +147,7 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     assert.equal(values.facet.key, 'brand')
     assert.equal(values.items[0].key, 'acme')
     reply = { items: [], nextCursor: null, buckets: [{ facetKey: 'brand', valueKey: 'acme', count: 3 }], meta: { matchedProducts: 3 } }
-    const counted = await facets.query({ collectionId: 'c1', facetKeys: ['brand'] })
+    const counted = await facets.counts({ collectionId: 'c1', facetKeys: ['brand'] })
     assert.equal(counted.buckets[0].count, 3)
     assert.equal(counted.meta?.matchedProducts, 3)
     reply = { items: ['catalog'], nextCursor: null }

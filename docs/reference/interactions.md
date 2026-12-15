@@ -5,8 +5,8 @@
 
 ## Functions
 
-- `interactions.query`: POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body).
-  `query(params: { collectionId: string } & AdminInteractionsQueryRequest): Promise<ListResult<InteractionEventRow>>`
+- `interactions.listEvents`: POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body).
+  `listEvents(params: { collectionId: string } & ListInteractionEventsRequest): Promise<ListResult<InteractionEventRow>>`
   Uses [ListResult](shared-types.md#listresult).
 - `interactions.countsByOutcome`: POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
   `countsByOutcome(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>`
@@ -108,28 +108,6 @@ interface AdminInteractionsCountsByOutcomeRequest {
     limit?: number;
     dedupeLatest?: boolean;
     idField?: IdField;
-}
-```
-
-### AdminInteractionsQueryRequest
-Options for interactions.query(): the filters, the time window (`from` / `to`), plus `limit` and `cursor` to page the list.
-
-```ts
-interface AdminInteractionsQueryRequest extends ListOptions {
-    userId?: string;
-    contactId?: string;
-    appId?: string;
-    interactionId?: string;
-    scope?: string;
-    interactionIds?: string[];
-    broadcastId?: string;
-    outcome?: string | null;
-    from?: string;
-    to?: string;
-    includeDeleted?: boolean;
-    latestPerEventId?: boolean;
-    orderBy?: OrderBy<'timestamp'>;
-    expand?: Array<'interaction'>;
 }
 ```
 
@@ -298,6 +276,28 @@ interface InteractionTypeRecord {
         [key: string]: unknown;
     };
     createdAt: string;
+}
+```
+
+### ListInteractionEventsRequest
+Options for interactions.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and `cursor` to page the list.
+
+```ts
+interface ListInteractionEventsRequest extends ListOptions {
+    userId?: string;
+    contactId?: string;
+    appId?: string;
+    interactionId?: string;
+    scope?: string;
+    interactionIds?: string[];
+    broadcastId?: string;
+    outcome?: string | null;
+    from?: string;
+    to?: string;
+    includeDeleted?: boolean;
+    latestPerEventId?: boolean;
+    orderBy?: OrderBy<'timestamp'>;
+    expand?: Array<'interaction'>;
 }
 ```
 

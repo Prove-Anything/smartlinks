@@ -172,15 +172,6 @@ export interface LookupTagsRequest {
 }
 
 /**
- * Query-string variant of {@link LookupTagsRequest} for GET requests.
- * `tagIds` is a comma-separated string.
- */
-export interface LookupTagsQueryRequest {
-  tagIds: string
-  embed?: string
-}
-
-/**
  * POST body for the collection-scoped public by-ref lookup.
  * `embed` — comma-separated: `'product'`, `'proof'`, `'container'`, `'ref'`
  * The linked tags come back a page at a time: `limit` (default 50) and `cursor`.

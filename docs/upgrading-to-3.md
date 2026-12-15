@@ -100,6 +100,41 @@ Where the new name is already a variable in a file (`const products = await prod
 common), it imports the SDK's under another name: `products as productsApi`. Running it twice changes
 nothing the second time. It never installs, builds, commits or releases.
 
+`--write` records the SDK version it brought the code to in `.smartlinks-upgrade.json`, at the top of
+the app. **Commit that file with the app.** A later SDK 3 release can change a name again, and each
+change in the table says which release it arrived in: the script makes only the changes newer than the
+recorded version. That matters for the one name that changed hands. `products.query` was the product
+search and is the standard query now, so the script can only tell an upgraded call from one still to
+move by knowing what it has already done. For an app moved before this file existed, say where its
+code is once: `npx smartlinks-upgrade --from 3.0.0-alpha.12 --write`.
+
+### `query` means one thing
+
+In SDK 3 a function called `query` is the [standard query](standard-query.md), on every resource that
+has one, and nothing else has the name:
+
+| SDK 2 | SDK 3 | What it is |
+|---|---|---|
+| `products.standardQuery` | `products.query` | the standard query on products (the business only) |
+| `products.query` | `products.search` | free text and the product filters; the same arguments and answer |
+| `order.query` | `orders.search` | free text and the order filters |
+| `interactions.query` | `interactions.listEvents` | a filtered list of events |
+| `facets.query`, `facets.publicQuery` | `facets.counts`, `facets.publicCounts` | counts per facet value |
+| `comms.query…` | `comms.list…` | filtered lists |
+| `claimSet.tagQuery` | `claimSets.getTagSummaryForProduct` | one summary |
+
+The script moves every one of these. Two things stand behind it for `products.query`, the name that
+changed hands:
+
+- **The type-check.** The search's own words (`q`, `query`, `includeDeleted`, and `createdAt` /
+  `updatedAt` as ranges) are not part of the standard query, so a call that was missed does not compile.
+- **The function itself.** Called with any of those words, `products.query` throws `SdkRenamedCallError`
+  before anything is sent, and names `products.search`.
+
+What neither catches: a call through `any` that passes only paging, like
+`products.query({ collectionId, limit: 20 })`. It still returns products, sorted by name unless
+you say otherwise and without `meta`. The script lists calls it cannot type for you to check.
+
 ## Lists
 
 Every function that lists returns a `ListResult<T>`:
@@ -190,7 +225,7 @@ await knowledge.publicSearch(c, { query: 'descale', k: 3 })
 
 // SDK 3
 await app.cases.list(c, appId, { orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z' } })
-await products.query(c, { q: 'oak', updatedAt: { gte: since }, orderBy: [{ name: 'asc' }] })
+await products.search({ collectionId: c, q: 'oak', updatedAt: { gte: since }, orderBy: [{ name: 'asc' }] })
 await order.list(c, { expand: ['items'] })
 await knowledge.publicSearch(c, { q: 'descale', limit: 3 })
 ```
@@ -382,7 +417,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `claimSet.ranges.tags` | `claimSets.ranges.tags` |  |
 | `claimSet.ranges.update` | `claimSets.ranges.update` |  |
 | `claimSet.remove` | `claimSets.remove` |  |
-| `claimSet.tagQuery` | `claimSets.tagQuery` |  |
+| `claimSet.tagQuery` | `claimSets.getTagSummaryForProduct` |  |
 | `claimSet.update` | `claimSets.update` |  |
 | `claimSet.updateClaimData` | `claimSets.updateClaimData` |  |
 | `collection.admin.get` | `collections.admin.get` | The `collection` namespace is `collections` in SDK 3: stored things are plural (docs/conventions.md). |
@@ -457,7 +492,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `order.listItems` | `orders.listItems` |  |
 | `order.listLocationHistory` | `orders.listLocationHistory` |  |
 | `order.listTimeline` | `orders.listTimeline` |  |
-| `order.query` | `orders.query` |  |
+| `order.query` | `orders.search` |  |
 | `order.remove` | `orders.remove` |  |
 | `order.removeItems` | `orders.removeItems` |  |
 | `order.reports` | `orders.reports` |  |
@@ -550,7 +585,6 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `secrets.put` | `secrets.setValue` | Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.) |
 | `tagCodes.lookup` | `tagCodes.resolve` | Turning a code into what it names is `resolve`. |
 | `tags.lookupTags` | `tags.resolve` | Turning a code into what it names is `resolve`. |
-| `tags.lookupTagsQuery` | `tags.resolveQuery` | Turning a code into what it names is `resolve`. |
 | `translations.saveRules` | `translations.setRules` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
 | `variants.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `variants.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
@@ -573,11 +607,25 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `signInHistory.staff` | `signInHistory.listStaff` | It reads many, so it is a `list`. |
 | `signInHistory.platform` | `signInHistory.listForUser` | It reads many, so it is a `list`; one person's. |
 | `integrations.connectorActionOptions` | `integrations.getConnectorActionOptions` | Every call starts with its verb. |
+| `products.query` | `products.search` | `query` is the standard query now (below). The product search keeps its arguments and its answer under `search`. |
+| `products.standardQuery` | `products.query` | The standard query has the name `query` on every resource. |
+| `products.standardQueryFields` | `products.queryFields` |  |
+| `interactions.query` | `interactions.listEvents` | A filtered list of events. |
+| `facets.query` | `facets.counts` | It returns counts per facet value, not rows. |
+| `facets.publicQuery` | `facets.publicCounts` | It returns counts per facet value, not rows. |
+| `comms.queryByUser` | `comms.listByUser` | A filtered list. |
+| `comms.queryRecipientIds` | `comms.listRecipientIds` | A filtered list. |
+| `ProductQueryRequest` | `ProductSearchRequest` |  |
+| `QueryOrdersRequest` | `OrderSearchRequest` |  |
+| `AdminInteractionsQueryRequest` | `ListInteractionEventsRequest` |  |
+| `FacetQueryRequest` | `FacetCountsRequest` |  |
+| `FacetQueryResponse` | `FacetCountsResponse` |  |
 
 **Removed** (no like-for-like call):
 
 | SDK 2 | Do this instead |
 |---|---|
+| `tags.lookupTagsQuery` | Use `tags.resolve`. The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
 | `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `assets.admin.list` returns: the list is `items`. |
 | `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.listTools` returns: the list is `items`. |
@@ -587,8 +635,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
 | `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.list` returns: the list is `items`. |
 | `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.tags` returns: the list is `items`. |
-| `comms.queryRecipientsWithAction` | Use `comms.queryRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
-| `comms.queryRecipientsWithoutAction` | Use `comms.queryRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
+| `comms.queryRecipientsWithAction` | Use `comms.listRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
+| `comms.queryRecipientsWithoutAction` | Use `comms.listRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
 | `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionQuery`. `actionId` is `interactionId`. |
 | `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionQuery`. `actionId` is `interactionId`. |
 | `ContactListResponse` | Use `ListResult<Contact>`. What `contacts.list` returns: the list is `items`. |
@@ -596,14 +644,14 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.listItems` and `containers.publicListItems` return: the list is `items`. |
 | `evaluateCondition` | Use `evaluateConditions`. Takes the field's whole condition list: `evaluateConditions(property.conditions, property.showWhen, values)`. |
 | `FailedRecordList` | Use `ListResult<FailedRecord> & { direction: FlowDirection; }`. What `integrations.listFailed` returns: the list is `items`. |
-| `FindItemsByAttributeParams` | Went with `orders.findItemsByProduct`: see `orders.query`. |
-| `FindItemsByAttributeResponse` | Went with `orders.findItemsByProduct`: see `orders.query`. |
-| `FindOrdersByAttributeParams` | Went with `orders.findOrdersByProduct`: see `orders.query`. |
-| `FindOrdersByAttributeResponse` | Went with `orders.findOrdersByProduct`: see `orders.query`. |
+| `FindItemsByAttributeParams` | Went with `orders.findItemsByProduct`: see `orders.search`. |
+| `FindItemsByAttributeResponse` | Went with `orders.findItemsByProduct`: see `orders.search`. |
+| `FindOrdersByAttributeParams` | Went with `orders.findOrdersByProduct`: see `orders.search`. |
+| `FindOrdersByAttributeResponse` | Went with `orders.findOrdersByProduct`: see `orders.search`. |
 | `FirebaseTimestamp` | Dates are ISO 8601 strings or a Date: `BatchCreateRequest.expiryDate` and `BatchUpdateRequest.expiryDate` are `string \| Date`. |
 | `FlowList` | Use `ListResult<IntegrationFlow>`. What `integrations.listFlows` returns: the list is `items`. |
-| `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.query`. |
-| `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.query`. |
+| `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.search`. |
+| `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.search`. |
 | `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `orders.listItems` returns: the list is `items`. |
 | `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.list` and `interactions.publicList` return: the list is `items`. |
 | `JobsPage` | Use `ListResult<Job>`. What `jobs.list` returns: the list is `items`. |
@@ -617,23 +665,23 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ListTagsResponse` | Use `ListResult<Tag>`. What `tags.list` returns: the list is `items`. |
 | `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `orders.listLocationHistory` returns: the list is `items`. |
 | `LocationSearchResponse` | Use `ListResult<Location>`. What `locations.search` returns: the list is `items`. |
-| `LookupByProductParams` | Went with `orders.findByProduct`: see `orders.query`. |
-| `LookupByProductResponse` | Went with `orders.findByProduct`: see `orders.query`. |
-| `LookupOrdersRequest` | Went with `orders.lookup`: see `orders.query`. |
-| `LookupOrdersResponse` | Went with `orders.lookup`: see `orders.query`. |
+| `LookupByProductParams` | Went with `orders.findByProduct`: see `orders.search`. |
+| `LookupByProductResponse` | Went with `orders.findByProduct`: see `orders.search`. |
+| `LookupOrdersRequest` | Went with `orders.lookup`: see `orders.search`. |
+| `LookupOrdersResponse` | Went with `orders.lookup`: see `orders.search`. |
 | `LoyaltyPaginatedResult` | Use `ListResult<T>`. `loyalty.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.publicListMineHistory` returns `ListResult<LoyaltyTransaction>`. |
 | `LoyaltyPaginationParams` | Use `ListOptions`. `limit` and `cursor`; there is no `offset`. |
-| `order.findByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`. |
-| `order.findItemsByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
-| `order.findOrdersByProduct` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query(collectionId, { query: { productId } })`. |
-| `order.getOrderIdsByAttribute` | Use `orders.query`. The API never had this address, so the call could only fail. Use `orders.query` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
-| `order.lookup` | Use `orders.query`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.query(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
+| `order.findByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId } })`. |
+| `order.findItemsByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
+| `order.findOrdersByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId } })`. |
+| `order.getOrderIdsByAttribute` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
+| `order.lookup` | Use `orders.search`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.search(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
 | `PaymentList` | Use `ListResult<PaymentRecord>`. What `payments.admin.intents` returns: the list is `items`. |
-| `product.find` | Use `products.query`. A different body (type ProductQueryRequest). Returns a list and pages with `limit` + `cursor`. |
-| `product.publicFind` | Use `products.get` when you know the id, `products.query` to search. The server retired this route some time ago. |
-| `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductQueryMeta; }`. What `products.query` returns: the list is `items`. |
+| `product.find` | Use `products.search`. A different body (type ProductSearchRequest). Returns a list and pages with `limit` + `cursor`. |
+| `product.publicFind` | Use `products.get` when you know the id, `products.search` to search. The server retired this route some time ago. |
+| `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductSearchMeta; }`. What `products.search` returns: the list is `items`. |
 | `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.publicList` returns: the list is `items`. |
-| `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.query` returns: the list is `items`. |
+| `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.search` returns: the list is `items`. |
 | `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine(scope, onMessage)`. |
 | `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(scope, name)` or `realtime.onChange(scope, filter, onChange)`. |
 | `RealtimeTokenRequest` | Went with `realtime.getPublicToken`. |
@@ -656,7 +704,20 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AddServiceAccountToCollectionInput` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
 | `ShopSort` | Use `OrderBy<'amount' \| 'createdAt' \| 'name'>`. `shop.products` sorts with the standard `orderBy` (see its `sort` option). |
 | `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
+| `LookupTagsQueryRequest` | Use `LookupTagsRequest`. `tagIds` is a list, not a comma-separated string. |
 | `ConversationPanelPayload` | Use `AdminCardPayload`. One name per thing: a panel function returns an `AdminCardPayload`. |
+
+**Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
+
+| SDK 3 alpha | SDK 3 | From | Note |
+|---|---|---|---|
+| `products.admin.query` | `products.admin.search` | 3.0.0-alpha.13 | The product search as the business. |
+| `orders.query` | `orders.search` | 3.0.0-alpha.13 | Free text and the order filters are a search; `query` is kept for the standard query. |
+| `comms.queryRecipientsWithInteraction` | `comms.listRecipientsWithInteraction` | 3.0.0-alpha.13 | A filtered list. |
+| `comms.queryRecipientsWithoutInteraction` | `comms.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
+| `claimSets.tagQuery` | `claimSets.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |
+| `ProductQueryMeta` | `ProductSearchMeta` | 3.0.0-alpha.13 |  |
+| `tags.resolveQuery` | `tags.resolve` (by hand) | 3.0.0-alpha.13 | The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 
 <!-- upgrade-table:names:end -->
 
@@ -738,7 +799,7 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
 | `collections.getSettings` | `collections.admin.getSettings` |
 | `products.get` | `products.admin.get` |
 | `products.list` | `products.admin.list` |
-| `products.query` | `products.admin.query` |
+| `products.search` | `products.admin.search` |
 | `products.listAssets` | `products.admin.listAssets` |
 | `proofs.get` | `proofs.admin.get` |
 | `forms.get` | `forms.admin.get` |
@@ -809,7 +870,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-714 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+713 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -818,9 +879,9 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `products.create(collectionId, data)` | `products.create({ collectionId, … })` |
 | `products.update(collectionId, productId, data)` | `products.update(productId, { collectionId, … })` |
 | `products.remove(collectionId, productId)` | `products.remove(productId, { collectionId })` |
+| `products.search(collectionId, body)` | `products.search({ collectionId, … })` |
 | `products.query(collectionId, body)` | `products.query({ collectionId, … })` |
-| `products.standardQuery(collectionId, body)` | `products.standardQuery({ collectionId, … })` |
-| `products.standardQueryFields(collectionId)` | `products.standardQueryFields({ collectionId })` |
+| `products.queryFields(collectionId)` | `products.queryFields({ collectionId })` |
 | `products.clone(collectionId, productId, body)` | `products.clone(productId, { collectionId, data })` |
 | `products.listAssets(collectionId, productId, options)` | `products.listAssets({ collectionId, productId, … })` |
 | `products.createClaimWindow(collectionId, productId, body)` | `products.createClaimWindow({ collectionId, productId, data })` |
@@ -832,7 +893,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `products.publicCreateClaim(collectionId, productId, body)` | `products.publicCreateClaim({ collectionId, productId, … })` |
 | `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
 | `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
-| `products.admin.query(collectionId, body)` | `products.admin.query({ collectionId, … })` |
+| `products.admin.search(collectionId, body)` | `products.admin.search({ collectionId, … })` |
 | `products.admin.listAssets(collectionId, productId, options)` | `products.admin.listAssets({ collectionId, productId, … })` |
 | `app.records.create(collectionId, appId, input)` | `app.records.create({ collectionId, appId, … })` |
 | `app.records.query(collectionId, appId, body)` | `app.records.query({ collectionId, appId, … })` |
@@ -947,12 +1008,12 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `facets.getValue(collectionId, facetKey, valueKey, params)` | `facets.getValue(valueKey, { collectionId, facetKey, … })` |
 | `facets.updateValue(collectionId, facetKey, valueKey, data)` | `facets.updateValue(valueKey, { collectionId, facetKey, … })` |
 | `facets.removeValue(collectionId, facetKey, valueKey)` | `facets.removeValue(valueKey, { collectionId, facetKey })` |
-| `facets.query(collectionId, body)` | `facets.query({ collectionId, … })` |
+| `facets.counts(collectionId, body)` | `facets.counts({ collectionId, … })` |
 | `facets.publicList(collectionId, params)` | `facets.publicList({ collectionId, … })` |
 | `facets.publicGet(collectionId, facetKey, params)` | `facets.publicGet(facetKey, { collectionId, … })` |
 | `facets.publicListValues(collectionId, facetKey, options)` | `facets.publicListValues({ collectionId, facetKey, … })` |
 | `facets.publicGetValue(collectionId, facetKey, valueKey)` | `facets.publicGetValue(valueKey, { collectionId, facetKey })` |
-| `facets.publicQuery(collectionId, body)` | `facets.publicQuery({ collectionId, … })` |
+| `facets.publicCounts(collectionId, body)` | `facets.publicCounts({ collectionId, … })` |
 | `batches.get(collectionId, productId, batchId)` | `batches.get(batchId, { collectionId, productId })` |
 | `batches.list(collectionId, productId, options)` | `batches.list({ collectionId, productId, … })` |
 | `batches.create(collectionId, productId, data)` | `batches.create({ collectionId, productId, … })` |
@@ -1145,7 +1206,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `orders.addItems(collectionId, orderId, data)` | `orders.addItems(orderId, { collectionId, … })` |
 | `orders.lineDone(collectionId, orderId, itemId, by)` | `orders.lineDone(itemId, { collectionId, orderId, by })` |
 | `orders.removeItems(collectionId, orderId, data)` | `orders.removeItems(orderId, { collectionId, … })` |
-| `orders.query(collectionId, data)` | `orders.query({ collectionId, … })` |
+| `orders.search(collectionId, data)` | `orders.search({ collectionId, … })` |
 | `orders.getAnalytics(collectionId, orderId)` | `orders.getAnalytics(orderId, { collectionId })` |
 | `orders.listTimeline(collectionId, orderId, params)` | `orders.listTimeline({ collectionId, orderId, … })` |
 | `orders.listLocationHistory(collectionId, orderId, params)` | `orders.listLocationHistory({ collectionId, orderId, … })` |
@@ -1265,10 +1326,10 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `comms.upsertPreferences(collectionId, body)` | `comms.upsertPreferences({ collectionId, … })` |
 | `comms.listMethods(collectionId, query)` | `comms.listMethods({ collectionId, … })` |
 | `comms.resolveSubscriptions(collectionId, body)` | `comms.resolveSubscriptions({ collectionId, … })` |
-| `comms.queryByUser(collectionId, body)` | `comms.queryByUser({ collectionId, … })` |
-| `comms.queryRecipientIds(collectionId, body)` | `comms.queryRecipientIds({ collectionId, … })` |
-| `comms.queryRecipientsWithoutInteraction(collectionId, body)` | `comms.queryRecipientsWithoutInteraction({ collectionId, … })` |
-| `comms.queryRecipientsWithInteraction(collectionId, body)` | `comms.queryRecipientsWithInteraction({ collectionId, … })` |
+| `comms.listByUser(collectionId, body)` | `comms.listByUser({ collectionId, … })` |
+| `comms.listRecipientIds(collectionId, body)` | `comms.listRecipientIds({ collectionId, … })` |
+| `comms.listRecipientsWithoutInteraction(collectionId, body)` | `comms.listRecipientsWithoutInteraction({ collectionId, … })` |
+| `comms.listRecipientsWithInteraction(collectionId, body)` | `comms.listRecipientsWithInteraction({ collectionId, … })` |
 | `comms.logBulkCommunicationEvents(collectionId, body)` | `comms.logBulkCommunicationEvents({ collectionId, … })` |
 | `nfc.resolveTag(tagId)` | `nfc.resolveTag({ tagId })` |
 | `broadcasts.create(collectionId, body)` | `broadcasts.create({ collectionId, … })` |
@@ -1327,7 +1388,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `templates.publicGet(collectionId, templateId)` | `templates.publicGet(templateId, { collectionId })` |
 | `templates.listAllowedGlobal(collectionId, options)` | `templates.listAllowedGlobal({ collectionId, … })` |
 | `templates.render(collectionId, templateId, body)` | `templates.render(templateId, { collectionId, … })` |
-| `interactions.query(collectionId, body)` | `interactions.query({ collectionId, … })` |
+| `interactions.listEvents(collectionId, body)` | `interactions.listEvents({ collectionId, … })` |
 | `interactions.create(collectionId, body)` | `interactions.create({ collectionId, … })` |
 | `interactions.list(collectionId, query)` | `interactions.list({ collectionId, … })` |
 | `interactions.get(collectionId, id)` | `interactions.get(id, { collectionId })` |
@@ -1351,7 +1412,6 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `tags.resolveTag(tagId)` | `tags.resolveTag({ tagId })` |
 | `tags.publicGetByCollection(collectionId, tagId, embed)` | `tags.publicGetByCollection(tagId, { collectionId, embed })` |
 | `tags.resolve(collectionId, data)` | `tags.resolve({ collectionId, … })` |
-| `tags.resolveQuery(collectionId, params)` | `tags.resolveQuery({ collectionId, … })` |
 | `shop.orderBySession(collectionId, sessionId)` | `shop.orderBySession(sessionId, { collectionId })` |
 | `shop.admin.listPrices(collectionId, params)` | `shop.admin.listPrices({ collectionId, … })` |
 | `shop.admin.updatePrice(collectionId, priceId, changes)` | `shop.admin.updatePrice(priceId, { collectionId, … })` |
@@ -1398,7 +1458,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `authKit.schema(collectionId)` | `authKit.schema({ collectionId })` |
 | `authKit.setup(collectionId, body)` | `authKit.setup({ collectionId, … })` |
 | `claimSets.getTagSummary(collectionId)` | `claimSets.getTagSummary({ collectionId })` |
-| `claimSets.tagQuery(collectionId, data)` | `claimSets.tagQuery({ collectionId, … })` |
+| `claimSets.getTagSummaryForProduct(collectionId, data)` | `claimSets.getTagSummaryForProduct({ collectionId, … })` |
 | `claimSets.assignClaims(collectionId, data)` | `claimSets.assignClaims({ collectionId, … })` |
 | `claimSets.updateClaimData(collectionId, data)` | `claimSets.updateClaimData({ collectionId, … })` |
 | `tagCodes.attach(collectionId, params)` | `tagCodes.attach({ collectionId, … })` |
@@ -1550,7 +1610,7 @@ longer have them.
 | `app.records.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
 | `bookings.list` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
 | `bookings.update` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `comms.queryRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.recipients`. |
+| `comms.listRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.recipients`. |
 | `containers.publicList` | `status` | The public list is always the active containers. |
 | `containers.publicList` | `ref` | The public list never filtered by ref. |
 | `facets.list` | `includeValues` | The list never read it, and never needed it: every facet in the list already comes with its `values`. Remove the option. |
@@ -1704,7 +1764,7 @@ Search for these by hand (or let the Forge step do it):
 ## Every list that changed
 
 <!-- upgrade-table:lists:start -->
-170 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
+169 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
@@ -1754,8 +1814,8 @@ Search for these by hand (or let the Forge step do it):
 | `collections.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
 | `collections.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
 | `comms.listMethods` | `{ ok: true, methods: CommMethod[] }` | `ListResult<CommMethod>` | always whole |
-| `comms.queryByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
-| `comms.queryRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
+| `comms.listByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
+| `comms.listRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
 | `conditions.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `conditions.admin.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
@@ -1780,8 +1840,8 @@ Search for these by hand (or let the Forge step do it):
 | `facets.publicList` | `FacetListResponse = { items }` | `ListResult<FacetDefinition>` | always whole |
 | `facets.publicListValues` | `FacetValueListResponse = { facet, items }` | `ListResult<FacetValue> & { facet: FacetDefinition }` | now `limit`, `cursor`; **one page now** |
 | `facets.publicNamespaces` | `FacetNamespaceListResponse = { namespaces: string[] }` | `ListResult<string>` | always whole |
-| `facets.publicQuery` | `FacetQueryResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
-| `facets.query` | `FacetQueryResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
+| `facets.publicCounts` | `FacetCountsResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
+| `facets.counts` | `FacetCountsResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
 | `files.list` | `{ ok: true, files: FileRecord[] }` | `ListResult<FileRecord>` | now `cursor`, `limit` |
 | `forms.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `forms.admin.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
@@ -1798,7 +1858,7 @@ Search for these by hand (or let the Forge step do it):
 | `interactions.list` | `{ items, limit, offset }` | `ListResult<InteractionTypeRecord>` | no `offset`; now `cursor` |
 | `interactions.publicList` | `{ items, limit, offset }` | `ListResult<InteractionTypeRecord>` | no `offset`; now `cursor` |
 | `interactions.publicMyInteractions` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | now `cursor`, `limit` |
-| `interactions.query` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | no `order`, `include`; now `cursor`, `orderBy`, `expand`, `limit` |
+| `interactions.listEvents` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | no `order`, `include`; now `cursor`, `orderBy`, `expand`, `limit` |
 | `jobs.list` | `{ items, limit, offset }` | `ListResult<Job>` | no `offset`; now `cursor` |
 | `journeys.list` | `{ items, limit, offset }` | `ListResult<JourneyRecord>` | no `offset`; now `cursor` |
 | `journeysAnalytics.recipients` | `string[]` | `ListResult<string>` | now `cursor`, `limit` |
@@ -1824,7 +1884,7 @@ Search for these by hand (or let the Forge step do it):
 | `orders.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
 | `orders.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
 | `orders.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `orders.query` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `orders.search` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `partners.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
 | `partners.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
 | `partners.resolveTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
@@ -1834,8 +1894,8 @@ Search for these by hand (or let the Forge step do it):
 | `products.admin.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
 | `products.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.admin.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
-| `products.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `products.admin.query` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductQueryMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `products.search` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductSearchMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `products.admin.search` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductSearchMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `proofs.listForProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
 | `proofs.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
 | `proofs.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
@@ -1858,7 +1918,6 @@ Search for these by hand (or let the Forge step do it):
 | `tags.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
 | `tags.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
 | `tags.resolve` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
-| `tags.resolveQuery` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
 | `tags.publicByRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `tags.publicByRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
 | `templates.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |

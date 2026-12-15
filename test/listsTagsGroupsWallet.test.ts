@@ -71,8 +71,6 @@ describe('lists: segments, service accounts, tags, templates, translations, user
     assert.deepEqual(await tags.resolve({ collectionId: 'c1', tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }), found)
     assert.deepEqual(call(), ['POST', '/public/collection/c1/tags/lookup'])
     assert.deepEqual(last().body, { tagIds: ['NFC-001', 'NFC-002'], embed: 'product' })
-    assert.deepEqual(await tags.resolveQuery({ collectionId: 'c1', tagIds: 'NFC-001,NFC-002', embed: 'product' }), found)
-    assert.deepEqual(call(), ['GET', '/public/collection/c1/tags/lookup?tagIds=NFC-001%2CNFC-002&embed=product'])
 
     const linked = answer({ items: [{ tagId: 'NFC-001' }], nextCursor: null, embedded: { containers: { 'box-1': { ref: 'Box 1' } } } })
     assert.deepEqual(await tags.publicByRef({ collectionId: 'c1', refType: 'container', refId: 'box-1', embed: 'container' }), linked)

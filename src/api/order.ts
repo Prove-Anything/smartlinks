@@ -16,7 +16,7 @@ import {
   AddItemsResponse,
   RemoveItemsRequest,
   RemoveItemsResponse,
-  QueryOrdersRequest,
+  OrderSearchRequest,
   ReportsParams,
   ReportsResponse,
   OrderAnalyticsResponse,
@@ -303,7 +303,7 @@ export namespace orders {
     })
   }
 
-  function validateOrderQuery(data: QueryOrdersRequest): void {
+  function validateOrderQuery(data: OrderSearchRequest): void {
     const query = data.query
     if (!query) return
 
@@ -325,7 +325,7 @@ export namespace orders {
    * @example
    * ```typescript
    * // Find pending orders created in January 2026, newest first
-   * const result = await orders.query({
+   * const result = await orders.search({
    *   collectionId: 'coll_123',
    *   query: { status: 'pending' },
    *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -336,7 +336,7 @@ export namespace orders {
    *
    * // The next page: the same query with the cursor
    * if (result.nextCursor) {
-   *   const next = await orders.query({
+   *   const next = await orders.search({
    *     collectionId: 'coll_123',
    *     query: { status: 'pending' },
    *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -347,7 +347,7 @@ export namespace orders {
    * }
    *
    * // Find orders with specific metadata and item count, with their items
-   * const highPriority = await orders.query({
+   * const highPriority = await orders.search({
    *   collectionId: 'coll_123',
    *   query: {
    *     metadata: { priority: 'high' },
@@ -358,7 +358,7 @@ export namespace orders {
    * })
    *
    * // Find orders containing a specific product batch
-   * const batchOrders = await orders.query({
+   * const batchOrders = await orders.search({
    *   collectionId: 'coll_123',
    *   query: {
    *     productId: 'prod_789',
@@ -368,7 +368,7 @@ export namespace orders {
    * })
    *
    * // Find an order containing one of several specific items
-   * const matched = await orders.query({
+   * const matched = await orders.search({
    *   collectionId: 'coll_123',
    *   query: {
    *     items: [
@@ -380,9 +380,9 @@ export namespace orders {
    * })
    * ```
    */
-  export async function query(params: { collectionId: string } & QueryOrdersRequest
+  export async function search(params: { collectionId: string } & OrderSearchRequest
   ): Promise<ListResult<Order>> {
-    checkArgs("orders.query({ collectionId, … })", arguments, false)
+    checkArgs("orders.search({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     validateOrderQuery(data)
 

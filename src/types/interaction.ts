@@ -5,10 +5,10 @@ import type { ListOptions, OrderBy } from './list'
 
 // Admin analytics inputs (Interactions)
 /**
- * Options for interactions.query(): the filters, the time window (`from` / `to`), plus `limit` and
+ * Options for interactions.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and
  * `cursor` to page the list.
  */
-export interface AdminInteractionsQueryRequest extends ListOptions {
+export interface ListInteractionEventsRequest extends ListOptions {
   userId?: string
   contactId?: string
   appId?: string

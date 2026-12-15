@@ -185,7 +185,7 @@ export interface GetOrderItemsParams extends ListOptions {}
  * Sorting (`orderBy`), the date ranges (`createdAt`, `updatedAt`) and `expand` sit beside `query`,
  * not inside it.
  */
-export interface QueryOrdersRequest extends ListOptions {
+export interface OrderSearchRequest extends ListOptions {
   /**
    * What to sort by, most important first: `createdAt` (the default, newest first), `updatedAt`,
    * `status`, `orderRef`, `customerId` or `itemCount`. Example: `[{ status: 'asc' }, { createdAt: 'desc' }]`.

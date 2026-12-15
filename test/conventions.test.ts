@@ -64,6 +64,19 @@ describe('each rule finds what it is for', () => {
     ], 'verbs'), ['get-returns-one orders.getAll', 'standard-verb orders.fetch', 'standard-verb orders.lookupSN'])
   })
 
+  test('`query` is the standard query and nothing else has the name', async () => {
+    const standard = { name: 'params', object: true, props: ['collectionId', 'where', 'orderBy', 'groupBy', 'aggregates', 'limit'] }
+    const own = { name: 'params', object: true, props: ['collectionId', 'q', 'query', 'limit'] }
+    assert.deepEqual(await rulesOf([
+      fn('proofs.query', [standard], true), fn('proofs.queryFields', [{ name: 'params', object: true, props: ['collectionId'] }]),
+      fn('orders.query', [own], true),                 // its own body
+      fn('contacts.query', [standard], true),          // no queryFields beside it
+      fn('products.standardQuery', [standard], true),  // the standard query under another name
+      fn('comms.queryByUser', [own], true),            // `query` in the name
+      fn('products.search', [own], true),
+    ], 'verbs'), ['query-is-standard comms.queryByUser', 'query-is-standard contacts.query', 'query-is-standard orders.query', 'query-is-standard products.standardQuery'])
+  })
+
   test('one positional argument, the thing\'s own id; everything else named in one object', async () => {
     assert.deepEqual(await rulesOf([
       fn('orders.get', [{ name: 'orderId' }, { name: 'params', object: true, props: ['collectionId'] }]),

@@ -29,7 +29,7 @@ If you know one of these calls, you can guess the rest.
 | `resolve` | turns codes people hold (a tag's id, an NFC uid, a short code, an email) into the things they name | what each names |
 | `list` | reads many, newest first unless asked | `{ items, nextCursor, count? }` |
 | `query` | reads many with the [standard query](standard-query.md) (`where`, `orderBy`, `select`, …) | `{ items, nextCursor, count? }` |
-| `search` | reads many, ranked by how well they match | `{ items, nextCursor, count? }` |
+| `search` | reads many by free text and the resource's own filters, ranked by how well they match | `{ items, nextCursor, count? }` |
 | `create` | makes one | the thing made |
 | `update` | changes the fields given, and only those | the thing as it now is |
 | `upsert` | makes it, or changes it if one with the same key exists | the thing |
@@ -41,6 +41,12 @@ If you know one of these calls, you can guess the rest.
 Not used, because each says the same as one above: `fetch`, `find`, `lookup`, `load`, `retrieve`
 (say `get`, `list`, `query`, `search` or `resolve`), and `save`, `put`, `post`, `patch` (say `create`,
 `update`, `upsert` or `set`). `get` never returns a list.
+
+**`query` means one thing.** A function called `query` takes the standard query body and nothing else,
+and has `queryFields` beside it, which says what that resource's query can use. No other function has
+"query" in its name: free text and a resource's own filters are `search`, a filtered list is `list…`,
+and a call that returns counts or one summary is named for what it returns (`facets.counts`). So an
+agent that has learned the standard query once can use it wherever it sees `query`.
 
 ## Arguments
 

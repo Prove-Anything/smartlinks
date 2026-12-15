@@ -86,7 +86,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(call(), ['GET', '/public/collection/c1/interactions/?cursor=next-1'])
 
     const events = answer({ items: [{ interactionId: 't1', outcome: 'entered' }], nextCursor: null })
-    assert.deepEqual(await interactions.query({ collectionId: 'c1', appId: 'my-app', limit: 500 }), events)
+    assert.deepEqual(await interactions.listEvents({ collectionId: 'c1', appId: 'my-app', limit: 500 }), events)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/interactions/query'])
     assert.deepEqual(last().body, { appId: 'my-app', limit: 500 })
     assert.deepEqual(await interactions.publicMyInteractions({ collectionId: 'c1', body: { appId: 'my-app' } }), events)
@@ -200,7 +200,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     await orders.listItems({ collectionId: 'c1', orderId: 'o1', limit: 100, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
-    assert.deepEqual(await orders.query({ collectionId: 'c1', query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
+    assert.deepEqual(await orders.search({ collectionId: 'c1', query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/query'])
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 
@@ -222,10 +222,10 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/products'])
 
     const found = answer({ items: [{ id: 'p1', name: 'Gin' }], nextCursor: 'next-1', count: 31, meta: { source: 'postgres' } })
-    const got = await products.query({ collectionId: 'c1', q: 'gin', limit: 20, cursor: 'next-0' })
+    const got = await products.search({ collectionId: 'c1', q: 'gin', limit: 20, cursor: 'next-0' })
     assert.deepEqual(got, found)
     assert.equal(got.meta?.source, 'postgres')
-    assert.deepEqual(call(), ['POST', '/public/collection/c1/products/query'])
+    assert.deepEqual(call(), ['POST', '/public/collection/c1/products/search'])
     assert.deepEqual(last().body, { q: 'gin', limit: 20, cursor: 'next-0' })
 
     const assets = answer({ items: [{ id: 'a1', url: 'https://cdn.test/a1.jpg' }], nextCursor: null })

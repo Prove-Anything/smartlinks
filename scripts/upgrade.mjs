@@ -25,6 +25,11 @@
 //   npx smartlinks-upgrade --check pages   # the same for one pass, listing only its places
 //   npx smartlinks-upgrade --report FILE   # also save what is printed as Markdown
 //   npx smartlinks-upgrade [appDir] --json # the plan as JSON (with `passes`)
+//   npx smartlinks-upgrade --from 3.0.0-alpha.12   # the app's code is already at this SDK version
+//
+// --write records the SDK version it brought the app to in .smartlinks-upgrade.json. Keep that file
+// with the app: a change that arrived by that version is not made a second time. --from says the
+// same for one run, for an app moved before the file existed.
 //
 // A place only a person can judge (the first page is all that's wanted; a comparison is right as it
 // is) is settled by a comment on the line above it:   // sl-upgrade: ok <why>
@@ -45,7 +50,7 @@ const flag = (name) => args.includes(name)
 const value = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null }
 // `--check` may be followed by a pass name.
 const checkPass = flag('--check') && PASSES.includes(value('--check')) ? value('--check') : null
-const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--report' && args[i - 1] !== '--to' && !(args[i - 1] === '--check' && a === checkPass))
+const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--report' && args[i - 1] !== '--to' && args[i - 1] !== '--from' && !(args[i - 1] === '--check' && a === checkPass))
 
 if (flag('--help') || flag('-h')) {
   console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'))
@@ -61,7 +66,7 @@ const check = flag('--check')
 
 let left = 0
 try {
-  const result = upgradeApp({ dir, major, write })
+  const result = upgradeApp({ dir, major, write, from: value('--from') })
   left = leftToDo(result, { write, only: checkPass })
   if (flag('--json')) {
     const { table: _t, ...plain } = result

@@ -1,12 +1,12 @@
-import { checkArgs } from "../args"
+import { checkArgs, checkNotSearch } from "../args"
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import { del, post, put, request } from "../http"
 import {
   JsonValue,
   ProductClaimCreateRequestBody,
   ProductCreateRequest,
-  ProductQueryMeta,
-  ProductQueryRequest,
+  ProductSearchMeta,
+  ProductSearchRequest,
   Product,
   AdminProduct,
   ProductUpdateRequest,
@@ -16,6 +16,9 @@ import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
+
+/** The search's own words: none of them is part of the standard query, so one in `products.query` is a call that means the search. */
+const SEARCH_WORDS = ['q', 'query', 'includeDeleted', 'createdAt', 'updatedAt', 'page', 'sort']
 
 export namespace products {
   export async function get(productId: string, params: { collectionId: string }): Promise<Product> {
@@ -32,7 +35,7 @@ export namespace products {
 
   /**
    * The products in a collection, a page at a time. For searching, filtering and sorting use
-   * `products.query`.
+   * `products.search`.
    *
    * @param collectionId - Identifier of the parent collection
    * @param admin - When `true`, targets the `/admin` endpoint; otherwise the `/public` one
@@ -88,7 +91,9 @@ export namespace products {
   }
 
   /**
-   * Query products in a collection with search, filtering, sorting, and paging.
+   * Search products in a collection: free text, the product filters, sorting and paging. Public by
+   * default; `products.admin.search` is the same call as the business.
+   * POST /public/collection/:collectionId/products/search
    *
    * @param collectionId - Identifier of the parent collection
    * @param body - `q` (search text), `orderBy`, `createdAt` / `updatedAt` (date ranges), `expand: ['facets']`
@@ -102,16 +107,16 @@ export namespace products {
    *
    * @example
    * ```typescript
-   * // Public query (default)
-   * const { items, nextCursor, count } = await products.query({ collectionId, q: 'cabernet', limit: 20 })
+   * // Public search (default)
+   * const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 })
    *
-   * // The next page: the same query with the cursor
+   * // The next page: the same search with the cursor
    * if (nextCursor) {
-   *   await products.query({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor })
+   *   await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor })
    * }
    *
    * // Newest first, created this month, active only, with full facet values
-   * await products.query({
+   * await products.search({
    *   collectionId,
    *   orderBy: [{ createdAt: 'desc' }],
    *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
@@ -119,54 +124,59 @@ export namespace products {
    *   expand: ['facets'],
    * })
    *
-   * // Admin query (authenticated)
-   * await products.admin.query({ collectionId, q: 'cabernet' })
+   * // As the business
+   * await products.admin.search({ collectionId, q: 'cabernet' })
    * ```
    */
-  export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<Product> & { meta?: ProductQueryMeta }> {
-    checkArgs("products.query({ collectionId, … })", arguments, false)
+  export async function search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<Product> & { meta?: ProductSearchMeta }> {
+    checkArgs("products.search({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
-    return _query(false, collectionId, body)
+    return _search(false, collectionId, body)
   }
 
-  async function _query(admin: boolean, collectionId: string, body: ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }> {
+  async function _search(admin: boolean, collectionId: string, body: ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
     const base = admin ? '/admin' : '/public'
-    const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/query`
-    return post<ListResult<AdminProduct> & { meta?: ProductQueryMeta }>(path, body)
+    const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/search`
+    return post<ListResult<AdminProduct> & { meta?: ProductSearchMeta }>(path, body)
   }
 
   /**
-   * The standard query on products (admin only): the one query shape every resource is moving to, with
-   * counts, totals and filtering by facet. It sits beside `products.query`, whose own body is unchanged.
-   * POST /admin/collection/:collectionId/products/standard/query
+   * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
+   * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
+   * For free text and the product filters visitors use, see `products.search`.
+   * POST /admin/collection/:collectionId/products/query
+   *
+   * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
+   * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
    *
    * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
    * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
    *
    * ```typescript
-   * await products.standardQuery({
+   * await products.query({
    *   collectionId,
    *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
    *   select: ['id', 'name', 'sku'], count: true,
    * })
    * ```
    */
-  export async function standardQuery(params: { collectionId: string } & StandardQuery
+  export async function query(params: { collectionId: string } & StandardQuery
   ): Promise<QueryResult> {
-    checkArgs("products.standardQuery({ collectionId, … })", arguments, false)
+    checkArgs("products.query({ collectionId, … })", arguments, false)
+    checkNotSearch('products.query', 'products.search', params, SEARCH_WORDS)
     const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/standard/query`
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`
     return post<QueryResult>(path, body)
   }
 
   /**
    * What a products standard query can use: its fields and what each can filter, sort, group or total.
-   * GET /admin/collection/:collectionId/products/standard/query
+   * GET /admin/collection/:collectionId/products/query
    */
-  export async function standardQueryFields(params: { collectionId: string }): Promise<QueryDescription> {
-    checkArgs("products.standardQueryFields({ collectionId })", arguments, false)
+  export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+    checkArgs("products.queryFields({ collectionId })", arguments, false)
     const { collectionId } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/standard/query`
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`
     return request<QueryDescription>(path)
   }
 
@@ -283,11 +293,11 @@ export namespace products {
       return _list(true, collectionId, options)
     }
 
-    /** {@link products.query} through the admin route. */
-    export async function query(params: { collectionId: string } & ProductQueryRequest): Promise<ListResult<AdminProduct> & { meta?: ProductQueryMeta }> {
-      checkArgs("products.admin.query({ collectionId, … })", arguments, false)
+    /** {@link products.search} through the admin route. */
+    export async function search(params: { collectionId: string } & ProductSearchRequest): Promise<ListResult<AdminProduct> & { meta?: ProductSearchMeta }> {
+      checkArgs("products.admin.search({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
-      return _query(true, collectionId, body)
+      return _search(true, collectionId, body)
     }
 
     /** {@link products.listAssets} through the admin route. */

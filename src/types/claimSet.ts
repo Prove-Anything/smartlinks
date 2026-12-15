@@ -182,11 +182,11 @@ export interface ClaimSetSummary {
   productIds?: Record<string, number>
   /** For each key saved on the codes' data: each value seen, and how many codes carry it */
   data?: Record<string, Record<string, number>>
-  /** Only from `tagQuery`: the set's codes assigned to the product asked for */
+  /** Only from `getTagSummaryForProduct`: the set's codes assigned to the product asked for */
   tags?: ClaimSetCode[]
 }
 
-/** `claimSets.getTagSummary` and `claimSets.tagQuery`. */
+/** `claimSets.getTagSummary` and `claimSets.getTagSummaryForProduct`. */
 export interface ClaimSetTagSummary {
   /** The collection's "claimSets" settings group (which sets it uses), or null when it has none */
   claimSets: { id: 'claimSets'; claimSets: Array<{ id: string; [key: string]: any }>; [key: string]: any } | null

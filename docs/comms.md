@@ -602,7 +602,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 ### Query Events by User / Contact
 
 ```typescript
-const { items: events } = await comms.queryByUser({
+const { items: events } = await comms.listByUser({
   collectionId: 'collectionId',
   userId: 'user_123',
   limit:  100
@@ -612,7 +612,7 @@ const { items: events } = await comms.queryByUser({
 ### Recipient IDs for a Source
 
 ```typescript
-const { items: ids } = await comms.queryRecipientIds({
+const { items: ids } = await comms.listRecipientIds({
   collectionId: 'collectionId',
   broadcastId: 'br_456'
 })
@@ -621,7 +621,7 @@ const { items: ids } = await comms.queryRecipientIds({
 ### Recipients Without an Interaction
 
 ```typescript
-const { items: didNot } = await comms.queryRecipientsWithoutInteraction({
+const { items: didNot } = await comms.listRecipientsWithoutInteraction({
   collectionId: 'collectionId',
   broadcastId:   'br_456',
   interactionId: 'survey-done'
@@ -631,7 +631,7 @@ const { items: didNot } = await comms.queryRecipientsWithoutInteraction({
 ### Recipients With an Interaction
 
 ```typescript
-const { items: did } = await comms.queryRecipientsWithInteraction({
+const { items: did } = await comms.listRecipientsWithInteraction({
   collectionId: 'collectionId',
   broadcastId:    'br_456',
   interactionId:  'survey-done',

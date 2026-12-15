@@ -29,8 +29,8 @@ Facet management and aggregation endpoints.
 - `facets.removeValue`
   `removeValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<Deleted & { facetKey: string }>`
   Uses [Deleted](shared-types.md#deleted).
-- `facets.query`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`.
-  `query(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
+- `facets.counts`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`.
+  `counts(params: { collectionId: string } & FacetCountsRequest): Promise<FacetCountsResponse>`
 - `facets.namespaces`: The facet namespaces in use (admin).
   `namespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
 - `facets.publicList`: The collection's facets (public).
@@ -42,8 +42,8 @@ Facet management and aggregation endpoints.
   Uses [ListOptions](shared-types.md#listoptions).
 - `facets.publicGetValue`
   `publicGetValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<FacetValueResponse>`
-- `facets.publicQuery`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`.
-  `publicQuery(params: { collectionId: string } & FacetQueryRequest): Promise<FacetQueryResponse>`
+- `facets.publicCounts`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`.
+  `publicCounts(params: { collectionId: string } & FacetCountsRequest): Promise<FacetCountsResponse>`
 - `facets.publicNamespaces`: The facet namespaces in use (public).
   `publicNamespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
 
@@ -57,6 +57,40 @@ interface FacetBucket {
     valueKey: string;
     name?: string;
     count: number;
+}
+```
+
+### FacetCountsRequest
+Body for `facets.counts` / `facets.publicCounts`: which facets to count, and which products to count them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`).
+
+```ts
+interface FacetCountsRequest {
+    facetKeys?: string[];
+    includeEmpty?: boolean;
+    includeDeleted?: boolean;
+    namespace?: string | null;
+    q?: string;
+    createdAt?: DateRange;
+    updatedAt?: DateRange;
+    query?: ProductSearchRequest["query"] & {
+        facetEquals?: Record<string, JsonValue | JsonValue[]>;
+    };
+}
+```
+
+### FacetCountsResponse
+What `facets.counts` / `facets.publicCounts` return: each facet with its values in `items` (`nextCursor` is always null), and the counts in `buckets`.
+
+```ts
+interface FacetCountsResponse extends ListResult<{
+    facet: FacetDefinition;
+    values: FacetValue[];
+}> {
+    buckets: FacetBucket[];
+    meta?: {
+        source?: "postgres";
+        matchedProducts?: number;
+    };
 }
 ```
 
@@ -135,40 +169,6 @@ What `facets.namespaces` / `facets.publicNamespaces` return: the namespace names
 
 ```ts
 type FacetNamespaceListResponse = ListResult<string>;
-```
-
-### FacetQueryRequest
-Body for `facets.query` / `facets.publicQuery`: which facets to count, and which products to count them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.query`).
-
-```ts
-interface FacetQueryRequest {
-    facetKeys?: string[];
-    includeEmpty?: boolean;
-    includeDeleted?: boolean;
-    namespace?: string | null;
-    q?: string;
-    createdAt?: DateRange;
-    updatedAt?: DateRange;
-    query?: ProductQueryRequest["query"] & {
-        facetEquals?: Record<string, JsonValue | JsonValue[]>;
-    };
-}
-```
-
-### FacetQueryResponse
-What `facets.query` / `facets.publicQuery` return: each facet with its values in `items` (`nextCursor` is always null), and the counts in `buckets`.
-
-```ts
-interface FacetQueryResponse extends ListResult<{
-    facet: FacetDefinition;
-    values: FacetValue[];
-}> {
-    buckets: FacetBucket[];
-    meta?: {
-        source?: "postgres";
-        matchedProducts?: number;
-    };
-}
 ```
 
 ### FacetValue

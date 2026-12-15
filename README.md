@@ -88,8 +88,8 @@ import { products } from '@proveanything/smartlinks'
 
 await products.get(productId, { collectionId })
 const { items } = await products.list({ collectionId })
-await products.query({ collectionId, q: 'cabernet' }) // public
-await products.admin.query({ collectionId, q: 'cabernet' }) // admin
+await products.search({ collectionId, q: 'cabernet' }) // public
+await products.admin.search({ collectionId, q: 'cabernet' }) // admin
 ```
 
 **AI-powered assistant or setup flow**

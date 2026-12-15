@@ -28,8 +28,8 @@ Order Management API Group scanned tags, proofs, or serial numbers into orders w
   `lineDone(itemId: string, params: { collectionId: string; orderId: string; by: number }): Promise<OrderItem>`
 - `orders.removeItems`
   `removeItems(orderId: string, params: { collectionId: string } & RemoveItemsRequest): Promise<RemoveItemsResponse>`
-- `orders.query`: Advanced query for orders with order-level and item-level filtering.
-  `query(params: { collectionId: string } & QueryOrdersRequest): Promise<ListResult<Order>>`
+- `orders.search`: Advanced query for orders with order-level and item-level filtering.
+  `search(params: { collectionId: string } & OrderSearchRequest): Promise<ListResult<Order>>`
   Uses [ListResult](shared-types.md#listresult).
 - `orders.reports`: Get reports and aggregations for orders.
   `reports(named: { collectionId: string } & ReportsParams): Promise<ReportsResponse>`
@@ -334,24 +334,11 @@ interface OrderQuantityLineInput {
 }
 ```
 
-### OrderSummary
-Summary of order details (included with items when requested).
-
-```ts
-interface OrderSummary {
-    id: string;
-    orderRef?: string;
-    status: string;
-    customerId?: string;
-    createdAt: string;
-}
-```
-
-### QueryOrdersRequest
+### OrderSearchRequest
 Request for advanced order querying.
 
 ```ts
-interface QueryOrdersRequest extends ListOptions {
+interface OrderSearchRequest extends ListOptions {
     orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'status' | 'orderRef' | 'customerId' | 'itemCount'>;
     createdAt?: DateRange;
     updatedAt?: DateRange;
@@ -375,6 +362,19 @@ interface QueryOrdersRequest extends ListOptions {
         }>;
         metadata?: Record<string, any>;
     };
+}
+```
+
+### OrderSummary
+Summary of order details (included with items when requested).
+
+```ts
+interface OrderSummary {
+    id: string;
+    orderRef?: string;
+    status: string;
+    customerId?: string;
+    createdAt: string;
 }
 ```
 

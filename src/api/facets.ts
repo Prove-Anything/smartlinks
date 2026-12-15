@@ -7,8 +7,8 @@ import type {
   FacetListParams,
   FacetListResponse,
   FacetNamespaceListResponse,
-  FacetQueryRequest,
-  FacetQueryResponse,
+  FacetCountsRequest,
+  FacetCountsResponse,
   FacetValueGetParams,
   FacetValueListParams,
   FacetValueListResponse,
@@ -158,11 +158,11 @@ export namespace facets {
    * `cursor` and `nextCursor` is always null.
    *
    * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-   * filters in `query`, the same as `products.query`.
+   * filters in `query`, the same as `products.search`.
    *
    * @example
    * ```typescript
-   * const { items, buckets, meta } = await facets.query({
+   * const { items, buckets, meta } = await facets.counts({
    *   collectionId: 'coll_123',
    *   facetKeys: ['brand', 'material'],
    *   q: 'oak',
@@ -171,12 +171,12 @@ export namespace facets {
    * })
    * ```
    */
-  export async function query(params: { collectionId: string } & FacetQueryRequest
-  ): Promise<FacetQueryResponse> {
-    checkArgs("facets.query({ collectionId, … })", arguments, false)
+  export async function counts(params: { collectionId: string } & FacetCountsRequest
+  ): Promise<FacetCountsResponse> {
+    checkArgs("facets.counts({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`
-    return post<FacetQueryResponse>(path, body)
+    return post<FacetCountsResponse>(path, body)
   }
 
   /**
@@ -254,19 +254,19 @@ export namespace facets {
    * `cursor` and `nextCursor` is always null.
    *
    * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-   * filters in `query`, the same as `products.query`.
+   * filters in `query`, the same as `products.search`.
    *
    * @example
    * ```typescript
-   * const { items, buckets } = await facets.publicQuery({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
+   * const { items, buckets } = await facets.publicCounts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
    * ```
    */
-  export async function publicQuery(params: { collectionId: string } & FacetQueryRequest
-  ): Promise<FacetQueryResponse> {
-    checkArgs("facets.publicQuery({ collectionId, … })", arguments, false)
+  export async function publicCounts(params: { collectionId: string } & FacetCountsRequest
+  ): Promise<FacetCountsResponse> {
+    checkArgs("facets.publicCounts({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`
-    return post<FacetQueryResponse>(path, body)
+    return post<FacetCountsResponse>(path, body)
   }
 
   /**

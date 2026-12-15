@@ -38,8 +38,8 @@ export const ROWS_D: Row[] = [
   { name: 'facets.publicList', whole: true, call: () => SL.facets.publicList({ collectionId: C, namespace: 'catalog' }) },
   { name: 'facets.publicListValues', call: (o) => SL.facets.publicListValues({ ...o, collectionId: C, facetKey: 'brand' }) },
   { name: 'facets.publicNamespaces', whole: true, call: () => SL.facets.publicNamespaces({ collectionId: C }) },
-  { name: 'facets.publicQuery', whole: true, call: () => SL.facets.publicQuery({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
-  { name: 'facets.query', whole: true, call: () => SL.facets.query({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.publicCounts', whole: true, call: () => SL.facets.publicCounts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.counts', whole: true, call: () => SL.facets.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
 
   // ── lots.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'lots.list', call: (o) => SL.lots.list({ collectionId: C, status: 'open', productId: 'p1', includeDeleted: true, ...o }), opts: { q: 'jo' } },
@@ -56,13 +56,13 @@ export const ROWS_D: Row[] = [
   { name: 'products.admin.listAssets', call: (o) => SL.products.admin.listAssets({ ...o, collectionId: C, productId: 'p1' }) },
   { name: 'products.listAssets', call: (o) => SL.products.listAssets({ ...o, collectionId: C, productId: 'p1' }) },
   {
-    name: 'products.admin.query',
-    call: (o) => SL.products.admin.query({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
+    name: 'products.admin.search',
+    call: (o) => SL.products.admin.search({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
   {
-    name: 'products.query',
-    call: (o) => SL.products.query({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
+    name: 'products.search',
+    call: (o) => SL.products.search({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
 
@@ -82,7 +82,6 @@ export const ROWS_D: Row[] = [
   { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }) },
   { name: 'tags.list', call: (o) => SL.tags.list({ collectionId: C, productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
   { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve({ collectionId: C, tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
-  { name: 'tags.resolveQuery', whole: true, call: () => SL.tags.resolveQuery({ collectionId: C, tagIds: 'NFC-001,NFC-002', embed: 'product' }) },
   { name: 'tags.publicByRef', call: (o) => SL.tags.publicByRef({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
   { name: 'tags.publicByRefPost', call: (o) => SL.tags.publicByRefPost({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
 ]

@@ -252,14 +252,14 @@ export namespace comms {
    * @example
    * ```typescript
    * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-   * let page = await comms.queryByUser({ ...query, collectionId })
+   * let page = await comms.listByUser({ ...query, collectionId })
    * page.items // CommunicationEvent[]
-   * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await comms.listByUser({ collectionId, ...query, cursor: page.nextCursor })
    * ```
    */
-  export async function queryByUser(params: { collectionId: string } & CommsQueryByUser
+  export async function listByUser(params: { collectionId: string } & CommsQueryByUser
   ): Promise<ListResult<CommunicationEvent>> {
-    checkArgs("comms.queryByUser({ collectionId, … })", arguments, false)
+    checkArgs("comms.listByUser({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`
     return post<ListResult<CommunicationEvent>>(path, body)
@@ -273,14 +273,14 @@ export namespace comms {
    * @example
    * ```typescript
    * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-   * let page = await comms.queryRecipientIds({ ...query, collectionId })
+   * let page = await comms.listRecipientIds({ ...query, collectionId })
    * page.items // the ids
-   * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
+   * while (page.nextCursor) page = await comms.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
    * ```
    */
-  export async function queryRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery
+  export async function listRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery
   ): Promise<ListResult<RecipientId>> {
-    checkArgs("comms.queryRecipientIds({ collectionId, … })", arguments, false)
+    checkArgs("comms.listRecipientIds({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`
     return post<ListResult<RecipientId>>(path, body)
@@ -293,12 +293,12 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
+   * const { items: ids } = await comms.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
    * ```
    */
-  export async function queryRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery
+  export async function listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery
   ): Promise<ListResult<RecipientId>> {
-    checkArgs("comms.queryRecipientsWithoutInteraction({ collectionId, … })", arguments, false)
+    checkArgs("comms.listRecipientsWithoutInteraction({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`
     return post<ListResult<RecipientId>>(path, body)
@@ -311,12 +311,12 @@ export namespace comms {
    *
    * @example
    * ```typescript
-   * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
+   * const { items } = await comms.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
    * ```
    */
-  export async function queryRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery
+  export async function listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery
   ): Promise<ListResult<RecipientId | RecipientWithOutcome>> {
-    checkArgs("comms.queryRecipientsWithInteraction({ collectionId, … })", arguments, false)
+    checkArgs("comms.listRecipientsWithInteraction({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`
     return post<ListResult<RecipientId | RecipientWithOutcome>>(path, body)

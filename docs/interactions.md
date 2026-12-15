@@ -243,7 +243,7 @@ const results = await SL.interactions.publicCountsByOutcome(
 Flexible admin query for raw interaction events:
 
 ```typescript
-const { items: events } = await SL.interactions.query({
+const { items: events } = await SL.interactions.listEvents({
   collectionId,
   appId: 'my-app',
   interactionId: interactionIds.vote,
@@ -520,7 +520,7 @@ import type {
   CreateInteractionTypeBody,      // Body for create() — the server mints the id
   EnsureInteractionTypeInput,     // Input for ensureType() — { appId, key, permissions?, display?, data? }
   UpdateInteractionTypeBody,      // Body for update()
-  AdminInteractionsQueryRequest,  // query() filter options
+  ListInteractionEventsRequest,  // query() filter options
   AdminInteractionsCountsByOutcomeRequest,
   PublicInteractionsCountsByOutcomeRequest,
   PublicInteractionsByUserRequest,

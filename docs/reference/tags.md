@@ -30,8 +30,6 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
   `publicGetByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResponse>`
 - `tags.resolve`: Batch tag lookup via POST (public).
   `resolve(params: { collectionId: string } & LookupTagsRequest): Promise<TagLookupResponse>`
-- `tags.resolveQuery`: Batch tag lookup via GET (public).
-  `resolveQuery(named: { collectionId: string } & LookupTagsQueryRequest): Promise<TagLookupResponse>`
 - `tags.publicByRef`: Reverse lookup by ref via GET (public).
   `publicByRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ByRefResponse>`
 - `tags.publicByRefPost`: Reverse lookup by ref via POST (public).
@@ -144,16 +142,6 @@ interface ListTagsRequest extends ListOptions {
     batchId?: string;
     refType?: string;
     refId?: string;
-}
-```
-
-### LookupTagsQueryRequest
-Query-string variant of {@link LookupTagsRequest} for GET requests.
-
-```ts
-interface LookupTagsQueryRequest {
-    tagIds: string;
-    embed?: string;
 }
 ```
 

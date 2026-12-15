@@ -33,8 +33,8 @@
   `getReport(claimSetId: string, params: { collectionId: string }): Promise<ClaimSetReport>`
 - `claimSets.getTagSummary`: The claim sets a collection uses, and for each how many of its codes are assigned here and to what.
   `getTagSummary(params: { collectionId: string }): Promise<ClaimSetTagSummary>`
-- `claimSets.tagQuery`: The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some.
-  `tagQuery(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary>`
+- `claimSets.getTagSummaryForProduct`: The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some.
+  `getTagSummaryForProduct(params: { collectionId: string } & { productId: string }): Promise<ClaimSetTagSummary>`
 - `claimSets.assignClaims`: Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a run of them (`start` to `end`).
   `assignClaims(params: { collectionId: string } & AssignClaimsRequest): Promise<AssignClaimsResponse>`
 - `claimSets.updateClaimData`: Save values on codes (collection-scoped).
@@ -300,7 +300,7 @@ interface ClaimSetSummary {
 ```
 
 ### ClaimSetTagSummary
-`claimSets.getTagSummary` and `claimSets.tagQuery`.
+`claimSets.getTagSummary` and `claimSets.getTagSummaryForProduct`.
 
 ```ts
 interface ClaimSetTagSummary {
