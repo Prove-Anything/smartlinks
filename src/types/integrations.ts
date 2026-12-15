@@ -308,7 +308,70 @@ export interface InstalledConnector {
   secrets: Record<string, { set: boolean; hint?: string | null }>
   /** For a connector that signs in with OAuth: which app signs people in. Absent otherwise. */
   oauthApp?: ConnectorOAuthApp
+  /**
+   * Present on a connector ADDED from the integration library (appId `lib.<slug>`) rather than
+   * installed as an app. Its actions run a pinned, ready-made integration. In `listConnectors` its
+   * actions come without their form `fields`; `getConnector` has them.
+   */
+  library?: LibraryConnectorInfo
 }
+
+/** How a library integration signs in: through the connected account, an API key, a login, or a short form. */
+export type LibrarySignIn = 'oauth2' | 'key' | 'login' | 'form' | 'none'
+
+export interface LibraryConnectorInfo {
+  slug: string
+  /** The pinned version of the integration. */
+  version: string
+  signIn: LibrarySignIn
+  logoUrl: string | null
+  categories: string[]
+}
+
+/** One integration on offer in the library (`listLibrary`). */
+export interface LibraryPiece {
+  /** The connector id it gets once added: `lib.<slug>`. */
+  id: string
+  slug: string
+  name: string
+  description: string | null
+  logoUrl: string | null
+  categories: string[]
+  signIn: LibrarySignIn
+  /** How many actions and triggers it has. */
+  actions: number
+  triggers: number
+  version: string
+  /** Whether this collection has added it. */
+  added: boolean
+}
+
+/**
+ * A form field of a library integration's action (in `connector.actions[].fields` from `getConnector`).
+ * `dynamic` fields are built from the connected account: ask `connectorActionOptions` for a `choice` /
+ * `choices` field's options or a `fields` field's fields, passing the values the form holds so far
+ * (`refreshers` names the fields whose change means asking again).
+ */
+export interface LibraryActionField {
+  name: string
+  type: 'text' | 'longText' | 'number' | 'boolean' | 'date' | 'choice' | 'choices' | 'fields' | 'object' | 'list' | 'file' | 'note' | 'secret'
+  title: string
+  description?: string
+  required?: boolean
+  default?: unknown
+  options?: Array<{ label: string; value: unknown }>
+  dynamic?: boolean
+  refreshers?: string[]
+  /** For a `list`: the fields of each item. */
+  items?: LibraryActionField[]
+  /** For a `note`: text to show above the form. */
+  text?: string
+}
+
+/** `connectorActionOptions`: options for a choice field, or the fields of a `fields` field. */
+export type LibraryFieldOptions =
+  | { options: Array<{ label: string; value: unknown }>; disabled?: boolean; placeholder?: string }
+  | { fields: LibraryActionField[] }
 
 /**
  * Which OAuth app signs people in to a connector's provider. A provider only issues sign-ins to an app

@@ -10,17 +10,40 @@
 - `shop.config`: What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
   `config(params: { collectionId: string }): Promise<ShopPublicConfig>`
 - `shop.products`: What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account).
-  `products(named: { collectionId: string } & (ListOptions & { productIds?: string[] })): Promise<ListResult<ShopProduct> & { currency: string }>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  `products(named: { collectionId: string } & ShopProductsParams): Promise<ShopProductList>`
+- `shop.product`: A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock).
+  `product(productId: string, params: { collectionId: string }): Promise<ShopProductPage>`
+- `shop.notifyWhenBack`: "Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`).
+  `notifyWhenBack(productId: string, params: { collectionId: string; variantId?: string | null; email?: string; pageUrl?: string }): Promise<ShopNotifyResult>`
 - `shop.checkout`: Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page.
   `checkout(params: { collectionId: string } & ShopCheckoutInput): Promise<ShopCheckoutResult>`
+- `shop.checkDiscount`: The basket's "Apply": what a discount code takes off this basket, before paying.
+  `checkDiscount(params: { collectionId: string; code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }): Promise<ShopDiscountQuote>`
 - `shop.orderBySession`: The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL.
   `orderBySession(sessionId: string, params: { collectionId: string }): Promise<ShopBuyerOrder>`
+- `shop.resolveOrder`: A guest's way back to their order: its number (as in their email) and the email they bought with.
+  `resolveOrder(params: { collectionId: string; reference: string; email: string }): Promise<{ orderId: string; key: string }>`
+- `shop.restoreBasket`: What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device.
+  `restoreBasket(orderId: string, params: { collectionId: string; key: string }): Promise<ShopRestoredBasket>`
+- `shop.shippingCharge`: What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity).
+  `shippingCharge(rate: ShopShippingRate, parcel: { items: number; weight: number }): number | null`
+- `shop.getOrder`: The order's own page, for its buyer: the order with its downloads, and what they can ask for (`aftercare`).
+  `getOrder(orderId: string, params: { collectionId: string; key?: string }): Promise<ShopBuyerOrder>`
+- `shop.requestChange`: Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window).
+  `requestChange(orderId: string, params: { collectionId: string } & ShopOrderRequestInput): Promise<{ asked: true; already?: true; order: ShopBuyerOrder }>`
+- `shop.getReceipt`: The order's receipt: a VAT receipt (each line's VAT, the seller's VAT number) when the seller is VAT-registered, numbered in the shop's own sequence.
+  `getReceipt(orderId: string, params: { collectionId: string; key?: string }): Promise<ShopReceipt>`
+- `shop.setReceiptDetails`: A business buyer's name, address and VAT number on the receipt, for a full VAT invoice.
+  `setReceiptDetails(orderId: string, params: { collectionId: string } & ShopReceiptDetailsInput): Promise<ShopReceipt>`
 - `shop.myOrders`: The signed-in buyer's orders, newest first, with their download links, a page at a time.
   `myOrders(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopBuyerOrder>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.formatMoney`: Format minor units as money, in the page's language unless `locale` says otherwise: `formatMoney(1299, 'EUR')` → "€12.99" in English, "12,99 €" in German.
   `formatMoney(amount: number, currency: string, locale?: string): string`
+- `shop.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `shop.adminIf(isAdmin).getOrder(…)`.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof shop`
+  `adminIf(isAdmin: boolean): typeof admin | typeof shop`
 
 ### shop.admin
 
@@ -42,6 +65,25 @@
 - `shop.admin.removePrice`: Take it off sale for good (or set `active: false` to pause).
   `removePrice(priceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
+- `shop.admin.listDiscounts`: Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`).
+  `listDiscounts(named: { collectionId: string } & ShopDiscountListParams): Promise<ListResult<ShopDiscountCode>>`
+  Uses [ListResult](shared-types.md#listresult).
+- `shop.admin.getDiscount`
+  `getDiscount(discountId: string, params: { collectionId: string }): Promise<ShopDiscountCode>`
+- `shop.admin.createDiscount`: Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with an optional minimum spend, dates, use limit, once per customer, and products it is limited to.
+  `createDiscount(params: { collectionId: string } & ShopDiscountCodeInput): Promise<ShopDiscountCode>`
+- `shop.admin.updateDiscount`: Change a code; `{ active: false }` switches it off at once.
+  `updateDiscount(discountId: string, params: { collectionId: string } & ShopDiscountCodeUpdate): Promise<ShopDiscountCode>`
+- `shop.admin.removeDiscount`: Delete a code no order has used.
+  `removeDiscount(discountId: string, params: { collectionId: string }): Promise<Deleted>`
+  Uses [Deleted](shared-types.md#deleted).
+- `shop.admin.exportOrders`: Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address).
+  `exportOrders(params: { collectionId: string } & ShopOrderExportParams): Promise<ShopOrderExport>`
+- `shop.admin.summary`: Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post.
+  `summary(params: { collectionId: string; from?: string; to?: string }): Promise<ShopSummary>`
+- `shop.admin.listStockLevels`: How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back.
+  `listStockLevels(named: { collectionId: string } & ListOptions): Promise<ListResult<ShopStockLevel>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `shop.admin.listOrders`: Shop orders, newest first, a page at a time.
   `listOrders(named: { collectionId: string } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>`
   Uses [ListResult](shared-types.md#listresult).
@@ -53,10 +95,27 @@
   `refund(orderId: string, params: { collectionId: string } & ShopRefundInput): Promise<ShopAdminOrder>`
 - `shop.admin.markDelivered`: An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done.
   `markDelivered(itemId: string, params: { collectionId: string; orderId: string } & { note?: string; reference?: string }): Promise<ShopAdminOrder>`
+- `shop.admin.clearAttention`: A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look.
+  `clearAttention(orderId: string, params: { collectionId: string; index: number }): Promise<ShopAdminOrder>`
+- `shop.admin.getReceipt`: The order's receipt, as its buyer gets it (`shop.getReceipt`).
+  `getReceipt(orderId: string, params: { collectionId: string }): Promise<ShopReceipt>`
 - `shop.admin.cancelCheckout`: Cancel a checkout that hasn't been paid (its stock is released).
   `cancelCheckout(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder>`
 
 ## Types
+
+### ShopAddress
+
+```ts
+interface ShopAddress {
+    name?: string;
+    line1: string;
+    line2?: string;
+    city: string;
+    postal_code: string;
+    country?: string;
+}
+```
 
 ### ShopAdminOrder
 The seller's view: payment, refunds, anything that needs a look, and SmartLinks' fee.
@@ -69,6 +128,11 @@ interface ShopAdminOrder extends ShopOrder {
         paymentIntentId: string | null;
         amount: number;
         currency: string;
+    } | {
+        provider: 'none';
+        reason: 'discount';
+        amount: 0;
+        currency: string;
     } | null;
     refunds: {
         id: string;
@@ -80,14 +144,14 @@ interface ShopAdminOrder extends ShopOrder {
         }[];
         shipping?: number;
         restock?: boolean;
+        returned?: {
+            itemId: string;
+            quantity: number;
+        }[];
         reason?: string;
         external?: boolean;
     }[];
-    attention: {
-        code: string;
-        text: string;
-        itemId?: string;
-    }[];
+    attention: ShopAttention[];
     acceptances: {
         digitalImmediate?: boolean;
         at: string;
@@ -96,6 +160,27 @@ interface ShopAdminOrder extends ShopOrder {
     fee: {
         amount: number;
     };
+    discountCodeId: string | null;
+}
+```
+
+### ShopAttention
+A note on an order for the team: a buyer's request, a delivery that failed, a payment that didn't match.
+
+```ts
+interface ShopAttention {
+    code: string;
+    text: string;
+    at?: string;
+    itemId?: string;
+    lines?: {
+        itemId: string;
+        name: string | null;
+        quantity: number;
+    }[];
+    reason?: string;
+    resolvedAt?: string;
+    resolvedBy?: string;
 }
 ```
 
@@ -108,6 +193,19 @@ interface ShopBuyerOrder extends ShopOrder {
         name: string;
         url: string;
     }[];
+    aftercare: ShopOrderAftercare;
+    key: string;
+}
+```
+
+### ShopCategory
+A category in use in the shop (a value of the categories facet), with how many products it has.
+
+```ts
+interface ShopCategory {
+    key: string;
+    name: string;
+    count: number;
 }
 ```
 
@@ -117,12 +215,19 @@ interface ShopBuyerOrder extends ShopOrder {
 interface ShopCheckoutInput {
     lines: ShopCheckoutLine[];
     shippingRateId?: string;
+    shipTo?: string;
     email?: string;
     successUrl?: string;
     cancelUrl?: string;
+    orderPageUrl?: string;
     acceptances?: {
         digitalImmediate?: boolean;
     };
+    discountCode?: string;
+    shippingAddress?: ShopAddress;
+    note?: string;
+    remind?: boolean;
+    basketUrl?: string;
 }
 ```
 
@@ -142,9 +247,11 @@ interface ShopCheckoutLine {
 interface ShopCheckoutResult {
     orderId: string;
     checkoutUrl: string;
-    expiresAt: string;
+    expiresAt: string | null;
     total: number;
+    discount?: number;
     currency: string;
+    free?: boolean;
 }
 ```
 
@@ -187,10 +294,118 @@ type ShopDeliveryConfig = {
 ```
 
 ### ShopDigitalKind
-How a digital price is delivered: - `proof` a proof of ownership minted for the buyer (needs a signed-in buyer) - `download` files from the product's assets - `access` membership of a user group (needs a signed-in buyer)
+How a digital price is delivered: - `proof` a proof of ownership minted for the buyer (needs a signed-in buyer) - `download` files the buyer gets: the selling app's own private files, uploaded for it (`asset.upload({ sco
 
 ```ts
 type ShopDigitalKind = 'proof' | 'download' | 'access' | 'app';
+```
+
+### ShopDiscountCode
+A discount code, as the seller sees it.
+
+```ts
+interface ShopDiscountCode {
+    id: string;
+    code: string;
+    description: string | null;
+    percentOff: number | null;
+    amountOff: number | null;
+    currency: string | null;
+    freeDelivery: boolean;
+    minSpend: number | null;
+    startsAt: string | null;
+    endsAt: string | null;
+    usageLimit: number | null;
+    oncePerCustomer: boolean;
+    productIds: string[];
+    active: boolean;
+    createdAt: string;
+    updatedAt: string;
+    uses?: number;
+    paying?: number;
+}
+```
+
+### ShopDiscountCodeInput
+
+```ts
+interface ShopDiscountCodeInput {
+    code: string;
+    description?: string | null;
+    percentOff?: number | null;
+    amountOff?: number | null;
+    freeDelivery?: boolean;
+    minSpend?: number | null;
+    startsAt?: string | null;
+    endsAt?: string | null;
+    usageLimit?: number | null;
+    oncePerCustomer?: boolean;
+    productIds?: string[];
+    active?: boolean;
+}
+```
+
+### ShopDiscountCodeUpdate
+
+```ts
+type ShopDiscountCodeUpdate = Partial<ShopDiscountCodeInput>;
+```
+
+### ShopDiscountListParams
+`shop.admin.listDiscounts` options: the filters, plus `limit` and `cursor`.
+
+```ts
+interface ShopDiscountListParams extends ListOptions {
+    active?: boolean;
+    q?: string;
+}
+```
+
+### ShopDiscountQuote
+What `shop.checkDiscount` says a code takes off a basket.
+
+```ts
+interface ShopDiscountQuote {
+    code: string;
+    percentOff?: number;
+    amountOff?: number;
+    freeDelivery: boolean;
+    currency: string;
+    subtotal: number;
+    discount: number;
+    delivery: number;
+    shipping: number;
+    total: number;
+    free: boolean;
+    needsAddress: boolean;
+    lines: {
+        productId: string;
+        variantId: string | null;
+        discount: number;
+    }[];
+}
+```
+
+### ShopImage
+A picture of a product: `thumbnail` for a grid, `url` full size.
+
+```ts
+interface ShopImage {
+    url: string;
+    thumbnail: string;
+    width?: number;
+    height?: number;
+}
+```
+
+### ShopNotifyResult
+What `shop.notifyWhenBack` says: they'll be told, or it's in stock now (so nothing to wait for).
+
+```ts
+interface ShopNotifyResult {
+    waiting?: boolean;
+    inStock?: boolean;
+}
 ```
 
 ### ShopOrder
@@ -205,6 +420,7 @@ interface ShopOrder {
     contactId: string | null;
     currency: string;
     subtotal: number | null;
+    discount: number;
     shipping: number | null;
     tax: number | null;
     total: number | null;
@@ -214,10 +430,76 @@ interface ShopOrder {
     createdAt: string;
     updatedAt: string;
     email: string | null;
-    shippingChoice: ShopShippingRate | null;
+    shippingChoice: ShopShippingChoice | null;
     shippingAddress: Record<string, any> | null;
+    note?: string | null;
     shipments: ShopShipment[];
+    discountCode: ShopOrderDiscount | null;
     lines: ShopOrderLine[];
+    pageUrl: string | null;
+    basketUrl?: string | null;
+    remind?: boolean;
+    remindedAt?: string | null;
+}
+```
+
+### ShopOrderAftercare
+What the buyer can ask for on their order page, and what they've asked.
+
+```ts
+interface ShopOrderAftercare {
+    canCancel: boolean;
+    canReturn: boolean;
+    returnUntil: string | null;
+    requests: {
+        kind: 'cancel' | 'return';
+        at: string | null;
+        lines?: {
+            itemId: string;
+            name: string | null;
+            quantity: number;
+        }[];
+        reason?: string;
+        resolved: boolean;
+    }[];
+}
+```
+
+### ShopOrderDiscount
+The code an order used, as it was when the order was placed.
+
+```ts
+interface ShopOrderDiscount {
+    code: string;
+    percentOff?: number;
+    amountOff?: number;
+    freeDelivery: boolean;
+    amount: number;
+    delivery: number;
+}
+```
+
+### ShopOrderExport
+A spreadsheet of shop orders, one row per order (CSV, UTF-8 with a byte order mark for Excel).
+
+```ts
+interface ShopOrderExport {
+    filename: string;
+    contentType: 'text/csv';
+    csv: string;
+    count: number;
+    truncated: boolean;
+}
+```
+
+### ShopOrderExportParams
+`shop.admin.exportOrders`: which orders go in the spreadsheet.
+
+```ts
+interface ShopOrderExportParams {
+    from?: string;
+    to?: string;
+    status?: string;
 }
 ```
 
@@ -232,6 +514,7 @@ interface ShopOrderLine {
     quantity: number;
     unitAmount: number | null;
     lineTotal: number | null;
+    discount: number;
     delivery: ShopDelivery | null;
     deliveryKind: ShopDigitalKind | null;
     quantityDone: number;
@@ -253,7 +536,24 @@ interface ShopOrderLine {
 interface ShopOrderListParams extends ListOptions {
     status?: string;
     contactId?: string;
+    discountCodeId?: string;
     includeExpired?: boolean;
+    toSend?: boolean;
+}
+```
+
+### ShopOrderRequestInput
+`shop.requestChange`: ask the shop to cancel or take something back.
+
+```ts
+interface ShopOrderRequestInput {
+    kind: 'cancel' | 'return';
+    lines?: {
+        itemId: string;
+        quantity?: number;
+    }[];
+    reason?: string;
+    key?: string;
 }
 ```
 
@@ -261,6 +561,15 @@ interface ShopOrderListParams extends ListOptions {
 
 ```ts
 type ShopOrderStatus = 'pending-payment' | 'paid' | 'fulfilled' | 'partly-refunded' | 'refunded' | 'expired';
+```
+
+### ShopPostedConfig
+Posted goods' deliveryConfig: the weight in grams, for delivery charged by weight (`ShopShippingRate.bands`).
+
+```ts
+interface ShopPostedConfig {
+    weight?: number;
+}
 ```
 
 ### ShopPrice
@@ -281,7 +590,7 @@ interface ShopPrice {
     trackStock: boolean;
     active: boolean;
     sort: number;
-    metadata: Record<string, any>;
+    metadata: ShopPriceMetadata;
     createdAt: string;
     updatedAt: string;
 }
@@ -298,11 +607,11 @@ interface ShopPriceInput {
     amount: number;
     compareAtAmount?: number | null;
     delivery?: ShopDelivery;
-    deliveryConfig?: ShopDeliveryConfig;
+    deliveryConfig?: ShopDeliveryConfig | ShopPostedConfig;
     trackStock?: boolean;
     active?: boolean;
     sort?: number;
-    metadata?: Record<string, any>;
+    metadata?: ShopPriceMetadata;
 }
 ```
 
@@ -318,6 +627,17 @@ interface ShopPriceListParams extends ListOptions {
 }
 ```
 
+### ShopPriceMetadata
+What a product's price may say in `metadata` (`shop.admin.setPrice` / `updatePrice`): `options`, the product's variants buyers choose from, in order.
+
+```ts
+interface ShopPriceMetadata {
+    options?: string[];
+    lowStockAt?: number;
+    [key: string]: any;
+}
+```
+
 ### ShopPriceUpdate
 
 ```ts
@@ -325,13 +645,14 @@ type ShopPriceUpdate = Partial<Omit<ShopPriceInput, 'productId' | 'variantId' | 
 ```
 
 ### ShopProduct
-One thing for sale, as a shop front shows it.
+One thing a buyer can put in the basket: a product, or one of its options (a size, a colour: one of the product's variants the seller offers, `variantId` + `variantName`).
 
 ```ts
 interface ShopProduct {
     priceId: string;
     productId: string;
     variantId: string | null;
+    variantName: string | null;
     name: string;
     description: string | null;
     heroImage: any;
@@ -343,6 +664,46 @@ interface ShopProduct {
     needsSignIn: boolean;
     available: number | null;
     inStock: boolean;
+    categories?: string[];
+    weight?: number;
+}
+```
+
+### ShopProductList
+What `shop.products` answers: a page of products, with the shop's currency and its categories beside it.
+
+```ts
+interface ShopProductList extends ListResult<ShopProduct> {
+    currency: string;
+    categories: ShopCategory[];
+}
+```
+
+### ShopProductPage
+`shop.product`: a product's own page.
+
+```ts
+interface ShopProductPage {
+    currency: string;
+    product: {
+        id: string;
+        name: string;
+        description: string | null;
+        images: ShopImage[];
+    };
+    options: ShopProduct[];
+}
+```
+
+### ShopProductsParams
+`shop.products` options: the filters, `orderBy`, and `limit` / `cursor`.
+
+```ts
+interface ShopProductsParams extends ListOptions {
+    productIds?: string[];
+    category?: string;
+    q?: string;
+    orderBy?: OrderBy<'amount' | 'createdAt' | 'name'>;
 }
 ```
 
@@ -364,9 +725,12 @@ interface ShopPublicConfig {
     };
     shipping: ShopSettings['shipping'];
     policies: ShopSettings['policies'];
+    returns: ShopSettings['returns'];
     digital: {
         euBuyers: boolean;
     };
+    browse: ShopSettings['browse'];
+    reminders: ShopSettings['reminders'];
     ready: boolean;
 }
 ```
@@ -384,6 +748,75 @@ interface ShopReadiness {
 }
 ```
 
+### ShopReceipt
+A paid order's receipt (`shop.receipt`, `shop.admin.receipt`).
+
+```ts
+interface ShopReceipt {
+    number: string;
+    kind: 'vat' | 'receipt';
+    orderId: string;
+    reference: string;
+    issuedAt: string;
+    paidAt: string | null;
+    currency: string;
+    seller: {
+        name: string | null;
+        address: string | null;
+        email: string | null;
+        phone: string | null;
+        vatNumber: string | null;
+    };
+    buyer: {
+        name: string | null;
+        address: string[];
+        email: string | null;
+        vatNumber: string | null;
+        business: boolean;
+    };
+    vatRate: number | null;
+    lines: {
+        name: string;
+        quantity: number;
+        unitAmount: number;
+        discount: number;
+        total: number;
+        vat: number;
+        net: number;
+    }[];
+    delivery: {
+        label: string;
+        total: number;
+        vat: number;
+        net: number;
+    } | null;
+    discountCode: string | null;
+    totals: {
+        net: number;
+        vat: number;
+        total: number;
+    };
+    paidWith: string;
+    refunded: number;
+    refunds: {
+        at: string | null;
+        amount: number;
+    }[];
+}
+```
+
+### ShopReceiptDetailsInput
+`shop.setReceiptDetails`: a business buyer's details for a full VAT invoice.
+
+```ts
+interface ShopReceiptDetailsInput {
+    name: string;
+    address: string;
+    vatNumber?: string;
+    key?: string;
+}
+```
+
 ### ShopRefundInput
 
 ```ts
@@ -395,7 +828,23 @@ interface ShopRefundInput {
     shipping?: boolean;
     amount?: number;
     restock?: boolean;
+    returned?: boolean;
     reason?: string;
+}
+```
+
+### ShopRestoredBasket
+What an unfinished checkout held (`shop.restoreBasket`), to put back in the basket.
+
+```ts
+interface ShopRestoredBasket {
+    lines: {
+        productId: string;
+        variantId: string | null;
+        quantity: number;
+    }[];
+    shipTo: string | null;
+    discountCode: string | null;
 }
 ```
 
@@ -423,6 +872,7 @@ interface ShopSettings {
         collection: {
             label: string;
         } | null;
+        zones?: ShopShippingZone[];
     };
     policies: {
         returns?: string;
@@ -433,6 +883,12 @@ interface ShopSettings {
         accountId: string | null;
     };
     stockContainerId: string | null;
+    stockAlerts: {
+        at: number | null;
+    };
+    returns: {
+        days: number;
+    };
     checkout: {
         successUrl: string | null;
         cancelUrl: string | null;
@@ -441,6 +897,12 @@ interface ShopSettings {
     };
     digital: {
         euBuyers: boolean;
+    };
+    browse: {
+        categories: string | null;
+    };
+    reminders: {
+        checkout: boolean;
     };
     interaction: {
         interactionId: string | null;
@@ -506,6 +968,17 @@ interface ShopShipment {
 }
 ```
 
+### ShopShippingChoice
+The delivery chosen on an order: the option, with where it goes (and the zone's name when abroad).
+
+```ts
+interface ShopShippingChoice extends ShopShippingRate {
+    country?: string;
+    zone?: string;
+    free?: boolean;
+}
+```
+
 ### ShopShippingRate
 
 ```ts
@@ -514,5 +987,76 @@ interface ShopShippingRate {
     label: string;
     amount: number;
     days?: string;
+    perItem?: number;
+    bands?: ShopWeightBand[];
+}
+```
+
+### ShopShippingZone
+Delivery outside the UK: a zone's countries (two-letter codes, or `['*']` for everywhere else) with its own options and free delivery.
+
+```ts
+interface ShopShippingZone {
+    id: string;
+    name: string;
+    countries: string[];
+    rates: ShopShippingRate[];
+    freeOver: number | null;
+}
+```
+
+### ShopStockLevel
+How many of a tracked product are left to sell, and its low-stock level.
+
+```ts
+interface ShopStockLevel {
+    priceId: string;
+    productId: string;
+    variantId: string | null;
+    left: number;
+    level: number | null;
+    low: boolean;
+    waiting?: number;
+}
+```
+
+### ShopSummary
+Sales at a glance (`shop.admin.summary`).
+
+```ts
+interface ShopSummary {
+    currency: string;
+    from: string;
+    to: string;
+    orders: number;
+    sales: number;
+    refunded: number;
+    net: number;
+    averageOrder: number;
+    discounts: number;
+    delivery: number;
+    itemsSold: number;
+    byDay: {
+        day: string;
+        orders: number;
+        sales: number;
+    }[];
+    bestSellers: {
+        productId: string;
+        variantId: string | null;
+        name: string;
+        quantity: number;
+        sales: number;
+    }[];
+    toSend: number;
+}
+```
+
+### ShopWeightBand
+
+```ts
+interface ShopWeightBand {
+    upTo: number;
+    amount: number;
 }
 ```

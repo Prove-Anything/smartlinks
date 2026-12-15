@@ -90,6 +90,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 ## People and sign-in
 
 - [auth-kit](auth-kit.md): Signing people in: email, social, phone, passkeys and multi-factor. Reference: [authKit](reference/authKit.md), [auth](reference/auth.md).
+- [sign-in-history](sign-in-history.md): Every sign-in kept a year: your own, a contact's, the team's; device, IP, country, and whether they're new. Reference: [signInHistory](reference/signInHistory.md).
 - [members](members.md): Members: signed-in people with a level. Reference: [contacts](reference/contacts.md).
 - [memberships](memberships.md): Memberships: paid plans that keep a member's level. Reference: [memberships](reference/memberships.md).
 - [entitlements](entitlements.md): Entitlements: "can this person do this?" without copying their membership.

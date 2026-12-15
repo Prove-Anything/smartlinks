@@ -435,6 +435,13 @@
           ]
         },
         {
+          "file": "sign-in-history.md",
+          "summary": "Every sign-in kept a year: your own, a contact's, the team's; device, IP, country, and whether they're new.",
+          "namespaces": [
+            "signInHistory"
+          ]
+        },
+        {
           "file": "members.md",
           "summary": "Members: signed-in people with a level.",
           "namespaces": [

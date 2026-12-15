@@ -343,6 +343,71 @@ export var integrations;
         return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`);
     }
     integrations.removeConnectorOAuthApp = removeConnectorOAuthApp;
+    // --- The integration library (docs/connectors.md, "The integration library") --------------------
+    // Ready-made integrations a business adds instead of installing an app: HubSpot, Slack, Xero, Google
+    // Sheets… Once added (connector id `lib.<slug>`), one lists, signs in (connect / own OAuth app, or its
+    // key as a secret under that id) and runs actions exactly like any connector.
+    /**
+     * The integrations on offer, and which this collection has added (`added`). A fixed set: always whole, with
+     * no `limit` or `cursor`. GET /integrations/connectors/library
+     */
+    async function listLibrary(params) {
+        checkArgs("integrations.listLibrary({ collectionId })", arguments, false);
+        const { collectionId } = params;
+        return request(`${connectorsBase(collectionId)}/library`);
+    }
+    integrations.listLibrary = listLibrary;
+    /**
+     * Add an integration from the library by its `slug` (adding one already added changes nothing). It becomes
+     * the connector `lib.<slug>`. POST /integrations/connectors/library
+     */
+    async function addLibraryConnector(params) {
+        checkArgs("integrations.addLibraryConnector({ collectionId, slug })", arguments, false);
+        const { collectionId, slug } = params;
+        const out = await post(`${connectorsBase(collectionId)}/library`, { slug });
+        return out.connector;
+    }
+    integrations.addLibraryConnector = addLibraryConnector;
+    /**
+     * Remove an integration added from the library: disconnects its account and clears its saved keys.
+     * DELETE /integrations/connectors/:appId
+     */
+    async function removeLibraryConnector(appId, params) {
+        checkArgs("integrations.removeLibraryConnector(appId, { collectionId })", arguments, true);
+        const { collectionId } = params;
+        return del(`${connectorsBase(collectionId)}/${enc(appId)}`);
+    }
+    integrations.removeLibraryConnector = removeLibraryConnector;
+    /** One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId */
+    async function getConnector(appId, params) {
+        checkArgs("integrations.getConnector(appId, { collectionId })", arguments, true);
+        const { collectionId } = params;
+        const out = await request(`${connectorsBase(collectionId)}/${enc(appId)}`);
+        return out.connector;
+    }
+    integrations.getConnector = getConnector;
+    /**
+     * A library action's `dynamic` field, built from the connected account: a choice field's options, or a
+     * `fields` field's fields. Pass the values the form holds so far.
+     * POST /integrations/connectors/:appId/actions/:action/options
+     */
+    async function getConnectorActionOptions(appId, params) {
+        checkArgs("integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })", arguments, true);
+        const { collectionId, action, prop, values = {} } = params;
+        return post(`${connectorsBase(collectionId)}/${enc(appId)}/actions/${enc(action)}/options`, { prop, values });
+    }
+    integrations.getConnectorActionOptions = getConnectorActionOptions;
+    /**
+     * Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25).
+     * PUT /integrations/connectors/:appId/agent-actions
+     */
+    async function setConnectorAgentActions(appId, params) {
+        checkArgs("integrations.setConnectorAgentActions(appId, { collectionId, actions })", arguments, true);
+        const { collectionId, actions } = params;
+        const out = await put(`${connectorsBase(collectionId)}/${enc(appId)}/agent-actions`, { actions });
+        return out.connector;
+    }
+    integrations.setConnectorAgentActions = setConnectorAgentActions;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →

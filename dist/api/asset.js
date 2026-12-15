@@ -760,6 +760,7 @@ export var assets;
                 // not a list word here: sent comma-joined, as the route reads it
                 include: options.include && options.include.length ? options.include.join(',') : undefined,
                 status: Array.isArray(options.status) ? options.status.join(',') : options.status,
+                reviewState: Array.isArray(options.reviewState) ? options.reviewState.join(',') : options.reviewState,
             });
             const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset${qs}`;
             return request(path);
@@ -841,6 +842,120 @@ export var assets;
         }
         admin.restore = restore;
     })(admin = assets.admin || (assets.admin = {}));
+    /**
+     * Asset management, a paid add-on (docs/asset-management.md): the business's approval steps, usage rights
+     * with an end date, its own fields, withdraw and reinstate. Admin calls; each answers `403`
+     * `ASSET_MANAGEMENT_OFF` (or `ASSET_MANAGEMENT_NOT_IN_PLAN`) unless the add-on is on, except `getSettings`,
+     * which says why it's off. Every change is recorded and can't be edited (`history`).
+     */
+    let management;
+    (function (management) {
+        const base = (collectionId, assetId) => `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
+        /**
+         * Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
+         *
+         * @example
+         * ```typescript
+         * const { state, settings } = await assets.management.getSettings({ collectionId })
+         * if (state.on && settings.approvalRequired) {
+         *   // offer only usable files
+         *   const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] })
+         * }
+         * ```
+         */
+        async function getSettings(params) {
+            checkArgs("assets.management.getSettings({ collectionId })", arguments, false);
+            return request(`/admin/collection/${encodeURIComponent(params.collectionId)}/asset-management`);
+        }
+        management.getSettings = getSettings;
+        /**
+         * Change the settings: whether files need approval, the approval steps (in order, at most 6, each
+         * decided by a user group or any admin) and the business's own fields (at most 40). Only what you
+         * give changes. Answers the saved settings.
+         *
+         * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
+         */
+        async function updateSettings(params) {
+            checkArgs("assets.management.updateSettings({ collectionId, approvalRequired?, steps?, fields? })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return put(`/admin/collection/${encodeURIComponent(collectionId)}/asset-management`, body);
+        }
+        management.updateSettings = updateSettings;
+        /**
+         * Send a file for approval: it goes to the first step and `asset.review_requested` fires.
+         *
+         * @throws `WITHDRAWN`, `IN_REVIEW`, `APPROVED` (replace the file to review a new version)
+         */
+        async function submit(assetId, params) {
+            checkArgs("assets.management.submit(assetId, { collectionId, note? })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId, assetId)}/submit`, body);
+        }
+        management.submit = submit;
+        /**
+         * Decide the current step: `approve` moves it to the next step (or approves the file after the
+         * last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in
+         * the step's user group may decide it.
+         *
+         * @throws `NOT_A_REVIEWER` (403), `NOT_IN_REVIEW`, `COMMENT_REQUIRED`, `INVALID_DECISION`,
+         *   `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
+         */
+        async function decide(assetId, params) {
+            checkArgs("assets.management.decide(assetId, { collectionId, decision, comment? })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId, assetId)}/decision`, body);
+        }
+        management.decide = decide;
+        /**
+         * Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
+         *
+         * @throws `UNKNOWN_FIELD`, `INVALID_FIELD`
+         */
+        async function setFields(assetId, params) {
+            checkArgs("assets.management.setFields(assetId, { collectionId, values })", arguments, true);
+            const { collectionId, values } = params;
+            return put(`${base(collectionId, assetId)}/fields`, { values });
+        }
+        management.setFields = setFields;
+        /**
+         * Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the
+         * asset address is withdrawn (checked hourly, and at once for a date already past);
+         * `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is
+         * switched off later.
+         *
+         * @throws `INVALID_DATE`
+         */
+        async function setRights(assetId, params) {
+            checkArgs("assets.management.setRights(assetId, { collectionId, until?, licence?, credit?, holder?, territory?, notes? })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return put(`${base(collectionId, assetId)}/rights`, body);
+        }
+        management.setRights = setRights;
+        /** Take a file out of use: its asset address stops working; nothing is deleted. */
+        async function withdraw(assetId, params) {
+            checkArgs("assets.management.withdraw(assetId, { collectionId, reason? })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId, assetId)}/withdraw`, body);
+        }
+        management.withdraw = withdraw;
+        /** Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended). */
+        async function reinstate(assetId, params) {
+            checkArgs("assets.management.reinstate(assetId, { collectionId, reason? })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId, assetId)}/reinstate`, body);
+        }
+        management.reinstate = reinstate;
+        /**
+         * Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws.
+         * Pages like every list: pass `nextCursor` back as `cursor`.
+         */
+        async function history(assetId, params) {
+            checkArgs("assets.management.history(assetId, { collectionId, limit?, cursor? })", arguments, true);
+            const { collectionId, limit, cursor } = params;
+            return request(`${base(collectionId, assetId)}/history${listQuery({ limit, cursor })}`);
+        }
+        management.history = history;
+    })(management = assets.management || (assets.management = {}));
     function adminIf(isAdmin) {
         return pickAdmin('assets', isAdmin, admin, assets);
     }

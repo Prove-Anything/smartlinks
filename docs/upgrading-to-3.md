@@ -563,6 +563,16 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AssetResponse` | `Asset` | One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`. |
 | `FileRecord` | `AdminAsset` | Files are the business's own, so a file is an `AdminAsset`. |
 | `integrations.saveConnectorOAuthApp` | `integrations.setConnectorOAuthApp` | Verbs: `set` replaces one whole setting. |
+| `shop.findOrder` | `shop.resolveOrder` | Turning codes people hold (an order number and an email) into the thing they name is `resolve`; `find` isn't used (docs/conventions.md). |
+| `shop.order` | `shop.getOrder` | Reading one thing by its id is `get`. The seller's view stays `shop.admin.getOrder`; `shop.adminIf(isAdmin).getOrder` chooses. |
+| `shop.receipt` | `shop.getReceipt` | Reading one thing by its id is `get`. |
+| `shop.admin.stockLevels` | `shop.admin.listStockLevels` | It reads many, so it is a `list`. |
+| `shop.admin.resolveAttention` | `shop.admin.clearAttention` | `resolve` is for turning codes into things; a note dealt with is cleared. |
+| `shop.admin.receipt` | `shop.admin.getReceipt` | Reading one thing by its id is `get`. |
+| `signInHistory.contact` | `signInHistory.listForContact` | It reads many, so it is a `list`; a contact's, like `proofs.listForProduct`. |
+| `signInHistory.staff` | `signInHistory.listStaff` | It reads many, so it is a `list`. |
+| `signInHistory.platform` | `signInHistory.listForUser` | It reads many, so it is a `list`; one person's. |
+| `integrations.connectorActionOptions` | `integrations.getConnectorActionOptions` | Every call starts with its verb. |
 
 **Removed** (no like-for-like call):
 
@@ -644,6 +654,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteTagResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `AddServiceAccountToCollectionInput` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
+| `ShopSort` | Use `OrderBy<'amount' \| 'createdAt' \| 'name'>`. `shop.products` sorts with the standard `orderBy` (see its `sort` option). |
+| `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -796,7 +808,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-683 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+713 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -1483,6 +1495,36 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `dpp.groups(collectionId)` | `dpp.groups({ collectionId })` |
 | `dpp.registry.enrolPractice(collectionId)` | `dpp.registry.enrolPractice({ collectionId })` |
 | `research.fetch(collectionId, body)` | `research.fetch({ collectionId, … })` |
+| `shop.product(collectionId, productId)` | `shop.product(productId, { collectionId })` |
+| `shop.notifyWhenBack(collectionId, productId, input)` | `shop.notifyWhenBack(productId, { collectionId, … })` |
+| `shop.checkDiscount(collectionId, input)` | `shop.checkDiscount({ collectionId, … })` |
+| `shop.resolveOrder(collectionId, input)` | `shop.resolveOrder({ collectionId, reference, email })` |
+| `shop.restoreBasket(collectionId, orderId, key)` | `shop.restoreBasket(orderId, { collectionId, key })` |
+| `shop.getOrder(collectionId, orderId, key)` | `shop.getOrder(orderId, { collectionId, key })` |
+| `shop.requestChange(collectionId, orderId, input)` | `shop.requestChange(orderId, { collectionId, … })` |
+| `shop.getReceipt(collectionId, orderId, key)` | `shop.getReceipt(orderId, { collectionId, key })` |
+| `shop.setReceiptDetails(collectionId, orderId, input)` | `shop.setReceiptDetails(orderId, { collectionId, … })` |
+| `shop.admin.listDiscounts(collectionId, params)` | `shop.admin.listDiscounts({ collectionId, … })` |
+| `shop.admin.getDiscount(collectionId, discountId)` | `shop.admin.getDiscount(discountId, { collectionId })` |
+| `shop.admin.createDiscount(collectionId, input)` | `shop.admin.createDiscount({ collectionId, … })` |
+| `shop.admin.updateDiscount(collectionId, discountId, changes)` | `shop.admin.updateDiscount(discountId, { collectionId, … })` |
+| `shop.admin.removeDiscount(collectionId, discountId)` | `shop.admin.removeDiscount(discountId, { collectionId })` |
+| `shop.admin.exportOrders(collectionId, params)` | `shop.admin.exportOrders({ collectionId, … })` |
+| `shop.admin.summary(collectionId, params)` | `shop.admin.summary({ collectionId, from, to })` |
+| `shop.admin.listStockLevels(collectionId)` | `shop.admin.listStockLevels({ collectionId })` |
+| `shop.admin.clearAttention(collectionId, orderId, index)` | `shop.admin.clearAttention(orderId, { collectionId, index })` |
+| `shop.admin.getReceipt(collectionId, orderId)` | `shop.admin.getReceipt(orderId, { collectionId })` |
+| `signInHistory.mine(clientId, params)` | `signInHistory.mine({ clientId, … })` |
+| `signInHistory.listForContact(collectionId, contactId, params)` | `signInHistory.listForContact({ collectionId, contactId, … })` |
+| `signInHistory.listStaff(collectionId, params)` | `signInHistory.listStaff({ collectionId, … })` |
+| `signInHistory.listForUser(userId, params)` | `signInHistory.listForUser({ userId, … })` |
+| `integrations.listLibrary(collectionId)` | `integrations.listLibrary({ collectionId })` |
+| `integrations.addLibraryConnector(collectionId, slug)` | `integrations.addLibraryConnector({ collectionId, slug })` |
+| `integrations.removeLibraryConnector(collectionId, appId)` | `integrations.removeLibraryConnector(appId, { collectionId })` |
+| `integrations.getConnector(collectionId, appId)` | `integrations.getConnector(appId, { collectionId })` |
+| `integrations.getConnectorActionOptions(collectionId, appId, action, prop, values)` | `integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })` |
+| `integrations.setConnectorAgentActions(collectionId, appId, actions)` | `integrations.setConnectorAgentActions(appId, { collectionId, actions })` |
+| `ai.guide.teamChat(collectionId, sessionId, options)` | `ai.guide.teamChat(sessionId, { collectionId, onMessages })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went
@@ -1526,6 +1568,7 @@ longer have them.
 | `attestations.publicContainerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.publicContainerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
+| `shop.products` | `sort` | Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out. |
 <!-- upgrade-table:options:end -->
 
 ## Deletes
@@ -1659,7 +1702,7 @@ Search for these by hand (or let the Forge step do it):
 ## Every list that changed
 
 <!-- upgrade-table:lists:start -->
-167 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
+170 functions. `ListResult<T>` is `{ items: T[], nextCursor, count? }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
@@ -1805,7 +1848,7 @@ Search for these by hand (or let the Forge step do it):
 | `shop.admin.listOrders` | `{ items, total, limit, offset }` | `ListResult<ShopAdminOrder>` | no `offset`; now `cursor` |
 | `shop.admin.listPrices` | `{ items, total, limit, offset }` | `ListResult<ShopPrice>` | no `offset`; now `cursor` |
 | `shop.myOrders` | `{ items, total, limit, offset }` | `ListResult<ShopBuyerOrder>` | no `offset`; now `cursor` |
-| `shop.products` | `{ currency, items }` | `ListResult<ShopProduct> & { currency: string }` | now `limit`, `cursor`; **one page now** |
+| `shop.products` | `{ currency, items }` | `ShopProductList (ListResult<ShopProduct> & { currency, categories })` | now `limit`, `cursor`; **one page now** |
 | `memberships.admin.list` | `{ items, total, limit, offset }` | `ListResult<PlanSubscription>` | no `offset`; now `cursor` |
 | `memberships.admin.listPlans` | `{ items, total, limit, offset }` | `ListResult<PlanWithPrices>` | no `offset`; now `cursor` |
 | `memberships.mine` | `MySubscription[]` | `ListResult<MySubscription>` | now `limit`, `cursor`; **one page now** |
@@ -1830,6 +1873,9 @@ Search for these by hand (or let the Forge step do it):
 | `variants.list` | `VariantResponse[]` | `ListResult<VariantResponse>` | now `limit`, `cursor`; **one page now** |
 | `walletPasses.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
 | `walletPasses.mine` | `{ ok: true, passes }` | `ListResult<WalletPassSummary>` | now `limit`, `cursor`; **one page now** |
+| `shop.admin.listDiscounts` | `{ items, total, limit, offset }` | `ListResult<ShopDiscountCode>` | no `offset`, `search`; now `cursor`, `q` |
+| `shop.admin.listStockLevels` | `{ items }` | `ListResult<ShopStockLevel>` | now `limit`, `cursor`; **one page now** |
+| `integrations.listLibrary` | `{ pieces }` | `ListResult<LibraryPiece>` | always whole |
 <!-- upgrade-table:lists:end -->
 
 ## Every delete that changed
@@ -1837,7 +1883,7 @@ Search for these by hand (or let the Forge step do it):
 Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 
 <!-- upgrade-table:deletes:start -->
-52 functions. `Deleted` is `{ id: string, deleted: true }`.
+53 functions. `Deleted` is `{ id: string, deleted: true }`.
 
 | Function | SDK 2 returned | SDK 3 returns | Note |
 |---|---|---|---|
@@ -1893,4 +1939,5 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 | `userAppData.removeConfig` | `void` | `Deleted` | Before API 2027-01 this failed on every call (a server fault, mended 9 Dec 2026). It deletes the signed-in person's config for the app. |
 | `userGroups.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `variants.remove` | `void` | `Deleted` |  |
+| `shop.admin.removeDiscount` | `{ deleted: true }` | `Deleted` |  |
 <!-- upgrade-table:deletes:end -->

@@ -1548,6 +1548,18 @@
    "name": "WebSourceMode",
    "status": "allowed",
    "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "shop.admin.getOrder",
+   "status": "allowed",
+   "reason": "Two views of an order: the buyer's page carries its downloads and what they can ask for (aftercare); the seller's carries the customer, payments and notes. Neither is the other plus fields."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "shop.admin.getReceipt",
+   "status": "allowed",
+   "reason": "A receipt is the same document for the seller as for the buyer; the admin route only needs no order key."
   }
  ]
 }

@@ -80,7 +80,9 @@ export const ROWS_B: Row[] = [
   { name: 'shop.admin.listOrders', call: (o) => SL.shop.admin.listOrders({ collectionId: C, status: 'paid', ...o }) },
   { name: 'shop.admin.listPrices', call: (o) => SL.shop.admin.listPrices({ collectionId: C, productId: 'p1', active: true, ...o }) },
   { name: 'shop.myOrders', call: (o) => SL.shop.myOrders({ ...o, collectionId: C }) },
-  { name: 'shop.products', call: (o) => SL.shop.products({ collectionId: C, productIds: ['p1', 'p2'], ...o }) },
+  { name: 'shop.admin.listDiscounts', call: (o) => SL.shop.admin.listDiscounts({ collectionId: C, active: true, ...o }), opts: { q: 'SUMMER' } },
+  { name: 'shop.admin.listStockLevels', call: (o) => SL.shop.admin.listStockLevels({ collectionId: C, ...o }) },
+  { name: 'shop.products', call: (o) => SL.shop.products({ collectionId: C, productIds: ['p1', 'p2'], category: 'gifts', ...o }), opts: { q: 'lavender', orderBy: [{ amount: 'asc' }] } },
 
   // ── memberships.ts ───────────────────────────────────────────────────────────────────────────
   { name: 'memberships.admin.list', call: (o) => SL.memberships.admin.list({ collectionId: C, live: true, ...o }) },

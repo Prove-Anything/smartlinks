@@ -71,6 +71,20 @@
   `setConnectorOAuthApp(appId: string, params: { collectionId: string } & SaveConnectorOAuthAppInput): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
 - `integrations.removeConnectorOAuthApp`: Remove the business's own OAuth app (and an account connected through it).
   `removeConnectorOAuthApp(appId: string, params: { collectionId: string }): Promise<{ installation: InstalledConnector['installation']; oauthApp: ConnectorOAuthApp }>`
+- `integrations.listLibrary`: The integrations on offer, and which this collection has added (`added`).
+  `listLibrary(params: { collectionId: string }): Promise<ListResult<LibraryPiece>>`
+  Uses [ListResult](shared-types.md#listresult).
+- `integrations.addLibraryConnector`: Add an integration from the library by its `slug` (adding one already added changes nothing).
+  `addLibraryConnector(params: { collectionId: string; slug: string }): Promise<InstalledConnector>`
+- `integrations.removeLibraryConnector`: Remove an integration added from the library: disconnects its account and clears its saved keys.
+  `removeLibraryConnector(appId: string, params: { collectionId: string }): Promise<Deleted>`
+  Uses [Deleted](shared-types.md#deleted).
+- `integrations.getConnector`: One connector in full: a library connector's actions carry their form `fields`.
+  `getConnector(appId: string, params: { collectionId: string }): Promise<InstalledConnector>`
+- `integrations.getConnectorActionOptions`: A library action's `dynamic` field, built from the connected account: a choice field's options, or a `fields` field's fields.
+  `getConnectorActionOptions(appId: string, params: { collectionId: string; action: string; prop: string; values?: Record<string, unknown> }): Promise<LibraryFieldOptions>`
+- `integrations.setConnectorAgentActions`: Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25).
+  `setConnectorAgentActions(appId: string, params: { collectionId: string; actions: string[] }): Promise<InstalledConnector>`
 - `integrations.runConnectorStep`: Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` → ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) → ConnectorShapeResult and `seri
   `runConnectorStep<T = unknown>(appId: string, params: { collectionId: string; step: ConnectorConsoleStep } & (Record<string, unknown> & { flowId?: string })): Promise<T>`
 - `integrations.runConnectorAction`: Invoke a connector ACTION from the console (any visibility): redeem, enrol, adjust points, issue a coupon… The connector's function runs with its own credentials and is told who asked.
@@ -437,6 +451,7 @@ interface InstalledConnector {
         hint?: string | null;
     }>;
     oauthApp?: ConnectorOAuthApp;
+    library?: LibraryConnectorInfo;
 }
 ```
 
@@ -508,6 +523,82 @@ interface IntegrationHealth extends ListResult<FlowHealth> {
         gaveUp: number;
     };
 }
+```
+
+### LibraryActionField
+A form field of a library integration's action (in `connector.actions[].fields` from `getConnector`).
+
+```ts
+interface LibraryActionField {
+    name: string;
+    type: 'text' | 'longText' | 'number' | 'boolean' | 'date' | 'choice' | 'choices' | 'fields' | 'object' | 'list' | 'file' | 'note' | 'secret';
+    title: string;
+    description?: string;
+    required?: boolean;
+    default?: unknown;
+    options?: Array<{
+        label: string;
+        value: unknown;
+    }>;
+    dynamic?: boolean;
+    refreshers?: string[];
+    items?: LibraryActionField[];
+    text?: string;
+}
+```
+
+### LibraryConnectorInfo
+
+```ts
+interface LibraryConnectorInfo {
+    slug: string;
+    version: string;
+    signIn: LibrarySignIn;
+    logoUrl: string | null;
+    categories: string[];
+}
+```
+
+### LibraryFieldOptions
+`connectorActionOptions`: options for a choice field, or the fields of a `fields` field.
+
+```ts
+type LibraryFieldOptions = {
+    options: Array<{
+        label: string;
+        value: unknown;
+    }>;
+    disabled?: boolean;
+    placeholder?: string;
+} | {
+    fields: LibraryActionField[];
+};
+```
+
+### LibraryPiece
+One integration on offer in the library (`listLibrary`).
+
+```ts
+interface LibraryPiece {
+    id: string;
+    slug: string;
+    name: string;
+    description: string | null;
+    logoUrl: string | null;
+    categories: string[];
+    signIn: LibrarySignIn;
+    actions: number;
+    triggers: number;
+    version: string;
+    added: boolean;
+}
+```
+
+### LibrarySignIn
+How a library integration signs in: through the connected account, an API key, a login, or a short form.
+
+```ts
+type LibrarySignIn = 'oauth2' | 'key' | 'login' | 'form' | 'none';
 ```
 
 ### ListFlowsQuery

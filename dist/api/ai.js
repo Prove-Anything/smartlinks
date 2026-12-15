@@ -561,6 +561,7 @@ export const ai = {
     guide: {
         get: guideApi.get,
         start: guideApi.start,
+        teamChat: guideApi.teamChat,
     },
     /** What's on screen, in words, for an assistant: apps provide it, hosts request it. */
     content: {

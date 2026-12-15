@@ -36,6 +36,7 @@ export const ROWS_C: Row[] = [
   // ── integrations.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth({ collectionId: C }) },
   { name: 'integrations.listConnectorActions', whole: true, call: () => SL.integrations.listConnectorActions({ collectionId: C, appId: 'a1' }) },
+  { name: 'integrations.listLibrary', whole: true, call: () => SL.integrations.listLibrary({ collectionId: C }) },
   { name: 'integrations.listConnectors', whole: true, call: () => SL.integrations.listConnectors({ collectionId: C }) },
   { name: 'integrations.listEntityRuns', call: (o) => SL.integrations.listEntityRuns({ ...o, collectionId: C, entityId: 'p1' }) },
   { name: 'integrations.listFailed', call: (o) => SL.integrations.listFailed({ collectionId: C, flowId: 'f1', status: 'dead', ...o }) },

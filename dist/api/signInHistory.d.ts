@@ -1,0 +1,36 @@
+import type { ListResult } from "../types/list.js";
+import type { SignInEntry, SignInHistoryParams, StaffSignInHistoryParams } from "../types/signInHistory.js";
+export declare namespace signInHistory {
+    /**
+     * Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared
+     * SmartLinks login), or on this site when it has its own logins. Needs you signed in.
+     *
+     * @example
+     * ```typescript
+     * const { items, nextCursor } = await signInHistory.mine({ clientId, limit: 20 })
+     * items.map((s) => `${s.at} ${s.methodLabel} ${s.outcome}${s.newDevice ? ' (new device)' : ''}`)
+     * ```
+     */
+    function mine(named: {
+        clientId: string;
+    } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+    /**
+     * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
+     * email or phone), newest first, a page at a time. Admin.
+     */
+    function listForContact(named: {
+        collectionId: string;
+        contactId: string;
+    } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+    /**
+     * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
+     * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
+     */
+    function listStaff(named: {
+        collectionId: string;
+    } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>>;
+    /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
+    function listForUser(named: {
+        userId: string;
+    } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+}

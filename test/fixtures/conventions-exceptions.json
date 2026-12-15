@@ -141,6 +141,12 @@
   },
   {
    "rule": "one-object",
+   "name": "shop.shippingCharge",
+   "status": "allowed",
+   "reason": "A helper: works out a delivery charge from a rate and a parcel you already have, and sends no request."
+  },
+  {
+   "rule": "one-object",
    "name": "translations.resolve",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -708,6 +714,12 @@
    "name": "shop",
    "status": "allowed",
    "reason": "An area that holds several kinds of thing (each a plural namespace inside it): singular is right."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "signInHistory",
+   "status": "allowed",
+   "reason": "A mass noun (a history), like `knowledge`; its entries are inside it."
   },
   {
    "rule": "plural-namespace",

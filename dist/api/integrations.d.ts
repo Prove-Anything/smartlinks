@@ -1,4 +1,4 @@
-import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
+import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, LibraryPiece, LibraryFieldOptions, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 export declare namespace integrations {
@@ -258,6 +258,51 @@ export declare namespace integrations {
         installation: InstalledConnector['installation'];
         oauthApp: ConnectorOAuthApp;
     }>;
+    /**
+     * The integrations on offer, and which this collection has added (`added`). A fixed set: always whole, with
+     * no `limit` or `cursor`. GET /integrations/connectors/library
+     */
+    function listLibrary(params: {
+        collectionId: string;
+    }): Promise<ListResult<LibraryPiece>>;
+    /**
+     * Add an integration from the library by its `slug` (adding one already added changes nothing). It becomes
+     * the connector `lib.<slug>`. POST /integrations/connectors/library
+     */
+    function addLibraryConnector(params: {
+        collectionId: string;
+        slug: string;
+    }): Promise<InstalledConnector>;
+    /**
+     * Remove an integration added from the library: disconnects its account and clears its saved keys.
+     * DELETE /integrations/connectors/:appId
+     */
+    function removeLibraryConnector(appId: string, params: {
+        collectionId: string;
+    }): Promise<Deleted>;
+    /** One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId */
+    function getConnector(appId: string, params: {
+        collectionId: string;
+    }): Promise<InstalledConnector>;
+    /**
+     * A library action's `dynamic` field, built from the connected account: a choice field's options, or a
+     * `fields` field's fields. Pass the values the form holds so far.
+     * POST /integrations/connectors/:appId/actions/:action/options
+     */
+    function getConnectorActionOptions(appId: string, params: {
+        collectionId: string;
+        action: string;
+        prop: string;
+        values?: Record<string, unknown>;
+    }): Promise<LibraryFieldOptions>;
+    /**
+     * Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25).
+     * PUT /integrations/connectors/:appId/agent-actions
+     */
+    function setConnectorAgentActions(appId: string, params: {
+        collectionId: string;
+        actions: string[];
+    }): Promise<InstalledConnector>;
     /**
      * Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` →
      * ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) →

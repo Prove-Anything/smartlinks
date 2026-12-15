@@ -33,6 +33,8 @@ import type {
   ConnectorConnectSession,
   ConnectorOAuthApp,
   SaveConnectorOAuthAppInput,
+  LibraryPiece,
+  LibraryFieldOptions,
   FlowHealth,
   IntegrationHealth,
   ProductLineage,
@@ -386,6 +388,72 @@ export namespace integrations {
     checkArgs("integrations.removeConnectorOAuthApp(appId, { collectionId })", arguments, true)
     const { collectionId } = params
     return del(`${connectorsBase(collectionId)}/${enc(appId)}/oauth-app`)
+  }
+
+  // --- The integration library (docs/connectors.md, "The integration library") --------------------
+  // Ready-made integrations a business adds instead of installing an app: HubSpot, Slack, Xero, Google
+  // Sheets… Once added (connector id `lib.<slug>`), one lists, signs in (connect / own OAuth app, or its
+  // key as a secret under that id) and runs actions exactly like any connector.
+
+  /**
+   * The integrations on offer, and which this collection has added (`added`). A fixed set: always whole, with
+   * no `limit` or `cursor`. GET /integrations/connectors/library
+   */
+  export async function listLibrary(params: { collectionId: string }): Promise<ListResult<LibraryPiece>> {
+    checkArgs("integrations.listLibrary({ collectionId })", arguments, false)
+    const { collectionId } = params
+    return request<ListResult<LibraryPiece>>(`${connectorsBase(collectionId)}/library`)
+  }
+
+  /**
+   * Add an integration from the library by its `slug` (adding one already added changes nothing). It becomes
+   * the connector `lib.<slug>`. POST /integrations/connectors/library
+   */
+  export async function addLibraryConnector(params: { collectionId: string; slug: string }): Promise<InstalledConnector> {
+    checkArgs("integrations.addLibraryConnector({ collectionId, slug })", arguments, false)
+    const { collectionId, slug } = params
+    const out = await post<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/library`, { slug })
+    return out.connector
+  }
+
+  /**
+   * Remove an integration added from the library: disconnects its account and clears its saved keys.
+   * DELETE /integrations/connectors/:appId
+   */
+  export async function removeLibraryConnector(appId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("integrations.removeLibraryConnector(appId, { collectionId })", arguments, true)
+    const { collectionId } = params
+    return del<Deleted>(`${connectorsBase(collectionId)}/${enc(appId)}`)
+  }
+
+  /** One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId */
+  export async function getConnector(appId: string, params: { collectionId: string }): Promise<InstalledConnector> {
+    checkArgs("integrations.getConnector(appId, { collectionId })", arguments, true)
+    const { collectionId } = params
+    const out = await request<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/${enc(appId)}`)
+    return out.connector
+  }
+
+  /**
+   * A library action's `dynamic` field, built from the connected account: a choice field's options, or a
+   * `fields` field's fields. Pass the values the form holds so far.
+   * POST /integrations/connectors/:appId/actions/:action/options
+   */
+  export async function getConnectorActionOptions(appId: string, params: { collectionId: string; action: string; prop: string; values?: Record<string, unknown> }): Promise<LibraryFieldOptions> {
+    checkArgs("integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })", arguments, true)
+    const { collectionId, action, prop, values = {} } = params
+    return post<LibraryFieldOptions>(`${connectorsBase(collectionId)}/${enc(appId)}/actions/${enc(action)}/options`, { prop, values })
+  }
+
+  /**
+   * Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25).
+   * PUT /integrations/connectors/:appId/agent-actions
+   */
+  export async function setConnectorAgentActions(appId: string, params: { collectionId: string; actions: string[] }): Promise<InstalledConnector> {
+    checkArgs("integrations.setConnectorAgentActions(appId, { collectionId, actions })", arguments, true)
+    const { collectionId, actions } = params
+    const out = await put<{ connector: InstalledConnector }>(`${connectorsBase(collectionId)}/${enc(appId)}/agent-actions`, { actions })
+    return out.connector
   }
 
   /**

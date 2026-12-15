@@ -98,6 +98,8 @@
   `get(collectionId: string, surface?: GuideSurface): Promise<GuideInfo>`
 - `ai.guide.start`: Start a live conversation with the guide.
   `start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle>`
+- `ai.guide.teamChat`: After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't handed over).
+  `teamChat(sessionId: string, options: GuideTeamChatOptions): Promise<GuideTeamChat | null>`
 
 ### ai.content
 
@@ -697,6 +699,7 @@ What happened when the visitor answered a card.
 interface GuideCardResult {
     ok: boolean;
     message?: string;
+    chat?: boolean;
 }
 ```
 
@@ -781,6 +784,7 @@ interface GuideStartOptions {
         message: string;
         email?: string;
         name?: string;
+        transcript?: GuideTurn[];
     }) => Promise<GuideCardResult>) => void;
     onState?: (s: LiveState) => void;
     onCaption?: (text: string) => void;
@@ -794,6 +798,53 @@ interface GuideStartOptions {
 
 ```ts
 type GuideSurface = 'portal' | 'hub';
+```
+
+### GuideTeamChat
+The visitor's chat with a person at the business, after a hand-over.
+
+```ts
+interface GuideTeamChat {
+    sessionId: string;
+    messages: () => GuideTeamMessage[];
+    send: (text: string) => Promise<GuideCardResult>;
+    close: () => void;
+}
+```
+
+### GuideTeamChatOptions
+
+```ts
+interface GuideTeamChatOptions {
+    collectionId: string;
+    onMessages: (messages: GuideTeamMessage[]) => void;
+    pollMs?: number;
+}
+```
+
+### GuideTeamMessage
+One message in the visitor's chat with the business, after a hand-over.
+
+```ts
+interface GuideTeamMessage {
+    id: string;
+    who: 'you' | 'team' | 'guide';
+    text: string;
+    by?: string;
+    cut?: boolean;
+    earlier?: boolean;
+    at: string;
+}
+```
+
+### GuideTurn
+One turn of the chat with the guide, as the page showed it (sent with a hand-over).
+
+```ts
+interface GuideTurn {
+    who: 'visitor' | 'guide';
+    text: string;
+}
 ```
 
 ### GuideWhere

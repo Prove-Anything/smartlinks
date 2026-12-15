@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
 export declare namespace assets {
     /**
@@ -285,6 +285,106 @@ export declare namespace assets {
         function restore(assetId: string, params: {
             collectionId: string;
         }): Promise<AdminAsset>;
+    }
+    /**
+     * Asset management, a paid add-on (docs/asset-management.md): the business's approval steps, usage rights
+     * with an end date, its own fields, withdraw and reinstate. Admin calls; each answers `403`
+     * `ASSET_MANAGEMENT_OFF` (or `ASSET_MANAGEMENT_NOT_IN_PLAN`) unless the add-on is on, except `getSettings`,
+     * which says why it's off. Every change is recorded and can't be edited (`history`).
+     */
+    namespace management {
+        /**
+         * Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
+         *
+         * @example
+         * ```typescript
+         * const { state, settings } = await assets.management.getSettings({ collectionId })
+         * if (state.on && settings.approvalRequired) {
+         *   // offer only usable files
+         *   const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] })
+         * }
+         * ```
+         */
+        function getSettings(params: {
+            collectionId: string;
+        }): Promise<{
+            state: AssetManagementState;
+            settings: AssetManagementSettings;
+        }>;
+        /**
+         * Change the settings: whether files need approval, the approval steps (in order, at most 6, each
+         * decided by a user group or any admin) and the business's own fields (at most 40). Only what you
+         * give changes. Answers the saved settings.
+         *
+         * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
+         */
+        function updateSettings(params: {
+            collectionId: string;
+            approvalRequired?: boolean;
+            steps?: AssetApprovalStep[];
+            fields?: AssetField[];
+        }): Promise<{
+            settings: AssetManagementSettings;
+        }>;
+        /**
+         * Send a file for approval: it goes to the first step and `asset.review_requested` fires.
+         *
+         * @throws `WITHDRAWN`, `IN_REVIEW`, `APPROVED` (replace the file to review a new version)
+         */
+        function submit(assetId: string, params: {
+            collectionId: string;
+            note?: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Decide the current step: `approve` moves it to the next step (or approves the file after the
+         * last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in
+         * the step's user group may decide it.
+         *
+         * @throws `NOT_A_REVIEWER` (403), `NOT_IN_REVIEW`, `COMMENT_REQUIRED`, `INVALID_DECISION`,
+         *   `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
+         */
+        function decide(assetId: string, params: {
+            collectionId: string;
+            decision: 'approve' | 'changes';
+            comment?: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
+         *
+         * @throws `UNKNOWN_FIELD`, `INVALID_FIELD`
+         */
+        function setFields(assetId: string, params: {
+            collectionId: string;
+            values: Record<string, string | number | null>;
+        }): Promise<AdminAsset>;
+        /**
+         * Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the
+         * asset address is withdrawn (checked hourly, and at once for a date already past);
+         * `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is
+         * switched off later.
+         *
+         * @throws `INVALID_DATE`
+         */
+        function setRights(assetId: string, params: {
+            collectionId: string;
+        } & AssetRightsInput): Promise<AdminAsset>;
+        /** Take a file out of use: its asset address stops working; nothing is deleted. */
+        function withdraw(assetId: string, params: {
+            collectionId: string;
+            reason?: string;
+        }): Promise<AdminAsset>;
+        /** Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended). */
+        function reinstate(assetId: string, params: {
+            collectionId: string;
+            reason?: string;
+        }): Promise<AdminAsset>;
+        /**
+         * Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws.
+         * Pages like every list: pass `nextCursor` back as `cursor`.
+         */
+        function history(assetId: string, params: {
+            collectionId: string;
+        } & ListOptions): Promise<ListResult<AssetHistoryEntry>>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

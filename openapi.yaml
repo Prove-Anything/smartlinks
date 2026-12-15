@@ -46,6 +46,8 @@ tags:
     description: assets API
   - name: admin
     description: admin API
+  - name: management
+    description: management API
   - name: attestation
     description: Single attestation operations.
   - name: attestations
@@ -266,6 +268,13 @@ paths:
             type: array
             items:
               $ref: "#/components/schemas/AssetStatus"
+        - name: reviewState
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/AssetReviewState"
       responses:
         200:
           description: Success
@@ -10066,6 +10075,60 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BookingCheckoutInput"
+  /decision:
+    post:
+      tags:
+        - management
+      summary: "Decide the current step: `approve` moves it to the next step (or approves the file after the last, giving it its asset address), `changes` sends it back and needs a `comment`."
+      operationId: management_decide
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /fields:
+    put:
+      tags:
+        - management
+      summary: "Set the business's own fields on a file, by key."
+      operationId: management_setFields
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /message:
     post:
       tags:
@@ -13574,6 +13637,59 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /reinstate:
+    post:
+      tags:
+        - management
+      summary: Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended).
+      operationId: management_reinstate
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /rights:
+    put:
+      tags:
+        - management
+      summary: "Set a file's usage rights: when they end (`until`) and the licence details."
+      operationId: management_setRights
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetRightsInput"
   /slots:
     post:
       tags:
@@ -13689,6 +13805,60 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CancelSlotInput"
+  /submit:
+    post:
+      tags:
+        - management
+      summary: "Send a file for approval: it goes to the first step and `asset.review_requested` fires."
+      operationId: management_submit
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /withdraw:
+    post:
+      tags:
+        - management
+      summary: "Take a file out of use: its asset address stops working; nothing is deleted."
+      operationId: management_withdraw
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /{badgeId}:
     get:
       tags:
@@ -21833,6 +22003,19 @@ components:
           type: string
         uploaderIp:
           type: string
+        reviewState:
+          $ref: "#/components/schemas/AssetReviewState"
+        rightsUntil:
+          type: string
+        review:
+          $ref: "#/components/schemas/AssetReview"
+        rights:
+          $ref: "#/components/schemas/AssetRights"
+        fields:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
       required:
         - uploadedBy
         - uploaderContactId
@@ -21932,6 +22115,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssetStatus"
+        reviewState:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetReviewState"
       required:
         - collectionId
     UpdateAssetOptions:
@@ -22193,6 +22380,143 @@ components:
             - once
       required:
         - collectionId
+    AssetReview:
+      type: object
+      properties:
+        step:
+          type: number
+        stepKey:
+          type: string
+        stepName:
+          type: string
+        group:
+          type: string
+        dueAt:
+          type: string
+        note:
+          type: string
+        comment:
+          type: string
+        submittedAt:
+          type: string
+        submittedBy:
+          type: string
+        approvedAt:
+          type: string
+        version:
+          type: string
+        liveUrl:
+          type: string
+    AssetRights:
+      type: object
+      properties:
+        licence:
+          type: string
+        credit:
+          type: string
+        holder:
+          type: string
+        territory:
+          type: string
+        notes:
+          type: string
+    AssetApprovalStep:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        group:
+          type: string
+        dueDays:
+          type: number
+      required:
+        - name
+    AssetField:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum:
+            - text
+            - textarea
+            - select
+            - date
+            - number
+        required:
+          type: boolean
+        options:
+          type: array
+          items:
+            type: string
+      required:
+        - label
+    AssetManagementSettings:
+      type: object
+      properties:
+        approvalRequired:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetApprovalStep"
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetField"
+      required:
+        - approvalRequired
+        - steps
+        - fields
+    AssetManagementState:
+      type: object
+      properties:
+        on:
+          type: boolean
+        inPlan:
+          type: boolean
+      required:
+        - on
+        - inPlan
+    AssetRightsInput:
+      type: object
+      properties:
+        until:
+          type: string
+        licence:
+          type: string
+        credit:
+          type: string
+        holder:
+          type: string
+        territory:
+          type: string
+        notes:
+          type: string
+    AssetHistoryEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        attestationType:
+          type: string
+        value:
+          type: object
+          additionalProperties: true
+        authorId:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - attestationType
+        - value
+        - createdAt
     AssetStatus:
       type: string
       enum:
@@ -22206,6 +22530,15 @@ components:
       enum:
         - public
         - private
+    AssetReviewState:
+      type: string
+      enum:
+        - none
+        - draft
+        - in_review
+        - changes_requested
+        - approved
+        - withdrawn
     AttestationResponse:
       type: object
       properties:
@@ -30486,6 +30819,8 @@ components:
             additionalProperties: true
         oauthApp:
           $ref: "#/components/schemas/ConnectorOAuthApp"
+        library:
+          $ref: "#/components/schemas/LibraryConnectorInfo"
       required:
         - appId
         - name
@@ -30497,6 +30832,115 @@ components:
         - settings
         - oauth
         - secrets
+    LibraryConnectorInfo:
+      type: object
+      properties:
+        slug:
+          type: string
+        version:
+          type: string
+        signIn:
+          $ref: "#/components/schemas/LibrarySignIn"
+        logoUrl:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+        - slug
+        - version
+        - signIn
+        - logoUrl
+        - categories
+    LibraryPiece:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        signIn:
+          $ref: "#/components/schemas/LibrarySignIn"
+        actions:
+          type: number
+        triggers:
+          type: number
+        version:
+          type: string
+        added:
+          type: boolean
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - logoUrl
+        - categories
+        - signIn
+        - actions
+        - triggers
+        - version
+        - added
+    LibraryActionField:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - text
+            - longText
+            - number
+            - boolean
+            - date
+            - choice
+            - choices
+            - fields
+            - object
+            - list
+            - file
+            - note
+            - secret
+        title:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+        default: {}
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        dynamic:
+          type: boolean
+        refreshers:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryActionField"
+        text:
+          type: string
+      required:
+        - name
+        - type
+        - title
     ConnectorOAuthApp:
       type: object
       properties:
@@ -31020,6 +31464,17 @@ components:
         - contact
     UpdateFlowInput:
       $ref: "#/components/schemas/CreateFlowInput"
+    LibrarySignIn:
+      type: string
+      enum:
+        - oauth2
+        - key
+        - login
+        - form
+        - none
+    LibraryFieldOptions:
+      type: object
+      additionalProperties: true
     ConnectorConsoleStep:
       type: string
       enum:
@@ -36449,6 +36904,11 @@ components:
     ServiceAccountAccess:
       type: object
       additionalProperties: true
+    ShopPostedConfig:
+      type: object
+      properties:
+        weight:
+          type: number
     ShopPrice:
       type: object
       properties:
@@ -36480,8 +36940,7 @@ components:
         sort:
           type: number
         metadata:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/ShopPriceMetadata"
         createdAt:
           type: string
         updatedAt:
@@ -36521,7 +36980,9 @@ components:
         delivery:
           $ref: "#/components/schemas/ShopDelivery"
         deliveryConfig:
-          $ref: "#/components/schemas/ShopDeliveryConfig"
+          anyOf:
+            - $ref: "#/components/schemas/ShopDeliveryConfig"
+            - $ref: "#/components/schemas/ShopPostedConfig"
         trackStock:
           type: boolean
         active:
@@ -36529,8 +36990,7 @@ components:
         sort:
           type: number
         metadata:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/ShopPriceMetadata"
       required:
         - productId
         - amount
@@ -36556,10 +37016,58 @@ components:
           type: number
         days:
           type: string
+        perItem:
+          type: number
+        bands:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopWeightBand"
       required:
         - id
         - label
         - amount
+    ShopWeightBand:
+      type: object
+      properties:
+        upTo:
+          type: number
+        amount:
+          type: number
+      required:
+        - upTo
+        - amount
+    ShopShippingZone:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        countries:
+          type: array
+          items:
+            type: string
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShippingRate"
+        freeOver:
+          type: number
+      required:
+        - id
+        - name
+        - countries
+        - rates
+        - freeOver
+    ShopShippingChoice:
+      type: object
+      properties:
+        country:
+          type: string
+        zone:
+          type: string
+        free:
+          type: boolean
     ShopSettings:
       type: object
       properties:
@@ -36585,6 +37093,10 @@ components:
         collection:
           type: object
           additionalProperties: true
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShippingZone"
         policies:
           type: object
           additionalProperties: true
@@ -36593,6 +37105,12 @@ components:
           additionalProperties: true
         stockContainerId:
           type: string
+        stockAlerts:
+          type: object
+          additionalProperties: true
+        returns:
+          type: object
+          additionalProperties: true
         checkout:
           type: object
           additionalProperties: true
@@ -36607,6 +37125,12 @@ components:
           items:
             type: string
         digital:
+          type: object
+          additionalProperties: true
+        browse:
+          type: object
+          additionalProperties: true
+        reminders:
           type: object
           additionalProperties: true
         interaction:
@@ -36624,12 +37148,16 @@ components:
         - policies
         - stripe
         - stockContainerId
+        - stockAlerts
+        - returns
         - checkout
         - successUrl
         - cancelUrl
         - expiresMinutes
         - allowedHosts
         - digital
+        - browse
+        - reminders
         - interaction
     ShopReadiness:
       type: object
@@ -36687,7 +37215,16 @@ components:
         policies:
           type: object
           additionalProperties: true
+        returns:
+          type: object
+          additionalProperties: true
         digital:
+          type: object
+          additionalProperties: true
+        browse:
+          type: object
+          additionalProperties: true
+        reminders:
           type: object
           additionalProperties: true
         ready:
@@ -36698,7 +37235,10 @@ components:
         - vat
         - shipping
         - policies
+        - returns
         - digital
+        - browse
+        - reminders
         - ready
     ShopProduct:
       type: object
@@ -36708,6 +37248,8 @@ components:
         productId:
           type: string
         variantId:
+          type: string
+        variantName:
           type: string
         name:
           type: string
@@ -36730,10 +37272,17 @@ components:
           type: number
         inStock:
           type: boolean
+        categories:
+          type: array
+          items:
+            type: string
+        weight:
+          type: number
       required:
         - priceId
         - productId
         - variantId
+        - variantName
         - name
         - description
         - heroImage
@@ -36745,6 +37294,101 @@ components:
         - needsSignIn
         - available
         - inStock
+    ShopCategory:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        count:
+          type: number
+      required:
+        - key
+        - name
+        - count
+    ShopProductsParams:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        q:
+          type: string
+        orderBy:
+          type: string
+          enum:
+            - amount
+            - createdAt
+            - name
+    ShopProductList:
+      type: object
+      properties:
+        currency:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopCategory"
+      required:
+        - currency
+        - categories
+    ShopImage:
+      type: object
+      properties:
+        url:
+          type: string
+        thumbnail:
+          type: string
+        width:
+          type: number
+        height:
+          type: number
+      required:
+        - url
+        - thumbnail
+    ShopProductPage:
+      type: object
+      properties:
+        currency:
+          type: string
+        product:
+          type: object
+          additionalProperties: true
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopImage"
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopProduct"
+      required:
+        - currency
+        - product
+        - id
+        - name
+        - description
+        - images
+        - options
+    ShopPriceMetadata:
+      type: object
+      properties:
+        options:
+          type: array
+          items:
+            type: string
+        lowStockAt:
+          type: number
     ShopCheckoutLine:
       type: object
       properties:
@@ -36765,17 +37409,50 @@ components:
             $ref: "#/components/schemas/ShopCheckoutLine"
         shippingRateId:
           type: string
+        shipTo:
+          type: string
         email:
           type: string
         successUrl:
           type: string
         cancelUrl:
           type: string
+        orderPageUrl:
+          type: string
         acceptances:
           type: object
           additionalProperties: true
+        discountCode:
+          type: string
+        shippingAddress:
+          $ref: "#/components/schemas/ShopAddress"
+        note:
+          type: string
+        remind:
+          type: boolean
+        basketUrl:
+          type: string
       required:
         - lines
+    ShopAddress:
+      type: object
+      properties:
+        name:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        postal_code:
+          type: string
+        country:
+          type: string
+      required:
+        - line1
+        - city
+        - postal_code
     ShopCheckoutResult:
       type: object
       properties:
@@ -36787,14 +37464,178 @@ components:
           type: string
         total:
           type: number
+        discount:
+          type: number
         currency:
           type: string
+        free:
+          type: boolean
       required:
         - orderId
         - checkoutUrl
         - expiresAt
         - total
         - currency
+    ShopDiscountQuote:
+      type: object
+      properties:
+        code:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        currency:
+          type: string
+        subtotal:
+          type: number
+        discount:
+          type: number
+        delivery:
+          type: number
+        shipping:
+          type: number
+        total:
+          type: number
+        free:
+          type: boolean
+        needsAddress:
+          type: boolean
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - code
+        - freeDelivery
+        - currency
+        - subtotal
+        - discount
+        - delivery
+        - shipping
+        - total
+        - free
+        - needsAddress
+        - lines
+    ShopDiscountCode:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        currency:
+          type: string
+        freeDelivery:
+          type: boolean
+        minSpend:
+          type: number
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        usageLimit:
+          type: number
+        oncePerCustomer:
+          type: boolean
+        productIds:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        uses:
+          type: number
+        paying:
+          type: number
+      required:
+        - id
+        - code
+        - description
+        - percentOff
+        - amountOff
+        - currency
+        - freeDelivery
+        - minSpend
+        - startsAt
+        - endsAt
+        - usageLimit
+        - oncePerCustomer
+        - productIds
+        - active
+        - createdAt
+        - updatedAt
+    ShopDiscountCodeInput:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        minSpend:
+          type: number
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        usageLimit:
+          type: number
+        oncePerCustomer:
+          type: boolean
+        productIds:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+      required:
+        - code
+    ShopDiscountListParams:
+      type: object
+      properties:
+        active:
+          type: boolean
+        q:
+          type: string
+    ShopOrderDiscount:
+      type: object
+      properties:
+        code:
+          type: string
+        percentOff:
+          type: number
+        amountOff:
+          type: number
+        freeDelivery:
+          type: boolean
+        amount:
+          type: number
+        delivery:
+          type: number
+      required:
+        - code
+        - freeDelivery
+        - amount
+        - delivery
     ShopOrderLine:
       type: object
       properties:
@@ -36811,6 +37652,8 @@ components:
         unitAmount:
           type: number
         lineTotal:
+          type: number
+        discount:
           type: number
         delivery:
           $ref: "#/components/schemas/ShopDelivery"
@@ -36839,6 +37682,7 @@ components:
         - quantity
         - unitAmount
         - lineTotal
+        - discount
         - delivery
         - deliveryKind
         - quantityDone
@@ -36888,6 +37732,8 @@ components:
           type: string
         subtotal:
           type: number
+        discount:
+          type: number
         shipping:
           type: number
         tax:
@@ -36907,18 +37753,30 @@ components:
         email:
           type: string
         shippingChoice:
-          $ref: "#/components/schemas/ShopShippingRate"
+          $ref: "#/components/schemas/ShopShippingChoice"
         shippingAddress:
           type: object
           additionalProperties: true
+        note:
+          type: string
         shipments:
           type: array
           items:
             $ref: "#/components/schemas/ShopShipment"
+        discountCode:
+          $ref: "#/components/schemas/ShopOrderDiscount"
         lines:
           type: array
           items:
             $ref: "#/components/schemas/ShopOrderLine"
+        pageUrl:
+          type: string
+        basketUrl:
+          type: string
+        remind:
+          type: boolean
+        remindedAt:
+          type: string
       required:
         - id
         - collectionId
@@ -36928,6 +37786,7 @@ components:
         - contactId
         - currency
         - subtotal
+        - discount
         - shipping
         - tax
         - total
@@ -36940,7 +37799,69 @@ components:
         - shippingChoice
         - shippingAddress
         - shipments
+        - discountCode
         - lines
+        - pageUrl
+    ShopRestoredBasket:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        shipTo:
+          type: string
+        discountCode:
+          type: string
+      required:
+        - lines
+        - shipTo
+        - discountCode
+    ShopAttention:
+      type: object
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+        at:
+          type: string
+        itemId:
+          type: string
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reason:
+          type: string
+        resolvedAt:
+          type: string
+        resolvedBy:
+          type: string
+      required:
+        - code
+        - text
+    ShopOrderAftercare:
+      type: object
+      properties:
+        canCancel:
+          type: boolean
+        canReturn:
+          type: boolean
+        returnUntil:
+          type: string
+        requests:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - canCancel
+        - canReturn
+        - returnUntil
+        - requests
     ShopAdminOrder:
       type: object
       properties:
@@ -36955,8 +37876,7 @@ components:
         attention:
           type: array
           items:
-            type: object
-            additionalProperties: true
+            $ref: "#/components/schemas/ShopAttention"
         acceptances:
           type: object
           additionalProperties: true
@@ -36965,6 +37885,8 @@ components:
         fee:
           type: object
           additionalProperties: true
+        discountCodeId:
+          type: string
       required:
         - payment
         - refunds
@@ -36972,6 +37894,7 @@ components:
         - acceptances
         - paymentRef
         - fee
+        - discountCodeId
     ShopBuyerOrder:
       type: object
       properties:
@@ -36980,8 +37903,115 @@ components:
           items:
             type: object
             additionalProperties: true
+        aftercare:
+          $ref: "#/components/schemas/ShopOrderAftercare"
+        key:
+          type: string
       required:
         - downloads
+        - aftercare
+        - key
+    ShopOrderRequestInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - cancel
+            - return
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reason:
+          type: string
+        key:
+          type: string
+      required:
+        - kind
+    ShopReceipt:
+      type: object
+      properties:
+        number:
+          type: string
+        kind:
+          type: string
+          enum:
+            - vat
+            - receipt
+        orderId:
+          type: string
+        reference:
+          type: string
+        issuedAt:
+          type: string
+        paidAt:
+          type: string
+        currency:
+          type: string
+        seller:
+          type: object
+          additionalProperties: true
+        buyer:
+          type: object
+          additionalProperties: true
+        vatRate:
+          type: number
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        delivery:
+          type: object
+          additionalProperties: true
+        discountCode:
+          type: string
+        totals:
+          type: object
+          additionalProperties: true
+        paidWith:
+          type: string
+        refunded:
+          type: number
+        refunds:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - number
+        - kind
+        - orderId
+        - reference
+        - issuedAt
+        - paidAt
+        - currency
+        - seller
+        - buyer
+        - vatRate
+        - lines
+        - delivery
+        - discountCode
+        - totals
+        - paidWith
+        - refunded
+        - refunds
+    ShopReceiptDetailsInput:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        vatNumber:
+          type: string
+        key:
+          type: string
+      required:
+        - name
+        - address
     ShopOrderListParams:
       type: object
       properties:
@@ -36989,8 +38019,125 @@ components:
           type: string
         contactId:
           type: string
+        discountCodeId:
+          type: string
         includeExpired:
           type: boolean
+        toSend:
+          type: boolean
+    ShopOrderExportParams:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        status:
+          type: string
+    ShopOrderExport:
+      type: object
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+          enum:
+            - text/csv
+        csv:
+          type: string
+        count:
+          type: number
+        truncated:
+          type: boolean
+      required:
+        - filename
+        - contentType
+        - csv
+        - count
+        - truncated
+    ShopStockLevel:
+      type: object
+      properties:
+        priceId:
+          type: string
+        productId:
+          type: string
+        variantId:
+          type: string
+        left:
+          type: number
+        level:
+          type: number
+        low:
+          type: boolean
+        waiting:
+          type: number
+      required:
+        - priceId
+        - productId
+        - variantId
+        - left
+        - level
+        - low
+    ShopNotifyResult:
+      type: object
+      properties:
+        waiting:
+          type: boolean
+        inStock:
+          type: boolean
+    ShopSummary:
+      type: object
+      properties:
+        currency:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        orders:
+          type: number
+        sales:
+          type: number
+        refunded:
+          type: number
+        net:
+          type: number
+        averageOrder:
+          type: number
+        discounts:
+          type: number
+        delivery:
+          type: number
+        itemsSold:
+          type: number
+        byDay:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bestSellers:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        toSend:
+          type: number
+      required:
+        - currency
+        - from
+        - to
+        - orders
+        - sales
+        - refunded
+        - net
+        - averageOrder
+        - discounts
+        - delivery
+        - itemsSold
+        - byDay
+        - bestSellers
+        - toSend
     ShopShipInput:
       type: object
       properties:
@@ -37019,6 +38166,8 @@ components:
           type: number
         restock:
           type: boolean
+        returned:
+          type: boolean
         reason:
           type: string
     ShopDelivery:
@@ -37040,6 +38189,8 @@ components:
       $ref: "#/components/schemas/ShopPriceInput"
     ShopSettingsPatch:
       $ref: "#/components/schemas/ShopSettings"
+    ShopDiscountCodeUpdate:
+      $ref: "#/components/schemas/ShopDiscountCodeInput"
     ShopOrderStatus:
       type: string
       enum:
@@ -37291,6 +38442,100 @@ components:
       type: object
       additionalProperties: true
     ShortLinkOpensBy:
+      type: object
+      additionalProperties: true
+    SignInEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+        outcome:
+          $ref: "#/components/schemas/SignInOutcome"
+        method:
+          $ref: "#/components/schemas/SignInMethod"
+        methodLabel:
+          type: string
+        detail:
+          type: string
+        reason:
+          type: string
+        reasonLabel:
+          type: string
+        site:
+          type: string
+        device:
+          type: string
+        ip:
+          type: string
+        country:
+          type: string
+        city:
+          type: string
+        network:
+          type: string
+          enum:
+            - tor
+            - relay
+            - hosting
+        newDevice:
+          type: boolean
+        newPlace:
+          type: boolean
+        person:
+          $ref: "#/components/schemas/SignInPerson"
+      required:
+        - id
+        - at
+        - outcome
+        - method
+        - methodLabel
+        - detail
+        - reason
+        - reasonLabel
+        - site
+        - device
+        - ip
+        - country
+        - city
+        - network
+        - newDevice
+        - newPlace
+    SignInPerson:
+      type: object
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        access:
+          type: string
+      required:
+        - uid
+        - name
+        - email
+        - access
+    SignInHistoryParams:
+      type: object
+      properties:
+        outcome:
+          $ref: "#/components/schemas/SignInOutcome"
+    StaffSignInHistoryParams:
+      type: object
+      properties:
+        userId:
+          type: string
+    SignInOutcome:
+      type: string
+      enum:
+        - success
+        - failed
+        - second_step
+        - signed_out
+    SignInMethod:
       type: object
       additionalProperties: true
     Tag:
@@ -38489,8 +39734,65 @@ components:
           type: boolean
         message:
           type: string
+        chat:
+          type: boolean
       required:
         - ok
+    GuideTurn:
+      type: object
+      properties:
+        who:
+          type: string
+          enum:
+            - visitor
+            - guide
+        text:
+          type: string
+      required:
+        - who
+        - text
+    GuideTeamMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        who:
+          type: string
+          enum:
+            - you
+            - team
+            - guide
+        text:
+          type: string
+        by:
+          type: string
+        cut:
+          type: boolean
+        earlier:
+          type: boolean
+        at:
+          type: string
+      required:
+        - id
+        - who
+        - text
+        - at
+    GuideTeamChatOptions:
+      type: object
+      properties:
+        collectionId:
+          type: string
+        pollMs:
+          type: number
+      required:
+        - collectionId
+    GuideTeamChat:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
     GuideCard:
       type: object
       properties:

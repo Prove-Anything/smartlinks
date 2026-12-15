@@ -29,7 +29,8 @@
       "app.records",
       "bookings",
       "bookings.slots",
-      "memberships"
+      "memberships",
+      "shop"
     ]
   },
   "packages": {
@@ -5588,7 +5589,7 @@
       "kind": "list",
       "name": "shop.products",
       "before": "{ currency, items }",
-      "after": "ListResult<ShopProduct> & { currency: string }",
+      "after": "ShopProductList (ListResult<ShopProduct> & { currency, categories })",
       "paged": true,
       "optionsRemoved": [],
       "optionsAdded": [
@@ -14991,6 +14992,532 @@
       "own": null,
       "spread": "body",
       "usage": "research.fetch({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.product",
+      "from": [
+        "collectionId",
+        "productId"
+      ],
+      "own": "productId",
+      "spread": null,
+      "usage": "shop.product(productId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.notifyWhenBack",
+      "from": [
+        "collectionId",
+        "productId",
+        "input"
+      ],
+      "own": "productId",
+      "spread": "input",
+      "usage": "shop.notifyWhenBack(productId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.checkDiscount",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.checkDiscount({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.findOrder",
+      "to": "shop.resolveOrder",
+      "mechanical": true,
+      "note": "Turning codes people hold (an order number and an email) into the thing they name is `resolve`; `find` isn't used (docs/conventions.md)."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.resolveOrder",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.resolveOrder({ collectionId, reference, email })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.restoreBasket",
+      "from": [
+        "collectionId",
+        "orderId",
+        "key"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.restoreBasket(orderId, { collectionId, key })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.order",
+      "to": "shop.getOrder",
+      "mechanical": true,
+      "note": "Reading one thing by its id is `get`. The seller's view stays `shop.admin.getOrder`; `shop.adminIf(isAdmin).getOrder` chooses."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.getOrder",
+      "from": [
+        "collectionId",
+        "orderId",
+        "key"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.getOrder(orderId, { collectionId, key })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.requestChange",
+      "from": [
+        "collectionId",
+        "orderId",
+        "input"
+      ],
+      "own": "orderId",
+      "spread": "input",
+      "usage": "shop.requestChange(orderId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.receipt",
+      "to": "shop.getReceipt",
+      "mechanical": true,
+      "note": "Reading one thing by its id is `get`."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.getReceipt",
+      "from": [
+        "collectionId",
+        "orderId",
+        "key"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.getReceipt(orderId, { collectionId, key })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.setReceiptDetails",
+      "from": [
+        "collectionId",
+        "orderId",
+        "input"
+      ],
+      "own": "orderId",
+      "spread": "input",
+      "usage": "shop.setReceiptDetails(orderId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "option",
+      "name": "shop.products",
+      "option": "sort",
+      "mechanical": false,
+      "note": "Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out."
+    },
+    {
+      "kind": "removed",
+      "name": "ShopSort",
+      "to": "OrderBy<'amount' | 'createdAt' | 'name'>",
+      "mechanical": false,
+      "what": "type",
+      "note": "`shop.products` sorts with the standard `orderBy` (see its `sort` option)."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.listDiscounts",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.admin.listDiscounts({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "list",
+      "name": "shop.admin.listDiscounts",
+      "before": "{ items, total, limit, offset }",
+      "after": "ListResult<ShopDiscountCode>",
+      "paged": true,
+      "optionsRemoved": [
+        "offset",
+        "search"
+      ],
+      "optionsAdded": [
+        "cursor",
+        "q"
+      ],
+      "note": "`total` is `count`; the search is `q`."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.getDiscount",
+      "from": [
+        "collectionId",
+        "discountId"
+      ],
+      "own": "discountId",
+      "spread": null,
+      "usage": "shop.admin.getDiscount(discountId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.createDiscount",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "shop.admin.createDiscount({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.updateDiscount",
+      "from": [
+        "collectionId",
+        "discountId",
+        "changes"
+      ],
+      "own": "discountId",
+      "spread": "changes",
+      "usage": "shop.admin.updateDiscount(discountId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.removeDiscount",
+      "from": [
+        "collectionId",
+        "discountId"
+      ],
+      "own": "discountId",
+      "spread": null,
+      "usage": "shop.admin.removeDiscount(discountId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "delete",
+      "name": "shop.admin.removeDiscount",
+      "before": "{ deleted: true }",
+      "after": "Deleted"
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.exportOrders",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.admin.exportOrders({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.summary",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "shop.admin.summary({ collectionId, from, to })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.admin.stockLevels",
+      "to": "shop.admin.listStockLevels",
+      "mechanical": true,
+      "note": "It reads many, so it is a `list`."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.listStockLevels",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "shop.admin.listStockLevels({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "list",
+      "name": "shop.admin.listStockLevels",
+      "before": "{ items }",
+      "after": "ListResult<ShopStockLevel>",
+      "paged": true,
+      "optionsRemoved": [],
+      "optionsAdded": [
+        "limit",
+        "cursor"
+      ],
+      "note": "Now paged (50 at a time): a shop tracking more than 50 products follows nextCursor.",
+      "firstPageOnly": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.admin.resolveAttention",
+      "to": "shop.admin.clearAttention",
+      "mechanical": true,
+      "note": "`resolve` is for turning codes into things; a note dealt with is cleared."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.clearAttention",
+      "from": [
+        "collectionId",
+        "orderId",
+        "index"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.admin.clearAttention(orderId, { collectionId, index })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "shop.admin.receipt",
+      "to": "shop.admin.getReceipt",
+      "mechanical": true,
+      "note": "Reading one thing by its id is `get`."
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.admin.getReceipt",
+      "from": [
+        "collectionId",
+        "orderId"
+      ],
+      "own": "orderId",
+      "spread": null,
+      "usage": "shop.admin.getReceipt(orderId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "signInHistory.mine",
+      "from": [
+        "clientId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "signInHistory.mine({ clientId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "signInHistory.contact",
+      "to": "signInHistory.listForContact",
+      "mechanical": true,
+      "note": "It reads many, so it is a `list`; a contact's, like `proofs.listForProduct`."
+    },
+    {
+      "kind": "arguments",
+      "name": "signInHistory.listForContact",
+      "from": [
+        "collectionId",
+        "contactId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "signInHistory.listForContact({ collectionId, contactId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "signInHistory.staff",
+      "to": "signInHistory.listStaff",
+      "mechanical": true,
+      "note": "It reads many, so it is a `list`."
+    },
+    {
+      "kind": "arguments",
+      "name": "signInHistory.listStaff",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "signInHistory.listStaff({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "signInHistory.platform",
+      "to": "signInHistory.listForUser",
+      "mechanical": true,
+      "note": "It reads many, so it is a `list`; one person's."
+    },
+    {
+      "kind": "arguments",
+      "name": "signInHistory.listForUser",
+      "from": [
+        "userId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "signInHistory.listForUser({ userId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "removed",
+      "name": "SignInHistoryPage",
+      "to": "ListResult<SignInEntry>",
+      "mechanical": false,
+      "what": "type",
+      "note": "Every list answers `{ items, nextCursor }` as `ListResult`."
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.listLibrary",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "integrations.listLibrary({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "list",
+      "name": "integrations.listLibrary",
+      "before": "{ pieces }",
+      "after": "ListResult<LibraryPiece>",
+      "paged": false,
+      "optionsRemoved": [],
+      "optionsAdded": [],
+      "note": "`pieces` is `items`. A fixed set: always returned whole, with no `limit` or `cursor`."
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.addLibraryConnector",
+      "from": [
+        "collectionId",
+        "slug"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "integrations.addLibraryConnector({ collectionId, slug })",
+      "mechanical": true
+    },
+    {
+      "kind": "behaviour",
+      "name": "integrations.addLibraryConnector",
+      "note": "Answers the connector itself, not `{ connector }`."
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.removeLibraryConnector",
+      "from": [
+        "collectionId",
+        "appId"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "integrations.removeLibraryConnector(appId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.getConnector",
+      "from": [
+        "collectionId",
+        "appId"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "integrations.getConnector(appId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "behaviour",
+      "name": "integrations.getConnector",
+      "note": "Answers the connector itself, not `{ connector }`: `get` answers the thing."
+    },
+    {
+      "kind": "renamed",
+      "name": "integrations.connectorActionOptions",
+      "to": "integrations.getConnectorActionOptions",
+      "mechanical": true,
+      "note": "Every call starts with its verb."
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.getConnectorActionOptions",
+      "from": [
+        "collectionId",
+        "appId",
+        "action",
+        "prop",
+        "values"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "integrations.setConnectorAgentActions",
+      "from": [
+        "collectionId",
+        "appId",
+        "actions"
+      ],
+      "own": "appId",
+      "spread": null,
+      "usage": "integrations.setConnectorAgentActions(appId, { collectionId, actions })",
+      "mechanical": true
+    },
+    {
+      "kind": "behaviour",
+      "name": "integrations.setConnectorAgentActions",
+      "note": "Answers the connector itself, not `{ connector }`."
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.guide.teamChat",
+      "from": [
+        "collectionId",
+        "sessionId",
+        "options"
+      ],
+      "own": "sessionId",
+      "spread": "options",
+      "usage": "ai.guide.teamChat(sessionId, { collectionId, onMessages })",
       "mechanical": true
     }
   ]

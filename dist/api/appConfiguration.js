@@ -696,9 +696,10 @@ export var appConfiguration;
     appConfiguration.isFeatureEnabledSync = isFeatureEnabledSync;
     /**
      * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-     * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+     * docs/appConfig.md §8a.
      */
-    appConfiguration.OFF_UNTIL_SWITCHED = ['workforce'];
+    appConfiguration.OFF_UNTIL_SWITCHED = ['workforce', 'assetManagement'];
     /**
      * Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing
      * key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an

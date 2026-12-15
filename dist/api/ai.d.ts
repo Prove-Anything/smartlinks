@@ -296,6 +296,7 @@ export declare const ai: {
     guide: {
         get: typeof guideApi.get;
         start: typeof guideApi.start;
+        teamChat: typeof guideApi.teamChat;
     };
     /** What's on screen, in words, for an assistant: apps provide it, hosts request it. */
     content: {

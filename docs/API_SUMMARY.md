@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T08:42:30.526Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T08:58:53.827Z
 
 This is a concise summary of all available API functions and types.
 
@@ -173,6 +173,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **serviceAccounts** - Functions for serviceAccounts operations
 - **shop** - Functions for shop operations
 - **shortLinks** - Functions for shortLinks operations
+- **signInHistory** - Functions for signInHistory operations
 - **tagCodes** - Functions for tagCodes operations
 - **tags** - Functions for tags operations
 - **template** - Functions for template operations
@@ -9274,6 +9275,52 @@ interface InstalledConnector {
   }
   secrets: Record<string, { set: boolean; hint?: string | null }>
   oauthApp?: ConnectorOAuthApp
+  library?: LibraryConnectorInfo
+}
+```
+
+**LibraryConnectorInfo** (interface)
+```typescript
+interface LibraryConnectorInfo {
+  slug: string
+  version: string
+  signIn: LibrarySignIn
+  logoUrl: string | null
+  categories: string[]
+}
+```
+
+**LibraryPiece** (interface)
+```typescript
+interface LibraryPiece {
+  id: string
+  slug: string
+  name: string
+  description: string | null
+  logoUrl: string | null
+  categories: string[]
+  signIn: LibrarySignIn
+  actions: number
+  triggers: number
+  version: string
+  added: boolean
+}
+```
+
+**LibraryActionField** (interface)
+```typescript
+interface LibraryActionField {
+  name: string
+  type: 'text' | 'longText' | 'number' | 'boolean' | 'date' | 'choice' | 'choices' | 'fields' | 'object' | 'list' | 'file' | 'note' | 'secret'
+  title: string
+  description?: string
+  required?: boolean
+  default?: unknown
+  options?: Array<{ label: string; value: unknown }>
+  dynamic?: boolean
+  refreshers?: string[]
+  items?: LibraryActionField[]
+  text?: string
 }
 ```
 
@@ -9544,6 +9591,10 @@ interface RecordTypeInfo {
 **FlowTargetEntity** = `'product' | 'contact'`
 
 **UpdateFlowInput** = `Partial<Omit<CreateFlowInput, 'direction'>> & {`
+
+**LibrarySignIn** = `'oauth2' | 'key' | 'login' | 'form' | 'none'`
+
+**LibraryFieldOptions** = ``
 
 **ConnectorConsoleStep** = `'testConnection' | 'describeTarget' | 'sample' | 'shape' | 'serialize' | 'describeEvents' | 'lookup'`
 
@@ -12350,6 +12401,13 @@ interface ServiceAccountKeyResult {
 
 ### shop
 
+**ShopPostedConfig** (interface)
+```typescript
+interface ShopPostedConfig {
+  weight?: number
+}
+```
+
 **ShopPrice** (interface)
 ```typescript
 interface ShopPrice {
@@ -12366,7 +12424,7 @@ interface ShopPrice {
   trackStock: boolean
   active: boolean
   sort: number
-  metadata: Record<string, any>
+  metadata: ShopPriceMetadata
   createdAt: string
   updatedAt: string
 }
@@ -12382,11 +12440,11 @@ interface ShopPriceInput {
   amount: number
   compareAtAmount?: number | null
   delivery?: ShopDelivery
-  deliveryConfig?: ShopDeliveryConfig
+  deliveryConfig?: ShopDeliveryConfig | ShopPostedConfig
   trackStock?: boolean
   active?: boolean
   sort?: number
-  metadata?: Record<string, any>
+  metadata?: ShopPriceMetadata
 }
 ```
 
@@ -12397,6 +12455,27 @@ interface ShopShippingRate {
   label: string
   amount: number
   days?: string
+  perItem?: number
+  bands?: ShopWeightBand[]
+}
+```
+
+**ShopWeightBand** (interface)
+```typescript
+interface ShopWeightBand {
+  upTo: number
+  amount: number
+}
+```
+
+**ShopShippingZone** (interface)
+```typescript
+interface ShopShippingZone {
+  id: string
+  name: string
+  countries: string[]
+  rates: ShopShippingRate[]
+  freeOver: number | null
 }
 ```
 
@@ -12411,10 +12490,13 @@ interface ShopSettings {
   rates: ShopShippingRate[]
   freeOver: number | null
   collection: { label: string } | null
+  zones?: ShopShippingZone[]
   }
   policies: { returns?: string; terms?: string; privacy?: string }
   stripe: { accountId: string | null }
   stockContainerId: string | null
+  stockAlerts: { at: number | null }
+  returns: { days: number }
   checkout: {
   successUrl: string | null
   cancelUrl: string | null
@@ -12422,6 +12504,8 @@ interface ShopSettings {
   allowedHosts: string[]
   }
   digital: { euBuyers: boolean }
+  browse: { categories: string | null }
+  reminders: { checkout: boolean }
   interaction: { interactionId: string | null }
 }
 ```
@@ -12453,7 +12537,10 @@ interface ShopPublicConfig {
   vat: { registered: boolean; rate: number }
   shipping: ShopSettings['shipping']
   policies: ShopSettings['policies']
+  returns: ShopSettings['returns']
   digital: { euBuyers: boolean }
+  browse: ShopSettings['browse']
+  reminders: ShopSettings['reminders']
   ready: boolean
 }
 ```
@@ -12464,6 +12551,7 @@ interface ShopProduct {
   priceId: string
   productId: string
   variantId: string | null
+  variantName: string | null
   name: string
   description: string | null
   heroImage: any
@@ -12475,6 +12563,50 @@ interface ShopProduct {
   needsSignIn: boolean
   available: number | null
   inStock: boolean
+  categories?: string[]
+  weight?: number
+}
+```
+
+**ShopCategory** (interface)
+```typescript
+interface ShopCategory {
+  key: string
+  name: string
+  count: number
+}
+```
+
+**ShopImage** (interface)
+```typescript
+interface ShopImage {
+  url: string
+  thumbnail: string
+  width?: number
+  height?: number
+}
+```
+
+**ShopProductPage** (interface)
+```typescript
+interface ShopProductPage {
+  currency: string
+  product: {
+  id: string
+  name: string
+  description: string | null
+  images: ShopImage[]
+  }
+  options: ShopProduct[]
+}
+```
+
+**ShopPriceMetadata** (interface)
+```typescript
+interface ShopPriceMetadata {
+  options?: string[]
+  lowStockAt?: number
+  [key: string]: any
 }
 ```
 
@@ -12492,10 +12624,29 @@ interface ShopCheckoutLine {
 interface ShopCheckoutInput {
   lines: ShopCheckoutLine[]
   shippingRateId?: string
+  shipTo?: string
   email?: string
   successUrl?: string
   cancelUrl?: string
+  orderPageUrl?: string
   acceptances?: { digitalImmediate?: boolean }
+  discountCode?: string
+  shippingAddress?: ShopAddress
+  note?: string
+  remind?: boolean
+  basketUrl?: string
+}
+```
+
+**ShopAddress** (interface)
+```typescript
+interface ShopAddress {
+  name?: string
+  line1: string
+  line2?: string
+  city: string
+  postal_code: string
+  country?: string
 }
 ```
 
@@ -12504,9 +12655,84 @@ interface ShopCheckoutInput {
 interface ShopCheckoutResult {
   orderId: string
   checkoutUrl: string
-  expiresAt: string
+  expiresAt: string | null
   total: number
+  discount?: number
   currency: string
+  free?: boolean
+}
+```
+
+**ShopDiscountQuote** (interface)
+```typescript
+interface ShopDiscountQuote {
+  code: string
+  percentOff?: number
+  amountOff?: number
+  freeDelivery: boolean
+  currency: string
+  subtotal: number
+  discount: number
+  delivery: number
+  shipping: number
+  total: number
+  free: boolean
+  needsAddress: boolean
+  lines: { productId: string; variantId: string | null; discount: number }[]
+}
+```
+
+**ShopDiscountCode** (interface)
+```typescript
+interface ShopDiscountCode {
+  id: string
+  code: string
+  description: string | null
+  percentOff: number | null
+  amountOff: number | null
+  currency: string | null
+  freeDelivery: boolean
+  minSpend: number | null
+  startsAt: string | null
+  endsAt: string | null
+  usageLimit: number | null
+  oncePerCustomer: boolean
+  productIds: string[]
+  active: boolean
+  createdAt: string
+  updatedAt: string
+  uses?: number
+  paying?: number
+}
+```
+
+**ShopDiscountCodeInput** (interface)
+```typescript
+interface ShopDiscountCodeInput {
+  code: string
+  description?: string | null
+  percentOff?: number | null
+  amountOff?: number | null
+  freeDelivery?: boolean
+  minSpend?: number | null
+  startsAt?: string | null
+  endsAt?: string | null
+  usageLimit?: number | null
+  oncePerCustomer?: boolean
+  productIds?: string[]
+  active?: boolean
+}
+```
+
+**ShopOrderDiscount** (interface)
+```typescript
+interface ShopOrderDiscount {
+  code: string
+  percentOff?: number
+  amountOff?: number
+  freeDelivery: boolean
+  amount: number
+  delivery: number
 }
 ```
 
@@ -12520,6 +12746,7 @@ interface ShopOrderLine {
   quantity: number
   unitAmount: number | null
   lineTotal: number | null
+  discount: number
   delivery: ShopDelivery | null
   deliveryKind: ShopDigitalKind | null
   quantityDone: number
@@ -12554,6 +12781,7 @@ interface ShopOrder {
   contactId: string | null
   currency: string
   subtotal: number | null
+  discount: number
   shipping: number | null
   tax: number | null
   total: number | null
@@ -12563,10 +12791,153 @@ interface ShopOrder {
   createdAt: string
   updatedAt: string
   email: string | null
-  shippingChoice: ShopShippingRate | null
+  shippingChoice: ShopShippingChoice | null
   shippingAddress: Record<string, any> | null
+  note?: string | null
   shipments: ShopShipment[]
+  discountCode: ShopOrderDiscount | null
   lines: ShopOrderLine[]
+  pageUrl: string | null
+  basketUrl?: string | null
+  remind?: boolean
+  remindedAt?: string | null
+}
+```
+
+**ShopRestoredBasket** (interface)
+```typescript
+interface ShopRestoredBasket {
+  lines: { productId: string; variantId: string | null; quantity: number }[]
+  shipTo: string | null
+  discountCode: string | null
+}
+```
+
+**ShopAttention** (interface)
+```typescript
+interface ShopAttention {
+  code: string
+  text: string
+  at?: string
+  itemId?: string
+  lines?: { itemId: string; name: string | null; quantity: number }[]
+  reason?: string
+  resolvedAt?: string
+  resolvedBy?: string
+}
+```
+
+**ShopOrderAftercare** (interface)
+```typescript
+interface ShopOrderAftercare {
+  canCancel: boolean
+  canReturn: boolean
+  returnUntil: string | null
+  requests: { kind: 'cancel' | 'return'; at: string | null; lines?: { itemId: string; name: string | null; quantity: number }[]; reason?: string; resolved: boolean }[]
+}
+```
+
+**ShopOrderRequestInput** (interface)
+```typescript
+interface ShopOrderRequestInput {
+  kind: 'cancel' | 'return'
+  lines?: { itemId: string; quantity?: number }[]
+  reason?: string
+  key?: string
+}
+```
+
+**ShopReceipt** (interface)
+```typescript
+interface ShopReceipt {
+  number: string
+  kind: 'vat' | 'receipt'
+  orderId: string
+  reference: string
+  issuedAt: string
+  paidAt: string | null
+  currency: string
+  seller: { name: string | null; address: string | null; email: string | null; phone: string | null; vatNumber: string | null }
+  buyer: { name: string | null; address: string[]; email: string | null; vatNumber: string | null; business: boolean }
+  vatRate: number | null
+  lines: { name: string; quantity: number; unitAmount: number; discount: number; total: number; vat: number; net: number }[]
+  delivery: { label: string; total: number; vat: number; net: number } | null
+  discountCode: string | null
+  totals: { net: number; vat: number; total: number }
+  paidWith: string
+  refunded: number
+  refunds: { at: string | null; amount: number }[]
+}
+```
+
+**ShopReceiptDetailsInput** (interface)
+```typescript
+interface ShopReceiptDetailsInput {
+  name: string
+  address: string
+  vatNumber?: string
+  key?: string
+}
+```
+
+**ShopOrderExportParams** (interface)
+```typescript
+interface ShopOrderExportParams {
+  from?: string
+  to?: string
+  status?: string
+}
+```
+
+**ShopOrderExport** (interface)
+```typescript
+interface ShopOrderExport {
+  filename: string
+  contentType: 'text/csv'
+  csv: string
+  count: number
+  truncated: boolean
+}
+```
+
+**ShopStockLevel** (interface)
+```typescript
+interface ShopStockLevel {
+  priceId: string
+  productId: string
+  variantId: string | null
+  left: number
+  level: number | null
+  low: boolean
+  waiting?: number
+}
+```
+
+**ShopNotifyResult** (interface)
+```typescript
+interface ShopNotifyResult {
+  waiting?: boolean
+  inStock?: boolean
+}
+```
+
+**ShopSummary** (interface)
+```typescript
+interface ShopSummary {
+  currency: string
+  from: string
+  to: string
+  orders: number
+  sales: number
+  refunded: number
+  net: number
+  averageOrder: number
+  discounts: number
+  delivery: number
+  itemsSold: number
+  byDay: { day: string; orders: number; sales: number }[]
+  bestSellers: { productId: string; variantId: string | null; name: string; quantity: number; sales: number }[]
+  toSend: number
 }
 ```
 
@@ -12587,6 +12958,7 @@ interface ShopRefundInput {
   shipping?: boolean
   amount?: number
   restock?: boolean
+  returned?: boolean
   reason?: string
 }
 ```
@@ -12600,6 +12972,8 @@ interface ShopRefundInput {
 **ShopPriceUpdate** = `Partial<Omit<ShopPriceInput, 'productId' | 'variantId' | 'currency'>>`
 
 **ShopSettingsPatch** = `Partial<Omit<ShopSettings, 'stripe' | 'shipping' | 'checkout' | 'vat' | 'seller' | 'digital' | 'interaction'>> & {`
+
+**ShopDiscountCodeUpdate** = `Partial<ShopDiscountCodeInput>`
 
 **ShopOrderStatus** = `'pending-payment' | 'paid' | 'fulfilled' | 'partly-refunded' | 'refunded' | 'expired'`
 
@@ -12736,6 +13110,45 @@ interface ShortLinkOpens<T = ShortLinkOpensDay | ShortLinkOpensRow> {
 **ShortLinkTarget** = ``
 
 **ShortLinkOpensBy** = `"day" | "country" | "region" | "city" | "device" | "os" | "browser" | "channel" | "referrer" | "language"`
+
+### signInHistory
+
+**SignInEntry** (interface)
+```typescript
+interface SignInEntry {
+  id: string
+  at: string
+  outcome: SignInOutcome
+  method: SignInMethod
+  methodLabel: string
+  detail: string | null
+  reason: string | null
+  reasonLabel: string | null
+  site: string | null
+  device: string | null
+  ip: string | null
+  country: string | null
+  city: string | null
+  network: 'tor' | 'relay' | 'hosting' | null
+  newDevice: boolean | null
+  newPlace: boolean | null
+  person?: SignInPerson | null
+}
+```
+
+**SignInPerson** (interface)
+```typescript
+interface SignInPerson {
+  uid: string
+  name: string | null
+  email: string | null
+  access: string
+}
+```
+
+**SignInOutcome** = `'success' | 'failed' | 'second_step' | 'signed_out'`
+
+**SignInMethod** = ``
 
 ### tags
 
@@ -13401,6 +13814,47 @@ interface GuideHandOver {
 interface GuideCardResult {
   ok: boolean
   message?: string
+  chat?: boolean
+}
+```
+
+**GuideTurn** (interface)
+```typescript
+interface GuideTurn {
+  who: 'visitor' | 'guide'
+  text: string
+}
+```
+
+**GuideTeamMessage** (interface)
+```typescript
+interface GuideTeamMessage {
+  id: string
+  who: 'you' | 'team' | 'guide'
+  text: string
+  by?: string
+  cut?: boolean
+  earlier?: boolean
+  at: string
+}
+```
+
+**GuideTeamChatOptions** (interface)
+```typescript
+interface GuideTeamChatOptions {
+  collectionId: string
+  onMessages: (messages: GuideTeamMessage[]) => void
+  pollMs?: number
+}
+```
+
+**GuideTeamChat** (interface)
+```typescript
+interface GuideTeamChat {
+  sessionId: string
+  messages: () => GuideTeamMessage[]
+  send: (text: string) => Promise<GuideCardResult>
+  close: () => void
 }
 ```
 
@@ -13431,7 +13885,7 @@ interface GuideStartOptions {
   onShow?: (card: GuideCard) => void
   offerPerson?: (handoff: GuideInfo['handoff']) => Promise<void> | void
   onConfirm?: (card: GuideConfirm, answer: { yes: () => Promise<GuideCardResult>; no: () => void }) => void
-  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string }) => Promise<GuideCardResult>) => void
+  onHandOver?: (form: GuideHandOver, send: (input: { message: string; email?: string; name?: string; transcript?: GuideTurn[] }) => Promise<GuideCardResult>) => void
   onState?: (s: LiveState) => void
   onCaption?: (text: string) => void
   onReply?: (text: string) => void
@@ -15500,6 +15954,9 @@ Is the guide on for this surface, and how does it present itself?
 **start**(collectionId: string, options: GuideStartOptions) → `Promise<LiveHandle>`
 Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text.
 
+**teamChat**(sessionId: string, options: GuideTeamChatOptions) → `Promise<GuideTeamChat | null>`
+After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't handed over). Keep the session id (handle.session()) to open it again after the page reloads.
+
 ### http
 
 **get**(path: string) → `Promise<T>`
@@ -15605,6 +16062,24 @@ Save the business's own OAuth app for a connector's provider: the client id and 
 
 **removeConnectorOAuthApp**(appId: string, params: { collectionId: string }) → `Promise<`
 Remove the business's own OAuth app (and an account connected through it). DELETE /integrations/connectors/:appId/oauth-app
+
+**listLibrary**(params: { collectionId: string }) → `Promise<ListResult<LibraryPiece>>`
+The integrations on offer, and which this collection has added (`added`). A fixed set: always whole, with no `limit` or `cursor`. GET /integrations/connectors/library
+
+**addLibraryConnector**(params: { collectionId: string; slug: string }) → `Promise<InstalledConnector>`
+Add an integration from the library by its `slug` (adding one already added changes nothing). It becomes the connector `lib.<slug>`. POST /integrations/connectors/library
+
+**removeLibraryConnector**(appId: string, params: { collectionId: string }) → `Promise<Deleted>`
+Remove an integration added from the library: disconnects its account and clears its saved keys. DELETE /integrations/connectors/:appId
+
+**getConnector**(appId: string, params: { collectionId: string }) → `Promise<InstalledConnector>`
+One connector in full: a library connector's actions carry their form `fields`. GET /integrations/connectors/:appId
+
+**getConnectorActionOptions**(appId: string, params: { collectionId: string; action: string; prop: string; values?: Record<string, unknown> }) → `Promise<LibraryFieldOptions>`
+A library action's `dynamic` field, built from the connected account: a choice field's options, or a `fields` field's fields. Pass the values the form holds so far. POST /integrations/connectors/:appId/actions/:action/options
+
+**setConnectorAgentActions**(appId: string, params: { collectionId: string; actions: string[] }) → `Promise<InstalledConnector>`
+Which of a library connector's actions admin-side AI agents may use without asking each time (at most 25). PUT /integrations/connectors/:appId/agent-actions
 
 **runConnectorStep**(appId: string, params: { collectionId: string; step: ConnectorConsoleStep } & (Record<string, unknown> & { flowId?: string }) → `void`
 Run a connector step from the console: `testConnection` → ConnectorTestResult, `describeTarget` → ConnectorTargetSchema, `sample` → ConnectorRecords, and dry runs of `shape` ({ records }) → ConnectorShapeResult and `serialize` ({ documents }) → ConnectorSerializeResult. The server adds the installation; pass `flowId` to layer that flow's settings. POST /integrations/connectors/:appId/steps/:step
@@ -16448,20 +16923,56 @@ Archive (soft-delete) a session.
 **config**(params: { collectionId: string }) → `Promise<ShopPublicConfig>`
 What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
 
-**products**(named: { collectionId: string } & (ListOptions & { productIds?: string[] }) → `void`
-What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). A page at a time: page with `limit` (50 unless you say) and `cursor`. The shop's `currency` comes beside the list. Pass `productIds` for just those products. ```typescript let page = await shop.products({ collectionId, limit: 50 }) page.items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) while (page.nextCursor) page = await shop.products({ collectionId, limit: 50, cursor: page.nextCursor }) ```
+**products**(named: { collectionId: string } & ShopProductsParams) → `Promise<ShopProductList>`
+What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). A page at a time: page with `limit` (50 unless you say) and `cursor`. The shop's `currency` and its `categories` (with how many products each has) come beside the list. Pass `productIds` for just those products. Browsing: filter with `category`, search with `q`, order with `orderBy` (`amount`, `createdAt` or `name`; the seller's own order when left out). ```typescript let page = await shop.products({ collectionId, category: 'gifts', q: 'lavender', orderBy: [{ amount: 'asc' }], limit: 50 }) page.items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) while (page.nextCursor) page = await shop.products({ collectionId, limit: 50, cursor: page.nextCursor }) ```
+
+**product**(productId: string, params: { collectionId: string }) → `Promise<ShopProductPage>`
+A product's own page: its name, full description, all its pictures, and the options a buyer chooses from (each with its price and stock). Put one in the basket as `{ productId, variantId }`. ```typescript const { product, options } = await shop.product('farm-tee', { collectionId }) // options: [{ variantId: 'S', variantName: 'Small', amount: 1500, inStock: true }, …] ```
+
+**notifyWhenBack**(productId: string, params: { collectionId: string; variantId?: string | null; email?: string; pageUrl?: string }) → `Promise<ShopNotifyResult>`
+"Tell me when it's back": on something sold out (a product, or one of its options), the buyer leaves their email; when the shop has it again they get one email (the Shop's "Back in stock" email, on `stock.back`). Asking again while waiting changes nothing. `pageUrl` (the page they're on, on the site's own addresses) is the link in the email. ```typescript const r = await shop.notifyWhenBack('farm-tee', { collectionId, variantId: 'M', email, pageUrl: location.href }) if (r.inStock) refresh() // it came back meanwhile ```
 
 **checkout**(params: { collectionId: string } & ShopCheckoutInput) → `Promise<ShopCheckoutResult>`
-Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout({ collectionId, lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged)
+Start paying: the server prices the basket, holds the stock and returns Stripe's checkout page. Send the buyer to `checkoutUrl`. Signed-in buyers' orders are theirs (`shop.myOrders`). ```typescript const { checkoutUrl } = await shop.checkout({ collectionId, lines: [{ productId: 'soap', quantity: 2 }], shippingRateId: 'std', successUrl: `${location.origin}/thanks`,   // ?session_id= is added cancelUrl: `${location.origin}/basket`, }) location.href = checkoutUrl ``` With `discountCode`, a code that leaves nothing to pay makes a free order: it is confirmed at once, `free` is true and `checkoutUrl` is your success page (`session_id=free_…`). `DIGITAL_CONSENT_REQUIRED`, `INVALID_INPUT` (e.g. a return page on another site), `PAYMENT_UNAVAILABLE` (nothing was charged), the `DISCOUNT_*` codes of `checkDiscount`, `DISCOUNT_CHANGED`, `NOT_DELIVERED_THERE`, and for a free order `EMAIL_REQUIRED`, `ADDRESS_REQUIRED`
+
+**checkDiscount**(params: { collectionId: string; code: string; lines: ShopCheckoutInput['lines']; shippingRateId?: string; shipTo?: string; email?: string }) → `Promise<ShopDiscountQuote>`
+The basket's "Apply": what a discount code takes off this basket, before paying. Nothing is held; the checkout checks the code again. Pass `email` (or have the buyer signed in) for a once-per-customer code. ```typescript try { const q = await shop.checkDiscount({ collectionId, code: 'SUMMER10', lines, shippingRateId: 'std' }) show(`${q.code}: ${shop.formatMoney(q.discount, q.currency)} off`)       // then checkout({ …, discountCode: q.code }) } catch (e) { show(e.message)   // "This code has ended.", "Spend a little more to use this code."… } ``` `DISCOUNT_EMAIL_REQUIRED`, `DISCOUNT_MIN_SPEND` (`details.minSpend`), `DISCOUNT_NOT_APPLICABLE`
 
 **orderBySession**(sessionId: string, params: { collectionId: string }) → `Promise<ShopBuyerOrder>`
 The thank-you page: the order a Stripe checkout paid for, from the `session_id` on the success URL. Its `status` is `pending-payment` for a moment while the payment is confirmed: check again shortly. `downloads` has links for bought files once it's paid.
+
+**resolveOrder**(params: { collectionId: string; reference: string; email: string }) → `Promise<`
+A guest's way back to their order: its number (as in their email) and the email they bought with. → `{ orderId, key }` for `shop.getOrder`. A wrong pair is `NOT_FOUND`, the same as no order; a few tries a minute.
+
+**restoreBasket**(orderId: string, params: { collectionId: string; key: string }) → `Promise<ShopRestoredBasket>`
+What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+
+**shippingCharge**(rate: ShopShippingRate, parcel: { items: number; weight: number }) → `number | null`
+What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't offer it). Free delivery over a threshold is separate. It makes no request.
+
+**getOrder**(orderId: string, params: { collectionId: string; key?: string }) → `Promise<ShopBuyerOrder>`
+The order's own page, for its buyer: the order with its downloads, and what they can ask for (`aftercare`). Open it with its `key` (from the email's link or `resolveOrder`), or as its signed-in buyer without one. The seller's view of an order is `shop.admin.getOrder`. @throws `NOT_FOUND`
+
+**requestChange**(orderId: string, params: { collectionId: string } & ShopOrderRequestInput) → `Promise<`
+Ask the shop to cancel an order (nothing sent yet) or take something back (sent, within the return window). It goes on the order for the team, who refund it; nothing is paid back by this call. Asking again is `{ already: true }`. @throws `NOT_ALLOWED` (409, the reason in plain words), `NOT_FOUND`
+
+**getReceipt**(orderId: string, params: { collectionId: string; key?: string }) → `Promise<ShopReceipt>`
+The order's receipt: a VAT receipt (each line's VAT, the seller's VAT number) when the seller is VAT-registered, numbered in the shop's own sequence. With the order's `key`, or as its signed-in buyer. @throws `NOT_FOUND`
+
+**setReceiptDetails**(orderId: string, params: { collectionId: string } & ShopReceiptDetailsInput) → `Promise<ShopReceipt>`
+A business buyer's name, address and VAT number on the receipt, for a full VAT invoice. Empty `name` and `address` take them off. → the receipt. @throws `INVALID_INPUT`, `NOT_FOUND`
 
 **myOrders**(named: { collectionId: string } & ListOptions) → `Promise<ListResult<ShopBuyerOrder>>`
 The signed-in buyer's orders, newest first, with their download links, a page at a time. `count` is how many they have in all. ```typescript let page = await shop.myOrders({ collectionId, limit: 20 }) page.items // ShopBuyerOrder[] if (page.nextCursor) page = await shop.myOrders({ collectionId, limit: 20, cursor: page.nextCursor }) ```
 
 **formatMoney**(amount: number, currency: string, locale?: string) → `string`
 Format minor units as money, in the page's language unless `locale` says otherwise: `formatMoney(1299, 'EUR')` → "€12.99" in English, "12,99 €" in German. Zero-decimal currencies (JPY, KRW) are whole units: `formatMoney(1299, 'JPY')` → "¥1,299".
+
+**adminIf**(isAdmin: true) → `typeof admin
+  export function adminIf(isAdmin: false): typeof shop
+  export function adminIf(isAdmin: boolean): typeof admin | typeof shop
+  export function adminIf(isAdmin: boolean): typeof admin | typeof shop`
+The admin functions or the public ones, by the `isAdmin` the host passed in: `shop.adminIf(isAdmin).getOrder(…)`. Always admin is `shop.admin.getOrder(…)`; always public is `shop.getOrder(…)`. Only functions both have can be called through it (`getOrder`, `getReceipt`). It makes no request.
 
 ### shop.admin
 
@@ -16489,6 +17000,30 @@ Put a product (or variant) on sale, or change its price in that currency (one pr
 **removePrice**(priceId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Take it off sale for good (or set `active: false` to pause).
 
+**listDiscounts**(named: { collectionId: string } & ShopDiscountListParams) → `Promise<ListResult<ShopDiscountCode>>`
+Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). Filter with `active`, search the code with `q`.
+
+**getDiscount**(discountId: string, params: { collectionId: string }) → `Promise<ShopDiscountCode>`
+Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). Filter with `active`, search the code with `q`.
+
+**createDiscount**(params: { collectionId: string } & ShopDiscountCodeInput) → `Promise<ShopDiscountCode>`
+Make a discount code: a percentage or an amount off (in the shop's currency), and/or free delivery; with an optional minimum spend, dates, use limit, once per customer, and products it is limited to. ```typescript await shop.admin.createDiscount({ collectionId, code: 'SUMMER10', percentOff: 10, endsAt: '2027-09-01', usageLimit: 100 }) await shop.admin.createDiscount({ collectionId, code: 'FREEPOST', freeDelivery: true, minSpend: 2000 }) ```
+
+**updateDiscount**(discountId: string, params: { collectionId: string } & ShopDiscountCodeUpdate) → `Promise<ShopDiscountCode>`
+Change a code; `{ active: false }` switches it off at once. @throws `INVALID_INPUT`, `DISCOUNT_CODE_TAKEN`
+
+**removeDiscount**(discountId: string, params: { collectionId: string }) → `Promise<Deleted>`
+Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead)
+
+**exportOrders**(params: { collectionId: string } & ShopOrderExportParams) → `Promise<ShopOrderExport>`
+Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`. ```typescript const file = await shop.admin.exportOrders({ collectionId, from: '2026-10-01', to: '2026-12-31' }) const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType })) ```
+
+**summary**(params: { collectionId: string; from?: string; to?: string }) → `Promise<ShopSummary>`
+Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers, and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both included; at most 400). ```typescript const s = await shop.admin.summary({ collectionId }) `${s.orders} orders, ${shop.formatMoney(s.net, s.currency)} after refunds; ${s.toSend} to send` ```
+
+**listStockLevels**(named: { collectionId: string } & ListOptions) → `Promise<ListResult<ShopStockLevel>>`
+How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back. A page at a time (`limit`, `cursor`).
+
 **listOrders**(named: { collectionId: string } & ShopOrderListParams) → `Promise<ListResult<ShopAdminOrder>>`
 Shop orders, newest first, a page at a time. Unpaid and expired checkouts are left out unless asked for. `count` is how many match in all. ```typescript let page = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50 }) page.items // ShopAdminOrder[] while (page.nextCursor) page = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50, cursor: page.nextCursor }) ```
 
@@ -16503,6 +17038,12 @@ Refund through Stripe: lines, shipping, a goodwill amount, or everything left. U
 
 **markDelivered**(itemId: string, params: { collectionId: string; orderId: string } & { note?: string; reference?: string }) → `Promise<ShopAdminOrder>`
 An app that delivers a line itself (`deliveryConfig.kind: 'app'`) says it's done.
+
+**clearAttention**(orderId: string, params: { collectionId: string; index: number }) → `Promise<ShopAdminOrder>`
+A note on the order (`attention[index]`, such as a buyer's request) is dealt with: it stops asking for a look.
+
+**getReceipt**(orderId: string, params: { collectionId: string }) → `Promise<ShopReceipt>`
+The order's receipt, as its buyer gets it (`shop.getReceipt`). @throws `NOT_FOUND` before it is paid
 
 **cancelCheckout**(orderId: string, params: { collectionId: string }) → `Promise<ShopAdminOrder>`
 Cancel a checkout that hasn't been paid (its stock is released). @throws `NOT_PENDING`
@@ -16535,6 +17076,20 @@ Opens of all the business's links together, the same way as `opens`.
 
 **domains**(params: { collectionId: string }) → `Promise<ShortDomain[]>`
 The short domains the business can make links on. A small fixed set: it always comes back whole.
+
+### signInHistory
+
+**mine**(named: { clientId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared SmartLinks login), or on this site when it has its own logins. Needs you signed in. ```typescript const { items, nextCursor } = await signInHistory.mine({ clientId, limit: 20 }) items.map((s) => `${s.at} ${s.methodLabel} ${s.outcome}${s.newDevice ? ' (new device)' : ''}`) ```
+
+**listForContact**(named: { collectionId: string; contactId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their email or phone), newest first, a page at a time. Admin.
+
+**listStaff**(named: { collectionId: string } & StaffSignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
+
+**listForUser**(named: { userId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time.
 
 ### skills
 

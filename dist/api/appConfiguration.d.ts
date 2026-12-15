@@ -533,7 +533,8 @@ export declare namespace appConfiguration {
     }): boolean | undefined;
     /**
      * Parts that are OFF until switched on: a missing key is off. Newer capabilities most businesses don't
-     * use (`workforce`: badges, shared devices, stepping in). docs/appConfig.md §8a.
+     * use (`workforce`: badges, shared devices, stepping in; `assetManagement`: approval, usage rights, fields).
+     * docs/appConfig.md §8a.
      */
     const OFF_UNTIL_SWITCHED: readonly string[];
     /**
