@@ -3072,7 +3072,7 @@ paths:
       tags:
         - comms
       summary: "Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body)."
-      operationId: comms_queryByUser
+      operationId: comms_listByUser
       security:
         - bearerAuth: []
       parameters:
@@ -3106,7 +3106,7 @@ paths:
       tags:
         - comms
       summary: "Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body)."
-      operationId: comms_queryRecipientIds
+      operationId: comms_listRecipientIds
       security:
         - bearerAuth: []
       parameters:
@@ -3140,7 +3140,7 @@ paths:
       tags:
         - comms
       summary: "Analytics: the recipients of a broadcast or journey who then did an interaction."
-      operationId: comms_queryRecipientsWithInteraction
+      operationId: comms_listRecipientsWithInteraction
       security:
         - bearerAuth: []
       parameters:
@@ -3174,7 +3174,7 @@ paths:
       tags:
         - comms
       summary: "Analytics: the recipients of a broadcast or journey who did NOT then do an interaction."
-      operationId: comms_queryRecipientsWithoutInteraction
+      operationId: comms_listRecipientsWithoutInteraction
       security:
         - bearerAuth: []
       parameters:
@@ -4232,7 +4232,7 @@ paths:
       tags:
         - facets
       summary: "Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`."
-      operationId: facets_query
+      operationId: facets_counts
       security:
         - bearerAuth: []
       parameters:
@@ -4247,7 +4247,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetQueryResponse"
+                $ref: "#/components/schemas/FacetCountsResponse"
         400:
           description: Bad request
         401:
@@ -4259,7 +4259,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/FacetQueryRequest"
+              $ref: "#/components/schemas/FacetCountsRequest"
   /admin/collection/{collectionId}/facets/{facetKey}:
     get:
       tags:
@@ -4827,7 +4827,7 @@ paths:
       tags:
         - interactions
       summary: "POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body)."
-      operationId: interactions_query
+      operationId: interactions_listEvents
       security:
         - bearerAuth: []
       parameters:
@@ -4855,7 +4855,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminInteractionsQueryRequest"
+              $ref: "#/components/schemas/ListInteractionEventsRequest"
   /admin/collection/{collectionId}/interactions/{id}:
     get:
       tags:
@@ -6206,8 +6206,8 @@ paths:
     post:
       tags:
         - orders
-      summary: orders.query
-      operationId: orders_query
+      summary: orders.search
+      operationId: orders_search
       security:
         - bearerAuth: []
       parameters:
@@ -6235,7 +6235,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/QueryOrdersRequest"
+              $ref: "#/components/schemas/OrderSearchRequest"
   /admin/collection/{collectionId}/orders/reports:
     get:
       tags:
@@ -6963,12 +6963,12 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ProductCreateRequest"
-  /admin/collection/{collectionId}/products/standard/query:
+  /admin/collection/{collectionId}/products/query:
     get:
       tags:
         - products
       summary: "What a products standard query can use: its fields and what each can filter, sort, group or total."
-      operationId: products_standardQueryFields
+      operationId: products_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -6993,8 +6993,8 @@ paths:
     post:
       tags:
         - products
-      summary: "The standard query on products (admin only): the one query shape every resource is moving to, with counts, totals and filtering by facet."
-      operationId: products_standardQuery
+      summary: products.query
+      operationId: products_query
       security:
         - bearerAuth: []
       parameters:
@@ -12029,7 +12029,7 @@ paths:
       tags:
         - facets
       summary: "Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`."
-      operationId: facets_publicQuery
+      operationId: facets_publicCounts
       security: []
       parameters:
         - name: collectionId
@@ -12043,7 +12043,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetQueryResponse"
+                $ref: "#/components/schemas/FacetCountsResponse"
         400:
           description: Bad request
         401:
@@ -12055,7 +12055,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/FacetQueryRequest"
+              $ref: "#/components/schemas/FacetCountsRequest"
   /public/collection/{collectionId}/facets/{facetKey}:
     get:
       tags:
@@ -13188,31 +13188,6 @@ paths:
             schema:
               $ref: "#/components/schemas/ByRefRequest"
   /public/collection/{collectionId}/tags/lookup:
-    get:
-      tags:
-        - tags
-      summary: Batch tag lookup via GET (public).
-      operationId: tags_resolveQuery
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TagLookupResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
     post:
       tags:
         - tags
@@ -29738,7 +29713,7 @@ components:
       required:
         - facet
         - item
-    FacetQueryRequest:
+    FacetCountsRequest:
       type: object
       properties:
         facetKeys:
@@ -29758,7 +29733,7 @@ components:
         updatedAt:
           $ref: "#/components/schemas/DateRange"
         query:
-          $ref: "#/components/schemas/ProductQueryRequest"
+          $ref: "#/components/schemas/ProductSearchRequest"
         facetEquals:
           type: object
           additionalProperties:
@@ -29780,7 +29755,7 @@ components:
         - facetKey
         - valueKey
         - count
-    FacetQueryResponse:
+    FacetCountsResponse:
       type: object
       properties:
         facet:
@@ -31714,7 +31689,7 @@ components:
       anyOf:
         - $ref: "#/components/schemas/RunFlowSummary"
         - $ref: "#/components/schemas/RunFlowEnqueued"
-    AdminInteractionsQueryRequest:
+    ListInteractionEventsRequest:
       type: object
       properties:
         userId:
@@ -34999,7 +34974,7 @@ components:
     GetOrderItemsParams:
       type: object
       properties: {}
-    QueryOrdersRequest:
+    OrderSearchRequest:
       type: object
       properties:
         orderBy:
@@ -35897,7 +35872,7 @@ components:
       required:
         - key
         - name
-    ProductQueryRequest:
+    ProductSearchRequest:
       type: object
       properties:
         q:
@@ -36074,7 +36049,7 @@ components:
             type: string
       required:
         - name
-    ProductQueryMeta:
+    ProductSearchMeta:
       type: object
       properties:
         apiVersion:
@@ -38257,6 +38232,72 @@ components:
         - csv
         - count
         - truncated
+    ShopImportOption:
+      type: object
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        gtin:
+          type: string
+        amount:
+          type: number
+        compareAtAmount:
+          type: number
+        weight:
+          type: number
+        stock:
+          type: number
+      required:
+        - name
+    ShopImportItem:
+      type: object
+      properties:
+        productId:
+          type: string
+        amount:
+          type: number
+        compareAtAmount:
+          type: number
+        weight:
+          type: number
+        stock:
+          type: number
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopImportOption"
+      required:
+        - productId
+    ShopImportSaleInput:
+      type: object
+      properties:
+        currency:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopImportItem"
+      required:
+        - items
+    ShopImportSaleResult:
+      type: object
+      properties:
+        currency:
+          type: string
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        counts:
+          type: object
+          additionalProperties: true
+      required:
+        - currency
+        - results
+        - counts
     ShopStockLevel:
       type: object
       properties:
@@ -38944,15 +38985,6 @@ components:
           type: array
           items:
             type: string
-        embed:
-          type: string
-      required:
-        - tagIds
-    LookupTagsQueryRequest:
-      type: object
-      properties:
-        tagIds:
-          type: string
         embed:
           type: string
       required:

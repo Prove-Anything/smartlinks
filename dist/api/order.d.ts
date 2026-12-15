@@ -1,4 +1,4 @@
-import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, QueryOrdersRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
+import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, OrderSearchRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -233,7 +233,7 @@ export declare namespace orders {
      * @example
      * ```typescript
      * // Find pending orders created in January 2026, newest first
-     * const result = await orders.query({
+     * const result = await orders.search({
      *   collectionId: 'coll_123',
      *   query: { status: 'pending' },
      *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -244,7 +244,7 @@ export declare namespace orders {
      *
      * // The next page: the same query with the cursor
      * if (result.nextCursor) {
-     *   const next = await orders.query({
+     *   const next = await orders.search({
      *     collectionId: 'coll_123',
      *     query: { status: 'pending' },
      *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -255,7 +255,7 @@ export declare namespace orders {
      * }
      *
      * // Find orders with specific metadata and item count, with their items
-     * const highPriority = await orders.query({
+     * const highPriority = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     metadata: { priority: 'high' },
@@ -266,7 +266,7 @@ export declare namespace orders {
      * })
      *
      * // Find orders containing a specific product batch
-     * const batchOrders = await orders.query({
+     * const batchOrders = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     productId: 'prod_789',
@@ -276,7 +276,7 @@ export declare namespace orders {
      * })
      *
      * // Find an order containing one of several specific items
-     * const matched = await orders.query({
+     * const matched = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     items: [
@@ -288,9 +288,9 @@ export declare namespace orders {
      * })
      * ```
      */
-    function query(params: {
+    function search(params: {
         collectionId: string;
-    } & QueryOrdersRequest): Promise<ListResult<Order>>;
+    } & OrderSearchRequest): Promise<ListResult<Order>>;
     /**
      * Get reports and aggregations for orders.
      * Provides analytics grouped by status, customer, product, date, etc.

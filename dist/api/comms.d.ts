@@ -141,12 +141,12 @@ export declare namespace comms {
      * @example
      * ```typescript
      * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-     * let page = await comms.queryByUser({ ...query, collectionId })
+     * let page = await comms.listByUser({ ...query, collectionId })
      * page.items // CommunicationEvent[]
-     * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.listByUser({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    function queryByUser(params: {
+    function listByUser(params: {
         collectionId: string;
     } & CommsQueryByUser): Promise<ListResult<CommunicationEvent>>;
     /**
@@ -157,12 +157,12 @@ export declare namespace comms {
      * @example
      * ```typescript
      * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-     * let page = await comms.queryRecipientIds({ ...query, collectionId })
+     * let page = await comms.listRecipientIds({ ...query, collectionId })
      * page.items // the ids
-     * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    function queryRecipientIds(params: {
+    function listRecipientIds(params: {
         collectionId: string;
     } & CommsRecipientIdsQuery): Promise<ListResult<RecipientId>>;
     /**
@@ -172,10 +172,10 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
+     * const { items: ids } = await comms.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
      * ```
      */
-    function queryRecipientsWithoutInteraction(params: {
+    function listRecipientsWithoutInteraction(params: {
         collectionId: string;
     } & CommsRecipientsWithoutInteractionQuery): Promise<ListResult<RecipientId>>;
     /**
@@ -185,10 +185,10 @@ export declare namespace comms {
      *
      * @example
      * ```typescript
-     * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
+     * const { items } = await comms.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
      * ```
      */
-    function queryRecipientsWithInteraction(params: {
+    function listRecipientsWithInteraction(params: {
         collectionId: string;
     } & CommsRecipientsWithInteractionQuery): Promise<ListResult<RecipientId | RecipientWithOutcome>>;
     /**

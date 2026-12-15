@@ -1,4 +1,4 @@
-import type { FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetQueryRequest, FacetQueryResponse, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams } from "../types/facets.js";
+import type { FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetCountsRequest, FacetCountsResponse, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams } from "../types/facets.js";
 import type { ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -78,11 +78,11 @@ export declare namespace facets {
      * `cursor` and `nextCursor` is always null.
      *
      * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-     * filters in `query`, the same as `products.query`.
+     * filters in `query`, the same as `products.search`.
      *
      * @example
      * ```typescript
-     * const { items, buckets, meta } = await facets.query({
+     * const { items, buckets, meta } = await facets.counts({
      *   collectionId: 'coll_123',
      *   facetKeys: ['brand', 'material'],
      *   q: 'oak',
@@ -91,9 +91,9 @@ export declare namespace facets {
      * })
      * ```
      */
-    function query(params: {
+    function counts(params: {
         collectionId: string;
-    } & FacetQueryRequest): Promise<FacetQueryResponse>;
+    } & FacetCountsRequest): Promise<FacetCountsResponse>;
     /**
      * The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.
@@ -146,16 +146,16 @@ export declare namespace facets {
      * `cursor` and `nextCursor` is always null.
      *
      * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-     * filters in `query`, the same as `products.query`.
+     * filters in `query`, the same as `products.search`.
      *
      * @example
      * ```typescript
-     * const { items, buckets } = await facets.publicQuery({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
+     * const { items, buckets } = await facets.publicCounts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
      * ```
      */
-    function publicQuery(params: {
+    function publicCounts(params: {
         collectionId: string;
-    } & FacetQueryRequest): Promise<FacetQueryResponse>;
+    } & FacetCountsRequest): Promise<FacetCountsResponse>;
     /**
      * The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.

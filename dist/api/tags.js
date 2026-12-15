@@ -324,33 +324,6 @@ export var tags;
     }
     tags.resolve = resolve;
     /**
-     * Batch tag lookup via GET (public).
-     *
-     * `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product`
-     *
-     * @param collectionId - Collection context
-     * @param params - `tagIds` is comma-separated; `embed` is optional; plus `limit` (default 50) and `cursor`
-     * @returns `{ items: Tag[], nextCursor: string | null, count: number, embedded: TagEmbedded }`:
-     *   the tags found, a page at a time
-     *
-     * @example
-     * ```typescript
-     * const { items, embedded } = await tags.resolveQuery({
-     *   collectionId: 'coll_123',
-     *   tagIds: 'NFC-001,NFC-002',
-     *   embed:  'product',
-     * })
-     * ```
-     */
-    async function resolveQuery(named) {
-        checkArgs("tags.resolveQuery({ collectionId, … })", arguments, false);
-        const { collectionId } = named, params = __rest(named, ["collectionId"]);
-        const qs = listQuery({ tagIds: String(params.tagIds), embed: params.embed });
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/tags/lookup${qs}`;
-        return request(path);
-    }
-    tags.resolveQuery = resolveQuery;
-    /**
      * Reverse lookup by ref via GET (public).
      *
      * `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&embed=ref`

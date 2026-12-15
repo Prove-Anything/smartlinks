@@ -238,18 +238,18 @@ export var comms;
      * @example
      * ```typescript
      * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-     * let page = await comms.queryByUser({ ...query, collectionId })
+     * let page = await comms.listByUser({ ...query, collectionId })
      * page.items // CommunicationEvent[]
-     * while (page.nextCursor) page = await comms.queryByUser({ collectionId, ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.listByUser({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    async function queryByUser(params) {
-        checkArgs("comms.queryByUser({ collectionId, … })", arguments, false);
+    async function listByUser(params) {
+        checkArgs("comms.listByUser({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`;
         return post(path, body);
     }
-    comms.queryByUser = queryByUser;
+    comms.listByUser = listByUser;
     /**
      * Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in
      * the body). The time window is `from` / `to`.
@@ -258,18 +258,18 @@ export var comms;
      * @example
      * ```typescript
      * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-     * let page = await comms.queryRecipientIds({ ...query, collectionId })
+     * let page = await comms.listRecipientIds({ ...query, collectionId })
      * page.items // the ids
-     * while (page.nextCursor) page = await comms.queryRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
+     * while (page.nextCursor) page = await comms.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
      * ```
      */
-    async function queryRecipientIds(params) {
-        checkArgs("comms.queryRecipientIds({ collectionId, … })", arguments, false);
+    async function listRecipientIds(params) {
+        checkArgs("comms.listRecipientIds({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`;
         return post(path, body);
     }
-    comms.queryRecipientIds = queryRecipientIds;
+    comms.listRecipientIds = listRecipientIds;
     /**
      * Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come
      * back in one answer (`nextCursor` is always null); `limit` is the most it returns.
@@ -277,16 +277,16 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const { items: ids } = await comms.queryRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
+     * const { items: ids } = await comms.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
      * ```
      */
-    async function queryRecipientsWithoutInteraction(params) {
-        checkArgs("comms.queryRecipientsWithoutInteraction({ collectionId, … })", arguments, false);
+    async function listRecipientsWithoutInteraction(params) {
+        checkArgs("comms.listRecipientsWithoutInteraction({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`;
         return post(path, body);
     }
-    comms.queryRecipientsWithoutInteraction = queryRecipientsWithoutInteraction;
+    comms.listRecipientsWithoutInteraction = listRecipientsWithoutInteraction;
     /**
      * Analytics: the recipients of a broadcast or journey who then did an interaction. With
      * `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages.
@@ -294,16 +294,16 @@ export var comms;
      *
      * @example
      * ```typescript
-     * const { items } = await comms.queryRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
+     * const { items } = await comms.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
      * ```
      */
-    async function queryRecipientsWithInteraction(params) {
-        checkArgs("comms.queryRecipientsWithInteraction({ collectionId, … })", arguments, false);
+    async function listRecipientsWithInteraction(params) {
+        checkArgs("comms.listRecipientsWithInteraction({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`;
         return post(path, body);
     }
-    comms.queryRecipientsWithInteraction = queryRecipientsWithInteraction;
+    comms.listRecipientsWithInteraction = listRecipientsWithInteraction;
     /**
      * Send a single transactional message to one contact using a template.
      * No broadcast record is created. The send is logged to the contact's

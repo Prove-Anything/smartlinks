@@ -807,6 +807,55 @@ export interface ShopOrderExport {
     /** More than 20,000 orders: narrow the dates. */
     truncated: boolean;
 }
+/** One option of an imported product (`shop.admin.importSale`): found by name among the product's variants, else added. */
+export interface ShopImportOption {
+    /** "Small", "Red / L": the option's name, as the buyer sees it. */
+    name: string;
+    sku?: string;
+    gtin?: string;
+    /** Minor units. Left out: the product's price. */
+    amount?: number;
+    compareAtAmount?: number;
+    /** Grams. Left out: the product's weight. */
+    weight?: number;
+    /** The count to set (not add). Left out: stock not changed. */
+    stock?: number;
+}
+/** One product to put on sale (`shop.admin.importSale`). Give `amount`, or an amount on its options. */
+export interface ShopImportItem {
+    productId: string;
+    /** Minor units. Left out: the cheapest option's. */
+    amount?: number;
+    /** The "was" price, shown crossed out when it is more than `amount`. */
+    compareAtAmount?: number;
+    /** Grams, for delivery charged by weight. Left out: kept as it was. */
+    weight?: number;
+    /** The count to set (not add), when it has no options. Giving any stock turns stock tracking on. */
+    stock?: number;
+    options?: ShopImportOption[];
+}
+export interface ShopImportSaleInput {
+    /** Left out: the shop's currency. */
+    currency?: string;
+    /** At most 200. */
+    items: ShopImportItem[];
+}
+export interface ShopImportSaleResult {
+    currency: string;
+    results: Array<{
+        productId: string;
+        prices: number;
+        optionsAdded: number;
+        stock: boolean;
+        problems: string[];
+    }>;
+    counts: {
+        products: number;
+        prices: number;
+        optionsAdded: number;
+        failed: number;
+    };
+}
 /** How many of a tracked product are left to sell, and its low-stock level. */
 export interface ShopStockLevel {
     priceId: string;

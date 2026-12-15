@@ -1,5 +1,5 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
-import { JsonValue, ProductClaimCreateRequestBody, ProductCreateRequest, ProductQueryMeta, ProductQueryRequest, Product, AdminProduct, ProductUpdateRequest } from "../types/product.js";
+import { JsonValue, ProductClaimCreateRequestBody, ProductCreateRequest, ProductSearchMeta, ProductSearchRequest, Product, AdminProduct, ProductUpdateRequest } from "../types/product.js";
 import type { Asset, AdminAsset } from "../types/asset.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -9,7 +9,7 @@ export declare namespace products {
     }): Promise<Product>;
     /**
      * The products in a collection, a page at a time. For searching, filtering and sorting use
-     * `products.query`.
+     * `products.search`.
      *
      * @param collectionId - Identifier of the parent collection
      * @param admin - When `true`, targets the `/admin` endpoint; otherwise the `/public` one
@@ -42,7 +42,9 @@ export declare namespace products {
         collectionId: string;
     }): Promise<Deleted>;
     /**
-     * Query products in a collection with search, filtering, sorting, and paging.
+     * Search products in a collection: free text, the product filters, sorting and paging. Public by
+     * default; `products.admin.search` is the same call as the business.
+     * POST /public/collection/:collectionId/products/search
      *
      * @param collectionId - Identifier of the parent collection
      * @param body - `q` (search text), `orderBy`, `createdAt` / `updatedAt` (date ranges), `expand: ['facets']`
@@ -56,16 +58,16 @@ export declare namespace products {
      *
      * @example
      * ```typescript
-     * // Public query (default)
-     * const { items, nextCursor, count } = await products.query({ collectionId, q: 'cabernet', limit: 20 })
+     * // Public search (default)
+     * const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 })
      *
-     * // The next page: the same query with the cursor
+     * // The next page: the same search with the cursor
      * if (nextCursor) {
-     *   await products.query({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor })
+     *   await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor })
      * }
      *
      * // Newest first, created this month, active only, with full facet values
-     * await products.query({
+     * await products.search({
      *   collectionId,
      *   orderBy: [{ createdAt: 'desc' }],
      *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
@@ -73,39 +75,43 @@ export declare namespace products {
      *   expand: ['facets'],
      * })
      *
-     * // Admin query (authenticated)
-     * await products.admin.query({ collectionId, q: 'cabernet' })
+     * // As the business
+     * await products.admin.search({ collectionId, q: 'cabernet' })
      * ```
      */
-    function query(params: {
+    function search(params: {
         collectionId: string;
-    } & ProductQueryRequest): Promise<ListResult<Product> & {
-        meta?: ProductQueryMeta;
+    } & ProductSearchRequest): Promise<ListResult<Product> & {
+        meta?: ProductSearchMeta;
     }>;
     /**
-     * The standard query on products (admin only): the one query shape every resource is moving to, with
-     * counts, totals and filtering by facet. It sits beside `products.query`, whose own body is unchanged.
-     * POST /admin/collection/:collectionId/products/standard/query
+     * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
+     * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
+     * For free text and the product filters visitors use, see `products.search`.
+     * POST /admin/collection/:collectionId/products/query
+     *
+     * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
+     * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
      *
      * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
      * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
      *
      * ```typescript
-     * await products.standardQuery({
+     * await products.query({
      *   collectionId,
      *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
      *   select: ['id', 'name', 'sku'], count: true,
      * })
      * ```
      */
-    function standardQuery(params: {
+    function query(params: {
         collectionId: string;
     } & StandardQuery): Promise<QueryResult>;
     /**
      * What a products standard query can use: its fields and what each can filter, sort, group or total.
-     * GET /admin/collection/:collectionId/products/standard/query
+     * GET /admin/collection/:collectionId/products/query
      */
-    function standardQueryFields(params: {
+    function queryFields(params: {
         collectionId: string;
     }): Promise<QueryDescription>;
     function clone(productId: string, params: {
@@ -176,11 +182,11 @@ export declare namespace products {
         } & (ListOptions & {
             expand?: Array<'facets'>;
         })): Promise<ListResult<AdminProduct>>;
-        /** {@link products.query} through the admin route. */
-        function query(params: {
+        /** {@link products.search} through the admin route. */
+        function search(params: {
             collectionId: string;
-        } & ProductQueryRequest): Promise<ListResult<AdminProduct> & {
-            meta?: ProductQueryMeta;
+        } & ProductSearchRequest): Promise<ListResult<AdminProduct> & {
+            meta?: ProductSearchMeta;
         }>;
         /** {@link products.listAssets} through the admin route. */
         function listAssets(params: {

@@ -3,7 +3,7 @@
 export { initializeApi, isInitialized, hasAuthCredentials, configureSdkCache, invalidateCache, getHttpCacheDiagnostics, resetHttpCacheDiagnostics, request, post, put, patch, del, sendCustomProxyMessage, getApiHeaders, getClientHeaders, getApiVersion, getBaseURL, isProxyEnabled, setBearerToken, getBearerToken, setGrantToken, getGrantToken, getAppContext, setAppContext, getAppChannel, setAppChannel } from "./http.js";
 export * from "./api/index.js";
 export * from "./types/index.js";
-export { SdkArgumentsError } from "./args.js";
+export { SdkArgumentsError, SdkRenamedCallError } from "./args.js";
 // Iframe namespace
 export { iframe } from "./iframe.js";
 // App context reader (props → hash → search), for pages and containers alike

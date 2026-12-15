@@ -10,3 +10,15 @@ export declare class SdkArgumentsError extends Error {
  * `products.get(productId, { collectionId })` (an own id first) or `products.list({ collectionId, … })`.
  */
 export declare function checkArgs(usage: string, args: ArrayLike<unknown>, ownId: boolean): void;
+/** A call was written for the function that used to have this name. */
+export declare class SdkRenamedCallError extends Error {
+    readonly fn: string;
+    readonly now: string;
+    readonly code = "SDK_RENAMED_CALL";
+    constructor(fn: string, now: string, detail: string);
+}
+/**
+ * `products.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
+ * the search's own words is a call that still means the search: say so before anything is sent.
+ */
+export declare function checkNotSearch(fn: string, search: string, params: unknown, words: string[]): void;

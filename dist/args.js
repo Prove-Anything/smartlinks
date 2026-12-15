@@ -24,3 +24,25 @@ export function checkArgs(usage, args, ownId) {
     if (!ok)
         throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage);
 }
+/** A call was written for the function that used to have this name. */
+export class SdkRenamedCallError extends Error {
+    constructor(fn, now, detail) {
+        super(`${fn} was called with the arguments of ${now}. ${detail}`);
+        this.fn = fn;
+        this.now = now;
+        this.code = 'SDK_RENAMED_CALL';
+        this.name = 'SdkRenamedCallError';
+    }
+}
+/**
+ * `products.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
+ * the search's own words is a call that still means the search: say so before anything is sent.
+ */
+export function checkNotSearch(fn, search, params, words) {
+    if (!isObject(params))
+        return;
+    const found = words.filter((w) => params[w] !== undefined);
+    if (found.length) {
+        throw new SdkRenamedCallError(fn, search, `${fn} is the standard query (where, orderBy, select, count, groupBy, aggregates, expand); ${found.map((w) => '`' + w + '`').join(', ')} belong${found.length === 1 ? 's' : ''} to ${search}, which takes the same arguments this call was written with.`);
+    }
+}

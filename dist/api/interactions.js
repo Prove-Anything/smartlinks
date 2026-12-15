@@ -24,17 +24,17 @@ export var interactions;
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
-     * let page = await interactions.query({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
-     * while (page.nextCursor) page = await interactions.query({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
+     * let page = await interactions.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
+     * while (page.nextCursor) page = await interactions.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
      * ```
      */
-    async function query(params) {
-        checkArgs("interactions.query({ collectionId, … })", arguments, false);
+    async function listEvents(params) {
+        checkArgs("interactions.listEvents({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/query`;
         return post(path, body);
     }
-    interactions.query = query;
+    interactions.listEvents = listEvents;
     /**
      * POST /admin/collection/:collectionId/interactions/counts-by-outcome
      * Returns array of { outcome, count }.

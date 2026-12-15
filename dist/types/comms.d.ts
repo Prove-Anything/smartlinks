@@ -23,7 +23,7 @@ export interface CommunicationEvent {
     templateId?: string | null;
     [k: string]: any;
 }
-/** `comms.queryByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.listByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsQueryByUser extends ListOptions {
     userId?: string;
     contactId?: string;
@@ -35,7 +35,7 @@ export interface RecipientWithOutcome {
     id: string;
     outcome: string;
 }
-/** `comms.queryRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsRecipientIdsQuery extends ListOptions {
     broadcastId?: string;
     journeyId?: string;

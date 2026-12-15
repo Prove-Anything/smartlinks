@@ -1,7 +1,7 @@
 export { initializeApi, isInitialized, hasAuthCredentials, configureSdkCache, invalidateCache, getHttpCacheDiagnostics, resetHttpCacheDiagnostics, request, post, put, patch, del, sendCustomProxyMessage, getApiHeaders, getClientHeaders, getApiVersion, getBaseURL, isProxyEnabled, setBearerToken, getBearerToken, setGrantToken, getGrantToken, getAppContext, setAppContext, getAppChannel, setAppChannel } from "./http.js";
 export * from "./api/index.js";
 export * from "./types/index.js";
-export { SdkArgumentsError } from "./args.js";
+export { SdkArgumentsError, SdkRenamedCallError } from "./args.js";
 export { iframe } from "./iframe.js";
 export { readContext } from "./context.js";
 export * as i18n from "./i18n.js";
@@ -39,10 +39,10 @@ export type { Lot, LotStatus, LotSelector, LotPayload, LotCreateInput, LotUpdate
 export type { VariantResponse, VariantCreateRequest, VariantUpdateRequest, } from "./types/variant.js";
 export type { BroadcastSendRequest } from "./types/broadcasts.js";
 export type { AppConfigOptions } from "./api/appConfiguration.js";
-export type { AdditionalGtin, ISODateString, JsonPrimitive, JsonValue, ProductCreateRequest, ProductClaimCreateInput, ProductClaimCreateRequestBody, ProductClaimLookupInput, ProductFacetMap, ProductFacetValue, ProductImageUrlInput, ProductKey, ProductQueryMeta, ProductQueryRequest, ProductUpdateRequest, Product, ProductWriteInput, } from "./types/product.js";
+export type { AdditionalGtin, ISODateString, JsonPrimitive, JsonValue, ProductCreateRequest, ProductClaimCreateInput, ProductClaimCreateRequestBody, ProductClaimLookupInput, ProductFacetMap, ProductFacetValue, ProductImageUrlInput, ProductKey, ProductSearchMeta, ProductSearchRequest, ProductUpdateRequest, Product, ProductWriteInput, } from "./types/product.js";
 export type { TranslationLookupMode, TranslationContentType, TranslationQuality, TranslationItemStatus, TranslationContextValue, TranslationContext, TranslationLookupRequestBase, TranslationLookupSingleRequest, TranslationLookupBatchRequest, TranslationLookupRequest, TranslationLookupItem, TranslationLookupResponse, ResolvedTranslationItem, ResolvedTranslationResponse, TranslationHashOptions, TranslationResolveOptions, TranslationRecord, TranslationListParams, TranslationUpdateRequest, TranslationRules, TranslationTerm, } from "./types/translations.js";
 export type { TranslationActivity } from "./translationActivity.js";
-export type { FacetBucket, FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetQueryRequest, FacetQueryResponse, FacetValue, FacetValueDefinition, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams, } from "./types/facets.js";
+export type { FacetBucket, FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetCountsRequest, FacetCountsResponse, FacetValue, FacetValueDefinition, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams, } from "./types/facets.js";
 export type { Collection, CollectionCreateRequest, CollectionUpdateRequest, DomainTarget, HubAvailabilityResponse, } from "./types/collection.js";
 export type { Proof, ProofWrite, ProofCreateRequest, ProofUpdateRequest, ProofClaimRequest, ProofGrant, GrantScope, GrantAudience, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, ProofTransferType, ProofTransferState, TransferProofOptions, TransferProofResult, } from "./types/proof.js";
 export type { QrShortCodeLookupResponse, } from "./types/qr.js";

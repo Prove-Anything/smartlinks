@@ -194,12 +194,12 @@ export var claimSets;
      * @param collectionId – The collection identifier
      * @param data – The product to look for
      */
-    async function tagQuery(params) {
-        checkArgs("claimSets.tagQuery({ collectionId, … })", arguments, false);
+    async function getTagSummaryForProduct(params) {
+        checkArgs("claimSets.getTagSummaryForProduct({ collectionId, … })", arguments, false);
         const { collectionId } = params, data = __rest(params, ["collectionId"]);
         return post(`${base(collectionId)}/tagQuery`, data);
     }
-    claimSets.tagQuery = tagQuery;
+    claimSets.getTagSummaryForProduct = getTagSummaryForProduct;
     /**
      * Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a
      * run of them (`start` to `end`). Answers the codes as they are afterwards; for one code, a single

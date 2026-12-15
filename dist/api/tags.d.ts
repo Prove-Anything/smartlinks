@@ -1,4 +1,4 @@
-import type { Tag, TagIndexEntry, CreateTagRequest, CreateTagResponse, BatchCreateTagRequest, BatchCreateResult, UpdateTagRequest, UpdateTagResponse, GetTagResponse, ListTagsRequest, LookupTagsRequest, LookupTagsQueryRequest, TagLookupResponse, PublicGetTagResponse, ByRefRequest, ByRefResponse, ReverseTagLookupParams } from "../types/tags.js";
+import type { Tag, TagIndexEntry, CreateTagRequest, CreateTagResponse, BatchCreateTagRequest, BatchCreateResult, UpdateTagRequest, UpdateTagResponse, GetTagResponse, ListTagsRequest, LookupTagsRequest, TagLookupResponse, PublicGetTagResponse, ByRefRequest, ByRefResponse, ReverseTagLookupParams } from "../types/tags.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -248,28 +248,6 @@ export declare namespace tags {
     function resolve(params: {
         collectionId: string;
     } & LookupTagsRequest): Promise<TagLookupResponse>;
-    /**
-     * Batch tag lookup via GET (public).
-     *
-     * `GET /public/collection/:collectionId/tags/lookup?tagIds=NFC-001,NFC-002&embed=product`
-     *
-     * @param collectionId - Collection context
-     * @param params - `tagIds` is comma-separated; `embed` is optional; plus `limit` (default 50) and `cursor`
-     * @returns `{ items: Tag[], nextCursor: string | null, count: number, embedded: TagEmbedded }`:
-     *   the tags found, a page at a time
-     *
-     * @example
-     * ```typescript
-     * const { items, embedded } = await tags.resolveQuery({
-     *   collectionId: 'coll_123',
-     *   tagIds: 'NFC-001,NFC-002',
-     *   embed:  'product',
-     * })
-     * ```
-     */
-    function resolveQuery(named: {
-        collectionId: string;
-    } & LookupTagsQueryRequest): Promise<TagLookupResponse>;
     /**
      * Reverse lookup by ref via GET (public).
      *

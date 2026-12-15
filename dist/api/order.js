@@ -296,7 +296,7 @@ export var orders;
      * @example
      * ```typescript
      * // Find pending orders created in January 2026, newest first
-     * const result = await orders.query({
+     * const result = await orders.search({
      *   collectionId: 'coll_123',
      *   query: { status: 'pending' },
      *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -307,7 +307,7 @@ export var orders;
      *
      * // The next page: the same query with the cursor
      * if (result.nextCursor) {
-     *   const next = await orders.query({
+     *   const next = await orders.search({
      *     collectionId: 'coll_123',
      *     query: { status: 'pending' },
      *     createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
@@ -318,7 +318,7 @@ export var orders;
      * }
      *
      * // Find orders with specific metadata and item count, with their items
-     * const highPriority = await orders.query({
+     * const highPriority = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     metadata: { priority: 'high' },
@@ -329,7 +329,7 @@ export var orders;
      * })
      *
      * // Find orders containing a specific product batch
-     * const batchOrders = await orders.query({
+     * const batchOrders = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     productId: 'prod_789',
@@ -339,7 +339,7 @@ export var orders;
      * })
      *
      * // Find an order containing one of several specific items
-     * const matched = await orders.query({
+     * const matched = await orders.search({
      *   collectionId: 'coll_123',
      *   query: {
      *     items: [
@@ -351,14 +351,14 @@ export var orders;
      * })
      * ```
      */
-    async function query(params) {
-        checkArgs("orders.query({ collectionId, … })", arguments, false);
+    async function search(params) {
+        checkArgs("orders.search({ collectionId, … })", arguments, false);
         const { collectionId } = params, data = __rest(params, ["collectionId"]);
         validateOrderQuery(data);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`;
         return post(path, data);
     }
-    orders.query = query;
+    orders.search = search;
     /**
      * Get reports and aggregations for orders.
      * Provides analytics grouped by status, customer, product, date, etc.

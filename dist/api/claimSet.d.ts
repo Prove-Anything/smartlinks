@@ -134,7 +134,7 @@ export declare namespace claimSets {
      * @param collectionId – The collection identifier
      * @param data – The product to look for
      */
-    function tagQuery(params: {
+    function getTagSummaryForProduct(params: {
         collectionId: string;
     } & {
         productId: string;

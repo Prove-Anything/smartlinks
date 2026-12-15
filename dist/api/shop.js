@@ -521,6 +521,18 @@ export var shop;
             return post(`${adm(collectionId)}/orders/${encodeURIComponent(orderId)}/expire`, {});
         }
         admin.cancelCheckout = cancelCheckout;
+        /**
+         * Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the
+         * products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by
+         * name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running
+         * it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
+         */
+        async function importSale(params) {
+            checkArgs("shop.admin.importSale({ collectionId, items, … })", arguments, false);
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
+            return post(`${adm(collectionId)}/import`, input);
+        }
+        admin.importSale = importSale;
     })(admin = shop.admin || (shop.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('shop', isAdmin, admin, shop);

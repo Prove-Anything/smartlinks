@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopNotifyResult, ShopSummary } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
 export declare namespace shop {
@@ -395,6 +395,15 @@ export declare namespace shop {
         function cancelCheckout(orderId: string, params: {
             collectionId: string;
         }): Promise<ShopAdminOrder>;
+        /**
+         * Put imported products on sale: the sale side of a product import (moving a shop in). Call it after the
+         * products exist, with what the old shop knew: price, "was" price, options, stock, weight. Options are found by
+         * name or added as the product's variants; stock is SET to the count given (in the shop's stock place); running
+         * it again updates. At most 200 products a call. Amounts are minor units (1299 for £12.99), weight is grams.
+         */
+        function importSale(params: {
+            collectionId: string;
+        } & ShopImportSaleInput): Promise<ShopImportSaleResult>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in: `shop.adminIf(isAdmin).getOrder(…)`.

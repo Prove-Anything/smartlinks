@@ -138,11 +138,11 @@ export var facets;
      * `cursor` and `nextCursor` is always null.
      *
      * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-     * filters in `query`, the same as `products.query`.
+     * filters in `query`, the same as `products.search`.
      *
      * @example
      * ```typescript
-     * const { items, buckets, meta } = await facets.query({
+     * const { items, buckets, meta } = await facets.counts({
      *   collectionId: 'coll_123',
      *   facetKeys: ['brand', 'material'],
      *   q: 'oak',
@@ -151,13 +151,13 @@ export var facets;
      * })
      * ```
      */
-    async function query(params) {
-        checkArgs("facets.query({ collectionId, … })", arguments, false);
+    async function counts(params) {
+        checkArgs("facets.counts({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`;
         return post(path, body);
     }
-    facets.query = query;
+    facets.counts = counts;
     /**
      * The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.
@@ -228,20 +228,20 @@ export var facets;
      * `cursor` and `nextCursor` is always null.
      *
      * Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the
-     * filters in `query`, the same as `products.query`.
+     * filters in `query`, the same as `products.search`.
      *
      * @example
      * ```typescript
-     * const { items, buckets } = await facets.publicQuery({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
+     * const { items, buckets } = await facets.publicCounts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' })
      * ```
      */
-    async function publicQuery(params) {
-        checkArgs("facets.publicQuery({ collectionId, … })", arguments, false);
+    async function publicCounts(params) {
+        checkArgs("facets.publicCounts({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`;
         return post(path, body);
     }
-    facets.publicQuery = publicQuery;
+    facets.publicCounts = publicCounts;
     /**
      * The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.
