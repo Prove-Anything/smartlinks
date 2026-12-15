@@ -78,6 +78,8 @@ tags:
     description: contacts API
   - name: containers
     description: Container and item tracking.
+  - name: conversations
+    description: conversations API
   - name: crates
     description: crates API
   - name: devices
@@ -108,6 +110,8 @@ tags:
     description: NFC tag encoding and lookup.
   - name: orders
     description: orders API
+  - name: items
+    description: items API
   - name: partners
     description: partners API
   - name: places
@@ -3921,6 +3925,65 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AddContainerItemsInput"
+  /admin/collection/{collectionId}/conversations/query:
+    get:
+      tags:
+        - conversations
+      summary: "What a conversations query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: conversations_queryFields
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - conversations
+      summary: conversations.query
+      operationId: conversations_query
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
   /admin/collection/{collectionId}/crate:
     get:
       tags:
@@ -6100,9 +6163,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/bulk:
     post:
       tags:
-        - orders
+        - items
       summary: Get analytics summary for multiple orders at once.
-      operationId: orders_getBulkAnalytics
+      operationId: items_getBulkAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6133,9 +6196,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/summary:
     post:
       tags:
-        - orders
+        - items
       summary: Get collection-wide analytics summary across all orders.
-      operationId: orders_getCollectionSummary
+      operationId: items_getCollectionSummary
       security:
         - bearerAuth: []
       parameters:
@@ -6166,9 +6229,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/{orderId}:
     post:
       tags:
-        - orders
-      summary: orders.getAnalytics
-      operationId: orders_getAnalytics
+        - items
+      summary: items.getAnalytics
+      operationId: items_getAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6202,7 +6265,152 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /admin/collection/{collectionId}/orders/items/query:
+    get:
+      tags:
+        - items
+      summary: "What an order lines query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: items_queryFields
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - items
+      summary: items.query
+      operationId: items_query
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
   /admin/collection/{collectionId}/orders/query:
+    get:
+      tags:
+        - orders
+      summary: "What an orders query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: orders_queryFields
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - orders
+      summary: orders.query
+      operationId: orders_query
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
+  /admin/collection/{collectionId}/orders/reports:
+    get:
+      tags:
+        - items
+      summary: items.reports
+      operationId: items_reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportsResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /admin/collection/{collectionId}/orders/search:
     post:
       tags:
         - orders
@@ -6236,33 +6444,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/OrderSearchRequest"
-  /admin/collection/{collectionId}/orders/reports:
-    get:
-      tags:
-        - orders
-      summary: orders.reports
-      operationId: orders_reports
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ReportsResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /admin/collection/{collectionId}/orders/{orderId}:
     get:
       tags:
@@ -13612,6 +13793,51 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /query:
+    get:
+      tags:
+        - bookings
+      summary: "What a bookings query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: bookings_queryFields
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - bookings
+      summary: bookings.query
+      operationId: bookings_query
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
   /reinstate:
     post:
       tags:
@@ -14606,6 +14832,83 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AggregateRequest"
+  /{zone}/collection/{collectionId}/app/{appId}/cases/query:
+    get:
+      tags:
+        - cases
+      summary: "What a cases query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: cases_queryFields
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - cases
+      summary: cases.query
+      operationId: cases_query
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
   /{zone}/collection/{collectionId}/app/{appId}/cases/summary:
     post:
       tags:
@@ -15243,6 +15546,83 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AggregateRequest"
+  /{zone}/collection/{collectionId}/app/{appId}/threads/query:
+    get:
+      tags:
+        - threads
+      summary: "What a threads query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: threads_queryFields
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryDescription"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+    post:
+      tags:
+        - threads
+      summary: threads.query
+      operationId: threads_query
+      security: []
+      parameters:
+        - name: zone
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandardQuery"
   /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}:
     delete:
       tags:

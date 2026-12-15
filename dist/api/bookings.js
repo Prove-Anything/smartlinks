@@ -26,7 +26,7 @@ function basePath(collectionId, appId, admin) {
     const zone = admin ? 'admin' : 'public';
     return `/${zone}/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/bookings`;
 }
-function query(params) {
+function queryString(params) {
     if (!params)
         return '';
     const parts = [];
@@ -65,6 +65,50 @@ export var bookings;
     async function _create(admin, collectionId, appId, input) {
         return post(basePath(collectionId, appId, admin), input);
     }
+    /**
+     * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
+     * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
+     * bookings with their allocations, use `bookings.list`.
+     * POST /admin/collection/:collectionId/app/:appId/bookings/query
+     *
+     * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
+     * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
+     * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
+     * `"data.room"`. Follows a booking to its `contact` and its `product`.
+     *
+     * ```typescript
+     * // How many places are booked next week, by day's status
+     * await bookings.query({
+     *   collectionId, appId,
+     *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
+     *   groupBy: ['status'],
+     *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
+     * })
+     * // Who is coming tomorrow
+     * await bookings.query({
+     *   collectionId, appId,
+     *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
+     *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
+     *   expand: { contact: ['firstName', 'lastName', 'email'] },
+     * })
+     * ```
+     */
+    async function query(params) {
+        checkArgs("bookings.query({ collectionId, appId, … })", arguments, false);
+        const { collectionId, appId } = params, body = __rest(params, ["collectionId", "appId"]);
+        return post(`${basePath(collectionId, appId, true)}/query`, body);
+    }
+    bookings.query = query;
+    /**
+     * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/app/:appId/bookings/query
+     */
+    async function queryFields(params) {
+        checkArgs("bookings.queryFields({ collectionId, appId })", arguments, false);
+        const { collectionId, appId } = params;
+        return request(`${basePath(collectionId, appId, true)}/query`);
+    }
+    bookings.queryFields = queryFields;
     /**
      * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
      * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
@@ -265,7 +309,7 @@ export var bookings;
     bookings.freebusy = freebusy;
     async function _freebusy(admin, collectionId, appId, q) {
         const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to };
-        return request(`${basePath(collectionId, appId, admin)}/freebusy${query(params)}`);
+        return request(`${basePath(collectionId, appId, admin)}/freebusy${queryString(params)}`);
     }
     /**
      * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date

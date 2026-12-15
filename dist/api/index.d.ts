@@ -25,6 +25,7 @@ export { jobs } from "./jobs.js";
 export { segments } from "./segments.js";
 export { userGroups } from "./userGroups.js";
 export { badges } from "./badges.js";
+export { conversations } from "./conversations.js";
 export { devices } from "./devices.js";
 export { shortLinks } from "./shortLinks.js";
 export { conditions } from "./conditions.js";

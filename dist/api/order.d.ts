@@ -1,12 +1,7 @@
+import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, OrderSearchRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-/**
- * Order Management API
- *
- * Group scanned tags, proofs, or serial numbers into orders with flexible metadata.
- * Designed for fulfillment, shipping, batch processing, and audit trails.
- */
 export declare namespace orders {
     /**
      * Create a new order with items.
@@ -291,6 +286,80 @@ export declare namespace orders {
     function search(params: {
         collectionId: string;
     } & OrderSearchRequest): Promise<ListResult<Order>>;
+    /**
+     * The standard query on orders (admin only): filter, sort, page, count and total in one call, the
+     * same as on every resource that has `query` (docs/standard-query.md). For the order search (an order
+     * holding a given tag, proof or serial), see `orders.search`.
+     * POST /admin/collection/:collectionId/orders/query
+     *
+     * Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency,
+     * itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt,
+     * createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units
+     * (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order
+     * to its `contact`. Its lines are `orders.items.query`.
+     *
+     * ```typescript
+     * // What the shop took this month, and from how many orders
+     * await orders.query({
+     *   collectionId,
+     *   where: { source: 'shop', paidAt: { gte: '2026-12-01' } },
+     *   groupBy: ['currency'],
+     *   aggregates: { taken: { sum: 'total' }, orders: { count: true } },
+     * })
+     * // The ten latest paid orders, with who bought
+     * await orders.query({
+     *   collectionId,
+     *   where: { status: { in: ['paid', 'fulfilled'] } },
+     *   orderBy: [{ paidAt: 'desc' }], limit: 10,
+     *   select: ['orderRef', 'total', 'currency', 'paidAt'],
+     *   expand: { contact: ['firstName', 'email'] },
+     * })
+     * ```
+     */
+    function query(params: {
+        collectionId: string;
+    } & StandardQuery): Promise<QueryResult>;
+    /**
+     * What an orders query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/orders/query
+     */
+    function queryFields(params: {
+        collectionId: string;
+    }): Promise<QueryDescription>;
+    /** Order lines: what is on the orders. */
+    namespace items {
+        /**
+         * The standard query on order lines (admin only): what sold, how many and for how much, across
+         * every order of the collection in one call (docs/standard-query.md). To read one order's lines,
+         * use `orders.listItems`.
+         * POST /admin/collection/:collectionId/orders/items/query
+         *
+         * Fields: id, orderId, itemType, itemId, productId, variantId, batchId, quantity, unit,
+         * quantityDone, quantityRefunded, unitAmount, lineTotal, discount, delivery, dueAt, createdAt,
+         * `metadata` by path, and its order's orderStatus, orderSource, orderDirection, orderPaidAt and
+         * orderContactId. Money is in minor units. Follows a line to its `order` and its `product`.
+         *
+         * ```typescript
+         * // The best sellers: units and money by product, on paid orders only
+         * await orders.items.query({
+         *   collectionId,
+         *   where: { orderStatus: { in: ['paid', 'fulfilled'] } },
+         *   groupBy: ['productId'],
+         *   aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
+         * })
+         * ```
+         */
+        function query(params: {
+            collectionId: string;
+        } & StandardQuery): Promise<QueryResult>;
+        /**
+         * What an order lines query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/orders/items/query
+         */
+        function queryFields(params: {
+            collectionId: string;
+        }): Promise<QueryDescription>;
+    }
     /**
      * Get reports and aggregations for orders.
      * Provides analytics grouped by status, customer, product, date, etc.
