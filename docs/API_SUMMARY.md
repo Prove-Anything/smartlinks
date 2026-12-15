@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.13  |  Generated: 2026-12-15T13:53:32.453Z
+Version: 3.0.0-alpha.13  |  Generated: 2026-12-15T20:28:55.163Z
 
 This is a concise summary of all available API functions and types.
 
@@ -146,6 +146,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **conditions** - Functions for conditions operations
 - **config** - Functions for config operations
 - **containers** - Functions for containers operations
+- **conversations** - Functions for conversations operations
 - **devices** - Functions for devices operations
 - **dpp** - Functions for dpp operations
 - **errors** - Functions for errors operations
@@ -14498,6 +14499,12 @@ Workflow-oriented app objects for issues, requests, claims, and tasks that move 
 **create**(params: { collectionId: string; appId: string } & CreateCaseInput) → `Promise<AppCase>`
 Create a new case POST /cases
 
+**query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/cases/query Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId, contactId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by path: `"data.reason"`. Follows a case to its `contact` and its `product`. ```typescript // The open cases, by kind await app.cases.query({ collectionId, appId, where: { status: 'open' }, groupBy: ['category'], aggregates: { cases: { count: true } }, }) // The longest-open cases nobody has picked up, with who they are for await app.cases.query({ collectionId, appId, where: { closedAt: { isNull: true }, assignedTo: { isNull: true } }, orderBy: [{ createdAt: 'asc' }], limit: 20, select: ['ref', 'category', 'createdAt', 'data.reason'], expand: { contact: ['firstName', 'email'] }, }) ```
+
+**queryFields**(params: { collectionId: string; appId: string }) → `Promise<QueryDescription>`
+What a cases query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/cases/query
+
 **list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AppCase>>`
 List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`. `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor }) } // This month's cases, most urgent first await app.cases.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], }) ```
 
@@ -14634,6 +14641,12 @@ Conversation-oriented app objects for comments, discussions, Q&A, and reply-driv
 
 **create**(params: { collectionId: string; appId: string } & CreateThreadInput) → `Promise<AppThread>`
 Create a new thread POST /threads
+
+**query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on an app's threads (admin only): filter, sort, page, count and total in one call, reaching into a thread's own fields by path (docs/standard-query.md). POST /admin/collection/:collectionId/app/:appId/threads/query Fields: id, slug, title, status, authorId, authorType, visibility, productId, proofId, contactId, parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by path, the `replies` (only when selected), and the documents data, owner and admin, reached by path. `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact` and its `product`. ```typescript // Questions nobody has answered yet, oldest first await app.threads.query({ collectionId, appId, where: { tags: { has: 'question' }, replyCount: 0 }, orderBy: [{ createdAt: 'asc' }], select: ['title', 'createdAt'], expand: { product: ['name'] }, }) // Which products are talked about most await app.threads.query({ collectionId, appId, groupBy: ['productId'], aggregates: { threads: { count: true }, answers: { sum: 'replyCount' } }, }) ```
+
+**queryFields**(params: { collectionId: string; appId: string }) → `Promise<QueryDescription>`
+What a threads query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/threads/query
 
 **list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AppThread>>`
 List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`. `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor }) } // The threads with the newest replies, started this month await app.threads.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ lastReplyAt: 'desc' }], }) ```
@@ -15283,6 +15296,12 @@ Get all tags/codes assigned to a specific batch. Shows which claim set codes hav
 **create**(params: { collectionId: string; appId: string } & CreateBookingInput) → `Promise<Booking>`
 Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
 
+**query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on an app's bookings (admin only): filter, sort, page, count and total in one call, reaching into a booking's own fields by path (docs/standard-query.md). To page through bookings with their allocations, use `bookings.list`. POST /admin/collection/:collectionId/app/:appId/bookings/query Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason, seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt, cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path: `"data.room"`. Follows a booking to its `contact` and its `product`. ```typescript // How many places are booked next week, by day's status await bookings.query({ collectionId, appId, where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } }, groupBy: ['status'], aggregates: { bookings: { count: true }, places: { sum: 'quantity' } }, }) // Who is coming tomorrow await bookings.query({ collectionId, appId, where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } }, orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'], expand: { contact: ['firstName', 'lastName', 'email'] }, }) ```
+
+**queryFields**(params: { collectionId: string; appId: string }) → `Promise<QueryDescription>`
+What a bookings query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/app/:appId/bookings/query
+
 **list**(named: { collectionId: string; appId: string } & BookingListOptions) → `Promise<ListResult<Booking>>`
 List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings ```typescript const from = new Date() let page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 }) page.items      // Booking[] page.count      // how many match in all while (page.nextCursor) { page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor }) } ```
 
@@ -15836,6 +15855,14 @@ An app says what its screen shows, in words (an exhibit's text, a recipe, a form
 
 **request**(options: { frame?: Window | null; reason?: string; timeoutMs?: number } = {}) → `Promise<ScreenContent | null>`
 A host asks what the app on screen shows: an app in an iframe (pass its window as `frame`), or apps in this page that called `provide`. Resolves null if nothing answers within the time.
+
+### conversations
+
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on a collection's conversations (admin only): filter, sort, page, count and total in one call (docs/standard-query.md). POST /admin/collection/:collectionId/conversations/query Fields: id, contactId, subject, status (open, snoozed, closed, spam), assignedTo, inboxId, aboutAppId, aboutType, aboutId, lastMessageAt, lastDirection (`"in"` when the person wrote last), lastChannel, lastSnippet, messageCount, unreadCount, inboundCount, snoozedUntil, createdBy, createdAt, updatedAt, closedAt, and `data` by path (`"data.address"`: who wrote, while they are not a contact yet). Follows a conversation to its `contact`. ```typescript // What is waiting for a reply, longest first await conversations.query({ collectionId, where: { status: 'open', lastDirection: 'in' }, orderBy: [{ lastMessageAt: 'asc' }], select: ['subject', 'lastChannel', 'lastMessageAt', 'lastSnippet'], expand: { contact: ['firstName', 'lastName'] }, }) // How the inbox stands await conversations.query({ collectionId, groupBy: ['status'], aggregates: { conversations: { count: true }, unread: { sum: 'unreadCount' } }, }) ```
+
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
+What a conversations query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/conversations/query
 
 ### crates
 
@@ -16662,6 +16689,12 @@ Add to (or take from) how much of a line has been shipped or received. Atomic, s
 **search**(params: { collectionId: string } & OrderSearchRequest) → `Promise<ListResult<Order>>`
 Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.search({ collectionId: 'coll_123', query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.search({ collectionId: 'coll_123', query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.search({ collectionId: 'coll_123', query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.search`. POST /admin/collection/:collectionId/orders/query Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency, itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt, createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order to its `contact`. Its lines are `orders.items.query`. ```typescript // What the shop took this month, and from how many orders await orders.query({ collectionId, where: { source: 'shop', paidAt: { gte: '2026-12-01' } }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } }, }) // The ten latest paid orders, with who bought await orders.query({ collectionId, where: { status: { in: ['paid', 'fulfilled'] } }, orderBy: [{ paidAt: 'desc' }], limit: 10, select: ['orderRef', 'total', 'currency', 'paidAt'], expand: { contact: ['firstName', 'email'] }, }) ```
+
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
+What an orders query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/query
+
 **reports**(named: { collectionId: string } & ReportsParams) → `Promise<ReportsResponse>`
 Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc. ```typescript // Get order counts by status const statusReport = await orders.reports({ collectionId: 'coll_123', groupByStatus: true }) console.log(statusReport.ordersByStatus) // { pending: 45, shipped: 123, completed: 789 } // Get comprehensive analytics const fullReport = await orders.reports({ collectionId: 'coll_123', groupByStatus: true, groupByProduct: true, includeItemStats: true, createdAfter: '2026-01-01T00:00:00Z' }) console.log(fullReport.itemStats?.avgItemsPerOrder) // Get top 10 customers by order count const topCustomers = await orders.reports({ collectionId: 'coll_123', groupByCustomer: true, topN: 10 }) ```
 
@@ -16679,6 +16712,14 @@ Get analytics summary for multiple orders at once. Efficient way to retrieve sca
 
 **getCollectionSummary**(named: { collectionId: string } & SummaryRequest) → `Promise<CollectionSummaryResponse>`
 Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview. ```typescript // Get all-time collection summary const summary = await orders.getCollectionSummary({ collectionId: 'coll_123' }) console.log(`Admin activity count: ${summary.adminActivity.count}`) console.log('Scans by day:') summary.scansByDay.forEach(day => { console.log(`  ${day.date}: ${day.scanCount} scans`) }) // Get summary for last 30 days const recentSummary = await orders.getCollectionSummary({ collectionId: 'coll_123', from: '2026-01-08T00:00:00Z', to: '2026-02-08T00:00:00Z' }) ```
+
+### orders.items
+
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on order lines (admin only): what sold, how many and for how much, across every order of the collection in one call (docs/standard-query.md). To read one order's lines, use `orders.listItems`. POST /admin/collection/:collectionId/orders/items/query Fields: id, orderId, itemType, itemId, productId, variantId, batchId, quantity, unit, quantityDone, quantityRefunded, unitAmount, lineTotal, discount, delivery, dueAt, createdAt, `metadata` by path, and its order's orderStatus, orderSource, orderDirection, orderPaidAt and orderContactId. Money is in minor units. Follows a line to its `order` and its `product`. ```typescript // The best sellers: units and money by product, on paid orders only await orders.items.query({ collectionId, where: { orderStatus: { in: ['paid', 'fulfilled'] } }, groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } }, }) ```
+
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
+What an order lines query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/items/query
 
 ### partners
 

@@ -712,7 +712,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | SDK 3 alpha | SDK 3 | From | Note |
 |---|---|---|---|
 | `products.admin.query` | `products.admin.search` | 3.0.0-alpha.13 | The product search as the business. |
-| `orders.query` | `orders.search` | 3.0.0-alpha.13 | Free text and the order filters are a search; `query` is kept for the standard query. |
+| `orders.query` | `orders.search` | 3.0.0-alpha.13 | The order filters are a search; `query` is the standard query (below). |
 | `comms.queryRecipientsWithInteraction` | `comms.listRecipientsWithInteraction` | 3.0.0-alpha.13 | A filtered list. |
 | `comms.queryRecipientsWithoutInteraction` | `comms.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
 | `claimSets.tagQuery` | `claimSets.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |

@@ -267,7 +267,10 @@
         },
         {
           "file": "standard-query.md",
-          "summary": "The standard query: one filter and sort shape for every list that searches."
+          "summary": "The standard query: filter, sort, count, total and follow links, the same on every resource that has `query`.",
+          "namespaces": [
+            "conversations"
+          ]
         },
         {
           "file": "PRODUCT_FACETS_SDK.md",

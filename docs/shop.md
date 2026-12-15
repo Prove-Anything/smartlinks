@@ -431,6 +431,26 @@ const { results, counts } = await shop.admin.importSale({
   value anywhere (an amount that isn't whole minor units, a product with no price at all) refuses the whole call
   with `INVALID_INPUT` before anything is written.
 
+### Sales figures: the standard query
+
+A Shop order is an order with `source: 'shop'`, so the [standard query](standard-query.md) answers what
+sold and what was taken, in one call each (admin only). Money is in minor units.
+
+```typescript
+// Taken this month, by currency
+await orders.query({
+  collectionId,
+  where: { source: 'shop', paidAt: { gte: '2026-12-01', lt: '2027-01-01' } },
+  groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } },
+})
+// Best sellers on paid orders
+await orders.items.query({
+  collectionId,
+  where: { orderSource: 'shop', orderStatus: { in: ['paid', 'fulfilled'] } },
+  groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
+})
+```
+
 ## Search engines and shopping listings
 
 The shop is a piece inside a site, never a site of its own: the site (Hub, Portal, a website) owns its pages,

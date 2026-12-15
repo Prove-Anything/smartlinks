@@ -15497,9 +15497,16 @@
       "name": "orders.query",
       "to": "orders.search",
       "mechanical": true,
-      "note": "Free text and the order filters are a search; `query` is kept for the standard query.",
+      "note": "The order filters are a search; `query` is the standard query (below).",
       "since": "3.0.0-alpha.13",
-      "alpha": true
+      "alpha": true,
+      "unless": [
+        "where",
+        "select",
+        "count",
+        "groupBy",
+        "aggregates"
+      ]
     },
     {
       "kind": "renamed",
@@ -15722,6 +15729,12 @@
       "name": "products.query",
       "since": "3.0.0-alpha.13",
       "note": "`products.query` is the standard query (`where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates`, `expand`), for the business only. It was the product search, which is `products.search` now with the same arguments. The script moves each call; `products.query` itself refuses a call that still passes the search's own words (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`). A call that passes none of them (only `limit`, `cursor` or `orderBy`) still returns products, sorted by name by default and without `meta`: check each one."
+    },
+    {
+      "kind": "behaviour",
+      "name": "orders.query",
+      "since": "3.0.0-alpha.14",
+      "note": "`orders.query` is the standard query (`where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates`, `expand`), for the business only. Until 3.0.0-alpha.13 the name was the order search, which is `orders.search` with the same arguments; the script moves those calls and leaves a standard query alone. `orders.query` refuses a call that still passes the search's own words (`query`, `createdAt`, `updatedAt`, `includeItems`, `offset`). `orders.search` now posts to `/orders/search`, which needs the API of the same date; an app on alpha.13 keeps working until it moves up."
     }
   ]
 }

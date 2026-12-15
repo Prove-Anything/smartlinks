@@ -620,6 +620,7 @@ function is the public one and `bookings.admin.<call>` (or `bookings.slots.admin
 |---|---|---|
 | `bookings.create({ …, ...input })` / `bookings.admin.create(…)` | any status, any field | per `publicCreate.bookings` |
 | `bookings.list({ …, ...params })` | ✓ | — (use `mine`) |
+| `bookings.query({ …, where, groupBy, aggregates, … })`: the [standard query](standard-query.md) (count and total bookings and places, by status, product or the app's own fields) | ✓ | — |
 | `bookings.mine({ …, ...params })` | — | signed-in booker |
 | `bookings.get(id, { …, editToken? })` / `bookings.admin.get(id, { … })` | ✓ | booker / token |
 | `bookings.update(id, { …, ...input })` | ✓ | — |

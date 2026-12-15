@@ -8,6 +8,7 @@
 //                   as what status, limits, time rules), ownerActions.bookings (cancel / move /
 //                   confirm afterwards) and publicRead.bookings.freebusy.
 import { checkArgs } from "../args"
+import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import { request, post, patch, del, requestWithOptions } from '../http'
 import type {
   Booking,
@@ -46,7 +47,7 @@ function basePath(collectionId: string, appId: string, admin: boolean): string {
   return `/${zone}/collection/${encodeURIComponent(collectionId)}/app/${encodeURIComponent(appId)}/bookings`
 }
 
-function query(params?: Record<string, any>): string {
+function queryString(params?: Record<string, any>): string {
   if (!params) return ''
   const parts: string[] = []
   for (const [key, value] of Object.entries(params)) {
@@ -84,6 +85,51 @@ export namespace bookings {
 
   async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking> {
     return post<AdminBooking>(basePath(collectionId, appId, admin), input)
+  }
+
+  /**
+   * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
+   * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
+   * bookings with their allocations, use `bookings.list`.
+   * POST /admin/collection/:collectionId/app/:appId/bookings/query
+   *
+   * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
+   * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
+   * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
+   * `"data.room"`. Follows a booking to its `contact` and its `product`.
+   *
+   * ```typescript
+   * // How many places are booked next week, by day's status
+   * await bookings.query({
+   *   collectionId, appId,
+   *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
+   *   groupBy: ['status'],
+   *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
+   * })
+   * // Who is coming tomorrow
+   * await bookings.query({
+   *   collectionId, appId,
+   *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
+   *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
+   *   expand: { contact: ['firstName', 'lastName', 'email'] },
+   * })
+   * ```
+   */
+  export async function query(params: { collectionId: string; appId: string } & StandardQuery
+  ): Promise<QueryResult> {
+    checkArgs("bookings.query({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...body } = params
+    return post<QueryResult>(`${basePath(collectionId, appId, true)}/query`, body)
+  }
+
+  /**
+   * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
+   * GET /admin/collection/:collectionId/app/:appId/bookings/query
+   */
+  export async function queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription> {
+    checkArgs("bookings.queryFields({ collectionId, appId })", arguments, false)
+    const { collectionId, appId } = params
+    return request<QueryDescription>(`${basePath(collectionId, appId, true)}/query`)
   }
 
   /**
@@ -289,7 +335,7 @@ export namespace bookings {
 
   async function _freebusy(admin: boolean, collectionId: string, appId: string, q: FreeBusyQuery): Promise<FreeBusyResponse> {
     const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to }
-    return request<FreeBusyResponse>(`${basePath(collectionId, appId, admin)}/freebusy${query(params)}`)
+    return request<FreeBusyResponse>(`${basePath(collectionId, appId, admin)}/freebusy${queryString(params)}`)
   }
 
   /**

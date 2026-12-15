@@ -1310,7 +1310,18 @@ Anonymous token updates may only modify the **`data` zone**. The following are i
 
 ## Aggregations and Analytics
 
-All three object types support powerful aggregation queries for dashboards and reports.
+For most questions, use the **standard query** ([standard-query.md](standard-query.md)): `app.records.query`,
+`app.cases.query` and `app.threads.query` take one body that filters, sorts, counts, groups and totals,
+reaches into `data` by path, and follows a row to its `contact` and `product`. Admin only.
+
+```typescript
+// Open cases by kind
+await app.cases.query({ collectionId, appId, where: { status: 'open' }, groupBy: ['category'], aggregates: { cases: { count: true } } })
+// Unanswered questions, oldest first
+await app.threads.query({ collectionId, appId, where: { tags: { has: 'question' }, replyCount: 0 }, orderBy: [{ createdAt: 'asc' }] })
+```
+
+The older `aggregate` calls below are still there, for time series and a public zone.
 
 ### Aggregation Capabilities
 

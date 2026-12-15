@@ -149,6 +149,49 @@ export namespace cases {
   }
 
   /**
+   * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
+   * call, reaching into a case's own fields by path (docs/standard-query.md).
+   * POST /admin/collection/:collectionId/app/:appId/cases/query
+   *
+   * Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId,
+   * contactId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by
+   * path: `"data.reason"`. Follows a case to its `contact` and its `product`.
+   *
+   * ```typescript
+   * // The open cases, by kind
+   * await app.cases.query({
+   *   collectionId, appId,
+   *   where: { status: 'open' },
+   *   groupBy: ['category'], aggregates: { cases: { count: true } },
+   * })
+   * // The longest-open cases nobody has picked up, with who they are for
+   * await app.cases.query({
+   *   collectionId, appId,
+   *   where: { closedAt: { isNull: true }, assignedTo: { isNull: true } },
+   *   orderBy: [{ createdAt: 'asc' }], limit: 20,
+   *   select: ['ref', 'category', 'createdAt', 'data.reason'],
+   *   expand: { contact: ['firstName', 'email'] },
+   * })
+   * ```
+   */
+  export async function query(params: { collectionId: string; appId: string } & StandardQuery
+  ): Promise<QueryResult> {
+    checkArgs("app.cases.query({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...body } = params
+    return post<QueryResult>(`${basePath(collectionId, appId, true)}/query`, body)
+  }
+
+  /**
+   * What a cases query can use: its fields, what each can filter, sort, group or total, and its links.
+   * GET /admin/collection/:collectionId/app/:appId/cases/query
+   */
+  export async function queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription> {
+    checkArgs("app.cases.queryFields({ collectionId, appId })", arguments, false)
+    const { collectionId, appId } = params
+    return request<QueryDescription>(`${basePath(collectionId, appId, true)}/query`)
+  }
+
+  /**
    * List cases with optional query parameters
    * GET /cases
    *
@@ -349,6 +392,49 @@ export namespace threads {
   async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread> {
     const path = basePath(collectionId, appId, admin)
     return post<AdminAppThread>(path, input)
+  }
+
+  /**
+   * The standard query on an app's threads (admin only): filter, sort, page, count and total in one
+   * call, reaching into a thread's own fields by path (docs/standard-query.md).
+   * POST /admin/collection/:collectionId/app/:appId/threads/query
+   *
+   * Fields: id, slug, title, status, authorId, authorType, visibility, productId, proofId, contactId,
+   * parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by path, the
+   * `replies` (only when selected), and the documents data, owner and admin, reached by path.
+   * `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact`
+   * and its `product`.
+   *
+   * ```typescript
+   * // Questions nobody has answered yet, oldest first
+   * await app.threads.query({
+   *   collectionId, appId,
+   *   where: { tags: { has: 'question' }, replyCount: 0 },
+   *   orderBy: [{ createdAt: 'asc' }], select: ['title', 'createdAt'],
+   *   expand: { product: ['name'] },
+   * })
+   * // Which products are talked about most
+   * await app.threads.query({
+   *   collectionId, appId,
+   *   groupBy: ['productId'], aggregates: { threads: { count: true }, answers: { sum: 'replyCount' } },
+   * })
+   * ```
+   */
+  export async function query(params: { collectionId: string; appId: string } & StandardQuery
+  ): Promise<QueryResult> {
+    checkArgs("app.threads.query({ collectionId, appId, … })", arguments, false)
+    const { collectionId, appId, ...body } = params
+    return post<QueryResult>(`${basePath(collectionId, appId, true)}/query`, body)
+  }
+
+  /**
+   * What a threads query can use: its fields, what each can filter, sort, group or total, and its links.
+   * GET /admin/collection/:collectionId/app/:appId/threads/query
+   */
+  export async function queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription> {
+    checkArgs("app.threads.queryFields({ collectionId, appId })", arguments, false)
+    const { collectionId, appId } = params
+    return request<QueryDescription>(`${basePath(collectionId, appId, true)}/query`)
   }
 
   /**

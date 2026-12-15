@@ -27,6 +27,12 @@
 
 - `app.cases.create`: Create a new case POST /cases
   `create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AppCase>`
+- `app.cases.query`: The standard query on an app's cases (admin only): filter, sort, page, count and total in one call, reaching into a case's own fields by path (docs/standard-query.md).
+  `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
+  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+- `app.cases.queryFields`: What a cases query can use: its fields, what each can filter, sort, group or total, and its links.
+  `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
+  Uses [QueryDescription](shared-types.md#querydescription).
 - `app.cases.list`: List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page.
   `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AppCase>>`
   Uses [ListResult](shared-types.md#listresult).
@@ -66,6 +72,12 @@
 
 - `app.threads.create`: Create a new thread POST /threads
   `create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AppThread>`
+- `app.threads.query`: The standard query on an app's threads (admin only): filter, sort, page, count and total in one call, reaching into a thread's own fields by path (docs/standard-query.md).
+  `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
+  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+- `app.threads.queryFields`: What a threads query can use: its fields, what each can filter, sort, group or total, and its links.
+  `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
+  Uses [QueryDescription](shared-types.md#querydescription).
 - `app.threads.list`: List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page.
   `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AppThread>>`
   Uses [ListResult](shared-types.md#listresult).

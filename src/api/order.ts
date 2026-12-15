@@ -1,5 +1,6 @@
 // src/api/order.ts
-import { checkArgs } from "../args"
+import { checkArgs, checkNotSearch } from "../args"
+import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
 import { request, post, put, del, requestWithOptions } from "../http"
 import {
   Order,
@@ -39,6 +40,11 @@ import type { Deleted } from "../types/common"
  * Group scanned tags, proofs, or serial numbers into orders with flexible metadata.
  * Designed for fulfillment, shipping, batch processing, and audit trails.
  */
+// The order search's own words. None is part of the standard query, so `orders.query` refuses a call that
+// passes one: it is a search written before 3.0.0-alpha.14, when `orders.query` did not exist under that
+// meaning (it was the search until alpha.13).
+const SEARCH_WORDS = ['query', 'createdAt', 'updatedAt', 'includeItems', 'offset']
+
 export namespace orders {
   
   /**
@@ -386,8 +392,101 @@ export namespace orders {
     const { collectionId, ...data } = params
     validateOrderQuery(data)
 
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/search`
     return post<ListResult<Order>>(path, data)
+  }
+
+  /**
+   * The standard query on orders (admin only): filter, sort, page, count and total in one call, the
+   * same as on every resource that has `query` (docs/standard-query.md). For the order search (an order
+   * holding a given tag, proof or serial), see `orders.search`.
+   * POST /admin/collection/:collectionId/orders/query
+   *
+   * Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency,
+   * itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt,
+   * createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units
+   * (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order
+   * to its `contact`. Its lines are `orders.items.query`.
+   *
+   * ```typescript
+   * // What the shop took this month, and from how many orders
+   * await orders.query({
+   *   collectionId,
+   *   where: { source: 'shop', paidAt: { gte: '2026-12-01' } },
+   *   groupBy: ['currency'],
+   *   aggregates: { taken: { sum: 'total' }, orders: { count: true } },
+   * })
+   * // The ten latest paid orders, with who bought
+   * await orders.query({
+   *   collectionId,
+   *   where: { status: { in: ['paid', 'fulfilled'] } },
+   *   orderBy: [{ paidAt: 'desc' }], limit: 10,
+   *   select: ['orderRef', 'total', 'currency', 'paidAt'],
+   *   expand: { contact: ['firstName', 'email'] },
+   * })
+   * ```
+   */
+  export async function query(params: { collectionId: string } & StandardQuery
+  ): Promise<QueryResult> {
+    checkArgs("orders.query({ collectionId, … })", arguments, false)
+    checkNotSearch('orders.query', 'orders.search', params, SEARCH_WORDS)
+    const { collectionId, ...body } = params
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`
+    return post<QueryResult>(path, body)
+  }
+
+  /**
+   * What an orders query can use: its fields, what each can filter, sort, group or total, and its links.
+   * GET /admin/collection/:collectionId/orders/query
+   */
+  export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+    checkArgs("orders.queryFields({ collectionId })", arguments, false)
+    const { collectionId } = params
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/query`
+    return request<QueryDescription>(path)
+  }
+
+  /** Order lines: what is on the orders. */
+  export namespace items {
+    /**
+     * The standard query on order lines (admin only): what sold, how many and for how much, across
+     * every order of the collection in one call (docs/standard-query.md). To read one order's lines,
+     * use `orders.listItems`.
+     * POST /admin/collection/:collectionId/orders/items/query
+     *
+     * Fields: id, orderId, itemType, itemId, productId, variantId, batchId, quantity, unit,
+     * quantityDone, quantityRefunded, unitAmount, lineTotal, discount, delivery, dueAt, createdAt,
+     * `metadata` by path, and its order's orderStatus, orderSource, orderDirection, orderPaidAt and
+     * orderContactId. Money is in minor units. Follows a line to its `order` and its `product`.
+     *
+     * ```typescript
+     * // The best sellers: units and money by product, on paid orders only
+     * await orders.items.query({
+     *   collectionId,
+     *   where: { orderStatus: { in: ['paid', 'fulfilled'] } },
+     *   groupBy: ['productId'],
+     *   aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
+     * })
+     * ```
+     */
+    export async function query(params: { collectionId: string } & StandardQuery
+    ): Promise<QueryResult> {
+      checkArgs("orders.items.query({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/items/query`
+      return post<QueryResult>(path, body)
+    }
+
+    /**
+     * What an order lines query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/orders/items/query
+     */
+    export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+      checkArgs("orders.items.queryFields({ collectionId })", arguments, false)
+      const { collectionId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/items/query`
+      return request<QueryDescription>(path)
+    }
   }
 
   /**

@@ -9,6 +9,12 @@
 
 - `bookings.create`: Book.
   `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking>`
+- `bookings.query`: The standard query on an app's bookings (admin only): filter, sort, page, count and total in one call, reaching into a booking's own fields by path (docs/standard-query.md).
+  `query(params: { collectionId: string; appId: string } & StandardQuery): Promise<QueryResult>`
+  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+- `bookings.queryFields`: What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
+  `queryFields(params: { collectionId: string; appId: string }): Promise<QueryDescription>`
+  Uses [QueryDescription](shared-types.md#querydescription).
 - `bookings.list`: List bookings (admin), a page at a time.
   `list(named: { collectionId: string; appId: string } & BookingListOptions): Promise<ListResult<Booking>>`
   Uses [ListResult](shared-types.md#listresult).

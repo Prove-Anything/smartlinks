@@ -5,6 +5,9 @@ import { proofs } from '../src/api/proof'
 import { contacts } from '../src/api/contact'
 import { products } from '../src/api/products'
 import { app } from '../src/api/appObjects'
+import { orders } from '../src/api/order'
+import { bookings } from '../src/api/bookings'
+import { conversations } from '../src/api/conversations'
 
 // The standard query: one body, sent as it is to each resource's query call (docs/standard-query.md).
 
@@ -31,11 +34,23 @@ describe('the standard query', () => {
     await contacts.query({ ...body, collectionId: 'c 1' })
     await products.query({ ...body, collectionId: 'c 1' })
     await app.records.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await app.cases.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await app.threads.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await bookings.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await orders.query({ ...body, collectionId: 'c 1' })
+    await orders.items.query({ ...body, collectionId: 'c 1' })
+    await conversations.query({ ...body, collectionId: 'c 1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'POST /api/v1/admin/collection/c%201/proof/query',
       'POST /api/v1/admin/collection/c%201/contacts/query',
       'POST /api/v1/admin/collection/c%201/products/query',
       'POST /api/v1/admin/collection/c%201/app/my%20app/records/query',
+      'POST /api/v1/admin/collection/c%201/app/my%20app/cases/query',
+      'POST /api/v1/admin/collection/c%201/app/my%20app/threads/query',
+      'POST /api/v1/admin/collection/c%201/app/my%20app/bookings/query',
+      'POST /api/v1/admin/collection/c%201/orders/query',
+      'POST /api/v1/admin/collection/c%201/orders/items/query',
+      'POST /api/v1/admin/collection/c%201/conversations/query',
     ])
     for (const c of calls) assert.deepEqual(c.body, body)
   })
@@ -71,16 +86,45 @@ describe('the standard query', () => {
     assert.equal(calls.length, 1)
   })
 
+  test('the order search has its own address, and orders.query refuses a call written for it', async () => {
+    await orders.search({ collectionId: 'c1', query: { status: 'paid' }, expand: ['items'] })
+    assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), ['POST /api/v1/admin/collection/c1/orders/search'])
+    assert.deepEqual(calls[0].body, { query: { status: 'paid' }, expand: ['items'] })
+    calls.length = 0
+    // `orders.query` was the search until 3.0.0-alpha.13. Its own words are not part of the standard query.
+    for (const old of [{ query: { status: 'paid' } }, { createdAt: { gte: '2026-01-01' } }, { updatedAt: { lte: '2026-02-01' } }, { includeItems: true }, { offset: 50 }]) {
+      await assert.rejects(
+        () => orders.query({ collectionId: 'c1', ...old } as any),
+        (e: any) => e.name === 'SdkRenamedCallError' && e.code === 'SDK_RENAMED_CALL' && e.now === 'orders.search' && e.message.includes('`' + Object.keys(old)[0] + '`'),
+      )
+    }
+    assert.equal(calls.length, 0)
+    await orders.query({ collectionId: 'c1', where: { createdAt: { gte: '2026-01-01' }, status: 'paid' }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' } } })
+    assert.equal(calls.length, 1)
+  })
+
   test('what a query can use is a GET on the same address', async () => {
     await proofs.queryFields({ collectionId: 'c1' })
     await contacts.queryFields({ collectionId: 'c1' })
     await products.queryFields({ collectionId: 'c1' })
     await app.records.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await app.cases.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await app.threads.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await bookings.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await orders.queryFields({ collectionId: 'c1' })
+    await orders.items.queryFields({ collectionId: 'c1' })
+    await conversations.queryFields({ collectionId: 'c1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'GET /api/v1/admin/collection/c1/proof/query',
       'GET /api/v1/admin/collection/c1/contacts/query',
       'GET /api/v1/admin/collection/c1/products/query',
       'GET /api/v1/admin/collection/c1/app/a1/records/query',
+      'GET /api/v1/admin/collection/c1/app/a1/cases/query',
+      'GET /api/v1/admin/collection/c1/app/a1/threads/query',
+      'GET /api/v1/admin/collection/c1/app/a1/bookings/query',
+      'GET /api/v1/admin/collection/c1/orders/query',
+      'GET /api/v1/admin/collection/c1/orders/items/query',
+      'GET /api/v1/admin/collection/c1/conversations/query',
     ])
   })
 })

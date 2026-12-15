@@ -201,7 +201,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
     assert.deepEqual(await orders.search({ collectionId: 'c1', query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
-    assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/query'])
+    assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/search'])
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 
     const scans = answer({ items: [{ codeId: 'TAG1', timestamp: '2026-11-01T10:00:00Z' }], nextCursor: null, orderRef: 'ORD-1', orderId: 'o1' })
