@@ -194,6 +194,14 @@ export interface ShopSettings {
     reminders: {
         checkout: boolean;
     };
+    /**
+     * The product feed's links (`shop.feedUrl`): `productUrl`, an https pattern with `{id}` where the product goes,
+     * when the shop's product pages are on its own website; null = each product's own SmartLinks page (on the
+     * business's address, the page its QR code opens).
+     */
+    feed: {
+        productUrl: string | null;
+    };
     /** Record a purchase interaction when an order is paid. */
     interaction: {
         interactionId: string | null;

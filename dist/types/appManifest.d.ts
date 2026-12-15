@@ -3,6 +3,7 @@
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
 import type { AppManifestAdminCards } from './adminCards.js';
+import type { AppManifestConversations } from './conversationExtensions.js';
 import type { PaginatedResponse } from './appObjects.js';
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations.js';
@@ -1389,6 +1390,20 @@ export interface AppManifest {
      * ```
      */
     adminCards?: AppManifestAdminCards;
+    /**
+     * What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function
+     * returning an `AdminCardPayload`, drawn by Messages), actions (open one of the app's admin views with
+     * the conversation) and a reply suggester. @see AppManifestConversations · docs/conversation-extensions.md
+     *
+     * ```json
+     * "conversations": {
+     *   "panels": [{ "id": "warranties", "title": "Warranties", "function": "panelWarranties", "when": { "contact": true } }],
+     *   "actions": [{ "id": "make-case", "label": "Make a case", "view": "case.new", "icon": "briefcase" }],
+     *   "suggestReply": { "function": "suggestReply" }
+     * }
+     * ```
+     */
+    conversations?: AppManifestConversations;
     /**
      * The app's public data model: its data types, how each is stored, fields, examples and read
      * recipes. Required for `headless`. @see AppDataDeclaration · docs/headless-providers.md

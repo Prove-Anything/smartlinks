@@ -2,7 +2,7 @@
 // Basic commerce — see docs/shop.md. A shop front (any page, any site) uses the public calls; the Shop app and
 // Studio use `shop.admin`. Prices, totals and "paid" are never taken from the browser: the server prices the
 // basket, and only Stripe's webhook marks an order paid.
-import { request, post, put, patch, del } from '../http'
+import { request, post, put, patch, del, getBaseURL } from '../http'
 import { formatMinor } from '../utils/money'
 import type {
   ShopPublicConfig,
@@ -182,6 +182,21 @@ export namespace shop {
    */
   export async function restoreBasket(collectionId: string, orderId: string, key: string): Promise<ShopRestoredBasket> {
     return request<ShopRestoredBasket>(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/basket${qs({ key })}`)
+  }
+
+  /**
+   * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
+   * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
+   * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
+   * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+   *
+   * ```ts
+   * const url = shop.feedUrl(collectionId) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+   * ```
+   */
+  export function feedUrl(collectionId: string): string {
+    const base = (getBaseURL() || 'https://smartlinks.app/api/v1').replace(/\/+$/, '')
+    return `${base}${pub(collectionId)}/feed.xml`
   }
 
   /**
