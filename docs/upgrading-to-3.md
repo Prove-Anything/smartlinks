@@ -656,6 +656,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `AddServiceAccountToCollectionInput` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
 | `ShopSort` | Use `OrderBy<'amount' \| 'createdAt' \| 'name'>`. `shop.products` sorts with the standard `orderBy` (see its `sort` option). |
 | `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
+| `ConversationPanelPayload` | Use `AdminCardPayload`. One name per thing: a panel function returns an `AdminCardPayload`. |
 
 <!-- upgrade-table:names:end -->
 
@@ -808,7 +809,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-713 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+714 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -1525,6 +1526,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `integrations.getConnectorActionOptions(collectionId, appId, action, prop, values)` | `integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })` |
 | `integrations.setConnectorAgentActions(collectionId, appId, actions)` | `integrations.setConnectorAgentActions(appId, { collectionId, actions })` |
 | `ai.guide.teamChat(collectionId, sessionId, options)` | `ai.guide.teamChat(sessionId, { collectionId, onMessages })` |
+| `shop.feedUrl(collectionId)` | `shop.feedUrl({ collectionId })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

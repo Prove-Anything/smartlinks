@@ -141,6 +141,20 @@ export declare namespace shop {
         key: string;
     }): Promise<ShopRestoredBasket>;
     /**
+     * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
+     * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
+     * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
+     * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+     * It makes no request.
+     *
+     * ```ts
+     * const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+     * ```
+     */
+    function feedUrl(params: {
+        collectionId: string;
+    }): string;
+    /**
      * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
      * posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't
      * offer it). Free delivery over a threshold is separate. It makes no request.

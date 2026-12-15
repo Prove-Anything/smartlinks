@@ -183,6 +183,10 @@
           ]
         },
         {
+          "file": "conversation-extensions.md",
+          "summary": "Panels, actions and suggested replies an app adds beside a conversation in Messages."
+        },
+        {
           "file": "admin-cards.md",
           "summary": "Cards an app shows on a collection's Studio dashboard.",
           "namespaces": [

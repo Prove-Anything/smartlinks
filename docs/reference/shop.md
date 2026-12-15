@@ -25,6 +25,8 @@
   `resolveOrder(params: { collectionId: string; reference: string; email: string }): Promise<{ orderId: string; key: string }>`
 - `shop.restoreBasket`: What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device.
   `restoreBasket(orderId: string, params: { collectionId: string; key: string }): Promise<ShopRestoredBasket>`
+- `shop.feedUrl`: The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce Manager (Facebook and Instagram shops) fetch on a schedule.
+  `feedUrl(params: { collectionId: string }): string`
 - `shop.shippingCharge`: What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity).
   `shippingCharge(rate: ShopShippingRate, parcel: { items: number; weight: number }): number | null`
 - `shop.getOrder`: The order's own page, for its buyer: the order with its downloads, and what they can ask for (`aftercare`).
@@ -903,6 +905,9 @@ interface ShopSettings {
     };
     reminders: {
         checkout: boolean;
+    };
+    feed: {
+        productUrl: string | null;
     };
     interaction: {
         interactionId: string | null;

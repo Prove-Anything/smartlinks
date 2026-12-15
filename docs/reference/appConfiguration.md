@@ -296,12 +296,24 @@ interface AppManifest {
         staff?: string[];
     };
     adminCards?: AppManifestAdminCards;
+    conversations?: AppManifestConversations;
     data?: AppDataDeclaration;
     headless?: AppHeadlessDeclaration;
     connector?: AppConnectorDeclaration;
     assistant?: AppAssistantDeclaration;
     docs?: AppDocsDeclaration;
     [key: string]: any;
+}
+```
+
+### AppManifestConversations
+`app.manifest.json` → `conversations`.
+
+```ts
+interface AppManifestConversations {
+    panels?: ConversationPanelDeclaration[];
+    actions?: ConversationActionDeclaration[];
+    suggestReply?: ConversationReplySuggester;
 }
 ```
 
@@ -434,6 +446,61 @@ Response from GET /api/v1/public/collection/:collectionId/app/widgets: the apps 
 
 ```ts
 type CollectionWidgetsResponse = import('./list').ListResult<CollectionAppWidget>;
+```
+
+### ConversationActionDeclaration
+A button beside the conversation that opens one of the app's admin views.
+
+```ts
+interface ConversationActionDeclaration {
+    id: string;
+    label: string;
+    view?: string;
+    path?: string;
+    icon?: string;
+    when?: ConversationExtensionWhen;
+}
+```
+
+### ConversationExtensionChannel
+The channels a conversation can be on.
+
+```ts
+type ConversationExtensionChannel = 'email' | 'sms' | 'whatsapp' | 'chat';
+```
+
+### ConversationExtensionWhen
+Keeps an extension to the conversations it is for.
+
+```ts
+interface ConversationExtensionWhen {
+    channels?: ConversationExtensionChannel[];
+    contact?: boolean;
+    about?: string[];
+}
+```
+
+### ConversationPanelDeclaration
+A panel beside the conversation.
+
+```ts
+interface ConversationPanelDeclaration {
+    id: string;
+    title: string;
+    function: string;
+    when?: ConversationExtensionWhen;
+}
+```
+
+### ConversationReplySuggester
+The app suggests replies: staff ask, the app's function answers with a draft.
+
+```ts
+interface ConversationReplySuggester {
+    function: string;
+    label?: string;
+    when?: ConversationExtensionWhen;
+}
 ```
 
 ### DeepLinkEntry

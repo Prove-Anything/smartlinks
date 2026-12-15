@@ -20096,6 +20096,8 @@ components:
             type: string
         adminCards:
           $ref: "#/components/schemas/AppManifestAdminCards"
+        conversations:
+          $ref: "#/components/schemas/AppManifestConversations"
         data:
           $ref: "#/components/schemas/AppDataDeclaration"
         headless:
@@ -28804,6 +28806,202 @@ components:
         - proof
     PublicListContainersParams:
       $ref: "#/components/schemas/ListContainersParams"
+    ConversationExtensionWhen:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationExtensionChannel"
+        contact:
+          type: boolean
+        about:
+          type: array
+          items:
+            type: string
+    ConversationPanelDeclaration:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        function:
+          type: string
+        when:
+          $ref: "#/components/schemas/ConversationExtensionWhen"
+      required:
+        - id
+        - title
+        - function
+    ConversationActionDeclaration:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        view:
+          type: string
+        path:
+          type: string
+        icon:
+          type: string
+        when:
+          $ref: "#/components/schemas/ConversationExtensionWhen"
+      required:
+        - id
+        - label
+    ConversationActionParams:
+      type: object
+      properties:
+        conversationId:
+          type: string
+        contactId:
+          type: string
+        aboutType:
+          type: string
+        aboutId:
+          type: string
+      required:
+        - conversationId
+    ConversationReplySuggester:
+      type: object
+      properties:
+        function:
+          type: string
+        label:
+          type: string
+        when:
+          $ref: "#/components/schemas/ConversationExtensionWhen"
+      required:
+        - function
+    AppManifestConversations:
+      type: object
+      properties:
+        panels:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationPanelDeclaration"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationActionDeclaration"
+        suggestReply:
+          $ref: "#/components/schemas/ConversationReplySuggester"
+    ConversationForApp:
+      type: object
+      properties:
+        id:
+          type: string
+        contactId:
+          type: string
+        address:
+          type: string
+        inboxId:
+          type: string
+        channel:
+          $ref: "#/components/schemas/ConversationExtensionChannel"
+        subject:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - snoozed
+            - closed
+            - spam
+        about:
+          type: object
+          additionalProperties: true
+        links:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - id
+        - contactId
+        - address
+        - inboxId
+        - channel
+        - subject
+        - status
+        - about
+        - links
+    ConversationPanelRequest:
+      type: object
+      properties:
+        panel:
+          type: string
+        conversation:
+          $ref: "#/components/schemas/ConversationForApp"
+      required:
+        - panel
+        - conversation
+    ConversationTurn:
+      type: object
+      properties:
+        direction:
+          type: string
+          enum:
+            - in
+            - out
+        from:
+          type: string
+          enum:
+            - customer
+            - business
+            - assistant
+        channel:
+          type: string
+        subject:
+          type: string
+        text:
+          type: string
+        at:
+          type: string
+      required:
+        - direction
+        - from
+        - channel
+        - text
+        - at
+    ConversationSuggestRequest:
+      type: object
+      properties:
+        conversation:
+          $ref: "#/components/schemas/ConversationForApp"
+        thread:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationTurn"
+      required:
+        - conversation
+        - thread
+    ConversationSuggestion:
+      type: object
+      properties:
+        text:
+          type: string
+        sources:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        why:
+          type: string
+        needsPerson:
+          type: boolean
+      required:
+        - text
+    ConversationExtensionChannel:
+      type: string
+      enum:
+        - email
+        - sms
+        - whatsapp
+        - chat
     CrateItem:
       type: object
       properties:
@@ -37133,6 +37331,9 @@ components:
         reminders:
           type: object
           additionalProperties: true
+        feed:
+          type: object
+          additionalProperties: true
         interaction:
           type: object
           additionalProperties: true
@@ -37158,6 +37359,7 @@ components:
         - digital
         - browse
         - reminders
+        - feed
         - interaction
     ShopReadiness:
       type: object

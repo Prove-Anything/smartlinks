@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T08:58:53.827Z
+Version: 3.0.0-alpha.12  |  Generated: 2026-12-15T09:27:45.250Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3169,6 +3169,7 @@ interface AppManifest {
   staff?: string[];
   };
   adminCards?: AppManifestAdminCards;
+  conversations?: AppManifestConversations;
   data?: AppDataDeclaration;
   headless?: AppHeadlessDeclaration;
   connector?: AppConnectorDeclaration;
@@ -8206,6 +8207,122 @@ interface GetContainerParams {
 
 **PublicListContainersParams** = `Omit<ListContainersParams, 'status' | 'ref'>`
 
+### conversationExtensions
+
+**ConversationExtensionWhen** (interface)
+```typescript
+interface ConversationExtensionWhen {
+  channels?: ConversationExtensionChannel[]
+  contact?: boolean
+  about?: string[]
+}
+```
+
+**ConversationPanelDeclaration** (interface)
+```typescript
+interface ConversationPanelDeclaration {
+  id: string
+  title: string
+  function: string
+  when?: ConversationExtensionWhen
+}
+```
+
+**ConversationActionDeclaration** (interface)
+```typescript
+interface ConversationActionDeclaration {
+  id: string
+  label: string
+  view?: string
+  path?: string
+  icon?: string
+  when?: ConversationExtensionWhen
+}
+```
+
+**ConversationActionParams** (interface)
+```typescript
+interface ConversationActionParams {
+  conversationId: string
+  contactId?: string
+  aboutType?: string
+  aboutId?: string
+}
+```
+
+**ConversationReplySuggester** (interface)
+```typescript
+interface ConversationReplySuggester {
+  function: string
+  label?: string
+  when?: ConversationExtensionWhen
+}
+```
+
+**AppManifestConversations** (interface)
+```typescript
+interface AppManifestConversations {
+  panels?: ConversationPanelDeclaration[]
+  actions?: ConversationActionDeclaration[]
+  suggestReply?: ConversationReplySuggester
+}
+```
+
+**ConversationForApp** (interface)
+```typescript
+interface ConversationForApp {
+  id: string
+  contactId: string | null
+  address: string | null
+  inboxId: string | null
+  channel: ConversationExtensionChannel | null
+  subject: string | null
+  status: 'open' | 'snoozed' | 'closed' | 'spam'
+  about: { type: string; id: string; appId?: string } | null
+  links: Array<{ type: string; id: string; appId?: string }>
+}
+```
+
+**ConversationPanelRequest** (interface)
+```typescript
+interface ConversationPanelRequest {
+  panel: string
+  conversation: ConversationForApp
+}
+```
+
+**ConversationTurn** (interface)
+```typescript
+interface ConversationTurn {
+  direction: 'in' | 'out'
+  from: 'customer' | 'business' | 'assistant'
+  channel: string
+  subject?: string
+  text: string
+  at: string | null
+}
+```
+
+**ConversationSuggestRequest** (interface)
+```typescript
+interface ConversationSuggestRequest {
+  conversation: ConversationForApp
+  thread: ConversationTurn[]
+}
+```
+
+**ConversationSuggestion** (interface)
+```typescript
+interface ConversationSuggestion {
+  text: string
+  sources?: Array<{ title: string; url?: string }>
+  why?: string
+  needsPerson?: boolean
+}
+```
+
+**ConversationExtensionChannel** = `'email' | 'sms' | 'whatsapp' | 'chat'`
+
 ### crate
 
 **CrateItem** (interface)
@@ -12506,6 +12623,7 @@ interface ShopSettings {
   digital: { euBuyers: boolean }
   browse: { categories: string | null }
   reminders: { checkout: boolean }
+  feed: { productUrl: string | null }
   interaction: { interactionId: string | null }
 }
 ```
@@ -16946,6 +17064,9 @@ A guest's way back to their order: its number (as in their email) and the email 
 
 **restoreBasket**(orderId: string, params: { collectionId: string; key: string }) → `Promise<ShopRestoredBasket>`
 What an unfinished checkout held, from the "Finish your order" email's link (`restore` = the order id, `rkey` = its key, on your `basketUrl`), to put back in the basket on any device. Good for 14 days.
+
+**feedUrl**(params: { collectionId: string }) → `string`
+The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only, one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front. It makes no request. ```ts const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch ```
 
 **shippingCharge**(rate: ShopShippingRate, parcel: { items: number; weight: number }) → `number | null`
 What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't offer it). Free delivery over a threshold is separate. It makes no request.

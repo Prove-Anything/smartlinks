@@ -398,6 +398,28 @@ buying it. A price refuses anything else, such as a picture already on the produ
 (422). An app selling through the shop with its own `appId` uploads files under that id. See
 [private-assets.md](private-assets.md#an-apps-own-files).
 
+## Search engines and shopping listings
+
+The shop is a piece inside a site, never a site of its own: the site (Hub, Portal, a website) owns its pages,
+sitemap and page titles, and the product's name, description and pictures are the product's. The Shop adds only
+the sale.
+
+- **On a product's page.** Hub and Portal ask the Shop's executor (`getSEO`) while they build a product page for
+  search engines: it adds the product's schema.org `offers` (price, currency, in stock or sold out, any "was"
+  price; a range for a product with options). Hub folds it into its own Product. Nothing to call.
+- **Shopping listings.** `shop.feedUrl({ collectionId })` is the shop's product feed, for Google Merchant Center's
+  free listings and Meta Commerce Manager (Facebook and Instagram). Both fetch it on a schedule: posted goods
+  only, one item per product or option, linking to each product's page.
+
+```ts
+const url = shop.feedUrl({ collectionId })
+// Products on the shop's own website rather than their SmartLinks pages:
+await shop.admin.updateSettings(collectionId, { feed: { productUrl: 'https://hillfarm.co.uk/products/{id}' } })
+```
+
+Google and Meta only list products from a website the seller has claimed, so the links should be on the
+business's own domain (its SmartLinks address on a domain it owns, or its own website).
+
 ## Emails, flows and integrations
 
 Nothing is emailed by default. The selling app (the shop's `appId`, `shop` unless set) decides what goes out, in

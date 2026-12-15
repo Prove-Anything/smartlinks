@@ -14,7 +14,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 // Studio use `shop.admin`. Prices, totals and "paid" are never taken from the browser: the server prices the
 // basket, and only Stripe's webhook marks an order paid.
 import { checkArgs } from "../args.js";
-import { request, post, put, patch, del } from '../http.js';
+import { request, post, put, patch, del, getBaseURL } from '../http.js';
 import { formatMinor } from '../utils/money.js';
 import { listQuery } from '../list.js';
 import { pickAdmin } from "../adminIf.js";
@@ -177,6 +177,23 @@ export var shop;
         return request(`${pub(collectionId)}/orders/${encodeURIComponent(orderId)}/basket?key=${encodeURIComponent(key)}`);
     }
     shop.restoreBasket = restoreBasket;
+    /**
+     * The shop's product feed: the address Google Merchant Center (free Shopping listings) and Meta Commerce
+     * Manager (Facebook and Instagram shops) fetch on a schedule. RSS with Google's product fields: posted goods only,
+     * one item per product or option, price and "was" price, in stock or not, GTIN, the main picture, and a link to
+     * each product's page (`ShopSettings.feed`). Empty until the shop can take money. Public, like the shop front.
+     * It makes no request.
+     *
+     * ```ts
+     * const url = shop.feedUrl({ collectionId }) // paste into Merchant Center: Products → Add products → File → Scheduled fetch
+     * ```
+     */
+    function feedUrl(params) {
+        checkArgs("shop.feedUrl({ collectionId })", arguments, false);
+        const base = (getBaseURL() || 'https://smartlinks.app/api/v1').replace(/\/+$/, '');
+        return `${base}${pub(params.collectionId)}/feed.xml`;
+    }
+    shop.feedUrl = feedUrl;
     /**
      * What a delivery option charges for a parcel, the server's own sum: `items` posted items, `weight` grams (each
      * posted `ShopProduct.weight` × quantity). → minor units, or null when it's too heavy for the option's bands (don't

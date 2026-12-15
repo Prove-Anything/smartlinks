@@ -37,6 +37,7 @@ export * from "./location.js";
 export * from "./jobs.js";
 export * from "./realtime.js";
 export * from "./adminCards.js";
+export * from "./conversationExtensions.js";
 export * from "./address.js";
 export * from "./tags.js";
 export * from "./navigation.js";

@@ -1560,6 +1560,42 @@
    "name": "shop.admin.getReceipt",
    "status": "allowed",
    "reason": "A receipt is the same document for the seller as for the buyer; the admin route only needs no order key."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationForApp",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what Messages sends an app’s panel, action and suggester functions about the conversation. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationPanelRequest",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a panel function with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationActionParams",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what an action’s admin screen is opened with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationTurn",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): one turn of the thread, in a suggester function’s body. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationSuggestRequest",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a reply suggester with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationSuggestion",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what a reply suggester function returns. Apps implement it in their server functions; no SDK function takes it."
   }
  ]
 }

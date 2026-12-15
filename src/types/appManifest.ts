@@ -3,6 +3,7 @@ import type { AssetAccess, AdminAssetLink } from './asset'
 import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless'
 import type { RealtimeChannelDeclaration } from './realtime'
 import type { AppManifestAdminCards } from './adminCards'
+import type { AppManifestConversations } from './conversationExtensions'
 import type { PaginatedResponse } from './appObjects'
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
@@ -1347,6 +1348,21 @@ export interface AppManifest {
    * ```
    */
   adminCards?: AppManifestAdminCards;
+
+  /**
+   * What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function
+   * returning an `AdminCardPayload`, drawn by Messages), actions (open one of the app's admin views with
+   * the conversation) and a reply suggester. @see AppManifestConversations · docs/conversation-extensions.md
+   *
+   * ```json
+   * "conversations": {
+   *   "panels": [{ "id": "warranties", "title": "Warranties", "function": "panelWarranties", "when": { "contact": true } }],
+   *   "actions": [{ "id": "make-case", "label": "Make a case", "view": "case.new", "icon": "briefcase" }],
+   *   "suggestReply": { "function": "suggestReply" }
+   * }
+   * ```
+   */
+  conversations?: AppManifestConversations;
 
   /**
    * The app's public data model: its data types, how each is stored, fields, examples and read

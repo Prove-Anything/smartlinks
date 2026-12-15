@@ -15519,6 +15519,25 @@
       "spread": "options",
       "usage": "ai.guide.teamChat(sessionId, { collectionId, onMessages })",
       "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "shop.feedUrl",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "shop.feedUrl({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "removed",
+      "name": "ConversationPanelPayload",
+      "to": "AdminCardPayload",
+      "mechanical": false,
+      "what": "type",
+      "note": "One name per thing: a panel function returns an `AdminCardPayload`."
     }
   ]
 }

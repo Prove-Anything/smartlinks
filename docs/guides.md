@@ -46,6 +46,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [portal-request-action](portal-request-action.md): Asking the Portal to do a built-in action (share, scan, open a page).
 - [portal-request-login](portal-request-login.md): Asking the Portal to sign a visitor in.
 - [admin-views](admin-views.md): An app's admin screens by name, so Studio and other apps can open them. Reference: [adminViews](reference/adminViews.md).
+- [conversation-extensions](conversation-extensions.md): Panels, actions and suggested replies an app adds beside a conversation in Messages.
 - [admin-cards](admin-cards.md): Cards an app shows on a collection's Studio dashboard. Reference: [adminCards](reference/adminCards.md).
 - [admin-lists-and-pickers](admin-lists-and-pickers.md): Lists an admin edits: value lists, set-up types and pickers. Reference: [app](reference/app.md).
 - [assistant-apps](assistant-apps.md): How the Studio assistant uses an app: its questions, actions and data.
