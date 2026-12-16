@@ -1,13 +1,3 @@
-/**
- * `x.adminIf(isAdmin)`: a namespace's admin functions or its public ones, chosen by the `isAdmin` the host
- * passed in. For screens that serve staff and visitors alike. It makes no request and keeps nothing: it hands
- * back `x.admin` or `x`, and the call after it is the same as calling that directly.
- *
- *   x.get(…)                  always public
- *   x.admin.get(…)            always admin: it fails for someone who isn't
- *   x.adminIf(isAdmin).get(…) admin when isAdmin is true, public when it is false
- *
- * Only functions both have can be called through it. A fixed choice is written directly (`x.admin.get`, or
- * the plain `x.get`), never as `adminIf(true)` or `adminIf(false)`. See docs/conventions.md.
- */
-export declare function pickAdmin<A, P>(where: string, isAdmin: boolean, admin: A, pub: P): A | P;
+/** The code of the error a function only the admin side has gives someone who isn't an admin. */
+export declare const ADMIN_REQUIRED = "ADMIN_REQUIRED";
+export declare function pickAdmin<A extends object, P extends object>(where: string, isAdmin: boolean, admin: A, pub: P): A | P;

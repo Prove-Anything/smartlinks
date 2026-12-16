@@ -1,60 +1,11 @@
 import type { AdminInteractionsCountsByOutcomeRequest, ListInteractionEventsRequest, AdminInteractionsAggregateRequest, AdminInteractionsAggregateResponse, AppendInteractionBody, UpdateInteractionBody, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeRequest, PublicInteractionsByUserRequest, SubmitInteractionResponse, SubmitInteractionError, CreateInteractionTypeBody, EnsureInteractionTypeInput, UpdateInteractionTypeBody, ListInteractionTypesQuery, InteractionTypeRecord } from "../types/interaction.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
+/**
+ * Things people do that a business wants to count: votes, entries, sign-ups. Define the types, record events
+ * and count them.
+ */
 export declare namespace interactions {
-    /**
-     * POST /admin/collection/:collectionId/interactions/query
-     * Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The
-     * time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's
-     * interaction type along with `expand: ['interaction']`.
-     *
-     * @example
-     * ```typescript
-     * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
-     * let page = await interactions.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
-     * while (page.nextCursor) page = await interactions.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
-     * ```
-     */
-    function listEvents(params: {
-        collectionId: string;
-    } & ListInteractionEventsRequest): Promise<ListResult<InteractionEventRow>>;
-    /**
-     * POST /admin/collection/:collectionId/interactions/counts-by-outcome
-     * Returns array of { outcome, count }.
-     */
-    function countsByOutcome(params: {
-        collectionId: string;
-    } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>;
-    /**
-     * POST /admin/collection/:collectionId/interactions/aggregate
-     * Returns grouped numeric aggregates (sum, avg, min, max, count).
-     */
-    function aggregate(params: {
-        collectionId: string;
-    } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
-    /**
-     * Legacy-friendly alias for aggregate().
-     */
-    function aggregateByOutcome(params: {
-        collectionId: string;
-    } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
-    /**
-     * POST /admin/collection/:collectionId/interactions/append
-      * Appends one interaction event.
-      *
-      * `interactionId` must reference an existing interaction type definition.
-      * This endpoint does not create interaction definitions.
-     */
-    function appendEvent(params: {
-        collectionId: string;
-    } & AppendInteractionBody): Promise<{
-        success: true;
-    }>;
-    function updateEvent(params: {
-        collectionId: string;
-    } & UpdateInteractionBody): Promise<{
-        success: true;
-    }>;
     /**
      * POST /api/v1/public/collection/:collectionId/interactions/submit
      *
@@ -68,50 +19,8 @@ export declare namespace interactions {
     function submitPublicEvent(params: {
         collectionId: string;
     } & AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>;
-    function create(params: {
-        collectionId: string;
-    } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>;
-    /**
-     * List the collection's interaction types (admin), optionally only one app's.
-     * GET /admin/collection/:collectionId/interactions
-     *
-     * @example
-     * ```typescript
-     * let page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 })
-     * while (page.nextCursor) page = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor })
-     * ```
-     */
-    function list(params: {
-        collectionId: string;
-    } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
-    /**
-     * Find this app's interaction type by its readable `key` (data.interactionType), or create it.
-     * Returns the type record — its `id` is the server-minted UUID every event must use.
-     * ADMIN only (run it in your admin/setup screen), then store the id in your app config so
-     * public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
-     *
-     * @example
-     * const vote = await SL.interactions.ensureType({ collectionId,
-     *   appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true },
-     *   display: { title: 'Cast a vote', description: 'Someone voted in the poll' },
-     * })
-     * // vote.id → '52bab6fa-…' — store it in config; never hardcode 'vote' as an interactionId
-     * // Always give display.title: it's the name staff see in the CRM, on activity and when choosing
-     * // "everyone who voted" for a segment. (Without one the platform names it from the key.)
-     */
-    function ensureType(params: {
-        collectionId: string;
-    } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
-    function get(id: string, params: {
-        collectionId: string;
-    }): Promise<InteractionTypeRecord>;
-    function update(id: string, params: {
-        collectionId: string;
-    } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
-    function remove(id: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
-    function publicCountsByOutcome(params: {
+    /** How many events an interaction has had, by outcome: the votes for each option, for example (public). */
+    function countsByOutcome(params: {
         collectionId: string;
         body: PublicInteractionsCountsByOutcomeRequest;
         authToken?: string;
@@ -124,11 +33,11 @@ export declare namespace interactions {
      * @example
      * ```typescript
      * const query = { appId: 'my-app', interactionId: voteTypeId, limit: 50 }
-     * let page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: query })
-     * while (page.nextCursor) page = await interactions.publicMyInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } })
+     * let page = await interactions.myInteractions({ collectionId: 'coll_123', body: query })
+     * while (page.nextCursor) page = await interactions.myInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } })
      * ```
      */
-    function publicMyInteractions(params: {
+    function myInteractions(params: {
         collectionId: string;
         body: PublicInteractionsByUserRequest;
         authToken?: string;
@@ -139,13 +48,132 @@ export declare namespace interactions {
      *
      * @example
      * ```typescript
-     * const { items, nextCursor } = await interactions.publicList({ collectionId: 'coll_123', appId: 'my-app', limit: 50 })
+     * const { items, nextCursor } = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 50 })
      * ```
      */
-    function publicList(params: {
+    function list(params: {
         collectionId: string;
     } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
-    function publicGet(id: string, params: {
+    /** One interaction type by id, as a visitor sees it (public). */
+    function get(id: string, params: {
         collectionId: string;
     }): Promise<InteractionTypeRecord>;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    namespace admin {
+        /**
+         * POST /admin/collection/:collectionId/interactions/query
+         * Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The
+         * time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's
+         * interaction type along with `expand: ['interaction']`.
+         *
+         * @example
+         * ```typescript
+         * const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 }
+         * let page = await interactions.admin.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] })
+         * while (page.nextCursor) page = await interactions.admin.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor })
+         * ```
+         */
+        function listEvents(params: {
+            collectionId: string;
+        } & ListInteractionEventsRequest): Promise<ListResult<InteractionEventRow>>;
+        /**
+         * POST /admin/collection/:collectionId/interactions/counts-by-outcome
+         * Returns array of { outcome, count }.
+         */
+        function countsByOutcome(params: {
+            collectionId: string;
+        } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>;
+        /**
+         * POST /admin/collection/:collectionId/interactions/aggregate
+         * Returns grouped numeric aggregates (sum, avg, min, max, count).
+         */
+        function aggregate(params: {
+            collectionId: string;
+        } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+        /**
+         * Legacy-friendly alias for aggregate().
+         */
+        function aggregateByOutcome(params: {
+            collectionId: string;
+        } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+        /**
+         * POST /admin/collection/:collectionId/interactions/append
+          * Appends one interaction event.
+          *
+          * `interactionId` must reference an existing interaction type definition.
+          * This endpoint does not create interaction definitions.
+         */
+        function appendEvent(params: {
+            collectionId: string;
+        } & AppendInteractionBody): Promise<{
+            success: true;
+        }>;
+        /** Change an interaction event that was already recorded (admin only). */
+        function updateEvent(params: {
+            collectionId: string;
+        } & UpdateInteractionBody): Promise<{
+            success: true;
+        }>;
+        /** Create an interaction type (admin only). */
+        function create(params: {
+            collectionId: string;
+        } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>;
+        /**
+         * List the collection's interaction types (admin), optionally only one app's.
+         * GET /admin/collection/:collectionId/interactions
+         *
+         * @example
+         * ```typescript
+         * let page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 })
+         * while (page.nextCursor) page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor })
+         * ```
+         */
+        function list(params: {
+            collectionId: string;
+        } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
+        /**
+         * Find this app's interaction type by its readable `key` (data.interactionType), or create it.
+         * Returns the type record — its `id` is the server-minted UUID every event must use.
+         * ADMIN only (run it in your admin/setup screen), then store the id in your app config so
+         * public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup.
+         *
+         * @example
+         * const vote = await SL.interactions.ensureType({ collectionId,
+         *   appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true },
+         *   display: { title: 'Cast a vote', description: 'Someone voted in the poll' },
+         * })
+         * // vote.id → '52bab6fa-…' — store it in config; never hardcode 'vote' as an interactionId
+         * // Always give display.title: it's the name staff see in the CRM, on activity and when choosing
+         * // "everyone who voted" for a segment. (Without one the platform names it from the key.)
+         */
+        function ensureType(params: {
+            collectionId: string;
+        } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
+        /**
+         * One interaction type by id, as the business sees it (admin only). A visitor's view is
+         * `interactions.get`.
+         */
+        function get(id: string, params: {
+            collectionId: string;
+        }): Promise<InteractionTypeRecord>;
+        /** Change an interaction type: only the fields given (admin only). */
+        function update(id: string, params: {
+            collectionId: string;
+        } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
+        /** Delete an interaction type (admin only). */
+        function remove(id: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `interactions.adminIf(isAdmin).get(…)`. Always admin is `interactions.admin.get(…)`; always public is
+     * `interactions.get(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof interactions;
+    function adminIf(isAdmin: boolean): typeof admin | typeof interactions;
 }

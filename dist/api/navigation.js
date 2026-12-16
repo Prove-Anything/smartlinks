@@ -58,6 +58,7 @@ function windowFeatures(rel) {
 // ---------------------------------------------------------------------------
 // Public namespace
 // ---------------------------------------------------------------------------
+/** Work out where a link in an app should go: another app, a page, or outside. */
 export var navigation;
 (function (navigation) {
     /**

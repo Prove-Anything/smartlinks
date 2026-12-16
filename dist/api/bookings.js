@@ -44,6 +44,7 @@ function tokenHeaders(opts) {
 function refString(r) {
     return typeof r === 'string' ? r : `${r.type}:${r.id}`;
 }
+/** Bookings: what can be booked and when it is free, making and changing a booking, and the staff side. */
 export var bookings;
 (function (bookings) {
     /**
@@ -65,72 +66,6 @@ export var bookings;
     async function _create(admin, collectionId, appId, input) {
         return post(basePath(collectionId, appId, admin), input);
     }
-    /**
-     * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
-     * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
-     * bookings with their allocations, use `bookings.list`.
-     * POST /admin/collection/:collectionId/app/:appId/bookings/query
-     *
-     * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
-     * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
-     * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
-     * `"data.room"`. Follows a booking to its `contact` and its `product`.
-     *
-     * ```typescript
-     * // How many places are booked next week, by day's status
-     * await bookings.query({
-     *   collectionId, appId,
-     *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
-     *   groupBy: ['status'],
-     *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
-     * })
-     * // Who is coming tomorrow
-     * await bookings.query({
-     *   collectionId, appId,
-     *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
-     *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
-     *   expand: { contact: ['firstName', 'lastName', 'email'] },
-     * })
-     * ```
-     */
-    async function query(params) {
-        checkArgs("bookings.query({ collectionId, appId, … })", arguments, false);
-        const { collectionId, appId } = params, body = __rest(params, ["collectionId", "appId"]);
-        return post(`${basePath(collectionId, appId, true)}/query`, body);
-    }
-    bookings.query = query;
-    /**
-     * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
-     * GET /admin/collection/:collectionId/app/:appId/bookings/query
-     */
-    async function queryFields(params) {
-        checkArgs("bookings.queryFields({ collectionId, appId })", arguments, false);
-        const { collectionId, appId } = params;
-        return request(`${basePath(collectionId, appId, true)}/query`);
-    }
-    bookings.queryFields = queryFields;
-    /**
-     * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
-     * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
-     * is no public list: a signed-in booker uses {@link mine}. GET /bookings
-     *
-     * @example
-     * ```typescript
-     * const from = new Date()
-     * let page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
-     * page.items      // Booking[]
-     * page.count      // how many match in all
-     * while (page.nextCursor) {
-     *   page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
-     * }
-     * ```
-     */
-    async function list(named) {
-        checkArgs("bookings.list({ collectionId, appId, … })", arguments, false);
-        const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
-        return request(`${basePath(collectionId, appId, true)}${listQuery(params)}`);
-    }
-    bookings.list = list;
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
      * {@link list}, except `contactId`. GET /bookings/mine
@@ -161,13 +96,6 @@ export var bookings;
         const headers = tokenHeaders(opts);
         return headers ? requestWithOptions(path, { method: 'GET', headers }) : request(path);
     }
-    /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-    async function update(bookingId, params) {
-        checkArgs("bookings.update(bookingId, { collectionId, appId, … })", arguments, true);
-        const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-        return patch(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input);
-    }
-    bookings.update = update;
     /**
      * held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails
      * with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows.
@@ -251,17 +179,6 @@ export var bookings;
     }
     bookings.pay = pay;
     /**
-     * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
-     * refund Stripe can't take now is retried by the platform (`refundPending: true`).
-     * POST /bookings/:bookingId/refund
-     */
-    async function refund(bookingId, params) {
-        checkArgs("bookings.refund(bookingId, { collectionId, appId, … })", arguments, true);
-        const { collectionId, appId } = params, opts = __rest(params, ["collectionId", "appId"]);
-        return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/refund`, opts || {});
-    }
-    bookings.refund = refund;
-    /**
      * Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was).
      * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
      * POST /bookings/:bookingId/move
@@ -275,27 +192,6 @@ export var bookings;
     async function _move(admin, collectionId, appId, bookingId, input, opts) {
         return post(`${basePath(collectionId, appId, admin)}/${encodeURIComponent(bookingId)}/move`, input, tokenHeaders(opts));
     }
-    /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
-    async function extendHold(bookingId, params) {
-        checkArgs("bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })", arguments, true);
-        const { collectionId, appId, holdMinutes } = params;
-        return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/extend-hold`, { holdMinutes });
-    }
-    bookings.extendHold = extendHold;
-    /** confirmed → completed (admin). */
-    async function complete(bookingId, params) {
-        checkArgs("bookings.complete(bookingId, { collectionId, appId })", arguments, true);
-        const { collectionId, appId } = params;
-        return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/complete`, {});
-    }
-    bookings.complete = complete;
-    /** confirmed → no_show (admin). */
-    async function noShow(bookingId, params) {
-        checkArgs("bookings.noShow(bookingId, { collectionId, appId })", arguments, true);
-        const { collectionId, appId } = params;
-        return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/no-show`, {});
-    }
-    bookings.noShow = noShow;
     /**
      * Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details.
      * Public only when the app sets `publicRead.bookings.freebusy: true`.
@@ -311,34 +207,10 @@ export var bookings;
         const params = { resources: q.resources.map(refString).join(','), from: q.from, to: q.to };
         return request(`${basePath(collectionId, appId, admin)}/freebusy${queryString(params)}`);
     }
-    /**
-     * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
-     * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
-     * No segment to make. POST /bookings/message
-     */
-    async function message(params) {
-        checkArgs("bookings.message({ collectionId, appId, … })", arguments, false);
-        const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-        return post(`${basePath(collectionId, appId, true)}/message`, input);
-    }
-    bookings.message = message;
     // ==================== SLOTS ====================
+    /** The times that can be booked: create them (admin), list the open ones, and book or cancel a place. */
     let slots;
     (function (slots_1) {
-        /** Create a slot (admin). POST /bookings/slots */
-        async function create(params) {
-            checkArgs("bookings.slots.create({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return post(`${basePath(collectionId, appId, true)}/slots`, input);
-        }
-        slots_1.create = create;
-        /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
-        async function createMany(params) {
-            checkArgs("bookings.slots.createMany({ collectionId, appId, slots, … })", arguments, false);
-            const { collectionId, appId, slots } = params, opts = __rest(params, ["collectionId", "appId", "slots"]);
-            return post(`${basePath(collectionId, appId, true)}/slots/batch`, { slots, seriesId: opts === null || opts === void 0 ? void 0 : opts.seriesId });
-        }
-        slots_1.createMany = createMany;
         /**
          * List slots, a page at a time. Public: open, public slots only, each with `remaining`.
          * `from` / `to` pick the slots in that time; `orderBy` sorts them.
@@ -373,34 +245,6 @@ export var bookings;
             return request(`${basePath(collectionId, appId, admin)}/slots/${encodeURIComponent(slotId)}`);
         }
         /**
-         * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
-         * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
-         */
-        async function update(slotId, params) {
-            checkArgs("bookings.slots.update(slotId, { collectionId, appId, … })", arguments, true);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return patch(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input);
-        }
-        slots_1.update = update;
-        /**
-         * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
-         * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
-         * Safe to call again. POST /bookings/slots/:slotId/cancel
-         */
-        async function cancel(slotId, params) {
-            checkArgs("bookings.slots.cancel(slotId, { collectionId, appId, … })", arguments, true);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return post(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}/cancel`, input);
-        }
-        slots_1.cancel = cancel;
-        /** Delete a slot (admin; refused while places are booked). */
-        async function remove(slotId, params) {
-            checkArgs("bookings.slots.remove(slotId, { collectionId, appId })", arguments, true);
-            const { collectionId, appId } = params;
-            return del(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`);
-        }
-        slots_1.remove = remove;
-        /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
          */
@@ -420,6 +264,48 @@ export var bookings;
                 return _get(true, collectionId, appId, slotId);
             }
             admin.get = get;
+            /** Create a slot (admin). POST /bookings/slots */
+            async function create(params) {
+                checkArgs("bookings.slots.admin.create({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return post(`${basePath(collectionId, appId, true)}/slots`, input);
+            }
+            admin.create = create;
+            /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
+            async function createMany(params) {
+                checkArgs("bookings.slots.admin.createMany({ collectionId, appId, slots, … })", arguments, false);
+                const { collectionId, appId, slots } = params, opts = __rest(params, ["collectionId", "appId", "slots"]);
+                return post(`${basePath(collectionId, appId, true)}/slots/batch`, { slots, seriesId: opts === null || opts === void 0 ? void 0 : opts.seriesId });
+            }
+            admin.createMany = createMany;
+            /**
+             * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
+             * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
+             */
+            async function update(slotId, params) {
+                checkArgs("bookings.slots.admin.update(slotId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return patch(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`, input);
+            }
+            admin.update = update;
+            /**
+             * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
+             * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
+             * Safe to call again. POST /bookings/slots/:slotId/cancel
+             */
+            async function cancel(slotId, params) {
+                checkArgs("bookings.slots.admin.cancel(slotId, { collectionId, appId, … })", arguments, true);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return post(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}/cancel`, input);
+            }
+            admin.cancel = cancel;
+            /** Delete a slot (admin; refused while places are booked). */
+            async function remove(slotId, params) {
+                checkArgs("bookings.slots.admin.remove(slotId, { collectionId, appId })", arguments, true);
+                const { collectionId, appId } = params;
+                return del(`${basePath(collectionId, appId, true)}/slots/${encodeURIComponent(slotId)}`);
+            }
+            admin.remove = remove;
         })(admin = slots_1.admin || (slots_1.admin = {}));
         function adminIf(isAdmin) {
             return pickAdmin('bookings.slots', isAdmin, admin, slots);
@@ -430,37 +316,46 @@ export var bookings;
     /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
     let blocks;
     (function (blocks) {
-        async function create(params) {
-            checkArgs("bookings.blocks.create({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return post(`${basePath(collectionId, appId, true)}/blocks`, input);
-        }
-        blocks.create = create;
         /**
-         * The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`,
-         * `cursor`). GET /bookings/blocks
-         *
-         * @example
-         * ```typescript
-         * const { items, nextCursor } = await bookings.blocks.list({
-         *   collectionId,
-         *   appId,
-         *   resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50,
-         * })
-         * ```
+         * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+         * screens, server functions). They fail for anyone else.
          */
-        async function list(named) {
-            checkArgs("bookings.blocks.list({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
-            return request(`${basePath(collectionId, appId, true)}/blocks${listQuery(params)}`);
-        }
-        blocks.list = list;
-        async function remove(blockId, params) {
-            checkArgs("bookings.blocks.remove(blockId, { collectionId, appId })", arguments, true);
-            const { collectionId, appId } = params;
-            return del(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`);
-        }
-        blocks.remove = remove;
+        let admin;
+        (function (admin) {
+            /** Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only). */
+            async function create(params) {
+                checkArgs("bookings.blocks.admin.create({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+                return post(`${basePath(collectionId, appId, true)}/blocks`, input);
+            }
+            admin.create = create;
+            /**
+             * The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`,
+             * `cursor`). GET /bookings/blocks
+             *
+             * @example
+             * ```typescript
+             * const { items, nextCursor } = await bookings.blocks.admin.list({
+             *   collectionId,
+             *   appId,
+             *   resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50,
+             * })
+             * ```
+             */
+            async function list(named) {
+                checkArgs("bookings.blocks.admin.list({ collectionId, appId, … })", arguments, false);
+                const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+                return request(`${basePath(collectionId, appId, true)}/blocks${listQuery(params)}`);
+            }
+            admin.list = list;
+            /** Remove a block, making the time bookable again (admin only). */
+            async function remove(blockId, params) {
+                checkArgs("bookings.blocks.admin.remove(blockId, { collectionId, appId })", arguments, true);
+                const { collectionId, appId } = params;
+                return del(`${basePath(collectionId, appId, true)}/blocks/${encodeURIComponent(blockId)}`);
+            }
+            admin.remove = remove;
+        })(admin = blocks.admin || (blocks.admin = {}));
     })(blocks = bookings.blocks || (bookings.blocks = {}));
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
@@ -510,6 +405,122 @@ export var bookings;
             return _freebusy(true, collectionId, appId, q);
         }
         admin.freebusy = freebusy;
+        /**
+         * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
+         * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
+         * bookings with their allocations, use `bookings.admin.list`.
+         * POST /admin/collection/:collectionId/app/:appId/bookings/query
+         *
+         * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
+         * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
+         * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
+         * `"data.room"`. Follows a booking to its `contact` and its `product`.
+         *
+         * ```typescript
+         * // How many places are booked next week, by day's status
+         * await bookings.admin.query({
+         *   collectionId, appId,
+         *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
+         *   groupBy: ['status'],
+         *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
+         * })
+         * // Who is coming tomorrow
+         * await bookings.admin.query({
+         *   collectionId, appId,
+         *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
+         *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
+         *   expand: { contact: ['firstName', 'lastName', 'email'] },
+         * })
+         * ```
+         */
+        async function query(params) {
+            checkArgs("bookings.admin.query({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, body = __rest(params, ["collectionId", "appId"]);
+            return post(`${basePath(collectionId, appId, true)}/query`, body);
+        }
+        admin.query = query;
+        /**
+         * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/app/:appId/bookings/query
+         */
+        async function queryFields(params) {
+            checkArgs("bookings.admin.queryFields({ collectionId, appId })", arguments, false);
+            const { collectionId, appId } = params;
+            return request(`${basePath(collectionId, appId, true)}/query`);
+        }
+        admin.queryFields = queryFields;
+        /**
+         * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
+         * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
+         * is no public list: a signed-in booker uses {@link mine}. GET /bookings
+         *
+         * @example
+         * ```typescript
+         * const from = new Date()
+         * let page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
+         * page.items      // Booking[]
+         * page.count      // how many match in all
+         * while (page.nextCursor) {
+         *   page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
+         * }
+         * ```
+         */
+        async function list(named) {
+            checkArgs("bookings.admin.list({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = named, params = __rest(named, ["collectionId", "appId"]);
+            return request(`${basePath(collectionId, appId, true)}${listQuery(params)}`);
+        }
+        admin.list = list;
+        /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
+        async function update(bookingId, params) {
+            checkArgs("bookings.admin.update(bookingId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return patch(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}`, input);
+        }
+        admin.update = update;
+        /**
+         * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
+         * refund Stripe can't take now is retried by the platform (`refundPending: true`).
+         * POST /bookings/:bookingId/refund
+         */
+        async function refund(bookingId, params) {
+            checkArgs("bookings.admin.refund(bookingId, { collectionId, appId, … })", arguments, true);
+            const { collectionId, appId } = params, opts = __rest(params, ["collectionId", "appId"]);
+            return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/refund`, opts || {});
+        }
+        admin.refund = refund;
+        /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
+        async function extendHold(bookingId, params) {
+            checkArgs("bookings.admin.extendHold(bookingId, { collectionId, appId, holdMinutes })", arguments, true);
+            const { collectionId, appId, holdMinutes } = params;
+            return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/extend-hold`, { holdMinutes });
+        }
+        admin.extendHold = extendHold;
+        /** confirmed → completed (admin). */
+        async function complete(bookingId, params) {
+            checkArgs("bookings.admin.complete(bookingId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/complete`, {});
+        }
+        admin.complete = complete;
+        /** confirmed → no_show (admin). */
+        async function noShow(bookingId, params) {
+            checkArgs("bookings.admin.noShow(bookingId, { collectionId, appId })", arguments, true);
+            const { collectionId, appId } = params;
+            return post(`${basePath(collectionId, appId, true)}/${encodeURIComponent(bookingId)}/no-show`, {});
+        }
+        admin.noShow = noShow;
+        /**
+         * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
+         * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
+         * No segment to make. POST /bookings/message
+         */
+        async function message(params) {
+            checkArgs("bookings.admin.message({ collectionId, appId, … })", arguments, false);
+            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
+            return post(`${basePath(collectionId, appId, true)}/message`, input);
+        }
+        admin.message = message;
     })(admin = bookings.admin || (bookings.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('bookings', isAdmin, admin, bookings);

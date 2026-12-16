@@ -63,39 +63,6 @@ export var conditions;
         return request(`${admin ? adm(collectionId) : pub(collectionId)}/${encodeURIComponent(conditionId)}`);
     }
     /**
-     * Save a new condition (admin).
-     *
-     * @example
-     * ```typescript
-     * const c = await conditions.create({
-     *   collectionId: 'coll_123',
-     *   title: 'UK only',
-     *   type: 'and',
-     *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
-     * })
-     * ```
-     */
-    async function create(params) {
-        checkArgs("conditions.create({ collectionId, … })", arguments, false);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        return post(adm(collectionId), data);
-    }
-    conditions.create = create;
-    /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-    async function update(conditionId, params) {
-        checkArgs("conditions.update(conditionId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        return put(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data);
-    }
-    conditions.update = update;
-    /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-    async function remove(conditionId, params) {
-        checkArgs("conditions.remove(conditionId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        return del(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`);
-    }
-    conditions.remove = remove;
-    /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
      */
@@ -115,6 +82,39 @@ export var conditions;
             return _get(true, collectionId, conditionId);
         }
         admin.get = get;
+        /**
+         * Save a new condition (admin).
+         *
+         * @example
+         * ```typescript
+         * const c = await conditions.admin.create({
+         *   collectionId: 'coll_123',
+         *   title: 'UK only',
+         *   type: 'and',
+         *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
+         * })
+         * ```
+         */
+        async function create(params) {
+            checkArgs("conditions.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            return post(adm(collectionId), data);
+        }
+        admin.create = create;
+        /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
+        async function update(conditionId, params) {
+            checkArgs("conditions.admin.update(conditionId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            return put(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data);
+        }
+        admin.update = update;
+        /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
+        async function remove(conditionId, params) {
+            checkArgs("conditions.admin.remove(conditionId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            return del(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`);
+        }
+        admin.remove = remove;
     })(admin = conditions.admin || (conditions.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('conditions', isAdmin, admin, conditions);

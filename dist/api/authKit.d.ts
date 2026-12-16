@@ -40,7 +40,7 @@ export declare namespace authKit {
      * The new password is validated against the collection's `passwordPolicy` — may throw
      * a {@link PasswordPolicyErrorCode} (400). The same validation applies to
      * {@link completePasswordReset} and {@link changePassword}. Read the policy for a live
-     * checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
+     * checklist from `authKit.get(clientId)` → `config.security.passwordPolicy`.
      */
     function register(clientId: string, data: {
         email: string;
@@ -237,11 +237,13 @@ export declare namespace authKit {
     function upsertContact(params: {
         clientId: string;
     } & UpsertContactRequest): Promise<UpsertContactResponse>;
+    /** Email a password-reset link to a person who signs in with this kit. */
     function requestPasswordReset(clientId: string, data: {
         email: string;
         redirectUrl?: string;
         clientName?: string;
     }): Promise<PasswordResetRequestResponse>;
+    /** Check that a password-reset token is still good, before asking for the new password. */
     function verifyResetToken(clientId: string, params: {
         token: string;
     }): Promise<VerifyResetTokenResponse>;
@@ -254,6 +256,7 @@ export declare namespace authKit {
         token: string;
         newPassword: string;
     }): Promise<PasswordResetCompleteResponse>;
+    /** Email a person the link that verifies their address. */
     function sendEmailVerification(clientId: string, data: {
         userId: string;
         email: string;
@@ -264,27 +267,36 @@ export declare namespace authKit {
     function verifyEmail(clientId: string, params: {
         token: string;
     }): Promise<EmailVerifyTokenResponse>;
+    /** Send the address-verification email again. */
     function resendEmailVerification(clientId: string, data: {
         userId: string;
         email: string;
         redirectUrl?: string;
         clientName?: string;
     }): Promise<EmailVerificationActionResponse>;
+    /** The signed-in person's own profile on this kit. */
     function getProfile(clientId: string): Promise<UserProfile>;
     /** Update the authenticated user's profile and replace the bearer token when refreshed claims are returned. */
     function updateProfile(clientId: string, data: ProfileUpdateData): Promise<UpdateProfileResponse>;
+    /** Change the signed-in person's password; they give the current one. */
     function changePassword(clientId: string, params: {
         currentPassword: string;
         newPassword: string;
     }): Promise<SuccessResponse>;
+    /**
+     * Start changing the signed-in person's email address: a link is sent to the new address, and
+     * `verifyEmailChange` completes it.
+     */
     function changeEmail(clientId: string, params: {
         newEmail: string;
         password: string;
         redirectUrl: string;
     }): Promise<SuccessResponse>;
+    /** Complete an email-address change with the token from the link. */
     function verifyEmailChange(clientId: string, params: {
         token: string;
     }): Promise<SuccessResponse>;
+    /** Set the signed-in person's phone number, with the code that was sent to it. */
     function updatePhone(clientId: string, params: {
         phoneNumber: string;
         verificationCode: string;
@@ -398,131 +410,146 @@ export declare namespace authKit {
      * `security.lockout` is admin-only and never included here. Use this in the login
      * UI to render password checklists and drive idle sign-out.
      */
-    function publicGet(authKitId: string): Promise<AuthKitConfig>;
-    /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
-    function get(authKitId: string, params: {
-        collectionId: string;
-    }): Promise<AuthKitConfig>;
+    function get(authKitId: string): Promise<AuthKitConfig>;
     /**
-     * List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`:
-     * the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no
-     * public list.
-     *
-     * @example
-     * ```typescript
-     * let page = await authKit.list({ collectionId: 'coll_123', limit: 50 })
-     * page.items // AuthKitConfig[]
-     * while (page.nextCursor) page = await authKit.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
-     * ```
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    function list(params: {
-        collectionId: string;
-    } & ListOptions): Promise<ListResult<AuthKitConfig>>;
-    /** Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}. */
-    function create(params: {
-        collectionId: string;
-    } & AuthKitConfigInput): Promise<AuthKitConfig>;
+    namespace admin {
+        /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
+        function get(authKitId: string, params: {
+            collectionId: string;
+        }): Promise<AuthKitConfig>;
+        /**
+         * List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`:
+         * the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no
+         * public list.
+         *
+         * @example
+         * ```typescript
+         * let page = await authKit.admin.list({ collectionId: 'coll_123', limit: 50 })
+         * page.items // AuthKitConfig[]
+         * while (page.nextCursor) page = await authKit.admin.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        function list(params: {
+            collectionId: string;
+        } & ListOptions): Promise<ListResult<AuthKitConfig>>;
+        /** Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}. */
+        function create(params: {
+            collectionId: string;
+        } & AuthKitConfigInput): Promise<AuthKitConfig>;
+        /**
+         * Update an AuthKit client config (admin). This is how the account **security
+         * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
+         * The server validates it and enforces it; the login UI reads the public subset
+         * back via {@link publicGet}.
+         */
+        function update(authKitId: string, params: {
+            collectionId: string;
+        } & AuthKitConfigInput): Promise<AuthKitConfig>;
+        /**
+         * Give this AuthKit its **own logins** (admin): its members become accounts of this site only —
+         * the same email can be a separate account, with its own password, on another site — rather than
+         * SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the
+         * shared pool. Members who signed up before keep their SmartLinks account until moved across.
+         *
+         * Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its
+         * own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection
+         * it serves.
+         */
+        function setIdentity(authKitId: string, params: {
+            collectionId: string;
+        } & {
+            mode: 'own';
+        }): Promise<AuthKitSetIdentityResponse>;
+        /**
+         * Invite someone to be a member of a site with its own logins (admin). Makes their account if they have
+         * none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their
+         * contact in this collection with the `customFields` you pass (their level), links the two, and emails
+         * them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page
+         * it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}.
+         * Inviting someone again sends a fresh link.
+         *
+         * Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of
+         * this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
+         */
+        function invite(authKitId: string, params: {
+            collectionId: string;
+        } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>;
+        /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
+        function schema(params: {
+            collectionId: string;
+        }): Promise<AuthKitSchema>;
+        /**
+         * Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with
+         * email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it
+         * its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first
+         * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
+         * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
+         */
+        function setup(params: {
+            collectionId: string;
+        } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>;
+        /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
+        function settings(authKitId: string, params: {
+            collectionId: string;
+        }): Promise<AuthKitSettingsResponse>;
+        /**
+         * Where this sign-in may send emailed links (password reset, magic link, verification): the domains that
+         * are automatic (connected to its own collections), the extra ones in its settings, and the connected
+         * domains of the caller's other collections it could also allow (offered only to an Owner of both).
+         * A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
+         */
+        function redirectDomains(authKitId: string, params: {
+            collectionId: string;
+        }): Promise<AuthKitRedirectDomainsResponse>;
+        /**
+         * A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never
+         * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again
+         * replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
+         */
+        function secretEntryLink(authKitId: string, params: {
+            collectionId: string;
+            name: string;
+        } & {
+            label?: string;
+        }): Promise<AuthKitSecretLink>;
+        /** Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint. */
+        function setSecret(authKitId: string, params: {
+            collectionId: string;
+            name: string;
+            value: string;
+        }): Promise<{
+            name: string;
+            hint: string;
+            setAt: string;
+        }>;
+        /** Remove a secret (that provider then uses SmartLinks' own app). */
+        function removeSecret(authKitId: string, params: {
+            collectionId: string;
+            name: string;
+        }): Promise<Deleted>;
+        /**
+         * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
+         * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
+         */
+        function previewEmail(authKitId: string, params: {
+            collectionId: string;
+            kind: AuthKitEmailKind;
+            draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'>;
+        }): Promise<AuthKitEmailPreview>;
+        /** Delete a sign-in kit from a collection (admin only). */
+        function remove(authKitId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
+    }
     /**
-     * Update an AuthKit client config (admin). This is how the account **security
-     * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
-     * The server validates it and enforces it; the login UI reads the public subset
-     * back via {@link publicGet}.
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `authKit.adminIf(isAdmin).get(…)`. Always admin is `authKit.admin.get(…)`; always public is
+     * `authKit.get(…)`. Only functions both have can be called through it. It makes no request.
      */
-    function update(authKitId: string, params: {
-        collectionId: string;
-    } & AuthKitConfigInput): Promise<AuthKitConfig>;
-    /**
-     * Give this AuthKit its **own logins** (admin): its members become accounts of this site only —
-     * the same email can be a separate account, with its own password, on another site — rather than
-     * SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the
-     * shared pool. Members who signed up before keep their SmartLinks account until moved across.
-     *
-     * Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its
-     * own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection
-     * it serves.
-     */
-    function setIdentity(authKitId: string, params: {
-        collectionId: string;
-    } & {
-        mode: 'own';
-    }): Promise<AuthKitSetIdentityResponse>;
-    /**
-     * Invite someone to be a member of a site with its own logins (admin). Makes their account if they have
-     * none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their
-     * contact in this collection with the `customFields` you pass (their level), links the two, and emails
-     * them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page
-     * it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}.
-     * Inviting someone again sends a fresh link.
-     *
-     * Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of
-     * this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
-     */
-    function invite(authKitId: string, params: {
-        collectionId: string;
-    } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>;
-    /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
-    function schema(params: {
-        collectionId: string;
-    }): Promise<AuthKitSchema>;
-    /**
-     * Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with
-     * email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it
-     * its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first
-     * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
-     * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
-     */
-    function setup(params: {
-        collectionId: string;
-    } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>;
-    /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
-    function settings(authKitId: string, params: {
-        collectionId: string;
-    }): Promise<AuthKitSettingsResponse>;
-    /**
-     * Where this sign-in may send emailed links (password reset, magic link, verification): the domains that
-     * are automatic (connected to its own collections), the extra ones in its settings, and the connected
-     * domains of the caller's other collections it could also allow (offered only to an Owner of both).
-     * A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
-     */
-    function redirectDomains(authKitId: string, params: {
-        collectionId: string;
-    }): Promise<AuthKitRedirectDomainsResponse>;
-    /**
-     * A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never
-     * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again
-     * replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
-     */
-    function secretEntryLink(authKitId: string, params: {
-        collectionId: string;
-        name: string;
-    } & {
-        label?: string;
-    }): Promise<AuthKitSecretLink>;
-    /** Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint. */
-    function setSecret(authKitId: string, params: {
-        collectionId: string;
-        name: string;
-        value: string;
-    }): Promise<{
-        name: string;
-        hint: string;
-        setAt: string;
-    }>;
-    /** Remove a secret (that provider then uses SmartLinks' own app). */
-    function removeSecret(authKitId: string, params: {
-        collectionId: string;
-        name: string;
-    }): Promise<Deleted>;
-    /**
-     * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
-     * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
-     */
-    function previewEmail(authKitId: string, params: {
-        collectionId: string;
-        kind: AuthKitEmailKind;
-        draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'>;
-    }): Promise<AuthKitEmailPreview>;
-    function remove(authKitId: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof authKit;
+    function adminIf(isAdmin: boolean): typeof admin | typeof authKit;
 }

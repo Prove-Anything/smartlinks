@@ -4,6 +4,10 @@
 // They build on the existing proxyMode infrastructure but can also be used standalone.
 // Re-export IframeResponder for parent-side iframe communication
 export { IframeResponder, isAdminFromRoles, buildIframeSrc, } from './iframeResponder.js';
+/**
+ * For an app running inside a frame: tell the host its height, ask it to navigate or sign the person in, and
+ * send it messages.
+ */
 export var iframe;
 (function (iframe) {
     let autoResizeTimer;

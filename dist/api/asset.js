@@ -14,6 +14,10 @@ import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, pro
 import { SmartlinksApiError } from "../types/error.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
+/**
+ * Files: images, video and documents attached to a collection, product or proof. Upload them and read or list
+ * them.
+ */
 export var assets;
 (function (assets) {
     function resolveApiUrl(path) {
@@ -247,6 +251,7 @@ export var assets;
     }
     assets.link = link;
     // Collection-level
+    /** One of a collection's own assets, as a visitor sees it (public). */
     async function getForCollection(assetId, params) {
         checkArgs("assets.getForCollection(assetId, { collectionId })", arguments, true);
         const { collectionId } = params;
@@ -273,6 +278,7 @@ export var assets;
     }
     assets.listForCollection = listForCollection;
     // Product-level
+    /** One of a product's assets, as a visitor sees it (public). */
     async function getForProduct(assetId, params) {
         checkArgs("assets.getForProduct(assetId, { collectionId, productId })", arguments, true);
         const { collectionId, productId } = params;
@@ -298,6 +304,7 @@ export var assets;
     }
     assets.listForProduct = listForProduct;
     // Proof-level
+    /** One of a proof's assets, as a visitor sees it (public). */
     async function getForProof(assetId, params) {
         checkArgs("assets.getForProof(assetId, { collectionId, productId, proofId })", arguments, true);
         const { collectionId, productId, proofId } = params;
@@ -350,93 +357,6 @@ export var assets;
         return request(path);
     }
     assets.get = get;
-    /**
-     * Remove an asset by id within a scope (admin)
-     */
-    async function remove(options) {
-        const scope = options.scope;
-        let path;
-        if (scope.type === 'collection') {
-            path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
-        }
-        else if (scope.type === 'product') {
-            path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/product/${encodeURIComponent(scope.productId)}/asset/${encodeURIComponent(options.assetId)}`;
-        }
-        else {
-            path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/product/${encodeURIComponent(scope.productId)}/proof/${encodeURIComponent(scope.proofId)}/asset/${encodeURIComponent(options.assetId)}`;
-        }
-        return del(path);
-    }
-    assets.remove = remove;
-    /**
-     * Replace the file of an existing asset. The previous file URL is snapshotted
-     * into `versions[]` on the asset.
-     */
-    async function replaceFile(options) {
-        const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}/replace`;
-        const formData = new FormData();
-        formData.append('file', options.file);
-        if (options.onProgress && typeof window !== 'undefined' && !isProxyEnabled()) {
-            const url = resolveApiUrl(path);
-            const headers = getApiHeaders ? getApiHeaders() : {};
-            return new Promise((resolve, reject) => {
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', url);
-                for (const [key, value] of Object.entries(headers))
-                    xhr.setRequestHeader(key, value);
-                xhr.upload.onprogress = (event) => {
-                    if (options.onProgress && event.lengthComputable) {
-                        options.onProgress(Math.round((event.loaded / event.total) * 100));
-                    }
-                };
-                xhr.onload = () => {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        try {
-                            resolve(JSON.parse(xhr.responseText));
-                        }
-                        catch (_b) {
-                            reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN'));
-                        }
-                    }
-                    else {
-                        try {
-                            const e = JSON.parse(xhr.responseText);
-                            reject(new AssetUploadError((e === null || e === void 0 ? void 0 : e.message) || `Replace failed (${xhr.status})`, mapStatusToUploadErrorCode(xhr.status, e === null || e === void 0 ? void 0 : e.code), e));
-                        }
-                        catch (_d) {
-                            reject(new AssetUploadError(`Replace failed with status ${xhr.status}`, mapStatusToUploadErrorCode(xhr.status)));
-                        }
-                    }
-                };
-                xhr.onerror = () => reject(new AssetUploadError('Network error during file replace', 'NETWORK_ERROR'));
-                xhr.send(formData);
-            });
-        }
-        return post(path, formData);
-    }
-    assets.replaceFile = replaceFile;
-    /**
-     * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
-     * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
-     */
-    async function ensureAssetUrl(assetId, params) {
-        checkArgs("assets.ensureAssetUrl(assetId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`;
-        return post(path, {});
-    }
-    assets.ensureAssetUrl = ensureAssetUrl;
-    /**
-     * Soft-delete multiple assets in one request.
-     */
-    async function bulkDelete(options) {
-        const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/bulk-delete`;
-        const body = { assetIds: options.assetIds };
-        if (typeof options.graceDays === 'number')
-            body.graceDays = options.graceDays;
-        return post(path, body);
-    }
-    assets.bulkDelete = bulkDelete;
     // ---------------------------------------------------------------------------
     // Public (token-based) uploads
     // ---------------------------------------------------------------------------
@@ -454,7 +374,7 @@ export var assets;
      *   collectionId: 'my-collection',
      *   appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own
      * })
-     * const uploaded = await assets.publicUploadWithToken({
+     * const uploaded = await assets.uploadWithToken({
      *   collectionId: 'my-collection',
      *   tokenId,
      *   file: selectedFile,
@@ -476,7 +396,7 @@ export var assets;
      * Assets are created with `status: 'pending_review'` when the token policy
      * has `reviewRequired: true`.
      */
-    async function publicUploadWithToken(options) {
+    async function uploadWithToken(options) {
         const path = `/public/collection/${encodeURIComponent(options.collectionId)}/asset`;
         const formData = new FormData();
         formData.append('file', options.file);
@@ -535,7 +455,7 @@ export var assets;
         }
         return response.json();
     }
-    assets.publicUploadWithToken = publicUploadWithToken;
+    assets.uploadWithToken = uploadWithToken;
     // ---------------------------------------------------------------------------
     // Resumable uploads (large files, e.g. video) — GCS-backed, chunked, resumable
     // ---------------------------------------------------------------------------
@@ -841,6 +761,93 @@ export var assets;
             return post(path, {});
         }
         admin.restore = restore;
+        /**
+         * Remove an asset by id within a scope (admin)
+         */
+        async function removeScoped(options) {
+            const scope = options.scope;
+            let path;
+            if (scope.type === 'collection') {
+                path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
+            }
+            else if (scope.type === 'product') {
+                path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/product/${encodeURIComponent(scope.productId)}/asset/${encodeURIComponent(options.assetId)}`;
+            }
+            else {
+                path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/product/${encodeURIComponent(scope.productId)}/proof/${encodeURIComponent(scope.proofId)}/asset/${encodeURIComponent(options.assetId)}`;
+            }
+            return del(path);
+        }
+        admin.removeScoped = removeScoped;
+        /**
+         * Replace the file of an existing asset. The previous file URL is snapshotted
+         * into `versions[]` on the asset.
+         */
+        async function replaceFile(options) {
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}/replace`;
+            const formData = new FormData();
+            formData.append('file', options.file);
+            if (options.onProgress && typeof window !== 'undefined' && !isProxyEnabled()) {
+                const url = resolveApiUrl(path);
+                const headers = getApiHeaders ? getApiHeaders() : {};
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', url);
+                    for (const [key, value] of Object.entries(headers))
+                        xhr.setRequestHeader(key, value);
+                    xhr.upload.onprogress = (event) => {
+                        if (options.onProgress && event.lengthComputable) {
+                            options.onProgress(Math.round((event.loaded / event.total) * 100));
+                        }
+                    };
+                    xhr.onload = () => {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                resolve(JSON.parse(xhr.responseText));
+                            }
+                            catch (_b) {
+                                reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN'));
+                            }
+                        }
+                        else {
+                            try {
+                                const e = JSON.parse(xhr.responseText);
+                                reject(new AssetUploadError((e === null || e === void 0 ? void 0 : e.message) || `Replace failed (${xhr.status})`, mapStatusToUploadErrorCode(xhr.status, e === null || e === void 0 ? void 0 : e.code), e));
+                            }
+                            catch (_d) {
+                                reject(new AssetUploadError(`Replace failed with status ${xhr.status}`, mapStatusToUploadErrorCode(xhr.status)));
+                            }
+                        }
+                    };
+                    xhr.onerror = () => reject(new AssetUploadError('Network error during file replace', 'NETWORK_ERROR'));
+                    xhr.send(formData);
+                });
+            }
+            return post(path, formData);
+        }
+        admin.replaceFile = replaceFile;
+        /**
+         * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
+         * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
+         */
+        async function ensureAssetUrl(assetId, params) {
+            checkArgs("assets.admin.ensureAssetUrl(assetId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}/asset-url`;
+            return post(path, {});
+        }
+        admin.ensureAssetUrl = ensureAssetUrl;
+        /**
+         * Soft-delete multiple assets in one request.
+         */
+        async function bulkDelete(options) {
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/bulk-delete`;
+            const body = { assetIds: options.assetIds };
+            if (typeof options.graceDays === 'number')
+                body.graceDays = options.graceDays;
+            return post(path, body);
+        }
+        admin.bulkDelete = bulkDelete;
     })(admin = assets.admin || (assets.admin = {}));
     /**
      * Asset management, a paid add-on (docs/asset-management.md): the business's approval steps, usage rights
@@ -852,109 +859,116 @@ export var assets;
     (function (management) {
         const base = (collectionId, assetId) => `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
         /**
-         * Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
-         *
-         * @example
-         * ```typescript
-         * const { state, settings } = await assets.management.getSettings({ collectionId })
-         * if (state.on && settings.approvalRequired) {
-         *   // offer only usable files
-         *   const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] })
-         * }
-         * ```
+         * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+         * screens, server functions). They fail for anyone else.
          */
-        async function getSettings(params) {
-            checkArgs("assets.management.getSettings({ collectionId })", arguments, false);
-            return request(`/admin/collection/${encodeURIComponent(params.collectionId)}/asset-management`);
-        }
-        management.getSettings = getSettings;
-        /**
-         * Change the settings: whether files need approval, the approval steps (in order, at most 6, each
-         * decided by a user group or any admin) and the business's own fields (at most 40). Only what you
-         * give changes. Answers the saved settings.
-         *
-         * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
-         */
-        async function updateSettings(params) {
-            checkArgs("assets.management.updateSettings({ collectionId, approvalRequired?, steps?, fields? })", arguments, false);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return put(`/admin/collection/${encodeURIComponent(collectionId)}/asset-management`, body);
-        }
-        management.updateSettings = updateSettings;
-        /**
-         * Send a file for approval: it goes to the first step and `asset.review_requested` fires.
-         *
-         * @throws `WITHDRAWN`, `IN_REVIEW`, `APPROVED` (replace the file to review a new version)
-         */
-        async function submit(assetId, params) {
-            checkArgs("assets.management.submit(assetId, { collectionId, note? })", arguments, true);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return post(`${base(collectionId, assetId)}/submit`, body);
-        }
-        management.submit = submit;
-        /**
-         * Decide the current step: `approve` moves it to the next step (or approves the file after the
-         * last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in
-         * the step's user group may decide it.
-         *
-         * @throws `NOT_A_REVIEWER` (403), `NOT_IN_REVIEW`, `COMMENT_REQUIRED`, `INVALID_DECISION`,
-         *   `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
-         */
-        async function decide(assetId, params) {
-            checkArgs("assets.management.decide(assetId, { collectionId, decision, comment? })", arguments, true);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return post(`${base(collectionId, assetId)}/decision`, body);
-        }
-        management.decide = decide;
-        /**
-         * Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
-         *
-         * @throws `UNKNOWN_FIELD`, `INVALID_FIELD`
-         */
-        async function setFields(assetId, params) {
-            checkArgs("assets.management.setFields(assetId, { collectionId, values })", arguments, true);
-            const { collectionId, values } = params;
-            return put(`${base(collectionId, assetId)}/fields`, { values });
-        }
-        management.setFields = setFields;
-        /**
-         * Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the
-         * asset address is withdrawn (checked hourly, and at once for a date already past);
-         * `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is
-         * switched off later.
-         *
-         * @throws `INVALID_DATE`
-         */
-        async function setRights(assetId, params) {
-            checkArgs("assets.management.setRights(assetId, { collectionId, until?, licence?, credit?, holder?, territory?, notes? })", arguments, true);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return put(`${base(collectionId, assetId)}/rights`, body);
-        }
-        management.setRights = setRights;
-        /** Take a file out of use: its asset address stops working; nothing is deleted. */
-        async function withdraw(assetId, params) {
-            checkArgs("assets.management.withdraw(assetId, { collectionId, reason? })", arguments, true);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return post(`${base(collectionId, assetId)}/withdraw`, body);
-        }
-        management.withdraw = withdraw;
-        /** Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended). */
-        async function reinstate(assetId, params) {
-            checkArgs("assets.management.reinstate(assetId, { collectionId, reason? })", arguments, true);
-            const { collectionId } = params, body = __rest(params, ["collectionId"]);
-            return post(`${base(collectionId, assetId)}/reinstate`, body);
-        }
-        management.reinstate = reinstate;
-        /**
-         * Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws.
-         * Pages like every list: pass `nextCursor` back as `cursor`.
-         */
-        async function history(assetId, params) {
-            checkArgs("assets.management.history(assetId, { collectionId, limit?, cursor? })", arguments, true);
-            const { collectionId, limit, cursor } = params;
-            return request(`${base(collectionId, assetId)}/history${listQuery({ limit, cursor })}`);
-        }
-        management.history = history;
+        let admin;
+        (function (admin) {
+            /**
+             * Whether the add-on is on (and in the plan), and the business's settings. Readable while it's off.
+             *
+             * @example
+             * ```typescript
+             * const { state, settings } = await assets.management.admin.getSettings({ collectionId })
+             * if (state.on && settings.approvalRequired) {
+             *   // offer only usable files
+             *   const page = await assets.admin.list({ collectionId, reviewState: ['none', 'approved'] })
+             * }
+             * ```
+             */
+            async function getSettings(params) {
+                checkArgs("assets.management.admin.getSettings({ collectionId })", arguments, false);
+                return request(`/admin/collection/${encodeURIComponent(params.collectionId)}/asset-management`);
+            }
+            admin.getSettings = getSettings;
+            /**
+             * Change the settings: whether files need approval, the approval steps (in order, at most 6, each
+             * decided by a user group or any admin) and the business's own fields (at most 40). Only what you
+             * give changes. Answers the saved settings.
+             *
+             * @throws `UNKNOWN_GROUP`, `DUPLICATE_STEP`, `DUPLICATE_FIELD`, `SELECT_NEEDS_OPTIONS`
+             */
+            async function updateSettings(params) {
+                checkArgs("assets.management.admin.updateSettings({ collectionId, approvalRequired?, steps?, fields? })", arguments, false);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return put(`/admin/collection/${encodeURIComponent(collectionId)}/asset-management`, body);
+            }
+            admin.updateSettings = updateSettings;
+            /**
+             * Send a file for approval: it goes to the first step and `asset.review_requested` fires.
+             *
+             * @throws `WITHDRAWN`, `IN_REVIEW`, `APPROVED` (replace the file to review a new version)
+             */
+            async function submit(assetId, params) {
+                checkArgs("assets.management.admin.submit(assetId, { collectionId, note? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return post(`${base(collectionId, assetId)}/submit`, body);
+            }
+            admin.submit = submit;
+            /**
+             * Decide the current step: `approve` moves it to the next step (or approves the file after the
+             * last, giving it its asset address), `changes` sends it back and needs a `comment`. Only someone in
+             * the step's user group may decide it.
+             *
+             * @throws `NOT_A_REVIEWER` (403), `NOT_IN_REVIEW`, `COMMENT_REQUIRED`, `INVALID_DECISION`,
+             *   `FIELDS_MISSING` (409, with `fields`: the labels of required fields still empty)
+             */
+            async function decide(assetId, params) {
+                checkArgs("assets.management.admin.decide(assetId, { collectionId, decision, comment? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return post(`${base(collectionId, assetId)}/decision`, body);
+            }
+            admin.decide = decide;
+            /**
+             * Set the business's own fields on a file, by key. `''` or `null` clears one; keys you leave out stay.
+             *
+             * @throws `UNKNOWN_FIELD`, `INVALID_FIELD`
+             */
+            async function setFields(assetId, params) {
+                checkArgs("assets.management.admin.setFields(assetId, { collectionId, values })", arguments, true);
+                const { collectionId, values } = params;
+                return put(`${base(collectionId, assetId)}/fields`, { values });
+            }
+            admin.setFields = setFields;
+            /**
+             * Set a file's usage rights: when they end (`until`) and the licence details. Past the end date the
+             * asset address is withdrawn (checked hourly, and at once for a date already past);
+             * `asset.rights_ending` fires 7 days before. Rights end dates are kept even if the add-on is
+             * switched off later.
+             *
+             * @throws `INVALID_DATE`
+             */
+            async function setRights(assetId, params) {
+                checkArgs("assets.management.admin.setRights(assetId, { collectionId, until?, licence?, credit?, holder?, territory?, notes? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return put(`${base(collectionId, assetId)}/rights`, body);
+            }
+            admin.setRights = setRights;
+            /** Take a file out of use: its asset address stops working; nothing is deleted. */
+            async function withdraw(assetId, params) {
+                checkArgs("assets.management.admin.withdraw(assetId, { collectionId, reason? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return post(`${base(collectionId, assetId)}/withdraw`, body);
+            }
+            admin.withdraw = withdraw;
+            /** Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended). */
+            async function reinstate(assetId, params) {
+                checkArgs("assets.management.admin.reinstate(assetId, { collectionId, reason? })", arguments, true);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
+                return post(`${base(collectionId, assetId)}/reinstate`, body);
+            }
+            admin.reinstate = reinstate;
+            /**
+             * Everything that happened to a file, oldest first: submits, decisions, rights changes, withdraws.
+             * Pages like every list: pass `nextCursor` back as `cursor`.
+             */
+            async function history(assetId, params) {
+                checkArgs("assets.management.admin.history(assetId, { collectionId, limit?, cursor? })", arguments, true);
+                const { collectionId, limit, cursor } = params;
+                return request(`${base(collectionId, assetId)}/history${listQuery({ limit, cursor })}`);
+            }
+            admin.history = history;
+        })(admin = management.admin || (management.admin = {}));
     })(management = assets.management || (assets.management = {}));
     function adminIf(isAdmin) {
         return pickAdmin('assets', isAdmin, admin, assets);

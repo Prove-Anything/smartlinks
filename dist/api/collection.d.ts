@@ -1,14 +1,11 @@
 import { Collection, AdminCollection, AdminSettingsGroup, CollectionCreateRequest, CollectionUpdateRequest, AppsConfigResponse, DomainTarget, HubAvailabilityResponse, CollectionUser, CollectionAccessLevel, InviteUserInput, CollectionReadiness, RegisterDomainResponse, DomainStatus, SettingsGroup, SerialAssignment } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
+/**
+ * A collection is one business's space: its products, people and settings. Read one, list the ones you manage,
+ * and manage its address and domains.
+ */
 export declare namespace collections {
-    /**
-     * What the collection's installed apps need and whether it's there (sign-in, customers, products,
-     * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a
-     * part it can't read: that part is left out.
-     * @example const { ready, items } = await collections.readiness(collectionId)
-     */
-    function readiness(collectionId: string): Promise<CollectionReadiness>;
     /**
      * Retrieves a single Collection by its ID.
      * @param collectionId – Identifier of the collection
@@ -17,22 +14,6 @@ export declare namespace collections {
      * @throws ErrorResponse if the request fails
      */
     function get(collectionId: string): Promise<Collection>;
-    /**
-     * The collections the signed-in user can work on (admin), a page at a time. Page with `limit`
-     * (50 unless you say) and `cursor`. There is no public list of collections: read one with
-     * `collections.get`.
-     * @param options - `limit` and `cursor`
-     * @returns Promise resolving to `{ items, nextCursor }`, where `items` are CollectionResponse objects
-     * @throws ErrorResponse if the request fails
-     *
-     * @example
-     * ```typescript
-     * let page = await collections.list({ limit: 50 })
-     * page.items.forEach(c => console.log(c.id, c.title))
-     * while (page.nextCursor) page = await collections.list({ limit: 50, cursor: page.nextCursor })
-     * ```
-     */
-    function list(options?: ListOptions): Promise<ListResult<AdminCollection>>;
     /**
      * Retrieve a collection by its shortId (public endpoint).
      * @param shortId – The short identifier of the collection
@@ -65,72 +46,6 @@ export declare namespace collections {
      */
     function getByDomain(domain: string): Promise<Collection>;
     /**
-     * Check whether a Hub subdomain name is available to claim (admin only).
-     * @param collectionId – Identifier of the collection making the request
-     * @param name – Proposed subdomain prefix (lowercase letters, numbers, hyphens; max 63 chars)
-     * @returns Promise resolving to { available, domain }
-     * @throws ErrorResponse (400) if the name fails validation or is reserved
-     */
-    function checkHubAvailability(collectionId: string, params: {
-        name: string;
-    }): Promise<HubAvailabilityResponse>;
-    /**
-     * Claim or rename the Hub subdomain for a collection (admin only).
-     *
-     * Maps `{hubName}.smartlinks.host` to the collection. If the collection
-     * already had a different hub name, the previous subdomain is released
-     * automatically.
-     *
-     * @param collectionId – Identifier of the collection
-     * @param hubName – The subdomain prefix to claim (e.g. "acme")
-     * @returns Promise resolving to the updated CollectionResponse (with hubName set)
-     * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
-     */
-    function claimHub(collectionId: string, params: {
-        hubName: string;
-    }): Promise<AdminCollection>;
-    /**
-     * Connect one of the collection's own domains and start its certificate (admin only).
-     *
-     * @param collectionId – Identifier of the collection
-     * @param domain – The fully-qualified domain (e.g. "id.acme.com", "hub.acme.com")
-     * @param target – `"links"` (default) for a links domain (GS1 Digital Links, short links, portal),
-     *   or `"site"` for the collection's Hub domain.
-     * @returns Promise resolving when registration has been initiated: a site subdomain's status, and
-     *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
-     * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
-     */
-    function registerDomain(collectionId: string, params: {
-        domain: string;
-        target?: DomainTarget;
-    }): Promise<RegisterDomainResponse>;
-    /**
-     * Get the certificate status of the collection's own domain (admin only).
-     * @param collectionId – Identifier of the collection
-     * @param target – Which domain to check: `"links"` (default, its `redirectUrl`)
-     *   or `"site"` (its Hub domain, `hubCustomDomain`)
-     * @returns Promise resolving to the certificate / custom hostname details. Read `managed.state`
-     *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
-     * @throws ErrorResponse (404) if the relevant domain is not set
-     */
-    function getDomainStatus(collectionId: string, params?: {
-        target?: DomainTarget;
-    }): Promise<DomainStatus>;
-    /**
-     * Remove the collection's links domain (admin only). It stops working straight away: QR codes,
-     * GS1 Digital Links and short links printed with it no longer open. Its certificate goes and
-     * `redirectUrl` is cleared. (Site domains are removed from the site's settings.)
-     * @param collectionId – Identifier of the collection
-     * @param domain – The links domain to remove
-     * @returns Promise resolving to `{ released }`
-     * @throws ErrorResponse (409 SITE_DOMAIN) if the domain is a site's domain
-     */
-    function releaseDomain(collectionId: string, params: {
-        domain: string;
-    }): Promise<{
-        released: string;
-    }>;
-    /**
      * Retrieve a specific settings group for a collection.
      * Public reads return the public view of the settings group. If the stored payload contains
      * a top-level `admin` object, that block is omitted from public responses and included when
@@ -157,112 +72,6 @@ export declare namespace collections {
      */
     function getAppsConfig(collectionId: string): Promise<AppsConfigResponse>;
     /**
-     * Update a specific settings group for a collection (admin endpoint).
-     * This writes through the admin endpoint, but root-level fields are still part of the public
-     * settings payload. Put confidential values under `settings.admin` if they should only be
-     * returned on admin reads.
-     * @param collectionId – Identifier of the collection
-     * @param settingGroup – The settings group name
-     * @param settings – The settings to save: an object, merged into what is stored (objects merge, lists
-     *   and plain values replace)
-     * @returns Promise resolving to the whole group after the merge
-     */
-    function updateSettings<T = any>(collectionId: string, params: {
-        settingGroup: string;
-        settings: Partial<T>;
-    }): Promise<AdminSettingsGroup<T>>;
-    /**
-     * Create a new collection (admin only).
-     * @param data – Collection creation data
-     * @returns Promise resolving to a CollectionResponse object
-     * @throws ErrorResponse if the request fails
-     */
-    function create(data: CollectionCreateRequest): Promise<AdminCollection>;
-    /**
-     * Update a collection (admin only).
-     * @param collectionId – Identifier of the collection
-     * @param data – Collection update data
-     * @returns Promise resolving to a CollectionResponse object
-     * @throws ErrorResponse if the request fails
-     */
-    function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>;
-    /**
-     * Delete a collection (admin only).
-     * @param collectionId – Identifier of the collection
-     * @returns Promise resolving to `{ id, deleted: true }`
-     * @throws ErrorResponse if the request fails
-     */
-    function remove(collectionId: string): Promise<Deleted>;
-    /**
-     * Hand out new serial codes for a collection (admin only). Every call gives codes never given
-     * before, carrying on from the collection's own counter: it is not a list to read twice.
-     * @param collectionId - Identifier of the collection
-     * @param startIndex - Not used: the codes always carry on from the collection's own counter
-     * @param count - Number of serial codes to hand out (default: 10)
-     * @returns Promise resolving to the new codes, in order
-     * @throws ErrorResponse if the request fails
-     */
-    function listSerials(params: {
-        collectionId: string;
-        startIndex?: number;
-        count?: number;
-    }): Promise<string[]>;
-    /**
-     * Look up a serial number by code for a collection (admin only).
-     * @param collectionId - Identifier of the collection
-     * @param codeId - The serial number code to look up
-     * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
-     *   null when it is not one of this collection's codes
-     * @throws ErrorResponse if the request fails
-     */
-    function getBySerial(codeId: string, params: {
-        collectionId: string;
-    }): Promise<number | null>;
-    /**
-     * Assign a value to a serial number for a collection (admin only).
-     * @param collectionId - Identifier of the collection
-     * @param codeId - The serial number code to assign
-     * @param value - What the code points at: a product id, or `{ productId, proofId? }` for one item
-     * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
-     * @throws ErrorResponse if the request fails
-     */
-    function assignSN(codeId: string, params: {
-        collectionId: string;
-        value: SerialAssignment;
-    }): Promise<true | null>;
-    /**
-     * List the users with access to a collection, each with their access level (admin only). Access is
-     * stored in the collection's `roles` map (userId → level); this resolves each to name/email.
-     * A page at a time: page with `limit` (50 unless you say) and `cursor`.
-     * GET /admin/collection/:collectionId/getUsers
-     * @param collectionId - Identifier of the collection
-     * @param options - `limit` and `cursor`
-     * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the collection's users
-     *
-     * @example
-     * ```typescript
-     * let page = await collections.listUsers({ collectionId: 'coll_123', limit: 50 })
-     * page.items.forEach(u => console.log(u.email, u.access))
-     * while (page.nextCursor) page = await collections.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
-     * ```
-     */
-    function listUsers(params: {
-        collectionId: string;
-    } & ListOptions): Promise<ListResult<CollectionUser>>;
-    /**
-     * Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or
-     * `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an
-     * access level above your own, nor change a user whose level is above yours.
-     * POST /admin/collection/:collectionId/updateUserAccess
-     * @param collectionId - Identifier of the collection
-     * @param userId - The user (auth uid) whose access to change
-     * @param access - The new access level, or `null` to remove access
-     */
-    function setUserAccess(userId: string, params: {
-        collectionId: string;
-        access: CollectionAccessLevel | null;
-    }): Promise<void>;
-    /**
      * Invite a user to a collection by email (admin only). Creates or links their account in the login /
      * auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account)
      * or an added-to-collection notice (existing account); returns their `uid`. This does NOT grant access
@@ -286,6 +95,201 @@ export declare namespace collections {
         function getSettings<T = any>(collectionId: string, params: {
             settingGroup: string;
         }): Promise<AdminSettingsGroup<T>>;
+        /**
+         * What the collection's installed apps need and whether it's there (sign-in, customers, products,
+         * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a
+         * part it can't read: that part is left out.
+         * @example const { ready, items } = await collections.admin.readiness(collectionId)
+         */
+        function readiness(collectionId: string): Promise<CollectionReadiness>;
+        /**
+         * The collections the signed-in user can work on (admin), a page at a time. Page with `limit`
+         * (50 unless you say) and `cursor`. There is no public list of collections: read one with
+         * `collections.get`.
+         * @param options - `limit` and `cursor`
+         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are CollectionResponse objects
+         * @throws ErrorResponse if the request fails
+         *
+         * @example
+         * ```typescript
+         * let page = await collections.admin.list({ limit: 50 })
+         * page.items.forEach(c => console.log(c.id, c.title))
+         * while (page.nextCursor) page = await collections.admin.list({ limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        function list(options?: ListOptions): Promise<ListResult<AdminCollection>>;
+        /**
+         * Check whether a Hub subdomain name is available to claim (admin only).
+         * @param collectionId – Identifier of the collection making the request
+         * @param name – Proposed subdomain prefix (lowercase letters, numbers, hyphens; max 63 chars)
+         * @returns Promise resolving to { available, domain }
+         * @throws ErrorResponse (400) if the name fails validation or is reserved
+         */
+        function checkHubAvailability(collectionId: string, params: {
+            name: string;
+        }): Promise<HubAvailabilityResponse>;
+        /**
+         * Claim or rename the Hub subdomain for a collection (admin only).
+         *
+         * Maps `{hubName}.smartlinks.host` to the collection. If the collection
+         * already had a different hub name, the previous subdomain is released
+         * automatically.
+         *
+         * @param collectionId – Identifier of the collection
+         * @param hubName – The subdomain prefix to claim (e.g. "acme")
+         * @returns Promise resolving to the updated CollectionResponse (with hubName set)
+         * @throws ErrorResponse (400) on invalid/reserved name, (409) if already taken by another collection
+         */
+        function claimHub(collectionId: string, params: {
+            hubName: string;
+        }): Promise<AdminCollection>;
+        /**
+         * Connect one of the collection's own domains and start its certificate (admin only).
+         *
+         * @param collectionId – Identifier of the collection
+         * @param domain – The fully-qualified domain (e.g. "id.acme.com", "hub.acme.com")
+         * @param target – `"links"` (default) for a links domain (GS1 Digital Links, short links, portal),
+         *   or `"site"` for the collection's Hub domain.
+         * @returns Promise resolving when registration has been initiated: a site subdomain's status, and
+         *   `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
+         * @throws ErrorResponse if the request fails (409 DOMAIN_IN_USE when it's already the other kind)
+         */
+        function registerDomain(collectionId: string, params: {
+            domain: string;
+            target?: DomainTarget;
+        }): Promise<RegisterDomainResponse>;
+        /**
+         * Get the certificate status of the collection's own domain (admin only).
+         * @param collectionId – Identifier of the collection
+         * @param target – Which domain to check: `"links"` (default, its `redirectUrl`)
+         *   or `"site"` (its Hub domain, `hubCustomDomain`)
+         * @returns Promise resolving to the certificate / custom hostname details. Read `managed.state`
+         *   ("ACTIVE", "PROVISIONING" or "FAILED"): both kinds of answer carry it
+         * @throws ErrorResponse (404) if the relevant domain is not set
+         */
+        function getDomainStatus(collectionId: string, params?: {
+            target?: DomainTarget;
+        }): Promise<DomainStatus>;
+        /**
+         * Remove the collection's links domain (admin only). It stops working straight away: QR codes,
+         * GS1 Digital Links and short links printed with it no longer open. Its certificate goes and
+         * `redirectUrl` is cleared. (Site domains are removed from the site's settings.)
+         * @param collectionId – Identifier of the collection
+         * @param domain – The links domain to remove
+         * @returns Promise resolving to `{ released }`
+         * @throws ErrorResponse (409 SITE_DOMAIN) if the domain is a site's domain
+         */
+        function releaseDomain(collectionId: string, params: {
+            domain: string;
+        }): Promise<{
+            released: string;
+        }>;
+        /**
+         * Update a specific settings group for a collection (admin endpoint).
+         * This writes through the admin endpoint, but root-level fields are still part of the public
+         * settings payload. Put confidential values under `settings.admin` if they should only be
+         * returned on admin reads.
+         * @param collectionId – Identifier of the collection
+         * @param settingGroup – The settings group name
+         * @param settings – The settings to save: an object, merged into what is stored (objects merge, lists
+         *   and plain values replace)
+         * @returns Promise resolving to the whole group after the merge
+         */
+        function updateSettings<T = any>(collectionId: string, params: {
+            settingGroup: string;
+            settings: Partial<T>;
+        }): Promise<AdminSettingsGroup<T>>;
+        /**
+         * Create a new collection (admin only).
+         * @param data – Collection creation data
+         * @returns Promise resolving to a CollectionResponse object
+         * @throws ErrorResponse if the request fails
+         */
+        function create(data: CollectionCreateRequest): Promise<AdminCollection>;
+        /**
+         * Update a collection (admin only).
+         * @param collectionId – Identifier of the collection
+         * @param data – Collection update data
+         * @returns Promise resolving to a CollectionResponse object
+         * @throws ErrorResponse if the request fails
+         */
+        function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>;
+        /**
+         * Delete a collection (admin only).
+         * @param collectionId – Identifier of the collection
+         * @returns Promise resolving to `{ id, deleted: true }`
+         * @throws ErrorResponse if the request fails
+         */
+        function remove(collectionId: string): Promise<Deleted>;
+        /**
+         * Hand out new serial codes for a collection (admin only). Every call gives codes never given
+         * before, carrying on from the collection's own counter: it is not a list to read twice.
+         * @param collectionId - Identifier of the collection
+         * @param startIndex - Not used: the codes always carry on from the collection's own counter
+         * @param count - Number of serial codes to hand out (default: 10)
+         * @returns Promise resolving to the new codes, in order
+         * @throws ErrorResponse if the request fails
+         */
+        function listSerials(params: {
+            collectionId: string;
+            startIndex?: number;
+            count?: number;
+        }): Promise<string[]>;
+        /**
+         * Look up a serial number by code for a collection (admin only).
+         * @param collectionId - Identifier of the collection
+         * @param codeId - The serial number code to look up
+         * @returns Promise resolving to the code's place in the series (1 = the first code handed out), or
+         *   null when it is not one of this collection's codes
+         * @throws ErrorResponse if the request fails
+         */
+        function getBySerial(codeId: string, params: {
+            collectionId: string;
+        }): Promise<number | null>;
+        /**
+         * Assign a value to a serial number for a collection (admin only).
+         * @param collectionId - Identifier of the collection
+         * @param codeId - The serial number code to assign
+         * @param value - What the code points at: a product id, or `{ productId, proofId? }` for one item
+         * @returns Promise resolving to true when saved, or null when it is not one of this collection's codes
+         * @throws ErrorResponse if the request fails
+         */
+        function assignSN(codeId: string, params: {
+            collectionId: string;
+            value: SerialAssignment;
+        }): Promise<true | null>;
+        /**
+         * List the users with access to a collection, each with their access level (admin only). Access is
+         * stored in the collection's `roles` map (userId → level); this resolves each to name/email.
+         * A page at a time: page with `limit` (50 unless you say) and `cursor`.
+         * GET /admin/collection/:collectionId/getUsers
+         * @param collectionId - Identifier of the collection
+         * @param options - `limit` and `cursor`
+         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the collection's users
+         *
+         * @example
+         * ```typescript
+         * let page = await collections.admin.listUsers({ collectionId: 'coll_123', limit: 50 })
+         * page.items.forEach(u => console.log(u.email, u.access))
+         * while (page.nextCursor) page = await collections.admin.listUsers({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        function listUsers(params: {
+            collectionId: string;
+        } & ListOptions): Promise<ListResult<CollectionUser>>;
+        /**
+         * Grant, change, or remove a user's access level on a collection (admin only). Pass `null` or
+         * `'None'` to remove access. The server enforces privilege-escalation rules — you cannot grant an
+         * access level above your own, nor change a user whose level is above yours.
+         * POST /admin/collection/:collectionId/updateUserAccess
+         * @param collectionId - Identifier of the collection
+         * @param userId - The user (auth uid) whose access to change
+         * @param access - The new access level, or `null` to remove access
+         */
+        function setUserAccess(userId: string, params: {
+            collectionId: string;
+            access: CollectionAccessLevel | null;
+        }): Promise<void>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

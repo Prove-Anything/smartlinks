@@ -1,5 +1,9 @@
 import type { ListResult } from '../types/list.js';
 import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentRecord, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentMethodsResult, PaymentMethodChoices, PaymentMethodsChangeResult, PaymentSetupRequest, PaymentSetupRequestInput } from '../types/payments.js';
+/**
+ * Taking money on the business's one connected payment account: in-page payments for apps, and the account's
+ * set-up and status for admin screens.
+ */
 export declare namespace payments {
     /**
      * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
@@ -32,6 +36,10 @@ export declare namespace payments {
     function createIntent(params: {
         collectionId: string;
     } & PaymentIntentInput): Promise<PaymentIntentResult>;
+    /**
+     * The business's payments account: its status, connecting and disconnecting it, and the payments taken
+     * (admin only).
+     */
     namespace admin {
         /**
          * The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see

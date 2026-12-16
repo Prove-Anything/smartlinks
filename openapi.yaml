@@ -36,18 +36,14 @@ tags:
     description: Voice interaction endpoints.
   - name: userAppData
     description: Per-user application data storage.
-  - name: cases
-    description: Support/workflow cases.
+  - name: admin
+    description: admin API
   - name: threads
     description: Message threads within cases.
   - name: records
     description: Application record objects.
   - name: assets
     description: assets API
-  - name: admin
-    description: admin API
-  - name: management
-    description: management API
   - name: attestation
     description: Single attestation operations.
   - name: attestations
@@ -56,20 +52,10 @@ tags:
     description: Authentication and token management.
   - name: authKit
     description: AuthKit hosted authentication flows.
-  - name: badges
-    description: badges API
   - name: batches
     description: batches API
   - name: bookings
     description: bookings API
-  - name: slots
-    description: slots API
-  - name: blocks
-    description: blocks API
-  - name: broadcasts
-    description: Broadcast messaging campaigns.
-  - name: ranges
-    description: ranges API
   - name: collections
     description: collections API
   - name: comms
@@ -78,28 +64,14 @@ tags:
     description: contacts API
   - name: containers
     description: Container and item tracking.
-  - name: conversations
-    description: conversations API
-  - name: crates
-    description: crates API
   - name: devices
     description: devices API
   - name: dpp
     description: dpp API
   - name: facets
     description: Product facet querying and aggregation.
-  - name: forms
-    description: forms API
-  - name: integrations
-    description: Third-party integration flows and imports.
   - name: interactions
     description: Interaction events and types.
-  - name: jobs
-    description: Background job scheduling and status.
-  - name: journeys
-    description: Customer journey definitions.
-  - name: journeysAnalytics
-    description: Journey analytics and reporting.
   - name: locations
     description: locations API
   - name: lots
@@ -108,14 +80,6 @@ tags:
     description: Loyalty programs and points.
   - name: nfc
     description: NFC tag encoding and lookup.
-  - name: orders
-    description: orders API
-  - name: items
-    description: items API
-  - name: partners
-    description: partners API
-  - name: places
-    description: places API
   - name: products
     description: Product collections and bulk operations.
   - name: proofs
@@ -124,14 +88,6 @@ tags:
     description: QR code generation and resolution.
   - name: realtime
     description: Realtime channels and subscriptions.
-  - name: research
-    description: Product research service.
-  - name: secrets
-    description: secrets API
-  - name: segments
-    description: Contact segmentation rules.
-  - name: shortLinks
-    description: shortLinks API
   - name: tags
     description: Tagging and tag analytics.
   - name: templates
@@ -148,9 +104,9 @@ paths:
   /admin/auth/requestJWT:
     post:
       tags:
-        - auth
+        - admin
       summary: Requests an admin JWT for the current user and a specific collection Returns JWT if valid.
-      operationId: auth_requestAdminJWT
+      operationId: admin_requestAdminJWT
       security:
         - bearerAuth: []
       responses:
@@ -176,9 +132,9 @@ paths:
   /admin/collection:
     post:
       tags:
-        - collections
+        - admin
       summary: Create a new collection (admin only).
-      operationId: collections_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       responses:
@@ -348,9 +304,9 @@ paths:
   /admin/collection/asset/replace:
     post:
       tags:
-        - assets
+        - admin
       summary: Replace the file of an existing asset.
-      operationId: assets_replaceFile
+      operationId: admin_replaceFile
       security:
         - bearerAuth: []
       responses:
@@ -443,9 +399,9 @@ paths:
   /admin/collection/product/batch/{batchId}:
     get:
       tags:
-        - batches
+        - admin
       summary: Get a single batch by ID for a collection and product (admin only).
-      operationId: batches_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -469,9 +425,9 @@ paths:
           description: Not found
     put:
       tags:
-        - batches
+        - admin
       summary: Update a batch for a collection and product (admin only).
-      operationId: batches_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -501,9 +457,9 @@ paths:
               $ref: "#/components/schemas/BatchUpdateRequest"
     delete:
       tags:
-        - batches
+        - admin
       summary: Delete a batch for a collection and product (admin only).
-      operationId: batches_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -528,9 +484,9 @@ paths:
   /admin/collection/product/variant/{variantId}:
     get:
       tags:
-        - variants
+        - admin
       summary: Get a single variant by ID for a collection and product (admin only).
-      operationId: variants_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -554,9 +510,9 @@ paths:
           description: Not found
     put:
       tags:
-        - variants
+        - admin
       summary: Update a variant for a collection and product (admin only).
-      operationId: variants_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -586,9 +542,9 @@ paths:
               $ref: "#/components/schemas/VariantUpdateRequest"
     delete:
       tags:
-        - variants
+        - admin
       summary: Delete a variant for a collection and product (admin only).
-      operationId: variants_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -613,9 +569,9 @@ paths:
   /admin/collection/product/{productId}/batch:
     get:
       tags:
-        - batches
+        - admin
       summary: "List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: batches_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -640,9 +596,9 @@ paths:
           description: Not found
     post:
       tags:
-        - batches
+        - admin
       summary: Create a new batch for a collection and product (admin only).
-      operationId: batches_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -673,9 +629,9 @@ paths:
   /admin/collection/product/{productId}/variant:
     get:
       tags:
-        - variants
+        - admin
       summary: "List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: variants_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -700,9 +656,9 @@ paths:
           description: Not found
     post:
       tags:
-        - variants
+        - admin
       summary: Create a new variant for a collection and product (admin only).
-      operationId: variants_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -733,9 +689,9 @@ paths:
   /admin/collection/{collectionId}:
     put:
       tags:
-        - collections
+        - admin
       summary: Update a collection (admin only).
-      operationId: collections_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -765,9 +721,9 @@ paths:
               $ref: "#/components/schemas/CollectionUpdateRequest"
     delete:
       tags:
-        - collections
+        - admin
       summary: Delete a collection (admin only).
-      operationId: collections_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -1544,9 +1500,9 @@ paths:
   /admin/collection/{collectionId}/asset/{assetId}/asset-url:
     post:
       tags:
-        - assets
+        - admin
       summary: "Give an existing asset its own address (`assetUrl`)."
-      operationId: assets_ensureAssetUrl
+      operationId: admin_ensureAssetUrl
       security:
         - bearerAuth: []
       parameters:
@@ -1667,9 +1623,9 @@ paths:
   /admin/collection/{collectionId}/assignSN/{codeId}:
     post:
       tags:
-        - collections
+        - admin
       summary: Assign a value to a serial number for a collection (admin only).
-      operationId: collections_assignSN
+      operationId: admin_assignSN
       security:
         - bearerAuth: []
       parameters:
@@ -1707,9 +1663,9 @@ paths:
   /admin/collection/{collectionId}/async/jobs:
     post:
       tags:
-        - jobs
+        - admin
       summary: Start a background job for a collection.
-      operationId: jobs_enqueue
+      operationId: admin_enqueue
       security:
         - bearerAuth: []
       parameters:
@@ -1740,9 +1696,9 @@ paths:
   /admin/collection/{collectionId}/async/jobs/{jobId}:
     get:
       tags:
-        - jobs
+        - admin
       summary: How a job you started is getting on (may answer 404 once it has finished and been cleared away).
-      operationId: jobs_status
+      operationId: admin_status
       security:
         - bearerAuth: []
       parameters:
@@ -1772,9 +1728,9 @@ paths:
   /admin/collection/{collectionId}/attestations:
     get:
       tags:
-        - attestations
-      summary: attestations.list
-      operationId: attestations_list
+        - admin
+      summary: admin.list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -1798,9 +1754,9 @@ paths:
           description: Not found
     post:
       tags:
-        - attestations
+        - admin
       summary: Create a single attestation (admin).
-      operationId: attestations_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -1831,9 +1787,9 @@ paths:
   /admin/collection/{collectionId}/attestations/latest:
     get:
       tags:
-        - attestations
+        - admin
       summary: "Latest snapshot — one record per `attestationType` (admin)."
-      operationId: attestations_latest
+      operationId: admin_latest
       security:
         - bearerAuth: []
       parameters:
@@ -1858,9 +1814,9 @@ paths:
   /admin/collection/{collectionId}/attestations/summary:
     get:
       tags:
-        - attestations
+        - admin
       summary: Time-series summary of attestations (admin).
-      operationId: attestations_summary
+      operationId: admin_summary
       security:
         - bearerAuth: []
       parameters:
@@ -1885,9 +1841,9 @@ paths:
   /admin/collection/{collectionId}/attestations/tree-latest:
     get:
       tags:
-        - attestations
+        - admin
       summary: Tree latest snapshot — most-recent record per type across a container subtree (admin).
-      operationId: attestations_treeLatest
+      operationId: admin_treeLatest
       security:
         - bearerAuth: []
       parameters:
@@ -1912,9 +1868,9 @@ paths:
   /admin/collection/{collectionId}/attestations/tree-summary:
     get:
       tags:
-        - attestations
-      summary: Tree time-series summary — aggregates across an entire container subtree (admin).
-      operationId: attestations_treeSummary
+        - admin
+      summary: admin.treeSummary
+      operationId: admin_treeSummary
       security:
         - bearerAuth: []
       parameters:
@@ -1939,9 +1895,9 @@ paths:
   /admin/collection/{collectionId}/attestations/verify:
     get:
       tags:
-        - attestations
+        - admin
       summary: "Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin)."
-      operationId: attestations_verify
+      operationId: admin_verify
       security:
         - bearerAuth: []
       parameters:
@@ -1966,9 +1922,9 @@ paths:
   /admin/collection/{collectionId}/authKit:
     get:
       tags:
-        - authKit
+        - admin
       summary: "List a collection's AuthKit configs (admin), a page at a time."
-      operationId: authKit_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -1993,9 +1949,9 @@ paths:
           description: Not found
     post:
       tags:
-        - authKit
+        - admin
       summary: Create an AuthKit client config (admin).
-      operationId: authKit_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -2026,9 +1982,9 @@ paths:
   /admin/collection/{collectionId}/authKit/schema:
     get:
       tags:
-        - authKit
+        - admin
       summary: "Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words."
-      operationId: authKit_schema
+      operationId: admin_schema
       security:
         - bearerAuth: []
       parameters:
@@ -2053,9 +2009,9 @@ paths:
   /admin/collection/{collectionId}/authKit/setup:
     post:
       tags:
-        - authKit
+        - admin
       summary: "Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first settings patch."
-      operationId: authKit_setup
+      operationId: admin_setup
       security:
         - bearerAuth: []
       parameters:
@@ -2086,9 +2042,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}:
     get:
       tags:
-        - authKit
+        - admin
       summary: "Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth)."
-      operationId: authKit_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -2117,9 +2073,9 @@ paths:
           description: Not found
     put:
       tags:
-        - authKit
+        - admin
       summary: Update an AuthKit client config (admin).
-      operationId: authKit_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -2154,9 +2110,9 @@ paths:
               $ref: "#/components/schemas/AuthKitConfigInput"
     delete:
       tags:
-        - authKit
-      summary: authKit.remove
-      operationId: authKit_remove
+        - admin
+      summary: Delete a sign-in kit from a collection (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -2186,9 +2142,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/emails/{kind}/preview:
     post:
       tags:
-        - authKit
+        - admin
       summary: "An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored)."
-      operationId: authKit_previewEmail
+      operationId: admin_previewEmail
       security:
         - bearerAuth: []
       parameters:
@@ -2230,9 +2186,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/identity:
     post:
       tags:
-        - authKit
+        - admin
       summary: "Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites."
-      operationId: authKit_setIdentity
+      operationId: admin_setIdentity
       security:
         - bearerAuth: []
       parameters:
@@ -2269,9 +2225,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/invite:
     post:
       tags:
-        - authKit
+        - admin
       summary: Invite someone to be a member of a site with its own logins (admin).
-      operationId: authKit_invite
+      operationId: admin_invite
       security:
         - bearerAuth: []
       parameters:
@@ -2307,9 +2263,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/redirect-domains:
     get:
       tags:
-        - authKit
+        - admin
       summary: "Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the caller's other collections it could also allow (offered only to an Owner of both)."
-      operationId: authKit_redirectDomains
+      operationId: admin_redirectDomains
       security:
         - bearerAuth: []
       parameters:
@@ -2339,9 +2295,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/secrets/{name}:
     delete:
       tags:
-        - authKit
+        - admin
       summary: "Remove a secret (that provider then uses SmartLinks' own app)."
-      operationId: authKit_removeSecret
+      operationId: admin_removeSecret
       security:
         - bearerAuth: []
       parameters:
@@ -2376,9 +2332,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/secrets/{name}/link:
     post:
       tags:
-        - authKit
+        - admin
       summary: A one-time SmartLinks page where the PERSON types a secret (e.g.
-      operationId: authKit_secretEntryLink
+      operationId: admin_secretEntryLink
       security:
         - bearerAuth: []
       parameters:
@@ -2420,9 +2376,9 @@ paths:
   /admin/collection/{collectionId}/authKit/{authKitId}/settings:
     get:
       tags:
-        - authKit
+        - admin
       summary: "What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks."
-      operationId: authKit_settings
+      operationId: admin_settings
       security:
         - bearerAuth: []
       parameters:
@@ -2452,9 +2408,9 @@ paths:
   /admin/collection/{collectionId}/batch:
     get:
       tags:
-        - batches
-      summary: batches.searchInCollection
-      operationId: batches_searchInCollection
+        - admin
+      summary: admin.searchInCollection
+      operationId: admin_searchInCollection
       security:
         - bearerAuth: []
       parameters:
@@ -2480,9 +2436,9 @@ paths:
   /admin/collection/{collectionId}/batch/{batchId}:
     get:
       tags:
-        - batches
+        - admin
       summary: Find a specific batch by ID across all products in a collection.
-      operationId: batches_resolve
+      operationId: admin_resolve
       security:
         - bearerAuth: []
       parameters:
@@ -2512,9 +2468,9 @@ paths:
   /admin/collection/{collectionId}/batch/{batchId}/tags:
     get:
       tags:
-        - batches
-      summary: batches.listTags
-      operationId: batches_listTags
+        - admin
+      summary: admin.listTags
+      operationId: admin_listTags
       security:
         - bearerAuth: []
       parameters:
@@ -2555,9 +2511,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts:
     get:
       tags:
-        - broadcasts
+        - admin
       summary: "The collection's broadcasts, a page at a time."
-      operationId: broadcasts_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -2587,9 +2543,9 @@ paths:
           description: Not found
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.create
-      operationId: broadcasts_create
+        - admin
+      summary: "Create a broadcast: a message to send to many contacts (admin only)."
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -2620,9 +2576,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/append:
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.append
-      operationId: broadcasts_append
+        - admin
+      summary: Record one broadcast event (admin only).
+      operationId: admin_append
       security:
         - bearerAuth: []
       parameters:
@@ -2653,9 +2609,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/append/bulk:
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.appendBulk
-      operationId: broadcasts_appendBulk
+        - admin
+      summary: Record many broadcast events in one call (admin only).
+      operationId: admin_appendBulk
       security:
         - bearerAuth: []
       parameters:
@@ -2686,9 +2642,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/{id}:
     get:
       tags:
-        - broadcasts
-      summary: broadcasts.get
-      operationId: broadcasts_get
+        - admin
+      summary: One broadcast by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -2717,9 +2673,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - broadcasts
-      summary: broadcasts.update
-      operationId: broadcasts_update
+        - admin
+      summary: "Change a broadcast: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -2754,9 +2710,9 @@ paths:
               $ref: "#/components/schemas/BroadcastRecord"
     delete:
       tags:
-        - broadcasts
-      summary: broadcasts.remove
-      operationId: broadcasts_remove
+        - admin
+      summary: Delete a broadcast (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -2786,9 +2742,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/{id}/preview:
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.preview
-      operationId: broadcasts_preview
+        - admin
+      summary: Render a broadcast as one recipient would get it, without sending (admin only).
+      operationId: admin_preview
       security:
         - bearerAuth: []
       parameters:
@@ -2824,9 +2780,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/{id}/recipients:
     get:
       tags:
-        - broadcasts
+        - admin
       summary: The contacts a broadcast goes to (its segment), a page at a time.
-      operationId: broadcasts_recipients
+      operationId: admin_recipients
       security:
         - bearerAuth: []
       parameters:
@@ -2866,9 +2822,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/{id}/send/manual:
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.sendManual
-      operationId: broadcasts_sendManual
+        - admin
+      summary: "Send a broadcast in this request instead of queueing it, a slice of its recipients at a time (`limit`, `offset`); `dryRun` sends nothing (admin only)."
+      operationId: admin_sendManual
       security:
         - bearerAuth: []
       parameters:
@@ -2904,9 +2860,9 @@ paths:
   /admin/collection/{collectionId}/broadcasts/{id}/send/test:
     post:
       tags:
-        - broadcasts
-      summary: broadcasts.sendTest
-      operationId: broadcasts_sendTest
+        - admin
+      summary: Send a broadcast to a test address only (admin only).
+      operationId: admin_sendTest
       security:
         - bearerAuth: []
       parameters:
@@ -2942,9 +2898,9 @@ paths:
   /admin/collection/{collectionId}/comm.settings:
     get:
       tags:
-        - comms
+        - admin
       summary: "Admin: Get current comms settings for a collection."
-      operationId: comms_getSettings
+      operationId: admin_getSettings
       security:
         - bearerAuth: []
       parameters:
@@ -2974,9 +2930,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - comms
+        - admin
       summary: "Admin: Patch comms settings for a collection."
-      operationId: comms_updateSettings
+      operationId: admin_updateSettings
       security:
         - bearerAuth: []
       parameters:
@@ -3008,9 +2964,9 @@ paths:
   /admin/collection/{collectionId}/comm/log:
     post:
       tags:
-        - comms
+        - admin
       summary: "Logging: Append a single communication event."
-      operationId: comms_logCommunicationEvent
+      operationId: admin_logCommunicationEvent
       security:
         - bearerAuth: []
       parameters:
@@ -3041,9 +2997,9 @@ paths:
   /admin/collection/{collectionId}/comm/log/bulk:
     post:
       tags:
-        - comms
+        - admin
       summary: "Logging: Append many communication events for a list of IDs."
-      operationId: comms_logBulkCommunicationEvents
+      operationId: admin_logBulkCommunicationEvents
       security:
         - bearerAuth: []
       parameters:
@@ -3074,9 +3030,9 @@ paths:
   /admin/collection/{collectionId}/comm/query/by-user:
     post:
       tags:
-        - comms
+        - admin
       summary: "Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body)."
-      operationId: comms_listByUser
+      operationId: admin_listByUser
       security:
         - bearerAuth: []
       parameters:
@@ -3108,9 +3064,9 @@ paths:
   /admin/collection/{collectionId}/comm/query/recipient-ids:
     post:
       tags:
-        - comms
+        - admin
       summary: "Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body)."
-      operationId: comms_listRecipientIds
+      operationId: admin_listRecipientIds
       security:
         - bearerAuth: []
       parameters:
@@ -3142,9 +3098,9 @@ paths:
   /admin/collection/{collectionId}/comm/query/recipients/with-interaction:
     post:
       tags:
-        - comms
+        - admin
       summary: "Analytics: the recipients of a broadcast or journey who then did an interaction."
-      operationId: comms_listRecipientsWithInteraction
+      operationId: admin_listRecipientsWithInteraction
       security:
         - bearerAuth: []
       parameters:
@@ -3176,9 +3132,9 @@ paths:
   /admin/collection/{collectionId}/comm/query/recipients/without-interaction:
     post:
       tags:
-        - comms
+        - admin
       summary: "Analytics: the recipients of a broadcast or journey who did NOT then do an interaction."
-      operationId: comms_listRecipientsWithoutInteraction
+      operationId: admin_listRecipientsWithoutInteraction
       security:
         - bearerAuth: []
       parameters:
@@ -3210,9 +3166,9 @@ paths:
   /admin/collection/{collectionId}/contacts:
     get:
       tags:
-        - contacts
+        - admin
       summary: "The collection's contacts, a page at a time (admin only)."
-      operationId: contacts_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -3237,9 +3193,9 @@ paths:
           description: Not found
     post:
       tags:
-        - contacts
-      summary: contacts.create
-      operationId: contacts_create
+        - admin
+      summary: Create a contact (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -3270,9 +3226,9 @@ paths:
   /admin/collection/{collectionId}/contacts/duplicates:
     get:
       tags:
-        - contacts
-      summary: contacts.listDuplicates
-      operationId: contacts_listDuplicates
+        - admin
+      summary: admin.listDuplicates
+      operationId: admin_listDuplicates
       security:
         - bearerAuth: []
       parameters:
@@ -3297,9 +3253,9 @@ paths:
   /admin/collection/{collectionId}/contacts/link-login:
     post:
       tags:
-        - contacts
+        - admin
       summary: "Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone."
-      operationId: contacts_linkLogin
+      operationId: admin_linkLogin
       security:
         - bearerAuth: []
       parameters:
@@ -3331,9 +3287,9 @@ paths:
   /admin/collection/{collectionId}/contacts/lookup:
     get:
       tags:
-        - contacts
-      summary: contacts.resolve
-      operationId: contacts_resolve
+        - admin
+      summary: The contact with exactly this email; or, when no email is given, with this phone (admin only).
+      operationId: admin_resolve
       security:
         - bearerAuth: []
       parameters:
@@ -3368,9 +3324,9 @@ paths:
   /admin/collection/{collectionId}/contacts/query:
     get:
       tags:
-        - contacts
+        - admin
       summary: "What a contacts query can use: its fields and what each can filter, sort, group or total."
-      operationId: contacts_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -3394,9 +3350,9 @@ paths:
           description: Not found
     post:
       tags:
-        - contacts
+        - admin
       summary: "The standard query on contacts (admin only): filter, sort, page, count and total in one call."
-      operationId: contacts_query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -3427,9 +3383,9 @@ paths:
   /admin/collection/{collectionId}/contacts/search:
     get:
       tags:
-        - contacts
+        - admin
       summary: "Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields."
-      operationId: contacts_search
+      operationId: admin_search
       security:
         - bearerAuth: []
       parameters:
@@ -3455,9 +3411,9 @@ paths:
   /admin/collection/{collectionId}/contacts/upsert:
     post:
       tags:
-        - contacts
-      summary: contacts.upsert
-      operationId: contacts_upsert
+        - admin
+      summary: Find the contact with this email (or, failing that, this phone), or create one from what is given (admin only).
+      operationId: admin_upsert
       security:
         - bearerAuth: []
       parameters:
@@ -3488,9 +3444,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{contactId}:
     get:
       tags:
-        - contacts
-      summary: contacts.get
-      operationId: contacts_get
+        - admin
+      summary: One contact by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -3524,9 +3480,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - contacts
-      summary: contacts.update
-      operationId: contacts_update
+        - admin
+      summary: "Change a contact: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -3561,9 +3517,9 @@ paths:
               $ref: "#/components/schemas/ContactUpdateRequest"
     delete:
       tags:
-        - contacts
-      summary: contacts.remove
-      operationId: contacts_remove
+        - admin
+      summary: Delete a contact (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -3593,9 +3549,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{contactId}/erase:
     post:
       tags:
-        - contacts
-      summary: contacts.erase
-      operationId: contacts_erase
+        - admin
+      summary: "Erase a contact's personal details for good, as a data-protection request requires (admin only)."
+      operationId: admin_erase
       security:
         - bearerAuth: []
       parameters:
@@ -3632,9 +3588,9 @@ paths:
   /admin/collection/{collectionId}/contacts/{keepContactId}/merge:
     post:
       tags:
-        - contacts
+        - admin
       summary: "Admin: fold contact `fromContactId` INTO contact `keepContactId`."
-      operationId: contacts_merge
+      operationId: admin_merge
       security:
         - bearerAuth: []
       parameters:
@@ -3671,9 +3627,9 @@ paths:
   /admin/collection/{collectionId}/containers:
     get:
       tags:
-        - containers
-      summary: List containers (admin), a page at a time.
-      operationId: containers_list
+        - admin
+      summary: admin.list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -3698,9 +3654,9 @@ paths:
           description: Not found
     post:
       tags:
-        - containers
+        - admin
       summary: Create a new container (admin).
-      operationId: containers_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -3731,9 +3687,9 @@ paths:
   /admin/collection/{collectionId}/containers/find-for-item:
     get:
       tags:
-        - containers
+        - admin
       summary: Reverse lookup — find all containers currently holding a specific item (admin).
-      operationId: containers_listForItem
+      operationId: admin_listForItem
       security:
         - bearerAuth: []
       parameters:
@@ -3758,9 +3714,9 @@ paths:
   /admin/collection/{collectionId}/containers/{containerId}:
     get:
       tags:
-        - containers
+        - admin
       summary: Get a single container by ID (admin).
-      operationId: containers_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -3789,9 +3745,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - containers
+        - admin
       summary: Partially update a container (admin).
-      operationId: containers_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -3826,9 +3782,9 @@ paths:
               $ref: "#/components/schemas/UpdateContainerInput"
     delete:
       tags:
-        - containers
+        - admin
       summary: Soft-delete a container (admin).
-      operationId: containers_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -3858,9 +3814,9 @@ paths:
   /admin/collection/{collectionId}/containers/{containerId}/items:
     get:
       tags:
-        - containers
+        - admin
       summary: List items currently (or historically) inside a container (admin).
-      operationId: containers_listItems
+      operationId: admin_listItems
       security:
         - bearerAuth: []
       parameters:
@@ -3890,9 +3846,9 @@ paths:
           description: Not found
     post:
       tags:
-        - containers
+        - admin
       summary: Add one or more items to a container (admin).
-      operationId: containers_addItems
+      operationId: admin_addItems
       security:
         - bearerAuth: []
       parameters:
@@ -3928,9 +3884,9 @@ paths:
   /admin/collection/{collectionId}/conversations/query:
     get:
       tags:
-        - conversations
+        - admin
       summary: "What a conversations query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: conversations_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -3954,9 +3910,9 @@ paths:
           description: Not found
     post:
       tags:
-        - conversations
-      summary: conversations.query
-      operationId: conversations_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -3987,9 +3943,9 @@ paths:
   /admin/collection/{collectionId}/crate:
     get:
       tags:
-        - crates
-      summary: List crates for a collection, a page at a time.
-      operationId: crates_list
+        - admin
+      summary: admin.list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -4014,9 +3970,9 @@ paths:
           description: Not found
     post:
       tags:
-        - crates
+        - admin
       summary: Create a new crate for a collection (admin only).
-      operationId: crates_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -4047,9 +4003,9 @@ paths:
   /admin/collection/{collectionId}/crate/{crateId}:
     get:
       tags:
-        - crates
+        - admin
       summary: Get a single crate by ID for a collection (admin only).
-      operationId: crates_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -4078,9 +4034,9 @@ paths:
           description: Not found
     put:
       tags:
-        - crates
+        - admin
       summary: Update a crate for a collection (admin only).
-      operationId: crates_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -4115,9 +4071,9 @@ paths:
               $ref: "#/components/schemas/UpdateCrateRequest"
     delete:
       tags:
-        - crates
+        - admin
       summary: Delete a crate for a collection (admin only).
-      operationId: crates_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -4147,9 +4103,9 @@ paths:
   /admin/collection/{collectionId}/domain:
     get:
       tags:
-        - collections
+        - admin
       summary: "Get the certificate status of the collection's own domain (admin only)."
-      operationId: collections_getDomainStatus
+      operationId: admin_getDomainStatus
       security:
         - bearerAuth: []
       parameters:
@@ -4173,9 +4129,9 @@ paths:
           description: Not found
     post:
       tags:
-        - collections
+        - admin
       summary: "Connect one of the collection's own domains and start its certificate (admin only)."
-      operationId: collections_registerDomain
+      operationId: admin_registerDomain
       security:
         - bearerAuth: []
       parameters:
@@ -4207,9 +4163,9 @@ paths:
   /admin/collection/{collectionId}/facets:
     get:
       tags:
-        - facets
+        - admin
       summary: "The collection's facets (admin)."
-      operationId: facets_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -4233,9 +4189,9 @@ paths:
           description: Not found
     post:
       tags:
-        - facets
-      summary: facets.create
-      operationId: facets_create
+        - admin
+      summary: Create a facet definition (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -4266,9 +4222,9 @@ paths:
   /admin/collection/{collectionId}/facets/namespaces:
     get:
       tags:
-        - facets
+        - admin
       summary: The facet namespaces in use (admin).
-      operationId: facets_namespaces
+      operationId: admin_namespaces
       security:
         - bearerAuth: []
       parameters:
@@ -4293,9 +4249,9 @@ paths:
   /admin/collection/{collectionId}/facets/query:
     post:
       tags:
-        - facets
+        - admin
       summary: "Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`."
-      operationId: facets_counts
+      operationId: admin_counts
       security:
         - bearerAuth: []
       parameters:
@@ -4326,9 +4282,9 @@ paths:
   /admin/collection/{collectionId}/facets/{facetKey}:
     get:
       tags:
-        - facets
-      summary: facets.get
-      operationId: facets_get
+        - admin
+      summary: One facet definition by its key, as the business sees it (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -4357,9 +4313,9 @@ paths:
           description: Not found
     put:
       tags:
-        - facets
-      summary: facets.update
-      operationId: facets_update
+        - admin
+      summary: Change a facet definition (admin only).
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -4394,9 +4350,9 @@ paths:
               $ref: "#/components/schemas/FacetDefinitionWriteInput"
     delete:
       tags:
-        - facets
-      summary: facets.remove
-      operationId: facets_remove
+        - admin
+      summary: Delete a facet definition (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -4426,9 +4382,9 @@ paths:
   /admin/collection/{collectionId}/facets/{facetKey}/values:
     get:
       tags:
-        - facets
+        - admin
       summary: One facet and its values (admin), a page at a time.
-      operationId: facets_listValues
+      operationId: admin_listValues
       security:
         - bearerAuth: []
       parameters:
@@ -4457,9 +4413,9 @@ paths:
           description: Not found
     post:
       tags:
-        - facets
-      summary: facets.createValue
-      operationId: facets_createValue
+        - admin
+      summary: Add a value to a facet (admin only).
+      operationId: admin_createValue
       security:
         - bearerAuth: []
       parameters:
@@ -4495,9 +4451,9 @@ paths:
   /admin/collection/{collectionId}/facets/{facetKey}/values/{valueKey}:
     get:
       tags:
-        - facets
-      summary: facets.getValue
-      operationId: facets_getValue
+        - admin
+      summary: One value of a facet, as the business sees it (admin only).
+      operationId: admin_getValue
       security:
         - bearerAuth: []
       parameters:
@@ -4531,9 +4487,9 @@ paths:
           description: Not found
     put:
       tags:
-        - facets
-      summary: facets.updateValue
-      operationId: facets_updateValue
+        - admin
+      summary: Change a value of a facet (admin only).
+      operationId: admin_updateValue
       security:
         - bearerAuth: []
       parameters:
@@ -4574,9 +4530,9 @@ paths:
   /admin/collection/{collectionId}/form/{formId}:
     delete:
       tags:
-        - forms
+        - admin
       summary: Delete a form for a collection (admin only).
-      operationId: forms_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -4606,9 +4562,9 @@ paths:
   /admin/collection/{collectionId}/getSN:
     get:
       tags:
-        - collections
+        - admin
       summary: Hand out new serial codes for a collection (admin only).
-      operationId: collections_listSerials
+      operationId: admin_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -4635,9 +4591,9 @@ paths:
   /admin/collection/{collectionId}/hub:
     post:
       tags:
-        - collections
+        - admin
       summary: Claim or rename the Hub subdomain for a collection (admin only).
-      operationId: collections_claimHub
+      operationId: admin_claimHub
       security:
         - bearerAuth: []
       parameters:
@@ -4669,9 +4625,9 @@ paths:
   /admin/collection/{collectionId}/hub/available:
     get:
       tags:
-        - collections
+        - admin
       summary: Check whether a Hub subdomain name is available to claim (admin only).
-      operationId: collections_checkHubAvailability
+      operationId: admin_checkHubAvailability
       security:
         - bearerAuth: []
       parameters:
@@ -4696,9 +4652,9 @@ paths:
   /admin/collection/{collectionId}/integrations/health:
     get:
       tags:
-        - integrations
+        - admin
       summary: "Every flow at a glance: paused?, running?, last 24h, backlog."
-      operationId: integrations_getHealth
+      operationId: admin_getHealth
       security:
         - bearerAuth: []
       parameters:
@@ -4723,9 +4679,9 @@ paths:
   /admin/collection/{collectionId}/integrations/lineage/product/{productId}:
     get:
       tags:
-        - integrations
+        - admin
       summary: "Where a product's data came from (the provider record, when it was fetched and imported, by which run, with the current mapping or an older one) and where it went (each outbound flow's last delivery)."
-      operationId: integrations_getProductLineage
+      operationId: admin_getProductLineage
       security:
         - bearerAuth: []
       parameters:
@@ -4755,9 +4711,9 @@ paths:
   /admin/collection/{collectionId}/interactions:
     get:
       tags:
-        - interactions
+        - admin
       summary: "List the collection's interaction types (admin), optionally only one app's."
-      operationId: interactions_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -4787,9 +4743,9 @@ paths:
           description: Not found
     post:
       tags:
-        - interactions
-      summary: interactions.create
-      operationId: interactions_create
+        - admin
+      summary: Create an interaction type (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -4820,9 +4776,9 @@ paths:
   /admin/collection/{collectionId}/interactions/aggregate:
     post:
       tags:
-        - interactions
+        - admin
       summary: "POST /admin/collection/:collectionId/interactions/aggregate Returns grouped numeric aggregates (sum, avg, min, max, count)."
-      operationId: interactions_aggregate
+      operationId: admin_aggregate
       security:
         - bearerAuth: []
       parameters:
@@ -4853,9 +4809,9 @@ paths:
   /admin/collection/{collectionId}/interactions/counts-by-outcome:
     post:
       tags:
-        - interactions
+        - admin
       summary: "POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }."
-      operationId: interactions_countsByOutcome
+      operationId: admin_countsByOutcome
       security:
         - bearerAuth: []
       parameters:
@@ -4888,9 +4844,9 @@ paths:
   /admin/collection/{collectionId}/interactions/query:
     post:
       tags:
-        - interactions
+        - admin
       summary: "POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body)."
-      operationId: interactions_listEvents
+      operationId: admin_listEvents
       security:
         - bearerAuth: []
       parameters:
@@ -4922,9 +4878,9 @@ paths:
   /admin/collection/{collectionId}/interactions/{id}:
     get:
       tags:
-        - interactions
-      summary: interactions.get
-      operationId: interactions_get
+        - admin
+      summary: One interaction type by id, as the business sees it (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -4953,9 +4909,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - interactions
-      summary: interactions.update
-      operationId: interactions_update
+        - admin
+      summary: "Change an interaction type: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -4990,9 +4946,9 @@ paths:
               $ref: "#/components/schemas/UpdateInteractionTypeBody"
     delete:
       tags:
-        - interactions
-      summary: interactions.remove
-      operationId: interactions_remove
+        - admin
+      summary: Delete an interaction type (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -5022,9 +4978,9 @@ paths:
   /admin/collection/{collectionId}/jobs:
     get:
       tags:
-        - jobs
+        - admin
       summary: List visible jobs for a collection, newest first.
-      operationId: jobs_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -5070,9 +5026,9 @@ paths:
   /admin/collection/{collectionId}/jobs/{jobId}:
     get:
       tags:
-        - jobs
+        - admin
       summary: "Get a single job GET /admin/collection/:collectionId/jobs/:jobId"
-      operationId: jobs_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -5102,9 +5058,9 @@ paths:
   /admin/collection/{collectionId}/journeys:
     get:
       tags:
-        - journeys
+        - admin
       summary: "List the collection's journeys (admin)."
-      operationId: journeys_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -5147,9 +5103,9 @@ paths:
           description: Not found
     post:
       tags:
-        - journeys
-      summary: journeys.create
-      operationId: journeys_create
+        - admin
+      summary: "Create a journey: a sequence of messages and steps a contact is taken through (admin only)."
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -5180,9 +5136,9 @@ paths:
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/funnel-report:
     post:
       tags:
-        - journeysAnalytics
+        - admin
       summary: "POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report Computes conversion, counts, and avg time across mapped steps in a period."
-      operationId: journeysAnalytics_funnelReport
+      operationId: admin_funnelReport
       security:
         - bearerAuth: []
       parameters:
@@ -5218,9 +5174,9 @@ paths:
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/stats:
     post:
       tags:
-        - journeysAnalytics
+        - admin
       summary: "POST /admin/collection/:collectionId/journeys.analytics/:journeyId/stats Computes journey stats over a time window; outcome defaults to 'success'."
-      operationId: journeysAnalytics_stats
+      operationId: admin_stats
       security:
         - bearerAuth: []
       parameters:
@@ -5256,9 +5212,9 @@ paths:
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/steps/{stepId}/recipients:
     post:
       tags:
-        - journeysAnalytics
+        - admin
       summary: "POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the body)."
-      operationId: journeysAnalytics_recipients
+      operationId: admin_recipients
       security:
         - bearerAuth: []
       parameters:
@@ -5300,9 +5256,9 @@ paths:
   /admin/collection/{collectionId}/journeys/{id}:
     get:
       tags:
-        - journeys
-      summary: journeys.get
-      operationId: journeys_get
+        - admin
+      summary: One journey by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -5331,9 +5287,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - journeys
-      summary: journeys.update
-      operationId: journeys_update
+        - admin
+      summary: "Change a journey: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -5368,9 +5324,9 @@ paths:
               $ref: "#/components/schemas/UpdateJourneyBody"
     delete:
       tags:
-        - journeys
-      summary: journeys.remove
-      operationId: journeys_remove
+        - admin
+      summary: Delete a journey (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -5400,9 +5356,9 @@ paths:
   /admin/collection/{collectionId}/location:
     post:
       tags:
-        - locations
+        - admin
       summary: "Admin: Create a collection-scoped location POST /admin/collection/:collectionId/location"
-      operationId: locations_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -5433,9 +5389,9 @@ paths:
   /admin/collection/{collectionId}/location/search:
     get:
       tags:
-        - locations
+        - admin
       summary: "Admin: Search locations to pick during setup (combines collection + global)."
-      operationId: locations_search
+      operationId: admin_search
       security:
         - bearerAuth: []
       parameters:
@@ -5495,9 +5451,9 @@ paths:
   /admin/collection/{collectionId}/lookupSN/{codeId}:
     get:
       tags:
-        - collections
+        - admin
       summary: Look up a serial number by code for a collection (admin only).
-      operationId: collections_getBySerial
+      operationId: admin_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -5524,222 +5480,12 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/{collectionId}/lots/by-number/{lotNumber}:
-    get:
-      tags:
-        - lots
-      summary: Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
-      operationId: lots_getByNumber
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotNumber
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Lot"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/lots/{lotId}:
-    get:
-      tags:
-        - lots
-      summary: Get the full lot record.
-      operationId: lots_get
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Lot"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    put:
-      tags:
-        - lots
-      summary: Update a lot.
-      operationId: lots_update
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Lot"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LotUpdateInput"
-    delete:
-      tags:
-        - lots
-      summary: "Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse."
-      operationId: lots_remove
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Deleted"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /admin/collection/{collectionId}/lots/{lotId}/resolve:
-    post:
-      tags:
-        - lots
-      summary: Re-resolve members from the current selector; returns the lot + a member diff.
-      operationId: lots_resolve
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ResolveLotResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /admin/collection/{collectionId}/lots/{lotId}/restore:
-    post:
-      tags:
-        - lots
-      summary: Restore a soft-deleted lot.
-      operationId: lots_restore
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: lotId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Lot"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /admin/collection/{collectionId}/loyaltyScheme:
     post:
       tags:
-        - loyalty
-      summary: loyalty.create
-      operationId: loyalty_create
+        - admin
+      summary: Create a loyalty scheme (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -5770,9 +5516,9 @@ paths:
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}:
     get:
       tags:
-        - loyalty
-      summary: loyalty.get
-      operationId: loyalty_get
+        - admin
+      summary: One loyalty scheme by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -5801,9 +5547,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - loyalty
-      summary: loyalty.update
-      operationId: loyalty_update
+        - admin
+      summary: "Change a loyalty scheme: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -5838,9 +5584,9 @@ paths:
               $ref: "#/components/schemas/UpdateLoyaltySchemeBody"
     delete:
       tags:
-        - loyalty
-      summary: loyalty.remove
-      operationId: loyalty_remove
+        - admin
+      summary: Delete a loyalty scheme (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -5870,9 +5616,9 @@ paths:
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}/earningRule:
     post:
       tags:
-        - loyalty
-      summary: loyalty.createEarningRule
-      operationId: loyalty_createEarningRule
+        - admin
+      summary: Add an earning rule to a scheme (admin only).
+      operationId: admin_createEarningRule
       security:
         - bearerAuth: []
       parameters:
@@ -5908,9 +5654,9 @@ paths:
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}/earningRule/{ruleId}:
     get:
       tags:
-        - loyalty
-      summary: loyalty.getEarningRule
-      operationId: loyalty_getEarningRule
+        - admin
+      summary: "One of a scheme's earning rules (admin only)."
+      operationId: admin_getEarningRule
       security:
         - bearerAuth: []
       parameters:
@@ -5944,9 +5690,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - loyalty
-      summary: loyalty.updateEarningRule
-      operationId: loyalty_updateEarningRule
+        - admin
+      summary: "Change an earning rule: only the fields given (admin only)."
+      operationId: admin_updateEarningRule
       security:
         - bearerAuth: []
       parameters:
@@ -5986,9 +5732,9 @@ paths:
               $ref: "#/components/schemas/UpdateLoyaltyEarningRuleBody"
     delete:
       tags:
-        - loyalty
-      summary: loyalty.removeEarningRule
-      operationId: loyalty_removeEarningRule
+        - admin
+      summary: Delete an earning rule (admin only).
+      operationId: admin_removeEarningRule
       security:
         - bearerAuth: []
       parameters:
@@ -6023,9 +5769,9 @@ paths:
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}/member/{contactId}:
     get:
       tags:
-        - loyalty
-      summary: loyalty.getMember
-      operationId: loyalty_getMember
+        - admin
+      summary: "One contact's membership of a scheme, with their balance (admin only)."
+      operationId: admin_getMember
       security:
         - bearerAuth: []
       parameters:
@@ -6060,9 +5806,9 @@ paths:
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}/member/{contactId}/transaction:
     post:
       tags:
-        - loyalty
+        - admin
       summary: Manually award or deduct points for a contact.
-      operationId: loyalty_recordTransaction
+      operationId: admin_recordTransaction
       security:
         - bearerAuth: []
       parameters:
@@ -6103,9 +5849,9 @@ paths:
   /admin/collection/{collectionId}/orders:
     get:
       tags:
-        - orders
-      summary: orders.list
-      operationId: orders_list
+        - admin
+      summary: admin.list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -6130,9 +5876,9 @@ paths:
           description: Not found
     post:
       tags:
-        - orders
+        - admin
       summary: Create a new order with items.
-      operationId: orders_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -6163,9 +5909,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/bulk:
     post:
       tags:
-        - items
+        - admin
       summary: Get analytics summary for multiple orders at once.
-      operationId: items_getBulkAnalytics
+      operationId: admin_getBulkAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6196,9 +5942,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/summary:
     post:
       tags:
-        - items
-      summary: Get collection-wide analytics summary across all orders.
-      operationId: items_getCollectionSummary
+        - admin
+      summary: admin.getCollectionSummary
+      operationId: admin_getCollectionSummary
       security:
         - bearerAuth: []
       parameters:
@@ -6229,9 +5975,9 @@ paths:
   /admin/collection/{collectionId}/orders/analytics/{orderId}:
     post:
       tags:
-        - items
-      summary: items.getAnalytics
-      operationId: items_getAnalytics
+        - admin
+      summary: admin.getAnalytics
+      operationId: admin_getAnalytics
       security:
         - bearerAuth: []
       parameters:
@@ -6268,9 +6014,9 @@ paths:
   /admin/collection/{collectionId}/orders/items/query:
     get:
       tags:
-        - items
+        - admin
       summary: "What an order lines query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: items_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -6294,9 +6040,9 @@ paths:
           description: Not found
     post:
       tags:
-        - items
-      summary: items.query
-      operationId: items_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -6327,9 +6073,9 @@ paths:
   /admin/collection/{collectionId}/orders/query:
     get:
       tags:
-        - orders
+        - admin
       summary: "What an orders query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: orders_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -6353,9 +6099,9 @@ paths:
           description: Not found
     post:
       tags:
-        - orders
-      summary: orders.query
-      operationId: orders_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -6386,9 +6132,9 @@ paths:
   /admin/collection/{collectionId}/orders/reports:
     get:
       tags:
-        - items
-      summary: items.reports
-      operationId: items_reports
+        - admin
+      summary: admin.reports
+      operationId: admin_reports
       security:
         - bearerAuth: []
       parameters:
@@ -6413,9 +6159,9 @@ paths:
   /admin/collection/{collectionId}/orders/search:
     post:
       tags:
-        - orders
-      summary: orders.search
-      operationId: orders_search
+        - admin
+      summary: admin.search
+      operationId: admin_search
       security:
         - bearerAuth: []
       parameters:
@@ -6447,9 +6193,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}:
     get:
       tags:
-        - orders
+        - admin
       summary: Get a single order by ID.
-      operationId: orders_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -6478,9 +6224,9 @@ paths:
           description: Not found
     put:
       tags:
-        - orders
+        - admin
       summary: Update order status or metadata.
-      operationId: orders_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -6515,9 +6261,9 @@ paths:
               $ref: "#/components/schemas/UpdateOrderRequest"
     delete:
       tags:
-        - orders
+        - admin
       summary: Delete an order and all its items (cascade delete).
-      operationId: orders_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -6547,9 +6293,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}/items:
     get:
       tags:
-        - orders
+        - admin
       summary: Get items from an order with pagination support.
-      operationId: orders_listItems
+      operationId: admin_listItems
       security:
         - bearerAuth: []
       parameters:
@@ -6579,9 +6325,9 @@ paths:
           description: Not found
     post:
       tags:
-        - orders
+        - admin
       summary: Add additional items to an existing order.
-      operationId: orders_addItems
+      operationId: admin_addItems
       security:
         - bearerAuth: []
       parameters:
@@ -6617,9 +6363,9 @@ paths:
   /admin/collection/{collectionId}/orders/{orderId}/items/{itemId}/done:
     post:
       tags:
-        - orders
+        - admin
       summary: Add to (or take from) how much of a line has been shipped or received.
-      operationId: orders_lineDone
+      operationId: admin_lineDone
       security:
         - bearerAuth: []
       parameters:
@@ -6661,9 +6407,9 @@ paths:
   /admin/collection/{collectionId}/owner/{userId}:
     get:
       tags:
-        - contacts
-      summary: contacts.getUser
-      operationId: contacts_getUser
+        - admin
+      summary: The user account behind a user id, as far as the business may see it (admin only).
+      operationId: admin_getUser
       security:
         - bearerAuth: []
       parameters:
@@ -6693,9 +6439,9 @@ paths:
   /admin/collection/{collectionId}/places/move:
     post:
       tags:
-        - places
+        - admin
       summary: "Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out of every place with `to: null`."
-      operationId: places_move
+      operationId: admin_move
       security:
         - bearerAuth: []
       parameters:
@@ -6726,9 +6472,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/getSN:
     get:
       tags:
-        - batches
+        - admin
       summary: Get serial numbers for a batch (admin only).
-      operationId: batches_listSerials
+      operationId: admin_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -6765,9 +6511,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/lookupSN/{codeId}:
     get:
       tags:
-        - batches
+        - admin
       summary: Look up a serial number by code for a batch (admin only).
-      operationId: batches_getBySerial
+      operationId: admin_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -6807,9 +6553,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/batch/{batchId}/proof:
     get:
       tags:
-        - proofs
+        - admin
       summary: Get proofs for a batch (admin only), a page at a time.
-      operationId: proofs_listByBatch
+      operationId: admin_listByBatch
       security:
         - bearerAuth: []
       parameters:
@@ -6845,9 +6591,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof:
     get:
       tags:
-        - proofs
+        - admin
       summary: Get proofs for a product (admin only), a page at a time.
-      operationId: proofs_listByProduct
+      operationId: admin_listByProduct
       security:
         - bearerAuth: []
       parameters:
@@ -6877,9 +6623,9 @@ paths:
           description: Not found
     post:
       tags:
-        - proofs
+        - admin
       summary: Create a proof for a product (admin only).
-      operationId: proofs_create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -6915,9 +6661,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof/find:
     post:
       tags:
-        - proofs
+        - admin
       summary: "Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`."
-      operationId: proofs_listForProduct
+      operationId: admin_listForProduct
       security:
         - bearerAuth: []
       parameters:
@@ -6954,9 +6700,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/proof/{proofId}:
     put:
       tags:
-        - proofs
+        - admin
       summary: Update a proof for a product (admin only).
-      operationId: proofs_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -6996,9 +6742,9 @@ paths:
               $ref: "#/components/schemas/ProofUpdateRequest"
     delete:
       tags:
-        - proofs
+        - admin
       summary: Delete a proof for a product (admin only).
-      operationId: proofs_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -7033,9 +6779,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/variant/{variantId}/getSN:
     get:
       tags:
-        - variants
+        - admin
       summary: Get serial numbers for a variant (admin only).
-      operationId: variants_listSerials
+      operationId: admin_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -7072,9 +6818,9 @@ paths:
   /admin/collection/{collectionId}/product/{productId}/variant/{variantId}/lookupSN/{codeId}:
     get:
       tags:
-        - variants
+        - admin
       summary: Look up a serial number by code for a variant (admin only).
-      operationId: variants_getBySerial
+      operationId: admin_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -7114,9 +6860,9 @@ paths:
   /admin/collection/{collectionId}/products:
     post:
       tags:
-        - products
-      summary: products.create
-      operationId: products_create
+        - admin
+      summary: Create a product (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -7147,9 +6893,9 @@ paths:
   /admin/collection/{collectionId}/products/query:
     get:
       tags:
-        - products
+        - admin
       summary: "What a products standard query can use: its fields and what each can filter, sort, group or total."
-      operationId: products_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -7173,9 +6919,9 @@ paths:
           description: Not found
     post:
       tags:
-        - products
-      summary: products.query
-      operationId: products_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -7206,9 +6952,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}:
     put:
       tags:
-        - products
-      summary: products.update
-      operationId: products_update
+        - admin
+      summary: Change a product (admin only).
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -7243,9 +6989,9 @@ paths:
               $ref: "#/components/schemas/ProductUpdateRequest"
     delete:
       tags:
-        - products
-      summary: products.remove
-      operationId: products_remove
+        - admin
+      summary: Delete a product (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -7275,9 +7021,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/claimWindow:
     post:
       tags:
-        - products
-      summary: products.createClaimWindow
-      operationId: products_createClaimWindow
+        - admin
+      summary: Create a claim window on a product (admin only).
+      operationId: admin_createClaimWindow
       security:
         - bearerAuth: []
       parameters:
@@ -7313,9 +7059,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/claimWindow/{claimId}:
     put:
       tags:
-        - products
-      summary: products.updateClaimWindow
-      operationId: products_updateClaimWindow
+        - admin
+      summary: Change a claim window on a product (admin only).
+      operationId: admin_updateClaimWindow
       security:
         - bearerAuth: []
       parameters:
@@ -7356,9 +7102,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/clone:
     post:
       tags:
-        - products
-      summary: products.clone
-      operationId: products_clone
+        - admin
+      summary: "Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id (admin only)."
+      operationId: admin_clone
       security:
         - bearerAuth: []
       parameters:
@@ -7395,9 +7141,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/getSN:
     get:
       tags:
-        - products
-      summary: products.listSerials
-      operationId: products_listSerials
+        - admin
+      summary: "Serial codes for a product: `count` of them, starting at `startIndex` (admin only)."
+      operationId: admin_listSerials
       security:
         - bearerAuth: []
       parameters:
@@ -7429,9 +7175,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/lookupSN/{codeId}:
     get:
       tags:
-        - products
-      summary: products.getBySerial
-      operationId: products_getBySerial
+        - admin
+      summary: Look up a serial code on a product.
+      operationId: admin_getBySerial
       security:
         - bearerAuth: []
       parameters:
@@ -7466,9 +7212,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/proofs/{proofId}/migrate:
     post:
       tags:
-        - proofs
-      summary: proofs.migrate
-      operationId: proofs_migrate
+        - admin
+      summary: admin.migrate
+      operationId: admin_migrate
       security:
         - bearerAuth: []
       parameters:
@@ -7510,9 +7256,9 @@ paths:
   /admin/collection/{collectionId}/products/{productId}/refresh:
     get:
       tags:
-        - products
-      summary: products.refresh
-      operationId: products_refresh
+        - admin
+      summary: "Run the server's refresh of a product (admin only)."
+      operationId: admin_refresh
       security:
         - bearerAuth: []
       parameters:
@@ -7542,9 +7288,9 @@ paths:
   /admin/collection/{collectionId}/proof/findByUser/{userId}:
     get:
       tags:
-        - proofs
+        - admin
       summary: Get proofs for a user in a collection (admin only), a page at a time.
-      operationId: proofs_listByUser
+      operationId: admin_listByUser
       security:
         - bearerAuth: []
       parameters:
@@ -7575,9 +7321,9 @@ paths:
   /admin/collection/{collectionId}/proof/query:
     get:
       tags:
-        - proofs
+        - admin
       summary: "What a proofs query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: proofs_queryFields
+      operationId: admin_queryFields
       security:
         - bearerAuth: []
       parameters:
@@ -7601,9 +7347,9 @@ paths:
           description: Not found
     post:
       tags:
-        - proofs
-      summary: proofs.query
-      operationId: proofs_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security:
         - bearerAuth: []
       parameters:
@@ -7634,9 +7380,9 @@ paths:
   /admin/collection/{collectionId}/readiness:
     get:
       tags:
-        - collections
+        - admin
       summary: "What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it."
-      operationId: collections_readiness
+      operationId: admin_readiness
       security:
         - bearerAuth: []
       parameters:
@@ -7661,9 +7407,9 @@ paths:
   /admin/collection/{collectionId}/research/fetch:
     post:
       tags:
-        - research
+        - admin
       summary: "Fetch + extract a web page: clean markdown, page metadata, and any schema.org JSON-LD (filtered by `type` when given)."
-      operationId: research_fetch
+      operationId: admin_fetch
       security:
         - bearerAuth: []
       parameters:
@@ -7694,9 +7440,9 @@ paths:
   /admin/collection/{collectionId}/segments:
     get:
       tags:
-        - segments
+        - admin
       summary: "The collection's segments, a page at a time."
-      operationId: segments_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -7734,9 +7480,9 @@ paths:
           description: Not found
     post:
       tags:
-        - segments
-      summary: segments.create
-      operationId: segments_create
+        - admin
+      summary: "Create a segment: a saved rule that picks out contacts (admin only)."
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -7767,9 +7513,9 @@ paths:
   /admin/collection/{collectionId}/segments/{id}:
     get:
       tags:
-        - segments
-      summary: segments.get
-      operationId: segments_get
+        - admin
+      summary: One segment by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -7798,9 +7544,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - segments
-      summary: segments.update
-      operationId: segments_update
+        - admin
+      summary: "Change a segment: only the fields given (admin only)."
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -7835,9 +7581,9 @@ paths:
               $ref: "#/components/schemas/SegmentRecord"
     delete:
       tags:
-        - segments
-      summary: segments.remove
-      operationId: segments_remove
+        - admin
+      summary: Delete a segment (admin only).
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -7867,9 +7613,9 @@ paths:
   /admin/collection/{collectionId}/segments/{id}/calculate:
     post:
       tags:
-        - segments
-      summary: segments.calculate
-      operationId: segments_calculate
+        - admin
+      summary: Work out afresh which contacts a segment matches (admin only).
+      operationId: admin_calculate
       security:
         - bearerAuth: []
       parameters:
@@ -7906,9 +7652,9 @@ paths:
   /admin/collection/{collectionId}/segments/{id}/recipients:
     get:
       tags:
-        - segments
+        - admin
       summary: The contacts in a segment, a page at a time.
-      operationId: segments_recipients
+      operationId: admin_recipients
       security:
         - bearerAuth: []
       parameters:
@@ -7948,9 +7694,9 @@ paths:
   /admin/collection/{collectionId}/tags:
     get:
       tags:
-        - tags
+        - admin
       summary: List tags with optional filters, a page at a time (admin).
-      operationId: tags_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -7975,9 +7721,9 @@ paths:
           description: Not found
     post:
       tags:
-        - tags
-      summary: Create a single tag mapping (admin).
-      operationId: tags_create
+        - admin
+      summary: admin.create
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -8008,9 +7754,9 @@ paths:
   /admin/collection/{collectionId}/tags/batch:
     post:
       tags:
-        - tags
+        - admin
       summary: Batch-create tags (admin).
-      operationId: tags_createBatch
+      operationId: admin_createBatch
       security:
         - bearerAuth: []
       parameters:
@@ -8041,9 +7787,9 @@ paths:
   /admin/collection/{collectionId}/tags/by-ref:
     get:
       tags:
-        - tags
+        - admin
       summary: Reverse lookup — find all tags linked to a given object (admin).
-      operationId: tags_byRef
+      operationId: admin_byRef
       security:
         - bearerAuth: []
       parameters:
@@ -8069,9 +7815,9 @@ paths:
   /admin/collection/{collectionId}/tags/{tagId}:
     get:
       tags:
-        - tags
+        - admin
       summary: "Get a single tag by `tagId` (admin)."
-      operationId: tags_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -8100,9 +7846,9 @@ paths:
           description: Not found
     put:
       tags:
-        - tags
+        - admin
       summary: Update a tag (admin).
-      operationId: tags_update
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -8137,9 +7883,9 @@ paths:
               $ref: "#/components/schemas/UpdateTagRequest"
     delete:
       tags:
-        - tags
+        - admin
       summary: Delete a tag (admin).
-      operationId: tags_remove
+      operationId: admin_remove
       security:
         - bearerAuth: []
       parameters:
@@ -8169,9 +7915,9 @@ paths:
   /admin/collection/{collectionId}/template:
     get:
       tags:
-        - templates
+        - admin
       summary: "The templates in the collection (admin), 50 at a time unless you give a `limit` (at most 1000)."
-      operationId: templates_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -8196,9 +7942,9 @@ paths:
           description: Not found
     post:
       tags:
-        - templates
-      summary: templates.create
-      operationId: templates_create
+        - admin
+      summary: Create a template (admin only).
+      operationId: admin_create
       security:
         - bearerAuth: []
       parameters:
@@ -8229,9 +7975,9 @@ paths:
   /admin/collection/{collectionId}/template/render/source:
     post:
       tags:
-        - templates
-      summary: templates.renderSource
-      operationId: templates_renderSource
+        - admin
+      summary: "Render template source that hasn't been saved, with the data given (admin only)."
+      operationId: admin_renderSource
       security:
         - bearerAuth: []
       parameters:
@@ -8262,9 +8008,9 @@ paths:
   /admin/collection/{collectionId}/template/{templateId}:
     get:
       tags:
-        - templates
-      summary: templates.get
-      operationId: templates_get
+        - admin
+      summary: One template by id, as the business sees it (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -8293,9 +8039,9 @@ paths:
           description: Not found
     put:
       tags:
-        - templates
-      summary: templates.update
-      operationId: templates_update
+        - admin
+      summary: Change a template (admin only).
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -8331,9 +8077,9 @@ paths:
   /admin/collection/{collectionId}/template/{templateId}/render:
     post:
       tags:
-        - templates
-      summary: templates.render
-      operationId: templates_render
+        - admin
+      summary: Render a saved template with the data given (admin only).
+      operationId: admin_render
       security:
         - bearerAuth: []
       parameters:
@@ -8369,9 +8115,9 @@ paths:
   /admin/collection/{collectionId}/translations:
     get:
       tags:
-        - translations
+        - admin
       summary: "Admin: the collection's stored translations, a page at a time."
-      operationId: translations_list
+      operationId: admin_list
       security:
         - bearerAuth: []
       parameters:
@@ -8397,9 +8143,9 @@ paths:
   /admin/collection/{collectionId}/translations/rules:
     get:
       tags:
-        - translations
+        - admin
       summary: "Admin: the site's translation rules (brief, notes per language, required terms)."
-      operationId: translations_rules
+      operationId: admin_rules
       security:
         - bearerAuth: []
       parameters:
@@ -8423,9 +8169,9 @@ paths:
           description: Not found
     put:
       tags:
-        - translations
+        - admin
       summary: "Admin: replace the site's translation rules."
-      operationId: translations_setRules
+      operationId: admin_setRules
       security:
         - bearerAuth: []
       parameters:
@@ -8456,9 +8202,9 @@ paths:
   /admin/collection/{collectionId}/translations/{translationId}:
     get:
       tags:
-        - translations
-      summary: translations.get
-      operationId: translations_get
+        - admin
+      summary: One saved translation by id (admin only).
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -8487,9 +8233,9 @@ paths:
           description: Not found
     patch:
       tags:
-        - translations
-      summary: translations.update
-      operationId: translations_update
+        - admin
+      summary: Change a saved translation, for example to correct its wording (admin only).
+      operationId: admin_update
       security:
         - bearerAuth: []
       parameters:
@@ -8525,9 +8271,9 @@ paths:
   /admin/collection/{collectionId}/translations/{translationId}/reset:
     post:
       tags:
-        - translations
+        - admin
       summary: "Admin: undo a person's edit with a fresh machine translation."
-      operationId: translations_reset
+      operationId: admin_reset
       security:
         - bearerAuth: []
       parameters:
@@ -8564,9 +8310,9 @@ paths:
   /admin/collection/{collectionId}/updateUserAccess:
     post:
       tags:
-        - collections
+        - admin
       summary: "Grant, change, or remove a user's access level on a collection (admin only)."
-      operationId: collections_setUserAccess
+      operationId: admin_setUserAccess
       security:
         - bearerAuth: []
       parameters:
@@ -8597,9 +8343,9 @@ paths:
   /admin/collection/{encodedCollectionId}/comm/send:
     post:
       tags:
-        - comms
+        - admin
       summary: Send a single transactional message to one contact using a template.
-      operationId: comms_sendTransactional
+      operationId: admin_sendTransactional
       security:
         - bearerAuth: []
       parameters:
@@ -8630,9 +8376,9 @@ paths:
   /admin/partner/{partnerId}:
     get:
       tags:
-        - partners
+        - admin
       summary: One partner (owners also see its members).
-      operationId: partners_get
+      operationId: admin_get
       security:
         - bearerAuth: []
       parameters:
@@ -8657,9 +8403,9 @@ paths:
   /admin/partner/{partnerId}/claimSet:
     post:
       tags:
-        - partners
+        - admin
       summary: A new claim set for the partner, on one of its tap domains (owners and admins).
-      operationId: partners_createClaimSet
+      operationId: admin_createClaimSet
       security:
         - bearerAuth: []
       parameters:
@@ -8690,9 +8436,9 @@ paths:
   /admin/partner/{partnerId}/claimSet/{claimSetId}:
     get:
       tags:
-        - partners
+        - admin
       summary: "One of the partner's claim sets."
-      operationId: partners_getClaimSet
+      operationId: admin_getClaimSet
       security:
         - bearerAuth: []
       parameters:
@@ -8719,12 +8465,38 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /aggregate:
+    post:
+      tags:
+        - admin
+      summary: Get aggregate statistics for cases POST /cases/aggregate
+      operationId: admin_aggregate
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AggregateResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AggregateRequest"
   /assign:
     post:
       tags:
-        - ranges
+        - admin
       summary: Point the range (or from–to within it) at a collection / product / batch, or clear it.
-      operationId: ranges_assign
+      operationId: admin_assign
       security: []
       responses:
         200:
@@ -8750,7 +8522,7 @@ paths:
       tags:
         - authKit
       summary: "Load the **public** AuthKit config for a client (no auth)."
-      operationId: authKit_publicGet
+      operationId: authKit_get
       security: []
       parameters:
         - name: authKitId
@@ -8775,7 +8547,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.changeEmail
+      summary: "Start changing the signed-in person's email address: a link is sent to the new address, and `verifyEmailChange` completes it."
       operationId: authKit_changeEmail
       security: []
       parameters:
@@ -8808,7 +8580,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.changePassword
+      summary: "Change the signed-in person's password; they give the current one."
       operationId: authKit_changePassword
       security: []
       parameters:
@@ -8867,7 +8639,7 @@ paths:
     get:
       tags:
         - authKit
-      summary: "Verify an email token; under `verify-auto-login` the server returns a session — adopt it."
+      summary: "The signed-in person's own profile on this kit."
       operationId: authKit_getProfile
       security: []
       parameters:
@@ -8893,7 +8665,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.updatePhone
+      summary: "Set the signed-in person's phone number, with the code that was sent to it."
       operationId: authKit_updatePhone
       security: []
       parameters:
@@ -8958,7 +8730,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.verifyEmailChange
+      summary: Complete an email-address change with the token from the link.
       operationId: authKit_verifyEmailChange
       security: []
       parameters:
@@ -9451,7 +9223,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.resendEmailVerification
+      summary: Send the address-verification email again.
       operationId: authKit_resendEmailVerification
       security: []
       parameters:
@@ -9484,7 +9256,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: Upsert contact identity after lightweight verification (public).
+      summary: Email a password-reset link to a person who signs in with this kit.
       operationId: authKit_requestPasswordReset
       security: []
       parameters:
@@ -9517,7 +9289,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: Complete a password reset / invite acceptance.
+      summary: Email a person the link that verifies their address.
       operationId: authKit_sendEmailVerification
       security: []
       parameters:
@@ -9648,7 +9420,7 @@ paths:
     post:
       tags:
         - authKit
-      summary: authKit.verifyResetToken
+      summary: Check that a password-reset token is still good, before asking for the new password.
       operationId: authKit_verifyResetToken
       security: []
       parameters:
@@ -10207,9 +9979,9 @@ paths:
   /blocks:
     post:
       tags:
-        - blocks
-      summary: blocks.create
-      operationId: blocks_create
+        - admin
+      summary: "Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only)."
+      operationId: admin_create
       security: []
       responses:
         200:
@@ -10233,9 +10005,9 @@ paths:
   /blocks/{blockId}:
     delete:
       tags:
-        - blocks
-      summary: blocks.remove
-      operationId: blocks_remove
+        - admin
+      summary: Remove a block, making the time bookable again (admin only).
+      operationId: admin_remove
       security: []
       parameters:
         - name: blockId
@@ -10256,6 +10028,59 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /bulk-delete:
+    post:
+      tags:
+        - admin
+      summary: Soft-delete records in bulk.
+      operationId: admin_bulkDelete
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkDeleteResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkDeleteInput"
+  /bulk-upsert:
+    post:
+      tags:
+        - admin
+      summary: Upsert up to 500 records in a single transaction.
+      operationId: admin_bulkUpsert
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkUpsertResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /checkout:
     post:
       tags:
@@ -10285,9 +10110,9 @@ paths:
   /close:
     post:
       tags:
-        - ranges
+        - admin
       summary: "Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted)."
-      operationId: ranges_close
+      operationId: admin_close
       security: []
       responses:
         200:
@@ -10311,9 +10136,9 @@ paths:
   /decision:
     post:
       tags:
-        - management
+        - admin
       summary: "Decide the current step: `approve` moves it to the next step (or approves the file after the last, giving it its asset address), `changes` sends it back and needs a `comment`."
-      operationId: management_decide
+      operationId: admin_decide
       security: []
       responses:
         200:
@@ -10338,9 +10163,9 @@ paths:
   /export:
     get:
       tags:
-        - ranges
+        - admin
       summary: "The printer file (CSV text in `csv`)."
-      operationId: ranges_exportFile
+      operationId: admin_exportFile
       security: []
       parameters:
         - name: from
@@ -10369,9 +10194,9 @@ paths:
   /fields:
     put:
       tags:
-        - management
+        - admin
       summary: "Set the business's own fields on a file, by key."
-      operationId: management_setFields
+      operationId: admin_setFields
       security: []
       responses:
         200:
@@ -10396,9 +10221,9 @@ paths:
   /import:
     post:
       tags:
-        - ranges
+        - admin
       summary: "The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true)."
-      operationId: ranges_importUids
+      operationId: admin_importUids
       security: []
       responses:
         200:
@@ -10422,9 +10247,9 @@ paths:
   /instructions:
     get:
       tags:
-        - ranges
+        - admin
       summary: "The manufacturer's instruction sheet: PDF (base64) or Markdown."
-      operationId: ranges_instructions
+      operationId: admin_instructions
       security: []
       responses:
         200:
@@ -10442,9 +10267,9 @@ paths:
   /members:
     post:
       tags:
-        - ranges
+        - admin
       summary: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
-      operationId: ranges_addMember
+      operationId: admin_addMember
       security: []
       responses:
         200:
@@ -10468,9 +10293,9 @@ paths:
   /message:
     post:
       tags:
-        - bookings
+        - admin
       summary: "Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date range (optionally with one person / room), each send hydrated with their booking ({{ booking }})."
-      operationId: bookings_message
+      operationId: admin_message
       security: []
       responses:
         200:
@@ -10494,9 +10319,9 @@ paths:
   /next:
     get:
       tags:
-        - ranges
+        - admin
       summary: The next tag to program on a phone (lowest index without a chip), with its URL and key.
-      operationId: ranges_next
+      operationId: admin_next
       security: []
       responses:
         200:
@@ -10514,9 +10339,9 @@ paths:
   /platform/location:
     post:
       tags:
-        - locations
+        - admin
       summary: "Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location"
-      operationId: locations_createGlobal
+      operationId: admin_createGlobal
       security: []
       responses:
         200:
@@ -10537,6 +10362,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LocationPayload"
+  /preview-rule:
+    post:
+      tags:
+        - admin
+      summary: Preview which products in the collection match a given facetRule.
+      operationId: admin_previewRule
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreviewRuleResult"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreviewRuleParams"
   /public/auth/account:
     get:
       tags:
@@ -10900,7 +10751,7 @@ paths:
       tags:
         - batches
       summary: Get a single batch by ID for a collection and product (public endpoint).
-      operationId: batches_publicGet
+      operationId: batches_get
       security: []
       parameters:
         - name: batchId
@@ -10926,7 +10777,7 @@ paths:
       tags:
         - variants
       summary: Get a single variant by ID for a collection and product (public endpoint).
-      operationId: variants_publicGet
+      operationId: variants_get
       security: []
       parameters:
         - name: variantId
@@ -11101,7 +10952,7 @@ paths:
     post:
       tags:
         - sessions
-      summary: sessions.create
+      summary: Start an assistant session for a visitor (public).
       operationId: sessions_create
       security: []
       parameters:
@@ -11133,7 +10984,7 @@ paths:
     get:
       tags:
         - sessions
-      summary: sessions.get
+      summary: "One of the visitor's own assistant sessions (public)."
       operationId: sessions_get
       security: []
       parameters:
@@ -11194,7 +11045,7 @@ paths:
     post:
       tags:
         - sessions
-      summary: sessions.append
+      summary: "Add items to a visitor's assistant session (public)."
       operationId: sessions_append
       security: []
       parameters:
@@ -11316,7 +11167,7 @@ paths:
     get:
       tags:
         - assets
-      summary: assets.getForCollection
+      summary: "One of a collection's own assets, as a visitor sees it (public)."
       operationId: assets_getForCollection
       security: []
       parameters:
@@ -11391,8 +11242,8 @@ paths:
     get:
       tags:
         - attestations
-      summary: attestations.publicList
-      operationId: attestations_publicList
+      summary: attestations.list
+      operationId: attestations_list
       security: []
       parameters:
         - name: collectionId
@@ -11416,8 +11267,8 @@ paths:
     post:
       tags:
         - attestations
-      summary: attestations.publicCreate
-      operationId: attestations_publicCreate
+      summary: attestations.create
+      operationId: attestations_create
       security: []
       parameters:
         - name: collectionId
@@ -11449,7 +11300,7 @@ paths:
       tags:
         - attestations
       summary: "Latest snapshot per `attestationType` (public)."
-      operationId: attestations_publicLatest
+      operationId: attestations_latest
       security: []
       parameters:
         - name: collectionId
@@ -11475,7 +11326,7 @@ paths:
       tags:
         - attestations
       summary: Time-series summary (public).
-      operationId: attestations_publicSummary
+      operationId: attestations_summary
       security: []
       parameters:
         - name: collectionId
@@ -11501,7 +11352,7 @@ paths:
       tags:
         - attestations
       summary: Tree latest snapshot (public).
-      operationId: attestations_publicTreeLatest
+      operationId: attestations_treeLatest
       security: []
       parameters:
         - name: collectionId
@@ -11527,7 +11378,7 @@ paths:
       tags:
         - attestations
       summary: Tree time-series summary (public).
-      operationId: attestations_publicTreeSummary
+      operationId: attestations_treeSummary
       security: []
       parameters:
         - name: collectionId
@@ -11972,8 +11823,8 @@ paths:
     post:
       tags:
         - contacts
-      summary: contacts.publicUpsert
-      operationId: contacts_publicUpsert
+      summary: "Create or find the visitor's own contact from what they typed (public)."
+      operationId: contacts_upsert
       security: []
       parameters:
         - name: collectionId
@@ -12004,8 +11855,8 @@ paths:
     get:
       tags:
         - contacts
-      summary: contacts.publicGetMine
-      operationId: contacts_publicGetMine
+      summary: "The signed-in person's own contact (public)."
+      operationId: contacts_getMine
       security: []
       parameters:
         - name: collectionId
@@ -12029,8 +11880,8 @@ paths:
     patch:
       tags:
         - contacts
-      summary: contacts.publicUpdateMine
-      operationId: contacts_publicUpdateMine
+      summary: "Change the signed-in person's own contact: only the fields given (public)."
+      operationId: contacts_updateMine
       security: []
       parameters:
         - name: collectionId
@@ -12061,8 +11912,8 @@ paths:
     get:
       tags:
         - contacts
-      summary: contacts.publicGetSchema
-      operationId: contacts_publicGetSchema
+      summary: contacts.getSchema
+      operationId: contacts_getSchema
       security: []
       parameters:
         - name: collectionId
@@ -12088,7 +11939,7 @@ paths:
       tags:
         - containers
       summary: List containers (public), a page at a time.
-      operationId: containers_publicList
+      operationId: containers_list
       security: []
       parameters:
         - name: collectionId
@@ -12115,7 +11966,7 @@ paths:
       tags:
         - containers
       summary: Get a single container (public).
-      operationId: containers_publicGet
+      operationId: containers_get
       security: []
       parameters:
         - name: collectionId
@@ -12146,7 +11997,7 @@ paths:
       tags:
         - attestations
       summary: List attestations for a specific container (public shortcut).
-      operationId: attestations_publicContainerList
+      operationId: attestations_containerList
       security: []
       parameters:
         - name: collectionId
@@ -12177,7 +12028,7 @@ paths:
       tags:
         - attestations
       summary: Latest snapshot for a specific container (public shortcut).
-      operationId: attestations_publicContainerLatest
+      operationId: attestations_containerLatest
       security: []
       parameters:
         - name: collectionId
@@ -12208,7 +12059,7 @@ paths:
       tags:
         - attestations
       summary: Time-series summary for a specific container (public shortcut).
-      operationId: attestations_publicContainerSummary
+      operationId: attestations_containerSummary
       security: []
       parameters:
         - name: collectionId
@@ -12239,7 +12090,7 @@ paths:
       tags:
         - attestations
       summary: Tree latest snapshot rooted at a specific container (public shortcut).
-      operationId: attestations_publicContainerTreeLatest
+      operationId: attestations_containerTreeLatest
       security: []
       parameters:
         - name: collectionId
@@ -12270,7 +12121,7 @@ paths:
       tags:
         - attestations
       summary: Tree time-series summary rooted at a specific container (public shortcut).
-      operationId: attestations_publicContainerTreeSummary
+      operationId: attestations_containerTreeSummary
       security: []
       parameters:
         - name: collectionId
@@ -12301,7 +12152,7 @@ paths:
       tags:
         - containers
       summary: List current contents of a container (public), a page at a time.
-      operationId: containers_publicListItems
+      operationId: containers_listItems
       security: []
       parameters:
         - name: collectionId
@@ -12333,7 +12184,7 @@ paths:
       tags:
         - facets
       summary: "The collection's facets (public)."
-      operationId: facets_publicList
+      operationId: facets_list
       security: []
       parameters:
         - name: collectionId
@@ -12359,7 +12210,7 @@ paths:
       tags:
         - facets
       summary: The facet namespaces in use (public).
-      operationId: facets_publicNamespaces
+      operationId: facets_namespaces
       security: []
       parameters:
         - name: collectionId
@@ -12385,7 +12236,7 @@ paths:
       tags:
         - facets
       summary: "Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`."
-      operationId: facets_publicCounts
+      operationId: facets_counts
       security: []
       parameters:
         - name: collectionId
@@ -12416,8 +12267,8 @@ paths:
     get:
       tags:
         - facets
-      summary: facets.publicGet
-      operationId: facets_publicGet
+      summary: One facet definition by its key, as a visitor sees it (public).
+      operationId: facets_get
       security: []
       parameters:
         - name: collectionId
@@ -12448,7 +12299,7 @@ paths:
       tags:
         - facets
       summary: One facet and its values (public), a page at a time.
-      operationId: facets_publicListValues
+      operationId: facets_listValues
       security: []
       parameters:
         - name: collectionId
@@ -12478,8 +12329,8 @@ paths:
     get:
       tags:
         - facets
-      summary: facets.publicGetValue
-      operationId: facets_publicGetValue
+      summary: One value of a facet, as a visitor sees it (public).
+      operationId: facets_getValue
       security: []
       parameters:
         - name: collectionId
@@ -12515,7 +12366,7 @@ paths:
       tags:
         - interactions
       summary: "Public: list the collection's interaction types, optionally only one app's."
-      operationId: interactions_publicList
+      operationId: interactions_list
       security: []
       parameters:
         - name: collectionId
@@ -12547,7 +12398,7 @@ paths:
       tags:
         - interactions
       summary: "The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body)."
-      operationId: interactions_publicMyInteractions
+      operationId: interactions_myInteractions
       security: []
       parameters:
         - name: collectionId
@@ -12580,8 +12431,8 @@ paths:
     post:
       tags:
         - interactions
-      summary: interactions.publicCountsByOutcome
-      operationId: interactions_publicCountsByOutcome
+      summary: "How many events an interaction has had, by outcome: the votes for each option, for example (public)."
+      operationId: interactions_countsByOutcome
       security: []
       parameters:
         - name: collectionId
@@ -12649,8 +12500,8 @@ paths:
     get:
       tags:
         - interactions
-      summary: interactions.publicGet
-      operationId: interactions_publicGet
+      summary: One interaction type by id, as a visitor sees it (public).
+      operationId: interactions_get
       security: []
       parameters:
         - name: collectionId
@@ -12711,8 +12562,8 @@ paths:
     get:
       tags:
         - lots
-      summary: lots.publicGetByNumber
-      operationId: lots_publicGetByNumber
+      summary: One lot by its lot number, as a visitor sees it (public).
+      operationId: lots_getByNumber
       security: []
       parameters:
         - name: collectionId
@@ -12742,8 +12593,8 @@ paths:
     get:
       tags:
         - lots
-      summary: lots.publicGet
-      operationId: lots_publicGet
+      summary: One lot by id, as a visitor sees it (public).
+      operationId: lots_get
       security: []
       parameters:
         - name: collectionId
@@ -12774,7 +12625,7 @@ paths:
       tags:
         - loyalty
       summary: Get a single active scheme.
-      operationId: loyalty_publicGet
+      operationId: loyalty_get
       security: []
       parameters:
         - name: collectionId
@@ -12805,7 +12656,7 @@ paths:
       tags:
         - loyalty
       summary: "Get the authenticated caller's membership (balance + lifetimePoints) on a specific scheme."
-      operationId: loyalty_publicGetMine
+      operationId: loyalty_getMine
       security: []
       parameters:
         - name: collectionId
@@ -12867,7 +12718,7 @@ paths:
     get:
       tags:
         - assets
-      summary: assets.getForProduct
+      summary: "One of a product's assets, as a visitor sees it (public)."
       operationId: assets_getForProduct
       security: []
       parameters:
@@ -12977,7 +12828,7 @@ paths:
     get:
       tags:
         - assets
-      summary: assets.getForProof
+      summary: "One of a proof's assets, as a visitor sees it (public)."
       operationId: assets_getForProof
       security: []
       parameters:
@@ -13392,8 +13243,8 @@ paths:
     post:
       tags:
         - products
-      summary: products.publicCreateClaim
-      operationId: products_publicCreateClaim
+      summary: Create a claim on a product (public).
+      operationId: products_createClaim
       security: []
       parameters:
         - name: collectionId
@@ -13428,8 +13279,8 @@ paths:
     get:
       tags:
         - products
-      summary: products.publicGetByClaim
-      operationId: products_publicGetByClaim
+      summary: "Look up a claim on a product by the claim's id (public)."
+      operationId: products_getByClaim
       security: []
       parameters:
         - name: collectionId
@@ -13491,7 +13342,7 @@ paths:
       tags:
         - tags
       summary: Reverse lookup by ref via GET (public).
-      operationId: tags_publicByRef
+      operationId: tags_byRef
       security: []
       parameters:
         - name: collectionId
@@ -13516,7 +13367,7 @@ paths:
       tags:
         - tags
       summary: Reverse lookup by ref via POST (public).
-      operationId: tags_publicByRefPost
+      operationId: tags_byRefPost
       security: []
       parameters:
         - name: collectionId
@@ -13580,7 +13431,7 @@ paths:
       tags:
         - tags
       summary: Single tag lookup with optional embedded data (public).
-      operationId: tags_publicGetByCollection
+      operationId: tags_getByCollection
       security: []
       parameters:
         - name: collectionId
@@ -13637,8 +13488,8 @@ paths:
     get:
       tags:
         - templates
-      summary: templates.publicGet
-      operationId: templates_publicGet
+      summary: "One of a collection's templates, as a visitor sees it (public)."
+      operationId: templates_get
       security: []
       parameters:
         - name: collectionId
@@ -13668,7 +13519,7 @@ paths:
     post:
       tags:
         - translations
-      summary: translations.lookup
+      summary: "Ask the server for the translations of these texts into `targetLanguage`: one item per text sent, in the order sent (public)."
       operationId: translations_lookup
       security: []
       parameters:
@@ -13758,7 +13609,7 @@ paths:
       tags:
         - locations
       summary: "Public: Fetch a global location by ID GET /public/location/:locationId"
-      operationId: locations_publicGet
+      operationId: locations_get
       security: []
       parameters:
         - name: locationId
@@ -13946,7 +13797,7 @@ paths:
     get:
       tags:
         - templates
-      summary: templates.getGlobal
+      summary: "One of the platform's own templates, shared by every collection (public)."
       operationId: templates_getGlobal
       security: []
       parameters:
@@ -13971,9 +13822,9 @@ paths:
   /query:
     get:
       tags:
-        - bookings
-      summary: "What a bookings query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: bookings_queryFields
+        - admin
+      summary: "What a cases query can use: its fields, what each can filter, sort, group or total, and its links."
+      operationId: admin_queryFields
       security: []
       responses:
         200:
@@ -13990,9 +13841,9 @@ paths:
           description: Not found
     post:
       tags:
-        - bookings
-      summary: bookings.query
-      operationId: bookings_query
+        - admin
+      summary: admin.query
+      operationId: admin_query
       security: []
       responses:
         200:
@@ -14016,9 +13867,9 @@ paths:
   /reinstate:
     post:
       tags:
-        - management
+        - admin
       summary: Bring a withdrawn file back to the state it had, with its asset address (unless its rights have ended).
-      operationId: management_reinstate
+      operationId: admin_reinstate
       security: []
       responses:
         200:
@@ -14043,9 +13894,9 @@ paths:
   /resume:
     post:
       tags:
-        - ranges
+        - admin
       summary: Finish minting a range that was interrupted.
-      operationId: ranges_resume
+      operationId: admin_resume
       security: []
       responses:
         200:
@@ -14069,9 +13920,9 @@ paths:
   /rights:
     put:
       tags:
-        - management
+        - admin
       summary: "Set a file's usage rights: when they end (`until`) and the licence details."
-      operationId: management_setRights
+      operationId: admin_setRights
       security: []
       responses:
         200:
@@ -14095,9 +13946,9 @@ paths:
   /slots:
     post:
       tags:
-        - slots
+        - admin
       summary: Create a slot (admin).
-      operationId: slots_create
+      operationId: admin_create
       security: []
       responses:
         200:
@@ -14121,9 +13972,9 @@ paths:
   /slots/{slotId}:
     patch:
       tags:
-        - slots
+        - admin
       summary: Update a slot (admin).
-      operationId: slots_update
+      operationId: admin_update
       security: []
       parameters:
         - name: slotId
@@ -14152,9 +14003,9 @@ paths:
               $ref: "#/components/schemas/UpdateSlotInput"
     delete:
       tags:
-        - slots
+        - admin
       summary: Delete a slot (admin; refused while places are booked).
-      operationId: slots_remove
+      operationId: admin_remove
       security: []
       parameters:
         - name: slotId
@@ -14178,9 +14029,9 @@ paths:
   /slots/{slotId}/cancel:
     post:
       tags:
-        - slots
+        - admin
       summary: "Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once."
-      operationId: slots_cancel
+      operationId: admin_cancel
       security: []
       parameters:
         - name: slotId
@@ -14210,9 +14061,9 @@ paths:
   /submit:
     post:
       tags:
-        - management
+        - admin
       summary: "Send a file for approval: it goes to the first step and `asset.review_requested` fires."
-      operationId: management_submit
+      operationId: admin_submit
       security: []
       responses:
         200:
@@ -14234,12 +14085,64 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /summary:
+    post:
+      tags:
+        - admin
+      summary: Get case summary (admin only) POST /cases/summary
+      operationId: admin_summary
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseSummaryResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseSummaryRequest"
+  /upsert:
+    post:
+      tags:
+        - admin
+      summary: Upsert a record by ref — creates if no record with that ref exists, otherwise updates.
+      operationId: admin_upsert
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertRecordResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertRecordInput"
   /withdraw:
     post:
       tags:
-        - management
+        - admin
       summary: "Take a file out of use: its asset address stops working; nothing is deleted."
-      operationId: management_withdraw
+      operationId: admin_withdraw
       security: []
       responses:
         200:
@@ -14264,9 +14167,9 @@ paths:
   /{badgeId}:
     get:
       tags:
-        - badges
+        - admin
       summary: One badge (admin).
-      operationId: badges_get
+      operationId: admin_get
       security: []
       parameters:
         - name: badgeId
@@ -14290,9 +14193,9 @@ paths:
   /{badgeId}/revoke:
     post:
       tags:
-        - badges
+        - admin
       summary: "End a badge (admin): lost, returned or revoked."
-      operationId: badges_revoke
+      operationId: admin_revoke
       security: []
       parameters:
         - name: badgeId
@@ -14323,9 +14226,9 @@ paths:
   /{bookingId}:
     patch:
       tags:
-        - bookings
+        - admin
       summary: Update zones and descriptive fields (admin).
-      operationId: bookings_update
+      operationId: admin_update
       security: []
       parameters:
         - name: bookingId
@@ -14355,9 +14258,9 @@ paths:
   /{bookingId}/complete:
     post:
       tags:
-        - bookings
+        - admin
       summary: confirmed → completed (admin).
-      operationId: bookings_complete
+      operationId: admin_complete
       security: []
       parameters:
         - name: bookingId
@@ -14388,9 +14291,9 @@ paths:
   /{bookingId}/extend-hold:
     post:
       tags:
-        - bookings
+        - admin
       summary: "Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made)."
-      operationId: bookings_extendHold
+      operationId: admin_extendHold
       security: []
       parameters:
         - name: bookingId
@@ -14421,9 +14324,9 @@ paths:
   /{bookingId}/no-show:
     post:
       tags:
-        - bookings
+        - admin
       summary: confirmed → no_show (admin).
-      operationId: bookings_noShow
+      operationId: admin_noShow
       security: []
       parameters:
         - name: bookingId
@@ -14487,9 +14390,9 @@ paths:
   /{bookingId}/refund:
     post:
       tags:
-        - bookings
+        - admin
       summary: "Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units)."
-      operationId: bookings_refund
+      operationId: admin_refund
       security: []
       parameters:
         - name: bookingId
@@ -14517,12 +14420,96 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /{caseId}:
+    delete:
+      tags:
+        - admin
+      summary: "Soft delete a case DELETE /cases/:caseId"
+      operationId: admin_remove
+      security: []
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /{caseId}/history:
+    post:
+      tags:
+        - admin
+      summary: "Append an entry to case history (admin only) POST /cases/:caseId/history"
+      operationId: admin_appendHistory
+      security: []
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppCase"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppendHistoryInput"
+  /{caseId}/related:
+    get:
+      tags:
+        - admin
+      summary: Get related threads and records for a case (admin only), both whole in one answer.
+      operationId: admin_related
+      security: []
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelatedResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /{deviceId}:
     get:
       tags:
-        - devices
+        - admin
       summary: One device (admin).
-      operationId: devices_get
+      operationId: admin_get
       security: []
       parameters:
         - name: deviceId
@@ -14546,9 +14533,9 @@ paths:
   /{deviceId}/pairing-code:
     post:
       tags:
-        - devices
+        - admin
       summary: "A new pairing code for a device (admin): a replaced tablet."
-      operationId: devices_renewCode
+      operationId: admin_renewCode
       security: []
       parameters:
         - name: deviceId
@@ -14579,9 +14566,9 @@ paths:
   /{deviceId}/unpair:
     post:
       tags:
-        - devices
+        - admin
       summary: "Unpair a device (admin): its session is refused from its next request."
-      operationId: devices_unpair
+      operationId: admin_unpair
       security: []
       parameters:
         - name: deviceId
@@ -14612,9 +14599,9 @@ paths:
   /{linkId}:
     get:
       tags:
-        - shortLinks
+        - admin
       summary: One link.
-      operationId: shortLinks_get
+      operationId: admin_get
       security: []
       parameters:
         - name: linkId
@@ -14637,9 +14624,9 @@ paths:
           description: Not found
     delete:
       tags:
-        - shortLinks
+        - admin
       summary: "Delete a link: it stops working, its opens stay in the totals, and its code is never given out again."
-      operationId: shortLinks_remove
+      operationId: admin_remove
       security: []
       parameters:
         - name: linkId
@@ -14663,9 +14650,9 @@ paths:
   /{name}:
     delete:
       tags:
-        - secrets
+        - admin
       summary: "Delete this app's secret `name`."
-      operationId: secrets_removeOwn
+      operationId: admin_removeOwn
       security: []
       parameters:
         - name: name
@@ -14686,191 +14673,15 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/cases/aggregate:
-    post:
-      tags:
-        - cases
-      summary: Get aggregate statistics for cases POST /cases/aggregate
-      operationId: cases_aggregate
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AggregateResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AggregateRequest"
-  /{zone}/collection/{collectionId}/app/{appId}/cases/query:
-    get:
-      tags:
-        - cases
-      summary: "What a cases query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: cases_queryFields
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryDescription"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - cases
-      summary: cases.query
-      operationId: cases_query
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/StandardQuery"
-  /{zone}/collection/{collectionId}/app/{appId}/cases/summary:
-    post:
-      tags:
-        - cases
-      summary: Get case summary (admin only) POST /cases/summary
-      operationId: cases_summary
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CaseSummaryResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CaseSummaryRequest"
-  /{zone}/collection/{collectionId}/app/{appId}/cases/{caseId}:
+  /{recordId}:
     delete:
       tags:
-        - cases
-      summary: "Soft delete a case DELETE /cases/:caseId"
-      operationId: cases_remove
+        - admin
+      summary: "Soft delete a record DELETE /records/:recordId"
+      operationId: admin_remove
       security: []
       parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: caseId
+        - name: recordId
           in: path
           required: true
           schema:
@@ -14888,30 +14699,15 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/cases/{caseId}/history:
+  /{recordId}/restore:
     post:
       tags:
-        - cases
-      summary: "Append an entry to case history (admin only) POST /cases/:caseId/history"
-      operationId: cases_appendHistory
+        - admin
+      summary: Restore a soft-deleted record.
+      operationId: admin_restore
       security: []
       parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: caseId
+        - name: recordId
           in: path
           required: true
           schema:
@@ -14922,174 +14718,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AppCase"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AppendHistoryInput"
-  /{zone}/collection/{collectionId}/app/{appId}/cases/{caseId}/related:
-    get:
-      tags:
-        - cases
-      summary: Get related threads and records for a case (admin only), both whole in one answer.
-      operationId: cases_related
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: caseId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RelatedResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/records/aggregate:
-    post:
-      tags:
-        - records
-      summary: Get aggregate statistics for records POST /records/aggregate
-      operationId: records_aggregate
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AggregateResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AggregateRequest"
-  /{zone}/collection/{collectionId}/app/{appId}/records/bulk-delete:
-    post:
-      tags:
-        - records
-      summary: Soft-delete records in bulk.
-      operationId: records_bulkDelete
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BulkDeleteResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BulkDeleteInput"
-  /{zone}/collection/{collectionId}/app/{appId}/records/bulk-upsert:
-    post:
-      tags:
-        - records
-      summary: Upsert up to 500 records in a single transaction.
-      operationId: records_bulkUpsert
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BulkUpsertResult"
+                $ref: "#/components/schemas/AppRecord"
         400:
           description: Bad request
         401:
@@ -15103,25 +14732,15 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /{zone}/collection/{collectionId}/app/{appId}/records/preview-rule:
-    post:
+  /{threadId}:
+    delete:
       tags:
-        - records
-      summary: Preview which products in the collection match a given facetRule.
-      operationId: records_previewRule
+        - admin
+      summary: "Soft delete a thread DELETE /threads/:threadId"
+      operationId: admin_remove
       security: []
       parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
+        - name: threadId
           in: path
           required: true
           schema:
@@ -15132,138 +14751,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PreviewRuleResult"
+                $ref: "#/components/schemas/Deleted"
         400:
           description: Bad request
         401:
           description: Unauthorized
         404:
           description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PreviewRuleParams"
-  /{zone}/collection/{collectionId}/app/{appId}/records/query:
-    get:
-      tags:
-        - records
-      summary: "What a records query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: records_queryFields
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryDescription"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - records
-      summary: "The standard query on an app's records (admin only): filter, sort, page, count and total in one call, reaching into a record's own fields by path, and following a record to its `product` and its `contact`."
-      operationId: records_query
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/StandardQuery"
-  /{zone}/collection/{collectionId}/app/{appId}/records/upsert:
-    post:
-      tags:
-        - records
-      summary: Upsert a record by ref — creates if no record with that ref exists, otherwise updates.
-      operationId: records_upsert
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UpsertRecordResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpsertRecordInput"
   /{zone}/collection/{collectionId}/app/{appId}/records/{recordId}:
     patch:
       tags:
@@ -15312,254 +14806,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-    delete:
-      tags:
-        - records
-      summary: "Soft delete a record DELETE /records/:recordId"
-      operationId: records_remove
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: recordId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Deleted"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /{zone}/collection/{collectionId}/app/{appId}/records/{recordId}/restore:
-    post:
-      tags:
-        - records
-      summary: Restore a soft-deleted record.
-      operationId: records_restore
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: recordId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AppRecord"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-  /{zone}/collection/{collectionId}/app/{appId}/threads/aggregate:
-    post:
-      tags:
-        - threads
-      summary: Get aggregate statistics for threads POST /threads/aggregate
-      operationId: threads_aggregate
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AggregateResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AggregateRequest"
-  /{zone}/collection/{collectionId}/app/{appId}/threads/query:
-    get:
-      tags:
-        - threads
-      summary: "What a threads query can use: its fields, what each can filter, sort, group or total, and its links."
-      operationId: threads_queryFields
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryDescription"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    post:
-      tags:
-        - threads
-      summary: threads.query
-      operationId: threads_query
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QueryResult"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/StandardQuery"
-  /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}:
-    delete:
-      tags:
-        - threads
-      summary: "Soft delete a thread DELETE /threads/:threadId"
-      operationId: threads_remove
-      security: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: appId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: threadId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Deleted"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /{zone}/collection/{collectionId}/app/{appId}/threads/{threadId}/reply/{replyId}:
     delete:
       tags:
@@ -17785,7 +17031,7 @@ components:
           $ref: "#/components/schemas/HttpRequestArgs"
         translate:
           $ref: "#/components/schemas/TranslateArgs"
-        knowledge.search:
+        knowledge.admin.search:
           $ref: "#/components/schemas/KnowledgeSearchArgs"
       required:
         - web.fetchPage
@@ -17814,7 +17060,7 @@ components:
         - pdf.printReady
         - http.request
         - translate
-        - knowledge.search
+        - knowledge.admin.search
     WebSearchResultItem:
       type: object
       properties:
@@ -18276,7 +17522,7 @@ components:
         - pdf.printReady
         - http.request
         - translate
-        - knowledge.search
+        - knowledge.admin.search
     PdfColour:
       type: object
       additionalProperties: true
@@ -35022,6 +34268,16 @@ components:
           additionalProperties: true
         createdAt:
           type: string
+        priceId:
+          type: string
+        unitAmount:
+          type: number
+        lineTotal:
+          type: number
+        delivery:
+          type: string
+        quantityRefunded:
+          type: number
         order:
           $ref: "#/components/schemas/OrderSummary"
       required:
@@ -35127,6 +34383,26 @@ components:
         createdAt:
           type: string
         updatedAt:
+          type: string
+        source:
+          type: string
+        contactId:
+          type: string
+        currency:
+          type: string
+        subtotal:
+          type: number
+        shipping:
+          type: number
+        tax:
+          type: number
+        total:
+          type: number
+        refunded:
+          type: number
+        paidAt:
+          type: string
+        expiresAt:
           type: string
       required:
         - id

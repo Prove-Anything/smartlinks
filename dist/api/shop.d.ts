@@ -1,6 +1,10 @@
 import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
+/**
+ * Selling: the shop's products and prices, the basket and checkout, and orders, discounts and stock for the
+ * business.
+ */
 export declare namespace shop {
     /**
      * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -266,6 +270,7 @@ export declare namespace shop {
         function setPrice(params: {
             collectionId: string;
         } & ShopPriceInput): Promise<ShopPrice>;
+        /** Change a price: only the fields given (admin only). */
         function updatePrice(priceId: string, params: {
             collectionId: string;
         } & ShopPriceUpdate): Promise<ShopPrice>;
@@ -280,6 +285,7 @@ export declare namespace shop {
         function listDiscounts(named: {
             collectionId: string;
         } & ShopDiscountListParams): Promise<ListResult<ShopDiscountCode>>;
+        /** One discount code by id (admin only). */
         function getDiscount(discountId: string, params: {
             collectionId: string;
         }): Promise<ShopDiscountCode>;
@@ -357,6 +363,7 @@ export declare namespace shop {
         function listOrders(named: {
             collectionId: string;
         } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>;
+        /** One shop order by id, as the business sees it (admin only). */
         function getOrder(orderId: string, params: {
             collectionId: string;
         }): Promise<ShopAdminOrder>;

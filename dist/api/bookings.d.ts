@@ -2,6 +2,7 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import type { Booking, AdminBooking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
 import type { ListResult } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
+/** Bookings: what can be booked and when it is free, making and changing a booking, and the staff side. */
 export declare namespace bookings {
     /**
      * Book. All claims succeed together or nothing is written; a clash fails with 409
@@ -17,66 +18,6 @@ export declare namespace bookings {
         collectionId: string;
         appId: string;
     } & CreateBookingInput): Promise<Booking>;
-    /**
-     * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
-     * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
-     * bookings with their allocations, use `bookings.list`.
-     * POST /admin/collection/:collectionId/app/:appId/bookings/query
-     *
-     * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
-     * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
-     * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
-     * `"data.room"`. Follows a booking to its `contact` and its `product`.
-     *
-     * ```typescript
-     * // How many places are booked next week, by day's status
-     * await bookings.query({
-     *   collectionId, appId,
-     *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
-     *   groupBy: ['status'],
-     *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
-     * })
-     * // Who is coming tomorrow
-     * await bookings.query({
-     *   collectionId, appId,
-     *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
-     *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
-     *   expand: { contact: ['firstName', 'lastName', 'email'] },
-     * })
-     * ```
-     */
-    function query(params: {
-        collectionId: string;
-        appId: string;
-    } & StandardQuery): Promise<QueryResult>;
-    /**
-     * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
-     * GET /admin/collection/:collectionId/app/:appId/bookings/query
-     */
-    function queryFields(params: {
-        collectionId: string;
-        appId: string;
-    }): Promise<QueryDescription>;
-    /**
-     * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
-     * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
-     * is no public list: a signed-in booker uses {@link mine}. GET /bookings
-     *
-     * @example
-     * ```typescript
-     * const from = new Date()
-     * let page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
-     * page.items      // Booking[]
-     * page.count      // how many match in all
-     * while (page.nextCursor) {
-     *   page = await bookings.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
-     * }
-     * ```
-     */
-    function list(named: {
-        collectionId: string;
-        appId: string;
-    } & BookingListOptions): Promise<ListResult<Booking>>;
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
      * {@link list}, except `contactId`. GET /bookings/mine
@@ -98,11 +39,6 @@ export declare namespace bookings {
         collectionId: string;
         appId: string;
     } & BookingAccessOptions): Promise<Booking>;
-    /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
-    function update(bookingId: string, params: {
-        collectionId: string;
-        appId: string;
-    } & UpdateBookingInput): Promise<Booking>;
     /**
      * held / pending / waitlisted → confirmed (idempotent). A held booking whose hold has run out fails
      * with HOLD_EXPIRED. Public: only the booker's own hold, when `ownerActions.bookings.confirm` allows.
@@ -172,18 +108,6 @@ export declare namespace bookings {
         token: string;
     }): Promise<BookingPayLinkResult>;
     /**
-     * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
-     * refund Stripe can't take now is retried by the platform (`refundPending: true`).
-     * POST /bookings/:bookingId/refund
-     */
-    function refund(bookingId: string, params: {
-        collectionId: string;
-        appId: string;
-    } & {
-        amount?: number;
-        reason?: string;
-    }): Promise<BookingRefundResult>;
-    /**
      * Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was).
      * Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time.
      * POST /bookings/:bookingId/move
@@ -192,22 +116,6 @@ export declare namespace bookings {
         collectionId: string;
         appId: string;
     } & BookingAccessOptions & MoveBookingInput): Promise<Booking>;
-    /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
-    function extendHold(bookingId: string, params: {
-        collectionId: string;
-        appId: string;
-        holdMinutes: number;
-    }): Promise<Booking>;
-    /** confirmed → completed (admin). */
-    function complete(bookingId: string, params: {
-        collectionId: string;
-        appId: string;
-    }): Promise<Booking>;
-    /** confirmed → no_show (admin). */
-    function noShow(bookingId: string, params: {
-        collectionId: string;
-        appId: string;
-    }): Promise<Booking>;
     /**
      * Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details.
      * Public only when the app sets `publicRead.bookings.freebusy: true`.
@@ -217,31 +125,8 @@ export declare namespace bookings {
         collectionId: string;
         appId: string;
     } & FreeBusyQuery): Promise<FreeBusyResponse>;
-    /**
-     * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
-     * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
-     * No segment to make. POST /bookings/message
-     */
-    function message(params: {
-        collectionId: string;
-        appId: string;
-    } & MessageBookersInput): Promise<MessageBookersResult>;
+    /** The times that can be booked: create them (admin), list the open ones, and book or cancel a place. */
     namespace slots {
-        /** Create a slot (admin). POST /bookings/slots */
-        function create(params: {
-            collectionId: string;
-            appId: string;
-        } & CreateSlotInput): Promise<BookingSlot>;
-        /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
-        function createMany(params: {
-            collectionId: string;
-            appId: string;
-            slots: CreateSlotInput[];
-        } & {
-            seriesId?: string;
-        }): Promise<{
-            data: BookingSlot[];
-        }>;
         /**
          * List slots, a page at a time. Public: open, public slots only, each with `remaining`.
          * `from` / `to` pick the slots in that time; `orderBy` sorts them.
@@ -266,28 +151,6 @@ export declare namespace bookings {
             appId: string;
         }): Promise<BookingSlot>;
         /**
-         * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
-         * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
-         */
-        function update(slotId: string, params: {
-            collectionId: string;
-            appId: string;
-        } & UpdateSlotInput): Promise<BookingSlot>;
-        /**
-         * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
-         * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
-         * Safe to call again. POST /bookings/slots/:slotId/cancel
-         */
-        function cancel(slotId: string, params: {
-            collectionId: string;
-            appId: string;
-        } & CancelSlotInput): Promise<CancelSlotResult>;
-        /** Delete a slot (admin; refused while places are booked). */
-        function remove(slotId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<Deleted>;
-        /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
          */
@@ -302,6 +165,43 @@ export declare namespace bookings {
                 collectionId: string;
                 appId: string;
             }): Promise<BookingSlot>;
+            /** Create a slot (admin). POST /bookings/slots */
+            function create(params: {
+                collectionId: string;
+                appId: string;
+            } & CreateSlotInput): Promise<BookingSlot>;
+            /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
+            function createMany(params: {
+                collectionId: string;
+                appId: string;
+                slots: CreateSlotInput[];
+            } & {
+                seriesId?: string;
+            }): Promise<{
+                data: BookingSlot[];
+            }>;
+            /**
+             * Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't
+             * change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
+             */
+            function update(slotId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & UpdateSlotInput): Promise<BookingSlot>;
+            /**
+             * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
+             * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
+             * Safe to call again. POST /bookings/slots/:slotId/cancel
+             */
+            function cancel(slotId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & CancelSlotInput): Promise<CancelSlotResult>;
+            /** Delete a slot (admin; refused while places are booked). */
+            function remove(slotId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<Deleted>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -314,31 +214,39 @@ export declare namespace bookings {
     }
     /** Blocked time on a resource with no booking — time off, a closure, maintenance (admin). */
     namespace blocks {
-        function create(params: {
-            collectionId: string;
-            appId: string;
-        } & CreateBlockInput): Promise<BookingAllocation>;
         /**
-         * The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`,
-         * `cursor`). GET /bookings/blocks
-         *
-         * @example
-         * ```typescript
-         * const { items, nextCursor } = await bookings.blocks.list({
-         *   collectionId,
-         *   appId,
-         *   resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50,
-         * })
-         * ```
+         * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+         * screens, server functions). They fail for anyone else.
          */
-        function list(named: {
-            collectionId: string;
-            appId: string;
-        } & BlockListOptions): Promise<ListResult<BookingAllocation>>;
-        function remove(blockId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<Deleted>;
+        namespace admin {
+            /** Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only). */
+            function create(params: {
+                collectionId: string;
+                appId: string;
+            } & CreateBlockInput): Promise<BookingAllocation>;
+            /**
+             * The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`,
+             * `cursor`). GET /bookings/blocks
+             *
+             * @example
+             * ```typescript
+             * const { items, nextCursor } = await bookings.blocks.admin.list({
+             *   collectionId,
+             *   appId,
+             *   resourceType: 'record', resourceId: 'staff-1', from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', limit: 50,
+             * })
+             * ```
+             */
+            function list(named: {
+                collectionId: string;
+                appId: string;
+            } & BlockListOptions): Promise<ListResult<BookingAllocation>>;
+            /** Remove a block, making the time bookable again (admin only). */
+            function remove(blockId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<Deleted>;
+        }
     }
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
@@ -380,6 +288,108 @@ export declare namespace bookings {
             collectionId: string;
             appId: string;
         } & FreeBusyQuery): Promise<FreeBusyResponse>;
+        /**
+         * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
+         * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
+         * bookings with their allocations, use `bookings.admin.list`.
+         * POST /admin/collection/:collectionId/app/:appId/bookings/query
+         *
+         * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
+         * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
+         * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
+         * `"data.room"`. Follows a booking to its `contact` and its `product`.
+         *
+         * ```typescript
+         * // How many places are booked next week, by day's status
+         * await bookings.admin.query({
+         *   collectionId, appId,
+         *   where: { startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
+         *   groupBy: ['status'],
+         *   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
+         * })
+         * // Who is coming tomorrow
+         * await bookings.admin.query({
+         *   collectionId, appId,
+         *   where: { status: 'confirmed', startsAt: { gte: '2026-12-16', lt: '2026-12-17' } },
+         *   orderBy: [{ startsAt: 'asc' }], select: ['ref', 'startsAt', 'quantity'],
+         *   expand: { contact: ['firstName', 'lastName', 'email'] },
+         * })
+         * ```
+         */
+        function query(params: {
+            collectionId: string;
+            appId: string;
+        } & StandardQuery): Promise<QueryResult>;
+        /**
+         * What a bookings query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/app/:appId/bookings/query
+         */
+        function queryFields(params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<QueryDescription>;
+        /**
+         * List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick
+         * the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There
+         * is no public list: a signed-in booker uses {@link mine}. GET /bookings
+         *
+         * @example
+         * ```typescript
+         * const from = new Date()
+         * let page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 })
+         * page.items      // Booking[]
+         * page.count      // how many match in all
+         * while (page.nextCursor) {
+         *   page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor })
+         * }
+         * ```
+         */
+        function list(named: {
+            collectionId: string;
+            appId: string;
+        } & BookingListOptions): Promise<ListResult<Booking>>;
+        /** Update zones and descriptive fields (admin). PATCH /bookings/:bookingId */
+        function update(bookingId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & UpdateBookingInput): Promise<Booking>;
+        /**
+         * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
+         * refund Stripe can't take now is retried by the platform (`refundPending: true`).
+         * POST /bookings/:bookingId/refund
+         */
+        function refund(bookingId: string, params: {
+            collectionId: string;
+            appId: string;
+        } & {
+            amount?: number;
+            reason?: string;
+        }): Promise<BookingRefundResult>;
+        /** Extend a hold by `holdMinutes` from now (admin; capped at 24h after the booking was made). */
+        function extendHold(bookingId: string, params: {
+            collectionId: string;
+            appId: string;
+            holdMinutes: number;
+        }): Promise<Booking>;
+        /** confirmed → completed (admin). */
+        function complete(bookingId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<Booking>;
+        /** confirmed → no_show (admin). */
+        function noShow(bookingId: string, params: {
+            collectionId: string;
+            appId: string;
+        }): Promise<Booking>;
+        /**
+         * Message the people booked (admin): a template to everyone on a slot, or everyone booked in a date
+         * range (optionally with one person / room), each send hydrated with their booking ({{ booking }}).
+         * No segment to make. POST /bookings/message
+         */
+        function message(params: {
+            collectionId: string;
+            appId: string;
+        } & MessageBookersInput): Promise<MessageBookersResult>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

@@ -72,6 +72,10 @@ function clearCachedLocationInternal(storageKey) {
   location: Record<string, any>
 }
 */
+/**
+ * Platform sign-in for the people who run a collection, and the tokens the SDK carries. A business's own
+ * customers sign in with `authKit`.
+ */
 export var auth;
 (function (auth) {
     /**
@@ -114,17 +118,6 @@ export var auth;
     }
     auth.verifyToken = verifyToken;
     /**
-     * Requests an admin JWT for the current user and a specific collection
-     * Returns JWT if valid.
-     */
-    async function requestAdminJWT(params) {
-        checkArgs("auth.requestAdminJWT({ collectionId })", arguments, false);
-        const { collectionId } = params;
-        // Use the provided token, or the one from getApiHeaders
-        return post("/admin/auth/requestJWT", { collectionId });
-    }
-    auth.requestAdminJWT = requestAdminJWT;
-    /**
      * Requests a JWT for the current user and a specific collection/product/proof
      * Validates if the user has access to the resource, and returns a JWT
      */
@@ -148,16 +141,6 @@ export var auth;
         return res;
     }
     auth.registerUser = registerUser;
-    /**
-     * Admin: Get a user bearer token (impersonation/automation).
-     * POST /admin/auth/userToken
-     * All fields are optional; at least one identifier should be provided.
-     */
-    async function getUserToken(opts) {
-        const body = opts !== null && opts !== void 0 ? opts : {};
-        return post("/admin/auth/getUserToken", body);
-    }
-    auth.getUserToken = getUserToken;
     /**
      * Gets a best-effort coarse location for the current anonymous caller.
      *
@@ -220,4 +203,32 @@ export var auth;
         return request("/public/auth/account");
     }
     auth.getAccount = getAccount;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    let admin;
+    (function (admin) {
+        /**
+         * Requests an admin JWT for the current user and a specific collection
+         * Returns JWT if valid.
+         */
+        async function requestAdminJWT(params) {
+            checkArgs("auth.admin.requestAdminJWT({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            // Use the provided token, or the one from getApiHeaders
+            return post("/admin/auth/requestJWT", { collectionId });
+        }
+        admin.requestAdminJWT = requestAdminJWT;
+        /**
+         * Admin: Get a user bearer token (impersonation/automation).
+         * POST /admin/auth/userToken
+         * All fields are optional; at least one identifier should be provided.
+         */
+        async function getUserToken(opts) {
+            const body = opts !== null && opts !== void 0 ? opts : {};
+            return post("/admin/auth/getUserToken", body);
+        }
+        admin.getUserToken = getUserToken;
+    })(admin = auth.admin || (auth.admin = {}));
 })(auth || (auth = {}));

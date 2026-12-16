@@ -1,6 +1,7 @@
 import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants, RenewalOffer, SubscriptionRenewInput, SubscriptionExtendInput } from '../types/memberships.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
+/** Paid memberships: the plans a business offers, joining and leaving one, and the staff side. */
 export declare namespace memberships {
     /**
      * Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page
@@ -134,6 +135,7 @@ export declare namespace memberships {
             collectionId: string;
         }): Promise<PlanWithPrices>;
         /** @throws `INVALID_INPUT` */
+        /** Create a membership plan (admin only). */
         function createPlan(params: {
             collectionId: string;
         } & PlanInput): Promise<Plan>;
@@ -152,6 +154,7 @@ export declare namespace memberships {
         function setPrice(planId: string, params: {
             collectionId: string;
         } & PlanPriceInput): Promise<PlanPrice>;
+        /** Change one of a plan's prices: only the fields given (admin only). */
         function updatePrice(priceId: string, params: {
             collectionId: string;
         } & Partial<PlanPriceInput>): Promise<PlanPrice>;
@@ -172,6 +175,7 @@ export declare namespace memberships {
         function list(named: {
             collectionId: string;
         } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>;
+        /** One membership by its subscription id (admin only). */
         function get(subscriptionId: string, params: {
             collectionId: string;
         }): Promise<PlanSubscription>;
@@ -185,9 +189,11 @@ export declare namespace memberships {
         } & {
             atPeriodEnd?: boolean;
         }): Promise<PlanSubscription>;
+        /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */
         function resume(subscriptionId: string, params: {
             collectionId: string;
         }): Promise<PlanSubscription>;
+        /** Move a membership to another plan's price (admin only). */
         function change(subscriptionId: string, params: {
             collectionId: string;
             priceId: string;

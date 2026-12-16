@@ -30,7 +30,7 @@ export interface JourneyRecord {
     createdAt: string;
     updatedAt: string;
 }
-/** Options for journeys.list(): `limit` and `cursor` page the list. */
+/** Options for journeys.admin.list(): `limit` and `cursor` page the list. */
 export interface ListJourneysQuery extends ListOptions {
     appId?: string;
     active?: boolean;

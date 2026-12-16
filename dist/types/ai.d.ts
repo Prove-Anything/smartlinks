@@ -115,7 +115,7 @@ export interface ResponsesRequest {
      */
     feature?: string;
     /**
-     * Persist this turn to a server-managed session (create one with `ai.sessions.create`). The
+     * Persist this turn to a server-managed session (create one with `ai.sessions.admin.create`). The
      * server threads the session's prior transcript into the input and appends the new turn — so
      * you get conversation memory without managing history yourself, and it works even with
      * `server_tools` (unlike `previous_response_id`).
@@ -715,7 +715,7 @@ export interface AgentToolResult {
     result: any;
 }
 /**
- * Result of a DIRECT single-tool invocation (`ai.tools.run`) — no model in the loop.
+ * Result of a DIRECT single-tool invocation (`ai.tools.admin.run`) — no model in the loop.
  * Mirrors one AgentToolResult but typed to the tool's own result. `result` is the tool's
  * raw output; deterministic tools may still put a tool-level `{ error }` inside it.
  */
@@ -756,7 +756,7 @@ export interface CatalogResponse {
 /** Capability tags a tool requires; scope a run with `allowCapabilities`. */
 export type AiToolCapability = 'web:read' | 'ai:vision' | 'ai:image' | 'ai:text' | 'media:image' | 'media:pdf' | 'net:http' | 'knowledge:read';
 /** The names of the built-in server-side agent tools (run via `server_tools`). */
-export type AiToolName = 'web.fetchPage' | 'web.extractSchema' | 'web.screenshot' | 'web.search' | 'brand.assets' | 'document.read' | 'data.extract' | 'image.describe' | 'image.generate' | 'image.fromReference' | 'image.searchStock' | 'image.transform' | 'image.ocr' | 'pdf.create' | 'pdf.fill' | 'pdf.merge' | 'pdf.inspect' | 'pdf.render' | 'pdf.extract' | 'pdf.decodeBarcodes' | 'pdf.inspectGraphics' | 'pdf.edit' | 'pdf.preflight' | 'pdf.printReady' | 'http.request' | 'translate' | 'knowledge.search';
+export type AiToolName = 'web.fetchPage' | 'web.extractSchema' | 'web.screenshot' | 'web.search' | 'brand.assets' | 'document.read' | 'data.extract' | 'image.describe' | 'image.generate' | 'image.fromReference' | 'image.searchStock' | 'image.transform' | 'image.ocr' | 'pdf.create' | 'pdf.fill' | 'pdf.merge' | 'pdf.inspect' | 'pdf.render' | 'pdf.extract' | 'pdf.decodeBarcodes' | 'pdf.inspectGraphics' | 'pdf.edit' | 'pdf.preflight' | 'pdf.printReady' | 'http.request' | 'translate' | 'knowledge.admin.search';
 export interface WebFetchPageArgs {
     url: string;
     type?: string;
@@ -1081,7 +1081,7 @@ export interface AiToolArgsMap {
     'pdf.printReady': PdfPrintReadyArgs;
     'http.request': HttpRequestArgs;
     'translate': TranslateArgs;
-    'knowledge.search': KnowledgeSearchArgs;
+    'knowledge.admin.search': KnowledgeSearchArgs;
 }
 export interface WebSearchResultItem {
     url: string | null;

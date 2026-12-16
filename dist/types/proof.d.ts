@@ -36,7 +36,11 @@ export interface Proof {
     productId: string;
     /** Unique identifier for the token */
     tokenId: string;
-    /** Unique identifier for the user */
+    /**
+     * The owner's user id. Typed as always there, but a tag or serial code nobody has claimed yet answers
+     * without it (and without `values`, `createdAt` and `tokenId`): check `claimable`, not `userId`, to see
+     * whether a proof is claimed.
+     */
     userId: string;
     /** Batch (single production run of this product) this item belongs to, if any. */
     batchId?: string | null;
@@ -44,7 +48,7 @@ export interface Proof {
     variantId?: string | null;
     /** Lot (cross-product production grouping) this item belongs to, if any. Separate from `batchId`. */
     lotId?: string | null;
-    /** Is this proof available to be claimed */
+    /** `true` while the proof is open to claim: nobody owns it yet. Anything else means it has an owner. */
     claimable?: boolean;
     /** Is this proof virtual */
     virtual?: boolean;
@@ -124,7 +128,7 @@ export type ProofUpdateRequest = Partial<ProofWrite> & {
     proof?: ProofWrite;
 };
 /**
- * Body for proofs.listForProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
+ * Body for proofs.admin.listForProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
  * proofs matching `filterBy`. Pass a page's `nextCursor` back as `cursor` for the next one.
  */
 export interface ProofFindQuery extends ListOptions {

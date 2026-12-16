@@ -16,12 +16,13 @@ import type { Deleted } from "../types/common.js";
  *
  * @see {@link attestations} for the replacement API
  */
+/** The older per-proof attestation records. New work uses `attestations`. */
 export declare namespace attestation {
     /**
      * List the attestations for a proof: `{ items, nextCursor, count }`, 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
      * was the last one.
-     * @deprecated Use `attestations.list()` with `subjectType='proof'` instead.
+     * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` instead.
      *
      * @example
      * ```typescript
@@ -32,24 +33,24 @@ export declare namespace attestation {
     function list(collectionId: string, productId: string, proofId: string, options?: ListOptions): Promise<ListResult<AttestationResponse>>;
     /**
      * Get a single attestation by ID.
-     * @deprecated Use `attestations.list()` with `subjectType='proof'` and filter by ID instead.
+     * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` and filter by ID instead.
      */
     function get(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<AttestationResponse>;
     /**
      * Create a new attestation for a proof.
-     * @deprecated Use `attestations.create()` with `subjectType='proof'` instead.
+     * @deprecated Use `attestations.admin.create()` with `subjectType='proof'` instead.
      */
     function create(collectionId: string, productId: string, proofId: string, data: AttestationCreateRequest): Promise<AttestationResponse>;
     /**
      * Update an attestation.
      * @deprecated The new attestation system is append-only. Append a corrective record
-     * via `attestations.create()` with a note in `metadata` instead.
+     * via `attestations.admin.create()` with a note in `metadata` instead.
      */
     function update(collectionId: string, productId: string, proofId: string, attestationId: string, data: AttestationUpdateRequest): Promise<AttestationResponse>;
     /**
      * Delete an attestation.
      * @deprecated The new attestation system is append-only; deletions are not supported.
-     * Use `attestations.create()` to append a corrective/superseding record instead.
+     * Use `attestations.admin.create()` to append a corrective/superseding record instead.
      */
     function remove(collectionId: string, productId: string, proofId: string, attestationId: string): Promise<Deleted>;
 }

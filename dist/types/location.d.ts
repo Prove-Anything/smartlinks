@@ -28,7 +28,7 @@ export interface Location {
     createdAt: string;
     updatedAt: string;
 }
-/** `locations.search` options: the filters, plus `limit` and `cursor`. */
+/** `locations.admin.search` options: the filters, plus `limit` and `cursor`. */
 export interface LocationSearchQuery extends ListOptions {
     /** Search text. */
     q?: string;

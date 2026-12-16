@@ -1,4 +1,5 @@
 import type { LinkTarget, ResolveLinkContext, ResolvedLink } from '../types/navigation.js';
+/** Work out where a link in an app should go: another app, a page, or outside. */
 export declare namespace navigation {
     /**
      * Resolve a stored `LinkTarget` into an executable navigation action.

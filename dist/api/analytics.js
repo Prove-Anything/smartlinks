@@ -299,8 +299,13 @@ function queueAnalytics(path, body, options) {
     }
     return { queued: false, transport: 'unavailable' };
 }
+/** Web and tag analytics: send events (page views, clicks, scans) and read the reports. */
 export var analytics;
 (function (analytics) {
+    /**
+     * Send a web event (a page view, a click) for a collection. From a page prefer `analytics.browser`, which
+     * fills in what the browser knows.
+     */
     let collection;
     (function (collection) {
         /**
@@ -314,6 +319,10 @@ export var analytics;
         }
         collection.track = track;
     })(collection = analytics.collection || (analytics.collection = {}));
+    /**
+     * Send a tag event (a scan) for a collection. From a page prefer `analytics.browser`, which fills in what
+     * the browser knows.
+     */
     let tag;
     (function (tag) {
         /**
@@ -327,8 +336,16 @@ export var analytics;
         }
         tag.track = track;
     })(tag = analytics.tag || (analytics.tag = {}));
+    /**
+     * Helpers for a page: they add the session, visitor, device, page and campaign to each event, and can track
+     * page views and link clicks by themselves.
+     */
     let browser;
     (function (browser) {
+        /**
+         * Set defaults for every event the browser helpers send: fixed fields, a function that supplies fields at
+         * send time, and whether campaign parameters are read from the address.
+         */
         function configure(config) {
             const { visitorId } = config, nextConfig = __rest(config, ["visitorId"]);
             analyticsBrowserState.config = Object.assign(Object.assign({}, analyticsBrowserState.config), nextConfig);
@@ -337,43 +354,56 @@ export var analytics;
             }
         }
         browser.configure = configure;
+        /** This visit's session id; made on first use. */
         function getSessionId() {
             return getOrCreateSessionId();
         }
         browser.getSessionId = getSessionId;
+        /** This browser's visitor id; made and remembered on first use. */
         function getVisitorId() {
             return getOrCreateVisitorId();
         }
         browser.getVisitorId = getVisitorId;
+        /** Use your own visitor id from now on, and remember it. */
         function setVisitorId(visitorId, options) {
             var _a;
             return (_a = persistVisitorId(visitorId, options)) !== null && _a !== void 0 ? _a : visitorId;
         }
         browser.setVisitorId = setVisitorId;
+        /** Forget the remembered visitor id. */
         function clearVisitorId(options) {
             persistVisitorId(undefined, Object.assign(Object.assign({}, options), { persist: true }));
         }
         browser.clearVisitorId = clearVisitorId;
+        /** The campaign fields (utm and the like) read from the page's address, or from the query string given. */
         function captureCampaignParams(search) {
             return getCampaignFields(search);
         }
         browser.captureCampaignParams = captureCampaignParams;
+        /** Set the location that later tag events carry; null clears it. */
         function setLocation(location) {
             analyticsBrowserState.location = location;
         }
         browser.setLocation = setLocation;
+        /** Stop adding a location to later events. */
         function clearLocation() {
             analyticsBrowserState.location = null;
         }
         browser.clearLocation = clearLocation;
+        /** The location later events will carry, if one is set. */
         function getLocation() {
             return getResolvedLocation();
         }
         browser.getLocation = getLocation;
+        /** The kind of device this browser is on. */
         function detectDevice() {
             return detectDeviceType();
         }
         browser.detectDevice = detectDevice;
+        /**
+         * Ask the browser where the device is (the visitor is asked to allow it) and keep the answer for later
+         * events. Null when refused or unavailable.
+         */
         async function captureLocation(options = {}) {
             if (typeof navigator === 'undefined' || !navigator.geolocation)
                 return null;
@@ -394,34 +424,56 @@ export var analytics;
             return location;
         }
         browser.captureLocation = captureLocation;
+        /**
+         * Send a web event after filling in what the browser knows: session, visitor, device, page, referrer and
+         * campaign. Nothing to await: the event is queued. Use this, not `analytics.collection.track`, from a
+         * page.
+         */
         function trackCollection(event) {
             checkArgs("analytics.browser.trackCollection({ eventType, …, preferBeacon? })", arguments, false);
             const { preferBeacon } = event, rest = __rest(event, ["preferBeacon"]);
             return collection.track(Object.assign(Object.assign({}, mergeCollectionEventDefaults(rest)), { preferBeacon }));
         }
         browser.trackCollection = trackCollection;
+        /**
+         * Send a tag event after filling in what the browser knows (session, visitor, device, location). Nothing
+         * to await: the event is queued.
+         */
         function trackTag(event) {
             checkArgs("analytics.browser.trackTag({ eventType, …, preferBeacon? })", arguments, false);
             const { preferBeacon } = event, rest = __rest(event, ["preferBeacon"]);
             return tag.track(Object.assign(Object.assign({}, mergeTagEventDefaults(rest)), { preferBeacon }));
         }
         browser.trackTag = trackTag;
+        /**
+         * Record that the visitor saw a page: `trackCollection` with `eventType` already `'page_view'`. Pass
+         * `collectionId` and whatever the page is about (`productId`, `appId`).
+         */
         function trackPageView(event) {
             checkArgs("analytics.browser.trackPageView({ …, preferBeacon? })", arguments, false);
             return trackCollection(Object.assign({ eventType: 'page_view' }, event));
         }
         browser.trackPageView = trackPageView;
+        /**
+         * Record a click on a link: `trackCollection` with `eventType` `'click_link'`, the page it was on, and
+         * whether the link leaves the site.
+         */
         function trackLinkClick(event) {
             var _a, _b, _c, _d;
             checkArgs("analytics.browser.trackLinkClick({ href, …, preferBeacon? })", arguments, false);
             return trackCollection(Object.assign({ eventType: 'click_link', path: (_a = event.path) !== null && _a !== void 0 ? _a : getCurrentPath(), pagePath: (_c = (_b = event.pagePath) !== null && _b !== void 0 ? _b : event.path) !== null && _c !== void 0 ? _c : getCurrentPath(), isExternal: (_d = event.isExternal) !== null && _d !== void 0 ? _d : isExternalHref(event.href) }, event));
         }
         browser.trackLinkClick = trackLinkClick;
+        /** Record a tag scan: `trackTag` with `eventType` already `'scan_tag'`. */
         function trackTagScan(event) {
             checkArgs("analytics.browser.trackTagScan({ …, preferBeacon? })", arguments, false);
             return trackTag(Object.assign({ eventType: 'scan_tag' }, event));
         }
         browser.trackTagScan = trackTagScan;
+        /**
+         * Record a page view on load and on every later change of address in a single-page app. Returns the
+         * function that stops it.
+         */
         function bindPageViews(binding = {}) {
             if (typeof window === 'undefined' || typeof history === 'undefined')
                 return () => { };
@@ -469,6 +521,10 @@ export var analytics;
             };
         }
         browser.bindPageViews = bindPageViews;
+        /**
+         * Record every click on a link inside `root` (the whole page by default). Returns the function that stops
+         * it.
+         */
         function bindLinkTracking(binding = {}) {
             var _a, _b;
             if (typeof document === 'undefined')
@@ -495,6 +551,7 @@ export var analytics;
         }
         browser.bindLinkTracking = bindLinkTracking;
     })(browser = analytics.browser || (analytics.browser = {}));
+    /** The reports: totals, counts over time and breakdowns (admin only). */
     let admin;
     (function (admin) {
         async function classicBreakdown(collectionId, body, config) {
@@ -503,18 +560,21 @@ export var analytics;
                 source, dimension: config.dimension, metadataKey: config.metadataKey, metric,
                 limit, eventType: eventType !== null && eventType !== void 0 ? eventType : config.defaultEventType }, rest));
         }
+        /** Totals for a period, with the filters given (admin only). */
         async function summary(params) {
             checkArgs("analytics.admin.summary({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/summary`, body);
         }
         admin.summary = summary;
+        /** A count for each day, week or month of a period (admin only). */
         async function timeseries(params) {
             checkArgs("analytics.admin.timeseries({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/timeseries`, body);
         }
         admin.timeseries = timeseries;
+        /** A count for each value of one field, such as page, country or device (admin only). */
         async function breakdown(params) {
             checkArgs("analytics.admin.breakdown({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -541,54 +601,69 @@ export var analytics;
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/events`, body);
         }
         admin.events = events;
+        /** The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`. */
         async function web(params) {
             checkArgs("analytics.admin.web({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/web`, body);
         }
         admin.web = web;
+        /**
+         * The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and
+         * `breakdown`.
+         */
         async function clicks(params) {
             checkArgs("analytics.admin.clicks({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/clicks`, body);
         }
         admin.clicks = clicks;
+        /**
+         * The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and
+         * `breakdown`.
+         */
         async function tagScans(params) {
             checkArgs("analytics.admin.tagScans({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tag-scans`, body);
         }
         admin.tagScans = tagScans;
+        /** The older per-product report (admin only). */
         async function products(params) {
             checkArgs("analytics.admin.products({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/products`, body);
         }
         admin.products = products;
+        /** The older per-QR-code report (admin only). */
         async function qrCodes(params) {
             checkArgs("analytics.admin.qrCodes({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/qr-codes`, body);
         }
         admin.qrCodes = qrCodes;
+        /** The older per-tag report (admin only). */
         async function tags(params) {
             checkArgs("analytics.admin.tags({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tags`, body);
         }
         admin.tags = tags;
+        /** A count for each week of a period (admin only). */
         async function weekly(params) {
             checkArgs("analytics.admin.weekly({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/weekly`, body);
         }
         admin.weekly = weekly;
+        /** A count for each country (admin only). */
         async function country(params) {
             checkArgs("analytics.admin.country({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/country`, body);
         }
         admin.country = country;
+        /** The most-viewed pages in a period (admin only). */
         async function topPages(params) {
             checkArgs("analytics.admin.topPages({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -599,6 +674,7 @@ export var analytics;
             });
         }
         admin.topPages = topPages;
+        /** The sites that sent the most visitors in a period (admin only). */
         async function topReferrers(params) {
             checkArgs("analytics.admin.topReferrers({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -609,6 +685,7 @@ export var analytics;
             });
         }
         admin.topReferrers = topReferrers;
+        /** The campaigns that brought the most visitors in a period (admin only). */
         async function topCampaigns(params) {
             checkArgs("analytics.admin.topCampaigns({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -619,6 +696,7 @@ export var analytics;
             });
         }
         admin.topCampaigns = topCampaigns;
+        /** The campaign sources that brought the most visitors in a period (admin only). */
         async function topSources(params) {
             checkArgs("analytics.admin.topSources({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -629,6 +707,7 @@ export var analytics;
             });
         }
         admin.topSources = topSources;
+        /** The outside sites visitors clicked through to most in a period (admin only). */
         async function topDestinations(params) {
             checkArgs("analytics.admin.topDestinations({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);

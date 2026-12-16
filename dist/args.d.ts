@@ -23,7 +23,7 @@ export declare class SdkRenamedCallError extends Error {
     constructor(fn: string, now: string, detail: string);
 }
 /**
- * `products.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
+ * `products.admin.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
  * the search's own words is a call that still means the search: say so before anything is sent.
  */
 export declare function checkNotSearch(fn: string, search: string, params: unknown, words: string[]): void;

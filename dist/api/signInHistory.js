@@ -24,6 +24,7 @@ import { checkArgs } from "../args.js";
 import { request } from "../http.js";
 import { listQuery } from "../list.js";
 const enc = (v) => encodeURIComponent(v);
+/** When and how people signed in: a person's own history, and the business's view. */
 export var signInHistory;
 (function (signInHistory) {
     /**
@@ -43,29 +44,36 @@ export var signInHistory;
     }
     signInHistory.mine = mine;
     /**
-     * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
-     * email or phone), newest first, a page at a time. Admin.
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function listForContact(named) {
-        checkArgs("signInHistory.listForContact({ collectionId, contactId, … })", arguments, false);
-        const { collectionId, contactId } = named, params = __rest(named, ["collectionId", "contactId"]);
-        return request(`/admin/collection/${enc(collectionId)}/contacts/${enc(contactId)}/sign-ins${listQuery(params)}`);
-    }
-    signInHistory.listForContact = listForContact;
-    /**
-     * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
-     * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
-     */
-    async function listStaff(named) {
-        checkArgs("signInHistory.listStaff({ collectionId, … })", arguments, false);
-        const { collectionId } = named, params = __rest(named, ["collectionId"]);
-        return request(`/admin/collection/${enc(collectionId)}/sign-ins/staff${listQuery(params)}`);
-    }
-    signInHistory.listStaff = listStaff;
-    /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
-    async function listForUser(named) {
-        checkArgs("signInHistory.listForUser({ userId, … })", arguments, false);
-        return request(`/platform/sign-ins${listQuery(named)}`);
-    }
-    signInHistory.listForUser = listForUser;
+    let admin;
+    (function (admin) {
+        /**
+         * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
+         * email or phone), newest first, a page at a time. Admin.
+         */
+        async function listForContact(named) {
+            checkArgs("signInHistory.admin.listForContact({ collectionId, contactId, … })", arguments, false);
+            const { collectionId, contactId } = named, params = __rest(named, ["collectionId", "contactId"]);
+            return request(`/admin/collection/${enc(collectionId)}/contacts/${enc(contactId)}/sign-ins${listQuery(params)}`);
+        }
+        admin.listForContact = listForContact;
+        /**
+         * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
+         * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
+         */
+        async function listStaff(named) {
+            checkArgs("signInHistory.admin.listStaff({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
+            return request(`/admin/collection/${enc(collectionId)}/sign-ins/staff${listQuery(params)}`);
+        }
+        admin.listStaff = listStaff;
+        /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
+        async function listForUser(named) {
+            checkArgs("signInHistory.admin.listForUser({ userId, … })", arguments, false);
+            return request(`/platform/sign-ins${listQuery(named)}`);
+        }
+        admin.listForUser = listForUser;
+    })(admin = signInHistory.admin || (signInHistory.admin = {}));
 })(signInHistory || (signInHistory = {}));

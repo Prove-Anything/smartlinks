@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from './list.js';
-/** `broadcasts.list` options: the app that owns them, plus `limit` and `cursor`. */
+/** `broadcasts.admin.list` options: the app that owns them, plus `limit` and `cursor`. */
 export interface ListBroadcastsQuery extends ListOptions {
     appId?: string;
 }
@@ -43,7 +43,7 @@ export interface BroadcastRecord {
     };
     createdAt: string;
 }
-/** What `broadcasts.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
+/** What `broadcasts.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
 export interface BroadcastRecipientsResponse extends ListResult<import('./comms.js').Recipient> {
     note?: string;
 }

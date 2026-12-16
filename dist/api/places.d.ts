@@ -5,14 +5,20 @@ import { PlaceMoveItem, PlaceMoveResult } from "../types/index.js";
  */
 export declare namespace places {
     /**
-     * Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out
-     * of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    function move(named: {
-        collectionId: string;
-    } & ({
-        to: string | null;
-        items: PlaceMoveItem[];
-        note?: string;
-    })): Promise<PlaceMoveResult>;
+    namespace admin {
+        /**
+         * Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out
+         * of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
+         */
+        function move(named: {
+            collectionId: string;
+        } & ({
+            to: string | null;
+            items: PlaceMoveItem[];
+            note?: string;
+        })): Promise<PlaceMoveResult>;
+    }
 }

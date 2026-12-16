@@ -7,7 +7,7 @@ export type KnowledgeSourceKind =
 'markdown_feed'
 /** One web page or document at an address. */
  | 'url'
-/** Documents an app pushes itself with `knowledge.upsertDocuments`. */
+/** Documents an app pushes itself with `knowledge.admin.upsertDocuments`. */
  | 'documents';
 export interface KnowledgeSet {
     id: string;
@@ -83,7 +83,7 @@ export interface KnowledgeDocument {
     /** Details to filter searches on, e.g. `{ productId: 'p1' }`. */
     meta?: Record<string, any>;
 }
-/** What `knowledge.search` and `knowledge.publicSearch` take. */
+/** What `knowledge.admin.search` and `knowledge.search` take. */
 export interface KnowledgeSearchRequest extends ListOptions {
     /** What to look for, in words. */
     q: string;

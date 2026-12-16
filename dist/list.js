@@ -18,11 +18,12 @@ var __asyncValues = (this && this.__asyncValues) || function (o) {
     function settle(resolve, reject, d, v) { Promise.resolve(v).then(function(v) { resolve({ value: v, done: d }); }, reject); }
 };
 /**
- * Every item of a list, page by page, as an async iterator. Give it a function that fetches one page.
+ * Every item of a list, page by page, as an async iterator, with no upper limit. Give it a function that
+ * fetches one page.
  *
  * @example
  * ```typescript
- * for await (const c of each((cursor) => contacts.list({ collectionId: 'coll_123', limit: 100, cursor }))) {
+ * for await (const c of each((cursor) => contacts.admin.list({ collectionId: 'coll_123', limit: 100, cursor }))) {
  *   console.log(c.email)
  * }
  * ```
@@ -41,12 +42,13 @@ export function each(page) {
     });
 }
 /**
- * Every item of a list in one array. Stops at `max` items (default 10,000) so a mistake can't fetch
- * a whole database: raise it on purpose when you mean to.
+ * Every item of a list in one array, up to `max` items (default 10,000). At the limit it returns what it
+ * has and throws nothing, so a mistake can't fetch a whole database: for a list that may be longer, raise
+ * `max` on purpose or walk it with `each`.
  *
  * @example
  * ```typescript
- * const tags = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
+ * const tags = await all((cursor) => tags.admin.list({ collectionId: 'coll_123', cursor }))
  * ```
  */
 export async function all(page, opts = {}) {

@@ -37,7 +37,7 @@ export declare const AI_TOOL_NAMES: {
     readonly PDF_PRINT_READY: "pdf.printReady";
     readonly HTTP_REQUEST: "http.request";
     readonly TRANSLATE: "translate";
-    readonly KNOWLEDGE_SEARCH: "knowledge.search";
+    readonly KNOWLEDGE_SEARCH: "knowledge.admin.search";
 };
 /** The curated core toolset shipped with the SDK. */
 export declare const BUILTIN_AI_TOOLS: BuiltinAiToolDescriptor[];

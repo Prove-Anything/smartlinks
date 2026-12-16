@@ -14,6 +14,10 @@ export type VerifyTokenResponse = {
     email?: string;
     account?: Record<string, any>;
 };
+/**
+ * Platform sign-in for the people who run a collection, and the tokens the SDK carries. A business's own
+ * customers sign in with `authKit`.
+ */
 export declare namespace auth {
     /**
      * Login with email and password.
@@ -33,13 +37,6 @@ export declare namespace auth {
      */
     function verifyToken(token?: string): Promise<VerifyTokenResponse>;
     /**
-     * Requests an admin JWT for the current user and a specific collection
-     * Returns JWT if valid.
-     */
-    function requestAdminJWT(params: {
-        collectionId: string;
-    }): Promise<string>;
-    /**
      * Requests a JWT for the current user and a specific collection/product/proof
      * Validates if the user has access to the resource, and returns a JWT
      */
@@ -51,19 +48,6 @@ export declare namespace auth {
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */
     function registerUser(user: UserAccountRegistrationRequest): Promise<LoginResponse>;
-    /**
-     * Admin: Get a user bearer token (impersonation/automation).
-     * POST /admin/auth/userToken
-     * All fields are optional; at least one identifier should be provided.
-     */
-    function getUserToken(opts?: {
-        email?: string;
-        collectionId?: string;
-        userId?: string;
-        expiry?: string;
-    }): Promise<{
-        bearerToken: string;
-    }>;
     /**
      * Gets a best-effort coarse location for the current anonymous caller.
      *
@@ -101,4 +85,30 @@ export declare namespace auth {
      * whether the user is authenticated.
      */
     function getAccount(): Promise<AccountInfoResponse>;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    namespace admin {
+        /**
+         * Requests an admin JWT for the current user and a specific collection
+         * Returns JWT if valid.
+         */
+        function requestAdminJWT(params: {
+            collectionId: string;
+        }): Promise<string>;
+        /**
+         * Admin: Get a user bearer token (impersonation/automation).
+         * POST /admin/auth/userToken
+         * All fields are optional; at least one identifier should be provided.
+         */
+        function getUserToken(opts?: {
+            email?: string;
+            collectionId?: string;
+            userId?: string;
+            expiry?: string;
+        }): Promise<{
+            bearerToken: string;
+        }>;
+    }
 }

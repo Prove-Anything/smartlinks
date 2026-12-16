@@ -3,7 +3,12 @@ import { JsonValue, ProductClaimCreateRequestBody, ProductCreateRequest, Product
 import type { Asset, AdminAsset } from "../types/asset.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
+/** The products in a collection: read them (public), and create, change, search and query them (admin). */
 export declare namespace products {
+    /**
+     * One product, as a visitor sees it (public). The business's own view, with the fields visitors don't get,
+     * is `products.admin.get`.
+     */
     function get(productId: string, params: {
         collectionId: string;
     }): Promise<Product>;
@@ -32,15 +37,6 @@ export declare namespace products {
     } & (ListOptions & {
         expand?: Array<'facets'>;
     })): Promise<ListResult<Product>>;
-    function create(params: {
-        collectionId: string;
-    } & ProductCreateRequest): Promise<AdminProduct>;
-    function update(productId: string, params: {
-        collectionId: string;
-    } & ProductUpdateRequest): Promise<AdminProduct>;
-    function remove(productId: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
     /**
      * Search products in a collection: free text, the product filters, sorting and paging. Public by
      * default; `products.admin.search` is the same call as the business.
@@ -85,40 +81,6 @@ export declare namespace products {
         meta?: ProductSearchMeta;
     }>;
     /**
-     * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
-     * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
-     * For free text and the product filters visitors use, see `products.search`.
-     * POST /admin/collection/:collectionId/products/query
-     *
-     * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
-     * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
-     *
-     * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
-     * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
-     *
-     * ```typescript
-     * await products.query({
-     *   collectionId,
-     *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
-     *   select: ['id', 'name', 'sku'], count: true,
-     * })
-     * ```
-     */
-    function query(params: {
-        collectionId: string;
-    } & StandardQuery): Promise<QueryResult>;
-    /**
-     * What a products standard query can use: its fields and what each can filter, sort, group or total.
-     * GET /admin/collection/:collectionId/products/query
-     */
-    function queryFields(params: {
-        collectionId: string;
-    }): Promise<QueryDescription>;
-    function clone(productId: string, params: {
-        collectionId: string;
-        data?: Record<string, JsonValue>;
-    }): Promise<AdminProduct>;
-    /**
      * A product's assets (images, documents), a page at a time.
      *
      * @param admin - When `true`, targets the `/admin` endpoint; otherwise the `/public` one
@@ -136,34 +98,13 @@ export declare namespace products {
         collectionId: string;
         productId: string;
     } & ListOptions): Promise<ListResult<Asset>>;
-    function createClaimWindow(params: {
-        collectionId: string;
-        productId: string;
-        data: Record<string, JsonValue>;
-    }): Promise<unknown>;
-    function updateClaimWindow(claimId: string, params: {
-        collectionId: string;
-        productId: string;
-        data: Record<string, JsonValue>;
-    }): Promise<unknown>;
-    function refresh(productId: string, params: {
-        collectionId: string;
-    }): Promise<AdminProduct>;
-    function listSerials(params: {
-        collectionId: string;
-        productId: string;
-        startIndex?: number;
-        count?: number;
-    }): Promise<string[]>;
-    function getBySerial(codeId: string, params: {
-        collectionId: string;
-        productId: string;
-    }): Promise<number | null>;
-    function publicGetByClaim(claimId: string, params: {
+    /** Look up a claim on a product by the claim's id (public). */
+    function getByClaim(claimId: string, params: {
         collectionId: string;
         productId: string;
     }): Promise<unknown>;
-    function publicCreateClaim(params: {
+    /** Create a claim on a product (public). */
+    function createClaim(params: {
         collectionId: string;
         productId: string;
     } & ProductClaimCreateRequestBody): Promise<unknown>;
@@ -193,6 +134,84 @@ export declare namespace products {
             collectionId: string;
             productId: string;
         } & ListOptions): Promise<ListResult<AdminAsset>>;
+        /** Create a product (admin only). */
+        function create(params: {
+            collectionId: string;
+        } & ProductCreateRequest): Promise<AdminProduct>;
+        /** Change a product (admin only). */
+        function update(productId: string, params: {
+            collectionId: string;
+        } & ProductUpdateRequest): Promise<AdminProduct>;
+        /** Delete a product (admin only). */
+        function remove(productId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
+        /**
+         * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
+         * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
+         * For free text and the product filters visitors use, see `products.search`.
+         * POST /admin/collection/:collectionId/products/query
+         *
+         * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
+         * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
+         *
+         * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
+         * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
+         *
+         * ```typescript
+         * await products.admin.query({
+         *   collectionId,
+         *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
+         *   select: ['id', 'name', 'sku'], count: true,
+         * })
+         * ```
+         */
+        function query(params: {
+            collectionId: string;
+        } & StandardQuery): Promise<QueryResult>;
+        /**
+         * What a products standard query can use: its fields and what each can filter, sort, group or total.
+         * GET /admin/collection/:collectionId/products/query
+         */
+        function queryFields(params: {
+            collectionId: string;
+        }): Promise<QueryDescription>;
+        /**
+         * Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id
+         * (admin only).
+         */
+        function clone(productId: string, params: {
+            collectionId: string;
+            data?: Record<string, JsonValue>;
+        }): Promise<AdminProduct>;
+        /** Create a claim window on a product (admin only). */
+        function createClaimWindow(params: {
+            collectionId: string;
+            productId: string;
+            data: Record<string, JsonValue>;
+        }): Promise<unknown>;
+        /** Change a claim window on a product (admin only). */
+        function updateClaimWindow(claimId: string, params: {
+            collectionId: string;
+            productId: string;
+            data: Record<string, JsonValue>;
+        }): Promise<unknown>;
+        /** Run the server's refresh of a product (admin only). */
+        function refresh(productId: string, params: {
+            collectionId: string;
+        }): Promise<AdminProduct>;
+        /** Serial codes for a product: `count` of them, starting at `startIndex` (admin only). */
+        function listSerials(params: {
+            collectionId: string;
+            productId: string;
+            startIndex?: number;
+            count?: number;
+        }): Promise<string[]>;
+        /** Look up a serial code on a product. Null when the code isn't one of the product's (admin only). */
+        function getBySerial(codeId: string, params: {
+            collectionId: string;
+            productId: string;
+        }): Promise<number | null>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

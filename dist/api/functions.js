@@ -94,6 +94,7 @@ export function functionPath(surface, collectionId, name, opts = {}) {
     return withPreviewPass(`${appBase(surface, collectionId, opts)}/functions/${encodeURIComponent(name)}`, ch, app);
 }
 const fnPath = functionPath;
+/** Call an app's own server functions. */
 export var functions;
 (function (functions) {
     /**

@@ -14,7 +14,7 @@ export interface Job {
     queueName: string | null;
     status: JobStatus;
 }
-/** Options for jobs.list(): `limit` and `cursor` page the list. */
+/** Options for jobs.admin.list(): `limit` and `cursor` page the list. */
 export interface ListJobsQuery extends ListOptions {
     state?: JobStatus;
     task?: string;

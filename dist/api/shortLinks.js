@@ -27,7 +27,7 @@ function query(params) {
  *
  * @example
  * ```typescript
- * const link = await shortLinks.create({ collectionId, target: { kind: 'product', productId }, name: 'Bottle neck tag' })
+ * const link = await shortLinks.admin.create({ collectionId, target: { kind: 'product', productId }, name: 'Bottle neck tag' })
  * link.shortUrl            // https://prv.bz/Ab3x9Kq
  * `${link.shortUrl}?q`     // what to put in a QR code, so its opens count as QR
  * ```
@@ -35,66 +35,73 @@ function query(params) {
 export var shortLinks;
 (function (shortLinks) {
     const adm = (c) => `/admin/collection/${enc(c)}/shortLinks`;
-    /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
-    async function list(params) {
-        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
-        return request(`${adm(collectionId)}${query(opts)}`);
-    }
-    shortLinks.list = list;
-    /** One link. */
-    async function get(linkId, params) {
-        return request(`${adm(params.collectionId)}/${enc(linkId)}`);
-    }
-    shortLinks.get = get;
     /**
-     * Make a link. A web address is checked with Google Web Risk first.
-     * @throws `shortLinks.code_taken` (409), `shortLinks.code_invalid` (400), `shortLinks.unsafe_url` (422),
-     *   `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function create(params) {
-        const { collectionId } = params, input = __rest(params, ["collectionId"]);
-        return post(adm(collectionId), input);
-    }
-    shortLinks.create = create;
-    /**
-     * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
-     * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
-     */
-    async function update(linkId, params) {
-        const { collectionId } = params, input = __rest(params, ["collectionId"]);
-        return patch(`${adm(collectionId)}/${enc(linkId)}`, input);
-    }
-    shortLinks.update = update;
-    /** Delete a link: it stops working, its opens stay in the totals, and its code is never given out again. */
-    async function remove(linkId, params) {
-        return del(`${adm(params.collectionId)}/${enc(linkId)}`);
-    }
-    shortLinks.remove = remove;
-    /** Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer"). */
-    async function checkCode(params) {
-        const { collectionId } = params, q = __rest(params, ["collectionId"]);
-        return request(`${adm(collectionId)}/check${query(q)}`);
-    }
-    shortLinks.checkCode = checkCode;
-    /**
-     * Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region,
-     * city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
-     */
-    async function opens(linkId, params) {
-        const { collectionId } = params, q = __rest(params, ["collectionId"]);
-        return request(`${adm(collectionId)}/${enc(linkId)}/opens${query(q)}`);
-    }
-    shortLinks.opens = opens;
-    /** Opens of all the business's links together, the same way as `opens`. */
-    async function opensAll(params) {
-        const { collectionId } = params, q = __rest(params, ["collectionId"]);
-        return request(`${adm(collectionId)}/opens${query(q)}`);
-    }
-    shortLinks.opensAll = opensAll;
-    /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
-    async function domains(params) {
-        const r = await request(`${adm(params.collectionId)}/domains`);
-        return r.items;
-    }
-    shortLinks.domains = domains;
+    let admin;
+    (function (admin) {
+        /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
+        async function list(params) {
+            const { collectionId } = params, opts = __rest(params, ["collectionId"]);
+            return request(`${adm(collectionId)}${query(opts)}`);
+        }
+        admin.list = list;
+        /** One link. */
+        async function get(linkId, params) {
+            return request(`${adm(params.collectionId)}/${enc(linkId)}`);
+        }
+        admin.get = get;
+        /**
+         * Make a link. A web address is checked with Google Web Risk first.
+         * @throws `shortLinks.code_taken` (409), `shortLinks.code_invalid` (400), `shortLinks.unsafe_url` (422),
+         *   `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
+         */
+        async function create(params) {
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
+            return post(adm(collectionId), input);
+        }
+        admin.create = create;
+        /**
+         * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+         * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
+         */
+        async function update(linkId, params) {
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
+            return patch(`${adm(collectionId)}/${enc(linkId)}`, input);
+        }
+        admin.update = update;
+        /** Delete a link: it stops working, its opens stay in the totals, and its code is never given out again. */
+        async function remove(linkId, params) {
+            return del(`${adm(params.collectionId)}/${enc(linkId)}`);
+        }
+        admin.remove = remove;
+        /** Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer"). */
+        async function checkCode(params) {
+            const { collectionId } = params, q = __rest(params, ["collectionId"]);
+            return request(`${adm(collectionId)}/check${query(q)}`);
+        }
+        admin.checkCode = checkCode;
+        /**
+         * Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region,
+         * city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
+         */
+        async function opens(linkId, params) {
+            const { collectionId } = params, q = __rest(params, ["collectionId"]);
+            return request(`${adm(collectionId)}/${enc(linkId)}/opens${query(q)}`);
+        }
+        admin.opens = opens;
+        /** Opens of all the business's links together, the same way as `opens`. */
+        async function opensAll(params) {
+            const { collectionId } = params, q = __rest(params, ["collectionId"]);
+            return request(`${adm(collectionId)}/opens${query(q)}`);
+        }
+        admin.opensAll = opensAll;
+        /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
+        async function domains(params) {
+            const r = await request(`${adm(params.collectionId)}/domains`);
+            return r.items;
+        }
+        admin.domains = domains;
+    })(admin = shortLinks.admin || (shortLinks.admin = {}));
 })(shortLinks || (shortLinks = {}));

@@ -2,7 +2,7 @@
 export declare function getClientHeaders(): Record<string, string>;
 /** The API version this client asks for (the SDK's own, unless `initializeApi({ apiVersion })` set another). */
 export declare function getApiVersion(): string;
-type Logger = {
+export type Logger = {
     debug?: (...args: any[]) => void;
     info?: (...args: any[]) => void;
     warn?: (...args: any[]) => void;
@@ -39,6 +39,11 @@ export declare function setAppContext(id: string | undefined): void;
 export declare function getAppChannel(): string | undefined;
 /** Set (or clear) the release channel SL.functions calls target. */
 export declare function setAppChannel(channel: string | undefined): void;
+/**
+ * Set the SDK up, once, before any call: where the API is (`baseURL`), who is calling (`apiKey` or
+ * `bearerToken`), and, in an app, which app this is (`appId`). Inside Portal or Hub the host has already
+ * done this for the app.
+ */
 export declare function initializeApi(options: {
     baseURL: string;
     apiKey?: string;
@@ -338,4 +343,3 @@ export declare function getApiHeaders(): Record<string, string>;
  * @returns The data from the proxy response
  */
 export declare function sendCustomProxyMessage<T = any>(request: string, params: any): Promise<T>;
-export {};

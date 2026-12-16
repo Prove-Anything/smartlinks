@@ -68,56 +68,70 @@ export var badges;
         return post(`${pub(params.collectionId)}/stepOut`, {}, { 'X-SL-Step-In': params.token });
     }
     badges.stepOut = stepOut;
-    /** The business's badges (admin), a page at a time. `userId` for one person's. */
-    async function list(params) {
-        const { collectionId, userId, includeEnded, limit, cursor } = params;
-        return request(`${adm(collectionId)}${qs({ userId, includeEnded: includeEnded || undefined, limit, cursor })}`);
-    }
-    badges.list = list;
-    /** One badge (admin). */
-    async function get(badgeId, params) {
-        return request(`${adm(params.collectionId)}/${enc(badgeId)}`);
-    }
-    badges.get = get;
-    /**
-     * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
-     * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
-     */
-    async function issue(params) {
-        const { collectionId } = params, input = __rest(params, ["collectionId"]);
-        return post(adm(collectionId), input);
-    }
-    badges.issue = issue;
-    /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
-    async function revoke(badgeId, params) {
-        return post(`${adm(params.collectionId)}/${enc(badgeId)}/revoke`, { reason: params.reason || 'revoked' });
-    }
-    badges.revoke = revoke;
     /** People who only step in with a badge: no password, no sign-in anywhere (admin). */
     let operatives;
     (function (operatives) {
         /**
-         * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
-         * @example
-         * ```typescript
-         * const jane = await badges.operatives.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
-         * await badges.issue({ collectionId, userId: jane.userId, kind: 'qr' })
-         * ```
+         * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+         * screens, server functions). They fail for anyone else.
          */
-        async function create(params) {
-            const { collectionId } = params, input = __rest(params, ["collectionId"]);
-            return post(`${adm(collectionId)}/operatives`, input);
-        }
-        operatives.create = create;
-        /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
-        async function disable(userId, params) {
-            return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/disable`, {});
-        }
-        operatives.disable = disable;
-        /** Switch someone back on (admin). */
-        async function enable(userId, params) {
-            return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/enable`, {});
-        }
-        operatives.enable = enable;
+        let admin;
+        (function (admin) {
+            /**
+             * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
+             * @example
+             * ```typescript
+             * const jane = await badges.operatives.admin.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
+             * await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' })
+             * ```
+             */
+            async function create(params) {
+                const { collectionId } = params, input = __rest(params, ["collectionId"]);
+                return post(`${adm(collectionId)}/operatives`, input);
+            }
+            admin.create = create;
+            /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
+            async function disable(userId, params) {
+                return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/disable`, {});
+            }
+            admin.disable = disable;
+            /** Switch someone back on (admin). */
+            async function enable(userId, params) {
+                return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/enable`, {});
+            }
+            admin.enable = enable;
+        })(admin = operatives.admin || (operatives.admin = {}));
     })(operatives = badges.operatives || (badges.operatives = {}));
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    let admin;
+    (function (admin) {
+        /** The business's badges (admin), a page at a time. `userId` for one person's. */
+        async function list(params) {
+            const { collectionId, userId, includeEnded, limit, cursor } = params;
+            return request(`${adm(collectionId)}${qs({ userId, includeEnded: includeEnded || undefined, limit, cursor })}`);
+        }
+        admin.list = list;
+        /** One badge (admin). */
+        async function get(badgeId, params) {
+            return request(`${adm(params.collectionId)}/${enc(badgeId)}`);
+        }
+        admin.get = get;
+        /**
+         * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
+         * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
+         */
+        async function issue(params) {
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
+            return post(adm(collectionId), input);
+        }
+        admin.issue = issue;
+        /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
+        async function revoke(badgeId, params) {
+            return post(`${adm(params.collectionId)}/${enc(badgeId)}/revoke`, { reason: params.reason || 'revoked' });
+        }
+        admin.revoke = revoke;
+    })(admin = badges.admin || (badges.admin = {}));
 })(badges || (badges = {}));

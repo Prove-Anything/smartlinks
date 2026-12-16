@@ -172,7 +172,7 @@ export declare namespace guide {
      */
     function teamChat(sessionId: string, options: GuideTeamChatOptions): Promise<GuideTeamChat | null>;
 }
-type ContentHandler = (ctx: {
+export type ContentHandler = (ctx: {
     reason?: string;
 }) => Promise<ScreenContent | null> | ScreenContent | null;
 export declare namespace content {

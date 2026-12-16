@@ -1,6 +1,7 @@
 // src/api/nfc.ts
 import { checkArgs } from "../args.js";
 import { post, request } from "../http.js";
+/** Reading NFC tags: check that a tap is genuine, find what the tag points to, and claim it. */
 export var nfc;
 (function (nfc) {
     /**

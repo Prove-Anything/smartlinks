@@ -5,13 +5,24 @@ import { post } from "../http.js";
  */
 export var errors;
 (function (errors) {
-    async function report(event) {
-        try {
-            return await post(`/admin/log/error`, event);
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    let admin;
+    (function (admin) {
+        /**
+         * Send an error your app caught to the platform's log. This is not how to read an error a call threw: for
+         * that see `SmartlinksApiError`.
+         */
+        async function report(event) {
+            try {
+                return await post(`/admin/log/error`, event);
+            }
+            catch (_a) {
+                return { kept: false };
+            }
         }
-        catch (_a) {
-            return { kept: false };
-        }
-    }
-    errors.report = report;
+        admin.report = report;
+    })(admin = errors.admin || (errors.admin = {}));
 })(errors || (errors = {}));

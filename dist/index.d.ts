@@ -51,3 +51,16 @@ export type { AdminMobileCapability, ActionableCapability, AdminMobileHostId, Ad
 export { HostCapabilityUnavailableError, HostPermissionDeniedError, HostTimeoutError, HostCancelledError, } from './mobile-admin/errors.js';
 export type { NativeCapability, NativeFacade, ShareFacade, ClipboardFacade, HapticImpactStyle, HapticNotificationStyle, HapticsFacade, NetworkStatus, NetworkFacade, DeviceInfo, DeviceFacade, StorageFacade, QrScanOptions, QrFacade, AuthFacade, NfcReadResult, NfcFacade, RfidScanOptions, RfidFacade, EventsFacade, WebSourceMode, WebSourceConfig, WebSourceFacade, } from './native/types.js';
 export type { AuthKitUser, UserProfile, ProfileUpdateData, UpdateProfileResponse, SuccessResponse, AuthLoginResponse, AppleLoginOptions, AuthKitErrorCode, RefreshResponse, LogoutResponse, RefreshErrorCode, MagicLinkSendResponse, MagicLinkVerifyResponse, PhoneSendCodeResponse, PhoneVerifyResponse, PasswordResetRequestResponse, VerifyResetTokenResponse, PasswordResetCompleteResponse, EmailVerificationActionResponse, EmailVerifyTokenResponse, VerifyStatus, WhatsAppReplyCta, WhatsAppReplyOptions, WhatsAppContactData, SendWhatsAppRequest, SendWhatsAppResponse, ExchangeWhatsAppSessionResponse, VerifyWhatsAppResponse, WhatsAppStatusResponse, SendSmsVerifyRequest, SendSmsVerifyResponse, VerifySmsResponse, UpsertContactRequest, UpsertContactResponse, AuthKitBrandingConfig, AuthKitConfig, AuthKitConfigInput, AuthKitSecurityConfig, AuthKitIdentity, AuthKitSetIdentityResponse, AuthKitPasswordPolicy, AuthKitSessionPolicy, AuthKitLockoutPolicy, PasswordPolicyErrorCode, LoginSecurityErrorCode, AuthKitProvider, AuthKitEmailTemplate, AuthKitEmailKind, AuthKitTextKey, AuthKitMfaConfig, AuthKitSchema, AuthKitCheck, AuthKitSettingsResponse, AuthKitSetupRequest, AuthKitSetupResponse, AuthKitEmailPreview, AuthKitSecretLink, } from './types/authKit.js';
+export type { AppSecretOptions } from './api/secrets.js';
+export type { AppWords, AppWordsOptions, I18nInitOptions } from './i18n.js';
+export type { CacheOptions } from './cache.js';
+export type { FreeTimeSlot, FreeTimesOptions, TimeInterval } from './utils/freeTimes.js';
+export type { FunctionCallOptions, FunctionCallResult, FunctionListEntry, FunctionListResponse, FunctionSiteUrlOptions } from './api/functions.js';
+export type { HeadlessValidation, ValidateOptions } from './headless.js';
+export type { SaveConditionRequest, SavedCondition } from './api/conditions.js';
+export type { SeoHead } from './seo.js';
+export type { SiteContext, HeaderSource } from './site.js';
+export type { VersionCondition } from './utils/conditions.js';
+export type { ContentHandler } from './api/aiGuide.js';
+export type { Logger } from './http.js';
+export type { ReactLike } from './adminCardsView.js';

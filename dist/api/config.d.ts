@@ -1,5 +1,6 @@
 import type { FieldDefinition, ProofTypeDefinition } from "../types/config.js";
 import type { ListResult } from "../types/list.js";
+/** The platform's catalogue of fields and proof types, which a collection's proof templates are built from. */
 export declare namespace config {
     /**
      * Returns the full platform field catalog.

@@ -19,6 +19,10 @@ import { request, post, del } from '../http.js';
 import { listQuery } from '../list.js';
 const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/payments`;
 const adm = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/payments`;
+/**
+ * Taking money on the business's one connected payment account: in-page payments for apps, and the account's
+ * set-up and status for admin screens.
+ */
 export var payments;
 (function (payments) {
     /**
@@ -58,6 +62,10 @@ export var payments;
         return post(`${pub(collectionId)}/intent`, input);
     }
     payments.createIntent = createIntent;
+    /**
+     * The business's payments account: its status, connecting and disconnecting it, and the payments taken
+     * (admin only).
+     */
     let admin;
     (function (admin) {
         /**

@@ -6,4 +6,5 @@
  */
 import type { AdminCardPayload } from './types/adminCards.js';
 export declare const ADMIN_CARD_MAX_BYTES: number;
+/** An admin card payload made safe to show: unknown fields dropped, sizes and counts held to their limits. */
 export declare function normaliseAdminCardPayload(raw: unknown): AdminCardPayload;

@@ -39,7 +39,7 @@ declare namespace aiInternal {
          *
          * @example
          * ```typescript
-         * const { items: tools } = await ai.agent.listTools('coll_123', { allowCapabilities: 'read' })
+         * const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' })
          * ```
          */
         function listTools(collectionId: string, query?: AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>;
@@ -66,7 +66,7 @@ declare namespace aiInternal {
          *
          * @example
          * ```typescript
-         * const { items: skills } = await ai.skills.list('coll_123')
+         * const { items: skills } = await ai.skills.admin.list('coll_123')
          * ```
          */
         function list(collectionId: string): Promise<ListResult<SkillDescriptor>>;
@@ -96,7 +96,7 @@ declare namespace aiInternal {
         /**
          * Persisted AI assistant sessions (admin scope) — durable conversation history for
          * admin/host assistants. Create one, then either append your turns explicitly, OR pass
-         * its `id` as `session_id` to `ai.chat.responses.create` and the server threads prior
+         * its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior
          * turns into the input and persists the new turn automatically (works with `server_tools`).
          */
         function create(collectionId: string, body?: AiSessionCreate): Promise<AiSession>;
@@ -171,6 +171,7 @@ declare namespace aiInternal {
          * session where possession of the id is the capability.
          */
         namespace sessions {
+            /** Start an assistant session for a visitor (public). */
             function create(collectionId: string, body?: AiSessionCreate & {
                 scope?: 'owner' | 'public';
             }): Promise<AiSession>;
@@ -178,7 +179,9 @@ declare namespace aiInternal {
             function list(collectionId: string, params?: {
                 appId?: string;
             } & ListOptions): Promise<ListResult<AiSession>>;
+            /** One of the visitor's own assistant sessions (public). */
             function get(collectionId: string, id: string): Promise<AiSession>;
+            /** Add items to a visitor's assistant session (public). */
             function append(collectionId: string, id: string, items: ResponseInputItem[], opts?: {
                 usage?: Record<string, any>;
             }): Promise<AiSession>;
@@ -241,88 +244,173 @@ declare namespace aiInternal {
      */
     function runWithClientTools(collectionId: string, opts: RunWithClientToolsOptions): Promise<AgentRunResult>;
 }
+declare const sessionsPublic: {
+    create: typeof publicClient.sessions.create;
+    list: typeof publicClient.sessions.list;
+    get: typeof publicClient.sessions.get;
+    append: typeof publicClient.sessions.append;
+    remove: typeof publicClient.sessions.remove;
+};
+declare const sessionsAdmin: {
+    stats: typeof sessions.stats;
+    create: typeof sessions.create;
+    list: typeof sessions.list;
+    get: typeof sessions.get;
+    append: typeof sessions.append;
+    remove: typeof sessions.remove;
+};
+/**
+ * The admin session calls or the public ones, by the `isAdmin` the host passed in. Only functions both have
+ * can be called through it. It makes no request.
+ */
+declare function sessionsAdminIf(isAdmin: true): typeof sessionsAdmin;
+declare function sessionsAdminIf(isAdmin: false): typeof sessionsPublic;
+declare function sessionsAdminIf(isAdmin: boolean): typeof sessionsAdmin | typeof sessionsPublic;
+declare const agentPublic: {
+    run: typeof publicClient.agentRun;
+};
+declare const agentAdmin: {
+    run: typeof agent.run;
+    listTools: typeof agent.listTools;
+};
+/**
+ * The admin agent calls or the public ones, by the `isAdmin` the host passed in. Only functions both have
+ * can be called through it. It makes no request.
+ */
+declare function agentAdminIf(isAdmin: true): typeof agentAdmin;
+declare function agentAdminIf(isAdmin: false): typeof agentPublic;
+declare function agentAdminIf(isAdmin: boolean): typeof agentAdmin | typeof agentPublic;
+/** The assistant: chat and responses, models, saved sessions, speech and usage limits. */
 export declare const ai: {
+    /** Talk to a model: the Responses API and OpenAI-compatible chat completions. */
     chat: {
+        /** The Responses API: one request in, text or tool calls back, streamed or whole. */
         responses: {
-            create: typeof aiInternal.chat.responses.create;
+            /** The calls that need an admin sign-in. */
+            admin: {
+                create: typeof aiInternal.chat.responses.create;
+            };
         };
+        /** OpenAI-compatible chat completions, for code written against that shape. */
         completions: {
-            create: typeof aiInternal.chat.completions.create;
+            /** The calls that need an admin sign-in. */
+            admin: {
+                create: typeof aiInternal.chat.completions.create;
+            };
         };
     };
+    /** The models a collection can use. */
     models: {
-        list: typeof aiInternal.models.list;
-        get: typeof aiInternal.models.get;
-    };
-    /** Saved assistant conversations (admin): create one, then pass its id as `session_id` to `ai.chat.responses.create`. */
-    sessions: {
-        stats: typeof aiInternal.sessions.stats;
-        create: typeof aiInternal.sessions.create;
-        list: typeof aiInternal.sessions.list;
-        get: typeof aiInternal.sessions.get;
-        append: typeof aiInternal.sessions.append;
-        remove: typeof aiInternal.sessions.remove;
-    };
-    rateLimit: {
-        reset: typeof aiInternal.rateLimit.reset;
-    };
-    podcast: {
-        generate: typeof aiInternal.podcast.generate;
-        getStatus: typeof aiInternal.podcast.getStatus;
-    };
-    tts: {
-        generate: typeof aiInternal.tts.generate;
-    };
-    public: {
-        agentRun: typeof aiInternal.publicClient.agentRun;
-        getSession: typeof aiInternal.publicClient.getSession;
-        clearSession: typeof aiInternal.publicClient.clearSession;
-        getRateLimit: typeof aiInternal.publicClient.getRateLimit;
-        /** Saved conversations for a visitor: `scope: 'owner'` belongs to the signed-in person, `'public'` to whoever holds the id. */
-        sessions: {
-            create: typeof aiInternal.publicClient.sessions.create;
-            list: typeof aiInternal.publicClient.sessions.list;
-            get: typeof aiInternal.publicClient.sessions.get;
-            append: typeof aiInternal.publicClient.sessions.append;
-            remove: typeof aiInternal.publicClient.sessions.remove;
+        /** The calls that need an admin sign-in. */
+        admin: {
+            list: typeof aiInternal.models.list;
+            get: typeof aiInternal.models.get;
         };
     };
+    /**
+     * Saved assistant conversations. The plain calls are a visitor's own; `ai.sessions.admin` is the
+     * business's view of them all. Create one, then pass its id as `session_id` to a chat or agent call.
+     */
+    sessions: {
+        create: typeof aiInternal.publicClient.sessions.create;
+        list: typeof aiInternal.publicClient.sessions.list;
+        get: typeof aiInternal.publicClient.sessions.get;
+        append: typeof aiInternal.publicClient.sessions.append;
+        remove: typeof aiInternal.publicClient.sessions.remove;
+        /** Every conversation, as the business sees them. Needs an admin sign-in. */
+        admin: {
+            stats: typeof aiInternal.sessions.stats;
+            create: typeof aiInternal.sessions.create;
+            list: typeof aiInternal.sessions.list;
+            get: typeof aiInternal.sessions.get;
+            append: typeof aiInternal.sessions.append;
+            remove: typeof aiInternal.sessions.remove;
+        };
+        /** `ai.sessions.admin` or the visitor's own calls, by the `isAdmin` the host passed in. It makes no request. */
+        adminIf: typeof sessionsAdminIf;
+    };
+    /** The assistant's per-person usage limits: a visitor reads their own; the business can reset one. */
+    rateLimit: {
+        get: typeof aiInternal.publicClient.getRateLimit;
+        /** The calls that need an admin sign-in. */
+        admin: {
+            reset: typeof aiInternal.rateLimit.reset;
+        };
+    };
+    /** Turn content into a spoken, two-voice podcast, and follow the job. */
+    podcast: {
+        /** The calls that need an admin sign-in. */
+        admin: {
+            generate: typeof aiInternal.podcast.generate;
+            getStatus: typeof aiInternal.podcast.getStatus;
+        };
+    };
+    /** Text to speech. */
+    tts: {
+        /** The calls that need an admin sign-in. */
+        admin: {
+            generate: typeof aiInternal.tts.generate;
+        };
+    };
+    /** A visitor's earlier, unsaved conversation by its id: read it. `ai.sessions` replaces it for saved ones. */
+    getSession: typeof aiInternal.publicClient.getSession;
+    /** Clear a visitor's earlier, unsaved conversation by its id. */
+    clearSession: typeof aiInternal.publicClient.clearSession;
+    /** Voice in the browser: listen to the person and speak a reply. */
     voice: {
         isSupported: typeof aiInternal.voice.isSupported;
         listen: typeof aiInternal.voice.listen;
         speak: typeof aiInternal.voice.speak;
     };
-    /** The customer guide: a business's assistant for its visitors (docs/customer-guide.md). */
+    /** The guide: the assistant a visitor talks to on a site or app, including a hand-over to a person. */
     guide: {
         get: typeof guideApi.get;
         start: typeof guideApi.start;
         teamChat: typeof guideApi.teamChat;
     };
-    /** What's on screen, in words, for an assistant: apps provide it, hosts request it. */
+    /** What is on screen, in words: an app tells the host, so the assistant can talk about it. */
     content: {
         provide: typeof contentApi.provide;
         request: typeof contentApi.request;
     };
-    /** A live conversation by voice or text, with your own endpoints (the guide and the Studio assistant use it). */
+    /** A live, spoken conversation with the assistant. */
     live: {
         start: typeof startLive;
     };
+    /** The agent: the tool loop. The plain call is the one for visitors; `ai.agent.admin` is the server-side agent. */
     agent: {
-        run: typeof aiInternal.agent.run;
-        listTools: typeof aiInternal.agent.listTools;
+        run: typeof aiInternal.publicClient.agentRun;
+        /** The server-side agent, with every tool the business allows. Needs an admin sign-in. */
+        admin: {
+            run: typeof aiInternal.agent.run;
+            listTools: typeof aiInternal.agent.listTools;
+        };
+        /** `ai.agent.admin` or the visitors' agent, by the `isAdmin` the host passed in. It makes no request. */
+        adminIf: typeof agentAdminIf;
     };
+    /** Run one of the platform's built-in server tools directly, without a model. */
     tools: {
-        run: typeof aiInternal.tools.run;
+        /** The calls that need an admin sign-in. */
+        admin: {
+            run: typeof aiInternal.tools.run;
+        };
     };
     defineClientTool: typeof aiInternal.defineClientTool;
     runWithClientTools: typeof aiInternal.runWithClientTools;
+    /** Skills apps can call by name with structured input: list them and run one. */
     skills: {
-        list: typeof aiInternal.skills.list;
-        run: typeof aiInternal.skills.run;
+        /** The calls that need an admin sign-in. */
+        admin: {
+            list: typeof aiInternal.skills.list;
+            run: typeof aiInternal.skills.run;
+        };
     };
-    catalog: typeof aiInternal.catalog;
-    generateImage: typeof aiInternal.generateImage;
-    searchPhotos: typeof aiInternal.searchPhotos;
-    uploadFile: typeof aiInternal.uploadFile;
-    createCache: typeof aiInternal.createCache;
+    /** The calls that need an admin sign-in. */
+    admin: {
+        catalog: typeof aiInternal.catalog;
+        generateImage: typeof aiInternal.generateImage;
+        searchPhotos: typeof aiInternal.searchPhotos;
+        uploadFile: typeof aiInternal.uploadFile;
+        createCache: typeof aiInternal.createCache;
+    };
 };

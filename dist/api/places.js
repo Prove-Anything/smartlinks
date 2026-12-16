@@ -18,13 +18,20 @@ import { post } from "../http.js";
 export var places;
 (function (places) {
     /**
-     * Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out
-     * of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function move(named) {
-        checkArgs("places.move({ collectionId, … })", arguments, false);
-        const { collectionId } = named, params = __rest(named, ["collectionId"]);
-        return post(`/admin/collection/${encodeURIComponent(collectionId)}/places/move`, params);
-    }
-    places.move = move;
+    let admin;
+    (function (admin) {
+        /**
+         * Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out
+         * of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
+         */
+        async function move(named) {
+            checkArgs("places.admin.move({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/places/move`, params);
+        }
+        admin.move = move;
+    })(admin = places.admin || (places.admin = {}));
 })(places || (places = {}));

@@ -46,52 +46,64 @@ export declare namespace badges {
     }): Promise<{
         ended: boolean;
     }>;
-    /** The business's badges (admin), a page at a time. `userId` for one person's. */
-    function list(params: {
-        collectionId: string;
-    } & BadgeListOptions): Promise<ListResult<Badge>>;
-    /** One badge (admin). */
-    function get(badgeId: string, params: {
-        collectionId: string;
-    }): Promise<Badge>;
-    /**
-     * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
-     * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
-     */
-    function issue(params: {
-        collectionId: string;
-    } & BadgeIssueInput): Promise<BadgeIssued>;
-    /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
-    function revoke(badgeId: string, params: {
-        collectionId: string;
-        reason?: 'lost' | 'returned' | 'revoked';
-    }): Promise<Badge>;
     /** People who only step in with a badge: no password, no sign-in anywhere (admin). */
     namespace operatives {
         /**
-         * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
-         * @example
-         * ```typescript
-         * const jane = await badges.operatives.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
-         * await badges.issue({ collectionId, userId: jane.userId, kind: 'qr' })
-         * ```
+         * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+         * screens, server functions). They fail for anyone else.
          */
-        function create(params: {
+        namespace admin {
+            /**
+             * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
+             * @example
+             * ```typescript
+             * const jane = await badges.operatives.admin.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
+             * await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' })
+             * ```
+             */
+            function create(params: {
+                collectionId: string;
+            } & OperativeCreateInput): Promise<Operative>;
+            /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
+            function disable(userId: string, params: {
+                collectionId: string;
+            }): Promise<{
+                userId: string;
+                disabled: boolean;
+            }>;
+            /** Switch someone back on (admin). */
+            function enable(userId: string, params: {
+                collectionId: string;
+            }): Promise<{
+                userId: string;
+                disabled: boolean;
+            }>;
+        }
+    }
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    namespace admin {
+        /** The business's badges (admin), a page at a time. `userId` for one person's. */
+        function list(params: {
             collectionId: string;
-        } & OperativeCreateInput): Promise<Operative>;
-        /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
-        function disable(userId: string, params: {
+        } & BadgeListOptions): Promise<ListResult<Badge>>;
+        /** One badge (admin). */
+        function get(badgeId: string, params: {
             collectionId: string;
-        }): Promise<{
-            userId: string;
-            disabled: boolean;
-        }>;
-        /** Switch someone back on (admin). */
-        function enable(userId: string, params: {
+        }): Promise<Badge>;
+        /**
+         * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
+         * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
+         */
+        function issue(params: {
             collectionId: string;
-        }): Promise<{
-            userId: string;
-            disabled: boolean;
-        }>;
+        } & BadgeIssueInput): Promise<BadgeIssued>;
+        /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
+        function revoke(badgeId: string, params: {
+            collectionId: string;
+            reason?: 'lost' | 'returned' | 'revoked';
+        }): Promise<Badge>;
     }
 }

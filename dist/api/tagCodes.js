@@ -19,28 +19,35 @@ import { post } from "../http.js";
 export var tagCodes;
 (function (tagCodes) {
     const base = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/tagCodes`;
-    /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
-    async function resolve(params) {
-        checkArgs("tagCodes.resolve({ collectionId, … })", arguments, false);
-        const { collectionId } = params, tag = __rest(params, ["collectionId"]);
-        return post(`${base(collectionId)}/lookup`, tag);
-    }
-    tagCodes.resolve = resolve;
     /**
-     * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
-     * belongs to another organisation, or is already on another asset (detach it first).
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function attach(named) {
-        checkArgs("tagCodes.attach({ collectionId, … })", arguments, false);
-        const { collectionId } = named, params = __rest(named, ["collectionId"]);
-        return post(`${base(collectionId)}/attach`, params);
-    }
-    tagCodes.attach = attach;
-    /** Take a tag off its asset. It stays this collection's, free to go on another. */
-    async function detach(params) {
-        checkArgs("tagCodes.detach({ collectionId, … })", arguments, false);
-        const { collectionId } = params, tag = __rest(params, ["collectionId"]);
-        return post(`${base(collectionId)}/detach`, tag);
-    }
-    tagCodes.detach = detach;
+    let admin;
+    (function (admin) {
+        /** What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere. */
+        async function resolve(params) {
+            checkArgs("tagCodes.admin.resolve({ collectionId, … })", arguments, false);
+            const { collectionId } = params, tag = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId)}/lookup`, tag);
+        }
+        admin.resolve = resolve;
+        /**
+         * Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag
+         * belongs to another organisation, or is already on another asset (detach it first).
+         */
+        async function attach(named) {
+            checkArgs("tagCodes.admin.attach({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
+            return post(`${base(collectionId)}/attach`, params);
+        }
+        admin.attach = attach;
+        /** Take a tag off its asset. It stays this collection's, free to go on another. */
+        async function detach(params) {
+            checkArgs("tagCodes.admin.detach({ collectionId, … })", arguments, false);
+            const { collectionId } = params, tag = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId)}/detach`, tag);
+        }
+        admin.detach = detach;
+    })(admin = tagCodes.admin || (tagCodes.admin = {}));
 })(tagCodes || (tagCodes = {}));

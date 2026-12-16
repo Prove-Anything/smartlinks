@@ -1,7 +1,7 @@
 import type { IdField } from './common.js';
 import type { ListOptions, OrderBy } from './list.js';
 /**
- * Options for interactions.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and
+ * Options for interactions.admin.listEvents(): the filters, the time window (`from` / `to`), plus `limit` and
  * `cursor` to page the list.
  */
 export interface ListInteractionEventsRequest extends ListOptions {
@@ -75,7 +75,7 @@ export interface PublicInteractionsCountsByOutcomeRequest {
     limit?: number;
 }
 /**
- * Options for interactions.publicMyInteractions(): the filters, the time window (`from` / `to`), plus
+ * Options for interactions.myInteractions(): the filters, the time window (`from` / `to`), plus
  * `limit` and `cursor` to page the list.
  */
 export interface PublicInteractionsByUserRequest extends ListOptions {
@@ -199,8 +199,8 @@ export interface InteractionTypeRecord {
     createdAt: string;
 }
 /**
- * Body for interactions.create(). The SERVER mints the type's id (a UUID) — read it from the
- * returned record. Prefer interactions.ensureType(), which also finds an existing type by its key.
+ * Body for interactions.admin.create(). The SERVER mints the type's id (a UUID) — read it from the
+ * returned record. Prefer interactions.admin.ensureType(), which also finds an existing type by its key.
  */
 export interface CreateInteractionTypeBody {
     /** @deprecated Ignored — the server mints the id. Use the `id` of the returned record (or ensureType). */
@@ -209,7 +209,7 @@ export interface CreateInteractionTypeBody {
     permissions?: InteractionPermissions;
     data?: Record<string, unknown>;
 }
-/** Input for interactions.ensureType(): find this app's type by `key`, or create it. */
+/** Input for interactions.admin.ensureType(): find this app's type by `key`, or create it. */
 export interface EnsureInteractionTypeInput {
     appId: string;
     /** Your readable, stable name for the type, e.g. 'vote' — stored as data.interactionType. NOT the id. */
@@ -224,7 +224,7 @@ export interface UpdateInteractionTypeBody {
     permissions?: InteractionPermissions;
     data?: Record<string, unknown>;
 }
-/** Options for interactions.list() / publicList(): `limit` and `cursor` page the list. */
+/** Options for interactions.admin.list() / publicList(): `limit` and `cursor` page the list. */
 export interface ListInteractionTypesQuery extends ListOptions {
     appId?: string;
 }

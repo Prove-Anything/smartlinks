@@ -9,7 +9,7 @@ export type DppEnvironment = "acc" | "prod" | "practice" | "local" | (string & {
 export type DppGranularity = "item" | "batch" | "model";
 /**
  * What the admin still has to do to connect a brand to the registry, in order (null = connected). The practice
- * registry has one step: `enrol-practice` (`dpp.registry.enrolPractice`).
+ * registry has one step: `enrol-practice` (`dpp.registry.admin.enrolPractice`).
  */
 export type DppRegistryNextStep = "make-key" | "enter-service-account" | "enter-organisation-id" | "check" | "enrol-practice" | null;
 /** A brand's EU registry Service Account, as SmartLinks uses it. Never includes the private key. */
@@ -199,7 +199,7 @@ export interface DppPassportVersion {
     savedAt: string;
     savedBy: string | null;
 }
-/** `dpp.passports.list` options: the filters, plus `limit` and `cursor`. */
+/** `dpp.passports.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface DppPassportListQuery extends ListOptions {
     productId?: string;
     batchId?: string;

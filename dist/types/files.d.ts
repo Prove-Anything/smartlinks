@@ -1,6 +1,6 @@
 import type { AdminAsset } from "./asset.js";
 import type { ListOptions } from "./list.js";
-/** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.keep`). */
+/** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.admin.keep`). */
 export type FileTtl = `${number}h` | `${number}d` | number;
 export type FileExtractVariant = "text" | "markdown" | "ocr" | "json";
 export interface PutFileRequest {
@@ -29,7 +29,7 @@ export interface FetchedFile extends AdminAsset {
     /** True when the source answered "not changed" (the same file is returned). */
     unchanged?: boolean;
 }
-/** `files.list` options: the filters, plus `limit` and `cursor`. */
+/** `files.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface ListFilesQuery extends ListOptions {
     origin?: "upload" | "fetched" | "derived" | "generated";
     retention?: "temporary" | "permanent";

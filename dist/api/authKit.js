@@ -10,6 +10,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 import { checkArgs } from "../args.js";
+import { pickAdmin } from "../adminIf.js";
 import { request, post, put, del, requestWithOptions, setBearerToken, invalidateCache } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -64,7 +65,7 @@ export var authKit;
      * The new password is validated against the collection's `passwordPolicy` — may throw
      * a {@link PasswordPolicyErrorCode} (400). The same validation applies to
      * {@link completePasswordReset} and {@link changePassword}. Read the policy for a live
-     * checklist from `authKit.publicGet(clientId)` → `config.security.passwordPolicy`.
+     * checklist from `authKit.get(clientId)` → `config.security.passwordPolicy`.
      */
     async function register(clientId, data) {
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/register`, data);
@@ -353,10 +354,12 @@ export var authKit;
     /* ===================================
      * Password Reset (Public flows)
      * =================================== */
+    /** Email a password-reset link to a person who signs in with this kit. */
     async function requestPasswordReset(clientId, data) {
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/reset-password`, data);
     }
     authKit.requestPasswordReset = requestPasswordReset;
+    /** Check that a password-reset token is still good, before asking for the new password. */
     async function verifyResetToken(clientId, params) {
         checkArgs("authKit.verifyResetToken(clientId, { token })", arguments, true);
         const { token } = params;
@@ -382,6 +385,7 @@ export var authKit;
     /* ===================================
      * Email Verification
      * =================================== */
+    /** Email a person the link that verifies their address. */
     async function sendEmailVerification(clientId, data) {
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/send-verification`, data);
     }
@@ -398,6 +402,7 @@ export var authKit;
         return res;
     }
     authKit.verifyEmail = verifyEmail;
+    /** Send the address-verification email again. */
     async function resendEmailVerification(clientId, data) {
         return post(`/authkit/${encodeURIComponent(clientId)}/auth/resend-verification`, data);
     }
@@ -405,6 +410,7 @@ export var authKit;
     /* ===================================
      * Account Management (Authenticated)
      * =================================== */
+    /** The signed-in person's own profile on this kit. */
     async function getProfile(clientId) {
         return request(`/authkit/${encodeURIComponent(clientId)}/account/profile`);
     }
@@ -419,18 +425,24 @@ export var authKit;
         return res;
     }
     authKit.updateProfile = updateProfile;
+    /** Change the signed-in person's password; they give the current one. */
     async function changePassword(clientId, params) {
         checkArgs("authKit.changePassword(clientId, { currentPassword, newPassword })", arguments, true);
         const { currentPassword, newPassword } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/change-password`, { currentPassword, newPassword });
     }
     authKit.changePassword = changePassword;
+    /**
+     * Start changing the signed-in person's email address: a link is sent to the new address, and
+     * `verifyEmailChange` completes it.
+     */
     async function changeEmail(clientId, params) {
         checkArgs("authKit.changeEmail(clientId, { newEmail, password, redirectUrl })", arguments, true);
         const { newEmail, password, redirectUrl } = params;
         return post(`/authkit/${encodeURIComponent(clientId)}/account/change-email`, { newEmail, password, redirectUrl });
     }
     authKit.changeEmail = changeEmail;
+    /** Complete an email-address change with the token from the link. */
     async function verifyEmailChange(clientId, params) {
         checkArgs("authKit.verifyEmailChange(clientId, { token })", arguments, true);
         const { token } = params;
@@ -442,6 +454,7 @@ export var authKit;
         return res;
     }
     authKit.verifyEmailChange = verifyEmailChange;
+    /** Set the signed-in person's phone number, with the code that was sent to it. */
     async function updatePhone(clientId, params) {
         checkArgs("authKit.updatePhone(clientId, { phoneNumber, verificationCode })", arguments, true);
         const { phoneNumber, verificationCode } = params;
@@ -616,176 +629,188 @@ export var authKit;
      * `security.lockout` is admin-only and never included here. Use this in the login
      * UI to render password checklists and drive idle sign-out.
      */
-    async function publicGet(authKitId) {
+    async function get(authKitId) {
         const path = `/authKit/${encodeURIComponent(authKitId)}/config`;
-        return request(path);
-    }
-    authKit.publicGet = publicGet;
-    /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
-    async function get(authKitId, params) {
-        checkArgs("authKit.get(authKitId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
         return request(path);
     }
     authKit.get = get;
     /**
-     * List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`:
-     * the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no
-     * public list.
-     *
-     * @example
-     * ```typescript
-     * let page = await authKit.list({ collectionId: 'coll_123', limit: 50 })
-     * page.items // AuthKitConfig[]
-     * while (page.nextCursor) page = await authKit.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
-     * ```
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function list(params) {
-        checkArgs("authKit.list({ collectionId, … })", arguments, false);
-        const { collectionId } = params, options = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit${listQuery(options)}`;
-        return request(path);
+    let admin;
+    (function (admin) {
+        /** Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth). */
+        async function get(authKitId, params) {
+            checkArgs("authKit.admin.get(authKitId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
+            return request(path);
+        }
+        admin.get = get;
+        /**
+         * List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`:
+         * the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no
+         * public list.
+         *
+         * @example
+         * ```typescript
+         * let page = await authKit.admin.list({ collectionId: 'coll_123', limit: 50 })
+         * page.items // AuthKitConfig[]
+         * while (page.nextCursor) page = await authKit.admin.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        async function list(params) {
+            checkArgs("authKit.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = params, options = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit${listQuery(options)}`;
+            return request(path);
+        }
+        admin.list = list;
+        /** Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}. */
+        async function create(params) {
+            checkArgs("authKit.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit`;
+            return post(path, data);
+        }
+        admin.create = create;
+        /**
+         * Update an AuthKit client config (admin). This is how the account **security
+         * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
+         * The server validates it and enforces it; the login UI reads the public subset
+         * back via {@link publicGet}.
+         */
+        async function update(authKitId, params) {
+            checkArgs("authKit.admin.update(authKitId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
+            return put(path, data);
+        }
+        admin.update = update;
+        /**
+         * Give this AuthKit its **own logins** (admin): its members become accounts of this site only —
+         * the same email can be a separate account, with its own password, on another site — rather than
+         * SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the
+         * shared pool. Members who signed up before keep their SmartLinks account until moved across.
+         *
+         * Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its
+         * own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection
+         * it serves.
+         */
+        async function setIdentity(authKitId, params) {
+            checkArgs("authKit.admin.setIdentity(authKitId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/identity`;
+            return post(path, body);
+        }
+        admin.setIdentity = setIdentity;
+        /**
+         * Invite someone to be a member of a site with its own logins (admin). Makes their account if they have
+         * none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their
+         * contact in this collection with the `customFields` you pass (their level), links the two, and emails
+         * them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page
+         * it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}.
+         * Inviting someone again sends a fresh link.
+         *
+         * Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of
+         * this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
+         */
+        async function invite(authKitId, params) {
+            checkArgs("authKit.admin.invite(authKitId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/invite`;
+            return post(path, body);
+        }
+        admin.invite = invite;
+        /* ===================================
+         * Setting up sign-in (admin) — everything an assistant needs; see docs/auth-kit.md "Setting up sign-in"
+         * =================================== */
+        /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
+        async function schema(params) {
+            checkArgs("authKit.admin.schema({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/schema`);
+        }
+        admin.schema = schema;
+        /**
+         * Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with
+         * email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it
+         * its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first
+         * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
+         * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
+         */
+        async function setup(params) {
+            checkArgs("authKit.admin.setup({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/setup`, body);
+        }
+        admin.setup = setup;
+        /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
+        async function settings(authKitId, params) {
+            checkArgs("authKit.admin.settings(authKitId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/settings`);
+        }
+        admin.settings = settings;
+        /**
+         * Where this sign-in may send emailed links (password reset, magic link, verification): the domains that
+         * are automatic (connected to its own collections), the extra ones in its settings, and the connected
+         * domains of the caller's other collections it could also allow (offered only to an Owner of both).
+         * A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
+         */
+        async function redirectDomains(authKitId, params) {
+            checkArgs("authKit.admin.redirectDomains(authKitId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/redirect-domains`);
+        }
+        admin.redirectDomains = redirectDomains;
+        /**
+         * A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never
+         * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again
+         * replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
+         */
+        async function secretEntryLink(authKitId, params) {
+            checkArgs("authKit.admin.secretEntryLink(authKitId, { collectionId, name, … })", arguments, true);
+            const { collectionId, name } = params, opts = __rest(params, ["collectionId", "name"]);
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}/link`, opts);
+        }
+        admin.secretEntryLink = secretEntryLink;
+        /** Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint. */
+        async function setSecret(authKitId, params) {
+            checkArgs("authKit.admin.setSecret(authKitId, { collectionId, name, value })", arguments, true);
+            const { collectionId, name, value } = params;
+            return put(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`, { value });
+        }
+        admin.setSecret = setSecret;
+        /** Remove a secret (that provider then uses SmartLinks' own app). */
+        async function removeSecret(authKitId, params) {
+            checkArgs("authKit.admin.removeSecret(authKitId, { collectionId, name })", arguments, true);
+            const { collectionId, name } = params;
+            return del(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`);
+        }
+        admin.removeSecret = removeSecret;
+        /**
+         * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
+         * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
+         */
+        async function previewEmail(authKitId, params) {
+            checkArgs("authKit.admin.previewEmail(authKitId, { collectionId, kind, draft })", arguments, true);
+            const { collectionId, kind, draft = {} } = params;
+            return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/emails/${encodeURIComponent(kind)}/preview`, draft);
+        }
+        admin.previewEmail = previewEmail;
+        /** Delete a sign-in kit from a collection (admin only). */
+        async function remove(authKitId, params) {
+            checkArgs("authKit.admin.remove(authKitId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
+            return del(path);
+        }
+        admin.remove = remove;
+    })(admin = authKit.admin || (authKit.admin = {}));
+    function adminIf(isAdmin) {
+        return pickAdmin('authKit', isAdmin, admin, authKit);
     }
-    authKit.list = list;
-    /** Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}. */
-    async function create(params) {
-        checkArgs("authKit.create({ collectionId, … })", arguments, false);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit`;
-        return post(path, data);
-    }
-    authKit.create = create;
-    /**
-     * Update an AuthKit client config (admin). This is how the account **security
-     * policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}).
-     * The server validates it and enforces it; the login UI reads the public subset
-     * back via {@link publicGet}.
-     */
-    async function update(authKitId, params) {
-        checkArgs("authKit.update(authKitId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
-        return put(path, data);
-    }
-    authKit.update = update;
-    /**
-     * Give this AuthKit its **own logins** (admin): its members become accounts of this site only —
-     * the same email can be a separate account, with its own password, on another site — rather than
-     * SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the
-     * shared pool. Members who signed up before keep their SmartLinks account until moved across.
-     *
-     * Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its
-     * own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection
-     * it serves.
-     */
-    async function setIdentity(authKitId, params) {
-        checkArgs("authKit.setIdentity(authKitId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, body = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/identity`;
-        return post(path, body);
-    }
-    authKit.setIdentity = setIdentity;
-    /**
-     * Invite someone to be a member of a site with its own logins (admin). Makes their account if they have
-     * none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their
-     * contact in this collection with the `customFields` you pass (their level), links the two, and emails
-     * them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page
-     * it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}.
-     * Inviting someone again sends a fresh link.
-     *
-     * Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of
-     * this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
-     */
-    async function invite(authKitId, params) {
-        checkArgs("authKit.invite(authKitId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, body = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/invite`;
-        return post(path, body);
-    }
-    authKit.invite = invite;
-    /* ===================================
-     * Setting up sign-in (admin) — everything an assistant needs; see docs/auth-kit.md "Setting up sign-in"
-     * =================================== */
-    /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
-    async function schema(params) {
-        checkArgs("authKit.schema({ collectionId })", arguments, false);
-        const { collectionId } = params;
-        return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/schema`);
-    }
-    authKit.schema = schema;
-    /**
-     * Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with
-     * email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it
-     * its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first
-     * settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409),
-     * `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
-     */
-    async function setup(params) {
-        checkArgs("authKit.setup({ collectionId, … })", arguments, false);
-        const { collectionId } = params, body = __rest(params, ["collectionId"]);
-        return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/setup`, body);
-    }
-    authKit.setup = setup;
-    /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
-    async function settings(authKitId, params) {
-        checkArgs("authKit.settings(authKitId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/settings`);
-    }
-    authKit.settings = settings;
-    /**
-     * Where this sign-in may send emailed links (password reset, magic link, verification): the domains that
-     * are automatic (connected to its own collections), the extra ones in its settings, and the connected
-     * domains of the caller's other collections it could also allow (offered only to an Owner of both).
-     * A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
-     */
-    async function redirectDomains(authKitId, params) {
-        checkArgs("authKit.redirectDomains(authKitId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        return request(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/redirect-domains`);
-    }
-    authKit.redirectDomains = redirectDomains;
-    /**
-     * A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never
-     * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again
-     * replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
-     */
-    async function secretEntryLink(authKitId, params) {
-        checkArgs("authKit.secretEntryLink(authKitId, { collectionId, name, … })", arguments, true);
-        const { collectionId, name } = params, opts = __rest(params, ["collectionId", "name"]);
-        return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}/link`, opts);
-    }
-    authKit.secretEntryLink = secretEntryLink;
-    /** Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint. */
-    async function setSecret(authKitId, params) {
-        checkArgs("authKit.setSecret(authKitId, { collectionId, name, value })", arguments, true);
-        const { collectionId, name, value } = params;
-        return put(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`, { value });
-    }
-    authKit.setSecret = setSecret;
-    /** Remove a secret (that provider then uses SmartLinks' own app). */
-    async function removeSecret(authKitId, params) {
-        checkArgs("authKit.removeSecret(authKitId, { collectionId, name })", arguments, true);
-        const { collectionId, name } = params;
-        return del(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/secrets/${encodeURIComponent(name)}`);
-    }
-    authKit.removeSecret = removeSecret;
-    /**
-     * An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`,
-     * `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
-     */
-    async function previewEmail(authKitId, params) {
-        checkArgs("authKit.previewEmail(authKitId, { collectionId, kind, draft })", arguments, true);
-        const { collectionId, kind, draft = {} } = params;
-        return post(`/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}/emails/${encodeURIComponent(kind)}/preview`, draft);
-    }
-    authKit.previewEmail = previewEmail;
-    async function remove(authKitId, params) {
-        checkArgs("authKit.remove(authKitId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/authKit/${encodeURIComponent(authKitId)}`;
-        return del(path);
-    }
-    authKit.remove = remove;
+    authKit.adminIf = adminIf;
 })(authKit || (authKit = {}));

@@ -43,6 +43,7 @@ export interface FunctionSiteUrlOptions {
     /** Query parameters to append. */
     query?: Record<string, string>;
 }
+/** Call an app's own server functions. */
 export declare namespace functions {
     /**
      * The PUBLIC address of an app function on the collection's own site — what you give a third party

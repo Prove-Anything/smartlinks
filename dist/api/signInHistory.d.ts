@@ -1,5 +1,6 @@
 import type { ListResult } from "../types/list.js";
 import type { SignInEntry, SignInHistoryParams, StaffSignInHistoryParams } from "../types/signInHistory.js";
+/** When and how people signed in: a person's own history, and the business's view. */
 export declare namespace signInHistory {
     /**
      * Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared
@@ -15,22 +16,28 @@ export declare namespace signInHistory {
         clientId: string;
     } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
     /**
-     * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
-     * email or phone), newest first, a page at a time. Admin.
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    function listForContact(named: {
-        collectionId: string;
-        contactId: string;
-    } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
-    /**
-     * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
-     * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
-     */
-    function listStaff(named: {
-        collectionId: string;
-    } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>>;
-    /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
-    function listForUser(named: {
-        userId: string;
-    } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+    namespace admin {
+        /**
+         * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
+         * email or phone), newest first, a page at a time. Admin.
+         */
+        function listForContact(named: {
+            collectionId: string;
+            contactId: string;
+        } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+        /**
+         * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
+         * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
+         */
+        function listStaff(named: {
+            collectionId: string;
+        } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>>;
+        /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
+        function listForUser(named: {
+            userId: string;
+        } & SignInHistoryParams): Promise<ListResult<SignInEntry>>;
+    }
 }

@@ -2,6 +2,7 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
+/** An app's own data in a collection: records, cases, threads and option lists. */
 export declare namespace app {
     /**
      * Pickers: the small, cached list behind "pick a machine" or "pick a hold reason".
@@ -34,15 +35,6 @@ export declare namespace app {
             q?: string;
             version?: string;
         })): Promise<import('../types/appOptions.js').AppOptionsList>;
-        /**
-         * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
-         * out stays, switched off, at the end. → the list as saved.
-         */
-        function setList(listId: string, params: {
-            collectionId: string;
-            appId: string;
-            values: import('../types/appOptions.js').AppOptionValueInput[];
-        }): Promise<import('../types/appOptions.js').AppOptionsResponse>;
         /** The business's reads of value lists: every value, retired ones included. */
         namespace admin {
             /** A value list as the business sees it. Takes what {@link list} takes. */
@@ -54,6 +46,15 @@ export declare namespace app {
                 q?: string;
                 version?: string;
             })): Promise<import('../types/appOptions.js').AppOptionsList>;
+            /**
+             * Save a value list's values, in order (admins). Codes never change and are never lost: a value left
+             * out stays, switched off, at the end. → the list as saved.
+             */
+            function setList(listId: string, params: {
+                collectionId: string;
+                appId: string;
+                values: import('../types/appOptions.js').AppOptionValueInput[];
+            }): Promise<import('../types/appOptions.js').AppOptionsResponse>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -64,6 +65,7 @@ export declare namespace app {
         function adminIf(isAdmin: false): typeof options;
         function adminIf(isAdmin: boolean): typeof admin | typeof options;
     }
+    /** An app's cases: things to be worked through to a close, such as a repair or a support request. */
     namespace cases {
         /**
          * Create a new case
@@ -73,44 +75,6 @@ export declare namespace app {
             collectionId: string;
             appId: string;
         } & CreateCaseInput): Promise<AppCase>;
-        /**
-         * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
-         * call, reaching into a case's own fields by path (docs/standard-query.md).
-         * POST /admin/collection/:collectionId/app/:appId/cases/query
-         *
-         * Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId,
-         * contactId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by
-         * path: `"data.reason"`. Follows a case to its `contact` and its `product`.
-         *
-         * ```typescript
-         * // The open cases, by kind
-         * await app.cases.query({
-         *   collectionId, appId,
-         *   where: { status: 'open' },
-         *   groupBy: ['category'], aggregates: { cases: { count: true } },
-         * })
-         * // The longest-open cases nobody has picked up, with who they are for
-         * await app.cases.query({
-         *   collectionId, appId,
-         *   where: { closedAt: { isNull: true }, assignedTo: { isNull: true } },
-         *   orderBy: [{ createdAt: 'asc' }], limit: 20,
-         *   select: ['ref', 'category', 'createdAt', 'data.reason'],
-         *   expand: { contact: ['firstName', 'email'] },
-         * })
-         * ```
-         */
-        function query(params: {
-            collectionId: string;
-            appId: string;
-        } & StandardQuery): Promise<QueryResult>;
-        /**
-         * What a cases query can use: its fields, what each can filter, sort, group or total, and its links.
-         * GET /admin/collection/:collectionId/app/:appId/cases/query
-         */
-        function queryFields(params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<QueryDescription>;
         /**
          * List cases with optional query parameters
          * GET /cases
@@ -160,47 +124,6 @@ export declare namespace app {
             appId: string;
         } & UpdateCaseInput): Promise<AppCase>;
         /**
-         * Soft delete a case
-         * DELETE /cases/:caseId
-         */
-        function remove(caseId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<Deleted>;
-        /**
-         * Get aggregate statistics for cases
-         * POST /cases/aggregate
-         */
-        function aggregate(params: {
-            collectionId: string;
-            appId: string;
-        } & AggregateRequest): Promise<AggregateResponse>;
-        /**
-         * Get case summary (admin only)
-         * POST /cases/summary
-         */
-        function summary(params: {
-            collectionId: string;
-            appId: string;
-        } & CaseSummaryRequest): Promise<CaseSummaryResponse>;
-        /**
-         * Append an entry to case history (admin only)
-         * POST /cases/:caseId/history
-         */
-        function appendHistory(caseId: string, params: {
-            collectionId: string;
-            appId: string;
-        } & AppendHistoryInput): Promise<AppCase>;
-        /**
-         * Get related threads and records for a case (admin only), both whole in one answer.
-         * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
-         * GET /cases/:caseId/related
-         */
-        function related(caseId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<RelatedResponse>;
-        /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
          */
@@ -225,6 +148,85 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
             } & UpdateCaseInput): Promise<AdminAppCase>;
+            /**
+             * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
+             * call, reaching into a case's own fields by path (docs/standard-query.md).
+             * POST /admin/collection/:collectionId/app/:appId/cases/query
+             *
+             * Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId,
+             * contactId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by
+             * path: `"data.reason"`. Follows a case to its `contact` and its `product`.
+             *
+             * ```typescript
+             * // The open cases, by kind
+             * await app.cases.admin.query({
+             *   collectionId, appId,
+             *   where: { status: 'open' },
+             *   groupBy: ['category'], aggregates: { cases: { count: true } },
+             * })
+             * // The longest-open cases nobody has picked up, with who they are for
+             * await app.cases.admin.query({
+             *   collectionId, appId,
+             *   where: { closedAt: { isNull: true }, assignedTo: { isNull: true } },
+             *   orderBy: [{ createdAt: 'asc' }], limit: 20,
+             *   select: ['ref', 'category', 'createdAt', 'data.reason'],
+             *   expand: { contact: ['firstName', 'email'] },
+             * })
+             * ```
+             */
+            function query(params: {
+                collectionId: string;
+                appId: string;
+            } & StandardQuery): Promise<QueryResult>;
+            /**
+             * What a cases query can use: its fields, what each can filter, sort, group or total, and its links.
+             * GET /admin/collection/:collectionId/app/:appId/cases/query
+             */
+            function queryFields(params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<QueryDescription>;
+            /**
+             * Soft delete a case
+             * DELETE /cases/:caseId
+             */
+            function remove(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<Deleted>;
+            /**
+             * Get aggregate statistics for cases
+             * POST /cases/aggregate
+             */
+            function aggregate(params: {
+                collectionId: string;
+                appId: string;
+            } & AggregateRequest): Promise<AggregateResponse>;
+            /**
+             * Get case summary (admin only)
+             * POST /cases/summary
+             */
+            function summary(params: {
+                collectionId: string;
+                appId: string;
+            } & CaseSummaryRequest): Promise<CaseSummaryResponse>;
+            /**
+             * Append an entry to case history (admin only)
+             * POST /cases/:caseId/history
+             */
+            function appendHistory(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            } & AppendHistoryInput): Promise<AppCase>;
+            /**
+             * Get related threads and records for a case (admin only), both whole in one answer.
+             * For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`.
+             * GET /cases/:caseId/related
+             */
+            function related(caseId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<RelatedResponse>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -235,6 +237,7 @@ export declare namespace app {
         function adminIf(isAdmin: false): typeof cases;
         function adminIf(isAdmin: boolean): typeof admin | typeof cases;
     }
+    /** An app's threads: conversations made of replies, such as comments or Q&A. */
     namespace threads {
         /**
          * Create a new thread
@@ -244,44 +247,6 @@ export declare namespace app {
             collectionId: string;
             appId: string;
         } & CreateThreadInput): Promise<AppThread>;
-        /**
-         * The standard query on an app's threads (admin only): filter, sort, page, count and total in one
-         * call, reaching into a thread's own fields by path (docs/standard-query.md).
-         * POST /admin/collection/:collectionId/app/:appId/threads/query
-         *
-         * Fields: id, slug, title, status, authorId, authorType, visibility, productId, proofId, contactId,
-         * parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by path, the
-         * `replies` (only when selected), and the documents data, owner and admin, reached by path.
-         * `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact`
-         * and its `product`.
-         *
-         * ```typescript
-         * // Questions nobody has answered yet, oldest first
-         * await app.threads.query({
-         *   collectionId, appId,
-         *   where: { tags: { has: 'question' }, replyCount: 0 },
-         *   orderBy: [{ createdAt: 'asc' }], select: ['title', 'createdAt'],
-         *   expand: { product: ['name'] },
-         * })
-         * // Which products are talked about most
-         * await app.threads.query({
-         *   collectionId, appId,
-         *   groupBy: ['productId'], aggregates: { threads: { count: true }, answers: { sum: 'replyCount' } },
-         * })
-         * ```
-         */
-        function query(params: {
-            collectionId: string;
-            appId: string;
-        } & StandardQuery): Promise<QueryResult>;
-        /**
-         * What a threads query can use: its fields, what each can filter, sort, group or total, and its links.
-         * GET /admin/collection/:collectionId/app/:appId/threads/query
-         */
-        function queryFields(params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<QueryDescription>;
         /**
          * List threads with optional query parameters
          * GET /threads
@@ -331,14 +296,6 @@ export declare namespace app {
             appId: string;
         } & UpdateThreadInput): Promise<AppThread>;
         /**
-         * Soft delete a thread
-         * DELETE /threads/:threadId
-         */
-        function remove(threadId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<Deleted>;
-        /**
          * Add a reply to a thread
          * POST /threads/:threadId/reply
          * Atomically appends to replies array, increments replyCount, updates lastReplyAt
@@ -357,14 +314,6 @@ export declare namespace app {
             appId: string;
             threadId: string;
         }): Promise<AppThread>;
-        /**
-         * Get aggregate statistics for threads
-         * POST /threads/aggregate
-         */
-        function aggregate(params: {
-            collectionId: string;
-            appId: string;
-        } & AggregateRequest): Promise<AggregateResponse>;
         /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -395,6 +344,60 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
             } & ReplyInput): Promise<AdminAppThread>;
+            /**
+             * The standard query on an app's threads (admin only): filter, sort, page, count and total in one
+             * call, reaching into a thread's own fields by path (docs/standard-query.md).
+             * POST /admin/collection/:collectionId/app/:appId/threads/query
+             *
+             * Fields: id, slug, title, status, authorId, authorType, visibility, productId, proofId, contactId,
+             * parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by path, the
+             * `replies` (only when selected), and the documents data, owner and admin, reached by path.
+             * `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact`
+             * and its `product`.
+             *
+             * ```typescript
+             * // Questions nobody has answered yet, oldest first
+             * await app.threads.admin.query({
+             *   collectionId, appId,
+             *   where: { tags: { has: 'question' }, replyCount: 0 },
+             *   orderBy: [{ createdAt: 'asc' }], select: ['title', 'createdAt'],
+             *   expand: { product: ['name'] },
+             * })
+             * // Which products are talked about most
+             * await app.threads.admin.query({
+             *   collectionId, appId,
+             *   groupBy: ['productId'], aggregates: { threads: { count: true }, answers: { sum: 'replyCount' } },
+             * })
+             * ```
+             */
+            function query(params: {
+                collectionId: string;
+                appId: string;
+            } & StandardQuery): Promise<QueryResult>;
+            /**
+             * What a threads query can use: its fields, what each can filter, sort, group or total, and its links.
+             * GET /admin/collection/:collectionId/app/:appId/threads/query
+             */
+            function queryFields(params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<QueryDescription>;
+            /**
+             * Soft delete a thread
+             * DELETE /threads/:threadId
+             */
+            function remove(threadId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<Deleted>;
+            /**
+             * Get aggregate statistics for threads
+             * POST /threads/aggregate
+             */
+            function aggregate(params: {
+                collectionId: string;
+                appId: string;
+            } & AggregateRequest): Promise<AggregateResponse>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -405,6 +408,7 @@ export declare namespace app {
         function adminIf(isAdmin: false): typeof threads;
         function adminIf(isAdmin: boolean): typeof admin | typeof threads;
     }
+    /** An app's records: its own data, one document each, optionally tied to a product, proof or other thing. */
     namespace records {
         /**
          * Create a new record
@@ -421,39 +425,6 @@ export declare namespace app {
             collectionId: string;
             appId: string;
         } & CreateRecordInput): Promise<CreateRecordResponse>;
-        /**
-         * The standard query on an app's records (admin only): filter, sort, page, count and total in one
-         * call, reaching into a record's own fields by path, and following a record to its `product` and
-         * its `contact`.
-         * POST /admin/collection/:collectionId/app/:appId/records/query
-         *
-         * Fields: id, recordType, ref, status, visibility, customId, productId, variantId, batchId, proofId,
-         * contactId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt, and the
-         * documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`.
-         *
-         * ```typescript
-         * // How many work orders by status, and how many units on each
-         * await app.records.query({
-         *   collectionId,
-         *   appId,
-         *   where: { recordType: 'work_order' },
-         *   groupBy: ['data.status'],
-         *   aggregates: { orders: { count: true }, units: { sum: 'data.qty' } },
-         * })
-         * ```
-         */
-        function query(params: {
-            collectionId: string;
-            appId: string;
-        } & StandardQuery): Promise<QueryResult>;
-        /**
-         * What a records query can use: its fields, what each can filter, sort, group or total, and its links.
-         * GET /admin/collection/:collectionId/app/:appId/records/query
-         */
-        function queryFields(params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<QueryDescription>;
         /**
          * List records with optional query parameters
          * GET /records
@@ -500,9 +471,10 @@ export declare namespace app {
             appId: string;
         }): Promise<AppRecord>;
         /**
-         * Update a record
-         * PATCH /records/:recordId
-         * Admin can update any field, public (owner) can only update data and owner
+         * Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the
+         * whole document: to change one key, read the record and send all of `data` back. This is the route a
+         * record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may
+         * change any field. PATCH /records/:recordId
          */
         function update(recordId: string, params: {
             collectionId: string;
@@ -564,39 +536,6 @@ export declare namespace app {
             editToken: string;
         }): Promise<AppRecord>;
         /**
-         * Soft delete a record
-         * DELETE /records/:recordId
-         */
-        function remove(recordId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<Deleted>;
-        /**
-         * Get aggregate statistics for records
-         * POST /records/aggregate
-         */
-        function aggregate(params: {
-            collectionId: string;
-            appId: string;
-        } & AggregateRequest): Promise<AggregateResponse>;
-        /**
-         * Restore a soft-deleted record.
-         * POST /records/:recordId/restore (admin only)
-         */
-        function restore(recordId: string, params: {
-            collectionId: string;
-            appId: string;
-        }): Promise<AppRecord>;
-        /**
-         * Upsert a record by ref — creates if no record with that ref exists,
-         * otherwise updates. Scope, specificity, and ref are canonicalized on write.
-         * POST /records/upsert (admin only)
-         */
-        function upsert(params: {
-            collectionId: string;
-            appId: string;
-        } & UpsertRecordInput): Promise<UpsertRecordResponse>;
-        /**
          * Match records against a runtime target scope.
          * Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied
          * by the target, most specific first, and `count` is how many matched. Without a `limit` it answers
@@ -629,47 +568,6 @@ export declare namespace app {
             collectionId: string;
             appId: string;
         } & MatchRecordsInput): Promise<MatchResult>;
-        /**
-         * Upsert up to 500 records in a single transaction.
-         * Each row is individually error-isolated — a failure on one row does not
-         * abort the others.
-         * POST /records/bulk-upsert (admin only)
-         */
-        function bulkUpsert(params: {
-            collectionId: string;
-            appId: string;
-            records: BulkUpsertItem[];
-        }): Promise<BulkUpsertResult>;
-        /**
-         * Soft-delete records in bulk.
-         * Supports two modes:
-         * - **refs mode**: explicit list of refs (max 1000)
-         * - **scope mode**: delete by scope anchor (productId / variantId / etc.)
-         *
-         * POST /records/bulk-delete (admin only)
-         *
-         * @example
-         * ```ts
-         * // Refs mode
-         * await app.records.bulkDelete({
-         *   collectionId,
-         *   appId,
-         *   refs: ['product:prod_abc', 'product:prod_xyz'],
-         *   recordType: 'nutrition',
-         * });
-         *
-         * // Scope mode
-         * await app.records.bulkDelete({
-         *   collectionId,
-         *   appId,
-         *   scope: { productId: 'prod_abc' },
-         * });
-         * ```
-         */
-        function bulkDelete(params: {
-            collectionId: string;
-            appId: string;
-        } & BulkDeleteInput): Promise<BulkDeleteResult>;
         /**
          * Resolve every applicable record for a product context in one call.
          * Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all
@@ -704,15 +602,6 @@ export declare namespace app {
             appId: string;
         } & ResolveAllParams): Promise<ResolveAllResult>;
         /**
-         * Preview which products in the collection match a given facetRule.
-         * Admin only. Use for live "matches N products" feedback while authoring a rule.
-         * POST /records/preview-rule
-         */
-        function previewRule(params: {
-            collectionId: string;
-            appId: string;
-        } & PreviewRuleParams): Promise<PreviewRuleResult>;
-        /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
          */
@@ -732,7 +621,7 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
             }): Promise<AdminAppRecord>;
-            /** {@link records.update} through the admin route. */
+            /** `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document. */
             function update(recordId: string, params: {
                 collectionId: string;
                 appId: string;
@@ -747,6 +636,122 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
             } & ResolveAllParams): Promise<AdminResolveAllResult>;
+            /**
+             * The standard query on an app's records (admin only): filter, sort, page, count and total in one
+             * call, reaching into a record's own fields by path, and following a record to its `product` and
+             * its `contact`.
+             * POST /admin/collection/:collectionId/app/:appId/records/query
+             *
+             * Fields: id, recordType, ref, status, visibility, customId, productId, variantId, batchId, proofId,
+             * contactId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt, and the
+             * documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`.
+             *
+             * ```typescript
+             * // How many work orders by status, and how many units on each
+             * await app.records.admin.query({
+             *   collectionId,
+             *   appId,
+             *   where: { recordType: 'work_order' },
+             *   groupBy: ['data.status'],
+             *   aggregates: { orders: { count: true }, units: { sum: 'data.qty' } },
+             * })
+             * ```
+             */
+            function query(params: {
+                collectionId: string;
+                appId: string;
+            } & StandardQuery): Promise<QueryResult>;
+            /**
+             * What a records query can use: its fields, what each can filter, sort, group or total, and its links.
+             * GET /admin/collection/:collectionId/app/:appId/records/query
+             */
+            function queryFields(params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<QueryDescription>;
+            /**
+             * Soft delete a record
+             * DELETE /records/:recordId
+             */
+            function remove(recordId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<Deleted>;
+            /**
+             * Get aggregate statistics for records
+             * POST /records/aggregate
+             */
+            function aggregate(params: {
+                collectionId: string;
+                appId: string;
+            } & AggregateRequest): Promise<AggregateResponse>;
+            /**
+             * Restore a soft-deleted record.
+             * POST /records/:recordId/restore (admin only)
+             */
+            function restore(recordId: string, params: {
+                collectionId: string;
+                appId: string;
+            }): Promise<AppRecord>;
+            /**
+             * Upsert a record by ref — creates if no record with that ref exists,
+             * otherwise updates. Scope, specificity, and ref are canonicalized on write.
+             * POST /records/upsert (admin only)
+             */
+            function upsert(params: {
+                collectionId: string;
+                appId: string;
+            } & UpsertRecordInput): Promise<UpsertRecordResponse>;
+            /**
+             * Upsert up to 500 records in a single transaction.
+             * Each row is individually error-isolated — a failure on one row does not
+             * abort the others.
+             * POST /records/bulk-upsert (admin only)
+             */
+            function bulkUpsert(params: {
+                collectionId: string;
+                appId: string;
+                records: BulkUpsertItem[];
+            }): Promise<BulkUpsertResult>;
+            /**
+             * Soft-delete records in bulk.
+             * Supports two modes:
+             * - **refs mode**: explicit list of refs (max 1000)
+             * - **scope mode**: delete by scope anchor (productId / variantId / etc.)
+             *
+             * POST /records/bulk-delete (admin only)
+             *
+             * @example
+             * ```ts
+             * // Refs mode
+             * await app.records.admin.bulkDelete({
+             *   collectionId,
+             *   appId,
+             *   refs: ['product:prod_abc', 'product:prod_xyz'],
+             *   recordType: 'nutrition',
+             * });
+             *
+             * // Scope mode
+             * await app.records.admin.bulkDelete({
+             *   collectionId,
+             *   appId,
+             *   scope: { productId: 'prod_abc' },
+             * });
+             * ```
+             */
+            function bulkDelete(params: {
+                collectionId: string;
+                appId: string;
+            } & BulkDeleteInput): Promise<BulkDeleteResult>;
+            /**
+             * Preview which products in the collection match a given facetRule.
+             * Admin only. Use for live "matches N products" feedback while authoring a rule.
+             * POST /records/preview-rule
+             */
+            function previewRule(params: {
+                collectionId: string;
+                appId: string;
+            } & PreviewRuleParams): Promise<PreviewRuleResult>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:

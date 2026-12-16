@@ -13,6 +13,10 @@ import { checkArgs } from "../args.js";
 import { request, post, put, del } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
+/**
+ * Forms a business defines for people to fill in: read one to show it (public), and create and change them
+ * (admin).
+ */
 export var forms;
 (function (forms) {
     /**
@@ -60,45 +64,6 @@ export var forms;
         return request(path);
     }
     /**
-     * Create a new form for a collection (admin only).
-     * @param collectionId – The collection identifier
-     * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
-     *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
-     */
-    async function create(params) {
-        checkArgs("forms.create({ collectionId, … })", arguments, false);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
-        return post(path, data);
-    }
-    forms.create = create;
-    /**
-     * Update a form for a collection (admin only).
-     * @param collectionId – The collection identifier
-     * @param formId – The form identifier
-     * @param data – The keys to change: each one replaces what is stored under it (a nested object is
-     *   replaced whole). An id that does not exist yet makes a new form with that id.
-     */
-    async function update(formId, params) {
-        checkArgs("forms.update(formId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-        return put(path, data);
-    }
-    forms.update = update;
-    /**
-     * Delete a form for a collection (admin only).
-     * @param collectionId – The collection identifier
-     * @param formId – The form identifier
-     */
-    async function remove(formId, params) {
-        checkArgs("forms.remove(formId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-        return del(path);
-    }
-    forms.remove = remove;
-    /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
      */
@@ -118,6 +83,45 @@ export var forms;
             return _list(true, collectionId, options);
         }
         admin.list = list;
+        /**
+         * Create a new form for a collection (admin only).
+         * @param collectionId – The collection identifier
+         * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
+         *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
+         */
+        async function create(params) {
+            checkArgs("forms.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
+            return post(path, data);
+        }
+        admin.create = create;
+        /**
+         * Update a form for a collection (admin only).
+         * @param collectionId – The collection identifier
+         * @param formId – The form identifier
+         * @param data – The keys to change: each one replaces what is stored under it (a nested object is
+         *   replaced whole). An id that does not exist yet makes a new form with that id.
+         */
+        async function update(formId, params) {
+            checkArgs("forms.admin.update(formId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
+            return put(path, data);
+        }
+        admin.update = update;
+        /**
+         * Delete a form for a collection (admin only).
+         * @param collectionId – The collection identifier
+         * @param formId – The form identifier
+         */
+        async function remove(formId, params) {
+            checkArgs("forms.admin.remove(formId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
+            return del(path);
+        }
+        admin.remove = remove;
     })(admin = forms.admin || (forms.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('forms', isAdmin, admin, forms);

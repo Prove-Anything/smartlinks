@@ -4,7 +4,17 @@ import { ClientErrorReport } from "../types/index.js";
  * server writes to). Best effort: never throws into the flow that failed.
  */
 export declare namespace errors {
-    function report(event: ClientErrorReport): Promise<{
-        kept: boolean;
-    }>;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    namespace admin {
+        /**
+         * Send an error your app caught to the platform's log. This is not how to read an error a call threw: for
+         * that see `SmartlinksApiError`.
+         */
+        function report(event: ClientErrorReport): Promise<{
+            kept: boolean;
+        }>;
+    }
 }

@@ -2,98 +2,21 @@ import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSea
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
+/**
+ * The people a business knows: its customers and leads. Find, create, change, merge and erase them (admin),
+ * and let a person read and change their own (public).
+ */
 export declare namespace contacts {
-    /**
-     * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
-     * POST /admin/collection/:collectionId/contacts/query
-     *
-     * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
-     * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
-     * contacts are never returned.
-     *
-     * ```typescript
-     * await contacts.query({
-     *   collectionId,
-     *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
-     *   select: ['contactId', 'firstName', 'email'], count: true,
-     * })
-     * await contacts.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
-     * ```
-     */
-    function query(params: {
-        collectionId: string;
-    } & StandardQuery): Promise<QueryResult>;
-    /**
-     * What a contacts query can use: its fields and what each can filter, sort, group or total.
-     * GET /admin/collection/:collectionId/contacts/query
-     */
-    function queryFields(params: {
-        collectionId: string;
-    }): Promise<QueryDescription>;
-    function create(params: {
-        collectionId: string;
-    } & ContactCreateRequest): Promise<ContactResponse>;
-    /**
-     * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
-     * deleted contacts. For filters, sorting and totals use `contacts.query` or `contacts.search`.
-     * GET /admin/collection/:collectionId/contacts
-     *
-     * @example
-     * ```typescript
-     * let page = await contacts.list({ collectionId: 'coll_123', limit: 50 })
-     * page.items // Contact[]
-     * while (page.nextCursor) page = await contacts.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
-     * ```
-     */
-    function list(named: {
-        collectionId: string;
-    } & (ListOptions & {
-        includeDeleted?: boolean;
-    })): Promise<ListResult<ContactResponse>>;
-    /**
-     * Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead`
-     * for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by
-     * when the contact was created with a range: `createdAt: { gte, lte }`.
-     * GET /admin/collection/:collectionId/contacts/search
-     *
-     * @example
-     * ```typescript
-     * let page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
-     * page.items // Contact[]
-     * if (page.nextCursor) page = await contacts.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
-     *
-     * // Contacts created in November
-     * await contacts.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
-     * ```
-     */
-    function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>;
-    function get(contactId: string, named: {
-        collectionId: string;
-    } & {
-        includeDeleted?: boolean;
-    }): Promise<ContactResponse>;
-    function update(contactId: string, params: {
-        collectionId: string;
-    } & ContactUpdateRequest): Promise<ContactResponse>;
-    function remove(contactId: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
-    function resolve(named: {
-        collectionId: string;
-    } & {
-        email?: string;
-        phone?: string;
-    }): Promise<ContactResponse>;
+    /** Create or find the visitor's own contact from what they typed (public). */
     function upsert(params: {
         collectionId: string;
-    } & ContactCreateRequest): Promise<ContactResponse>;
-    function publicUpsert(params: {
-        collectionId: string;
     } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>;
-    function publicGetMine(params: {
+    /** The signed-in person's own contact (public). */
+    function getMine(params: {
         collectionId: string;
     }): Promise<PublicGetMyContactResponse>;
-    function publicUpdateMine(params: {
+    /** Change the signed-in person's own contact: only the fields given (public). */
+    function updateMine(params: {
         collectionId: string;
     } & ContactPatch): Promise<PublicUpdateMyContactResponse>;
     /**
@@ -113,7 +36,7 @@ export declare namespace contacts {
      * ```typescript
      * import { contacts, evaluateConditions } from '@proveanything/smartlinks'
      *
-     * const schema = await contacts.publicGetSchema({ collectionId })
+     * const schema = await contacts.getSchema({ collectionId })
      *
      * for (const fieldId of schema.fieldOrder) {
      *   const property = schema.schema.properties[fieldId]
@@ -124,77 +47,196 @@ export declare namespace contacts {
      * }
      * ```
      */
-    function publicGetSchema(params: {
+    function getSchema(params: {
         collectionId: string;
     }): Promise<ContactSchemaResponse>;
-    function erase(contactId: string, params: {
-        collectionId: string;
-    }): Promise<ContactResponse>;
     /**
-     * Admin: pairs of contacts that look like one person.
-     * GET /admin/collection/:collectionId/contacts/duplicates
-     *
-     * The pattern it finds: someone the collection knew by email first (an import, a list, a form) who
-     * later signed in. Their sign-in got a second contact, which could not take the email the first one
-     * already held — so one contact has the email and no sign-in, the other the sign-in (and everything
-     * they did) and no email. The match is made on the server, on verified addresses only.
-     *
-     * Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how
-     * many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check
-     * the next window.
-     *
-     * @example
-     * ```typescript
-     * const { items: pairs } = await contacts.listDuplicates({ collectionId })
-     * for (const pair of pairs) {
-     *   await contacts.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
-     * }
-     * ```
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    function listDuplicates(named: {
-        collectionId: string;
-    } & ListOptions): Promise<ContactDuplicatesResponse>;
+    namespace admin {
+        /**
+         * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
+         * POST /admin/collection/:collectionId/contacts/query
+         *
+         * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
+         * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
+         * contacts are never returned.
+         *
+         * ```typescript
+         * await contacts.admin.query({
+         *   collectionId,
+         *   where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } },
+         *   select: ['contactId', 'firstName', 'email'], count: true,
+         * })
+         * await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } })
+         * ```
+         */
+        function query(params: {
+            collectionId: string;
+        } & StandardQuery): Promise<QueryResult>;
+        /**
+         * What a contacts query can use: its fields and what each can filter, sort, group or total.
+         * GET /admin/collection/:collectionId/contacts/query
+         */
+        function queryFields(params: {
+            collectionId: string;
+        }): Promise<QueryDescription>;
+        /**
+         * Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To
+         * avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
+         */
+        function create(params: {
+            collectionId: string;
+        } & ContactCreateRequest): Promise<ContactResponse>;
+        /**
+         * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
+         * deleted contacts. For filters, sorting and totals use `contacts.admin.query` or `contacts.admin.search`.
+         * GET /admin/collection/:collectionId/contacts
+         *
+         * @example
+         * ```typescript
+         * let page = await contacts.admin.list({ collectionId: 'coll_123', limit: 50 })
+         * page.items // Contact[]
+         * while (page.nextCursor) page = await contacts.admin.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        function list(named: {
+            collectionId: string;
+        } & (ListOptions & {
+            includeDeleted?: boolean;
+        })): Promise<ListResult<ContactResponse>>;
+        /**
+         * Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead`
+         * for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by
+         * when the contact was created with a range: `createdAt: { gte, lte }`.
+         * GET /admin/collection/:collectionId/contacts/search
+         *
+         * @example
+         * ```typescript
+         * let page = await contacts.admin.search({ collectionId, q: 'joh', typeahead: true, limit: 20 })
+         * page.items // Contact[]
+         * if (page.nextCursor) page = await contacts.admin.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor })
+         *
+         * // Contacts created in November
+         * await contacts.admin.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
+         * ```
+         */
+        function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>;
+        /** One contact by id (admin only). `includeDeleted` also finds a deleted one. */
+        function get(contactId: string, named: {
+            collectionId: string;
+        } & {
+            includeDeleted?: boolean;
+        }): Promise<ContactResponse>;
+        /** Change a contact: only the fields given (admin only). */
+        function update(contactId: string, params: {
+            collectionId: string;
+        } & ContactUpdateRequest): Promise<ContactResponse>;
+        /** Delete a contact (admin only). */
+        function remove(contactId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
+        /**
+         * The contact with exactly this email; or, when no email is given, with this phone (admin only). Throws a
+         * 404 `NOT_FOUND` when nobody has it, and a 400 when neither is given. A deleted contact is found too:
+         * check its `deletedAt`. For a partial match use `contacts.admin.search`.
+         */
+        function resolve(named: {
+            collectionId: string;
+        } & {
+            email?: string;
+            phone?: string;
+        }): Promise<ContactResponse>;
+        /**
+         * Find the contact with this email (or, failing that, this phone), or create one from what is given (admin
+         * only). A contact that is already there comes back unchanged: nothing given overwrites it.
+         */
+        function upsert(params: {
+            collectionId: string;
+        } & ContactCreateRequest): Promise<ContactResponse>;
+        /**
+         * Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike
+         * `remove`, this can't be undone.
+         */
+        function erase(contactId: string, params: {
+            collectionId: string;
+        }): Promise<ContactResponse>;
+        /**
+         * Admin: pairs of contacts that look like one person.
+         * GET /admin/collection/:collectionId/contacts/duplicates
+         *
+         * The pattern it finds: someone the collection knew by email first (an import, a list, a form) who
+         * later signed in. Their sign-in got a second contact, which could not take the email the first one
+         * already held — so one contact has the email and no sign-in, the other the sign-in (and everything
+         * they did) and no email. The match is made on the server, on verified addresses only.
+         *
+         * Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how
+         * many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check
+         * the next window.
+         *
+         * @example
+         * ```typescript
+         * const { items: pairs } = await contacts.admin.listDuplicates({ collectionId })
+         * for (const pair of pairs) {
+         *   await contacts.admin.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
+         * }
+         * ```
+         */
+        function listDuplicates(named: {
+            collectionId: string;
+        } & ListOptions): Promise<ContactDuplicatesResponse>;
+        /**
+         * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
+         * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
+         *
+         * The kept contact gains the other's sign-in, emails and phones, and anything it had no value for;
+         * its own values win. Everything recorded against the other contact moves to the kept one. Consent is
+         * never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and
+         * marked with `customFields.mergedInto`.
+         *
+         * Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins
+         * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
+         */
+        function merge(keepContactId: string, params: {
+            collectionId: string;
+            fromContactId: string;
+        }): Promise<ContactMergeResponse>;
+        /**
+         * Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already
+         * holds its verified email or phone.
+         * POST /admin/collection/:collectionId/contacts/link-login
+         *
+         * For a service about to create a contact for a `userId`: call this first and only create when it
+         * throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact.
+         * The address is read from the sign-in itself and must be verified; nothing the caller says about an
+         * email is used. Never creates a contact.
+         *
+         * @example
+         * ```typescript
+         * let contactId: string
+         * try {
+         *   contactId = (await contacts.admin.linkLogin(userId, { collectionId })).contactId
+         * } catch (err) {
+         *   if (err.statusCode !== 404) throw err
+         *   contactId = (await contacts.admin.create({ collectionId, userId, source: 'my-service' })).contactId
+         * }
+         * ```
+         */
+        function linkLogin(userId: string, params: {
+            collectionId: string;
+        }): Promise<ContactLinkLoginResponse>;
+        /** The user account behind a user id, as far as the business may see it (admin only). */
+        function getUser(userId: string, params: {
+            collectionId: string;
+        }): Promise<UserSearchResponse>;
+    }
     /**
-     * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
-     * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
-     *
-     * The kept contact gains the other's sign-in, emails and phones, and anything it had no value for;
-     * its own values win. Everything recorded against the other contact moves to the kept one. Consent is
-     * never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and
-     * marked with `customFields.mergedInto`.
-     *
-     * Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins
-     * (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `contacts.adminIf(isAdmin).upsert(…)`. Always admin is `contacts.admin.upsert(…)`; always public is
+     * `contacts.upsert(…)`. Only functions both have can be called through it. It makes no request.
      */
-    function merge(keepContactId: string, params: {
-        collectionId: string;
-        fromContactId: string;
-    }): Promise<ContactMergeResponse>;
-    /**
-     * Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already
-     * holds its verified email or phone.
-     * POST /admin/collection/:collectionId/contacts/link-login
-     *
-     * For a service about to create a contact for a `userId`: call this first and only create when it
-     * throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact.
-     * The address is read from the sign-in itself and must be verified; nothing the caller says about an
-     * email is used. Never creates a contact.
-     *
-     * @example
-     * ```typescript
-     * let contactId: string
-     * try {
-     *   contactId = (await contacts.linkLogin(userId, { collectionId })).contactId
-     * } catch (err) {
-     *   if (err.statusCode !== 404) throw err
-     *   contactId = (await contacts.create({ collectionId, userId, source: 'my-service' })).contactId
-     * }
-     * ```
-     */
-    function linkLogin(userId: string, params: {
-        collectionId: string;
-    }): Promise<ContactLinkLoginResponse>;
-    function getUser(userId: string, params: {
-        collectionId: string;
-    }): Promise<UserSearchResponse>;
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof contacts;
+    function adminIf(isAdmin: boolean): typeof admin | typeof contacts;
 }

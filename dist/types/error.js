@@ -1,18 +1,33 @@
 /**
- * SDK error class that preserves all error context from HTTP responses.
- * Provides programmatic access to status codes, error codes, and response details.
+ * What every failed API call throws. Catch it and narrow with `instanceof SmartlinksApiError`, then read:
+ * `statusCode` (the HTTP status), `errorCode` (the server's own code as text, such as "NOT_FOUND": check
+ * this in code), `message` (for people; may change), `details` (extra facts) and `requestId`.
  *
- * Important: Server-defined string error codes (e.g., "NOT_AUTHORIZED", "broadcasts.topic.invalid")
- * are preserved in the `details` property, not in the numeric `code` property.
+ * An app's own server function and the OpenAI-compatible AI routes keep their own error bodies; they are
+ * still thrown as this class, with the same `statusCode`, and whatever code they sent in `errorCode`.
+ *
+ * @example
+ * ```ts
+ * import { SmartlinksApiError, products } from '@proveanything/smartlinks'
+ *
+ * try {
+ *   return await products.get(productId, { collectionId })
+ * } catch (error) {
+ *   if (error instanceof SmartlinksApiError && error.isNotFound()) return null
+ *   throw error
+ * }
+ * ```
  */
 export class SmartlinksApiError extends Error {
-    /**
-     * @param message - Human-readable error message (English text from server)
-     * @param statusCode - HTTP status code (e.g., 400, 401, 500)
-     * @param errorResponse - Parsed error response from the server (if available)
-     * @param url - The URL that was requested
-     */
-    constructor(message, statusCode, errorResponse, url) {
+    constructor(
+    /** For people, in English. Don't match on it: the wording may change. */
+    message, 
+    /** The HTTP status: 400, 401, 403, 404, 409, 422, 429 or 5xx. */
+    statusCode, 
+    /** The server's answer, normalised. Prefer `errorCode`, `details` and `requestId` to reading this. */
+    errorResponse, 
+    /** The address that was requested. */
+    url) {
         super(message);
         this.statusCode = statusCode;
         this.errorResponse = errorResponse;
@@ -24,10 +39,8 @@ export class SmartlinksApiError extends Error {
         }
     }
     /**
-     * Returns the numeric error code from the server response, if available.
-     * This is typically the HTTP status code (400, 401, 500, etc.).
-     *
-     * For the server's own code (a string such as "NOT_FOUND" or "UNKNOWN_PARAMETER"), use `error.errorCode`.
+     * A number: the HTTP status again (the same as `statusCode` on almost every answer). It is NOT the
+     * server's code; for that (text such as "NOT_FOUND" or "UNKNOWN_PARAMETER") use `errorCode`.
      */
     get code() {
         var _a;
@@ -42,8 +55,8 @@ export class SmartlinksApiError extends Error {
         return (_a = this.errorResponse) === null || _a === void 0 ? void 0 : _a.errorCode;
     }
     /**
-     * Returns additional error details from the server, if available.
-     * This object contains various server-specific fields that may vary by endpoint.
+     * Extra facts the server sent with the error, when it sent any: which option was unknown and which are
+     * allowed, which field failed, and so on. What is in it depends on the error.
      */
     get details() {
         var _a;
@@ -59,31 +72,31 @@ export class SmartlinksApiError extends Error {
         return typeof id === 'string' ? id : undefined;
     }
     /**
-     * Check if this is a client error (4xx status code).
+     * True for a 4xx status: something about the request was wrong.
      */
     isClientError() {
         return this.statusCode >= 400 && this.statusCode < 500;
     }
     /**
-     * Check if this is a server error (5xx status code).
+     * True for a 5xx status: the fault is the server's, and the same call may work later.
      */
     isServerError() {
         return this.statusCode >= 500 && this.statusCode < 600;
     }
     /**
-     * Check if this is an authentication error (401 or 403).
+     * True for 401 (not signed in) or 403 (signed in but not allowed).
      */
     isAuthError() {
         return this.statusCode === 401 || this.statusCode === 403;
     }
     /**
-     * Check if this is a not found error (404).
+     * True for a 404, whatever its code: "NOT_FOUND", "ROUTE_NOT_FOUND", or an app function's own.
      */
     isNotFound() {
         return this.statusCode === 404;
     }
     /**
-     * Check if this is a rate limit error (429).
+     * True for a 429: too many requests; wait before trying again.
      */
     isRateLimited() {
         return this.statusCode === 429;

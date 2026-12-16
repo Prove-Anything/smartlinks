@@ -13,6 +13,7 @@ export type AnalyticsSource = 'events' | 'tag';
  * anything. Distinct from `scan_tag`, which the client still writes on
  * landing exactly as before.
  */
+/** The kind of event, as text. The ones the SDK's own helpers send: 'page_view', 'click_link', 'scan_tag'. */
 export type AnalyticsEventType = string;
 export type AnalyticsGranularity = 'hour' | 'day' | 'week' | 'month';
 export type AnalyticsMetric = 'count' | 'uniqueSessions' | 'uniqueVisitors';

@@ -55,7 +55,7 @@ export interface LotCreateInput {
     id?: string;
 }
 export type LotUpdateInput = Partial<LotCreateInput>;
-/** `lots.list` / `lots.publicList` options: the filters, plus `limit` (default 50) and `cursor`. */
+/** `lots.admin.list` / `lots.list` options: the filters, plus `limit` (default 50) and `cursor`. */
 export interface ListLotsParams extends ListOptions {
     status?: LotStatus;
     /** Search text. */

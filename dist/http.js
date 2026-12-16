@@ -606,6 +606,11 @@ function normalizeErrorResponse(responseBody, statusCode) {
  */
 import { iframe } from './iframe.js';
 import { watchDataChanged } from './dataChanged.js';
+/**
+ * Set the SDK up, once, before any call: where the API is (`baseURL`), who is calling (`apiKey` or
+ * `bearerToken`), and, in an app, which app this is (`appId`). Inside Portal or Hub the host has already
+ * done this for the app.
+ */
 export function initializeApi(options) {
     var _a;
     // The host may say records changed behind this page's back (docs/data-changed.md): forget kept reads then.

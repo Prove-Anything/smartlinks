@@ -66,93 +66,100 @@ export var walletPasses;
         return request(`${pub(collectionId)}/mine${listQuery(options)}`);
     }
     walletPasses.mine = mine;
-    /** Which wallets are switched on (admin). */
-    async function status(params) {
-        checkArgs("walletPasses.status({ collectionId })", arguments, false);
-        const { collectionId } = params;
-        return request(`${adm(collectionId)}/status`);
-    }
-    walletPasses.status = status;
     /**
-     * Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
-     * Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless
-     * `includeVoided` is true.
-     *
-     * @example
-     * ```typescript
-     * let page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50 })
-     * page.items // WalletPass[]
-     * while (page.nextCursor) page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
-     * ```
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function list(params) {
-        checkArgs("walletPasses.list({ collectionId, … })", arguments, false);
-        const { collectionId } = params, query = __rest(params, ["collectionId"]);
-        return request(`${adm(collectionId)}/passes${listQuery(query)}`);
-    }
-    walletPasses.list = list;
-    /** One pass, with its links (admin). */
-    async function get(passId, params) {
-        checkArgs("walletPasses.get(passId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        return request(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`);
-    }
-    walletPasses.get = get;
-    /**
-     * The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
-     *
-     * @example
-     * ```typescript
-     * const { pass, valid } = await walletPasses.byCode(scannedValue, { collectionId: 'coll_123' })
-     * ```
-     */
-    async function byCode(code, params) {
-        checkArgs("walletPasses.byCode(code, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        return request(`${adm(collectionId)}/code/${encodeURIComponent(code)}`);
-    }
-    walletPasses.byCode = byCode;
-    /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
-    async function issue(params) {
-        checkArgs("walletPasses.issue({ collectionId, … })", arguments, false);
-        const { collectionId } = params, input = __rest(params, ["collectionId"]);
-        return post(`${adm(collectionId)}/passes`, input);
-    }
-    walletPasses.issue = issue;
-    /** Change what a pass shows; both wallets follow (admin). */
-    async function update(passId, params) {
-        checkArgs("walletPasses.update(passId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, fields = __rest(params, ["collectionId"]);
-        return patch(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`, fields);
-    }
-    walletPasses.update = update;
-    /** The pass no longer counts: shown as void on the phone (admin). */
-    async function voidPass(passId, params) {
-        checkArgs("walletPasses.voidPass(passId, { collectionId, reason })", arguments, true);
-        const { collectionId, reason } = params;
-        return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/void`, { reason });
-    }
-    walletPasses.voidPass = voidPass;
-    /**
-     * The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event
-     * (admin).
-     *
-     * @example
-     * ```typescript
-     * await walletPasses.messageAll({ collectionId: 'coll_123', ref: { type: 'event', id: eventId }, header: 'Doors open', body: 'Doors open at 7pm' })
-     * ```
-     */
-    async function messageAll(params) {
-        checkArgs("walletPasses.messageAll({ collectionId, ref, … })", arguments, false);
-        const { collectionId, ref } = params, msg = __rest(params, ["collectionId", "ref"]);
-        return post(`${adm(collectionId)}/message`, Object.assign({ ref }, msg));
-    }
-    walletPasses.messageAll = messageAll;
-    /** A lock-screen message on the pass (admin). */
-    async function message(passId, params) {
-        checkArgs("walletPasses.message(passId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, msg = __rest(params, ["collectionId"]);
-        return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/message`, msg);
-    }
-    walletPasses.message = message;
+    let admin;
+    (function (admin) {
+        /** Which wallets are switched on (admin). */
+        async function status(params) {
+            checkArgs("walletPasses.admin.status({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            return request(`${adm(collectionId)}/status`);
+        }
+        admin.status = status;
+        /**
+         * Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
+         * Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless
+         * `includeVoided` is true.
+         *
+         * @example
+         * ```typescript
+         * let page = await walletPasses.admin.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50 })
+         * page.items // WalletPass[]
+         * while (page.nextCursor) page = await walletPasses.admin.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
+         * ```
+         */
+        async function list(params) {
+            checkArgs("walletPasses.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = params, query = __rest(params, ["collectionId"]);
+            return request(`${adm(collectionId)}/passes${listQuery(query)}`);
+        }
+        admin.list = list;
+        /** One pass, with its links (admin). */
+        async function get(passId, params) {
+            checkArgs("walletPasses.admin.get(passId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            return request(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`);
+        }
+        admin.get = get;
+        /**
+         * The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
+         *
+         * @example
+         * ```typescript
+         * const { pass, valid } = await walletPasses.admin.byCode(scannedValue, { collectionId: 'coll_123' })
+         * ```
+         */
+        async function byCode(code, params) {
+            checkArgs("walletPasses.admin.byCode(code, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            return request(`${adm(collectionId)}/code/${encodeURIComponent(code)}`);
+        }
+        admin.byCode = byCode;
+        /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
+        async function issue(params) {
+            checkArgs("walletPasses.admin.issue({ collectionId, … })", arguments, false);
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
+            return post(`${adm(collectionId)}/passes`, input);
+        }
+        admin.issue = issue;
+        /** Change what a pass shows; both wallets follow (admin). */
+        async function update(passId, params) {
+            checkArgs("walletPasses.admin.update(passId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, fields = __rest(params, ["collectionId"]);
+            return patch(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`, fields);
+        }
+        admin.update = update;
+        /** The pass no longer counts: shown as void on the phone (admin). */
+        async function voidPass(passId, params) {
+            checkArgs("walletPasses.admin.voidPass(passId, { collectionId, reason })", arguments, true);
+            const { collectionId, reason } = params;
+            return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/void`, { reason });
+        }
+        admin.voidPass = voidPass;
+        /**
+         * The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event
+         * (admin).
+         *
+         * @example
+         * ```typescript
+         * await walletPasses.admin.messageAll({ collectionId: 'coll_123', ref: { type: 'event', id: eventId }, header: 'Doors open', body: 'Doors open at 7pm' })
+         * ```
+         */
+        async function messageAll(params) {
+            checkArgs("walletPasses.admin.messageAll({ collectionId, ref, … })", arguments, false);
+            const { collectionId, ref } = params, msg = __rest(params, ["collectionId", "ref"]);
+            return post(`${adm(collectionId)}/message`, Object.assign({ ref }, msg));
+        }
+        admin.messageAll = messageAll;
+        /** A lock-screen message on the pass (admin). */
+        async function message(passId, params) {
+            checkArgs("walletPasses.admin.message(passId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, msg = __rest(params, ["collectionId"]);
+            return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/message`, msg);
+        }
+        admin.message = message;
+    })(admin = walletPasses.admin || (walletPasses.admin = {}));
 })(walletPasses || (walletPasses = {}));

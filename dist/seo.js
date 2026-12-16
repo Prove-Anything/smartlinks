@@ -93,6 +93,7 @@ function clean(o) {
     return o;
 }
 const imageOf = (x) => { var _a, _b, _c; return ((_a = x === null || x === void 0 ? void 0 : x.heroImage) === null || _a === void 0 ? void 0 : _a.url) || ((_b = x === null || x === void 0 ? void 0 : x.logoImage) === null || _b === void 0 ? void 0 : _b.url) || ((_c = x === null || x === void 0 ? void 0 : x.image) === null || _c === void 0 ? void 0 : _c.url) || (typeof (x === null || x === void 0 ? void 0 : x.image) === 'string' ? x.image : undefined); };
+/** Builders for the structured data (schema.org) a page carries for search engines. */
 export const schema = {
     /** schema.org Product from a SmartLinks product. */
     product(product, opts = {}) {

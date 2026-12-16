@@ -1,5 +1,5 @@
 /**
- * An app reporting an error it saw (errors.report): kept in the platform's one error log (CloudEvents + ECS
+ * An app reporting an error it saw (errors.admin.report): kept in the platform's one error log (CloudEvents + ECS
  * rows in BigQuery), the same place server-side errors go. Say what it was about with entityType/entityId
  * (a tag's chip UID, a product id, an order id), put routing facts in labels and the detail in context.
  * Never include keys, passwords or tokens: the server drops any field whose name looks like one.

@@ -3,12 +3,16 @@ export type ContactCustomFields = Record<string, any>;
 export interface Contact {
     contactId: string;
     orgId: string;
+    /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;
     firstName: string | null;
     lastName: string | null;
+    /** The name to show. With only one name string for a person, put it here. */
     displayName: string | null;
     company: string | null;
+    /** Their main email address, lower-cased. All of them are in `emails`. */
     email: string | null;
+    /** Their main phone number. All of them are in `phones`. */
     phone: string | null;
     emails?: string[];
     phones?: string[];
@@ -28,26 +32,31 @@ export interface Contact {
     erasedAt: string | null;
 }
 export type ContactResponse = Contact;
-export type ContactCreateRequest = Omit<Contact, "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">;
+/**
+ * What you send to create a contact. Every field is optional: send the ones you have (normally an email
+ * or a phone, and a name) and leave the rest out.
+ */
+export type ContactCreateRequest = Partial<Omit<Contact, "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
+/** What you send to change a contact: only the fields to change. */
 export type ContactUpdateRequest = Partial<ContactCreateRequest>;
 /**
- * Two contacts that look like one person (`contacts.listDuplicates`): `keep` has a sign-in but no email
+ * Two contacts that look like one person (`contacts.admin.listDuplicates`): `keep` has a sign-in but no email
  * (or phone); `merge` has no sign-in and holds that sign-in's verified email (or phone).
  */
 export interface ContactDuplicatePair {
-    /** The contact with the sign-in — the one `contacts.merge` should keep. */
+    /** The contact with the sign-in — the one `contacts.admin.merge` should keep. */
     keep: Contact;
     /** The contact holding the address — the one to fold into `keep`. */
     merge: Contact;
     /** What ties them together. */
     matchedOn: "email" | "phone";
 }
-/** What `contacts.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
+/** What `contacts.admin.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
 export interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
     /** How many contacts with a sign-in were checked in this call. */
     scanned: number;
 }
-/** What `contacts.merge` did. */
+/** What `contacts.admin.merge` did. */
 export interface ContactMergeResponse {
     /** The contact that was kept. */
     contactId: string;
@@ -73,7 +82,7 @@ export interface ContactMergeResponse {
     /** The kept contact after the merge. */
     contact: Contact;
 }
-/** What `contacts.linkLogin` found. */
+/** What `contacts.admin.linkLogin` found. */
 export interface ContactLinkLoginResponse {
     /** The contact that carries the sign-in. */
     contactId: string;
@@ -81,10 +90,10 @@ export interface ContactLinkLoginResponse {
     linked: boolean;
     contact: Contact;
 }
-/** `error` codes `contacts.merge` can refuse with. */
+/** `error` codes `contacts.admin.merge` can refuse with. */
 export type ContactMergeErrorCode = "INVALID_CONTACT" | "SAME_CONTACT" | "NOT_FOUND" | "KEEP_DELETED" | "LOGIN_CONFLICT" | "LOYALTY_CONFLICT";
 /**
- * `contacts.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
+ * `contacts.admin.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
  * the creation date is a range, `createdAt: { gte, lte }`.
  */
 export interface ContactSearchParams extends ListOptions {

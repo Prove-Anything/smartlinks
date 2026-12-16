@@ -13,59 +13,18 @@ var __rest = (this && this.__rest) || function (s, e) {
 import { checkArgs } from "../args.js";
 import { request, post } from "../http.js";
 import { listQuery } from "../list.js";
+/** Places: shops, venues and sites. Create them, search them and read one. */
 export var locations;
 (function (locations) {
-    /**
-     * Platform: Create a global location (super admin; requires features.adminApps)
-     * POST /platform/location
-     */
-    async function createGlobal(params) {
-        const path = `/platform/location`;
-        return post(path, params);
-    }
-    locations.createGlobal = createGlobal;
-    /**
-     * Admin: Create a collection-scoped location
-     * POST /admin/collection/:collectionId/location
-     */
-    async function create(named) {
-        checkArgs("locations.create({ collectionId, … })", arguments, false);
-        const { collectionId } = named, params = __rest(named, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/location`;
-        return post(path, params);
-    }
-    locations.create = create;
-    /**
-     * Admin: Search locations to pick during setup (combines collection + global). `q` is the search
-     * text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's
-     * `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`.
-     * GET /admin/collection/:collectionId/location/search
-     *
-     * @example
-     * ```typescript
-     * const { items, nextCursor } = await locations.search({
-     *   collectionId: 'coll_123',
-     *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
-     * })
-     * ```
-     */
-    async function search(params) {
-        checkArgs("locations.search({ collectionId, … })", arguments, false);
-        const { collectionId } = params, query = __rest(params, ["collectionId"]);
-        const qs = listQuery(query);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/location/search${qs}`;
-        return request(path);
-    }
-    locations.search = search;
     /**
      * Public: Fetch a global location by ID
      * GET /public/location/:locationId
      */
-    async function publicGet(locationId) {
+    async function get(locationId) {
         const path = `/public/location/${encodeURIComponent(locationId)}`;
         return request(path);
     }
-    locations.publicGet = publicGet;
+    locations.get = get;
     /**
      * Public: Fetch a location for a collection; returns either a collection-owned or global fallback
      * GET /public/collection/:collectionId/location/:locationId
@@ -77,4 +36,53 @@ export var locations;
         return request(path);
     }
     locations.getPublicForCollection = getPublicForCollection;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    let admin;
+    (function (admin) {
+        /**
+         * Platform: Create a global location (super admin; requires features.adminApps)
+         * POST /platform/location
+         */
+        async function createGlobal(params) {
+            const path = `/platform/location`;
+            return post(path, params);
+        }
+        admin.createGlobal = createGlobal;
+        /**
+         * Admin: Create a collection-scoped location
+         * POST /admin/collection/:collectionId/location
+         */
+        async function create(named) {
+            checkArgs("locations.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/location`;
+            return post(path, params);
+        }
+        admin.create = create;
+        /**
+         * Admin: Search locations to pick during setup (combines collection + global). `q` is the search
+         * text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's
+         * `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`.
+         * GET /admin/collection/:collectionId/location/search
+         *
+         * @example
+         * ```typescript
+         * const { items, nextCursor } = await locations.admin.search({
+         *   collectionId: 'coll_123',
+         *   q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }],
+         * })
+         * ```
+         */
+        async function search(params) {
+            checkArgs("locations.admin.search({ collectionId, … })", arguments, false);
+            const { collectionId } = params, query = __rest(params, ["collectionId"]);
+            const qs = listQuery(query);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/location/search${qs}`;
+            return request(path);
+        }
+        admin.search = search;
+    })(admin = locations.admin || (locations.admin = {}));
 })(locations || (locations = {}));

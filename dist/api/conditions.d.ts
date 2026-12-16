@@ -48,30 +48,6 @@ export declare namespace conditions {
         collectionId: string;
     }): Promise<SavedCondition>;
     /**
-     * Save a new condition (admin).
-     *
-     * @example
-     * ```typescript
-     * const c = await conditions.create({
-     *   collectionId: 'coll_123',
-     *   title: 'UK only',
-     *   type: 'and',
-     *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
-     * })
-     * ```
-     */
-    function create(params: {
-        collectionId: string;
-    } & SaveConditionRequest): Promise<SavedCondition>;
-    /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-    function update(conditionId: string, params: {
-        collectionId: string;
-    } & Partial<SaveConditionRequest>): Promise<SavedCondition>;
-    /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-    function remove(conditionId: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
-    /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
      */
@@ -84,6 +60,30 @@ export declare namespace conditions {
         function get(conditionId: string, params: {
             collectionId: string;
         }): Promise<SavedCondition>;
+        /**
+         * Save a new condition (admin).
+         *
+         * @example
+         * ```typescript
+         * const c = await conditions.admin.create({
+         *   collectionId: 'coll_123',
+         *   title: 'UK only',
+         *   type: 'and',
+         *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
+         * })
+         * ```
+         */
+        function create(params: {
+            collectionId: string;
+        } & SaveConditionRequest): Promise<SavedCondition>;
+        /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
+        function update(conditionId: string, params: {
+            collectionId: string;
+        } & Partial<SaveConditionRequest>): Promise<SavedCondition>;
+        /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
+        function remove(conditionId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

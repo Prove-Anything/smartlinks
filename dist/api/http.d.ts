@@ -1,3 +1,4 @@
+/** Send a request to an API address the SDK has no function for yet. Prefer a named function where one exists. */
 export declare namespace http {
     /**
      * Perform a GET request to any API endpoint.

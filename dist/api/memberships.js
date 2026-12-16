@@ -21,6 +21,7 @@ import { listQuery } from '../list.js';
 import { pickAdmin } from "../adminIf.js";
 const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/memberships`;
 const adm = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/memberships`;
+/** Paid memberships: the plans a business offers, joining and leaving one, and the staff side. */
 export var memberships;
 (function (memberships) {
     /**
@@ -181,6 +182,7 @@ export var memberships;
         }
         admin.getPlan = getPlan;
         /** @throws `INVALID_INPUT` */
+        /** Create a membership plan (admin only). */
         async function createPlan(params) {
             checkArgs("memberships.admin.createPlan({ collectionId, … })", arguments, false);
             const { collectionId } = params, input = __rest(params, ["collectionId"]);
@@ -211,6 +213,7 @@ export var memberships;
             return put(`${adm(collectionId)}/plans/${encodeURIComponent(planId)}/prices`, input);
         }
         admin.setPrice = setPrice;
+        /** Change one of a plan's prices: only the fields given (admin only). */
         async function updatePrice(priceId, params) {
             checkArgs("memberships.admin.updatePrice(priceId, { collectionId, … })", arguments, true);
             const { collectionId } = params, changes = __rest(params, ["collectionId"]);
@@ -240,6 +243,7 @@ export var memberships;
             return request(`${adm(collectionId)}/subscriptions${listQuery(params)}`);
         }
         admin.list = list;
+        /** One membership by its subscription id (admin only). */
         async function get(subscriptionId, params) {
             checkArgs("memberships.admin.get(subscriptionId, { collectionId })", arguments, true);
             const { collectionId } = params;
@@ -260,12 +264,14 @@ export var memberships;
             return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts);
         }
         admin.cancel = cancel;
+        /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */
         async function resume(subscriptionId, params) {
             checkArgs("memberships.admin.resume(subscriptionId, { collectionId })", arguments, true);
             const { collectionId } = params;
             return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/resume`, {});
         }
         admin.resume = resume;
+        /** Move a membership to another plan's price (admin only). */
         async function change(subscriptionId, params) {
             checkArgs("memberships.admin.change(subscriptionId, { collectionId, priceId })", arguments, true);
             const { collectionId, priceId } = params;

@@ -17,6 +17,7 @@ function action(a) {
 function byteLength(text) {
     return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : text.length;
 }
+/** An admin card payload made safe to show: unknown fields dropped, sizes and counts held to their limits. */
 export function normaliseAdminCardPayload(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         throw new Error('The card function must return an object (an AdminCardPayload).');

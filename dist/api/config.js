@@ -1,5 +1,6 @@
 // src/api/config.ts
 import { request } from "../http.js";
+/** The platform's catalogue of fields and proof types, which a collection's proof templates are built from. */
 export var config;
 (function (config) {
     /**

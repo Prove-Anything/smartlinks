@@ -27,6 +27,7 @@ import { request as _get, post as _post, put as _put, patch as _patch, del as _d
 function normalizePath(path) {
     return path.startsWith('/') ? path : `/${path}`;
 }
+/** Send a request to an API address the SDK has no function for yet. Prefer a named function where one exists. */
 export var http;
 (function (http) {
     /**

@@ -78,7 +78,7 @@ export interface SegmentRecord {
         [key: string]: unknown;
     };
 }
-/** `segments.list` options: the filters, plus `limit` and `cursor`. */
+/** `segments.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface ListSegmentsQuery extends ListOptions {
     appId?: string;
     filterType?: 'dynamic' | 'static';
@@ -89,7 +89,7 @@ export interface SegmentCalculateResult {
     estimatedCount?: number | null;
     note?: string;
 }
-/** What `segments.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
+/** What `segments.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
 export interface SegmentRecipientsResponse extends ListResult<import('./comms.js').Recipient> {
     note?: string;
 }

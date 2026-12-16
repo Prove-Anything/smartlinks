@@ -200,7 +200,7 @@ export interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps
  * are legacy values still accepted but not part of the enforced hierarchy. `None` removes access.
  */
 export type CollectionAccessLevel = 'Owner' | 'Admin' | 'Assigner' | 'Reporter' | 'User' | 'None';
-/** A user who has access to a collection (as returned by {@link collections.listUsers}). */
+/** A user who has access to a collection (as returned by {@link collections.admin.listUsers}). */
 export interface CollectionUser {
     /** The user's id (auth uid). */
     uid: string;
@@ -217,7 +217,7 @@ export interface InviteUserInput {
     email: string;
     /** Optional display name (used when creating a brand-new account). */
     name?: string;
-    /** Access level to grant on the collection. Apply it with {@link collections.setUserAccess} after inviting. */
+    /** Access level to grant on the collection. Apply it with {@link collections.admin.setUserAccess} after inviting. */
     access: CollectionAccessLevel | string;
     /** The login / auth-kit collection the account lives in (for branding + where the login is created). Default `'global'`. */
     loginCollectionId?: string;
@@ -281,7 +281,7 @@ export interface DomainOtherHalf {
     reason?: 'DOMAIN_TAKEN' | 'DOMAIN_IN_USE' | 'ERROR';
 }
 /**
- * `collections.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
+ * `collections.admin.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
  * there is one. A site subdomain: its CustomHostnameStatus, with `other` when its other half exists.
  */
 export type RegisterDomainResponse = Partial<CustomHostnameStatus> & {
@@ -303,7 +303,7 @@ export interface GoogleManagedCertificate {
     [key: string]: any;
 }
 /**
- * `collections.getDomainStatus`. A site subdomain answers CustomHostnameStatus (`provider: 'cloudflare'`);
+ * `collections.admin.getDomainStatus`. A site subdomain answers CustomHostnameStatus (`provider: 'cloudflare'`);
  * a links domain or a bare site domain answers Google's certificate. Both carry `managed.state`.
  */
 export type DomainStatus = CustomHostnameStatus | GoogleManagedCertificate;

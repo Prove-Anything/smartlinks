@@ -13,10 +13,15 @@ import { checkArgs, checkNotSearch } from "../args.js";
 import { del, post, put, request } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
-/** The search's own words: none of them is part of the standard query, so one in `products.query` is a call that means the search. */
+/** The search's own words: none of them is part of the standard query, so one in `products.admin.query` is a call that means the search. */
 const SEARCH_WORDS = ['q', 'query', 'includeDeleted', 'createdAt', 'updatedAt', 'page', 'sort'];
+/** The products in a collection: read them (public), and create, change, search and query them (admin). */
 export var products;
 (function (products) {
+    /**
+     * One product, as a visitor sees it (public). The business's own view, with the fields visitors don't get,
+     * is `products.admin.get`.
+     */
     async function get(productId, params) {
         checkArgs("products.get(productId, { collectionId })", arguments, true);
         const { collectionId } = params;
@@ -60,27 +65,6 @@ export var products;
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/products${qs}`;
         return request(path);
     }
-    async function create(params) {
-        checkArgs("products.create({ collectionId, … })", arguments, false);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products`;
-        return post(path, data);
-    }
-    products.create = create;
-    async function update(productId, params) {
-        checkArgs("products.update(productId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`;
-        return put(path, data);
-    }
-    products.update = update;
-    async function remove(productId, params) {
-        checkArgs("products.remove(productId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`;
-        return del(path);
-    }
-    products.remove = remove;
     /**
      * Search products in a collection: free text, the product filters, sorting and paging. Public by
      * default; `products.admin.search` is the same call as the business.
@@ -131,52 +115,6 @@ export var products;
         return post(path, body);
     }
     /**
-     * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
-     * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
-     * For free text and the product filters visitors use, see `products.search`.
-     * POST /admin/collection/:collectionId/products/query
-     *
-     * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
-     * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
-     *
-     * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
-     * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
-     *
-     * ```typescript
-     * await products.query({
-     *   collectionId,
-     *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
-     *   select: ['id', 'name', 'sku'], count: true,
-     * })
-     * ```
-     */
-    async function query(params) {
-        checkArgs("products.query({ collectionId, … })", arguments, false);
-        checkNotSearch('products.query', 'products.search', params, SEARCH_WORDS);
-        const { collectionId } = params, body = __rest(params, ["collectionId"]);
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`;
-        return post(path, body);
-    }
-    products.query = query;
-    /**
-     * What a products standard query can use: its fields and what each can filter, sort, group or total.
-     * GET /admin/collection/:collectionId/products/query
-     */
-    async function queryFields(params) {
-        checkArgs("products.queryFields({ collectionId })", arguments, false);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`;
-        return request(path);
-    }
-    products.queryFields = queryFields;
-    async function clone(productId, params) {
-        checkArgs("products.clone(productId, { collectionId, data })", arguments, true);
-        const { collectionId, data: body = {} } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/clone`;
-        return post(path, body);
-    }
-    products.clone = clone;
-    /**
      * A product's assets (images, documents), a page at a time.
      *
      * @param admin - When `true`, targets the `/admin` endpoint; otherwise the `/public` one
@@ -201,59 +139,22 @@ export var products;
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/asset${listQuery({ limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
-    async function createClaimWindow(params) {
-        checkArgs("products.createClaimWindow({ collectionId, productId, data })", arguments, false);
-        const { collectionId, productId, data: body } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow`;
-        return post(path, body);
-    }
-    products.createClaimWindow = createClaimWindow;
-    async function updateClaimWindow(claimId, params) {
-        checkArgs("products.updateClaimWindow(claimId, { collectionId, productId, data })", arguments, true);
-        const { collectionId, productId, data: body } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow/${encodeURIComponent(claimId)}`;
-        return put(path, body);
-    }
-    products.updateClaimWindow = updateClaimWindow;
-    async function refresh(productId, params) {
-        checkArgs("products.refresh(productId, { collectionId })", arguments, true);
-        const { collectionId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/refresh`;
-        return request(path);
-    }
-    products.refresh = refresh;
-    async function listSerials(params) {
-        checkArgs("products.listSerials({ collectionId, productId, startIndex, count })", arguments, false);
-        const { collectionId, productId, startIndex = 0, count = 10 } = params;
-        const queryParams = new URLSearchParams({
-            startIndex: startIndex.toString(),
-            count: count.toString(),
-        });
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/getSN?${queryParams}`;
-        return request(path);
-    }
-    products.listSerials = listSerials;
-    async function getBySerial(codeId, params) {
-        checkArgs("products.getBySerial(codeId, { collectionId, productId })", arguments, true);
-        const { collectionId, productId } = params;
-        const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupSN/${encodeURIComponent(codeId)}`;
-        return request(path);
-    }
-    products.getBySerial = getBySerial;
-    async function publicGetByClaim(claimId, params) {
-        checkArgs("products.publicGetByClaim(claimId, { collectionId, productId })", arguments, true);
+    /** Look up a claim on a product by the claim's id (public). */
+    async function getByClaim(claimId, params) {
+        checkArgs("products.getByClaim(claimId, { collectionId, productId })", arguments, true);
         const { collectionId, productId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupClaim/${encodeURIComponent(claimId)}`;
         return request(path);
     }
-    products.publicGetByClaim = publicGetByClaim;
-    async function publicCreateClaim(params) {
-        checkArgs("products.publicCreateClaim({ collectionId, productId, … })", arguments, false);
+    products.getByClaim = getByClaim;
+    /** Create a claim on a product (public). */
+    async function createClaim(params) {
+        checkArgs("products.createClaim({ collectionId, productId, … })", arguments, false);
         const { collectionId, productId } = params, body = __rest(params, ["collectionId", "productId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/createClaim`;
         return post(path, body);
     }
-    products.publicCreateClaim = publicCreateClaim;
+    products.createClaim = createClaim;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -288,6 +189,124 @@ export var products;
             return _listAssets(true, collectionId, productId, options);
         }
         admin.listAssets = listAssets;
+        /** Create a product (admin only). */
+        async function create(params) {
+            checkArgs("products.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products`;
+            return post(path, data);
+        }
+        admin.create = create;
+        /** Change a product (admin only). */
+        async function update(productId, params) {
+            checkArgs("products.admin.update(productId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`;
+            return put(path, data);
+        }
+        admin.update = update;
+        /** Delete a product (admin only). */
+        async function remove(productId, params) {
+            checkArgs("products.admin.remove(productId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}`;
+            return del(path);
+        }
+        admin.remove = remove;
+        /**
+         * The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`,
+         * `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md).
+         * For free text and the product filters visitors use, see `products.search`.
+         * POST /admin/collection/:collectionId/products/query
+         *
+         * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
+         * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
+         *
+         * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
+         * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.
+         *
+         * ```typescript
+         * await products.admin.query({
+         *   collectionId,
+         *   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' },
+         *   select: ['id', 'name', 'sku'], count: true,
+         * })
+         * ```
+         */
+        async function query(params) {
+            checkArgs("products.admin.query({ collectionId, … })", arguments, false);
+            checkNotSearch('products.admin.query', 'products.search', params, SEARCH_WORDS);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`;
+            return post(path, body);
+        }
+        admin.query = query;
+        /**
+         * What a products standard query can use: its fields and what each can filter, sort, group or total.
+         * GET /admin/collection/:collectionId/products/query
+         */
+        async function queryFields(params) {
+            checkArgs("products.admin.queryFields({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/query`;
+            return request(path);
+        }
+        admin.queryFields = queryFields;
+        /**
+         * Make a new product as a copy of this one, without its GTINs; `data.newProductId` chooses the copy's id
+         * (admin only).
+         */
+        async function clone(productId, params) {
+            checkArgs("products.admin.clone(productId, { collectionId, data })", arguments, true);
+            const { collectionId, data: body = {} } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/clone`;
+            return post(path, body);
+        }
+        admin.clone = clone;
+        /** Create a claim window on a product (admin only). */
+        async function createClaimWindow(params) {
+            checkArgs("products.admin.createClaimWindow({ collectionId, productId, data })", arguments, false);
+            const { collectionId, productId, data: body } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow`;
+            return post(path, body);
+        }
+        admin.createClaimWindow = createClaimWindow;
+        /** Change a claim window on a product (admin only). */
+        async function updateClaimWindow(claimId, params) {
+            checkArgs("products.admin.updateClaimWindow(claimId, { collectionId, productId, data })", arguments, true);
+            const { collectionId, productId, data: body } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/claimWindow/${encodeURIComponent(claimId)}`;
+            return put(path, body);
+        }
+        admin.updateClaimWindow = updateClaimWindow;
+        /** Run the server's refresh of a product (admin only). */
+        async function refresh(productId, params) {
+            checkArgs("products.admin.refresh(productId, { collectionId })", arguments, true);
+            const { collectionId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/refresh`;
+            return request(path);
+        }
+        admin.refresh = refresh;
+        /** Serial codes for a product: `count` of them, starting at `startIndex` (admin only). */
+        async function listSerials(params) {
+            checkArgs("products.admin.listSerials({ collectionId, productId, startIndex, count })", arguments, false);
+            const { collectionId, productId, startIndex = 0, count = 10 } = params;
+            const queryParams = new URLSearchParams({
+                startIndex: startIndex.toString(),
+                count: count.toString(),
+            });
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/getSN?${queryParams}`;
+            return request(path);
+        }
+        admin.listSerials = listSerials;
+        /** Look up a serial code on a product. Null when the code isn't one of the product's (admin only). */
+        async function getBySerial(codeId, params) {
+            checkArgs("products.admin.getBySerial(codeId, { collectionId, productId })", arguments, true);
+            const { collectionId, productId } = params;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupSN/${encodeURIComponent(codeId)}`;
+            return request(path);
+        }
+        admin.getBySerial = getBySerial;
     })(admin = products.admin || (products.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('products', isAdmin, admin, products);

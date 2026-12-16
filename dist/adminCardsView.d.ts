@@ -21,7 +21,7 @@
  */
 import type { AdminCard, AdminCardAction } from './types/adminCards.js';
 type Node = any;
-interface ReactLike {
+export interface ReactLike {
     createElement: (type: any, props?: any, ...children: any[]) => Node;
     Fragment: any;
     useEffect: (fn: () => void | (() => void), deps?: unknown[]) => void;

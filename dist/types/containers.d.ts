@@ -149,7 +149,7 @@ export interface RemoveContainerItemsResponse {
     success: true;
     removedCount: number;
 }
-/** `containers.list` / `containers.publicList` options: the filters, plus `limit` (default 100) and `cursor`. */
+/** `containers.admin.list` / `containers.list` options: the filters, plus `limit` (default 100) and `cursor`. */
 export interface ListContainersParams extends ListOptions {
     /** Filter by container type label */
     containerType?: string;
@@ -162,7 +162,7 @@ export interface ListContainersParams extends ListOptions {
     /** When `true`, return only top-level containers (no `parentContainerId`) */
     topLevel?: boolean;
 }
-/** What `containers.publicList` takes: the public list is always the active containers, so it has no `status` or `ref`. */
+/** What `containers.list` takes: the public list is always the active containers, so it has no `status` or `ref`. */
 export type PublicListContainersParams = Omit<ListContainersParams, 'status' | 'ref'>;
 export interface GetContainerParams {
     /** When `true`, recursively embed child containers up to `treeDepth` levels */
@@ -173,14 +173,14 @@ export interface GetContainerParams {
     includeContents?: boolean;
 }
 /**
- * `containers.listItems` options. `limit` (default 200) and `cursor` page the membership log
+ * `containers.admin.listItems` options. `limit` (default 200) and `cursor` page the membership log
  * (`history: true`); the current contents come back whole.
  */
 export interface ListContainerItemsParams extends ListOptions {
     /** When `true`, include removed items (full membership log); default `false` */
     history?: boolean;
 }
-/** `containers.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`. */
+/** `containers.admin.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`. */
 export interface FindContainersForItemParams extends ListOptions {
     /** Required */
     itemType: ContainerItemType;

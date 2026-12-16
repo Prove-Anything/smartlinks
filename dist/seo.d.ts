@@ -38,6 +38,7 @@ export interface ProductSchemaOptions {
         count: number;
     };
 }
+/** Builders for the structured data (schema.org) a page carries for search engines. */
 export declare const schema: {
     /** schema.org Product from a SmartLinks product. */
     product(product: Obj, opts?: ProductSchemaOptions): Obj;

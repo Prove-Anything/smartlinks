@@ -20,6 +20,10 @@ import { listQuery } from '../list.js';
 import { pickAdmin } from "../adminIf.js";
 const pub = (collectionId) => `/public/collection/${encodeURIComponent(collectionId)}/shop`;
 const adm = (collectionId) => `/admin/collection/${encodeURIComponent(collectionId)}/shop`;
+/**
+ * Selling: the shop's products and prices, the basket and checkout, and orders, discounts and stock for the
+ * business.
+ */
 export var shop;
 (function (shop) {
     /**
@@ -335,6 +339,7 @@ export var shop;
             return post(`${adm(collectionId)}/prices`, input);
         }
         admin.setPrice = setPrice;
+        /** Change a price: only the fields given (admin only). */
         async function updatePrice(priceId, params) {
             checkArgs("shop.admin.updatePrice(priceId, { collectionId, … })", arguments, true);
             const { collectionId } = params, changes = __rest(params, ["collectionId"]);
@@ -358,6 +363,7 @@ export var shop;
             return request(`${adm(collectionId)}/discounts${listQuery(params)}`);
         }
         admin.listDiscounts = listDiscounts;
+        /** One discount code by id (admin only). */
         async function getDiscount(discountId, params) {
             checkArgs("shop.admin.getDiscount(discountId, { collectionId })", arguments, true);
             const { collectionId } = params;
@@ -467,6 +473,7 @@ export var shop;
             return request(`${adm(collectionId)}/orders${listQuery(params)}`);
         }
         admin.listOrders = listOrders;
+        /** One shop order by id, as the business sees it (admin only). */
         async function getOrder(orderId, params) {
             checkArgs("shop.admin.getOrder(orderId, { collectionId })", arguments, true);
             const { collectionId } = params;

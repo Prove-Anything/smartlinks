@@ -15,13 +15,14 @@ import { listQuery } from "../list.js";
  *
  * @see {@link attestations} for the replacement API
  */
+/** The older per-proof attestation records. New work uses `attestations`. */
 export var attestation;
 (function (attestation) {
     /**
      * List the attestations for a proof: `{ items, nextCursor, count }`, 50 at a time unless you give a
      * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
      * was the last one.
-     * @deprecated Use `attestations.list()` with `subjectType='proof'` instead.
+     * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` instead.
      *
      * @example
      * ```typescript
@@ -36,7 +37,7 @@ export var attestation;
     attestation.list = list;
     /**
      * Get a single attestation by ID.
-     * @deprecated Use `attestations.list()` with `subjectType='proof'` and filter by ID instead.
+     * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` and filter by ID instead.
      */
     async function get(collectionId, productId, proofId, attestationId) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/attestation/${encodeURIComponent(attestationId)}`;
@@ -45,7 +46,7 @@ export var attestation;
     attestation.get = get;
     /**
      * Create a new attestation for a proof.
-     * @deprecated Use `attestations.create()` with `subjectType='proof'` instead.
+     * @deprecated Use `attestations.admin.create()` with `subjectType='proof'` instead.
      */
     async function create(collectionId, productId, proofId, data) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/attestation`;
@@ -55,7 +56,7 @@ export var attestation;
     /**
      * Update an attestation.
      * @deprecated The new attestation system is append-only. Append a corrective record
-     * via `attestations.create()` with a note in `metadata` instead.
+     * via `attestations.admin.create()` with a note in `metadata` instead.
      */
     async function update(collectionId, productId, proofId, attestationId, data) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/attestation/${encodeURIComponent(attestationId)}`;
@@ -65,7 +66,7 @@ export var attestation;
     /**
      * Delete an attestation.
      * @deprecated The new attestation system is append-only; deletions are not supported.
-     * Use `attestations.create()` to append a corrective/superseding record instead.
+     * Use `attestations.admin.create()` to append a corrective/superseding record instead.
      */
     async function remove(collectionId, productId, proofId, attestationId) {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/attestation/${encodeURIComponent(attestationId)}`;

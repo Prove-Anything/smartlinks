@@ -39,7 +39,7 @@ export interface ServiceAccountCollection {
     title: string;
     access: ServiceAccountAccess | null;
 }
-/** What `serviceAccounts.list` returns: the service accounts (`items`) and the access levels that can be given. */
+/** What `serviceAccounts.admin.list` returns: the service accounts (`items`) and the access levels that can be given. */
 export interface ServiceAccountList extends ListResult<ServiceAccount> {
     /** The access levels that can be given. */
     access: ServiceAccountAccess[];

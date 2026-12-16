@@ -1,5 +1,6 @@
 import type { NfcValidateRequest, NfcValidateResponse, NfcTagInfo, NfcClaimTagRequest } from "../types/nfc.js";
 import type { ListResult } from "../types/list.js";
+/** Reading NFC tags: check that a tap is genuine, find what the tag points to, and claim it. */
 export declare namespace nfc {
     /**
      * Claim an NFC tag (public).

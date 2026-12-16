@@ -18,7 +18,7 @@ export interface SiteContext {
      */
     basePath?: string;
 }
-type HeaderSource = {
+export type HeaderSource = {
     headers: Headers | Record<string, string | string[] | undefined>;
 } | Headers;
 /**
@@ -34,4 +34,3 @@ type HeaderSource = {
 export declare function fromRequest(request: HeaderSource): SiteContext | null;
 /** In the browser: the site the page is served as (the router puts it in the page). Null elsewhere. */
 export declare function current(): SiteContext | null;
-export {};

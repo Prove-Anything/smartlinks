@@ -42,49 +42,56 @@ export var address;
         }
     }
     address.page = page;
-    /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
-    async function get(params) {
-        checkArgs("address.get({ collectionId })", arguments, false);
-        const { collectionId } = params;
-        return request(base(collectionId));
-    }
-    address.get = get;
-    /** Is this name free? (lower-case letters, numbers and hyphens) */
-    async function checkName(params) {
-        checkArgs("address.checkName({ collectionId, name })", arguments, false);
-        const { collectionId, name } = params;
-        return request(`${base(collectionId)}/available?${new URLSearchParams({ name })}`);
-    }
-    address.checkName = checkName;
     /**
-     * Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
-     * @throws ErrorResponse 400 BAD_NAME, 409 NAME_TAKEN
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    async function setName(params) {
-        checkArgs("address.setName({ collectionId, name })", arguments, false);
-        const { collectionId, name } = params;
-        return post(`${base(collectionId)}/name`, { name });
-    }
-    address.setName = setName;
-    /**
-     * What the front page shows. Applies to the business's name, its automatic address and its own domain
-     * together. A website must be installed and live; a redirect must be https and not one of its own addresses.
-     * @throws ErrorResponse 400 BAD_FRONT | BAD_URL | REDIRECT_LOOP, 404 APP_NOT_INSTALLED, 409 PRODUCTION_ONLY | NOT_A_WEBSITE
-     */
-    async function setFront(params) {
-        checkArgs("address.setFront({ collectionId, … })", arguments, false);
-        const { collectionId } = params, front = __rest(params, ["collectionId"]);
-        return post(`${base(collectionId)}/front`, front);
-    }
-    address.setFront = setFront;
-    /**
-     * Rename an app's page (old names keep redirecting) and/or show it on the holding page.
-     * @throws ErrorResponse 400 PAGE_NAME_INVALID, 404 APP_NOT_INSTALLED, 409 PAGE_NAME_TAKEN
-     */
-    async function setPage(appId, params) {
-        checkArgs("address.setPage(appId, { collectionId, … })", arguments, true);
-        const { collectionId } = params, change = __rest(params, ["collectionId"]);
-        return post(`${base(collectionId)}/pages/${encodeURIComponent(appId)}`, change);
-    }
-    address.setPage = setPage;
+    let admin;
+    (function (admin) {
+        /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
+        async function get(params) {
+            checkArgs("address.admin.get({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            return request(base(collectionId));
+        }
+        admin.get = get;
+        /** Is this name free? (lower-case letters, numbers and hyphens) */
+        async function checkName(params) {
+            checkArgs("address.admin.checkName({ collectionId, name })", arguments, false);
+            const { collectionId, name } = params;
+            return request(`${base(collectionId)}/available?${new URLSearchParams({ name })}`);
+        }
+        admin.checkName = checkName;
+        /**
+         * Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
+         * @throws ErrorResponse 400 BAD_NAME, 409 NAME_TAKEN
+         */
+        async function setName(params) {
+            checkArgs("address.admin.setName({ collectionId, name })", arguments, false);
+            const { collectionId, name } = params;
+            return post(`${base(collectionId)}/name`, { name });
+        }
+        admin.setName = setName;
+        /**
+         * What the front page shows. Applies to the business's name, its automatic address and its own domain
+         * together. A website must be installed and live; a redirect must be https and not one of its own addresses.
+         * @throws ErrorResponse 400 BAD_FRONT | BAD_URL | REDIRECT_LOOP, 404 APP_NOT_INSTALLED, 409 PRODUCTION_ONLY | NOT_A_WEBSITE
+         */
+        async function setFront(params) {
+            checkArgs("address.admin.setFront({ collectionId, … })", arguments, false);
+            const { collectionId } = params, front = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId)}/front`, front);
+        }
+        admin.setFront = setFront;
+        /**
+         * Rename an app's page (old names keep redirecting) and/or show it on the holding page.
+         * @throws ErrorResponse 400 PAGE_NAME_INVALID, 404 APP_NOT_INSTALLED, 409 PAGE_NAME_TAKEN
+         */
+        async function setPage(appId, params) {
+            checkArgs("address.admin.setPage(appId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, change = __rest(params, ["collectionId"]);
+            return post(`${base(collectionId)}/pages/${encodeURIComponent(appId)}`, change);
+        }
+        admin.setPage = setPage;
+    })(admin = address.admin || (address.admin = {}));
 })(address || (address = {}));

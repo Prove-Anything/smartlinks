@@ -136,7 +136,7 @@ export interface IntegrationFlow {
     /**
      * Circuit breaker: set while the flow has paused itself because its destination / provider keeps
      * failing. Nothing is sent or fetched (edits are held as retries) until a probe gets through —
-     * `circuitProbeAt` is the next one — or someone resumes it (`integrations.resumeFlow`).
+     * `circuitProbeAt` is the next one — or someone resumes it (`integrations.admin.resumeFlow`).
      */
     circuitOpenedAt?: string | null;
     circuitProbeAt?: string | null;
@@ -265,7 +265,7 @@ export interface CreateFlowInput {
 export type UpdateFlowInput = Partial<Omit<CreateFlowInput, 'direction'>> & {
     status?: FlowStatus;
 };
-/** `integrations.listFlows` options: the filters, plus `limit` and `cursor`. */
+/** `integrations.admin.listFlows` options: the filters, plus `limit` and `cursor`. */
 export interface ListFlowsQuery extends ListOptions {
     direction?: FlowDirection;
     status?: FlowStatus;
@@ -431,7 +431,7 @@ export interface ConnectorConnectSession {
     host: string;
 }
 export interface SaveConnectorInstallationInput {
-    /** Non-secret fields only; secret fields are set with `secrets.setValue` for the connector's appId. */
+    /** Non-secret fields only; secret fields are set with `secrets.admin.setValue` for the connector's appId. */
     connection?: Record<string, unknown>;
     settings?: Record<string, unknown>;
 }

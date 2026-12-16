@@ -18,161 +18,6 @@ import type { Deleted } from "../types/common.js";
  */
 export declare namespace tags {
     /**
-     * Create a single tag mapping (admin).
-     *
-     * If `productId` is set without `proofId`, a serial number is auto-generated
-     * unless `useSerialNumber: true` is explicitly passed.
-     * `refType` and `refId` can be set independently of or alongside product/proof.
-     *
-     * @param collectionId - Collection context
-     * @param data - Tag creation payload; `tagId` is required
-     * @returns The created tag (`wasUpdated: true` when `force=true` triggered an update)
-     *
-     * @example
-     * ```typescript
-     * // Auto-generate serial number
-     * const tag = await tags.create({
-     *   collectionId: 'coll_123',
-     *   tagId:     'NFC-001',
-     *   productId: 'prod_456',
-     *   batchId:   'batch_2026_01',
-     * })
-     *
-     * // Explicit proof + polymorphic ref
-     * const tag2 = await tags.create({
-     *   collectionId: 'coll_123',
-     *   tagId:   'NFC-002',
-     *   refType: 'container',
-     *   refId:   'container-uuid',
-     * })
-     * ```
-     */
-    function create(params: {
-        collectionId: string;
-    } & CreateTagRequest): Promise<CreateTagResponse>;
-    /**
-     * Batch-create tags (admin).
-     *
-     * Tags with `productId` but no `proofId` automatically get serial numbers.
-     * Serial number generation is grouped by `(productId, variantId, batchId)` for
-     * efficiency.  Partial success is possible — check `results` for individual outcomes.
-     *
-     * @param collectionId - Collection context
-     * @param data - Batch payload; `force` applies to all tags in the batch
-     * @returns `BatchCreateResult` with summary and per-tag outcomes
-     *
-     * @example
-     * ```typescript
-     * const result = await tags.createBatch({
-     *   collectionId: 'coll_123',
-     *   tags: [
-     *     { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' },
-     *     { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' },
-     *   ],
-     * })
-     * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
-     * ```
-     */
-    function createBatch(params: {
-        collectionId: string;
-    } & BatchCreateTagRequest): Promise<BatchCreateResult>;
-    /**
-     * Get a single tag by `tagId` (admin).
-     *
-     * @param collectionId - Collection context
-     * @param tagId - Physical tag identifier
-     * @returns Full `Tag` record
-     */
-    function get(tagId: string, params: {
-        collectionId: string;
-    }): Promise<GetTagResponse>;
-    /**
-     * Update a tag (admin).
-     *
-     * Partial update — only provided fields are changed.  `metadata` is
-     * deep-merged with the existing value.  Pass `refType: null, refId: null`
-     * to clear the polymorphic ref.
-     *
-     * @param collectionId - Collection context
-     * @param tagId - Physical tag identifier
-     * @param data - Fields to update
-     * @returns Updated `Tag`
-     *
-     * @example
-     * ```typescript
-     * const updated = await tags.update('NFC-001', {
-     *   collectionId: 'coll_123',
-     *   variantId: 'var_premium',
-     *   metadata:  { notes: 'Updated to premium variant' },
-     * })
-     *
-     * // Clear polymorphic ref
-     * await tags.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
-     * ```
-     */
-    function update(tagId: string, params: {
-        collectionId: string;
-    } & UpdateTagRequest): Promise<UpdateTagResponse>;
-    /**
-     * Delete a tag (admin).
-     *
-     * Permanently removes the tag from the per-org shard and the shared index.
-     *
-     * @param collectionId - Collection context
-     * @param tagId - Physical tag identifier
-     * @returns `{ success: true }`
-     */
-    function remove(tagId: string, params: {
-        collectionId: string;
-    }): Promise<Deleted>;
-    /**
-     * List tags with optional filters, a page at a time (admin).
-     *
-     * @param collectionId - Collection context
-     * @param params - Optional filters, plus `limit` and `cursor`
-     * @returns `{ items: Tag[], nextCursor: string | null }`
-     *
-     * @example
-     * ```typescript
-     * // Tags for a product, page by page
-     * let page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
-     * while (page.nextCursor) {
-     *   page = await tags.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
-     * }
-     *
-     * // Tags linked to a container
-     * const { items: linked } = await tags.list({
-     *   collectionId: 'coll_123',
-     *   refType: 'container',
-     *   refId:   'container-uuid',
-     * })
-     * ```
-     */
-    function list(named: {
-        collectionId: string;
-    } & ListTagsRequest): Promise<ListResult<Tag>>;
-    /**
-     * Reverse lookup — find all tags linked to a given object (admin).
-     *
-     * Uses a compound index on `(orgId, refType, refId)` on the per-org shard.
-     * No embed support on the admin side.
-     *
-     * @param collectionId - Collection context
-     * @param params - `refType` and `refId` are required; plus `limit` (default 50) and `cursor`
-     * @returns `{ items: Tag[], nextCursor: string | null }`: the linked tags, a page at a time
-     *
-     * @example
-     * ```typescript
-     * let page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 })
-     * while (page.nextCursor) {
-     *   page = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
-     * }
-     * ```
-     */
-    function byRef(named: {
-        collectionId: string;
-    } & ReverseTagLookupParams): Promise<ListResult<Tag>>;
-    /**
      * Global tag resolve — returns `{ tagId, collectionId }` only.
      *
      * Use this **only** when you have a raw `tagId` and do not yet know which
@@ -191,7 +36,7 @@ export declare namespace tags {
      * const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' })
      *
      * // Step 2: full lookup with embedded data
-     * const { tag, embedded } = await tags.publicGetByCollection(
+     * const { tag, embedded } = await tags.getByCollection(
      *   'NFC-001', { collectionId, embed: 'product,proof' }
      * )
      * ```
@@ -214,14 +59,14 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { tag, embedded } = await tags.publicGetByCollection(
+     * const { tag, embedded } = await tags.getByCollection(
      *   'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' }
      * )
      * const product = embedded.products?.[tag.productId!]
      * const proof   = embedded.proofs?.[tag.proofId!]
      * ```
      */
-    function publicGetByCollection(tagId: string, params: {
+    function getByCollection(tagId: string, params: {
         collectionId: string;
         embed?: string;
     }): Promise<PublicGetTagResponse>;
@@ -259,7 +104,7 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRef({
+     * const { items: linked, embedded, nextCursor } = await tags.byRef({
      *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
@@ -269,7 +114,7 @@ export declare namespace tags {
      * const container = embedded.containers?.[containerId]
      * ```
      */
-    function publicByRef(named: {
+    function byRef(named: {
         collectionId: string;
     } & ReverseTagLookupParams): Promise<ByRefResponse>;
     /**
@@ -283,7 +128,7 @@ export declare namespace tags {
      *
      * @example
      * ```typescript
-     * const { items: linked, embedded, nextCursor } = await tags.publicByRefPost({
+     * const { items: linked, embedded, nextCursor } = await tags.byRefPost({
      *   collectionId: 'coll_123',
      *   refType: 'container',
      *   refId:   'container-uuid',
@@ -292,7 +137,176 @@ export declare namespace tags {
      * })
      * ```
      */
-    function publicByRefPost(params: {
+    function byRefPost(params: {
         collectionId: string;
     } & ByRefRequest): Promise<ByRefResponse>;
+    /**
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
+     */
+    namespace admin {
+        /**
+         * Create a single tag mapping (admin).
+         *
+         * If `productId` is set without `proofId`, a serial number is auto-generated
+         * unless `useSerialNumber: true` is explicitly passed.
+         * `refType` and `refId` can be set independently of or alongside product/proof.
+         *
+         * @param collectionId - Collection context
+         * @param data - Tag creation payload; `tagId` is required
+         * @returns The created tag (`wasUpdated: true` when `force=true` triggered an update)
+         *
+         * @example
+         * ```typescript
+         * // Auto-generate serial number
+         * const tag = await tags.admin.create({
+         *   collectionId: 'coll_123',
+         *   tagId:     'NFC-001',
+         *   productId: 'prod_456',
+         *   batchId:   'batch_2026_01',
+         * })
+         *
+         * // Explicit proof + polymorphic ref
+         * const tag2 = await tags.admin.create({
+         *   collectionId: 'coll_123',
+         *   tagId:   'NFC-002',
+         *   refType: 'container',
+         *   refId:   'container-uuid',
+         * })
+         * ```
+         */
+        function create(params: {
+            collectionId: string;
+        } & CreateTagRequest): Promise<CreateTagResponse>;
+        /**
+         * Batch-create tags (admin).
+         *
+         * Tags with `productId` but no `proofId` automatically get serial numbers.
+         * Serial number generation is grouped by `(productId, variantId, batchId)` for
+         * efficiency.  Partial success is possible — check `results` for individual outcomes.
+         *
+         * @param collectionId - Collection context
+         * @param data - Batch payload; `force` applies to all tags in the batch
+         * @returns `BatchCreateResult` with summary and per-tag outcomes
+         *
+         * @example
+         * ```typescript
+         * const result = await tags.admin.createBatch({
+         *   collectionId: 'coll_123',
+         *   tags: [
+         *     { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' },
+         *     { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' },
+         *   ],
+         * })
+         * console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`)
+         * ```
+         */
+        function createBatch(params: {
+            collectionId: string;
+        } & BatchCreateTagRequest): Promise<BatchCreateResult>;
+        /**
+         * Get a single tag by `tagId` (admin).
+         *
+         * @param collectionId - Collection context
+         * @param tagId - Physical tag identifier
+         * @returns Full `Tag` record
+         */
+        function get(tagId: string, params: {
+            collectionId: string;
+        }): Promise<GetTagResponse>;
+        /**
+         * Update a tag (admin).
+         *
+         * Partial update — only provided fields are changed.  `metadata` is
+         * deep-merged with the existing value.  Pass `refType: null, refId: null`
+         * to clear the polymorphic ref.
+         *
+         * @param collectionId - Collection context
+         * @param tagId - Physical tag identifier
+         * @param data - Fields to update
+         * @returns Updated `Tag`
+         *
+         * @example
+         * ```typescript
+         * const updated = await tags.admin.update('NFC-001', {
+         *   collectionId: 'coll_123',
+         *   variantId: 'var_premium',
+         *   metadata:  { notes: 'Updated to premium variant' },
+         * })
+         *
+         * // Clear polymorphic ref
+         * await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null })
+         * ```
+         */
+        function update(tagId: string, params: {
+            collectionId: string;
+        } & UpdateTagRequest): Promise<UpdateTagResponse>;
+        /**
+         * Delete a tag (admin).
+         *
+         * Permanently removes the tag from the per-org shard and the shared index.
+         *
+         * @param collectionId - Collection context
+         * @param tagId - Physical tag identifier
+         * @returns `{ success: true }`
+         */
+        function remove(tagId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
+        /**
+         * List tags with optional filters, a page at a time (admin).
+         *
+         * @param collectionId - Collection context
+         * @param params - Optional filters, plus `limit` and `cursor`
+         * @returns `{ items: Tag[], nextCursor: string | null }`
+         *
+         * @example
+         * ```typescript
+         * // Tags for a product, page by page
+         * let page = await tags.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 })
+         * while (page.nextCursor) {
+         *   page = await tags.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor })
+         * }
+         *
+         * // Tags linked to a container
+         * const { items: linked } = await tags.admin.list({
+         *   collectionId: 'coll_123',
+         *   refType: 'container',
+         *   refId:   'container-uuid',
+         * })
+         * ```
+         */
+        function list(named: {
+            collectionId: string;
+        } & ListTagsRequest): Promise<ListResult<Tag>>;
+        /**
+         * Reverse lookup — find all tags linked to a given object (admin).
+         *
+         * Uses a compound index on `(orgId, refType, refId)` on the per-org shard.
+         * No embed support on the admin side.
+         *
+         * @param collectionId - Collection context
+         * @param params - `refType` and `refId` are required; plus `limit` (default 50) and `cursor`
+         * @returns `{ items: Tag[], nextCursor: string | null }`: the linked tags, a page at a time
+         *
+         * @example
+         * ```typescript
+         * let page = await tags.admin.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 })
+         * while (page.nextCursor) {
+         *   page = await tags.admin.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor })
+         * }
+         * ```
+         */
+        function byRef(named: {
+            collectionId: string;
+        } & ReverseTagLookupParams): Promise<ListResult<Tag>>;
+    }
+    /**
+     * The admin functions or the public ones, by the `isAdmin` the host passed in:
+     * `tags.adminIf(isAdmin).byRef(…)`. Always admin is `tags.admin.byRef(…)`; always public is
+     * `tags.byRef(…)`. Only functions both have can be called through it. It makes no request.
+     */
+    function adminIf(isAdmin: true): typeof admin;
+    function adminIf(isAdmin: false): typeof tags;
+    function adminIf(isAdmin: boolean): typeof admin | typeof tags;
 }
