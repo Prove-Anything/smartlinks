@@ -231,6 +231,13 @@ export var claimSets;
     // export, import and program; assigners assign. Responses are never cached (they carry keys).
     let ranges;
     (function (ranges) {
+        /** Take the scope and the set out of a call's object; what is left is the call's own. */
+        function inSet(params) {
+            const _a = params, { collectionId, partnerId, claimSetId } = _a, rest = __rest(_a, ["collectionId", "partnerId", "claimSetId"]);
+            const scope = (partnerId ? { partnerId } : { collectionId });
+            return { at: rangesBase(scope, claimSetId), rest };
+        }
+        const one = (at, rangeId) => `${at}/${encodeURIComponent(rangeId)}`;
         /**
          * The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns
          * `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next
@@ -238,49 +245,66 @@ export var claimSets;
          *
          * @example
          * ```typescript
-         * let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 })
+         * let page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50 })
          * while (page.nextCursor) {
-         *   page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor })
+         *   page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function list(scope, claimSetId, options = {}) {
-            return request(`${rangesBase(scope, claimSetId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`);
+        async function list(params) {
+            checkArgs("claimSets.ranges.list({ collectionId | partnerId, claimSetId, … })", arguments, false);
+            const { at, rest } = inSet(params);
+            return request(`${at}${listQuery({ limit: rest.limit, cursor: rest.cursor })}`);
         }
         ranges.list = list;
         /** Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each. */
-        async function create(scope, claimSetId, params) {
-            return post(rangesBase(scope, claimSetId), params);
+        async function create(params) {
+            checkArgs("claimSets.ranges.create({ collectionId | partnerId, claimSetId, … })", arguments, false);
+            const { at, rest } = inSet(params);
+            return post(at, rest);
         }
         ranges.create = create;
         /** One range, with its counts refreshed. */
-        async function get(scope, claimSetId, rangeId) {
-            return request(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}`);
+        async function get(rangeId, params) {
+            checkArgs("claimSets.ranges.get(rangeId, { collectionId | partnerId, claimSetId })", arguments, true);
+            return request(one(inSet(params).at, rangeId));
         }
         ranges.get = get;
         /** Name, notes, order details, or a stage move (sent to the printer, received). */
-        async function update(scope, claimSetId, rangeId, params) {
-            return patch(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}`, params);
+        async function update(rangeId, params) {
+            checkArgs("claimSets.ranges.update(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true);
+            const { at, rest } = inSet(params);
+            return patch(one(at, rangeId), rest);
         }
         ranges.update = update;
         /** Finish minting a range that was interrupted. */
-        async function resume(scope, claimSetId, rangeId) {
-            return post(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/resume`, {});
+        async function resume(rangeId, params) {
+            checkArgs("claimSets.ranges.resume(rangeId, { collectionId | partnerId, claimSetId })", arguments, true);
+            return post(`${one(inSet(params).at, rangeId)}/resume`, {});
         }
         ranges.resume = resume;
         /** Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted). */
-        async function close(scope, claimSetId, rangeId) {
-            return post(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/close`, {});
+        async function close(rangeId, params) {
+            checkArgs("claimSets.ranges.close(rangeId, { collectionId | partnerId, claimSetId })", arguments, true);
+            return post(`${one(inSet(params).at, rangeId)}/close`, {});
         }
         ranges.close = close;
-        /** Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. */
-        async function addMember(scope, claimSetId, groupId, params) {
-            return post(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(groupId)}/members`, params);
+        /**
+         * Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
+         * `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
+         */
+        async function addMember(params) {
+            checkArgs("claimSets.ranges.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })", arguments, false);
+            const { at, rest } = inSet(params);
+            const { groupId, toCollectionId } = rest, body = __rest(rest, ["groupId", "toCollectionId"]);
+            return post(`${one(at, groupId)}/members`, toCollectionId === undefined ? body : Object.assign(Object.assign({}, body), { collectionId: toCollectionId }));
         }
         ranges.addMember = addMember;
         /** Take a tag out of a group. Its assignment is left as it is. */
-        async function removeMember(scope, claimSetId, groupId, code) {
-            return del(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(groupId)}/members/${encodeURIComponent(code)}`);
+        async function removeMember(code, params) {
+            checkArgs("claimSets.ranges.removeMember(code, { collectionId | partnerId, claimSetId, groupId })", arguments, true);
+            const { at, rest } = inSet(params);
+            return del(`${one(at, rest.groupId)}/members/${encodeURIComponent(code)}`);
         }
         ranges.removeMember = removeMember;
         /**
@@ -290,53 +314,71 @@ export var claimSets;
          *
          * @example
          * ```typescript
-         * let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 })
+         * let page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500 })
          * while (page.nextCursor) {
-         *   page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor })
+         *   page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function tags(scope, claimSetId, rangeId, options = {}) {
-            const qs = listQuery({ limit: options.limit, cursor: options.cursor, keys: options.keys ? '1' : undefined });
-            return request(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/tags${qs}`);
+        async function tags(params) {
+            checkArgs("claimSets.ranges.tags({ collectionId | partnerId, claimSetId, rangeId, … })", arguments, false);
+            const { at, rest } = inSet(params);
+            const qs = listQuery({ limit: rest.limit, cursor: rest.cursor, keys: rest.keys ? '1' : undefined });
+            return request(`${one(at, rest.rangeId)}/tags${qs}`);
         }
         ranges.tags = tags;
         /** The next tag to program on a phone (lowest index without a chip), with its URL and key. */
-        async function next(scope, claimSetId, rangeId) {
-            return request(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/next`);
+        async function next(rangeId, params) {
+            checkArgs("claimSets.ranges.next(rangeId, { collectionId | partnerId, claimSetId })", arguments, true);
+            return request(`${one(inSet(params).at, rangeId)}/next`);
         }
         ranges.next = next;
         /** Record the chip a phone just programmed with this code. */
-        async function recordTag(scope, claimSetId, rangeId, code, params) {
-            return put(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/tags/${encodeURIComponent(code)}`, params);
+        async function recordTag(code, params) {
+            checkArgs("claimSets.ranges.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })", arguments, true);
+            const { at, rest } = inSet(params);
+            const { rangeId } = rest, body = __rest(rest, ["rangeId"]);
+            return put(`${one(at, rangeId)}/tags/${encodeURIComponent(code)}`, body);
         }
         ranges.recordTag = recordTag;
         /**
          * The printer file (CSV text in `csv`). Carries the tags' keys: don't keep it around. A computed set's
          * run downloads in parts: `from` / `to` are indexes inside the range, up to 200,000 tags a file.
          */
-        async function exportFile(scope, claimSetId, rangeId, part) {
+        async function exportFile(rangeId, params) {
+            checkArgs("claimSets.ranges.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })", arguments, true);
+            const { at, rest } = inSet(params);
             const q = new URLSearchParams({ as: 'json' });
-            if (part && part.from !== undefined)
-                q.set('from', String(part.from));
-            if (part && part.to !== undefined)
-                q.set('to', String(part.to));
-            return request(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/export?${q.toString()}`);
+            if (rest.from !== undefined)
+                q.set('from', String(rest.from));
+            if (rest.to !== undefined)
+                q.set('to', String(rest.to));
+            return request(`${one(at, rangeId)}/export?${q.toString()}`);
         }
         ranges.exportFile = exportFile;
         /** The manufacturer's instruction sheet: PDF (base64) or Markdown. */
-        async function instructions(scope, claimSetId, rangeId, format = 'pdf') {
-            return request(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/instructions?format=${format}&as=json`);
+        async function instructions(rangeId, params) {
+            checkArgs("claimSets.ranges.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })", arguments, true);
+            const { at, rest } = inSet(params);
+            return request(`${one(at, rangeId)}/instructions?format=${rest.format || 'pdf'}&as=json`);
         }
         ranges.instructions = instructions;
         /** The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true). */
-        async function importUids(scope, claimSetId, rangeId, params) {
-            return post(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/import`, params);
+        async function importUids(rangeId, params) {
+            checkArgs("claimSets.ranges.importUids(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true);
+            const { at, rest } = inSet(params);
+            return post(`${one(at, rangeId)}/import`, rest);
         }
         ranges.importUids = importUids;
-        /** Point the range (or from–to within it) at a collection / product / batch, or clear it. */
-        async function assign(scope, claimSetId, rangeId, params) {
-            return post(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/assign`, params);
+        /**
+         * Point the range (or from–to within it) at a collection / product / batch, or clear it. `toCollectionId` is
+         * the collection the tags go to; `collectionId` (or `partnerId`) says whose set it is.
+         */
+        async function assign(rangeId, params) {
+            checkArgs("claimSets.ranges.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })", arguments, true);
+            const { at, rest } = inSet(params);
+            const { toCollectionId } = rest, body = __rest(rest, ["toCollectionId"]);
+            return post(`${one(at, rangeId)}/assign`, toCollectionId === undefined ? body : Object.assign(Object.assign({}, body), { collectionId: toCollectionId }));
         }
         ranges.assign = assign;
     })(ranges = claimSets.ranges || (claimSets.ranges = {}));

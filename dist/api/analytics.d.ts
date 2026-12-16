@@ -6,14 +6,14 @@ export declare namespace analytics {
          * Fire-and-forget collection analytics event.
          * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
          */
-        function track(event: CollectionAnalyticsEvent, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
+        function track(event: CollectionAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult;
     }
     namespace tag {
         /**
          * Fire-and-forget tag analytics event.
          * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
          */
-        function track(event: TagAnalyticsEvent, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
+        function track(event: TagAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult;
     }
     namespace browser {
         function configure(config: AnalyticsBrowserConfig): void;
@@ -27,11 +27,11 @@ export declare namespace analytics {
         function getLocation(): TagAnalyticsEvent['location'] | undefined;
         function detectDevice(): CollectionAnalyticsEvent['deviceType'];
         function captureLocation(options?: AnalyticsGeolocationCaptureOptions): Promise<TagAnalyticsEvent['location'] | null>;
-        function trackCollection(event: Partial<CollectionAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
-        function trackTag(event: Partial<TagAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
-        function trackPageView(event: Partial<CollectionAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
-        function trackLinkClick(event: AnalyticsLinkClickInput, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
-        function trackTagScan(event: Partial<TagAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult;
+        function trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult;
+        function trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult;
+        function trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult;
+        function trackLinkClick(event: AnalyticsLinkClickInput & AnalyticsTrackOptions): AnalyticsTrackResult;
+        function trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult;
         function bindPageViews(binding?: AnalyticsPageViewBindingOptions): () => void;
         function bindLinkTracking(binding?: AnalyticsLinkBindingOptions): () => void;
     }

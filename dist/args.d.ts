@@ -10,6 +10,11 @@ export declare class SdkArgumentsError extends Error {
  * `products.get(productId, { collectionId })` (an own id first) or `products.list({ collectionId, … })`.
  */
 export declare function checkArgs(usage: string, args: ArrayLike<unknown>, ownId: boolean): void;
+/**
+ * A listener takes the one named object, then the function to call, and returns the function that stops it:
+ * `realtime.onChange({ collectionId, where }, onChange)`. A call with the filter as its own argument is SDK 2's.
+ */
+export declare function checkListenerArgs(usage: string, args: ArrayLike<unknown>): void;
 /** A call was written for the function that used to have this name. */
 export declare class SdkRenamedCallError extends Error {
     readonly fn: string;

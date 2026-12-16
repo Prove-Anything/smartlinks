@@ -307,8 +307,10 @@ export var analytics;
          * Fire-and-forget collection analytics event.
          * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
          */
-        function track(event, options) {
-            return queueAnalytics('/public/analytics/collection', normalizeAnalyticsEvent(event), options);
+        function track(event) {
+            checkArgs("analytics.collection.track({ collectionId, eventType, …, preferBeacon? })", arguments, false);
+            const { preferBeacon } = event, sent = __rest(event, ["preferBeacon"]);
+            return queueAnalytics('/public/analytics/collection', normalizeAnalyticsEvent(sent), { preferBeacon });
         }
         collection.track = track;
     })(collection = analytics.collection || (analytics.collection = {}));
@@ -318,8 +320,10 @@ export var analytics;
          * Fire-and-forget tag analytics event.
          * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
          */
-        function track(event, options) {
-            return queueAnalytics('/public/analytics/tag', normalizeAnalyticsEvent(event), options);
+        function track(event) {
+            checkArgs("analytics.tag.track({ collectionId, eventType, …, preferBeacon? })", arguments, false);
+            const { preferBeacon } = event, sent = __rest(event, ["preferBeacon"]);
+            return queueAnalytics('/public/analytics/tag', normalizeAnalyticsEvent(sent), { preferBeacon });
         }
         tag.track = track;
     })(tag = analytics.tag || (analytics.tag = {}));
@@ -390,25 +394,32 @@ export var analytics;
             return location;
         }
         browser.captureLocation = captureLocation;
-        function trackCollection(event, options) {
-            return collection.track(mergeCollectionEventDefaults(event), options);
+        function trackCollection(event) {
+            checkArgs("analytics.browser.trackCollection({ eventType, …, preferBeacon? })", arguments, false);
+            const { preferBeacon } = event, rest = __rest(event, ["preferBeacon"]);
+            return collection.track(Object.assign(Object.assign({}, mergeCollectionEventDefaults(rest)), { preferBeacon }));
         }
         browser.trackCollection = trackCollection;
-        function trackTag(event, options) {
-            return tag.track(mergeTagEventDefaults(event), options);
+        function trackTag(event) {
+            checkArgs("analytics.browser.trackTag({ eventType, …, preferBeacon? })", arguments, false);
+            const { preferBeacon } = event, rest = __rest(event, ["preferBeacon"]);
+            return tag.track(Object.assign(Object.assign({}, mergeTagEventDefaults(rest)), { preferBeacon }));
         }
         browser.trackTag = trackTag;
-        function trackPageView(event, options) {
-            return trackCollection(Object.assign({ eventType: 'page_view' }, event), options);
+        function trackPageView(event) {
+            checkArgs("analytics.browser.trackPageView({ …, preferBeacon? })", arguments, false);
+            return trackCollection(Object.assign({ eventType: 'page_view' }, event));
         }
         browser.trackPageView = trackPageView;
-        function trackLinkClick(event, options) {
+        function trackLinkClick(event) {
             var _a, _b, _c, _d;
-            return trackCollection(Object.assign({ eventType: 'click_link', path: (_a = event.path) !== null && _a !== void 0 ? _a : getCurrentPath(), pagePath: (_c = (_b = event.pagePath) !== null && _b !== void 0 ? _b : event.path) !== null && _c !== void 0 ? _c : getCurrentPath(), isExternal: (_d = event.isExternal) !== null && _d !== void 0 ? _d : isExternalHref(event.href) }, event), options);
+            checkArgs("analytics.browser.trackLinkClick({ href, …, preferBeacon? })", arguments, false);
+            return trackCollection(Object.assign({ eventType: 'click_link', path: (_a = event.path) !== null && _a !== void 0 ? _a : getCurrentPath(), pagePath: (_c = (_b = event.pagePath) !== null && _b !== void 0 ? _b : event.path) !== null && _c !== void 0 ? _c : getCurrentPath(), isExternal: (_d = event.isExternal) !== null && _d !== void 0 ? _d : isExternalHref(event.href) }, event));
         }
         browser.trackLinkClick = trackLinkClick;
-        function trackTagScan(event, options) {
-            return trackTag(Object.assign({ eventType: 'scan_tag' }, event), options);
+        function trackTagScan(event) {
+            checkArgs("analytics.browser.trackTagScan({ …, preferBeacon? })", arguments, false);
+            return trackTag(Object.assign({ eventType: 'scan_tag' }, event));
         }
         browser.trackTagScan = trackTagScan;
         function bindPageViews(binding = {}) {
@@ -426,7 +437,7 @@ export var analytics;
                 if (extraEvent === null)
                     return;
                 lastPath = path;
-                trackPageView(Object.assign(Object.assign({ path, pagePath: path }, ((_b = binding.event) !== null && _b !== void 0 ? _b : {})), (extraEvent !== null && extraEvent !== void 0 ? extraEvent : {})), trackOptions);
+                trackPageView(Object.assign(Object.assign(Object.assign({ path, pagePath: path }, ((_b = binding.event) !== null && _b !== void 0 ? _b : {})), (extraEvent !== null && extraEvent !== void 0 ? extraEvent : {})), (trackOptions !== null && trackOptions !== void 0 ? trackOptions : {})));
             };
             const originalPushState = history.pushState;
             const originalReplaceState = history.replaceState;
@@ -465,7 +476,7 @@ export var analytics;
             const root = (_a = binding.root) !== null && _a !== void 0 ? _a : document;
             const selector = (_b = binding.selector) !== null && _b !== void 0 ? _b : 'a[href]';
             const handler = (event) => {
-                var _a, _b, _c, _d, _e, _f, _g;
+                var _a, _b, _c, _d, _e, _f, _g, _h;
                 const mouseEvent = event;
                 const target = mouseEvent.target;
                 const anchor = (_a = target === null || target === void 0 ? void 0 : target.closest) === null || _a === void 0 ? void 0 : _a.call(target, selector);
@@ -477,7 +488,7 @@ export var analytics;
                 const external = isExternalHref(anchor.href);
                 if (binding.trackInternal === false && external === false)
                     return;
-                trackLinkClick(Object.assign(Object.assign(Object.assign({ href: anchor.href, linkTitle: ((_c = anchor.textContent) === null || _c === void 0 ? void 0 : _c.trim()) || undefined }, ((_d = binding.event) !== null && _d !== void 0 ? _d : {})), (customEvent !== null && customEvent !== void 0 ? customEvent : {})), { isExternal: (_g = (_e = customEvent === null || customEvent === void 0 ? void 0 : customEvent.isExternal) !== null && _e !== void 0 ? _e : (_f = binding.event) === null || _f === void 0 ? void 0 : _f.isExternal) !== null && _g !== void 0 ? _g : external }), binding.trackOptions);
+                trackLinkClick(Object.assign(Object.assign(Object.assign(Object.assign({ href: anchor.href, linkTitle: ((_c = anchor.textContent) === null || _c === void 0 ? void 0 : _c.trim()) || undefined }, ((_d = binding.event) !== null && _d !== void 0 ? _d : {})), (customEvent !== null && customEvent !== void 0 ? customEvent : {})), { isExternal: (_g = (_e = customEvent === null || customEvent === void 0 ? void 0 : customEvent.isExternal) !== null && _e !== void 0 ? _e : (_f = binding.event) === null || _f === void 0 ? void 0 : _f.isExternal) !== null && _g !== void 0 ? _g : external }), ((_h = binding.trackOptions) !== null && _h !== void 0 ? _h : {})));
             };
             root.addEventListener('click', handler);
             return () => root.removeEventListener('click', handler);

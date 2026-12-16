@@ -3,14 +3,14 @@ import type { RealtimeChangeEvent, RealtimeChangeFilter, RealtimeMessage, Realti
  * One of your app's declared channels (manifest `realtime.channels`).
  *
  * ```ts
- * const draw = realtime.channel({ collectionId, appId }, "draw")
+ * const draw = realtime.channel("draw", { collectionId, appId })
  * const off = draw.subscribe("status", (m) => setStatus(m.data))
  * await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish
  * ```
  */
-export declare function channel(scope: RealtimeScope & {
+export declare function channel(name: string, scope: RealtimeScope & {
     appId: string;
-}, name: string): {
+}): {
     /** Listen for an event (or "*" for every event). Returns a function that stops listening. */
     subscribe(event: string, onMessage: (msg: RealtimeMessage) => void): () => void;
     /** Send a message. Refused (403) unless the channel's `publish` rule allows this viewer. */
@@ -23,16 +23,20 @@ export declare function channel(scope: RealtimeScope & {
  *
  * Admins of the collection see every change; everyone else sees changes to public things (public app
  * records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' |
- * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`.
+ * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`, all under `where`.
+ * No `where` hears every change.
  *
  * A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter
  * hears it too, so check `change.id` before assuming it is yours.
  *
  * ```ts
- * const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch())
+ * const off = realtime.onChange({ collectionId, where: { type: "record", appId, recordType: "entry" } }, () => refetch())
  * ```
  */
-export declare function onChange(scope: RealtimeScope, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void;
+export declare function onChange(params: {
+    collectionId: string;
+    where?: RealtimeChangeFilter;
+}, onChangeFn: (change: RealtimeChangeEvent) => void): () => void;
 /**
  * Something this APP works on changed: one of its work orders, a container or stock it moved, or one of
  * its own records.
@@ -41,18 +45,23 @@ export declare function onChange(scope: RealtimeScope, filter: RealtimeChangeFil
  * so does a collection admin. IDs only — refetch through your own API.
  *
  * Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` =
- * the container, `productId`), 'record' (`id`, `recordType`). Filter as with `onChange`; an empty filter
- * hears them all.
+ * the container, `productId`), 'record' (`id`, `recordType`). Filter with `where`, as with `onChange`; no
+ * `where` hears them all. The `appId` beside `collectionId` is the app whose people are listening; an `appId`
+ * inside `where` narrows to changes that name that app.
  *
  * ```ts
  * // A production app's screens refetch when anything on the floor changes.
- * useEffect(() => realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries()), [collectionId, appId])
+ * useEffect(() => realtime.onStaffChange({ collectionId, appId }, () => queryClient.invalidateQueries()), [collectionId, appId])
  * ```
  */
-export declare function onStaffChange(scope: RealtimeScope & {
+export declare function onStaffChange(params: {
+    collectionId: string;
     appId: string;
-}, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void;
+    where?: RealtimeChangeFilter;
+}, onChangeFn: (change: RealtimeChangeEvent) => void): () => void;
 /**
  * Messages for the signed-in person only (e.g. "scan" — a tag they just scanned on another device).
  */
-export declare function onMine(scope: RealtimeScope, onMessage: (msg: RealtimeMessage) => void): () => void;
+export declare function onMine(params: {
+    collectionId: string;
+}, onMessage: (msg: RealtimeMessage) => void): () => void;

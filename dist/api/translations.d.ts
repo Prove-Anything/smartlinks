@@ -24,7 +24,9 @@ export declare namespace translations {
     };
     /** Whether a first-time translation is under way right now (see onActivity). */
     function activity(): TranslationActivity;
-    function resolve(collectionId: string, body: TranslationLookupRequest, options?: TranslationResolveOptions): Promise<ResolvedTranslationResponse>;
+    function resolve(params: {
+        collectionId: string;
+    } & TranslationLookupRequest & TranslationResolveOptions): Promise<ResolvedTranslationResponse>;
     /**
      * Admin: the collection's stored translations, a page at a time. Filter by language, content type, where
      * the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether

@@ -117,7 +117,7 @@ let grantToken = undefined;
 /**
  * The current app context — the appId of the micro-app this SDK instance belongs to.
  * Set via initializeApi({ appId }) or setAppContext(). Lets an app call its OWN server
- * functions without repeating its id: SL.functions.call(collectionId, name) resolves
+ * functions without repeating its id: SL.functions.call(name, { collectionId }) resolves
  * app-scoped when this is set. Explicit `appId` on a call always overrides it.
  */
 let appContextId = undefined;

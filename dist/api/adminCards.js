@@ -7,7 +7,7 @@
 // background and announced over SmartLinks Realtime as a `cards` change event:
 //
 //   const { items: cards } = await adminCards.list({ collectionId })
-//   realtime.onChange({ collectionId }, { type: 'cards' }, () => reload())
+//   realtime.onChange({ collectionId, where: { type: 'cards' } }, () => reload())
 //
 // Endpoints: /admin/collection/:collectionId/cards
 var __rest = (this && this.__rest) || function (s, e) {

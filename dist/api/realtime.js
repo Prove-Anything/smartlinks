@@ -1,5 +1,6 @@
 // src/api/realtime.ts
 import { post } from "../http.js";
+import { checkArgs, checkListenerArgs } from "../args.js";
 /** One live stream per (collection, app): every listener on this page shares it. */
 class Stream {
     constructor(collectionId, appId, onEmpty) {
@@ -166,12 +167,13 @@ function streamFor(scope) {
  * One of your app's declared channels (manifest `realtime.channels`).
  *
  * ```ts
- * const draw = realtime.channel({ collectionId, appId }, "draw")
+ * const draw = realtime.channel("draw", { collectionId, appId })
  * const off = draw.subscribe("status", (m) => setStatus(m.data))
  * await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish
  * ```
  */
-export function channel(scope, name) {
+export function channel(name, scope) {
+    checkArgs("realtime.channel(name, { collectionId, appId })", arguments, true);
     return {
         /** Listen for an event (or "*" for every event). Returns a function that stops listening. */
         subscribe(event, onMessage) {
@@ -209,17 +211,20 @@ function matches(change, filter) {
  *
  * Admins of the collection see every change; everyone else sees changes to public things (public app
  * records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' |
- * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`.
+ * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`, all under `where`.
+ * No `where` hears every change.
  *
  * A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter
  * hears it too, so check `change.id` before assuming it is yours.
  *
  * ```ts
- * const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch())
+ * const off = realtime.onChange({ collectionId, where: { type: "record", appId, recordType: "entry" } }, () => refetch())
  * ```
  */
-export function onChange(scope, filter, onChangeFn) {
-    const s = streamFor({ collectionId: scope.collectionId });
+export function onChange(params, onChangeFn) {
+    checkListenerArgs("realtime.onChange({ collectionId, where? }, onChange)", arguments);
+    const filter = params.where || {};
+    const s = streamFor({ collectionId: params.collectionId });
     // Ask for both feeds; an admin is granted both (public changes reach the admin feed too), so the
     // public feed is ignored once the admin feed is granted — no change arrives twice.
     const handle = (fromAdminFeed) => (m) => {
@@ -246,16 +251,19 @@ export function onChange(scope, filter, onChangeFn) {
  * so does a collection admin. IDs only — refetch through your own API.
  *
  * Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` =
- * the container, `productId`), 'record' (`id`, `recordType`). Filter as with `onChange`; an empty filter
- * hears them all.
+ * the container, `productId`), 'record' (`id`, `recordType`). Filter with `where`, as with `onChange`; no
+ * `where` hears them all. The `appId` beside `collectionId` is the app whose people are listening; an `appId`
+ * inside `where` narrows to changes that name that app.
  *
  * ```ts
  * // A production app's screens refetch when anything on the floor changes.
- * useEffect(() => realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries()), [collectionId, appId])
+ * useEffect(() => realtime.onStaffChange({ collectionId, appId }, () => queryClient.invalidateQueries()), [collectionId, appId])
  * ```
  */
-export function onStaffChange(scope, filter, onChangeFn) {
-    return streamFor({ collectionId: scope.collectionId, appId: scope.appId }).add("feed:staff", (m) => {
+export function onStaffChange(params, onChangeFn) {
+    checkListenerArgs("realtime.onStaffChange({ collectionId, appId, where? }, onChange)", arguments);
+    const filter = params.where || {};
+    return streamFor({ collectionId: params.collectionId, appId: params.appId }).add("feed:staff", (m) => {
         if (m.event !== "change" || !m.data || typeof m.data !== "object")
             return;
         const change = m.data;
@@ -266,6 +274,7 @@ export function onStaffChange(scope, filter, onChangeFn) {
 /**
  * Messages for the signed-in person only (e.g. "scan" — a tag they just scanned on another device).
  */
-export function onMine(scope, onMessage) {
-    return streamFor({ collectionId: scope.collectionId }).add("feed:me", onMessage);
+export function onMine(params, onMessage) {
+    checkListenerArgs("realtime.onMine({ collectionId }, onMessage)", arguments);
+    return streamFor({ collectionId: params.collectionId }).add("feed:me", onMessage);
 }

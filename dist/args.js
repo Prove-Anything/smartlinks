@@ -24,6 +24,15 @@ export function checkArgs(usage, args, ownId) {
     if (!ok)
         throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage);
 }
+/**
+ * A listener takes the one named object, then the function to call, and returns the function that stops it:
+ * `realtime.onChange({ collectionId, where }, onChange)`. A call with the filter as its own argument is SDK 2's.
+ */
+export function checkListenerArgs(usage, args) {
+    const ok = args.length === 2 && isObject(args[0]) && typeof args[1] === 'function';
+    if (!ok)
+        throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage);
+}
 /** A call was written for the function that used to have this name. */
 export class SdkRenamedCallError extends Error {
     constructor(fn, now, detail) {

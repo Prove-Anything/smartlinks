@@ -151,10 +151,12 @@ export var translations;
         return translationActivity();
     }
     translations.activity = activity;
-    async function resolve(collectionId, body, options = {}) {
+    async function resolve(params) {
         var _a, _b, _c;
+        checkArgs("translations.resolve({ collectionId, targetLanguage, text | texts, … })", arguments, false);
+        const { collectionId, useLocalCache = true, refreshLocalCache = false, localCacheTtlMs = getDefaultTranslationCacheTtlMs(), hashOptions } = params, asked = __rest(params, ["collectionId", "useLocalCache", "refreshLocalCache", "localCacheTtlMs", "hashOptions"]);
+        const body = asked;
         const normalized = normalizeLookupRequest(body);
-        const { useLocalCache = true, refreshLocalCache = false, localCacheTtlMs = getDefaultTranslationCacheTtlMs(), hashOptions, } = options;
         const hashes = await Promise.all(normalized.texts.map((text) => hashTranslationText(text, hashOptions)));
         const results = new Array(normalized.texts.length);
         if (sameLanguage(normalized.sourceLanguage, normalized.targetLanguage)) {

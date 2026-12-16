@@ -1,4 +1,4 @@
-import { ClaimSetScope, ClaimSetRange, CreateClaimSetRangeRequest, UpdateClaimSetRangeRequest, ClaimSetRangeTag, ClaimSetRangeNextTag, ImportClaimSetRangeUidsRequest, ImportClaimSetRangeUidsResponse, AssignClaimSetRangeRequest, AddClaimSetRangeMemberRequest, AddClaimSetRangeMemberResponse, CloseClaimSetRangeResponse, AssignClaimSetRangeResponse, ClaimSetRangeFile, UpdateClaimDataRequest, AssignClaimsRequest, CreateClaimSetTagRequest, CreateClaimSetTagResponse, CreateClaimSetRequest, UpdateClaimSetRequest, ClaimSet, ClaimSetReport, ClaimSetTagSummary, AssignClaimsResponse, UpdateClaimDataResponse, ImportClaimSetTagsRequest, ImportClaimSetTagsResponse } from "../types/index.js";
+import { ClaimSetRangeScope, ClaimSetRange, CreateClaimSetRangeRequest, UpdateClaimSetRangeRequest, ClaimSetRangeTag, ClaimSetRangeNextTag, ImportClaimSetRangeUidsRequest, ImportClaimSetRangeUidsResponse, AssignClaimSetRangeRequest, AddClaimSetRangeMemberRequest, AddClaimSetRangeMemberResponse, CloseClaimSetRangeResponse, AssignClaimSetRangeResponse, ClaimSetRangeFile, UpdateClaimDataRequest, AssignClaimsRequest, CreateClaimSetTagRequest, CreateClaimSetTagResponse, CreateClaimSetRequest, UpdateClaimSetRequest, ClaimSet, ClaimSetReport, ClaimSetTagSummary, AssignClaimsResponse, UpdateClaimDataResponse, ImportClaimSetTagsRequest, ImportClaimSetTagsResponse } from "../types/index.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 export declare namespace claimSets {
@@ -166,27 +166,35 @@ export declare namespace claimSets {
          *
          * @example
          * ```typescript
-         * let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 })
+         * let page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50 })
          * while (page.nextCursor) {
-         *   page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor })
+         *   page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50, cursor: page.nextCursor })
          * }
          * ```
          */
-        function list(scope: ClaimSetScope, claimSetId: string, options?: ListOptions): Promise<ListResult<ClaimSetRange>>;
+        function list(params: ClaimSetRangeScope & ListOptions): Promise<ListResult<ClaimSetRange>>;
         /** Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each. */
-        function create(scope: ClaimSetScope, claimSetId: string, params: CreateClaimSetRangeRequest): Promise<ClaimSetRange>;
+        function create(params: ClaimSetRangeScope & CreateClaimSetRangeRequest): Promise<ClaimSetRange>;
         /** One range, with its counts refreshed. */
-        function get(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange>;
+        function get(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>;
         /** Name, notes, order details, or a stage move (sent to the printer, received). */
-        function update(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: UpdateClaimSetRangeRequest): Promise<ClaimSetRange>;
+        function update(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest): Promise<ClaimSetRange>;
         /** Finish minting a range that was interrupted. */
-        function resume(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange>;
+        function resume(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>;
         /** Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted). */
-        function close(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<CloseClaimSetRangeResponse>;
-        /** Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. */
-        function addMember(scope: ClaimSetScope, claimSetId: string, groupId: string, params: AddClaimSetRangeMemberRequest): Promise<AddClaimSetRangeMemberResponse>;
+        function close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResponse>;
+        /**
+         * Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
+         * `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
+         */
+        function addMember(params: ClaimSetRangeScope & {
+            groupId: string;
+            toCollectionId?: string;
+        } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>): Promise<AddClaimSetRangeMemberResponse>;
         /** Take a tag out of a group. Its assignment is left as it is. */
-        function removeMember(scope: ClaimSetScope, claimSetId: string, groupId: string, code: string): Promise<{
+        function removeMember(code: string, params: ClaimSetRangeScope & {
+            groupId: string;
+        }): Promise<{
             range: ClaimSetRange;
         }>;
         /**
@@ -196,19 +204,21 @@ export declare namespace claimSets {
          *
          * @example
          * ```typescript
-         * let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 })
+         * let page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500 })
          * while (page.nextCursor) {
-         *   page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor })
+         *   page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500, cursor: page.nextCursor })
          * }
          * ```
          */
-        function tags(scope: ClaimSetScope, claimSetId: string, rangeId: string, options?: ListOptions & {
+        function tags(params: ClaimSetRangeScope & {
+            rangeId: string;
             keys?: boolean;
-        }): Promise<ListResult<ClaimSetRangeTag>>;
+        } & ListOptions): Promise<ListResult<ClaimSetRangeTag>>;
         /** The next tag to program on a phone (lowest index without a chip), with its URL and key. */
-        function next(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRangeNextTag>;
+        function next(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRangeNextTag>;
         /** Record the chip a phone just programmed with this code. */
-        function recordTag(scope: ClaimSetScope, claimSetId: string, rangeId: string, code: string, params: {
+        function recordTag(code: string, params: ClaimSetRangeScope & {
+            rangeId: string;
             uid: string;
             data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */
             password?: string;
@@ -220,15 +230,22 @@ export declare namespace claimSets {
          * The printer file (CSV text in `csv`). Carries the tags' keys: don't keep it around. A computed set's
          * run downloads in parts: `from` / `to` are indexes inside the range, up to 200,000 tags a file.
          */
-        function exportFile(scope: ClaimSetScope, claimSetId: string, rangeId: string, part?: {
+        function exportFile(rangeId: string, params: ClaimSetRangeScope & {
             from?: number;
             to?: number;
         }): Promise<ClaimSetRangeFile>;
         /** The manufacturer's instruction sheet: PDF (base64) or Markdown. */
-        function instructions(scope: ClaimSetScope, claimSetId: string, rangeId: string, format?: 'pdf' | 'md'): Promise<ClaimSetRangeFile>;
+        function instructions(rangeId: string, params: ClaimSetRangeScope & {
+            format?: 'pdf' | 'md';
+        }): Promise<ClaimSetRangeFile>;
         /** The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true). */
-        function importUids(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse>;
-        /** Point the range (or from–to within it) at a collection / product / batch, or clear it. */
-        function assign(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: AssignClaimSetRangeRequest): Promise<AssignClaimSetRangeResponse>;
+        function importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse>;
+        /**
+         * Point the range (or from–to within it) at a collection / product / batch, or clear it. `toCollectionId` is
+         * the collection the tags go to; `collectionId` (or `partnerId`) says whose set it is.
+         */
+        function assign(rangeId: string, params: ClaimSetRangeScope & {
+            toCollectionId?: string;
+        } & Omit<AssignClaimSetRangeRequest, 'collectionId'>): Promise<AssignClaimSetRangeResponse>;
     }
 }

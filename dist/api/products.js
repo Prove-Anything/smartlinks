@@ -240,13 +240,13 @@ export var products;
         return request(path);
     }
     products.getBySerial = getBySerial;
-    async function publicLookupClaim(claimId, params) {
-        checkArgs("products.publicLookupClaim(claimId, { collectionId, productId })", arguments, true);
+    async function publicGetByClaim(claimId, params) {
+        checkArgs("products.publicGetByClaim(claimId, { collectionId, productId })", arguments, true);
         const { collectionId, productId } = params;
         const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupClaim/${encodeURIComponent(claimId)}`;
         return request(path);
     }
-    products.publicLookupClaim = publicLookupClaim;
+    products.publicGetByClaim = publicGetByClaim;
     async function publicCreateClaim(params) {
         checkArgs("products.publicCreateClaim({ collectionId, productId, … })", arguments, false);
         const { collectionId, productId } = params, body = __rest(params, ["collectionId", "productId"]);

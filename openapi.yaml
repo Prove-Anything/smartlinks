@@ -8719,6 +8719,32 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+  /assign:
+    post:
+      tags:
+        - ranges
+      summary: Point the range (or from–to within it) at a collection / product / batch, or clear it.
+      operationId: ranges_assign
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignClaimSetRangeResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSetRangeScope"
   /authKit/{authKitId}/config:
     get:
       tags:
@@ -10256,6 +10282,32 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BookingCheckoutInput"
+  /close:
+    post:
+      tags:
+        - ranges
+      summary: "Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted)."
+      operationId: ranges_close
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloseClaimSetRangeResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSetRangeScope"
   /decision:
     post:
       tags:
@@ -10283,6 +10335,37 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /export:
+    get:
+      tags:
+        - ranges
+      summary: "The printer file (CSV text in `csv`)."
+      operationId: ranges_exportFile
+      security: []
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimSetRangeFile"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /fields:
     put:
       tags:
@@ -10310,6 +10393,78 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /import:
+    post:
+      tags:
+        - ranges
+      summary: "The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true)."
+      operationId: ranges_importUids
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportClaimSetRangeUidsResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSetRangeScope"
+  /instructions:
+    get:
+      tags:
+        - ranges
+      summary: "The manufacturer's instruction sheet: PDF (base64) or Markdown."
+      operationId: ranges_instructions
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimSetRangeFile"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /members:
+    post:
+      tags:
+        - ranges
+      summary: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
+      operationId: ranges_addMember
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddClaimSetRangeMemberResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSetRangeScope"
   /message:
     post:
       tags:
@@ -10336,6 +10491,26 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/MessageBookersInput"
+  /next:
+    get:
+      tags:
+        - ranges
+      summary: The next tag to program on a phone (lowest index without a chip), with its URL and key.
+      operationId: ranges_next
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimSetRangeNextTag"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /platform/location:
     post:
       tags:
@@ -13253,8 +13428,8 @@ paths:
     get:
       tags:
         - products
-      summary: products.publicLookupClaim
-      operationId: products_publicLookupClaim
+      summary: products.publicGetByClaim
+      operationId: products_publicGetByClaim
       security: []
       parameters:
         - name: collectionId
@@ -13865,6 +14040,32 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /resume:
+    post:
+      tags:
+        - ranges
+      summary: Finish minting a range that was interrupted.
+      operationId: ranges_resume
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimSetRange"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimSetRangeScope"
   /rights:
     put:
       tags:
@@ -14408,38 +14609,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /{groupId}/members:
-    post:
-      tags:
-        - ranges
-      summary: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
-      operationId: ranges_addMember
-      security: []
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AddClaimSetRangeMemberResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AddClaimSetRangeMemberRequest"
   /{linkId}:
     get:
       tags:
@@ -14517,279 +14686,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /{rangeId}:
-    get:
-      tags:
-        - ranges
-      summary: One range, with its counts refreshed.
-      operationId: ranges_get
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRange"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-    patch:
-      tags:
-        - ranges
-      summary: Name, notes, order details, or a stage move (sent to the printer, received).
-      operationId: ranges_update
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRange"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateClaimSetRangeRequest"
-  /{rangeId}/assign:
-    post:
-      tags:
-        - ranges
-      summary: Point the range (or from–to within it) at a collection / product / batch, or clear it.
-      operationId: ranges_assign
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AssignClaimSetRangeResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AssignClaimSetRangeRequest"
-  /{rangeId}/close:
-    post:
-      tags:
-        - ranges
-      summary: "Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted)."
-      operationId: ranges_close
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CloseClaimSetRangeResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ClaimSetScope"
-  /{rangeId}/export:
-    get:
-      tags:
-        - ranges
-      summary: "The printer file (CSV text in `csv`)."
-      operationId: ranges_exportFile
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: from
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: to
-          in: query
-          required: false
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRangeFile"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /{rangeId}/import:
-    post:
-      tags:
-        - ranges
-      summary: "The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true)."
-      operationId: ranges_importUids
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ImportClaimSetRangeUidsResponse"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ImportClaimSetRangeUidsRequest"
-  /{rangeId}/instructions:
-    get:
-      tags:
-        - ranges
-      summary: "The manufacturer's instruction sheet: PDF (base64) or Markdown."
-      operationId: ranges_instructions
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRangeFile"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /{rangeId}/next:
-    get:
-      tags:
-        - ranges
-      summary: The next tag to program on a phone (lowest index without a chip), with its URL and key.
-      operationId: ranges_next
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRangeNextTag"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-  /{rangeId}/resume:
-    post:
-      tags:
-        - ranges
-      summary: Finish minting a range that was interrupted.
-      operationId: ranges_resume
-      security: []
-      parameters:
-        - name: rangeId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ClaimSetRange"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ClaimSetScope"
   /{zone}/collection/{collectionId}/app/{appId}/cases/aggregate:
     post:
       tags:
@@ -27117,6 +27013,8 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/ClaimSetCode"
+    ClaimSetRangeScope:
+      $ref: "#/components/schemas/ClaimSetScope"
     ClaimSetTagType:
       type: string
       enum:
@@ -40553,8 +40451,6 @@ components:
           type: object
           additionalProperties:
             type: string
-        host:
-          type: string
     FunctionListResponse:
       $ref: "#/components/schemas/ListResult"
     AppSecretOptions:

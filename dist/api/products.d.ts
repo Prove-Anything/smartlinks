@@ -159,7 +159,7 @@ export declare namespace products {
         collectionId: string;
         productId: string;
     }): Promise<number | null>;
-    function publicLookupClaim(claimId: string, params: {
+    function publicGetByClaim(claimId: string, params: {
         collectionId: string;
         productId: string;
     }): Promise<unknown>;

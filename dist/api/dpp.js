@@ -10,16 +10,27 @@
 // To try it all before the brand is verified with the EU: dpp.registry.enrolPractice({ collectionId }), then use 'practice'
 // wherever 'acc' appears below (the SmartLinks practice registry — never the EU).
 //
-//   1. dpp.registry.makeKey(collectionId, 'acc')            → show registry.publicPem to upload to the Service Account
-//   2. dpp.registry.set(collectionId, 'acc', { clientId, kid, orgIdentifier })
-//   3. dpp.registry.check(collectionId, 'acc')              → signs in and reads the registry's product groups
+//   1. dpp.registry.makeKey('acc', { collectionId })        → show registry.publicPem to upload to the Service Account
+//   2. dpp.registry.set('acc', { collectionId, clientId, kid, orgIdentifier })
+//   3. dpp.registry.check('acc', { collectionId })          → signs in and reads the registry's product groups
 //   4. dpp.passports.upsert(...) / upsertMany(...)          → passports at their addresses (passport.url)
-//   5. dpp.register(collectionId, 'acc', passportIds)       → the registry reads each one and registers it
+//   5. dpp.register({ collectionId, env: 'acc', passportIds }) → the registry reads each one and registers it
 //
 // 'acc' is the EU test registry, 'prod' the live one. Each passport is served at its address: the public view to
 // anyone, and the restricted views only to the EU registry for that brand.
 //
 // Endpoints: /admin/collection/:collectionId/dpp/…  and  /public/dpp/:collectionId/:passportId
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 import { checkArgs } from "../args.js";
 import { request, post, put } from "../http.js";
 import { listQuery } from "../list.js";
@@ -56,7 +67,9 @@ export var dpp;
      * Read a passport as the public sees it, at its address (the EU JSON document), or an earlier version of it.
      * No sign-in needed. GET /public/dpp/:collectionId/:passportId
      */
-    async function read(collectionId, passportId, opts = {}) {
+    async function read(passportId, params) {
+        checkArgs("dpp.read(passportId, { collectionId, … })", arguments, true);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         return request(`/public/dpp/${enc(collectionId)}/${enc(passportId)}${query({ version: opts.version })}`);
     }
     dpp.read = read;
@@ -66,7 +79,9 @@ export var dpp;
      * back in `skipped`. With `wait: true` the call waits (up to ~45 s) and returns each passport's outcome; otherwise
      * follow up with `dpp.tasks.refresh`. POST /dpp/registry/:env/register
      */
-    async function register(collectionId, env, passportIds, opts = {}) {
+    async function register(params) {
+        checkArgs("dpp.register({ collectionId, env, passportIds, … })", arguments, false);
+        const { collectionId, env, passportIds } = params, opts = __rest(params, ["collectionId", "env", "passportIds"]);
         return post(`${base(collectionId)}/registry/${enc(env)}/register`, { passportIds, wait: !!opts.wait });
     }
     dpp.register = register;
@@ -79,16 +94,20 @@ export var dpp;
          *
          * @example
          * ```typescript
-         * const { items } = await dpp.registry.list(collectionId)
+         * const { items } = await dpp.registry.list({ collectionId })
          * const acc = items.find(r => r.environment === 'acc')
          * ```
          */
-        async function list(collectionId) {
+        async function list(params) {
+            checkArgs("dpp.registry.list({ collectionId })", arguments, false);
+            const { collectionId } = params;
             return request(`${base(collectionId)}/registry`);
         }
         registry.list = list;
         /** One environment. GET /dpp/registry/:env */
-        async function get(collectionId, env) {
+        async function get(env, params) {
+            checkArgs("dpp.registry.get(env, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const out = await request(`${base(collectionId)}/registry/${enc(env)}`);
             return out.registry;
         }
@@ -98,13 +117,17 @@ export var dpp;
          * show `publicPem` (or `publicJwk`) for the brand to add to its Service Account in the registry. Replacing the
          * key clears `kid` — the registry gives the new key its own. POST /dpp/registry/:env/key
          */
-        async function makeKey(collectionId, env, opts = {}) {
+        async function makeKey(env, params) {
+            checkArgs("dpp.registry.makeKey(env, { collectionId, … })", arguments, true);
+            const { collectionId } = params, opts = __rest(params, ["collectionId"]);
             const out = await post(`${base(collectionId)}/registry/${enc(env)}/key`, opts);
             return out.registry;
         }
         registry.makeKey = makeKey;
         /** Save the Service Account's Client ID and key ID, and the brand's Organisation ID, from the registry. PUT /dpp/registry/:env */
-        async function set(collectionId, env, input) {
+        async function set(env, params) {
+            checkArgs("dpp.registry.set(env, { collectionId, … })", arguments, true);
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
             const out = await put(`${base(collectionId)}/registry/${enc(env)}`, input);
             return out.registry;
         }
@@ -121,7 +144,9 @@ export var dpp;
         }
         registry.enrolPractice = enrolPractice;
         /** Sign in to the registry and read its product groups — proves the connection works. POST /dpp/registry/:env/check */
-        async function check(collectionId, env) {
+        async function check(env, params) {
+            checkArgs("dpp.registry.check(env, { collectionId })", arguments, true);
+            const { collectionId } = params;
             return post(`${base(collectionId)}/registry/${enc(env)}/check`, {});
         }
         registry.check = check;
@@ -135,25 +160,31 @@ export var dpp;
          *
          * @example
          * ```typescript
-         * let page = await dpp.passports.list(collectionId, { productId, status: 'active', limit: 100 })
+         * let page = await dpp.passports.list({ collectionId, productId, status: 'active', limit: 100 })
          * page.items // DppPassport[]
          * while (page.nextCursor) {
-         *   page = await dpp.passports.list(collectionId, { productId, status: 'active', limit: 100, cursor: page.nextCursor })
+         *   page = await dpp.passports.list({ collectionId, productId, status: 'active', limit: 100, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function list(collectionId, q = {}) {
+        async function list(params) {
+            checkArgs("dpp.passports.list({ collectionId, … })", arguments, false);
+            const { collectionId } = params, q = __rest(params, ["collectionId"]);
             return request(`${base(collectionId)}/passports${listQuery(q)}`);
         }
         passports.list = list;
         /** One passport, with `check` (what it's still missing) and its `url`. GET /dpp/passports/:id */
-        async function get(collectionId, passportId) {
+        async function get(passportId, params) {
+            checkArgs("dpp.passports.get(passportId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const out = await request(`${base(collectionId)}/passports/${enc(passportId)}`);
             return out.passport;
         }
         passports.get = get;
         /** Make a passport. POST /dpp/passports */
-        async function create(collectionId, input) {
+        async function create(params) {
+            checkArgs("dpp.passports.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, input = __rest(params, ["collectionId"]);
             const out = await post(`${base(collectionId)}/passports`, input);
             return out.passport;
         }
@@ -162,8 +193,10 @@ export var dpp;
          * Change a passport. `public` / `restricted` are merged into what's there unless `replace` is true. A change to
          * what it says makes a new version. PUT /dpp/passports/:id
          */
-        async function update(collectionId, passportId, input, opts = {}) {
-            return put(`${base(collectionId)}/passports/${enc(passportId)}${query({ replace: opts.replace ? "true" : undefined })}`, input);
+        async function update(passportId, params) {
+            checkArgs("dpp.passports.update(passportId, { collectionId, replace?, … })", arguments, true);
+            const { collectionId, replace } = params, input = __rest(params, ["collectionId", "replace"]);
+            return put(`${base(collectionId)}/passports/${enc(passportId)}${query({ replace: replace ? "true" : undefined })}`, input);
         }
         passports.update = update;
         /**
@@ -173,48 +206,58 @@ export var dpp;
          *
          * @example
          * ```typescript
-         * const { passport } = await dpp.passports.upsert(collectionId, {
-         *   productId, productGroup: 'BATTERIES', productSubGroup: 'EV', granularity: 'model',
+         * const { passport } = await dpp.passports.upsert({
+         *   collectionId, productId, productGroup: 'BATTERIES', productSubGroup: 'EV', granularity: 'model',
          *   public: { batteryChemistry: [...], manufacturerIdentification: {...} },
          *   restricted: { dismantlingInformation: [...] },
          * })
          * if (!passport.check.ready) console.log('Still missing', passport.check.missing)
          * ```
          */
-        async function upsert(collectionId, input, opts = {}) {
-            return put(`${base(collectionId)}/passports/by-anchor${query({ replace: opts.merge ? "false" : undefined })}`, input);
+        async function upsert(params) {
+            checkArgs("dpp.passports.upsert({ collectionId, merge?, … })", arguments, false);
+            const { collectionId, merge } = params, input = __rest(params, ["collectionId", "merge"]);
+            return put(`${base(collectionId)}/passports/by-anchor${query({ replace: merge ? "false" : undefined })}`, input);
         }
         passports.upsert = upsert;
         /** `upsert` for up to 500 passports at once (e.g. one per battery); each answers on its own. POST /dpp/passports/bulk */
-        async function upsertMany(collectionId, items, opts = {}) {
+        async function upsertMany(params) {
+            checkArgs("dpp.passports.upsertMany({ collectionId, items, … })", arguments, false);
+            const { collectionId, items } = params, opts = __rest(params, ["collectionId", "items"]);
             return post(`${base(collectionId)}/passports/bulk${query({ replace: opts.merge ? "false" : undefined })}`, { passports: items });
         }
         passports.upsertMany = upsertMany;
         /**
          * Its versions, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise).
-         * Read one with `dpp.read(collectionId, id, { version })`. GET /dpp/passports/:id/versions
+         * Read one with `dpp.read(passportId, { collectionId, version })`. GET /dpp/passports/:id/versions
          *
          * @example
          * ```typescript
-         * let page = await dpp.passports.versions(collectionId, passportId, { limit: 20 })
+         * let page = await dpp.passports.versions({ collectionId, passportId, limit: 20 })
          * const latest = page.items[0].version
          * while (page.nextCursor) {
-         *   page = await dpp.passports.versions(collectionId, passportId, { limit: 20, cursor: page.nextCursor })
+         *   page = await dpp.passports.versions({ collectionId, passportId, limit: 20, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function versions(collectionId, passportId, options = {}) {
+        async function versions(params) {
+            checkArgs("dpp.passports.versions({ collectionId, passportId, … })", arguments, false);
+            const { collectionId, passportId } = params, options = __rest(params, ["collectionId", "passportId"]);
             return request(`${base(collectionId)}/passports/${enc(passportId)}/versions${listQuery(options)}`);
         }
         passports.versions = versions;
         /** No longer valid: stays at its address, marked invalid (the registry keeps its record). POST /dpp/passports/:id/withdraw */
-        async function withdraw(collectionId, passportId) {
+        async function withdraw(passportId, params) {
+            checkArgs("dpp.passports.withdraw(passportId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const out = await post(`${base(collectionId)}/passports/${enc(passportId)}/withdraw`, {});
             return out.passport;
         }
         passports.withdraw = withdraw;
         /** Valid again. POST /dpp/passports/:id/restore */
-        async function restore(collectionId, passportId) {
+        async function restore(passportId, params) {
+            checkArgs("dpp.passports.restore(passportId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const out = await post(`${base(collectionId)}/passports/${enc(passportId)}/restore`, {});
             return out.passport;
         }
@@ -229,18 +272,22 @@ export var dpp;
          *
          * @example
          * ```typescript
-         * let page = await dpp.tasks.list(collectionId, 'acc', { limit: 20 })
+         * let page = await dpp.tasks.list({ collectionId, env: 'acc', limit: 20 })
          * while (page.nextCursor) {
-         *   page = await dpp.tasks.list(collectionId, 'acc', { limit: 20, cursor: page.nextCursor })
+         *   page = await dpp.tasks.list({ collectionId, env: 'acc', limit: 20, cursor: page.nextCursor })
          * }
          * ```
          */
-        async function list(collectionId, env, options = {}) {
+        async function list(params) {
+            checkArgs("dpp.tasks.list({ collectionId, env, … })", arguments, false);
+            const { collectionId, env } = params, options = __rest(params, ["collectionId", "env"]);
             return request(`${base(collectionId)}/registry/${enc(env)}/tasks${listQuery(options)}`);
         }
         tasks.list = list;
         /** Ask the registry how a request went and record it on its passports. POST /dpp/registry/:env/tasks/:taskId/refresh */
-        async function refresh(collectionId, env, taskId) {
+        async function refresh(taskId, params) {
+            checkArgs("dpp.tasks.refresh(taskId, { collectionId, env })", arguments, true);
+            const { collectionId, env } = params;
             const out = await post(`${base(collectionId)}/registry/${enc(env)}/tasks/${enc(taskId)}/refresh`, {});
             return out.task;
         }
