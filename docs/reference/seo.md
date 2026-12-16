@@ -5,8 +5,28 @@
 
 ## Functions
 
-- `seo.head`: Set this route's head tags.
+- `seo.head`: Set this route's head tags. Call on every route change; unset fields are removed (if we added them).
   `head(h: SeoHead): void`
-- `seo.jsonLd`: Place a JSON-LD structured-data block in <head>.
+- `seo.jsonLd`: Place a JSON-LD structured-data block in <head>. `id` names the block, so calling again replaces it (e.g. per route); pass null to remove it. `<` is escaped so data can't close the script tag.
   `jsonLd(id: string, data: object | object[] | null): void`
 
+## Types
+
+### SeoHead
+
+```ts
+interface SeoHead {
+    title?: string;
+    description?: string;
+    /** Absolute image URL for link previews (og:image / twitter:image). */
+    image?: string;
+    /** Absolute canonical URL. */
+    canonical?: string;
+    /** Keep this page out of search engines. */
+    noindex?: boolean;
+    /** og:type — 'website' (default), 'article' or 'product'. */
+    type?: 'website' | 'article' | 'product';
+    /** The site's name (og:site_name). */
+    siteName?: string;
+}
+```

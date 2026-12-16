@@ -17,8 +17,13 @@ export interface TranslationContext {
 }
 
 export interface TranslationLookupRequestBase {
+  /** The language to translate into, as a language code: 'fr', 'de', 'pt-BR'. */
   targetLanguage: string
   sourceLanguage?: string
+  /**
+   * 'cache-fill' (the default): a text with no saved translation is translated now. 'cache-only': it comes
+   * back with status 'miss' and no `translatedText`.
+   */
   mode?: TranslationLookupMode
   contentType?: TranslationContentType
   context?: TranslationContext
@@ -38,9 +43,11 @@ export interface TranslationLookupBatchRequest extends TranslationLookupRequestB
 export type TranslationLookupRequest = TranslationLookupSingleRequest | TranslationLookupBatchRequest
 
 export interface TranslationLookupItem {
+  /** The text's position in the `texts` that were sent. */
   index: number
   hash: string
   sourceText: string
+  /** The translation. Absent only on a miss under `mode: 'cache-only'`: show `sourceText` then. */
   translatedText?: string
   status?: TranslationItemStatus
   provider?: string
@@ -102,7 +109,7 @@ export interface TranslationRecord {
   updatedAt: string
 }
 
-/** `translations.list` options: the filters, plus `limit` and `cursor`. */
+/** `translations.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface TranslationListParams extends ListOptions {
   targetLanguage?: string
   sourceLanguage?: string

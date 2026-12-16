@@ -13,6 +13,10 @@
           "summary": "Every list call answers the same way and pages the same way."
         },
         {
+          "file": "errors.md",
+          "summary": "What a failed call throws, how to catch it, and which code to check."
+        },
+        {
           "file": "overview.md",
           "summary": "Building a SmartLinks microapp: what an app is, how it's hosted, how it talks to the platform."
         },
@@ -38,7 +42,7 @@
         },
         {
           "file": "appConfig.md",
-          "summary": "`appConfig`: the collection settings contract, and which settings an app reads.",
+          "summary": "`appConfig`: the platform's settings for a collection (plan, feature flags). Not an app's own config: see app-data-storage.",
           "namespaces": [
             "appConfiguration"
           ]
@@ -271,6 +275,10 @@
           "namespaces": [
             "conversations"
           ]
+        },
+        {
+          "file": "query-fields.md",
+          "summary": "Every field each standard query can filter, sort, group or total on, and what it means."
         },
         {
           "file": "PRODUCT_FACETS_SDK.md",

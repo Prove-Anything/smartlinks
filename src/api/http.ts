@@ -36,6 +36,7 @@ function normalizePath(path: string): string {
   return path.startsWith('/') ? path : `/${path}`
 }
 
+/** Send a request to an API address the SDK has no function for yet. Prefer a named function where one exists. */
 export namespace http {
 
   /**

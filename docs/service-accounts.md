@@ -20,12 +20,12 @@ Collection admins manage them in **Studio → Team → Service accounts**, or wi
 import { serviceAccounts } from "@proveanything/smartlinks"
 
 // Make one: show the key once, then it's gone.
-const { serviceAccount, key } = await serviceAccounts.create({ collectionId, name: "Warehouse system", access: "Assigner" })
+const { serviceAccount, key } = await serviceAccounts.admin.create({ collectionId, name: "Warehouse system", access: "Assigner" })
 
-await serviceAccounts.list({ collectionId })              // { items: [...], nextCursor: null, access: ["User", "Reporter", "Assigner", "Admin"] }
-await serviceAccounts.update(serviceAccount.id, { collectionId, access: "Reporter" })
-const { key: replacement } = await serviceAccounts.newKey(serviceAccount.id, { collectionId })  // the old key stops within a minute
-await serviceAccounts.remove(serviceAccount.id, { collectionId })                               // key stops, access removed
+await serviceAccounts.admin.list({ collectionId })              // { items: [...], nextCursor: null, access: ["User", "Reporter", "Assigner", "Admin"] }
+await serviceAccounts.admin.update(serviceAccount.id, { collectionId, access: "Reporter" })
+const { key: replacement } = await serviceAccounts.admin.newKey(serviceAccount.id, { collectionId })  // the old key stops within a minute
+await serviceAccounts.admin.remove(serviceAccount.id, { collectionId })                               // key stops, access removed
 ```
 
 You can't give a service account more access than you have yourself, and never `Owner`.
@@ -36,8 +36,8 @@ One system working across several collections (say, a brand's three ranges) uses
 
 ```ts
 // On its home collection; you must be an admin of the other collection too.
-await serviceAccounts.addTo(collectionId, serviceAccount.id, { collectionId: otherCollectionId, access: "Reporter" })
-await serviceAccounts.removeFrom(serviceAccount.id, { collectionId, otherCollectionId })
+await serviceAccounts.admin.addTo(collectionId, serviceAccount.id, { collectionId: otherCollectionId, access: "Reporter" })
+await serviceAccounts.admin.removeFrom(serviceAccount.id, { collectionId, otherCollectionId })
 ```
 
 Same key everywhere; each request names the collection it's for. Only the home collection renames it, gives

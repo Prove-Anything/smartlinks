@@ -7,13 +7,13 @@ Moving things between places (docs/tag-codes.md, "Moving things").
 
 ## Functions
 
-- `places.move`: Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out of every place with `to: null`.
+- `places.admin.move`: Move items (by membership), chips without an item (by membership) or containers (re-parented) into `to`, or out of every place with `to: null`. Each move leaves a history line on what moved. Up to 500 at a time.
   `move(named: { collectionId: string } & ({ to: string | null; items: PlaceMoveItem[]; note?: string })): Promise<PlaceMoveResult>`
 
 ## Types
 
 ### PlaceMoveItem
-places.move: one thing to move.
+places.admin.move: one thing to move.
 
 ```ts
 type PlaceMoveItem = {

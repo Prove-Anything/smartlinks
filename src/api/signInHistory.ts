@@ -18,6 +18,7 @@ import type { SignInEntry, SignInHistoryParams, StaffSignInHistoryParams } from 
 
 const enc = (v: string) => encodeURIComponent(v)
 
+/** When and how people signed in: a person's own history, and the business's view. */
 export namespace signInHistory {
   /**
    * Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared
@@ -36,28 +37,34 @@ export namespace signInHistory {
   }
 
   /**
-   * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
-   * email or phone), newest first, a page at a time. Admin.
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
    */
-  export async function listForContact(named: { collectionId: string; contactId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
-    checkArgs("signInHistory.listForContact({ collectionId, contactId, … })", arguments, false)
-    const { collectionId, contactId, ...params } = named
-    return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/contacts/${enc(contactId)}/sign-ins${listQuery(params)}`)
-  }
+  export namespace admin {
+    /**
+     * A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their
+     * email or phone), newest first, a page at a time. Admin.
+     */
+    export async function listForContact(named: { collectionId: string; contactId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
+      checkArgs("signInHistory.admin.listForContact({ collectionId, contactId, … })", arguments, false)
+      const { collectionId, contactId, ...params } = named
+      return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/contacts/${enc(contactId)}/sign-ins${listQuery(params)}`)
+    }
 
-  /**
-   * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
-   * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
-   */
-  export async function listStaff(named: { collectionId: string } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>> {
-    checkArgs("signInHistory.listStaff({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/sign-ins/staff${listQuery(params)}`)
-  }
+    /**
+     * The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest
+     * first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
+     */
+    export async function listStaff(named: { collectionId: string } & StaffSignInHistoryParams): Promise<ListResult<SignInEntry>> {
+      checkArgs("signInHistory.admin.listStaff({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      return request<ListResult<SignInEntry>>(`/admin/collection/${enc(collectionId)}/sign-ins/staff${listQuery(params)}`)
+    }
 
-  /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
-  export async function listForUser(named: { userId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
-    checkArgs("signInHistory.listForUser({ userId, … })", arguments, false)
-    return request<ListResult<SignInEntry>>(`/platform/sign-ins${listQuery(named)}`)
+    /** Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time. */
+    export async function listForUser(named: { userId: string } & SignInHistoryParams): Promise<ListResult<SignInEntry>> {
+      checkArgs("signInHistory.admin.listForUser({ userId, … })", arguments, false)
+      return request<ListResult<SignInEntry>>(`/platform/sign-ins${listQuery(named)}`)
+    }
   }
 }

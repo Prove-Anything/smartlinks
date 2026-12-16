@@ -22,8 +22,8 @@ describe('assets.management', () => {
   const A = '/admin/collection/c1/asset/a1'
 
   test('settings', async () => {
-    await SL.assets.management.getSettings({ collectionId: 'c1' })
-    await SL.assets.management.updateSettings({ collectionId: 'c1', approvalRequired: true, steps: [{ name: 'Brand', group: 'brand' }] })
+    await SL.assets.management.admin.getSettings({ collectionId: 'c1' })
+    await SL.assets.management.admin.updateSettings({ collectionId: 'c1', approvalRequired: true, steps: [{ name: 'Brand', group: 'brand' }] })
     assert.deepEqual(sent[0], { method: 'GET', url: '/admin/collection/c1/asset-management', body: undefined })
     assert.equal(sent[1].method, 'PUT')
     assert.equal(sent[1].url, '/admin/collection/c1/asset-management')
@@ -32,13 +32,13 @@ describe('assets.management', () => {
 
   test('approval, fields, rights, withdraw, history', async () => {
     const m = SL.assets.management
-    await m.submit('a1', { collectionId: 'c1', note: 'for the spring campaign' })
-    await m.decide('a1', { collectionId: 'c1', decision: 'changes', comment: 'Crop tighter' })
-    await m.setFields('a1', { collectionId: 'c1', values: { campaign: 'Spring', old: null } })
-    await m.setRights('a1', { collectionId: 'c1', until: null, licence: 'Getty' })
-    await m.withdraw('a1', { collectionId: 'c1', reason: 'Pulled' })
-    await m.reinstate('a1', { collectionId: 'c1' })
-    await m.history('a1', { collectionId: 'c1', limit: 50 })
+    await m.admin.submit('a1', { collectionId: 'c1', note: 'for the spring campaign' })
+    await m.admin.decide('a1', { collectionId: 'c1', decision: 'changes', comment: 'Crop tighter' })
+    await m.admin.setFields('a1', { collectionId: 'c1', values: { campaign: 'Spring', old: null } })
+    await m.admin.setRights('a1', { collectionId: 'c1', until: null, licence: 'Getty' })
+    await m.admin.withdraw('a1', { collectionId: 'c1', reason: 'Pulled' })
+    await m.admin.reinstate('a1', { collectionId: 'c1' })
+    await m.admin.history('a1', { collectionId: 'c1', limit: 50 })
     assert.deepEqual(sent.map((s) => `${s.method} ${s.url}`), [
       `POST ${A}/submit`, `POST ${A}/decision`, `PUT ${A}/fields`, `PUT ${A}/rights`,
       `POST ${A}/withdraw`, `POST ${A}/reinstate`, `GET ${A}/history?limit=50`,

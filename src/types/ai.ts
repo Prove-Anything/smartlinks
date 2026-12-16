@@ -126,7 +126,7 @@ export interface ResponsesRequest {
    */
   feature?: string
   /**
-   * Persist this turn to a server-managed session (create one with `ai.sessions.create`). The
+   * Persist this turn to a server-managed session (create one with `ai.sessions.admin.create`). The
    * server threads the session's prior transcript into the input and appends the new turn — so
    * you get conversation memory without managing history yourself, and it works even with
    * `server_tools` (unlike `previous_response_id`).
@@ -789,7 +789,7 @@ export interface AgentToolResult {
 }
 
 /**
- * Result of a DIRECT single-tool invocation (`ai.tools.run`) — no model in the loop.
+ * Result of a DIRECT single-tool invocation (`ai.tools.admin.run`) — no model in the loop.
  * Mirrors one AgentToolResult but typed to the tool's own result. `result` is the tool's
  * raw output; deterministic tools may still put a tool-level `{ error }` inside it.
  */
@@ -885,7 +885,7 @@ export type AiToolName =
   | 'pdf.printReady'
   | 'http.request'
   | 'translate'
-  | 'knowledge.search'
+  | 'knowledge.admin.search'
 
 // ---- Tool argument shapes --------------------------------------------------
 export interface WebFetchPageArgs { url: string; type?: string; forceRefresh?: boolean }
@@ -1067,7 +1067,7 @@ export interface AiToolArgsMap {
   'pdf.printReady': PdfPrintReadyArgs
   'http.request': HttpRequestArgs
   'translate': TranslateArgs
-  'knowledge.search': KnowledgeSearchArgs
+  'knowledge.admin.search': KnowledgeSearchArgs
 }
 
 // ---- Selected tool result shapes -------------------------------------------

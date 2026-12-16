@@ -3,6 +3,7 @@ import { request } from "../http"
 import type { FieldDefinition, ProofTypeDefinition } from "../types/config"
 import type { ListResult } from "../types/list"
 
+/** The platform's catalogue of fields and proof types, which a collection's proof templates are built from. */
 export namespace config {
 
   /**

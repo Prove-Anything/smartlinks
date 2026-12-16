@@ -9,63 +9,66 @@ Collection/Product-scoped app configuration.
 
 ### appConfiguration
 
-- `appConfiguration.getConfig`: Get app configuration for a collection/product scope.
+- `appConfiguration.getConfig`: An app's saved config for a collection (or a product, variant or batch), as a visitor may see it (public): `{}` when nothing was ever saved, never an error. The config's top-level `admin` and `owner` blocks are left out; `appConfiguration.admin.getConfig` returns them.
   `getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
-- `appConfiguration.getWidgetInstance`: Resolve a configured widget instance by ID from an app's stored config.
+- `appConfiguration.getWidgetInstance`: Resolve a configured widget instance by ID from an app's stored config. This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`.
   `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`
-- `appConfiguration.listWidgetInstances`: List configured widget instances for an app.
+- `appConfiguration.listWidgetInstances`: List configured widget instances for an app. Useful for picker UIs, setup schemas, and widget-to-widget references.
   `listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
-- `appConfiguration.setConfig`: Set app configuration for a collection/product scope.
-  `setConfig<T = any>(opts: AppConfigOptions): Promise<T>`
-- `appConfiguration.removeConfig`: Delete app configuration for a collection/product scope.
-  `removeConfig(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
-- `appConfiguration.listData`: Get all keyed data items for an app within a scope.
+- `appConfiguration.listData`: Get all keyed data items for an app within a scope. Best for a small set of standalone documents such as FAQs, menus, lookup tables, or content fragments where the caller typically knows the item IDs.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `appConfiguration.getDataItem`: Get a single keyed data item by ID within a scope.
+- `appConfiguration.getDataItem`: Get a single keyed data item by ID within a scope. This is ideal when you already know the exact ID of a simple scoped document.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>`
-- `appConfiguration.setDataItem`: Set/create a keyed data item within a scope.
-  `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
-- `appConfiguration.removeDataItem`: Delete a keyed data item by ID within a scope.
-  `removeDataItem(opts: AppConfigOptions): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
-- `appConfiguration.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`.
+- `appConfiguration.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof appConfiguration`
   `adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
-- `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call.
+- `appConfiguration.listWidgets`: Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests.
   `listWidgets(params: { collectionId: string } & GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>`
-- `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) d
+  Uses [ListResult](shared-types.md#listresult).
+- `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
   Uses [SystemBlock](shared-types.md#systemblock).
-- `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
+- `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for public reads.
   `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
-- `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set 
+- `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g.
   `isFeatureEnabled(flag: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
-- `appConfiguration.isFeatureEnabledSync`: Synchronous, cache-only check for a feature flag.
+- `appConfiguration.isFeatureEnabledSync`: Synchronous, cache-only check for a feature flag. Returns `undefined` if `getAppConfig()` / `isFeatureEnabled()` hasn't been called yet for this collection this page load (i.e. nothing to read without an await) — treat `undefined` as "not yet known", not as "disabled".
   `isFeatureEnabledSync(flag: string, params: { collectionId: string }): boolean | undefined`
-- `appConfiguration.resolveEnabled`: Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)?
+- `appConfiguration.resolveEnabled`: Has the collection SWITCHED ON this part of the platform (`appConfig.enabled[key]`)? A missing key is on — only an explicit `false` is off — except the parts in `OFF_UNTIL_SWITCHED`, which need an explicit `true`. This is "does this business use it", not "does the plan allow it": for something a plan gates, check `resolveFeature()` as well. docs/appConfig.md §8a.
   `resolveEnabled(cfg: { enabled?: Record<string, boolean> } | null | undefined, key: string): boolean`
-- `appConfiguration.isEnabled`: Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)?
+- `appConfiguration.isEnabled`: Has the collection switched on `key` (`products`, `crm`, `analytics`, `hub`, `portal`, `printStudio`, or an app's own key)? Hide what's off: a website-only business switches off products and the CRM, so menus, cards and setup steps for them shouldn't appear.
   `isEnabled(key: string, params: { collectionId: string } & { force?: boolean }): Promise<boolean>`
 - `appConfiguration.isEnabledSync`: Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this page load.
   `isEnabledSync(key: string, params: { collectionId: string }): boolean | undefined`
 
 ### appConfiguration.admin
 
-- `appConfiguration.admin.getConfig`: The config as the business sees it, `admin` block included.
+The business's reads of app configuration: the admin route, which also returns the config's `admin` block (left out of the public read) and data items the public can't see.
+
+- `appConfiguration.admin.getConfig`: The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes.
   `getConfig<T = any>(opts: AppConfigOptions): Promise<T>`
-- `appConfiguration.admin.getWidgetInstance`: One widget instance from the business's view of the config.
+- `appConfiguration.admin.getWidgetInstance`: One widget instance from the business's view of the config. Takes what the public call takes.
   `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`
 - `appConfiguration.admin.listWidgetInstances`: Every widget instance in the business's view of the config.
   `listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>`
-- `appConfiguration.admin.listData`: The app's data items as the business sees them.
+- `appConfiguration.admin.listData`: The app's data items as the business sees them. Takes what {@link listData} takes.
   `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `appConfiguration.admin.getDataItem`: One data item as the business sees it.
+- `appConfiguration.admin.getDataItem`: One data item as the business sees it. Takes what {@link getDataItem} takes.
   `getDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
+- `appConfiguration.admin.setConfig`: Save an app's config for a collection or a narrower scope (admin only). It MERGES into what is saved: keys you leave out are kept, objects merge key by key, and arrays and plain values are replaced. So there is no need to read first, and sending one key changes one key. Returns the whole config. Only the top-level `admin` and `owner` blocks are kept from visitors: `getConfig` returns every other key.
+  `setConfig<T = any>(opts: AppConfigOptions): Promise<T>`
+- `appConfiguration.admin.removeConfig`: Delete app configuration for a collection/product scope. Requires admin authentication.
+  `removeConfig(opts: AppConfigOptions): Promise<Deleted>`
+  Uses [Deleted](shared-types.md#deleted).
+- `appConfiguration.admin.setDataItem`: Set/create a keyed data item within a scope. Requires admin authentication.
+  `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>`
+- `appConfiguration.admin.removeDataItem`: Delete a keyed data item by ID within a scope. Requires admin authentication.
+  `removeDataItem(opts: AppConfigOptions): Promise<Deleted>`
+  Uses [Deleted](shared-types.md#deleted).
 
 ## Types
 
@@ -74,12 +77,19 @@ The `assistant` block in `app.manifest.json`.
 
 ```ts
 interface AppAssistantDeclaration {
+    /** Skills: plain-words procedures for one area of the app's admin side — what the settings mean, which calls read and change them, what a good result looks like, w */
     skills?: AppAssistantFile[];
+    /** Knowledge the skills refer to: the settings schema (generate it from your config types — never by hand), object definitions, worked examples, a glossary. */
     knowledge?: AppAssistantFile[];
+    /** A page of the app that renders a PLANNED change set over the live config, so the admin can see a change before it is applied. */
     preview?: string;
+    /** One line (≤ 200 characters): what this app or site is for. */
     purpose?: string;
+    /** What each standard object MEANS in this app ("a work order here is a job"), and whether the assistant may change it directly or only through one of the app's ac */
     objects?: AssistantObject[];
+    /** The business's own terms: `{ "GMP": "the batch manufacturing record printed for each job" }`. */
     words?: Record<string, string>;
+    /** How to answer the questions people actually ask. */
     recipes?: AssistantRecipe[];
 }
 ```
@@ -89,8 +99,11 @@ One skill or knowledge file the app ships for the assistant.
 
 ```ts
 interface AppAssistantFile {
+    /** Short id, unique within the app (`theme`, `pages`, `settings-schema`). */
     name: string;
+    /** One line: what it covers and when to reach for it. */
     description?: string;
+    /** Path of the file in the published build, relative to the app's root (`public/` in the project): `assistant/skills/theme.md`. */
     file: string;
 }
 ```
@@ -100,9 +113,13 @@ A bundle (widget or container) as returned by the collection widgets endpoint.
 
 ```ts
 interface AppBundle {
+    /** URL to the JavaScript file -- load if `source` is absent */
     js: string | null;
+    /** URL to the CSS file -- load if `styles` is absent */
     css: string | null;
+    /** Inlined JavaScript source (present when server bundles it inline) */
     source?: string;
+    /** Inlined CSS styles (present when server bundles it inline) */
     styles?: string;
 }
 ```
@@ -112,13 +129,21 @@ Options for collection/product-scoped app configuration.
 
 ```ts
 type AppConfigOptions = {
+    /** The app ID */
     appId: string;
+    /** Collection ID (required for most operations) */
     collectionId?: string;
+    /** Product ID (optional - for product-scoped config) */
     productId?: string;
+    /** Variant ID (optional - for variant-scoped config) */
     variantId?: string;
+    /** Batch ID (optional - for batch-scoped config) */
     batchId?: string;
+    /** Item ID - required for getDataItem/removeDataItem */
     itemId?: string;
+    /** Configuration object for setConfig. */
     config?: any;
+    /** Data object for setDataItem. */
     data?: any;
 };
 ```
@@ -149,7 +174,9 @@ The `docs` block in `app.manifest.json`.
 
 ```ts
 interface AppDocsDeclaration {
+    /** Pages in reading order. */
     pages: AppDocsPage[];
+    /** `false` keeps this manual off docs.smartlinks.app (it still ships with the app). */
     listed?: boolean;
 }
 ```
@@ -159,9 +186,13 @@ One page of an app's manual.
 
 ```ts
 interface AppDocsPage {
+    /** Path of the Markdown file in the published build, relative to the app's root (`public/` in the project): `docs/index.md`. */
     file: string;
+    /** Page title, as it appears in the docs menu. */
     title: string;
+    /** One sentence: what the page helps with. */
     description?: string;
+    /** Who it is for. */
     audience?: AppDocsAudience;
 }
 ```
@@ -171,17 +202,23 @@ Opt-in that turns a server function into an agent-callable tool.
 
 ```ts
 interface AppFunctionAgentExposure {
+    /** When true, offer this `http` function to the agent as a tool. */
     tool: boolean;
+    /** Short human label for the tool (tool pickers / approval prompts). */
     title?: string;
+    /** Model-facing description — when to use the tool (falls back to the function's `description`). */
     description?: string;
+    /** JSON Schema (`{ type: 'object', properties: … }`) for the arguments the agent supplies. */
     input?: Record<string, any>;
+    /** `'auto'` (default) = the agent may call it without confirmation. */
     approval?: 'auto' | 'require';
+    /** Where the tool is offered. */
     audience?: Array<'app' | 'public' | 'assistant'>;
 }
 ```
 
 ### AppFunctionAuthority
-Whose authority the function runs with — i.e.
+Whose authority the function runs with — i.e. what `ctx.sl` can do.
 
 ```ts
 type AppFunctionAuthority = 'caller' | 'collection';
@@ -192,18 +229,29 @@ One server function declared in the manifest.
 
 ```ts
 interface AppFunctionDef {
+    /** Stable identifier, unique within the app, e.g. `'submitCompetitionEntry'`. */
     name: string;
     description?: string;
     trigger: AppFunctionTrigger;
+    /** `http` only. */
     visibility?: AppFunctionVisibility;
+    /** Whose authority `ctx.sl` carries. */
     authority?: AppFunctionAuthority;
+    /** Required acknowledgment for the sharp edge: a `public` + `collection` function is publicly callable AND runs with elevated collection authority. */
     elevated?: boolean;
+    /** `http` only. */
     userGroups?: string[];
+    /** Least-privilege capabilities this function needs, surfaced at install for consent and capped at runtime — even for `collection`-authority functions. */
     capabilities?: string[];
+    /** Default scope for `ctx.sl.appData.*` — `'collection'` (this collection; the default) or `'global'` (the app's app-wide bucket, shared by every collection that i */
     dataScope?: 'collection' | 'global';
+    /** Data the platform fetches BEFORE the run and hands over as `ctx.inputs` — no round trip from your code (for isolated functions, no network hop). */
     inputs?: AppFunctionInputs;
+    /** SDK/manifest API version this function targets (pinned for runtime compatibility). */
     apiVersion?: string;
+    /** Exported handler name in the functions bundle. */
     handler?: string;
+    /** Expose this function to the AI agent as a callable tool (an MCP-shaped facade over the function). */
     agent?: AppFunctionAgentExposure;
 }
 ```
@@ -213,9 +261,13 @@ What a function asks to have prefetched (`AppFunctionDef.inputs`).
 
 ```ts
 interface AppFunctionInputs {
+    /** Event triggers: the record the event is about — product (needs `sl:products:read`), app record of this app (`sl:records:read`), or the interaction event itself. */
     entity?: boolean;
+    /** The collection's public record. */
     collection?: boolean;
+    /** This app's config for the collection — e.g. its `interactionIds`. */
     appConfig?: boolean;
+    /** Http triggers: a product named by the request. */
     product?: {
         from: `body.${string}` | `query.${string}` | 'path';
     };
@@ -227,10 +279,15 @@ interface AppFunctionInputs {
 ```ts
 interface AppFunctionTrigger {
     type: AppFunctionTriggerType;
+    /** `event`: event types this function subscribes to, e.g. `['interaction.submitted:comp-entry']`. */
     eventTypes?: string[];
+    /** `cron`: standard 5-field crontab expression (`"0,30 * * * *"`, `"0 9 * * MON-FRI"`, or `@hourly` / `@daily` / `@weekly` / `@monthly`), evaluated in UTC unless ` */
     schedule?: string;
+    /** `cron`: IANA time zone the schedule is read in, e.g. `"Europe/London"` (follows summer time). */
     timezone?: string;
+    /** `http`: URL path segment the function is exposed at (defaults to the function `name`). */
     route?: string;
+    /** `http`: accepted HTTP methods (defaults to `['POST']`). */
     methods?: Array<'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'>;
 }
 ```
@@ -254,6 +311,7 @@ type AppFunctionVisibility = 'admin' | 'public';
 ```ts
 interface AppManifest {
     $schema?: string;
+    /** The roles this app provides for other apps, from the fixed published list ({@link APP_ROLES}): `["membership.status", "membership.join", "membership.gate", "mem */
     provides?: AppRole[];
     meta?: {
         name: string;
@@ -261,12 +319,19 @@ interface AppManifest {
         version: string;
         platformRevision?: string;
         appId: string;
+        /** How this app's bundles are packaged, so the host knows how to load them: - `"umd"` (default when absent) — host loads the UMD bundle (`files.js.umd`) via the Co */
         moduleFormat?: 'umd' | 'esm' | 'dual';
+        /** Shared-dependency contract version this bundle was built against, e.g. `"v8"` (SDK 3) or `"v7"` (SDK 2) (see `SHARED_DEPENDENCY_CONTRACT_VERSION`). */
         sharedDependencies?: string;
+        /** The SmartLinks CSS baseline this bundle relies on, e.g. `"v1"`. */
         cssBaseline?: string;
+        /** True if this app reads the host theme tokens (`--sl-color-*`, `--sl-radius-*`, `--sl-font-*`) rather than hardcoding a palette — i.e. it follows the host's bran */
         respectsHostTheme?: boolean;
+        /** Theme-token contract version this app targets, e.g. `"v1"`. */
         themeTokens?: string;
+        /** Per-app namespaced UMD globals (R4.7+), e.g. `{ widgets: "MyAppWidgets" }`. */
         globals?: Record<string, string>;
+        /** SEO configuration for this app. */
         seo?: {
             strategy?: 'executor' | string;
             priority?: number;
@@ -278,29 +343,48 @@ interface AppManifest {
             };
         };
     };
+    /** Relative path to the admin configuration file (e.g. `"app.admin.json"`). */
     admin?: string;
+    /** The page a host opens as this app's ADMIN screen, from the app's root: `"admin.html"` or `"index.html"`. */
     adminPage?: string;
+    /** Widget bundle definition. */
     widgets?: AppManifestWidgets;
+    /** Container bundle definition. */
     containers?: {
         files: AppManifestFiles;
         components: AppContainerComponent[];
     };
+    /** The app's PAGES that a host opens — portal menus (bottom menu, side menus, tabs) and WEBSITES that embed the app (IframeResponder). */
     linkable?: DeepLinkEntry[];
+    /** The app's PUBLIC VIEWS — STANDALONE, external screens (display boards, kiosks/TVs, dashboards, public pages) served over the single public bundle, so the platfo */
     publicViews?: PublicView[];
+    /** The app's ADMIN VIEWS: its admin screens by name, in menu order. */
     adminViews?: AdminView[];
+    /** What the app needs before it can do its job. */
     requires?: AppRequirement[];
+    /** Executor bundle declaration. */
     executor?: AppManifestExecutor;
+    /** Server functions ("edge functions") this app deploys into SmartLinks — arbitrary server-side code triggered by http, events, or cron, each running with a declar */
     functions?: AppManifestFunctions;
+    /** SmartLinks Realtime: the live channels this app uses, with who may listen and who may send (docs/realtime.md). */
     realtime?: {
         channels?: RealtimeChannelDeclaration[];
+        /** Who hears changes to what this app works on (`realtime.onStaffChange`: its work orders, the containers and stock it moves), as user group keys. */
         staff?: string[];
     };
+    /** Cards this app adds to the collection's dashboard in Studio. */
     adminCards?: AppManifestAdminCards;
+    /** What this app adds beside a conversation in Messages' Inbox: panels (an ADMIN server function returning an `AdminCardPayload`, drawn by Messages), actions (open */
     conversations?: AppManifestConversations;
+    /** The app's public data model: its data types, how each is stored, fields, examples and read recipes. */
     data?: AppDataDeclaration;
+    /** Opt-in: other sites and apps may install this app and use its content (a headless content provider). */
     headless?: AppHeadlessDeclaration;
+    /** This app is an integration CONNECTOR for one external provider (Syndigo, OneWorldSync, …): the integrations console lists it, draws its connect form and setting */
     connector?: AppConnectorDeclaration;
+    /** What the Studio assistant (the admin's agent) knows about this app: skills and knowledge files shipped with the build and loaded into its box on demand, and an  */
     assistant?: AppAssistantDeclaration;
+    /** The app's manual: Markdown pages (and their images) under `public/docs/`, shipped with every release. */
     docs?: AppDocsDeclaration;
     [key: string]: any;
 }
@@ -323,9 +407,13 @@ The `executor` block in `app.manifest.json`.
 ```ts
 interface AppManifestExecutor {
     files: AppManifestFiles;
+    /** Name of the factory function that creates a configured executor instance */
     factory?: string;
+    /** All named exports from the bundle */
     exports?: string[];
+    /** Human-readable description for AI orchestrators and admin UIs */
     description?: string;
+    /** LLM content contract — declares the getLLMContent function and its timeout */
     llmContent?: {
         function: string;
         timeout?: number;
@@ -340,9 +428,12 @@ The files section inside a widgets or containers block.
 ```ts
 interface AppManifestFiles {
     js: {
+        /** UMD bundle -- used for script-tag / dynamic loading */
         umd: string;
+        /** ESM bundle -- used for native ES module loading */
         esm?: string;
     };
+    /** CSS file path — set to `null` (or omit) when the bundle ships no CSS. */
     css?: string | null;
 }
 ```
@@ -364,7 +455,9 @@ Widget bundle declaration in `app.manifest.json`.
 interface AppManifestWidgets {
     files: AppManifestFiles;
     components: AppWidgetComponent[];
+    /** Whether this app supports resolving configured widget instances by ID. */
     instanceResolution?: boolean;
+    /** Query/hash parameter name used for instance resolution. */
     instanceParam?: string;
 }
 ```
@@ -399,8 +492,11 @@ interface AppWidgetComponent {
         required?: string[];
         optional?: string[];
     };
+    /** JSON-Schema-style settings the widget accepts */
     settings?: Record<string, any>;
+    /** What styling this widget honours when a host places it (Link Page, Hub…). */
     styleSupport?: WidgetStyleSupport;
+    /** The role this component fills, when the app provides one (listed in the manifest's {@link AppManifest.provides}). */
     role?: AppRole;
 }
 ```
@@ -410,10 +506,15 @@ What one standard object means in this app.
 
 ```ts
 interface AssistantObject {
+    /** The standard object: `workOrder`, `workOrderStage`, `container`, `stock`, `booking`, `record`, `contact`, `product`, `history`. */
     object: string;
+    /** Which ones, with the same filters the SDK takes: `{ appId: "accord-production" }`, `{ containerType: "drum" }`, `{ recordType: "smell-test" }`, `{ "data.event": */
     where?: Record<string, string | number | boolean>;
+    /** What it is here, in a sentence (≤ 300 characters): "A job." */
     means: string;
+    /** What its fields hold, where the name doesn't say: `{ "ref": "job number", "data.stage": "the stage shown on screen" }`. */
     fields?: Record<string, string>;
+    /** May the assistant change it? */
     write?: 'direct' | 'actions' | 'none';
 }
 ```
@@ -423,7 +524,9 @@ One common question and how to answer it: an object query in plain words, or the
 
 ```ts
 interface AssistantRecipe {
+    /** The question as people ask it (≤ 160 characters): "What's on tomorrow?" */
     question: string;
+    /** How to answer (≤ 400 characters): "work order stages of this app planned for that day, by stage; show machine or crew". */
     answer: string;
 }
 ```
@@ -435,8 +538,11 @@ One app entry in the collection widgets response.
 interface CollectionAppWidget {
     appId: string;
     manifest: AppManifest;
+    /** Widget bundle -- always present (apps without widgets are excluded from the response) */
     widget: AppBundle;
+    /** Container bundle -- null when the app has no containers */
     container: AppBundle | null;
+    /** URL to the admin configuration JSON -- null when the app has no admin config */
     admin: string | null;
 }
 ```
@@ -454,9 +560,13 @@ A button beside the conversation that opens one of the app's admin views.
 ```ts
 interface ConversationActionDeclaration {
     id: string;
+    /** The button's words: "Make a case". */
     label: string;
+    /** One of the app's `adminViews` ids. */
     view?: string;
+    /** Or a hash route in the app's admin, used as given. */
     path?: string;
+    /** A [Lucide](https://lucide.dev/icons) name, kebab-case. */
     icon?: string;
     when?: ConversationExtensionWhen;
 }
@@ -474,8 +584,11 @@ Keeps an extension to the conversations it is for.
 
 ```ts
 interface ConversationExtensionWhen {
+    /** Only on these channels. */
     channels?: ConversationExtensionChannel[];
+    /** Only when the person is a contact (someone who wrote in and isn't one yet has only an address). */
     contact?: boolean;
+    /** Only conversations `about` one of these record types (`about.type`). */
     about?: string[];
 }
 ```
@@ -485,8 +598,11 @@ A panel beside the conversation.
 
 ```ts
 interface ConversationPanelDeclaration {
+    /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
     id: string;
+    /** The panel's heading ("Warranties"). */
     title: string;
+    /** The ADMIN http server function that returns the panel's {@link AdminCardPayload}. */
     function: string;
     when?: ConversationExtensionWhen;
 }
@@ -497,7 +613,9 @@ The app suggests replies: staff ask, the app's function answers with a draft.
 
 ```ts
 interface ConversationReplySuggester {
+    /** The ADMIN http server function, given a {@link ConversationSuggestRequest}, returning a {@link ConversationSuggestion}. */
     function: string;
+    /** The button's words. */
     label?: string;
     when?: ConversationExtensionWhen;
 }
@@ -508,11 +626,17 @@ A single navigable state exposed by a SmartLinks app.
 
 ```ts
 interface DeepLinkEntry {
+    /** Stable id for this page, unique within the app (optional). */
     id?: string;
+    /** Human-readable label shown in menus and offered to AI agents */
     title: string;
+    /** Hash route path within the app (optional). */
     path?: string;
+    /** App-specific query params appended to the hash route URL. */
     params?: Record<string, string>;
+    /** The params a host may supply when it opens this page (in addition to the platform's own), e.g. a booking page that can start on one service: `{ optional: ['serv */
     accepts?: PublicViewParams;
+    /** When `true`, this entry is also available as a dynamic data context for widgets (in addition to being a navigable page / container route). */
     widget?: true;
 }
 ```
@@ -522,6 +646,7 @@ Options for fetching collection widgets
 
 ```ts
 interface GetCollectionWidgetsOptions {
+    /** Bypass server cache and fetch fresh manifests */
     force?: boolean;
 }
 ```
@@ -544,7 +669,8 @@ interface GetWidgetInstanceOptions {
 What a visitor gets of an object the business shapes itself (an app's config, a settings group): the same fields, without the `admin` and `owner` blocks the public read leaves out.
 
 ```ts
-type Public<T> = Omit<T, 'admin' | 'owner'>;
+/** What a visitor gets of an object the business shapes itself (an app's config, a settings group): the same fields, without the `admin` and `owner` blocks the pub */
+export type Public<T> = Omit<T, 'admin' | 'owner'>;
 ```
 
 ### PublicView
@@ -552,10 +678,15 @@ A declared PUBLIC VIEW of the app — a STANDALONE, freeform screen served over 
 
 ```ts
 interface PublicView {
+    /** Stable id, unique within the app. */
     id: string;
+    /** Human label (Dev Hub dropdown, platform pickers). */
     title: string;
+    /** Hash route within the public bundle. */
     route?: string;
+    /** Query params this view PINS (e.g. `{ tvMode: 'true' }`), merged under the caller's params. */
     set?: Record<string, string>;
+    /** The params the caller supplies via the URL. */
     params?: PublicViewParams;
 }
 ```
@@ -564,8 +695,11 @@ interface PublicView {
 The caller-supplied params a public view expects.
 
 ```ts
-interface PublicViewParams {
+/** The caller-supplied params a public view expects. */
+export interface PublicViewParams {
+    /** Params the view REQUIRES to render (e.g. `['collectionId','pageId']`). */
     required?: string[];
+    /** Params the view can use if present (e.g. `['orientation','theme']`). */
     optional?: string[];
 }
 ```
@@ -575,8 +709,11 @@ A channel an app declares in its manifest (`realtime.channels`).
 
 ```ts
 interface RealtimeChannelDeclaration {
+    /** Lowercase letters, numbers, - and _; up to 40 characters. */
     name: string;
+    /** Who may listen. */
     subscribe?: "public" | "signedIn" | "admin";
+    /** Who may send: those levels, or 'server' (only the app's server functions). */
     publish?: "public" | "signedIn" | "admin" | "server";
 }
 ```

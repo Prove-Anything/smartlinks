@@ -34,21 +34,21 @@ describe('the last reshaped calls', () => {
   const old = (fn: () => unknown, name: string) => assert.throws(fn, (e: any) => e.code === 'SDK_ARGUMENTS' && e.message.includes(name))
 
   test('claimSets.ranges: a collection or a partner, and the set, are named in the object', async () => {
-    await claimSets.ranges.get('r1', { collectionId: 'c1', claimSetId: '12' })
+    await claimSets.ranges.admin.get('r1', { collectionId: 'c1', claimSetId: '12' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1', undefined])
-    await claimSets.ranges.update('r1', { partnerId: 'p1', claimSetId: '12', stage: 'sent' })
+    await claimSets.ranges.admin.update('r1', { partnerId: 'p1', claimSetId: '12', stage: 'sent' })
     assert.deepEqual(call(), ['PATCH', '/admin/partner/p1/claimSet/12/ranges/r1', { stage: 'sent' }])
     // The SDK 2 shape is refused with the new one named.
-    await assert.rejects(async () => (claimSets.ranges.get as any)({ collectionId: 'c1' }, '12', 'r1'), (e: any) => e.code === 'SDK_ARGUMENTS' && e.message.includes('claimSets.ranges.get'))
+    await assert.rejects(async () => (claimSets.ranges.admin.get as any)({ collectionId: 'c1' }, '12', 'r1'), (e: any) => e.code === 'SDK_ARGUMENTS' && e.message.includes('claimSets.ranges.admin.get'))
   })
 
   test('claimSets.ranges: toCollectionId is where the tags go, and is sent as the API names it', async () => {
-    await claimSets.ranges.assign('r1', { partnerId: 'p1', claimSetId: '12', toCollectionId: 'c9', productId: 'scarf', start: 1, end: 5 })
+    await claimSets.ranges.admin.assign('r1', { partnerId: 'p1', claimSetId: '12', toCollectionId: 'c9', productId: 'scarf', start: 1, end: 5 })
     assert.deepEqual(call(), ['POST', '/admin/partner/p1/claimSet/12/ranges/r1/assign', { collectionId: 'c9', productId: 'scarf', start: 1, end: 5 }])
-    await claimSets.ranges.addMember({ collectionId: 'c1', claimSetId: '12', groupId: 'g1', code: 'ABC', toCollectionId: 'c9' })
+    await claimSets.ranges.admin.addMember({ collectionId: 'c1', claimSetId: '12', groupId: 'g1', code: 'ABC', toCollectionId: 'c9' })
     assert.deepEqual(last().body, { code: 'ABC', collectionId: 'c9' })
     // Left out, nothing is sent for it: the claim set's own collection is not the destination.
-    await claimSets.ranges.assign('r1', { collectionId: 'c1', claimSetId: '12', productId: 'scarf' })
+    await claimSets.ranges.admin.assign('r1', { collectionId: 'c1', claimSetId: '12', productId: 'scarf' })
     assert.deepEqual(last().body, { productId: 'scarf' })
   })
 
@@ -76,8 +76,8 @@ describe('the last reshaped calls', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('products.publicGetByClaim reads the claim by its id', async () => {
-    await products.publicGetByClaim('claim1', { collectionId: 'c1', productId: 'p1' })
+  test('products.getByClaim reads the claim by its id', async () => {
+    await products.getByClaim('claim1', { collectionId: 'c1', productId: 'p1' })
     assert.deepEqual(call(), ['GET', '/public/collection/c1/products/p1/lookupClaim/claim1', undefined])
     assert.equal((products as any).publicLookupClaim, undefined)
   })

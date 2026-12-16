@@ -7,12 +7,15 @@ Tags on a collection's things (docs/tag-codes.md): what a scanned tag is, attach
 
 ## Functions
 
-- `tagCodes.resolve`: What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
+- `tagCodes.admin.resolve`: What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
   `resolve(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
-- `tagCodes.attach`: Put a tag on an asset: its asset type (productId) and the asset itself (proofId).
+  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+- `tagCodes.admin.attach`: Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag belongs to another organisation, or is already on another asset (detach it first).
   `attach(named: { collectionId: string } & TagCodeAttachRequest): Promise<TagCodeState>`
-- `tagCodes.detach`: Take a tag off its asset.
+  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+- `tagCodes.admin.detach`: Take a tag off its asset. It stays this collection's, free to go on another.
   `detach(params: { collectionId: string } & TagCodeRef): Promise<TagCodeState>`
+  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
 
 ## Types
 
@@ -21,9 +24,13 @@ Attach a tag to an item (productId + proofId), an existing container (containerI
 
 ```ts
 interface TagCodeAttachRequest extends TagCodeRef {
+    /** The item's type (a product) */
     productId?: string;
+    /** The item (a proof) */
     proofId?: string;
+    /** An existing container this tag is the label on */
     containerId?: string;
+    /** A new box (or bag, shelf…) labelled by this tag */
     container?: {
         name: string;
         containerType?: string;
@@ -57,9 +64,11 @@ A scanned tag.
 ```ts
 interface TagCodeRef {
     scan?: string;
+    /** https://{domain}/{code} or https://{domain}/t/{set}/{code} */
     url?: string;
     claimSetId?: string;
     code?: string;
+    /** An RFID EPC or NFC UID */
     tagId?: string;
 }
 ```
@@ -68,14 +77,21 @@ interface TagCodeRef {
 
 ```ts
 interface TagCodeState {
+    /** claim: a claim-set code (QR, or an NFC claim code); chip: a tags-table chip (RFID EPC, NFC UID) */
     kind: 'claim' | 'chip';
+    /** claim codes */
     claimSetId?: string;
     code?: string;
+    /** The address a claim code carries */
     url?: string;
+    /** A computed set's code (printed QR, nothing stored until attached) */
     computed?: boolean;
+    /** chips */
     tagId?: string;
     tagType: ClaimSetTagType | 'chip';
+    /** free: may be attached here; attached: on one of this collection's things; elsewhere: another organisation's */
     status: 'free' | 'attached' | 'elsewhere';
+    /** Only for this collection's own tags */
     on?: TagCodeOn | null;
     productId?: string | null;
     proofId?: string | null;

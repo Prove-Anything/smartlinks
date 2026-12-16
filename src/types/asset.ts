@@ -73,7 +73,7 @@ export interface Asset {
    * different: they are references in the record (`AssetRef`), and a new image is a record change.
    *
    * `null` for a private asset, for an outside link, and for an asset made before asset addresses existed until it's given one
-   * ({@link assets.ensureAssetUrl}).
+   * ({@link assets.admin.ensureAssetUrl}).
    */
   assetUrl: string | null
   /**

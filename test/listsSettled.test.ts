@@ -32,22 +32,22 @@ describe('lists: the calls settled for SDK 3', () => {
   const last = () => calls[calls.length - 1]
   const call = () => [last().method, last().url.replace('https://api.test/api/v1', '')]
 
-  test('collections.list is the admin list: there is no public list of collections', async () => {
+  test('collections.admin.list is the admin list: there is no public list of collections', async () => {
     replies = [{ items: [{ id: 'c1', title: 'One' }], nextCursor: null }]
-    const res = await collections.list()
+    const res = await collections.admin.list()
     assert.deepEqual(call(), ['GET', '/admin/collection'])
     assert.equal(res.items[0].id, 'c1')
   })
 
   test('recipients with and without an interaction go to the routes the API has, with interactionId', async () => {
     replies = [{ items: ['ct1', 'ct2'], nextCursor: null }]
-    const without = await comms.listRecipientsWithoutInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done' })
+    const without = await comms.admin.listRecipientsWithoutInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/comm/query/recipients/without-interaction'])
     assert.deepEqual(last().body, { broadcastId: 'b1', interactionId: 'survey-done' })
     assert.deepEqual(without.items, ['ct1', 'ct2'])
 
     replies = [{ items: [{ id: 'ct1', outcome: 'yes' }], nextCursor: null }]
-    const withIt = await comms.listRecipientsWithInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done', includeOutcome: true })
+    const withIt = await comms.admin.listRecipientsWithInteraction({ collectionId: 'c1', broadcastId: 'b1', interactionId: 'survey-done', includeOutcome: true })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/comm/query/recipients/with-interaction'])
     assert.deepEqual(withIt.items, [{ id: 'ct1', outcome: 'yes' }])
   })
@@ -77,7 +77,7 @@ describe('lists: the calls settled for SDK 3', () => {
 
   test('an option a list does not read comes back as an error that says so, with the request id', async () => {
     replies = [{ error: { code: 'UNKNOWN_PARAMETER', message: 'This list has no "serach" parameter. Did you mean "search"?', details: { unknown: ['serach'], allowed: ['cursor', 'limit', 'search'] }, requestId: 'req-9' } }]
-    await assert.rejects(() => collections.list(), (e: any) => {
+    await assert.rejects(() => collections.admin.list(), (e: any) => {
       assert.ok(e instanceof SmartlinksApiError)
       assert.equal(e.statusCode, 400)
       assert.equal(e.errorCode, 'UNKNOWN_PARAMETER')

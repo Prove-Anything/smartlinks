@@ -1,5 +1,6 @@
 // src/api/lots.ts
 import { checkArgs } from "../args"
+import { pickAdmin } from "../adminIf"
 import { request, post, put, del } from "../http"
 import {
   Lot, LotCreateInput, LotUpdateInput,
@@ -37,102 +38,6 @@ export namespace lots {
     return listQuery({ limit: opts.limit || undefined, cursor: opts.cursor })
   }
 
-  // ── Admin (writes + admin reads) ──
-
-  /** Create a lot (resolves its selector into members). */
-  export async function create(params: { collectionId: string } & LotCreateInput): Promise<Lot> {
-    checkArgs("lots.create({ collectionId, … })", arguments, false)
-    const { collectionId, ...lot } = params
-    return post<Lot>(adminBase(collectionId), lot)
-  }
-
-  /**
-   * List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search
-   * text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
-   *
-   * @example
-   * ```typescript
-   * let page = await lots.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50 })
-   * while (page.nextCursor) {
-   *   page = await lots.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50, cursor: page.nextCursor })
-   * }
-   * ```
-   */
-  export async function list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>> {
-    checkArgs("lots.list({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    return request<ListResult<Lot>>(`${adminBase(collectionId)}${lotsQuery(params)}`)
-  }
-
-  /** Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one. */
-  export async function get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
-    checkArgs("lots.get(lotId, { collectionId, … })", arguments, true)
-    const { collectionId, ...opts } = params
-    const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
-    return request<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}${qs}`)
-  }
-
-  /** Look up a lot by its number (case-insensitive) — used by scan/resolver flows. */
-  export async function getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
-    checkArgs("lots.getByNumber(lotNumber, { collectionId, … })", arguments, true)
-    const { collectionId, ...opts } = params
-    const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
-    return request<Lot>(`${adminBase(collectionId)}/by-number/${encodeURIComponent(lotNumber)}${qs}`)
-  }
-
-  /** Update a lot. Re-resolves members if the selector changed (response then carries `diff`). */
-  export async function update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot> {
-    checkArgs("lots.update(lotId, { collectionId, … })", arguments, true)
-    const { collectionId, ...lot } = params
-    return put<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`, lot)
-  }
-
-  /**
-   * Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from
-   * {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
-   */
-  export async function remove(lotId: string, params: { collectionId: string }): Promise<Deleted> {
-    checkArgs("lots.remove(lotId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return del<Deleted>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`)
-  }
-
-  /** Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete. */
-  export async function archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }> {
-    checkArgs("lots.archive(lotId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return post<{ success: boolean }>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/archive`, {})
-  }
-
-  /** Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number. */
-  export async function restore(lotId: string, params: { collectionId: string }): Promise<Lot> {
-    checkArgs("lots.restore(lotId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return post<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/restore`, {})
-  }
-
-  /** Re-resolve members from the current selector; returns the lot + a member diff. */
-  export async function resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse> {
-    checkArgs("lots.resolve({ collectionId, lotId })", arguments, false)
-    const { collectionId, lotId } = params
-    return post<ResolveLotResponse>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/resolve`, {})
-  }
-
-  /**
-   * A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
-   *
-   * @example
-   * ```typescript
-   * let page = await lots.listProducts({ collectionId: 'coll_123', lotId, limit: 50 })
-   * while (page.nextCursor) page = await lots.listProducts({ collectionId: 'coll_123', lotId, limit: 50, cursor: page.nextCursor })
-   * ```
-   */
-  export async function listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>> {
-    checkArgs("lots.listProducts({ collectionId, lotId, … })", arguments, false)
-    const { collectionId, lotId, ...opts } = params
-    return request<ListResult<LotProductSummary>>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/products${pageQuery(opts)}`)
-  }
-
   // ── Public (cross-app reads) ──
 
   /**
@@ -141,21 +46,23 @@ export namespace lots {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor } = await lots.publicList({ collectionId: 'coll_123', productId: 'prod_789', limit: 50 })
+   * const { items, nextCursor } = await lots.list({ collectionId: 'coll_123', productId: 'prod_789', limit: 50 })
    * ```
    */
-  export async function publicList(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>> {
-    checkArgs("lots.publicList({ collectionId, … })", arguments, false)
+  export async function list(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>> {
+    checkArgs("lots.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     return request<ListResult<Lot>>(`${publicBase(collectionId)}${lotsQuery(params)}`)
   }
-  export async function publicGet(lotId: string, params: { collectionId: string }): Promise<Lot> {
-    checkArgs("lots.publicGet(lotId, { collectionId })", arguments, true)
+  /** One lot by id, as a visitor sees it (public). */
+  export async function get(lotId: string, params: { collectionId: string }): Promise<Lot> {
+    checkArgs("lots.get(lotId, { collectionId })", arguments, true)
     const { collectionId } = params
     return request<Lot>(`${publicBase(collectionId)}/${encodeURIComponent(lotId)}`)
   }
-  export async function publicGetByNumber(lotNumber: string, params: { collectionId: string }): Promise<Lot> {
-    checkArgs("lots.publicGetByNumber(lotNumber, { collectionId })", arguments, true)
+  /** One lot by its lot number, as a visitor sees it (public). */
+  export async function getByNumber(lotNumber: string, params: { collectionId: string }): Promise<Lot> {
+    checkArgs("lots.getByNumber(lotNumber, { collectionId })", arguments, true)
     const { collectionId } = params
     return request<Lot>(`${publicBase(collectionId)}/by-number/${encodeURIComponent(lotNumber)}`)
   }
@@ -164,12 +71,126 @@ export namespace lots {
    *
    * @example
    * ```typescript
-   * const { items, nextCursor, count } = await lots.publicListProducts({ collectionId: 'coll_123', lotId, limit: 50 })
+   * const { items, nextCursor, count } = await lots.listProducts({ collectionId: 'coll_123', lotId, limit: 50 })
    * ```
    */
-  export async function publicListProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>> {
-    checkArgs("lots.publicListProducts({ collectionId, lotId, … })", arguments, false)
+  export async function listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>> {
+    checkArgs("lots.listProducts({ collectionId, lotId, … })", arguments, false)
     const { collectionId, lotId, ...opts } = params
     return request<ListResult<LotProductSummary>>(`${publicBase(collectionId)}/${encodeURIComponent(lotId)}/products${pageQuery(opts)}`)
+  }
+
+  /**
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
+   */
+  export namespace admin {
+    // ── Admin (writes + admin reads) ──
+
+    /** Create a lot (resolves its selector into members). */
+    export async function create(params: { collectionId: string } & LotCreateInput): Promise<Lot> {
+      checkArgs("lots.admin.create({ collectionId, … })", arguments, false)
+      const { collectionId, ...lot } = params
+      return post<Lot>(adminBase(collectionId), lot)
+    }
+
+    /**
+     * List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search
+     * text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
+     *
+     * @example
+     * ```typescript
+     * let page = await lots.admin.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50 })
+     * while (page.nextCursor) {
+     *   page = await lots.admin.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50, cursor: page.nextCursor })
+     * }
+     * ```
+     */
+    export async function list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>> {
+      checkArgs("lots.admin.list({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      return request<ListResult<Lot>>(`${adminBase(collectionId)}${lotsQuery(params)}`)
+    }
+
+    /** Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one. */
+    export async function get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
+      checkArgs("lots.admin.get(lotId, { collectionId, … })", arguments, true)
+      const { collectionId, ...opts } = params
+      const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
+      return request<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}${qs}`)
+    }
+
+    /** Look up a lot by its number (case-insensitive) — used by scan/resolver flows. */
+    export async function getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot> {
+      checkArgs("lots.admin.getByNumber(lotNumber, { collectionId, … })", arguments, true)
+      const { collectionId, ...opts } = params
+      const qs = opts.includeDeleted ? '?includeDeleted=true' : ''
+      return request<Lot>(`${adminBase(collectionId)}/by-number/${encodeURIComponent(lotNumber)}${qs}`)
+    }
+
+    /** Update a lot. Re-resolves members if the selector changed (response then carries `diff`). */
+    export async function update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot> {
+      checkArgs("lots.admin.update(lotId, { collectionId, … })", arguments, true)
+      const { collectionId, ...lot } = params
+      return put<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`, lot)
+    }
+
+    /**
+     * Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from
+     * {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
+     */
+    export async function remove(lotId: string, params: { collectionId: string }): Promise<Deleted> {
+      checkArgs("lots.admin.remove(lotId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return del<Deleted>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}`)
+    }
+
+    /** Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete. */
+    export async function archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }> {
+      checkArgs("lots.admin.archive(lotId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return post<{ success: boolean }>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/archive`, {})
+    }
+
+    /** Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number. */
+    export async function restore(lotId: string, params: { collectionId: string }): Promise<Lot> {
+      checkArgs("lots.admin.restore(lotId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return post<Lot>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/restore`, {})
+    }
+
+    /** Re-resolve members from the current selector; returns the lot + a member diff. */
+    export async function resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse> {
+      checkArgs("lots.admin.resolve({ collectionId, lotId })", arguments, false)
+      const { collectionId, lotId } = params
+      return post<ResolveLotResponse>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/resolve`, {})
+    }
+
+    /**
+     * A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
+     *
+     * @example
+     * ```typescript
+     * let page = await lots.admin.listProducts({ collectionId: 'coll_123', lotId, limit: 50 })
+     * while (page.nextCursor) page = await lots.admin.listProducts({ collectionId: 'coll_123', lotId, limit: 50, cursor: page.nextCursor })
+     * ```
+     */
+    export async function listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>> {
+      checkArgs("lots.admin.listProducts({ collectionId, lotId, … })", arguments, false)
+      const { collectionId, lotId, ...opts } = params
+      return request<ListResult<LotProductSummary>>(`${adminBase(collectionId)}/${encodeURIComponent(lotId)}/products${pageQuery(opts)}`)
+    }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `lots.adminIf(isAdmin).get(…)`. Always admin is `lots.admin.get(…)`; always public is
+   * `lots.get(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof lots
+  export function adminIf(isAdmin: boolean): typeof admin | typeof lots
+  export function adminIf(isAdmin: boolean): typeof admin | typeof lots {
+    return pickAdmin('lots', isAdmin, admin, lots)
   }
 }

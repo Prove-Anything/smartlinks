@@ -367,3 +367,18 @@ export type {
   AuthKitEmailPreview,
   AuthKitSecretLink,
 } from './types/authKit';
+
+// Types that function signatures name. Exported so callers can import them and docs/reference can show them.
+export type { AppSecretOptions } from './api/secrets'
+export type { AppWords, AppWordsOptions, I18nInitOptions } from './i18n'
+export type { CacheOptions } from './cache'
+export type { FreeTimeSlot, FreeTimesOptions, TimeInterval } from './utils/freeTimes'
+export type { FunctionCallOptions, FunctionCallResult, FunctionListEntry, FunctionListResponse, FunctionSiteUrlOptions } from './api/functions'
+export type { HeadlessValidation, ValidateOptions } from './headless'
+export type { SaveConditionRequest, SavedCondition } from './api/conditions'
+export type { SeoHead } from './seo'
+export type { SiteContext, HeaderSource } from './site'
+export type { VersionCondition } from './utils/conditions'
+export type { ContentHandler } from './api/aiGuide'
+export type { Logger } from './http'
+export type { ReactLike } from './adminCardsView'

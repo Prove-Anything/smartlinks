@@ -72,39 +72,6 @@ export namespace conditions {
   }
 
   /**
-   * Save a new condition (admin).
-   *
-   * @example
-   * ```typescript
-   * const c = await conditions.create({
-   *   collectionId: 'coll_123',
-   *   title: 'UK only',
-   *   type: 'and',
-   *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
-   * })
-   * ```
-   */
-  export async function create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition> {
-    checkArgs("conditions.create({ collectionId, … })", arguments, false)
-    const { collectionId, ...data } = params
-    return post<SavedCondition>(adm(collectionId), data)
-  }
-
-  /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
-  export async function update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition> {
-    checkArgs("conditions.update(conditionId, { collectionId, … })", arguments, true)
-    const { collectionId, ...data } = params
-    return put<SavedCondition>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data)
-  }
-
-  /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
-  export async function remove(conditionId: string, params: { collectionId: string }): Promise<Deleted> {
-    checkArgs("conditions.remove(conditionId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return del<Deleted>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
-  }
-
-  /**
    * The same calls through the admin route: the business's own view and actions (Studio, an app's
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
    */
@@ -122,7 +89,40 @@ export namespace conditions {
     const { collectionId } = params
       return _get(true, collectionId, conditionId)
     }
-  }
+
+    /**
+     * Save a new condition (admin).
+     *
+     * @example
+     * ```typescript
+     * const c = await conditions.admin.create({
+     *   collectionId: 'coll_123',
+     *   title: 'UK only',
+     *   type: 'and',
+     *   conditions: [{ type: 'country', countries: ['GB'], contains: true }],
+     * })
+     * ```
+     */
+    export async function create(params: { collectionId: string } & SaveConditionRequest): Promise<SavedCondition> {
+      checkArgs("conditions.admin.create({ collectionId, … })", arguments, false)
+      const { collectionId, ...data } = params
+      return post<SavedCondition>(adm(collectionId), data)
+    }
+
+    /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
+    export async function update(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>): Promise<SavedCondition> {
+      checkArgs("conditions.admin.update(conditionId, { collectionId, … })", arguments, true)
+      const { collectionId, ...data } = params
+      return put<SavedCondition>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`, data)
+    }
+
+    /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
+    export async function remove(conditionId: string, params: { collectionId: string }): Promise<Deleted> {
+      checkArgs("conditions.admin.remove(conditionId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return del<Deleted>(`${adm(collectionId)}/${encodeURIComponent(conditionId)}`)
+    }
+    }
 
   /**
    * The admin functions or the public ones, by the `isAdmin` the host passed in:

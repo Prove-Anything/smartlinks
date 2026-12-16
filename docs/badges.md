@@ -34,9 +34,9 @@ Check it in an admin screen with `appConfiguration.resolveEnabled(cfg, 'workforc
 
 | Piece | What it is | Calls |
 |---|---|---|
-| **Paired device** | A shared device the business trusts, with its own session. Tied to a place, in user groups that say what may be done on it | `devices.create`, `devices.pair`, `devices.unpair`, `devices.renewCode`, `devices.list` |
-| **Badge** | A person's NFC chip, card, printed QR code or staff number | `badges.issue`, `badges.revoke`, `badges.list`, `badges.get` |
-| **Person who only steps in** | Staff with a badge but no password: they can't sign in anywhere | `badges.operatives.create`, `.disable`, `.enable` |
+| **Paired device** | A shared device the business trusts, with its own session. Tied to a place, in user groups that say what may be done on it | `devices.admin.create`, `devices.pair`, `devices.admin.unpair`, `devices.admin.renewCode`, `devices.admin.list` |
+| **Badge** | A person's NFC chip, card, printed QR code or staff number | `badges.admin.issue`, `badges.admin.revoke`, `badges.admin.list`, `badges.admin.get` |
+| **Person who only steps in** | Staff with a badge but no password: they can't sign in anywhere | `badges.operatives.admin.create`, `.disable`, `.enable` |
 | **Step-in** | A short-lived token for one person on one device. Never a sign-in | `badges.stepIn`, `badges.challenge`, `badges.stepOut` |
 
 ## Five levels of how sure
@@ -57,15 +57,15 @@ Every step-in is recorded, with the level, so reports can tell vouched from prov
 
 ```ts
 // A device for the kitchen, allowed to host step-ins
-const { device, code } = await devices.create({ collectionId, name: 'Kitchen tablet', userGroups: ['floor-devices'] })
+const { device, code } = await devices.admin.create({ collectionId, name: 'Kitchen tablet', userGroups: ['floor-devices'] })
 // code: six digits, ten minutes, works once. On the tablet:
 const paired = await devices.pair({ collectionId, code })
 setBearerToken(paired.token)            // the tablet's own session from now on
 
 // Someone who only steps in, and their badge
-const jane = await badges.operatives.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['kitchen'] })
-const { code: qr } = await badges.issue({ collectionId, userId: jane.userId, kind: 'qr' })   // print qr; shown this once
-await badges.issue({ collectionId, userId: jane.userId, kind: 'nfc', chipUid, key })          // an NTAG 424 card
+const jane = await badges.operatives.admin.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['kitchen'] })
+const { code: qr } = await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' })   // print qr; shown this once
+await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'nfc', chipUid, key })          // an NTAG 424 card
 ```
 
 The site's step-in settings live on its AuthKit (`stepIn`): which user groups' logins may host

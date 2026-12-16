@@ -1,5 +1,6 @@
 // src/api/attestations.ts
 import { checkArgs } from "../args"
+import { pickAdmin } from "../adminIf"
 import { request, post } from "../http"
 import { listQuery } from "../list"
 import type {
@@ -60,257 +61,6 @@ const buildAttestationQuery = (params: Record<string, any>): string => listQuery
 export namespace attestations {
 
   // ==========================================================================
-  // Admin — write
-  // ==========================================================================
-
-  /**
-   * Create a single attestation (admin).
-   *
-   * @param collectionId - Collection context
-   * @param data - Attestation payload; `subjectType`, `subjectId`, and
-   *   `attestationType` are required
-   * @returns The newly created `Attestation` record
-   *
-   * @example
-   * ```typescript
-   * const a = await attestations.create({
-   *   collectionId: 'coll_123',
-   *   subjectType:     'container',
-   *   subjectId:       'uuid-of-cask',
-   *   attestationType: 'temperature',
-   *   recordedAt:      '2025-04-15T14:30:00Z',
-   *   value:           { celsius: 12.4 },
-   *   ownerData:       { sensorId: 'TEMP-7' },
-   *   unit:            '°C',
-   *   visibility:      'public',
-   * })
-   * ```
-   */
-  export async function create(params: { collectionId: string } & CreateAttestationInput
-  ): Promise<Attestation> {
-    checkArgs("attestations.create({ collectionId, … })", arguments, false)
-    const { collectionId, ...data } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
-    return post<Attestation>(path, data)
-  }
-
-  /**
-   * Batch-create attestations (admin).
-   *
-   * Sends an array of `CreateAttestationInput` objects in a single request.
-   * The server processes them atomically and returns the created records.
-   *
-   * @param collectionId - Collection context
-   * @param items - Array of attestation payloads (1–1000 items recommended)
-   * @returns Array of created `Attestation` records, in the same order
-   *
-   * @example
-   * ```typescript
-   * const records = await attestations.createBatch({
-   *   collectionId: 'coll_123',
-   *   items: [
-   *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
-   *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
-   *   ],
-   * })
-   * ```
-   */
-  export async function createBatch(params: { collectionId: string; items: CreateAttestationInput[] }
-  ): Promise<Attestation[]> {
-    checkArgs("attestations.createBatch({ collectionId, items })", arguments, false)
-    const { collectionId, items } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
-    return post<Attestation[]>(path, items)
-  }
-
-  // ==========================================================================
-  // Admin — read
-  // ==========================================================================
-
-  /**
-   * List attestations for a subject (admin).
-   *
-   * Returns all three data zones. Supports filtering by type and by when it was recorded
-   * (`recordedAt: { gte, lte }`).
-   *
-   * @param collectionId - Collection context
-   * @param params - Query parameters; `subjectType` and `subjectId` are required. Page with
-   *   `limit` and `cursor`
-   * @returns `{ items: Attestation[], nextCursor }` — `nextCursor` is `null` on the last page
-   *
-   * @example
-   * ```typescript
-   * const filters = {
-   *   subjectType: 'container',
-   *   subjectId:   'uuid-of-cask',
-   *   attestationType: 'temperature',
-   *   recordedAt:  { gte: '2025-01-01T00:00:00Z' },
-   * } as const
-   * let page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50 })
-   * const records = page.items
-   * // next page: pass the cursor back with the same filters
-   * if (page.nextCursor) page = await attestations.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
-   * ```
-   */
-  export async function list(named: { collectionId: string } & ListAttestationsParams
-  ): Promise<ListAttestationsResponse> {
-    checkArgs("attestations.list({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = listQuery(params)
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
-    return request<ListAttestationsResponse>(path)
-  }
-
-  /**
-   * Time-series summary of attestations (admin).
-   *
-   * Aggregates attestation counts (and optionally a numeric `value` field) into
-   * time buckets.  Useful for charting trends.
-   *
-   * @param collectionId - Collection context
-   * @param params - Query parameters; `subjectType`, `subjectId`, and
-   *   `attestationType` are required
-   * @returns `{ summary: AttestationSummaryBucket[] }`
-   *
-   * @example
-   * ```typescript
-   * const { summary } = await attestations.summary({
-   *   collectionId: 'coll_123',
-   *   subjectType:     'container',
-   *   subjectId:       'uuid-of-cask',
-   *   attestationType: 'temperature',
-   *   valueField:      'celsius',
-   *   groupBy:         'day',
-   *   recordedAt:      { gte: '2025-01-01T00:00:00Z' },
-   * })
-   * ```
-   */
-  export async function summary(named: { collectionId: string } & AttestationSummaryParams
-  ): Promise<AttestationSummaryResponse> {
-    checkArgs("attestations.summary({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = buildAttestationQuery(params)
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
-    return request<AttestationSummaryResponse>(path)
-  }
-
-  /**
-   * Latest snapshot — one record per `attestationType` (admin).
-   *
-   * Returns the most-recent attestation for each type recorded against this
-   * subject.  Ideal for dashboards that show the current state of a container.
-   *
-   * @param collectionId - Collection context
-   * @param params - Query parameters; `subjectType` and `subjectId` are required
-   * @returns `{ latest: LatestAttestation[] }`
-   *
-   * @example
-   * ```typescript
-   * const { latest } = await attestations.latest({
-   *   collectionId: 'coll_123',
-   *   subjectType: 'container',
-   *   subjectId:   'uuid-of-fridge',
-   * })
-   * // latest[0].attestationType === 'temperature'
-   * // latest[0].latest.value === { celsius: 4.1 }
-   * ```
-   */
-  export async function latest(named: { collectionId: string } & AttestationLatestParams
-  ): Promise<AttestationLatestResponse> {
-    checkArgs("attestations.latest({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = buildAttestationQuery(params)
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
-    return request<AttestationLatestResponse>(path)
-  }
-
-  /**
-   * Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin).
-   *
-   * Re-computes each `contentHash` and confirms it matches the stored value
-   * and correctly references the previous record's hash.  A `valid: false`
-   * result with `failedAt` indicates the first broken link.
-   *
-   * @param collectionId - Collection context
-   * @param params - Query parameters; all three fields are required
-   * @returns `ChainVerifyResult`
-   *
-   * @example
-   * ```typescript
-   * const result = await attestations.verify({
-   *   collectionId: 'coll_123',
-   *   subjectType:     'container',
-   *   subjectId:       'uuid-of-cask',
-   *   attestationType: 'temperature',
-   * })
-   * if (!result.valid) {
-   *   console.warn('Chain broken at', result.failedAt)
-   * }
-   * ```
-   */
-  export async function verify(named: { collectionId: string } & AttestationVerifyParams
-  ): Promise<ChainVerifyResult> {
-    checkArgs("attestations.verify({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = buildAttestationQuery(params)
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/verify${qs}`
-    return request<ChainVerifyResult>(path)
-  }
-
-  /**
-   * Tree time-series summary — aggregates across an entire container subtree (admin).
-   *
-   * Performs a BFS traversal of the container hierarchy rooted at `subjectId`,
-   * collects all descendant container IDs (and optionally their items), then
-   * aggregates attestations across all of them.
-   *
-   * @param collectionId - Collection context
-   * @param params - `subjectId` and `attestationType` are required;
-   *   `subjectType` is implicitly `'container'`
-   * @returns `{ summary: AttestationSummaryBucket[], subjectCount: number }`
-   *
-   * @example
-   * ```typescript
-   * const { summary, subjectCount } = await attestations.treeSummary({
-   *   collectionId: 'coll_123',
-   *   subjectId:       'root-warehouse-uuid',
-   *   attestationType: 'temperature',
-   *   valueField:      'celsius',
-   *   groupBy:         'hour',
-   *   includeItems:    true,
-   * })
-   * console.log(`Aggregated over ${subjectCount} subjects`)
-   * ```
-   */
-  export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
-  ): Promise<AttestationTreeSummaryResponse> {
-    checkArgs("attestations.treeSummary({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = buildAttestationQuery({ subjectType: 'container', ...params })
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
-    return request<AttestationTreeSummaryResponse>(path)
-  }
-
-  /**
-   * Tree latest snapshot — most-recent record per type across a container subtree (admin).
-   *
-   * Same BFS traversal as `treeSummary`, but returns the most-recent record
-   * per `attestationType` aggregated across the entire subtree.
-   *
-   * @param collectionId - Collection context
-   * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
-   * @returns `{ latest: LatestAttestation[], subjectCount: number }`
-   */
-  export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
-  ): Promise<AttestationTreeLatestResponse> {
-    checkArgs("attestations.treeLatest({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const qs = buildAttestationQuery({ subjectType: 'container', ...params })
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
-    return request<AttestationTreeLatestResponse>(path)
-  }
-
-  // ==========================================================================
   // Public — read-only
   // ==========================================================================
 
@@ -331,7 +81,7 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { items: records, nextCursor, audience } = await attestations.publicList({
+   * const { items: records, nextCursor, audience } = await attestations.list({
    *   collectionId: 'coll_123',
    *   subjectType: 'proof',
    *   subjectId:   'proof-uuid',
@@ -340,9 +90,9 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function publicList(named: { collectionId: string } & ListAttestationsParams
+  export async function list(named: { collectionId: string } & ListAttestationsParams
   ): Promise<PublicListAttestationsResponse> {
-    checkArgs("attestations.publicList({ collectionId, … })", arguments, false)
+    checkArgs("attestations.list({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
@@ -366,7 +116,7 @@ export namespace attestations {
    * POST /public/collection/:collectionId/attestations
    * ```ts
    * // Owner:
-   * await attestations.publicCreate({
+   * await attestations.create({
    *   collectionId: 'coll_123',
    *   subjectType: 'proof', subjectId: 'proof_1',
    *   attestationType: 'condition-report',
@@ -374,7 +124,7 @@ export namespace attestations {
    * })
    * // Contributor on a shared link:
    * setGrantToken(shareToken)
-   * await attestations.publicCreate({
+   * await attestations.create({
    *   collectionId: 'coll_123',
    *   subjectType: 'proof', subjectId: 'proof_1',
    *   attestationType: 'photo', value: { url }, visibility: 'public',
@@ -382,9 +132,9 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function publicCreate(params: { collectionId: string } & OwnerAttestationInput
+  export async function create(params: { collectionId: string } & OwnerAttestationInput
   ): Promise<CreateOwnerAttestationResponse> {
-    checkArgs("attestations.publicCreate({ collectionId, … })", arguments, false)
+    checkArgs("attestations.create({ collectionId, … })", arguments, false)
     const { collectionId, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations`
     return post<CreateOwnerAttestationResponse>(path, data)
@@ -419,9 +169,9 @@ export namespace attestations {
    *   `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public' }`
    */
-  export async function publicSummary(named: { collectionId: string } & AttestationSummaryParams
+  export async function summary(named: { collectionId: string } & AttestationSummaryParams
   ): Promise<PublicAttestationSummaryResponse> {
-    checkArgs("attestations.publicSummary({ collectionId, … })", arguments, false)
+    checkArgs("attestations.summary({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
@@ -437,9 +187,9 @@ export namespace attestations {
    * @param params - `subjectType` and `subjectId` are required
    * @returns `{ latest: LatestAttestation[], audience: AttestationAudience }`
    */
-  export async function publicLatest(named: { collectionId: string } & AttestationLatestParams
+  export async function latest(named: { collectionId: string } & AttestationLatestParams
   ): Promise<PublicAttestationLatestResponse> {
-    checkArgs("attestations.publicLatest({ collectionId, … })", arguments, false)
+    checkArgs("attestations.latest({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
@@ -456,9 +206,9 @@ export namespace attestations {
    * @param params - `subjectId` and `attestationType` are required
    * @returns `{ summary: AttestationSummaryBucket[], audience: 'public', subjectCount: number }`
    */
-  export async function publicTreeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
+  export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
   ): Promise<PublicAttestationTreeSummaryResponse> {
-    checkArgs("attestations.publicTreeSummary({ collectionId, … })", arguments, false)
+    checkArgs("attestations.treeSummary({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
@@ -472,9 +222,9 @@ export namespace attestations {
    * @param params - `subjectId` is required
    * @returns `{ latest: LatestAttestation[], audience: 'public', subjectCount: number }`
    */
-  export async function publicTreeLatest(named: { collectionId: string } & AttestationTreeLatestParams
+  export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
   ): Promise<PublicAttestationTreeLatestResponse> {
-    checkArgs("attestations.publicTreeLatest({ collectionId, … })", arguments, false)
+    checkArgs("attestations.treeLatest({ collectionId, … })", arguments, false)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ subjectType: 'container', ...params })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
@@ -498,7 +248,7 @@ export namespace attestations {
    *
    * @example
    * ```typescript
-   * const { items: records, nextCursor } = await attestations.publicContainerList({
+   * const { items: records, nextCursor } = await attestations.containerList({
    *   collectionId: 'coll_123',
    *   containerId,
    *   attestationType: 'temperature',
@@ -507,9 +257,9 @@ export namespace attestations {
    * })
    * ```
    */
-  export async function publicContainerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)
+  export async function containerList(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)
   ): Promise<PublicListAttestationsResponse> {
-    checkArgs("attestations.publicContainerList({ collectionId, containerId, … })", arguments, false)
+    checkArgs("attestations.containerList({ collectionId, containerId, … })", arguments, false)
     const { collectionId, containerId, ...params } = named
     const qs = listQuery(params)
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations${qs}`
@@ -523,9 +273,9 @@ export namespace attestations {
    * @param containerId - Container UUID
    * @param params - `attestationType` is required
    */
-  export async function publicContainerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)
+  export async function containerSummary(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)
   ): Promise<PublicAttestationSummaryResponse> {
-    checkArgs("attestations.publicContainerSummary(containerId, { collectionId, … })", arguments, true)
+    checkArgs("attestations.containerSummary(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/summary${qs}`
@@ -538,9 +288,9 @@ export namespace attestations {
    * @param collectionId - Collection context
    * @param containerId - Container UUID
    */
-  export async function publicContainerLatest(containerId: string, params: { collectionId: string }
+  export async function containerLatest(containerId: string, params: { collectionId: string }
   ): Promise<PublicAttestationLatestResponse> {
-    checkArgs("attestations.publicContainerLatest(containerId, { collectionId })", arguments, true)
+    checkArgs("attestations.containerLatest(containerId, { collectionId })", arguments, true)
     const { collectionId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/latest`
     return request<PublicAttestationLatestResponse>(path)
@@ -553,9 +303,9 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - `attestationType` is required
    */
-  export async function publicContainerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>
+  export async function containerTreeSummary(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>
   ): Promise<PublicAttestationTreeSummaryResponse> {
-    checkArgs("attestations.publicContainerTreeSummary(containerId, { collectionId, … })", arguments, true)
+    checkArgs("attestations.containerTreeSummary(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-summary${qs}`
@@ -569,12 +319,281 @@ export namespace attestations {
    * @param containerId - Root container UUID
    * @param params - Optional `includeItems` flag
    */
-  export async function publicContainerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>
+  export async function containerTreeLatest(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>
   ): Promise<PublicAttestationTreeLatestResponse> {
-    checkArgs("attestations.publicContainerTreeLatest(containerId, { collectionId, … })", arguments, true)
+    checkArgs("attestations.containerTreeLatest(containerId, { collectionId, … })", arguments, true)
     const { collectionId, ...params } = named
     const qs = buildAttestationQuery({ ...(params ?? {}) })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/containers/${encodeURIComponent(containerId)}/attestations/tree-latest${qs}`
     return request<PublicAttestationTreeLatestResponse>(path)
+  }
+
+  /**
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
+   */
+  export namespace admin {
+    // ==========================================================================
+    // Admin — write
+    // ==========================================================================
+
+    /**
+     * Create a single attestation (admin).
+     *
+     * @param collectionId - Collection context
+     * @param data - Attestation payload; `subjectType`, `subjectId`, and
+     *   `attestationType` are required
+     * @returns The newly created `Attestation` record
+     *
+     * @example
+     * ```typescript
+     * const a = await attestations.admin.create({
+     *   collectionId: 'coll_123',
+     *   subjectType:     'container',
+     *   subjectId:       'uuid-of-cask',
+     *   attestationType: 'temperature',
+     *   recordedAt:      '2025-04-15T14:30:00Z',
+     *   value:           { celsius: 12.4 },
+     *   ownerData:       { sensorId: 'TEMP-7' },
+     *   unit:            '°C',
+     *   visibility:      'public',
+     * })
+     * ```
+     */
+    export async function create(params: { collectionId: string } & CreateAttestationInput
+    ): Promise<Attestation> {
+      checkArgs("attestations.admin.create({ collectionId, … })", arguments, false)
+      const { collectionId, ...data } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
+      return post<Attestation>(path, data)
+    }
+
+    /**
+     * Batch-create attestations (admin).
+     *
+     * Sends an array of `CreateAttestationInput` objects in a single request.
+     * The server processes them atomically and returns the created records.
+     *
+     * @param collectionId - Collection context
+     * @param items - Array of attestation payloads (1–1000 items recommended)
+     * @returns Array of created `Attestation` records, in the same order
+     *
+     * @example
+     * ```typescript
+     * const records = await attestations.admin.createBatch({
+     *   collectionId: 'coll_123',
+     *   items: [
+     *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } },
+     *     { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } },
+     *   ],
+     * })
+     * ```
+     */
+    export async function createBatch(params: { collectionId: string; items: CreateAttestationInput[] }
+    ): Promise<Attestation[]> {
+      checkArgs("attestations.admin.createBatch({ collectionId, items })", arguments, false)
+      const { collectionId, items } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations`
+      return post<Attestation[]>(path, items)
+    }
+
+    // ==========================================================================
+    // Admin — read
+    // ==========================================================================
+
+    /**
+     * List attestations for a subject (admin).
+     *
+     * Returns all three data zones. Supports filtering by type and by when it was recorded
+     * (`recordedAt: { gte, lte }`).
+     *
+     * @param collectionId - Collection context
+     * @param params - Query parameters; `subjectType` and `subjectId` are required. Page with
+     *   `limit` and `cursor`
+     * @returns `{ items: Attestation[], nextCursor }` — `nextCursor` is `null` on the last page
+     *
+     * @example
+     * ```typescript
+     * const filters = {
+     *   subjectType: 'container',
+     *   subjectId:   'uuid-of-cask',
+     *   attestationType: 'temperature',
+     *   recordedAt:  { gte: '2025-01-01T00:00:00Z' },
+     * } as const
+     * let page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50 })
+     * const records = page.items
+     * // next page: pass the cursor back with the same filters
+     * if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor })
+     * ```
+     */
+    export async function list(named: { collectionId: string } & ListAttestationsParams
+    ): Promise<ListAttestationsResponse> {
+      checkArgs("attestations.admin.list({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = listQuery(params)
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations${qs}`
+      return request<ListAttestationsResponse>(path)
+    }
+
+    /**
+     * Time-series summary of attestations (admin).
+     *
+     * Aggregates attestation counts (and optionally a numeric `value` field) into
+     * time buckets.  Useful for charting trends.
+     *
+     * @param collectionId - Collection context
+     * @param params - Query parameters; `subjectType`, `subjectId`, and
+     *   `attestationType` are required
+     * @returns `{ summary: AttestationSummaryBucket[] }`
+     *
+     * @example
+     * ```typescript
+     * const { summary } = await attestations.admin.summary({
+     *   collectionId: 'coll_123',
+     *   subjectType:     'container',
+     *   subjectId:       'uuid-of-cask',
+     *   attestationType: 'temperature',
+     *   valueField:      'celsius',
+     *   groupBy:         'day',
+     *   recordedAt:      { gte: '2025-01-01T00:00:00Z' },
+     * })
+     * ```
+     */
+    export async function summary(named: { collectionId: string } & AttestationSummaryParams
+    ): Promise<AttestationSummaryResponse> {
+      checkArgs("attestations.admin.summary({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = buildAttestationQuery(params)
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/summary${qs}`
+      return request<AttestationSummaryResponse>(path)
+    }
+
+    /**
+     * Latest snapshot — one record per `attestationType` (admin).
+     *
+     * Returns the most-recent attestation for each type recorded against this
+     * subject.  Ideal for dashboards that show the current state of a container.
+     *
+     * @param collectionId - Collection context
+     * @param params - Query parameters; `subjectType` and `subjectId` are required
+     * @returns `{ latest: LatestAttestation[] }`
+     *
+     * @example
+     * ```typescript
+     * const { latest } = await attestations.admin.latest({
+     *   collectionId: 'coll_123',
+     *   subjectType: 'container',
+     *   subjectId:   'uuid-of-fridge',
+     * })
+     * // latest[0].attestationType === 'temperature'
+     * // latest[0].latest.value === { celsius: 4.1 }
+     * ```
+     */
+    export async function latest(named: { collectionId: string } & AttestationLatestParams
+    ): Promise<AttestationLatestResponse> {
+      checkArgs("attestations.admin.latest({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = buildAttestationQuery(params)
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/latest${qs}`
+      return request<AttestationLatestResponse>(path)
+    }
+
+    /**
+     * Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin).
+     *
+     * Re-computes each `contentHash` and confirms it matches the stored value
+     * and correctly references the previous record's hash.  A `valid: false`
+     * result with `failedAt` indicates the first broken link.
+     *
+     * @param collectionId - Collection context
+     * @param params - Query parameters; all three fields are required
+     * @returns `ChainVerifyResult`
+     *
+     * @example
+     * ```typescript
+     * const result = await attestations.admin.verify({
+     *   collectionId: 'coll_123',
+     *   subjectType:     'container',
+     *   subjectId:       'uuid-of-cask',
+     *   attestationType: 'temperature',
+     * })
+     * if (!result.valid) {
+     *   console.warn('Chain broken at', result.failedAt)
+     * }
+     * ```
+     */
+    export async function verify(named: { collectionId: string } & AttestationVerifyParams
+    ): Promise<ChainVerifyResult> {
+      checkArgs("attestations.admin.verify({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = buildAttestationQuery(params)
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/verify${qs}`
+      return request<ChainVerifyResult>(path)
+    }
+
+    /**
+     * Tree time-series summary — aggregates across an entire container subtree (admin).
+     *
+     * Performs a BFS traversal of the container hierarchy rooted at `subjectId`,
+     * collects all descendant container IDs (and optionally their items), then
+     * aggregates attestations across all of them.
+     *
+     * @param collectionId - Collection context
+     * @param params - `subjectId` and `attestationType` are required;
+     *   `subjectType` is implicitly `'container'`
+     * @returns `{ summary: AttestationSummaryBucket[], subjectCount: number }`
+     *
+     * @example
+     * ```typescript
+     * const { summary, subjectCount } = await attestations.admin.treeSummary({
+     *   collectionId: 'coll_123',
+     *   subjectId:       'root-warehouse-uuid',
+     *   attestationType: 'temperature',
+     *   valueField:      'celsius',
+     *   groupBy:         'hour',
+     *   includeItems:    true,
+     * })
+     * console.log(`Aggregated over ${subjectCount} subjects`)
+     * ```
+     */
+    export async function treeSummary(named: { collectionId: string } & AttestationTreeSummaryParams
+    ): Promise<AttestationTreeSummaryResponse> {
+      checkArgs("attestations.admin.treeSummary({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = buildAttestationQuery({ subjectType: 'container', ...params })
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-summary${qs}`
+      return request<AttestationTreeSummaryResponse>(path)
+    }
+
+    /**
+     * Tree latest snapshot — most-recent record per type across a container subtree (admin).
+     *
+     * Same BFS traversal as `treeSummary`, but returns the most-recent record
+     * per `attestationType` aggregated across the entire subtree.
+     *
+     * @param collectionId - Collection context
+     * @param params - `subjectId` is required; `subjectType` is implicitly `'container'`
+     * @returns `{ latest: LatestAttestation[], subjectCount: number }`
+     */
+    export async function treeLatest(named: { collectionId: string } & AttestationTreeLatestParams
+    ): Promise<AttestationTreeLatestResponse> {
+      checkArgs("attestations.admin.treeLatest({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const qs = buildAttestationQuery({ subjectType: 'container', ...params })
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/attestations/tree-latest${qs}`
+      return request<AttestationTreeLatestResponse>(path)
+    }
+  }
+
+  /**
+   * The admin functions or the public ones, by the `isAdmin` the host passed in:
+   * `attestations.adminIf(isAdmin).list(…)`. Always admin is `attestations.admin.list(…)`; always public is
+   * `attestations.list(…)`. Only functions both have can be called through it. It makes no request.
+   */
+  export function adminIf(isAdmin: true): typeof admin
+  export function adminIf(isAdmin: false): typeof attestations
+  export function adminIf(isAdmin: boolean): typeof admin | typeof attestations
+  export function adminIf(isAdmin: boolean): typeof admin | typeof attestations {
+    return pickAdmin('attestations', isAdmin, admin, attestations)
   }
 }

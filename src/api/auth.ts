@@ -105,6 +105,10 @@ function clearCachedLocationInternal(storageKey: string): void {
   location: Record<string, any>
 }
 */
+/**
+ * Platform sign-in for the people who run a collection, and the tokens the SDK carries. A business's own
+ * customers sign in with `authKit`.
+ */
 export namespace auth {
   /**
    * Login with email and password.
@@ -145,17 +149,6 @@ export namespace auth {
     return result
   }
 
-  /**
-   * Requests an admin JWT for the current user and a specific collection
-   * Returns JWT if valid.
-   */
-  export async function requestAdminJWT(params: { collectionId: string }): Promise<string> {
-    checkArgs("auth.requestAdminJWT({ collectionId })", arguments, false)
-    const { collectionId } = params
-    // Use the provided token, or the one from getApiHeaders
-    return post<string>("/admin/auth/requestJWT", {collectionId})
-  }
-
 
   /**
    * Requests a JWT for the current user and a specific collection/product/proof
@@ -180,22 +173,6 @@ export namespace auth {
       invalidateCache()
     }
     return res
-  }
-
-
-  /**
-   * Admin: Get a user bearer token (impersonation/automation).
-   * POST /admin/auth/userToken
-   * All fields are optional; at least one identifier should be provided.
-   */
-  export async function getUserToken(opts?: {
-    email?: string
-    collectionId?: string
-    userId?: string
-    expiry?: string
-  }): Promise<{ bearerToken: string }> {
-    const body = opts ?? {}
-    return post<{ bearerToken: string }>("/admin/auth/getUserToken", body)
   }
 
   /**
@@ -264,5 +241,38 @@ export namespace auth {
       )
     }
     return request<AccountInfoResponse>("/public/auth/account")
+  }
+
+  /**
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
+   */
+  export namespace admin {
+    /**
+     * Requests an admin JWT for the current user and a specific collection
+     * Returns JWT if valid.
+     */
+    export async function requestAdminJWT(params: { collectionId: string }): Promise<string> {
+      checkArgs("auth.admin.requestAdminJWT({ collectionId })", arguments, false)
+      const { collectionId } = params
+      // Use the provided token, or the one from getApiHeaders
+      return post<string>("/admin/auth/requestJWT", {collectionId})
+    }
+
+
+    /**
+     * Admin: Get a user bearer token (impersonation/automation).
+     * POST /admin/auth/userToken
+     * All fields are optional; at least one identifier should be provided.
+     */
+    export async function getUserToken(opts?: {
+      email?: string
+      collectionId?: string
+      userId?: string
+      expiry?: string
+    }): Promise<{ bearerToken: string }> {
+      const body = opts ?? {}
+      return post<{ bearerToken: string }>("/admin/auth/getUserToken", body)
+    }
   }
 }

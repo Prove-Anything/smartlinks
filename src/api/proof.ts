@@ -14,50 +14,11 @@ import type { StandardQuery, QueryResult, QueryDescription } from "../types/quer
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
 
+/**
+ * A proof is one owned item of a product: a single bottle, ticket or bike. Read, list, create, claim and
+ * transfer them.
+ */
 export namespace proofs {
-  /**
-   * The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs
-   * in one call, and follow a proof to its `product` and its `owner` (the owner's contact).
-   * POST /admin/collection/:collectionId/proof/query
-   *
-   * Fields: id, productId, userId (the owner's login id), batchId, variantId, lotId, status, claimable,
-   * createdAt, updatedAt. A proof's own values are not returned by this call.
-   *
-   * ```typescript
-   * // How many people own each product
-   * await proofs.query({
-   *   collectionId,
-   *   where: { userId: { isNull: false } },
-   *   groupBy: ['productId'],
-   *   aggregates: { owners: { countDistinct: 'userId' } },
-   * })
-   * // The most recent owner of a product, with their name
-   * await proofs.query({
-   *   collectionId,
-   *   where: { productId: 'toaster', userId: { isNull: false } },
-   *   orderBy: [{ createdAt: 'desc' }], limit: 1,
-   *   expand: { owner: ['firstName', 'lastName', 'email'] },
-   * })
-   * ```
-   */
-  export async function query(params: { collectionId: string } & StandardQuery
-  ): Promise<QueryResult> {
-    checkArgs("proofs.query({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
-    return post<QueryResult>(path, body)
-  }
-
-  /**
-   * What a proofs query can use: its fields, what each can filter, sort, group or total, and its links.
-   * GET /admin/collection/:collectionId/proof/query
-   */
-  export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
-    checkArgs("proofs.queryFields({ collectionId })", arguments, false)
-    const { collectionId } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
-    return request<QueryDescription>(path)
-  }
   /**
    * Retrieves a single Proof by Collection ID, Product ID, and Proof ID.
    * Both public and admin endpoints now include productId in the path.
@@ -97,59 +58,6 @@ export namespace proofs {
     const qp = listQuery({ limit: options.limit, cursor: options.cursor, expand: options.expand })
     const path = `/public/collection/${encodeURIComponent(collectionId)}/proof${qp}`
     return request<ListResult<Proof>>(path)
-  }
-
-  // -------------------- Admin functions (legacy parity) --------------------
-
-  /**
-   * Create a proof for a product (admin only).
-   * POST /admin/collection/:collectionId/product/:productId/proof
-   *
-   * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
-   * ```ts
-   * proofs.create({
-   *   collectionId,
-   *   productId,
-   *   proof: {
-   *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
-   *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
-   *     admin:  { costPrice: 4.20 }, // admin-only
-   *   },
-   *   claimable: true,
-   * })
-   * ```
-   * Note: a top-level `data`/`admin` on the request body is legacy — top-level
-   * `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
-   */
-  export async function create(params: { collectionId: string; productId: string } & ProofCreateRequest
-  ): Promise<AdminProof> {
-    checkArgs("proofs.create({ collectionId, productId, … })", arguments, false)
-    const { collectionId, productId, ...request } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof`
-    return post<AdminProof>(path, request)
-  }
-
-  /**
-   * Update a proof for a product (admin only).
-   * PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
-   *
-   * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
-   * ```ts
-   * proofs.update(proofId, {
-   *   collectionId,
-   *   productId,
-   *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
-   *   values: { colour: 'blue' },   // → proof.values
-   * })
-   * ```
-   * Object zones deep-merge, so you can change one field without wiping the rest.
-   */
-  export async function update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest
-  ): Promise<AdminProof> {
-    checkArgs("proofs.update(proofId, { collectionId, productId, … })", arguments, true)
-    const { collectionId, productId, ...values } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
-    return put<AdminProof>(path, values)
   }
 
   /**
@@ -217,143 +125,6 @@ export namespace proofs {
     const { collectionId, productId, ...values } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/claim`
     return put<Proof>(path, values || {})
-  }  
-
-  /**
-   * Delete a proof for a product (admin only).
-   * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
-   */
-  export async function remove(proofId: string, params: { collectionId: string; productId: string }
-  ): Promise<Deleted> {
-    checkArgs("proofs.remove(proofId, { collectionId, productId })", arguments, true)
-    const { collectionId, productId } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
-    return del<Deleted>(path)
-  }
-
-  /**
-   * Get proofs for a user in a collection (admin only), a page at a time.
-   * GET /admin/collection/:collectionId/proof/findByUser/:userId
-   *
-   * @param options - `limit` (default 50) and `cursor`
-   *
-   * @example
-   * ```typescript
-   * let page = await proofs.listByUser({ collectionId, userId, limit: 50 })
-   * while (page.nextCursor) page = await proofs.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor })
-   * ```
-   */
-  export async function listByUser(params: { collectionId: string; userId: string } & ListOptions
-  ): Promise<ListResult<AdminProof>> {
-    checkArgs("proofs.listByUser({ collectionId, userId, … })", arguments, false)
-    const { collectionId, userId, ...options } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AdminProof>>(path)
-  }
-
-  /**
-   * Get proofs for a product (admin only), a page at a time.
-   * GET /admin/collection/:collectionId/product/:productId/proof
-   *
-   * @param options - `limit` (default 50) and `cursor`
-   *
-   * @example
-   * ```typescript
-   * let page = await proofs.listByProduct({ collectionId, productId, limit: 50 })
-   * while (page.nextCursor) page = await proofs.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor })
-   * ```
-   */
-  export async function listByProduct(params: { collectionId: string; productId: string } & ListOptions
-  ): Promise<ListResult<AdminProof>> {
-    checkArgs("proofs.listByProduct({ collectionId, productId, … })", arguments, false)
-    const { collectionId, productId, ...options } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AdminProof>>(path)
-  }
-
-  /**
-   * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
-   * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
-   * as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.query`.
-   * POST /admin/collection/:collectionId/product/:productId/proof/find
-   *
-   * @example
-   * ```typescript
-   * const { items, nextCursor } = await proofs.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] })
-   * const red = await proofs.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] })
-   * ```
-   */
-  export async function listForProduct(params: { collectionId: string; productId: string } & ProofFindQuery
-  ): Promise<ListResult<AdminProof>> {
-    checkArgs("proofs.listForProduct({ collectionId, productId, … })", arguments, false)
-    const { collectionId, productId, ...query } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/find`
-    return post<ListResult<AdminProof>>(path, query)
-  }
-
-  /**
-   * Get proofs for a batch (admin only), a page at a time.
-   * GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
-   *
-   * @param options - `limit` (default 50) and `cursor`
-   *
-   * @example
-   * ```typescript
-   * let page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50 })
-   * while (page.nextCursor) {
-   *   page = await proofs.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor })
-   * }
-   * ```
-   */
-  export async function listByBatch(params: { collectionId: string; productId: string; batchId: string } & ListOptions
-  ): Promise<ListResult<AdminProof>> {
-    checkArgs("proofs.listByBatch({ collectionId, productId, batchId, … })", arguments, false)
-    const { collectionId, productId, batchId, ...options } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
-    return request<ListResult<AdminProof>>(path)
-  }
-
-  /**
-   * Migrate a proof to a different product within the same collection (admin only).
-   *
-   * Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof
-   * cannot simply be re-assigned to another product by updating a field — the
-   * document must be re-keyed. This endpoint handles that atomically:
-   *
-   *   1. Reads the source ledger document (`{sourceProductId}-{proofId}`).
-   *   2. Writes a new document (`{targetProductId}-{proofId}`) with `productId`
-   *      and `proofGroup` updated. The short `proofId` (nanoid) is unchanged.
-   *   3. Writes a migration history entry to the new document's `history`
-   *      subcollection (snapshot of the original proof + migration metadata).
-   *   4. Copies all subcollections — `assets`, `attestations`, `history` — from
-   *      the old document to the new one.
-   *   5. Deletes the old subcollections and then the old document.
-   *
-   * Repeated migrations are safe — each one appends a history record; no
-   * migration metadata is stored on the proof document itself.
-   *
-   * @param collectionId - Identifier of the parent collection
-   * @param productId - Current (source) product ID that owns the proof
-   * @param proofId - Identifier of the proof to migrate
-   * @param data - `{ targetProductId }` — the destination product
-   * @returns The migrated proof object (now owned by `targetProductId`)
-   *
-   * @example
-   * ```typescript
-   * const migrated = await proofs.migrate('proof_abc', {
-   *   collectionId: 'coll_123',
-   *   productId: 'prod_old',
-   *   targetProductId: 'prod_new',
-   * })
-   * console.log(migrated.productId) // 'prod_new'
-   * ```
-   */
-  export async function migrate(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }
-  ): Promise<AdminProof> {
-    checkArgs("proofs.migrate(proofId, { collectionId, productId, … })", arguments, true)
-    const { collectionId, productId, ...data } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`
-    return post<AdminProof>(path, data)
   }
 
   // ---------------------------------------------------------------------------
@@ -517,7 +288,241 @@ export namespace proofs {
     const { collectionId, productId, include } = params
       return _get(true, collectionId, productId, proofId, include)
     }
-  }
+
+    /**
+     * The standard query on proofs (admin only): filter, sort, page, count and total a collection's proofs
+     * in one call, and follow a proof to its `product` and its `owner` (the owner's contact).
+     * POST /admin/collection/:collectionId/proof/query
+     *
+     * Fields: id, productId, userId (the owner's login id), batchId, variantId, lotId, status, claimable,
+     * createdAt, updatedAt. A proof's own values are not returned by this call.
+     *
+     * ```typescript
+     * // How many people own each product
+     * await proofs.admin.query({
+     *   collectionId,
+     *   where: { userId: { isNull: false } },
+     *   groupBy: ['productId'],
+     *   aggregates: { owners: { countDistinct: 'userId' } },
+     * })
+     * // The most recent owner of a product, with their name
+     * await proofs.admin.query({
+     *   collectionId,
+     *   where: { productId: 'toaster', userId: { isNull: false } },
+     *   orderBy: [{ createdAt: 'desc' }], limit: 1,
+     *   expand: { owner: ['firstName', 'lastName', 'email'] },
+     * })
+     * ```
+     */
+    export async function query(params: { collectionId: string } & StandardQuery
+    ): Promise<QueryResult> {
+      checkArgs("proofs.admin.query({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
+      return post<QueryResult>(path, body)
+    }
+
+    /**
+     * What a proofs query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/proof/query
+     */
+    export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+      checkArgs("proofs.admin.queryFields({ collectionId })", arguments, false)
+      const { collectionId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/query`
+      return request<QueryDescription>(path)
+    }
+
+    // -------------------- Admin functions (legacy parity) --------------------
+
+    /**
+     * Create a proof for a product (admin only).
+     * POST /admin/collection/:collectionId/product/:productId/proof
+     *
+     * Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}):
+     * ```ts
+     * proofs.admin.create({
+     *   collectionId,
+     *   productId,
+     *   proof: {
+     *     values: { colour: 'red' },   // public + owner readable, owner + admin writable
+     *     data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable
+     *     admin:  { costPrice: 4.20 }, // admin-only
+     *   },
+     *   claimable: true,
+     * })
+     * ```
+     * Note: a top-level `data`/`admin` on the request body is legacy — top-level
+     * `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
+     */
+    export async function create(params: { collectionId: string; productId: string } & ProofCreateRequest
+    ): Promise<AdminProof> {
+      checkArgs("proofs.admin.create({ collectionId, productId, … })", arguments, false)
+      const { collectionId, productId, ...request } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof`
+      return post<AdminProof>(path, request)
+    }
+
+    /**
+     * Update a proof for a product (admin only).
+     * PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
+     *
+     * Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}):
+     * ```ts
+     * proofs.admin.update(proofId, {
+     *   collectionId,
+     *   productId,
+     *   data:   { serialNo: 1002 },   // → proof.data (admin-only writable)
+     *   values: { colour: 'blue' },   // → proof.values
+     * })
+     * ```
+     * Object zones deep-merge, so you can change one field without wiping the rest.
+     */
+    export async function update(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest
+    ): Promise<AdminProof> {
+      checkArgs("proofs.admin.update(proofId, { collectionId, productId, … })", arguments, true)
+      const { collectionId, productId, ...values } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
+      return put<AdminProof>(path, values)
+    }  
+
+    /**
+     * Delete a proof for a product (admin only).
+     * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
+     */
+    export async function remove(proofId: string, params: { collectionId: string; productId: string }
+    ): Promise<Deleted> {
+      checkArgs("proofs.admin.remove(proofId, { collectionId, productId })", arguments, true)
+      const { collectionId, productId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`
+      return del<Deleted>(path)
+    }
+
+    /**
+     * Get proofs for a user in a collection (admin only), a page at a time.
+     * GET /admin/collection/:collectionId/proof/findByUser/:userId
+     *
+     * @param options - `limit` (default 50) and `cursor`
+     *
+     * @example
+     * ```typescript
+     * let page = await proofs.admin.listByUser({ collectionId, userId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.admin.listByUser({ collectionId, userId, limit: 50, cursor: page.nextCursor })
+     * ```
+     */
+    export async function listByUser(params: { collectionId: string; userId: string } & ListOptions
+    ): Promise<ListResult<AdminProof>> {
+      checkArgs("proofs.admin.listByUser({ collectionId, userId, … })", arguments, false)
+      const { collectionId, userId, ...options } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/proof/findByUser/${encodeURIComponent(userId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`
+      return request<ListResult<AdminProof>>(path)
+    }
+
+    /**
+     * Get proofs for a product (admin only), a page at a time.
+     * GET /admin/collection/:collectionId/product/:productId/proof
+     *
+     * @param options - `limit` (default 50) and `cursor`
+     *
+     * @example
+     * ```typescript
+     * let page = await proofs.admin.listByProduct({ collectionId, productId, limit: 50 })
+     * while (page.nextCursor) page = await proofs.admin.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor })
+     * ```
+     */
+    export async function listByProduct(params: { collectionId: string; productId: string } & ListOptions
+    ): Promise<ListResult<AdminProof>> {
+      checkArgs("proofs.admin.listByProduct({ collectionId, productId, … })", arguments, false)
+      const { collectionId, productId, ...options } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
+      return request<ListResult<AdminProof>>(path)
+    }
+
+    /**
+     * Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the
+     * proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back
+     * as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.admin.query`.
+     * POST /admin/collection/:collectionId/product/:productId/proof/find
+     *
+     * @example
+     * ```typescript
+     * const { items, nextCursor } = await proofs.admin.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] })
+     * const red = await proofs.admin.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] })
+     * ```
+     */
+    export async function listForProduct(params: { collectionId: string; productId: string } & ProofFindQuery
+    ): Promise<ListResult<AdminProof>> {
+      checkArgs("proofs.admin.listForProduct({ collectionId, productId, … })", arguments, false)
+      const { collectionId, productId, ...query } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/find`
+      return post<ListResult<AdminProof>>(path, query)
+    }
+
+    /**
+     * Get proofs for a batch (admin only), a page at a time.
+     * GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof
+     *
+     * @param options - `limit` (default 50) and `cursor`
+     *
+     * @example
+     * ```typescript
+     * let page = await proofs.admin.listByBatch({ collectionId, productId, batchId, limit: 50 })
+     * while (page.nextCursor) {
+     *   page = await proofs.admin.listByBatch({ collectionId, productId, batchId, limit: 50, cursor: page.nextCursor })
+     * }
+     * ```
+     */
+    export async function listByBatch(params: { collectionId: string; productId: string; batchId: string } & ListOptions
+    ): Promise<ListResult<AdminProof>> {
+      checkArgs("proofs.admin.listByBatch({ collectionId, productId, batchId, … })", arguments, false)
+      const { collectionId, productId, batchId, ...options } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/batch/${encodeURIComponent(batchId)}/proof${listQuery({ limit: options.limit, cursor: options.cursor })}`
+      return request<ListResult<AdminProof>>(path)
+    }
+
+    /**
+     * Migrate a proof to a different product within the same collection (admin only).
+     *
+     * Because the Firestore ledger document ID is `{productId}-{proofId}`, a proof
+     * cannot simply be re-assigned to another product by updating a field — the
+     * document must be re-keyed. This endpoint handles that atomically:
+     *
+     *   1. Reads the source ledger document (`{sourceProductId}-{proofId}`).
+     *   2. Writes a new document (`{targetProductId}-{proofId}`) with `productId`
+     *      and `proofGroup` updated. The short `proofId` (nanoid) is unchanged.
+     *   3. Writes a migration history entry to the new document's `history`
+     *      subcollection (snapshot of the original proof + migration metadata).
+     *   4. Copies all subcollections — `assets`, `attestations`, `history` — from
+     *      the old document to the new one.
+     *   5. Deletes the old subcollections and then the old document.
+     *
+     * Repeated migrations are safe — each one appends a history record; no
+     * migration metadata is stored on the proof document itself.
+     *
+     * @param collectionId - Identifier of the parent collection
+     * @param productId - Current (source) product ID that owns the proof
+     * @param proofId - Identifier of the proof to migrate
+     * @param data - `{ targetProductId }` — the destination product
+     * @returns The migrated proof object (now owned by `targetProductId`)
+     *
+     * @example
+     * ```typescript
+     * const migrated = await proofs.admin.migrate('proof_abc', {
+     *   collectionId: 'coll_123',
+     *   productId: 'prod_old',
+     *   targetProductId: 'prod_new',
+     * })
+     * console.log(migrated.productId) // 'prod_new'
+     * ```
+     */
+    export async function migrate(proofId: string, params: { collectionId: string; productId: string } & { targetProductId: string }
+    ): Promise<AdminProof> {
+      checkArgs("proofs.admin.migrate(proofId, { collectionId, productId, … })", arguments, true)
+      const { collectionId, productId, ...data } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/proofs/${encodeURIComponent(proofId)}/migrate`
+      return post<AdminProof>(path, data)
+    }
+    }
 
   /**
    * The admin functions or the public ones, by the `isAdmin` the host passed in:

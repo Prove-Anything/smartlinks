@@ -7,25 +7,25 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
 
 ## Functions
 
-- `shortLinks.list`: The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time.
+- `shortLinks.admin.list`: The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time.
   `list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `shortLinks.get`: One link.
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `shortLinks.admin.get`: One link.
   `get(linkId: string, params: { collectionId: string }): Promise<ShortLink>`
-- `shortLinks.create`: Make a link.
+- `shortLinks.admin.create`: Make a link. A web address is checked with Google Web Risk first.
   `create(params: { collectionId: string } & ShortLinkCreateInput): Promise<ShortLink>`
-- `shortLinks.update`: Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+- `shortLinks.admin.update`: Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
   `update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink>`
-- `shortLinks.remove`: Delete a link: it stops working, its opens stay in the totals, and its code is never given out again.
+- `shortLinks.admin.remove`: Delete a link: it stops working, its opens stay in the totals, and its code is never given out again.
   `remove(linkId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `shortLinks.checkCode`: Is a code of your own free on a domain?
+- `shortLinks.admin.checkCode`: Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer").
   `checkCode(params: { collectionId: string; code: string; host?: string }): Promise<ShortLinkCodeCheck>`
-- `shortLinks.opens`: Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region, city, device, os, browser, channel, referrer or language.
+- `shortLinks.admin.opens`: Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region, city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
   `opens(linkId: string, params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
-- `shortLinks.opensAll`: Opens of all the business's links together, the same way as `opens`.
+- `shortLinks.admin.opensAll`: Opens of all the business's links together, the same way as `opens`.
   `opensAll(params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>`
-- `shortLinks.domains`: The short domains the business can make links on.
+- `shortLinks.admin.domains`: The short domains the business can make links on. A small fixed set: it always comes back whole.
   `domains(params: { collectionId: string }): Promise<ShortDomain[]>`
 
 ## Types
@@ -35,9 +35,13 @@ Short links (admin): a business's own short addresses, like bit.ly, on prv.bz, g
 ```ts
 interface ShortDomain {
     host: string;
+    /** `platform`: one of SmartLinks' (prv.bz, gtin.app). */
     kind: "platform" | "business";
+    /** New links go here unless you pick another. */
     isDefault: boolean;
+    /** Answering requests. */
     active: boolean;
+    /** Takes new links (some domains only carry moved ones). */
     takesLinks: boolean;
 }
 ```
@@ -47,22 +51,34 @@ interface ShortDomain {
 ```ts
 interface ShortLink {
     id: string;
+    /** The short domain: `prv.bz`, `gtin.app` or the business's own. */
     host: string;
+    /** Case-sensitive. */
     code: string;
+    /** The full short address, e.g. `https://prv.bz/Ab3x9Kq`. */
     shortUrl: string;
     name: string | null;
+    /** Groups links for reporting ("Spring 2027"). */
     campaign: string | null;
     target: ShortLinkTarget;
+    /** The web address, for a `url` target; otherwise null. */
     url: string | null;
     utm: ShortLinkUtm;
+    /** For a `url` target: `{p1}` and `{p2}` in it are filled from extra path parts (prv.bz/code/p1/p2). */
     allowParams: boolean;
+    /** `blocked`: switched off by SmartLinks (abuse or an unsafe address). */
     status: "active" | "paused" | "blocked";
+    /** After this, the link goes to `afterEndUrl`, or shows "This link has ended". */
     endsAt: string | null;
     afterEndUrl: string | null;
+    /** Web Risk's answer for its web address: `unchecked` until Google could be asked. */
     safety: "ok" | "unsafe" | "unchecked";
+    /** Opens by people (link previews and bots aren't counted). */
     opensTotal: number;
     lastOpenedAt: string | null;
+    /** Moved from the old prv.bz (answers at prv.bz/a/<code>). */
     moved: boolean;
+    /** For a moved link, the days whose counts came from the old prv.bz: totals only, no country or device. */
     importedDays?: {
         from: string;
         to: string;
@@ -79,6 +95,7 @@ interface ShortLinkCodeCheck {
     host: string;
     code: string;
     available: boolean;
+    /** Why not: `shape` (letters, numbers, - and _, 3–64), `reserved` (kept for SmartLinks), `taken`. */
     reason: "shape" | "reserved" | "taken" | null;
 }
 ```
@@ -88,7 +105,9 @@ interface ShortLinkCodeCheck {
 ```ts
 interface ShortLinkCreateInput {
     target: ShortLinkTarget;
+    /** Which short domain (see `shortLinks.admin.domains`). */
     host?: string;
+    /** A code of your own: 3–64 letters, numbers, - and _. */
     code?: string;
     name?: string;
     campaign?: string;
@@ -103,10 +122,12 @@ interface ShortLinkCreateInput {
 
 ```ts
 interface ShortLinkListOptions extends ListOptions {
+    /** Matches name, code, campaign or web address. */
     q?: string;
     host?: string;
     campaign?: string;
     status?: "active" | "paused" | "blocked";
+    /** `newest` (default) or `opens` (most opened first). */
     sort?: "newest" | "opens";
 }
 ```
@@ -137,6 +158,7 @@ interface ShortLinkOpensDay {
     opens: number;
     qrOpens: number;
     nfcOpens: number;
+    /** Filled overnight; null for today and for days moved from the old prv.bz. */
     uniqueVisitors: number | null;
 }
 ```
@@ -146,9 +168,13 @@ interface ShortLinkOpensDay {
 ```ts
 interface ShortLinkOpensOptions {
     by?: ShortLinkOpensBy;
+    /** YYYY-MM-DD. */
     from?: string;
+    /** YYYY-MM-DD. */
     to?: string;
+    /** Default 30, at most 730. */
     days?: number;
+    /** For a breakdown: how many rows (default 50). */
     limit?: number;
 }
 ```
@@ -157,6 +183,7 @@ interface ShortLinkOpensOptions {
 
 ```ts
 interface ShortLinkOpensRow {
+    /** The country code, city, device (`mobile` / `tablet` / `desktop`), channel (`qr` / `nfc` / `link`)… null = unknown. */
     key: string | null;
     opens: number;
     uniqueVisitors: number;
@@ -167,19 +194,29 @@ interface ShortLinkOpensRow {
 Where a short link goes.
 
 ```ts
-type ShortLinkTarget = {
+type ShortLinkTarget = 
+/** Any http(s) web address. */
+{
     kind: "url";
     url: string;
-} | {
+}
+/** The business's front page in its portal. */
+ | {
     kind: "collection";
-} | {
+}
+/** A product's page. */
+ | {
     kind: "product";
     productId: string;
-} | {
+}
+/** One item's page. */
+ | {
     kind: "item";
     productId: string;
     proofId: string;
-} | {
+}
+/** Any page under the business's portal address, e.g. `/p/<collectionId>/apps/shop`. */
+ | {
     kind: "page";
     path: string;
 };

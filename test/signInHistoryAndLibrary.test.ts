@@ -30,32 +30,32 @@ describe('sign-in history and the integration library', () => {
   test('sign-in history: mine, a contact, the staff, a person', async () => {
     await signInHistory.mine({ clientId: 'site1', limit: 20 })
     assert.equal(path(), '/authkit/site1/account/sign-ins?limit=20')
-    await signInHistory.listForContact({ collectionId: 'c1', contactId: 'ct1', outcome: 'failed', cursor: 'n1' })
+    await signInHistory.admin.listForContact({ collectionId: 'c1', contactId: 'ct1', outcome: 'failed', cursor: 'n1' })
     assert.equal(path(), '/admin/collection/c1/contacts/ct1/sign-ins?outcome=failed&cursor=n1')
-    await signInHistory.listStaff({ collectionId: 'c1', userId: 'u1' })
+    await signInHistory.admin.listStaff({ collectionId: 'c1', userId: 'u1' })
     assert.equal(path(), '/admin/collection/c1/sign-ins/staff?userId=u1')
-    await signInHistory.listForUser({ userId: 'u1' })
+    await signInHistory.admin.listForUser({ userId: 'u1' })
     assert.equal(path(), '/platform/sign-ins?userId=u1')
   })
 
   test('the integration library: list, add, read, options, agent actions, remove', async () => {
-    await integrations.listLibrary({ collectionId: 'c1' })
+    await integrations.admin.listLibrary({ collectionId: 'c1' })
     assert.equal(path(), '/admin/collection/c1/integrations/connectors/library')
 
     reply = { connector: { appId: 'lib.hubspot' } }
-    assert.deepEqual(await integrations.addLibraryConnector({ collectionId: 'c1', slug: 'hubspot' }), { appId: 'lib.hubspot' })
+    assert.deepEqual(await integrations.admin.addLibraryConnector({ collectionId: 'c1', slug: 'hubspot' }), { appId: 'lib.hubspot' })
     assert.deepEqual([last().method, path(), last().body], ['POST', '/admin/collection/c1/integrations/connectors/library', { slug: 'hubspot' }])
-    assert.deepEqual(await integrations.getConnector('lib.hubspot', { collectionId: 'c1' }), { appId: 'lib.hubspot' })
+    assert.deepEqual(await integrations.admin.getConnector('lib.hubspot', { collectionId: 'c1' }), { appId: 'lib.hubspot' })
     assert.equal(path(), '/admin/collection/c1/integrations/connectors/lib.hubspot')
-    assert.deepEqual(await integrations.setConnectorAgentActions('lib.hubspot', { collectionId: 'c1', actions: ['create-contact'] }), { appId: 'lib.hubspot' })
+    assert.deepEqual(await integrations.admin.setConnectorAgentActions('lib.hubspot', { collectionId: 'c1', actions: ['create-contact'] }), { appId: 'lib.hubspot' })
     assert.deepEqual([last().method, path(), last().body], ['PUT', '/admin/collection/c1/integrations/connectors/lib.hubspot/agent-actions', { actions: ['create-contact'] }])
 
     reply = { options: [] }
-    await integrations.getConnectorActionOptions('lib.hubspot', { collectionId: 'c1', action: 'add_contact_to_list', prop: 'listId' })
+    await integrations.admin.getConnectorActionOptions('lib.hubspot', { collectionId: 'c1', action: 'add_contact_to_list', prop: 'listId' })
     assert.deepEqual([last().method, path(), last().body], ['POST', '/admin/collection/c1/integrations/connectors/lib.hubspot/actions/add_contact_to_list/options', { prop: 'listId', values: {} }])
 
     reply = { id: 'lib.hubspot', deleted: true }
-    await integrations.removeLibraryConnector('lib.hubspot', { collectionId: 'c1' })
+    await integrations.admin.removeLibraryConnector('lib.hubspot', { collectionId: 'c1' })
     assert.deepEqual([last().method, path()], ['DELETE', '/admin/collection/c1/integrations/connectors/lib.hubspot'])
   })
 })

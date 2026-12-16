@@ -54,7 +54,7 @@ it with `list` instead of `options`:
 - `"editable": false` makes a list the app's alone (changed by a release). `"public": true` lets the
   public API read it; otherwise only admins and server code can.
 
-Save a list (admins): `SL.app.options.setList('hold-reasons', { collectionId, appId, values: [{ code, label, active }] })`.
+Save a list (admins): `SL.app.options.admin.setList('hold-reasons', { collectionId, appId, values: [{ code, label, active }] })`.
 
 ## Set-up types
 

@@ -245,7 +245,7 @@ expire and must be refreshed. A connector for such a provider declares it, and S
 - **Whose app.** A provider only signs people in through an app registered with it (a client id and
   secret). Normally the **business brings its own**: it registers an app with the provider, with the
   redirect address the console shows (`oauthApp.redirectUrl`, `https://connect.smartlinks.app/oauth/callback`),
-  and enters the client id and secret on the connector's Account card (`integrations.setConnectorOAuthApp`;
+  and enters the client id and secret on the connector's Account card (`integrations.admin.setConnectorOAuthApp`;
   the secret goes to the sign-in service and is never returned). Where SmartLinks has registered its
   own app for a provider, the business can skip this. `listConnectors` tells which applies:
   `oauthApp.source` is `own`, `platform` or `none` (connect answers 409 `OAUTH_APP_REQUIRED` until an
@@ -277,11 +277,11 @@ export default async function xeroFindContact(event, ctx) {
 }
 ```
 
-From the console (SDK): `integrations.startConnectorConnect(appId, { collectionId })` returns a session
+From the console (SDK): `integrations.admin.startConnectorConnect(appId, { collectionId })` returns a session
 (`sessionToken`, `integration`, `host`); open the provider's sign-in with the sign-in service's frontend
 SDK, `new Nango({ host, connectSessionToken: sessionToken }).auth(integration)`, then pass the
-connection id it returns to `integrations.completeConnectorConnect(appId, { collectionId, connectionId })`.
-`integrations.disconnectConnector(appId, { collectionId })` disconnects.
+connection id it returns to `integrations.admin.completeConnectorConnect(appId, { collectionId, connectionId })`.
+`integrations.admin.disconnectConnector(appId, { collectionId })` disconnects.
 
 ## Actions: provider operations on demand
 
@@ -333,7 +333,7 @@ const out = await integrations.callConnectorAction('acme-loyalty', { collectionI
 const out = await ctx.sl.connectors.call('acme-loyalty', 'redeem', { rewardId: 'R-5' })
 
 // From the console (any visibility):
-await integrations.runConnectorAction('acme-loyalty', { collectionId, action: 'adjust-points', memberId, delta: 100 })
+await integrations.admin.runConnectorAction('acme-loyalty', { collectionId, action: 'adjust-points', memberId, delta: 100 })
 ```
 
 ---
@@ -363,7 +363,7 @@ outside SmartLinks `approval: 'require'`: those are held back from runs that can
 | One flow's use of the connector | The flow: `config.connector = { appId, preset?, settings? }` (per-flow settings override the installation's), plus `config.fieldMappings`, which core runs. |
 
 ```ts
-await integrations.createFlow({
+await integrations.admin.createFlow({
   collectionId,
   appId: 'core-integrations',
   direction: 'inbound',
@@ -386,17 +386,17 @@ await integrations.createFlow({
 ```ts
 import { integrations, secrets } from '@proveanything/smartlinks'
 
-const { items: connectors } = await integrations.listConnectors({ collectionId })
+const { items: connectors } = await integrations.admin.listConnectors({ collectionId })
 // → [{ appId, name, version, connector, installation: { connection, settings }, secrets: { 'provider-key': { set, hint } } }]
 
-await secrets.setValue('provider-key', { collectionId, value, appId })              // a secret field
-await integrations.setConnectorInstallation(appId, { collectionId, connection: { environment: 'production' } })
-const test = await integrations.runConnectorStep(appId, { collectionId, step: 'testConnection' })
-const target = await integrations.runConnectorStep(appId, { collectionId, step: 'describeTarget' })
-const events = await integrations.runConnectorStep(appId, { collectionId, step: 'describeEvents' })   // loyalty / engagement providers
-const { records } = await integrations.runConnectorStep(appId, { collectionId, step: 'sample', limit: 5 })
-const shaped = await integrations.runConnectorStep(appId, { collectionId, step: 'shape', records })      // dry run
-const wire = await integrations.runConnectorStep(appId, { collectionId, step: 'serialize', documents })  // dry run
+await secrets.admin.setValue('provider-key', { collectionId, value, appId })              // a secret field
+await integrations.admin.setConnectorInstallation(appId, { collectionId, connection: { environment: 'production' } })
+const test = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'testConnection' })
+const target = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'describeTarget' })
+const events = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'describeEvents' })   // loyalty / engagement providers
+const { records } = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'sample', limit: 5 })
+const shaped = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'shape', records })      // dry run
+const wire = await integrations.admin.runConnectorStep(appId, { collectionId, step: 'serialize', documents })  // dry run
 ```
 
 `send` and `fetch` only run inside a flow. A flow run's summary carries `sent` (outbound) or
@@ -415,10 +415,10 @@ server function (`ctx.sl.connectors.call`) or as an agent tool.
 ```ts
 import { integrations, secrets } from '@proveanything/smartlinks'
 
-const { items: pieces } = await integrations.listLibrary({ collectionId })
+const { items: pieces } = await integrations.admin.listLibrary({ collectionId })
 // → [{ id: 'lib.hubspot', slug: 'hubspot', name: 'HubSpot', signIn: 'oauth2', actions: 54, triggers: 24, added: false, … }]
 
-const connector = await integrations.addLibraryConnector({ collectionId, slug: 'hubspot' })   // id 'lib.hubspot'
+const connector = await integrations.admin.addLibraryConnector({ collectionId, slug: 'hubspot' })   // id 'lib.hubspot'
 ```
 
 **Signing in**, by `connector.library.signIn`:
@@ -426,7 +426,7 @@ const connector = await integrations.addLibraryConnector({ collectionId, slug: '
 | signIn | What the business does |
 |---|---|
 | `oauth2` | Connect the account: `startConnectorConnect` / `completeConnectorConnect`, with SmartLinks' app or its own (see [Signing in with an account](#signing-in-with-an-account-oauth)). |
-| `key` | Save its API key: `secrets.setValue('secret_text', { collectionId, value: key, appId: 'lib.<slug>' })`. |
+| `key` | Save its API key: `secrets.admin.setValue('secret_text', { collectionId, value: key, appId: 'lib.<slug>' })`. |
 | `login` | Save `username` with `saveConnectorInstallation` and `password` as a secret. |
 | `form` | Fill `connector.connection.fields`: plain ones with `saveConnectorInstallation`, ones with `secret` as secrets. |
 
@@ -436,10 +436,10 @@ form: `fields` (`LibraryActionField`) and `input` (a JSON schema of the plain va
 a Google Sheet's columns). Ask for them with the values the form holds so far:
 
 ```ts
-const full = await integrations.getConnector('lib.hubspot', { collectionId })
-const lists = await integrations.getConnectorActionOptions('lib.hubspot', { collectionId, action: 'add_contact_to_list', prop: 'listId' })
+const full = await integrations.admin.getConnector('lib.hubspot', { collectionId })
+const lists = await integrations.admin.getConnectorActionOptions('lib.hubspot', { collectionId, action: 'add_contact_to_list', prop: 'listId' })
 // → { options: [{ label: 'VIPs', value: '12' }] }
-const out = await integrations.runConnectorAction('lib.hubspot', { collectionId, action: 'create-contact', objectProperties: { email } })
+const out = await integrations.admin.runConnectorAction('lib.hubspot', { collectionId, action: 'create-contact', objectProperties: { email } })
 ```
 
 An action fails with the provider's own message (`502 CONNECTOR_ACTION_FAILED`), `409 OAUTH_NOT_CONNECTED`

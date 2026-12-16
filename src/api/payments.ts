@@ -28,6 +28,10 @@ import type {
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/payments`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/payments`
 
+/**
+ * Taking money on the business's one connected payment account: in-page payments for apps, and the account's
+ * set-up and status for admin screens.
+ */
 export namespace payments {
   /**
    * Can this business take payments, and what Stripe.js needs. `ready` is false until the business has
@@ -66,6 +70,10 @@ export namespace payments {
     return post<PaymentIntentResult>(`${pub(collectionId)}/intent`, input)
   }
 
+  /**
+   * The business's payments account: its status, connecting and disconnecting it, and the payments taken
+   * (admin only).
+   */
   export namespace admin {
     /**
      * The business's payments account: connected, can take payments, can pay out. Pass `appIds` to see

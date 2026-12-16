@@ -76,10 +76,10 @@ export interface FacetValueWriteInput {
   enabled?: boolean
 }
 
-/** What `facets.list` / `facets.publicList` return: every facet in `items` (`nextCursor` is always null). */
+/** What `facets.admin.list` / `facets.list` return: every facet in `items` (`nextCursor` is always null). */
 export type FacetListResponse = ListResult<FacetDefinition>
 
-/** What `facets.listValues` / `facets.publicListValues` return: the facet, and all its values in `items`. */
+/** What `facets.admin.listValues` / `facets.listValues` return: the facet, and all its values in `items`. */
 export interface FacetValueListResponse extends ListResult<FacetValue> {
   facet: FacetDefinition
 }
@@ -90,7 +90,7 @@ export interface FacetValueResponse {
 }
 
 /**
- * Body for `facets.counts` / `facets.publicCounts`: which facets to count, and which products to count
+ * Body for `facets.admin.counts` / `facets.counts`: which facets to count, and which products to count
  * them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`). The answer
  * is always complete, so there is no `limit` or `cursor`.
  */
@@ -118,7 +118,7 @@ export interface FacetBucket {
 }
 
 /**
- * What `facets.counts` / `facets.publicCounts` return: each facet with its values in `items`
+ * What `facets.admin.counts` / `facets.counts` return: each facet with its values in `items`
  * (`nextCursor` is always null), and the counts in `buckets`.
  */
 export interface FacetCountsResponse extends ListResult<{
@@ -143,7 +143,7 @@ export interface PublicFacetListParams {
   namespace?: string
 }
 
-/** What `facets.namespaces` / `facets.publicNamespaces` return: the namespace names in `items` (`nextCursor` is always null). */
+/** What `facets.admin.namespaces` / `facets.namespaces` return: the namespace names in `items` (`nextCursor` is always null). */
 export type FacetNamespaceListResponse = ListResult<string>
 
 export interface FacetGetParams {
@@ -151,7 +151,7 @@ export interface FacetGetParams {
   includeDeleted?: boolean
 }
 
-/** `facets.listValues` options: `includeDeleted`, plus `limit` (default 50) and `cursor`. */
+/** `facets.admin.listValues` options: `includeDeleted`, plus `limit` (default 50) and `cursor`. */
 export interface FacetValueListParams extends ListOptions {
   includeDeleted?: boolean
 }

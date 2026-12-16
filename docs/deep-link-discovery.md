@@ -100,7 +100,7 @@ Both roles are required for end-to-end cross-app linking to work. An app that on
 
 ### Consumer checklist
 
-- [ ] Uses `SL.collection.getAppsConfig(collectionId)` to discover installed apps — never hard-codes `appId`s
+- [ ] Uses `collections.getAppsConfig(collectionId)` to discover installed apps — never hard-codes `appId`s
 - [ ] Merges `manifest.linkable` + `config.linkable` to present navigable states in the picker
 - [ ] Persists the admin's choice as a `LinkTarget` discriminated union — never a raw URL string
 - [ ] Renders / navigates using `SL.navigation.resolveLink(link)` — never `window.open` or `<a href>` directly
@@ -143,7 +143,7 @@ Dynamic links are entries **generated from content** — CMS pages, product guid
 ```typescript
 import { appConfiguration } from '@proveanything/smartlinks';
 
-await appConfiguration.setConfig({
+await appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: {
@@ -259,7 +259,7 @@ async function syncDynamicLinks(collectionId: string, appId: string): Promise<vo
     .map(p => ({ title: p.title, params: { pageId: p.slug } }));
 
   const config = await appConfiguration.admin.getConfig({ collectionId, appId }) ?? {};
-  await appConfiguration.setConfig({
+  await appConfiguration.admin.setConfig({
     collectionId, appId,
     config: { ...config, linkable: entries },
   });
@@ -338,7 +338,7 @@ const linkable = widgets.map(widget => ({
 }))
 
 const current = await SL.appConfiguration.admin.getConfig({ collectionId, appId: 'widget-toolkit' }) ?? {}
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   appId: 'widget-toolkit',
   config: { ...current, linkable },
@@ -375,7 +375,7 @@ async function syncLinkable(collectionId: string, appId: string): Promise<void> 
   }
 
   // 3. Overwrite only the linkable key and save
-  await appConfiguration.setConfig({
+  await appConfiguration.admin.setConfig({
     collectionId,
     appId,
     config: { ...config, linkable: entries },
@@ -392,7 +392,7 @@ The sync is always a full replace of the `linkable` array. Running it multiple t
 To remove all dynamic entries (e.g., all content was unpublished):
 
 ```typescript
-await appConfiguration.setConfig({
+await appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: { ...config, linkable: [] },
@@ -565,7 +565,7 @@ const linkable = galleryViews.map(view => ({
   widget: view.isCardReady ? true : undefined,   // only opt in views that make sense as cards
 }));
 
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId, appId: 'media-gallery',
   config: { ...current, linkable },
 });
@@ -592,7 +592,7 @@ import { LinkPicker, type LinkTarget } from '@proveanything/smartlinks-utils-ui'
 />
 ```
 
-`LinkPicker` internally calls `SL.collection.getAppsConfig`, merges `manifest.linkable` + `config.linkable` for whichever app is selected, and lets the admin pick the link kind (external / app / deep link). You never need to build this UI yourself.
+`LinkPicker` internally calls `collections.getAppsConfig`, merges `manifest.linkable` + `config.linkable` for whichever app is selected, and lets the admin pick the link kind (external / app / deep link). You never need to build this UI yourself.
 
 #### What `LinkPicker` produces
 
@@ -605,7 +605,7 @@ import { LinkPicker, type LinkTarget } from '@proveanything/smartlinks-utils-ui'
 
 #### How app/deep links are discovered inside the picker
 
-The picker calls `SL.collection.getAppsConfig` and for the chosen app merges:
+The picker calls `collections.getAppsConfig` and for the chosen app merges:
 
 ```typescript
 const entries: DeepLinkEntry[] = [
@@ -624,13 +624,13 @@ If an app has no declared entries, the picker offers the `app` kind ("Open app �
 
 ```typescript
 // ✅ Correct
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId, appId,
   config: { ...config, ctaLink: linkTarget },
 });
 
 // ❌ Wrong — you've thrown away the kind, params, and context-injection
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId, appId,
   config: { ...config, ctaUrl: resolvedUrl },
 });
@@ -790,7 +790,7 @@ Rules for apps that **expose** navigable states to the platform:
 
 Rules for apps that **navigate to** states in other installed apps or external URLs:
 
-1. **Never hard-code `appId`s or URLs** — always discover installed apps via `SL.collection.getAppsConfig(collectionId)`.
+1. **Never hard-code `appId`s or URLs** — always discover installed apps via `collections.getAppsConfig(collectionId)`.
 2. **Merge both sources** — always combine `manifest.linkable` and `config.linkable`; never assume all links come from either source alone.
 3. **Persist as `LinkTarget`** — store the discriminated union `{ kind, … }` as-is in your app config; never convert to a raw URL string before saving.
 4. **Navigate with `SL.navigation.resolveLink`** — call `resolveLink(link).navigate()` for all outbound navigation; never call `window.open`, `window.location.assign`, or `<a href>` directly from app logic.

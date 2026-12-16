@@ -56,36 +56,6 @@ export namespace comms {
     return post<import("../types/comms").PushSubscribeResponse>(path, body)
   }
 
-  // Admin Comms Settings
-
-  /**
-   * Admin: Get current comms settings for a collection.
-   * GET /admin/collection/:collectionId/comm.settings
-   * Optional query: includeSecret=true to include unsub.secret in response.
-   */
-  export async function getSettings(params: { collectionId: string } & { includeSecret?: boolean }
-  ): Promise<import("../types/comms").CommsSettingsGetResponse> {
-    checkArgs("comms.getSettings({ collectionId, … })", arguments, false)
-    const { collectionId, ...opts } = params
-    const search = new URLSearchParams()
-    if (opts.includeSecret) search.set('includeSecret', 'true')
-    const qs = search.toString() ? `?${search.toString()}` : ''
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings${qs}`
-    return request<import("../types/comms").CommsSettingsGetResponse>(path)
-  }
-
-  /**
-   * Admin: Patch comms settings for a collection.
-   * PATCH /admin/collection/:collectionId/comm.settings
-   */
-  export async function updateSettings(params: { collectionId: string } & import("../types/comms").CommsSettingsPatchBody
-  ): Promise<import("../types/comms").CommsSettingsGetResponse> {
-    checkArgs("comms.updateSettings({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings`
-    return patch<import("../types/comms").CommsSettingsGetResponse>(path, body)
-  }
-
   /**
    * Public: Fetch configured topics for a collection.
    * GET /public/collection/:collectionId/comm/topics
@@ -245,148 +215,184 @@ export namespace comms {
   }
 
   /**
-   * Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor`
-   * in the body). The time window is `from` / `to`.
-   * POST /admin/collection/:collectionId/comm/query/by-user
-   *
-   * @example
-   * ```typescript
-   * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
-   * let page = await comms.listByUser({ ...query, collectionId })
-   * page.items // CommunicationEvent[]
-   * while (page.nextCursor) page = await comms.listByUser({ collectionId, ...query, cursor: page.nextCursor })
-   * ```
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
    */
-  export async function listByUser(params: { collectionId: string } & CommsQueryByUser
-  ): Promise<ListResult<CommunicationEvent>> {
-    checkArgs("comms.listByUser({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`
-    return post<ListResult<CommunicationEvent>>(path, body)
-  }
+  export namespace admin {
+    // Admin Comms Settings
 
-  /**
-   * Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in
-   * the body). The time window is `from` / `to`.
-   * POST /admin/collection/:collectionId/comm/query/recipient-ids
-   *
-   * @example
-   * ```typescript
-   * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
-   * let page = await comms.listRecipientIds({ ...query, collectionId })
-   * page.items // the ids
-   * while (page.nextCursor) page = await comms.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
-   * ```
-   */
-  export async function listRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery
-  ): Promise<ListResult<RecipientId>> {
-    checkArgs("comms.listRecipientIds({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`
-    return post<ListResult<RecipientId>>(path, body)
-  }
-
-  /**
-   * Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come
-   * back in one answer (`nextCursor` is always null); `limit` is the most it returns.
-   * POST /admin/collection/:collectionId/comm/query/recipients/without-interaction
-   *
-   * @example
-   * ```typescript
-   * const { items: ids } = await comms.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
-   * ```
-   */
-  export async function listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery
-  ): Promise<ListResult<RecipientId>> {
-    checkArgs("comms.listRecipientsWithoutInteraction({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`
-    return post<ListResult<RecipientId>>(path, body)
-  }
-
-  /**
-   * Analytics: the recipients of a broadcast or journey who then did an interaction. With
-   * `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages.
-   * POST /admin/collection/:collectionId/comm/query/recipients/with-interaction
-   *
-   * @example
-   * ```typescript
-   * const { items } = await comms.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
-   * ```
-   */
-  export async function listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery
-  ): Promise<ListResult<RecipientId | RecipientWithOutcome>> {
-    checkArgs("comms.listRecipientsWithInteraction({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`
-    return post<ListResult<RecipientId | RecipientWithOutcome>>(path, body)
-  }
-
-  /**
-   * Send a single transactional message to one contact using a template.
-   * No broadcast record is created. The send is logged to the contact's
-   * communication history with sourceType: 'transactional'.
-   *
-    * POST /admin/collection/:collectionId/comm/send
-   *
-   * @example
-   * ```typescript
-   * const result = await comms.sendTransactional({
-   *   collectionId,
-   *   contactId:  'e4f2a1b0-...',
-   *   templateId: 'warranty-update',
-   *   channel:    'preferred',
-   *   props:      { claimRef: 'CLM-0042', decision: 'approved' },
-   *   include:    { productId: 'prod-abc123', appCase: 'c9d1e2f3-...' },
-   *   ref:        'warranty-decision-notification',
-   *   appId:      'warrantyApp',
-   * })
-   * if (result.ok) {
-   *   console.log(`Sent via ${result.channel}`, result.messageId)
-   * } else {
-   *   console.error('Send failed:', result.error)
-   * }
-   * ```
-   */
-  export async function sendTransactional(params: { collectionId: string } & TransactionalSendRequest
-  ): Promise<TransactionalSendResult> {
-    checkArgs("comms.sendTransactional({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const encodedCollectionId = encodeURIComponent(collectionId)
-    const path = `/admin/collection/${encodedCollectionId}/comm/send`
-    try {
-      return await post<TransactionalSendResult>(path, body)
-    } catch (error: any) {
-      // Backward compatibility for deployments still serving the legacy route.
-      if (error?.statusCode === 404 || error?.code === 404) {
-        const legacyPath = `/admin/collection/${encodedCollectionId}/comm.send`
-        return post<TransactionalSendResult>(legacyPath, body)
-      }
-      throw error
+    /**
+     * Admin: Get current comms settings for a collection.
+     * GET /admin/collection/:collectionId/comm.settings
+     * Optional query: includeSecret=true to include unsub.secret in response.
+     */
+    export async function getSettings(params: { collectionId: string } & { includeSecret?: boolean }
+    ): Promise<import("../types/comms").CommsSettingsGetResponse> {
+      checkArgs("comms.admin.getSettings({ collectionId, … })", arguments, false)
+      const { collectionId, ...opts } = params
+      const search = new URLSearchParams()
+      if (opts.includeSecret) search.set('includeSecret', 'true')
+      const qs = search.toString() ? `?${search.toString()}` : ''
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings${qs}`
+      return request<import("../types/comms").CommsSettingsGetResponse>(path)
     }
-  }
 
-  /**
-   * Logging: Append a single communication event.
-   * POST /admin/collection/:collectionId/comm/log
-   */
-  export async function logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventBody
-  ): Promise<AppendResult> {
-    checkArgs("comms.logCommunicationEvent({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`
-    return post<AppendResult>(path, body)
-  }
+    /**
+     * Admin: Patch comms settings for a collection.
+     * PATCH /admin/collection/:collectionId/comm.settings
+     */
+    export async function updateSettings(params: { collectionId: string } & import("../types/comms").CommsSettingsPatchBody
+    ): Promise<import("../types/comms").CommsSettingsGetResponse> {
+      checkArgs("comms.admin.updateSettings({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm.settings`
+      return patch<import("../types/comms").CommsSettingsGetResponse>(path, body)
+    }
 
-  /**
-   * Logging: Append many communication events for a list of IDs.
-   * POST /admin/collection/:collectionId/comm/log/bulk
-   */
-  export async function logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))
-  ): Promise<AppendBulkResult> {
-    checkArgs("comms.logBulkCommunicationEvents({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`
-    return post<AppendBulkResult>(path, body)
+    /**
+     * Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor`
+     * in the body). The time window is `from` / `to`.
+     * POST /admin/collection/:collectionId/comm/query/by-user
+     *
+     * @example
+     * ```typescript
+     * const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 }
+     * let page = await comms.admin.listByUser({ ...query, collectionId })
+     * page.items // CommunicationEvent[]
+     * while (page.nextCursor) page = await comms.admin.listByUser({ collectionId, ...query, cursor: page.nextCursor })
+     * ```
+     */
+    export async function listByUser(params: { collectionId: string } & CommsQueryByUser
+    ): Promise<ListResult<CommunicationEvent>> {
+      checkArgs("comms.admin.listByUser({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/by-user`
+      return post<ListResult<CommunicationEvent>>(path, body)
+    }
+
+    /**
+     * Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in
+     * the body). The time window is `from` / `to`.
+     * POST /admin/collection/:collectionId/comm/query/recipient-ids
+     *
+     * @example
+     * ```typescript
+     * const query = { broadcastId, idField: 'contactId' as const, limit: 500 }
+     * let page = await comms.admin.listRecipientIds({ ...query, collectionId })
+     * page.items // the ids
+     * while (page.nextCursor) page = await comms.admin.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor })
+     * ```
+     */
+    export async function listRecipientIds(params: { collectionId: string } & CommsRecipientIdsQuery
+    ): Promise<ListResult<RecipientId>> {
+      checkArgs("comms.admin.listRecipientIds({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipient-ids`
+      return post<ListResult<RecipientId>>(path, body)
+    }
+
+    /**
+     * Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come
+     * back in one answer (`nextCursor` is always null); `limit` is the most it returns.
+     * POST /admin/collection/:collectionId/comm/query/recipients/without-interaction
+     *
+     * @example
+     * ```typescript
+     * const { items: ids } = await comms.admin.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' })
+     * ```
+     */
+    export async function listRecipientsWithoutInteraction(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery
+    ): Promise<ListResult<RecipientId>> {
+      checkArgs("comms.admin.listRecipientsWithoutInteraction({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/without-interaction`
+      return post<ListResult<RecipientId>>(path, body)
+    }
+
+    /**
+     * Analytics: the recipients of a broadcast or journey who then did an interaction. With
+     * `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages.
+     * POST /admin/collection/:collectionId/comm/query/recipients/with-interaction
+     *
+     * @example
+     * ```typescript
+     * const { items } = await comms.admin.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true })
+     * ```
+     */
+    export async function listRecipientsWithInteraction(params: { collectionId: string } & CommsRecipientsWithInteractionQuery
+    ): Promise<ListResult<RecipientId | RecipientWithOutcome>> {
+      checkArgs("comms.admin.listRecipientsWithInteraction({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/query/recipients/with-interaction`
+      return post<ListResult<RecipientId | RecipientWithOutcome>>(path, body)
+    }
+
+    /**
+     * Send a single transactional message to one contact using a template.
+     * No broadcast record is created. The send is logged to the contact's
+     * communication history with sourceType: 'transactional'.
+     *
+      * POST /admin/collection/:collectionId/comm/send
+     *
+     * @example
+     * ```typescript
+     * const result = await comms.admin.sendTransactional({
+     *   collectionId,
+     *   contactId:  'e4f2a1b0-...',
+     *   templateId: 'warranty-update',
+     *   channel:    'preferred',
+     *   props:      { claimRef: 'CLM-0042', decision: 'approved' },
+     *   include:    { productId: 'prod-abc123', appCase: 'c9d1e2f3-...' },
+     *   ref:        'warranty-decision-notification',
+     *   appId:      'warrantyApp',
+     * })
+     * if (result.ok) {
+     *   console.log(`Sent via ${result.channel}`, result.messageId)
+     * } else {
+     *   console.error('Send failed:', result.error)
+     * }
+     * ```
+     */
+    export async function sendTransactional(params: { collectionId: string } & TransactionalSendRequest
+    ): Promise<TransactionalSendResult> {
+      checkArgs("comms.admin.sendTransactional({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const encodedCollectionId = encodeURIComponent(collectionId)
+      const path = `/admin/collection/${encodedCollectionId}/comm/send`
+      try {
+        return await post<TransactionalSendResult>(path, body)
+      } catch (error: any) {
+        // Backward compatibility for deployments still serving the legacy route.
+        if (error?.statusCode === 404 || error?.code === 404) {
+          const legacyPath = `/admin/collection/${encodedCollectionId}/comm.send`
+          return post<TransactionalSendResult>(legacyPath, body)
+        }
+        throw error
+      }
+    }
+
+    /**
+     * Logging: Append a single communication event.
+     * POST /admin/collection/:collectionId/comm/log
+     */
+    export async function logCommunicationEvent(params: { collectionId: string } & LogCommunicationEventBody
+    ): Promise<AppendResult> {
+      checkArgs("comms.admin.logCommunicationEvent({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log`
+      return post<AppendResult>(path, body)
+    }
+
+    /**
+     * Logging: Append many communication events for a list of IDs.
+     * POST /admin/collection/:collectionId/comm/log/bulk
+     */
+    export async function logBulkCommunicationEvents(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }))
+    ): Promise<AppendBulkResult> {
+      checkArgs("comms.admin.logBulkCommunicationEvents({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/comm/log/bulk`
+      return post<AppendBulkResult>(path, body)
+    }
   }
 }

@@ -7,26 +7,27 @@ that takes it. Learn it once.
 
 | Resource | Function | Call |
 |---|---|---|
-| Proofs | `proofs.query({ collectionId, …body })` | `POST /admin/collection/:id/proof/query` |
-| Contacts | `contacts.query({ collectionId, ...body })` | `POST /admin/collection/:id/contacts/query` |
-| Products | `products.query({ collectionId, ...body })` | `POST /admin/collection/:id/products/query` |
-| App records | `app.records.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
-| App cases | `app.cases.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/cases/query` |
-| App threads | `app.threads.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/threads/query` |
-| Bookings | `bookings.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/bookings/query` |
-| Orders | `orders.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/query` |
-| Order lines | `orders.items.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/items/query` |
-| Conversations | `conversations.query({ collectionId, ...body })` | `POST /admin/collection/:id/conversations/query` |
+| Proofs | `proofs.admin.query({ collectionId, …body })` | `POST /admin/collection/:id/proof/query` |
+| Contacts | `contacts.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/contacts/query` |
+| Products | `products.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/products/query` |
+| App records | `app.records.admin.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/records/query` |
+| App cases | `app.cases.admin.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/cases/query` |
+| App threads | `app.threads.admin.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/threads/query` |
+| Bookings | `bookings.admin.query({ collectionId, appId, ...body })` | `POST /admin/collection/:id/app/:appId/bookings/query` |
+| Orders | `orders.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/query` |
+| Order lines | `orders.items.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/items/query` |
+| Conversations | `conversations.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/conversations/query` |
 
 All are admin calls and read-only. `query` is this body wherever you see it, and nothing else is
 called `query`. For free text and the product filters visitors use, there is `products.search`
 (public, and `products.admin.search` as the business); to find the order holding a given tag, proof
-or serial there is `orders.search`.
+or serial there is `orders.admin.search`.
 
-Each resource says what its query can use with `queryFields` beside its `query`: `proofs.queryFields`,
-`orders.queryFields`, `app.cases.queryFields` and so on (a `GET` on the same address). It returns the
+Each resource says what its query can use with `queryFields` beside its `query`: `proofs.admin.queryFields`,
+`orders.admin.queryFields`, `app.cases.admin.queryFields` and so on (a `GET` on the same address). It returns the
 fields, what each can be used for, and the links. Ask it before writing a query for a resource you
-have not queried before: the field names below are examples, `queryFields` is the list.
+have not queried before: the field names below are examples, `queryFields` is the list. The same list for every resource, written
+out with what each field means, is on [query-fields.md](query-fields.md).
 
 ## The body
 
@@ -69,7 +70,7 @@ It answers in one of two shapes:
 Combine with `and`, `or` and `not`, nested up to 4 levels:
 
 ```typescript
-await proofs.query({
+await proofs.admin.query({
   collectionId,
   where: {
     createdAt: { gte: '2026-01-01', lt: '2026-02-01' },
@@ -86,7 +87,7 @@ A product's `facets` are filtered by key. Name the facet by its key or its name,
 key or its name, in any letter case. Every facet given must match.
 
 ```typescript
-await products.query({
+await products.admin.query({
   collectionId,
   where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } } },
 })
@@ -98,7 +99,7 @@ An app record keeps the app's own fields inside `data` (and `owner`, `admin`). S
 and bookings; an order keeps its extras in `metadata`. Reach one by path, as a field name:
 
 ```typescript
-await app.records.query({
+await app.records.admin.query({
   collectionId,
   appId,
   where: { recordType: 'work_order', 'data.status': 'released', 'data.qty': { gt: 10 } },
@@ -123,7 +124,7 @@ a different query is refused.
 
 ```typescript
 // An app's events, latest first; any without a date at the end
-await app.records.query({ collectionId, appId, where: { recordType: 'event' }, orderBy: [{ startsAt: 'desc' }], limit: 100 })
+await app.records.admin.query({ collectionId, appId, where: { recordType: 'event' }, orderBy: [{ startsAt: 'desc' }], limit: 100 })
 ```
 
 A page holds at most 200 rows (`limit` 1–200). To read more, follow `nextCursor`.
@@ -131,7 +132,7 @@ A page holds at most 200 rows (`limit` 1–200). To read more, follow `nextCurso
 ```typescript
 let cursor: string | null = null
 do {
-  const page = await contacts.query({ collectionId, orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
+  const page = await contacts.admin.query({ collectionId, orderBy: [{ createdAt: 'asc' }], limit: 200, cursor })
   if (!('items' in page)) break
   // …use page.items
   cursor = page.nextCursor
@@ -144,7 +145,7 @@ do {
 
 ```typescript
 // How many people own each product, and when the latest was registered
-await proofs.query({
+await proofs.admin.query({
   collectionId,
   where: { userId: { isNull: false } },
   groupBy: ['productId'],
@@ -164,7 +165,7 @@ await proofs.query({
 `expand` returns the thing a row points at, inside the row, under the link's name.
 
 ```typescript
-await proofs.query({
+await proofs.admin.query({
   collectionId,
   where: { productId: 'toaster' },
   select: ['id'],
@@ -192,15 +193,16 @@ A Shop order has `source: 'shop'` and is `pending` until it is paid.
 
 ```typescript
 // What the shop took in December, by currency
-await orders.query({
+await orders.admin.query({
   collectionId,
   where: { source: 'shop', paidAt: { gte: '2026-12-01', lt: '2027-01-01' } },
   groupBy: ['currency'],
   aggregates: { taken: { sum: 'total' }, orders: { count: true } },
 })
 
-// The best sellers: a line knows its order's status, so "paid only" needs no second call
-await orders.items.query({
+// The best sellers across every paid order: a line knows its order's status, so "paid only" needs no
+// second call. Add orderSource: 'shop' for the Shop's sales alone.
+await orders.items.admin.query({
   collectionId,
   where: { orderStatus: { in: ['paid', 'fulfilled'] } },
   groupBy: ['productId'],
@@ -208,14 +210,14 @@ await orders.items.query({
 })
 
 // Places booked next week
-await bookings.query({
+await bookings.admin.query({
   collectionId, appId,
   where: { status: 'confirmed', startsAt: { gte: '2026-12-21', lt: '2026-12-28' } },
   aggregates: { bookings: { count: true }, places: { sum: 'quantity' } },
 })
 
 // Conversations waiting for a reply, longest first, with who they are with
-await conversations.query({
+await conversations.admin.query({
   collectionId,
   where: { status: 'open', lastDirection: 'in' },
   orderBy: [{ lastMessageAt: 'asc' }],
@@ -231,10 +233,11 @@ match them with `has`, `hasAny` or `hasAll`.
 ## What is refused
 
 A query that asks for something a resource does not offer is refused with status 400 and a plain
-message saying what is allowed:
+message saying what is allowed. The SDK throws it as `SmartlinksApiError` with `errorCode`
+`'INVALID_QUERY'` and `details.at` (see [errors](errors.md)):
 
 ```json
-{ "errorCode": "INVALID_QUERY", "errorText": "There is no field \"colour\" on proofs. Fields: id, productId, …", "at": "where.colour" }
+{ "error": { "code": "INVALID_QUERY", "message": "There is no field \"colour\" on proofs. Fields: id, productId, …", "details": { "at": "where.colour" }, "requestId": "…" } }
 ```
 
 That includes a field that is not offered (anywhere: filter, sort, group or select), an unknown
@@ -246,15 +249,15 @@ that runs for more than 5 seconds is stopped with `QUERY_TOO_SLOW`: narrow `wher
 "How many people own a Breville toaster, and who registered one most recently?"
 
 ```typescript
-const found = await products.query({
+const found = await products.admin.query({
   collectionId,
   where: { facets: { brand: 'Breville', category: 'Toasters' } }, select: ['id'],
 })
 const ids = 'items' in found ? found.items.map((p) => String(p.id)) : []
 const where = { productId: { in: ids }, userId: { isNull: false } }
 
-const owners = await proofs.query({ collectionId, where, aggregates: { owners: { countDistinct: 'userId' } } })
-const latest = await proofs.query({
+const owners = await proofs.admin.query({ collectionId, where, aggregates: { owners: { countDistinct: 'userId' } } })
+const latest = await proofs.admin.query({
   collectionId,
   where, orderBy: [{ createdAt: 'desc' }], limit: 1, expand: { owner: ['firstName', 'lastName'] },
 })

@@ -5,105 +5,105 @@
 
 ## Functions
 
-- `adminCardAge`
+- `adminCardAge`: "just now" / "5 min ago" / "3 h ago" / "2 d ago".
   `adminCardAge(at: number | null | undefined, now = Date.now()): string`
-- `all`
+- `all`: Every item of a list in one array, up to `max` items (default 10,000).
   `all<T>(page: (cursor?: string) => Promise<ListResult<T>>, opts: { max?: number } = {}): Promise<T[]>`
-- `appRoleFamily`
+- `appRoleFamily`: The family a role belongs to (`membership.join` → `membership`).
   `appRoleFamily(role: string): string`
-- `assetLinkExpired`
+- `assetLinkExpired`: Has a filled-in reference's link run out (or will it within `marginMs`, default a minute)?
   `assetLinkExpired(ref: { expiresAt?: string | null } | null | undefined, marginMs = 60_000, now = Date.now()): boolean`
-- `assetRef`
+- `assetRef`: A reference to store in a record: `{ $asset: id }`.
   `assetRef(asset: string | { id: string } | RecordAssetRef): RecordAssetRef`
-- `buildIframeSrc`
+- `buildIframeSrc`: Build iframe src URL with all context params.
   `buildIframeSrc(options: { appUrl: string; collectionId: string; appId: string; productId?: string; proofId?: string; isAdmin?: boolean; dark?: boolean; theme?: { primary?: string; secondary?: string }; initialPath?: string; /** The page's own params; the context params above always win. */ params?: Record<string, string>; }): string`
-- `collectAdminCardTodo`
+- `collectAdminCardTodo`: The To do strip's items: every card's `todo`, plus attention/error statuses without one.
   `collectAdminCardTodo(cards: Array<AdminCardViewProps['card']>): AdminCardTodoItem[]`
-- `configureSdkCache`
+- `configureSdkCache`: Configure the SDK's built-in in-memory GET cache.
   `configureSdkCache(options: { enabled?: boolean ttlMs?: number maxEntries?: number persistence?: 'none' | 'indexeddb' persistenceTtlMs?: number serveStaleOnOffline?: boolean clearOnPageLoad?: boolean }): void`
-- `createAdminCardViews`
+- `createAdminCardViews`: The card views, bound to the host's React.
   `createAdminCardViews(React: ReactLike)`
-- `del`
+- `del`: Internal helper that performs a DELETE request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present.
   `del<T>(path: string, extraHeaders?: Record<string, string>): Promise<T>`
-- `each`
+- `each`: Every item of a list, page by page, as an async iterator, with no upper limit.
   `each<T>(page: (cursor?: string) => Promise<ListResult<T>>): AsyncGenerator<T, void, void>`
-- `evaluateConditions`
+- `evaluateConditions`: Evaluate whether a field's conditions are satisfied given the current form values.
   `evaluateConditions(conditions: FieldCondition[] | undefined, showWhen: 'all' | 'any' | undefined, fieldValues: Record<string, unknown>): boolean`
-- `getApiHeaders`
+- `getApiHeaders`: Returns the common headers used for API requests, including apiKey and bearerToken if set.
   `getApiHeaders(): Record<string, string>`
-- `getApiVersion`
+- `getApiVersion`: The API version this client asks for (the SDK's own, unless `initializeApi({ apiVersion })` set another).
   `getApiVersion(): string`
-- `getAppChannel`
+- `getAppChannel`: The release channel explicitly set for this app build (initializeApi({ appChannel }) / setAppChannel).
   `getAppChannel(): string | undefined`
-- `getAppContext`
+- `getAppContext`: The current app context (appId), if the SDK was initialized with one.
   `getAppContext(): string | undefined`
-- `getBaseURL`
+- `getBaseURL`: Get the currently configured API base URL.
   `getBaseURL(): string | null`
-- `getBearerToken`
+- `getBearerToken`: Returns the bearer token currently held by the SDK, or `undefined` if none is set.
   `getBearerToken(): string | undefined`
-- `getBuiltinAiTool`
+- `getBuiltinAiTool`: Look up a core tool descriptor by name.
   `getBuiltinAiTool(name: AiToolName): BuiltinAiToolDescriptor | undefined`
-- `getClientHeaders`
+- `getClientHeaders`: The identity headers for this client: API version, SDK release and (in an app) the app.
   `getClientHeaders(): Record<string, string>`
-- `getGrantToken`
+- `getGrantToken`: Returns the currently-set share-grant token, or `undefined`.
   `getGrantToken(): string | undefined`
-- `getHostSharedDependencies`
+- `getHostSharedDependencies`: Read the shared-dependency contract the current host advertises at runtime (via `window.__SMARTLINKS_SHARED__`).
   `getHostSharedDependencies(): HostSharedDependencies | null`
-- `getHttpCacheDiagnostics`
+- `getHttpCacheDiagnostics`: Snapshot of cache counters + current keys.
   `getHttpCacheDiagnostics()`
-- `hasAuthCredentials`
+- `hasAuthCredentials`: Returns true if the SDK currently has any auth credential set (bearer token or API key).
   `hasAuthCredentials(): boolean`
-- `importMapPathFor`
+- `importMapPathFor`: Canonical import-map path for a specifier: drop the leading `@` scope marker and turn every `/` into `-`.
   `importMapPathFor(specifier: string, version: string = SHARED_DEPENDENCY_CONTRACT_VERSION,): string`
-- `initializeApi`
+- `initializeApi`: Set the SDK up, once, before any call: where the API is (`baseURL`), who is calling (`apiKey` or `bearerToken`), and, in an app, which app this is (`appId`).
   `initializeApi(options: { baseURL: string apiKey?: string bearerToken?: string proxyMode?: boolean ngrokSkipBrowserWarning?: boolean extraHeaders?: Record<string, string> /** * Declares the host platform. Set to `'native'` on native/Capacitor hosts to opt into * AuthKit refresh tokens — the SDK then sends `X-Client-Platform: native` on every * request, so login endpoints return `refreshToken`/`refreshTokenExpiresAt` and a * short-lived access token. Omit (or `'web'`) for standard web behaviour. Preserved * across re-initialization when not supplied. */ platform?: 'native' | 'web' /** * The appId of the micro-app initializing the SDK. When set, `SL.functions.call(...)` and * `SL.functions.admin.call(...)` resolve app-scoped by default (no need to pass appId on every call). * Preserved across re-initialization when not supplied. */ appId?: string /** * The app's own version (its manifest `meta.version`). With `appId`, it tells SmartLinks which release of * which app is calling (the `SmartLinks-App` header), so an old route is never retired under an app still using it. */ appVersion?: string /** * The API version to ask for, as year-month (for example `"2027-06"`). Defaults to the version this SDK * release was built for (`API_VERSION`), which is what you want. A NEWER version can be asked for, to try * it; an older one is ignored, because this SDK's functions return the shapes of its own version. */ apiVersion?: string /** * For a HOST that has two copies of the SDK on one page (it serves SDK 3 to apps built for it, beside * the SDK 2 the page itself runs on): where this copy gets its sign-in. Called for every request; return * the other copy's `getApiHeaders()`. This copy then sends exactly the sign-in the host has at that * moment (API key, bearer token, grant token), and forgets cached answers when it changes. * * @example * ```ts * SL3.initializeApi({ baseURL: SL.getBaseURL()!, signInFrom: () => SL.getApiHeaders() }) * ``` */ signInFrom?: () => Record<string, string> /** * The release channel this build is running as ('dev' | 'alpha' | 'beta' | 'stable'). Normally * left unset — hosts that run a non-production build (Forge preview of a Test build) pass * `appChannel` in the app's context and the SDK picks it up. Preserved across re-initialization * when not supplied. */ appChannel?: string /** * Declares that a bearer token will arrive asynchronously (e.g. handed by the host over * postMessage in a dev/direct embed). Until setBearerToken() is called, outgoing requests wait * rather than firing unauthenticated. Ignored if a bearerToken is already present. */ awaitAuth?: boolean /** How long (ms) to wait for the async token before letting requests proceed anyway. Default 8000. */ awaitAuthTimeoutMs?: number /** * proxyMode only: how long (ms) a request waits for the parent host's reply before failing with a * 504 SmartlinksApiError (errorCode PROXY_TIMEOUT). Default 90000. 0 = wait indefinitely. */ proxyTimeoutMs?: number iframeAutoResize?: boolean // default true when in iframe logger?: Logger // optional console-like or function to enable verbose logging /** * When true, the bearer token is automatically saved to localStorage after login * and restored on the next page load. Eliminates the need to manually persist * the token across refreshes. Clear it by calling setBearerToken(undefined) or logout(). */ persistToken?: boolean /** * When true, bypasses the idempotency guard and forces a full re-initialization. * Use only when you intentionally need to reset all SDK state (e.g. in tests or * when switching accounts). In normal application code, prefer letting the guard * protect runtime state such as login tokens. */ force?: boolean }): void`
-- `injectAdminCardStyles`
+- `injectAdminCardStyles`: Add the card styles to the page once (the views call it; hosts rendering on the server can too).
   `injectAdminCardStyles(doc: Document | undefined = typeof document !== 'undefined' ? document : undefined): void`
-- `invalidateCache`
+- `invalidateCache`: Manually invalidate entries in the SDK's GET cache.
   `invalidateCache(urlPattern?: string, options?: InvalidateCacheOptions): void`
-- `isAdminFromRoles`
+- `isAdminFromRoles`: Determine admin status from collection/proof roles.
   `isAdminFromRoles(user: { uid: string } | null | undefined, collection?: { roles?: Record<string, any> }, proof?: { roles?: Record<string, any> }): boolean`
-- `isAppRole`
+- `isAppRole`: Is this one of the published role names?
   `isAppRole(value: unknown): value is AppRole`
-- `isInitialized`
+- `isInitialized`: Returns true if initializeApi() has been called at least once.
   `isInitialized(): boolean`
-- `isProxyEnabled`
+- `isProxyEnabled`: Return whether proxy mode is currently enabled.
   `isProxyEnabled(): boolean`
-- `isRecordAssetRef`
+- `isRecordAssetRef`: Is this value a `{ $asset }` reference (filled in or not)?
   `isRecordAssetRef(value: unknown): value is RecordAssetRef`
-- `normaliseAdminCardPayload`
+- `normaliseAdminCardPayload`: An admin card payload made safe to show: unknown fields dropped, sizes and counts held to their limits.
   `normaliseAdminCardPayload(raw: unknown): AdminCardPayload`
-- `onDataChanged`
+- `onDataChanged`: Hear when the host says records changed behind this page's back (the assistant applied a change, another app saved).
   `onDataChanged(handler: (e: DataChangedEvent) => void): () => void`
-- `patch`
+- `patch`: Internal helper that performs a PATCH request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present.
   `patch<T>(path: string, body: any, extraHeaders?: Record<string, string>): Promise<T>`
-- `post`
+- `post`: Internal helper that performs a POST request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present.
   `post<T>(path: string, body: any, extraHeaders?: Record<string, string>): Promise<T>`
-- `postDataChanged`
+- `postDataChanged`: Host side: tell an embedded app that records changed.
   `postDataChanged(target: Window | null | undefined, message: DataChangedMessage = {}, targetOrigin = '*'): void`
-- `put`
+- `put`: Internal helper that performs a PUT request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present.
   `put<T>(path: string, body: any, extraHeaders?: Record<string, string>): Promise<T>`
-- `readContext`
+- `readContext`: Merge the app's context from `overrides` (e.g. container props) → URL hash query → URL search, with the FIRST source winning (props override the URL, hash overrides search).
   `readContext(overrides?: Record<string, string | undefined>): SmartLinksContext`
-- `readableOn`
+- `readableOn`: Readable text colour on a background: near-black or white, whichever contrasts more.
   `readableOn(hex: string): '#111111' | '#ffffff'`
-- `request`
+- `request`: Internal helper that performs a GET request to `${baseURL}${path}`, injecting headers for apiKey or bearerToken if present.
   `request<T>(path: string): Promise<T>`
-- `resetHttpCacheDiagnostics`
+- `resetHttpCacheDiagnostics`: Reset the diagnostics counters (does not touch the cache itself).
   `resetHttpCacheDiagnostics(): void`
-- `sendCustomProxyMessage`
+- `sendCustomProxyMessage`: Sends a custom proxy message to the parent Smartlinks application when running in an iframe.
   `sendCustomProxyMessage<T = any>(request: string, params: any): Promise<T>`
-- `setAppChannel`
+- `setAppChannel`: Set (or clear) the release channel SL.functions calls target.
   `setAppChannel(channel: string | undefined): void`
-- `setAppContext`
+- `setAppContext`: Set (or clear) the current app context — the appId used to scope SL.functions calls.
   `setAppContext(id: string | undefined): void`
-- `setBearerToken`
+- `setBearerToken`: Allows setting the bearerToken at runtime (e.g. after login/logout).
   `setBearerToken(token: string | undefined)`
-- `setGrantToken`
+- `setGrantToken`: Set (or clear) the per-proof share-grant token.
   `setGrantToken(token: string | undefined)`
-- `widgetStyleControls`
+- `widgetStyleControls`: Host helper: which styling controls to offer for a widget.
   `widgetStyleControls(support?: WidgetStyleSupport | null): { accent: boolean text: boolean textAlign: boolean background: boolean colours: boolean }`
-- `widgetStyleVars`
+- `widgetStyleVars`: Host helper: the `--sl-widget-*` variables for a widget's box, from the styling chosen — and, when `support` is given, only the ones that widget declared (a host shouldn't set what the widget ignores).
   `widgetStyleVars(styling: WidgetStyling, support?: WidgetStyleSupport | null): Record<string, string>`
 
 ## Types
@@ -124,11 +124,17 @@ interface AdminCardTodoItem {
 ```ts
 interface AdminCardViewProps {
     card: Pick<AdminCard, 'title' | 'size' | 'state' | 'payload' | 'computedAt'> & Partial<AdminCard>;
+    /** A card button or list row was clicked: `path` = open the app's admin there; `url` = open it. */
     onAction?: (action: AdminCardAction, card: AdminCardViewProps['card']) => void;
+    /** Show a refresh button that calls this. */
     onRefresh?: (card: AdminCardViewProps['card']) => void;
+    /** The refresh is running (spins the button). */
     refreshing?: boolean;
+    /** Component cards: mount the app's component (the host loads its bundle). */
     renderComponent?: (card: AdminCardViewProps['card']) => Node;
+    /** For number formatting. */
     lang?: string;
+    /** "Now", for the "updated 5 min ago" line (tests, server render). */
     now?: number;
     className?: string;
 }
@@ -138,9 +144,13 @@ interface AdminCardViewProps {
 
 ```ts
 interface BuiltinAiToolDescriptor {
+    /** Canonical tool name, e.g. 'web.search'. */
     name: AiToolName;
+    /** One-line summary of what the tool does (mirrors the server registry). */
     description: string;
+    /** Capability tags the tool requires. */
     capabilities: AiToolCapability[];
+    /** Grouping for tool-picker UIs. */
     group: 'web' | 'vision' | 'image' | 'media' | 'net' | 'text' | 'knowledge';
 }
 ```
@@ -150,12 +160,14 @@ One thing that changed.
 
 ```ts
 interface DataChange {
+    /** 'product' | 'proof' | 'asset' | 'record' | 'contact' | 'collection' | 'settings' | 'appConfig' | … */
     type: string;
     id?: string;
     productId?: string;
     proofId?: string;
     appId?: string;
     recordType?: string;
+    /** 'created' | 'updated' | 'deleted', when the host knows. */
     status?: string;
 }
 ```
@@ -166,8 +178,10 @@ What an app's listener is given.
 ```ts
 interface DataChangedEvent {
     collectionId?: string;
+    /** What changed. */
     changes: DataChange[];
     source?: string;
+    /** Does this event say (or leave open) that this thing changed? */
     touches(what: Partial<DataChange>): boolean;
 }
 ```
@@ -178,7 +192,9 @@ What the host sends (and what `postDataChanged` takes).
 ```ts
 interface DataChangedMessage {
     collectionId?: string;
+    /** What changed. */
     changes?: DataChange[];
+    /** Who made the change, when the host knows: 'assistant' | 'app' | 'person' | … */
     source?: string;
 }
 ```
@@ -198,7 +214,30 @@ Options for {@link invalidateCache}.
 
 ```ts
 interface InvalidateCacheOptions {
+    /** Match the path **exactly** (ignoring any query string) instead of the default substring match. */
     exact?: boolean;
+}
+```
+
+### Logger
+
+```ts
+type Logger = {
+    debug?: (...args: any[]) => void;
+    info?: (...args: any[]) => void;
+    warn?: (...args: any[]) => void;
+    error?: (...args: any[]) => void;
+    log?: (...args: any[]) => void;
+} | ((...args: any[]) => void);
+```
+
+### ReactLike
+
+```ts
+interface ReactLike {
+    createElement: (type: any, props?: any, ...children: any[]) => Node;
+    Fragment: any;
+    useEffect: (fn: () => void | (() => void), deps?: unknown[]) => void;
 }
 ```
 
@@ -207,11 +246,17 @@ A pointer to an asset, stored in an app record's `data`, `owner` or `admin` (or 
 
 ```ts
 interface RecordAssetRef {
+    /** The asset's id: the only part that is stored. */
     $asset: string;
+    /** Filled in on answers: who can open it. */
     access?: AssetAccess;
+    /** Filled in on answers: the file's address (a link that expires, for a private asset). */
     url?: string;
+    /** Filled in on answers: the thumbnail's address, when there is one. */
     thumbnail?: string;
+    /** Filled in on answers: a video's poster still, when there is one (private assets). */
     poster?: string;
+    /** Filled in on answers for a private asset: when `url`, `thumbnail` and `poster` stop working (ISO 8601). */
     expiresAt?: string;
     mimeType?: string;
     assetType?: 'Image' | 'Video' | 'Audio' | 'Document';
@@ -229,10 +274,15 @@ interface SmartLinksContext {
     appId?: string;
     productId?: string;
     proofId?: string;
+    /** The release channel the host is running this build as (e.g. 'dev' in Forge's preview of a Test build). */
     appChannel?: string;
+    /** Limits `appChannel` to one app (where several apps share a page, e.g. a portal preview). */
     appChannelApp?: string;
+    /** Forge's preview pass: lets this preview run the app's in-progress server code (`appChannel: 'preview'`) on this collection. */
     slPreview?: string;
+    /** Where the app's page lives on the business's address when served as an app page (`/_apps/<name>`): build share links to the app from it. */
     basePath?: string;
+    /** Any other declared view params (e.g. pageId, voteId, orientation, tvMode). */
     [key: string]: string | undefined;
 }
 ```
@@ -244,6 +294,7 @@ The styling a person chose for one placed widget (host side).
 interface WidgetStyling {
     accent?: string;
     text?: string;
+    /** Corner radius in px. */
     radius?: number;
 }
 ```

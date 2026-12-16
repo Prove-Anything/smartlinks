@@ -58,18 +58,18 @@ export const ROWS_A: Row[] = [
   { name: 'attestation.list', call: (o) => SL.attestation.list(C, 'p1', 'pr1', o) },
 
   // ── attestations.ts ────────────────────────────────────────────────────────────────────────────
-  { name: 'attestations.list', call: (o) => SL.attestations.list({ collectionId: C, subjectType: 'container', subjectId: 'k1', ...o }), opts: { recordedAt: RANGE } },
-  { name: 'attestations.publicContainerList', call: (o) => SL.attestations.publicContainerList({ ...o, collectionId: C, containerId: 'k1' }), opts: { recordedAt: RANGE } },
-  { name: 'attestations.publicList', call: (o) => SL.attestations.publicList({ collectionId: C, subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.admin.list', call: (o) => SL.attestations.admin.list({ collectionId: C, subjectType: 'container', subjectId: 'k1', ...o }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.containerList', call: (o) => SL.attestations.containerList({ ...o, collectionId: C, containerId: 'k1' }), opts: { recordedAt: RANGE } },
+  { name: 'attestations.list', call: (o) => SL.attestations.list({ collectionId: C, subjectType: 'proof', subjectId: 'pr1', ...o }), opts: { recordedAt: RANGE } },
 
   // ── batch.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'batches.listTags', call: (o) => SL.batches.listTags({ ...o, collectionId: C, batchId: 'b1', claimSetId: '000001' }) },
-  { name: 'batches.list', call: (o) => SL.batches.list({ ...o, collectionId: C, productId: 'p1' }) },
-  { name: 'batches.searchInCollection', call: (o) => SL.batches.searchInCollection({ collectionId: C, productId: 'p1', ...o }), opts: { q: 'B-2026' } },
+  { name: 'batches.admin.listTags', call: (o) => SL.batches.admin.listTags({ ...o, collectionId: C, batchId: 'b1', claimSetId: '000001' }) },
+  { name: 'batches.admin.list', call: (o) => SL.batches.admin.list({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'batches.admin.searchInCollection', call: (o) => SL.batches.admin.searchInCollection({ collectionId: C, productId: 'p1', ...o }), opts: { q: 'B-2026' } },
 
   // ── bookings.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'bookings.blocks.list', call: (o) => SL.bookings.blocks.list({ collectionId: C, appId: A, resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
-  { name: 'bookings.list', call: (o) => SL.bookings.list({ ...o, collectionId: C, appId: A }), opts: BOOKINGS },
+  { name: 'bookings.blocks.admin.list', call: (o) => SL.bookings.blocks.admin.list({ collectionId: C, appId: A, resourceType: 'record', resourceId: 'staff-1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'bookings.admin.list', call: (o) => SL.bookings.admin.list({ ...o, collectionId: C, appId: A }), opts: BOOKINGS },
   { name: 'bookings.mine', call: (o) => SL.bookings.mine({ ...o, collectionId: C, appId: A }), opts: BOOKINGS },
   { name: 'bookings.slots.list', call: (o) => SL.bookings.slots.list({ collectionId: C, appId: A, available: true, ...o }), opts: BOOKINGS },
   { name: 'bookings.slots.admin.list', call: (o) => SL.bookings.slots.admin.list({ collectionId: C, appId: A, available: true, ...o }), opts: BOOKINGS },
@@ -83,10 +83,10 @@ export const ROWS_A: Row[] = [
   { name: 'forms.admin.list', call: (o) => SL.forms.admin.list({ ...o, collectionId: C }) },
 
   // ── template.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'templates.list', call: (o) => SL.templates.list({ ...o, collectionId: C }) },
+  { name: 'templates.admin.list', call: (o) => SL.templates.admin.list({ ...o, collectionId: C }) },
   { name: 'templates.listAllowed', call: (o) => SL.templates.listAllowed({ ...o, collectionId: C }) },
   { name: 'templates.listAllowedGlobal', call: (o) => SL.templates.listAllowedGlobal({ ...o, collectionId: C }) },
 
   // ── variant.ts ─────────────────────────────────────────────────────────────────────────────────
-  { name: 'variants.list', call: (o) => SL.variants.list({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'variants.admin.list', call: (o) => SL.variants.admin.list({ ...o, collectionId: C, productId: 'p1' }) },
 ]

@@ -41,7 +41,7 @@ export function readSurface(ts, entryFile = ENTRY) {
       if ((s.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias)) && !prefix) {
         if (!types.has(name)) { types.set(name, { name, decls: decls.filter((d) => ts.isInterfaceDeclaration(d) || ts.isTypeAliasDeclaration(d)), doc: docOf(s), refs: new Set(), file: fileOf(decls[0]), symbol: s }); typeSymbols.set(s, name) }
       }
-      if (!prefix && (s.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Class | ts.SymbolFlags.Variable))) values.push({ name, decls })
+      if (!prefix && (s.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Class | ts.SymbolFlags.Variable))) values.push({ name, decls, doc: docOf(s) })
       if ((s.flags & ts.SymbolFlags.Function) && prefix) {
         const fds = decls.filter((x) => ts.isFunctionDeclaration(x))
         if (fds.length) functions.push({ path: full, ns: prefix, fn: name, decls: fds, doc: docOf(s), refs: new Set(), file: fileOf(fds[0]), symbol: s })
@@ -63,7 +63,7 @@ export function readSurface(ts, entryFile = ENTRY) {
       const name = pr.name.getText().replace(/^['"]|['"]$/g, '')
       const full = `${prefix}.${name}`
       const init = ts.isPropertyAssignment(pr) ? pr.initializer : pr.name
-      if (ts.isObjectLiteralExpression(init)) { namespaces.set(full, { path: full, doc: '' }); walkObject(init, full, depth + 1); continue }
+      if (ts.isObjectLiteralExpression(init)) { const own = checker.getSymbolAtLocation(pr.name); namespaces.set(full, { path: full, doc: own ? docOf(own) : '' }); walkObject(init, full, depth + 1); continue }
       let sym = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(init) ? init.name : init)
       if (ts.isShorthandPropertyAssignment(pr)) sym = checker.getShorthandAssignmentValueSymbol(pr)
       if (sym && (sym.flags & ts.SymbolFlags.Alias)) sym = checker.getAliasedSymbol(sym)
@@ -121,9 +121,28 @@ export function readSurface(ts, entryFile = ENTRY) {
     else refsIn(d.type, t.refs)
     t.refs.delete(t.name)
   }
-  const topFunctions = values.filter((v) => v.decls.some((d) => ts.isFunctionDeclaration(d))).map((v) => ({ path: v.name, ns: '', fn: v.name, decls: v.decls.filter((d) => ts.isFunctionDeclaration(d)), doc: '', refs: new Set() }))
+  const topFunctions = values.filter((v) => v.decls.some((d) => ts.isFunctionDeclaration(d))).map((v) => ({ path: v.name, ns: '', fn: v.name, decls: v.decls.filter((d) => ts.isFunctionDeclaration(d)), doc: v.doc || '', refs: new Set() }))
   for (const f of topFunctions) for (const d of f.decls) { for (const pr of d.parameters) if (pr.type) refsIn(pr.type, f.refs); if (d.type) refsIn(d.type, f.refs) }
-  return { functions, types, namespaces, valueRefs, topFunctions, checker, ts, program }
+  // Classes callers get from the root (the errors the SDK throws, mostly): their own doc and each member's.
+  const memberDoc = (m) => { const sym = m.name && checker.getSymbolAtLocation(m.name); return sym ? docOf(sym) : '' }
+  const classes = values.filter((v) => v.decls.some((d) => ts.isClassDeclaration(d))).map((v) => {
+    const d = v.decls.find((x) => ts.isClassDeclaration(x))
+    const ext = (d.heritageClauses || []).flatMap((h) => h.types.map((t) => t.expression.getText()))[0] || ''
+    const text = (n) => n.getText().replace(/\s+/g, ' ')
+    const members = []
+    for (const m of d.members) {
+      const mods = (m.modifiers || []).map((x) => x.kind)
+      if (mods.includes(ts.SyntaxKind.PrivateKeyword) || mods.includes(ts.SyntaxKind.ProtectedKeyword)) continue
+      if (ts.isConstructorDeclaration(m)) {
+        for (const p of m.parameters) if ((p.modifiers || []).some((x) => x.kind === ts.SyntaxKind.PublicKeyword || x.kind === ts.SyntaxKind.ReadonlyKeyword))
+          members.push({ name: p.name.getText(), sig: `${p.name.getText()}${p.questionToken ? '?' : ''}: ${p.type ? text(p.type) : 'unknown'}`, doc: memberDoc(p) })
+      } else if (ts.isPropertyDeclaration(m)) members.push({ name: m.name.getText(), sig: `${m.name.getText()}${m.questionToken ? '?' : ''}: ${m.type ? text(m.type) : m.initializer ? text(m.initializer) : 'unknown'}`, doc: memberDoc(m) })
+      else if (ts.isGetAccessorDeclaration(m)) members.push({ name: m.name.getText(), sig: `${m.name.getText()}: ${m.type ? text(m.type) : 'unknown'}`, doc: memberDoc(m) })
+      else if (ts.isMethodDeclaration(m)) members.push({ name: m.name.getText(), sig: `${m.name.getText()}(${m.parameters.map(text).join(', ')})${m.type ? ': ' + text(m.type) : ''}`, doc: memberDoc(m) })
+    }
+    return { name: v.name, extends: ext, doc: v.doc || '', members, file: fileOf(d) }
+  })
+  return { functions, types, namespaces, valueRefs, topFunctions, classes, checker, ts, program }
 }
 
 /** Every type reachable from these names, through the types they name. */

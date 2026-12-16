@@ -56,7 +56,7 @@ export type AddUserGroupMemberRequest =
   | { userId: string }
   | { email: string; name?: string }
 
-/** A user group a person is in, as `userGroups.ofUser` lists it. */
+/** A user group a person is in, as `userGroups.admin.ofUser` lists it. */
 export interface UserGroupRef {
   id: string
   key: string | null
@@ -79,7 +79,7 @@ export type UserGroupChangeType =
   | 'usergroup.member-added'
   | 'usergroup.member-removed'
 
-/** One recorded change to a user group (`userGroups.history`). Ids only: no names or emails of people. */
+/** One recorded change to a user group (`userGroups.admin.history`). Ids only: no names or emails of people. */
 export interface UserGroupChange {
   id: string
   /** When it happened (ISO 8601). */
@@ -103,7 +103,7 @@ export interface UserGroupChange {
   actorId: string | null
 }
 
-/** `userGroups.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`. */
+/** `userGroups.admin.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`. */
 export interface UserGroupHistoryParams extends ListOptions {
   /** Only this user group. */
   userGroupId?: string

@@ -31,20 +31,20 @@ someone says "set up login".
 
 A collection's sign-in is one **AuthKit config** — one shape, validated by the server on every write
 (`INVALID_CONFIG` 400 lists every problem as `problems: [{ path, message }]`), with safe defaults for
-everything left out. `authKit.schema({ collectionId })` returns every field with its default and what reads
+everything left out. `authKit.admin.schema({ collectionId })` returns every field with its default and what reads
 it (`screens` = the sign-in UI `@proveanything/smartlinks-auth-ui`, `server` = the API enforces it).
 
 ### The calls
 
 | Call | What it does |
 |---|---|
-| `authKit.setup({ collectionId, name?, ownLogins?, settings? })` | Find the collection's sign-in, or make one (email + Google; confirm the email, then signed in) and make it the collection's default. `ownLogins: true` gives it its own members (**one way**, needed for invite-only). `settings` = a first patch. Safe to repeat; `changed` says what it did. |
-| `authKit.settings(authKitId, { collectionId })` | What sign-in does now: `config` (stored), `effective` (defaults filled in), `secrets` (set or not, masked hint), `checks` (problems / warnings in plain words, each naming the setting to change). **Read this before and after every change.** |
-| `authKit.update(authKitId, { collectionId, ...patch })` | Change settings. Each top-level field replaces the stored one (send the whole `branding`, `emailTemplates`, `mfa`… object you want). |
-| `authKit.previewEmail(authKitId, { collectionId, kind, draft? })` | `{ subject, html }` of an account email as it will be sent — with draft `emailTemplates` / `emailBranding` / `branding` if given (nothing saved). |
-| `authKit.secretEntryLink(authKitId, { collectionId, name })` | `{ url, expiresAt }`: a SmartLinks page where the **person** types a secret. Works once, 30 minutes. Never ask anyone to paste a secret into a chat. |
-| `authKit.schema({ collectionId })` | The field list (paths, defaults, descriptions). |
-| `authKit.invite(authKitId, { collectionId, email, firstName?, customFields? })` | Invite a member (invite-only sites). |
+| `authKit.admin.setup({ collectionId, name?, ownLogins?, settings? })` | Find the collection's sign-in, or make one (email + Google; confirm the email, then signed in) and make it the collection's default. `ownLogins: true` gives it its own members (**one way**, needed for invite-only). `settings` = a first patch. Safe to repeat; `changed` says what it did. |
+| `authKit.admin.settings(authKitId, { collectionId })` | What sign-in does now: `config` (stored), `effective` (defaults filled in), `secrets` (set or not, masked hint), `checks` (problems / warnings in plain words, each naming the setting to change). **Read this before and after every change.** |
+| `authKit.admin.update(authKitId, { collectionId, ...patch })` | Change settings. Each top-level field replaces the stored one (send the whole `branding`, `emailTemplates`, `mfa`… object you want). |
+| `authKit.admin.previewEmail(authKitId, { collectionId, kind, draft? })` | `{ subject, html }` of an account email as it will be sent — with draft `emailTemplates` / `emailBranding` / `branding` if given (nothing saved). |
+| `authKit.admin.secretEntryLink(authKitId, { collectionId, name })` | `{ url, expiresAt }`: a SmartLinks page where the **person** types a secret. Works once, 30 minutes. Never ask anyone to paste a secret into a chat. |
+| `authKit.admin.schema({ collectionId })` | The field list (paths, defaults, descriptions). |
+| `authKit.admin.invite(authKitId, { collectionId, email, firstName?, customFields? })` | Invite a member (invite-only sites). |
 
 The collection's sign-in id: `collection.defaultAuthKitId` (`setup` returns it as `authKit.id`).
 
@@ -89,9 +89,9 @@ being asked; `always` asks everyone who has one at every sign-in.
 
 **Redirects** — `redirectUrl`: the site's sign-in page (where invitations open; the default for
 emailed links). `afterSignInUrl`: where the site sends people after they sign in (the screens hand the session to the
-page's `onAuthSuccess`; the page reads `afterSignInUrl` from `authKit.publicGet()` and goes there). `allowedRedirectDomains`: extra domains emailed links may return to (smartlinks.app, the connected
+page's `onAuthSuccess`; the page reads `afterSignInUrl` from `authKit.get()` and goes there). `allowedRedirectDomains`: extra domains emailed links may return to (smartlinks.app, the connected
 domains of the sign-in's own collections and their site addresses on smartlinks.host are always allowed).
-`authKit.redirectDomains(authKitId, { collectionId })` lists the automatic ones, the extra ones, and the
+`authKit.admin.redirectDomains(authKitId, { collectionId })` lists the automatic ones, the extra ones, and the
 connected domains of your other collections you could add (offered only to an Owner of both — say a sister
 collection's links domain where this collection's tags open). An emailed link for a page of one of the
 sign-in's own collections (`/p/<collectionId>/…`) on a domain that isn't allowed is not refused: it opens
@@ -123,7 +123,7 @@ domain), not set here. Plain words only — scripts and event handlers are refus
 ### Worked example: an invite-only club with magic link
 
 ```ts
-const { authKit: kit } = await authKit.setup({
+const { authKit: kit } = await authKit.admin.setup({
   collectionId,
   name: 'Riverside Club sign-in',
   ownLogins: true,                       // members are the club's own (one way) — invite-only needs it
@@ -141,17 +141,17 @@ const { authKit: kit } = await authKit.setup({
     emailBranding: { buttonColor: '#0f766e' },
   },
 })
-const s = await authKit.settings(kit.id, { collectionId })
+const s = await authKit.admin.settings(kit.id, { collectionId })
 // s.checks: nothing at level 'problem' → done. Show the owner the invitation:
-const { subject, html } = await authKit.previewEmail(kit.id, { collectionId, kind: 'memberInvite' })
-await authKit.invite(kit.id, { collectionId, email: 'sam@example.com', firstName: 'Sam', customFields: { level: 'member' } })
+const { subject, html } = await authKit.admin.previewEmail(kit.id, { collectionId, kind: 'memberInvite' })
+await authKit.admin.invite(kit.id, { collectionId, email: 'sam@example.com', firstName: 'Sam', customFields: { level: 'member' } })
 ```
 
 ### Worked example: Google + password with a branded reset email
 
 ```ts
-const { authKit: kit } = await authKit.setup({ collectionId, name: 'Shop sign-in' })
-await authKit.update(kit.id, {
+const { authKit: kit } = await authKit.admin.setup({ collectionId, name: 'Shop sign-in' })
+await authKit.admin.update(kit.id, {
   collectionId,
   enabledProviders: ['email', 'google'],
   providerOrder: ['google', 'email'],
@@ -162,16 +162,16 @@ await authKit.update(kit.id, {
   emailTemplates: { passwordReset: { subject: 'Reset your Example Shop password', introText: 'Tap the button to choose a new password.', buttonText: 'Choose a new password' } },
   emailBranding: { logoUrl: 'https://cdn.example.com/logo.png', buttonColor: '#111827', footerHtml: 'Example Shop Ltd' },
 })
-const preview = await authKit.previewEmail(kit.id, { collectionId, kind: 'passwordReset' })
+const preview = await authKit.admin.previewEmail(kit.id, { collectionId, kind: 'passwordReset' })
 ```
 
 ### Worked example: their own LinkedIn app (a secret)
 
 ```ts
-await authKit.update(kitId, { collectionId, enabledProviders: ['email', 'linkedin'], linkedInClientId: '86abc123' })
-const { url } = await authKit.secretEntryLink(kitId, { collectionId, name: 'linkedInClientSecret', label: 'LinkedIn sign-in' })
+await authKit.admin.update(kitId, { collectionId, enabledProviders: ['email', 'linkedin'], linkedInClientId: '86abc123' })
+const { url } = await authKit.admin.secretEntryLink(kitId, { collectionId, name: 'linkedInClientSecret', label: 'LinkedIn sign-in' })
 // Tell the person: "Open this link and paste your LinkedIn client secret there — it works once."
-// Later: (await authKit.settings(kitId, { collectionId })).secrets.linkedInClientSecret.set === true
+// Later: (await authKit.admin.settings(kitId, { collectionId })).secrets.linkedInClientSecret.set === true
 ```
 
 ### Rules for assistants
@@ -440,7 +440,7 @@ const session = await authKit.microsoftLogin(clientId, { idToken: microsoftIdTok
 Restrict a login setup to one organisation — no keys, no IT:
 
 ```ts
-await authKit.update(clientId, {
+await authKit.admin.update(clientId, {
   collectionId,
   access: { mode: 'organisation', domains: ['acme.com'], emails: ['contractor@gmail.com'] },
 });
@@ -664,7 +664,7 @@ const updatedProfile = await authKit.updateProfile(clientId, {
   avatarUrl: '...'
 });
 
-// The SDK automatically swaps in updatedProfile.token so future auth.verify()
+// The SDK automatically swaps in updatedProfile.token so future auth.verifyToken()
 // and authenticated calls use fresh displayName/photoURL claims immediately.
 
 // Change password
@@ -725,18 +725,18 @@ two sides: an **admin** writes the policy, and the **login UI** reads the public
 **Read (login UI, public — no auth):**
 
 ```ts
-const config = await authKit.publicGet(clientId);
+const config = await authKit.get(clientId);
 const policy  = config.security?.passwordPolicy; // min length, char classes, block-common
 const session = config.security?.session;        // inactivity + absolute timeouts, rememberMe
 ```
 
 `lockout` values are admin-only and never returned by `load`.
 
-**Write (admin):** set the whole `security` block with `authKit.update` (or `authKit.create`).
+**Write (admin):** set the whole `security` block with `authKit.admin.update` (or `authKit.admin.create`).
 The shape is {@link AuthKitSecurityConfig}; see {@link AuthKitConfigInput}.
 
 ```ts
-await authKit.update(clientId, {
+await authKit.admin.update(clientId, {
   collectionId,
   security: {
     passwordPolicy: {
@@ -833,7 +833,7 @@ same email can be a separate account, with a different password, on another site
 one site doesn't sign anyone in elsewhere.
 
 ```ts
-await authKit.setIdentity(authKitId, { collectionId, mode: 'own' })
+await authKit.admin.setIdentity(authKitId, { collectionId, mode: 'own' })
 // → { identity: { mode: 'own', tenantId }, message }
 ```
 
@@ -846,15 +846,15 @@ await authKit.setIdentity(authKitId, { collectionId, mode: 'own' })
 - **Tokens stay on their site.** A member's session works on that site's Auth Kit and collections only.
 - Every flow above (password, magic link, phone, Google, Apple, LinkedIn, WhatsApp, SMS, MFA, profile,
   resets) works the same way; nothing changes in the login UI or your code.
-- `identity` is read-only on `create` / `update`; it is shown on the config (`authKit.get`).
+- `identity` is read-only on `create` / `update`; it is shown on the config (`authKit.admin.get`).
 
 ### Invitation only
 
 A site with its own logins can let in only the people it invites:
 
 ```ts
-await authKit.update(authKitId, { collectionId, signUp: 'invite' })   // 'open' (default) | 'invite'
-await authKit.invite(authKitId, { collectionId, email: 'jo@example.com', firstName: 'Jo', customFields: { level: 'member' } })
+await authKit.admin.update(authKitId, { collectionId, signUp: 'invite' })   // 'open' (default) | 'invite'
+await authKit.admin.invite(authKitId, { collectionId, email: 'jo@example.com', firstName: 'Jo', customFields: { level: 'member' } })
 ```
 
 - **Enforced on the server, for every route.** Nobody without an account can get one: `register`,

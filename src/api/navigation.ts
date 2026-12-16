@@ -59,6 +59,7 @@ function windowFeatures(rel?: string): string {
 // Public namespace
 // ---------------------------------------------------------------------------
 
+/** Work out where a link in an app should go: another app, a page, or outside. */
 export namespace navigation {
   /**
    * Resolve a stored `LinkTarget` into an executable navigation action.

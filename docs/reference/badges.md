@@ -9,30 +9,37 @@ Badges: a person's key for stepping in on a shared device.
 
 ### badges
 
-- `badges.stepIn`: Step in on this device with what it read.
+- `badges.stepIn`: Step in on this device with what it read. The device must be paired here, or signed in by someone in one of the site's device user groups.
   `stepIn(params: { collectionId: string } & StepInInput): Promise<StepIn>`
-- `badges.challenge`: The first half of the strongest level, `present` (our native app talks to the chip): send the chip's first answer, get the command to send back to it.
+- `badges.challenge`: The first half of the strongest level, `present` (our native app talks to the chip): send the chip's first answer, get the command to send back to it. Then `stepIn({ collectionId, level: 'present', challengeId, block })` with the chip's second answer. Good for 60 seconds.
   `challenge(params: { collectionId: string; chipUid: string; block: string }): Promise<StepInChallenge>`
 - `badges.stepOut`: Step out: end a step-in now.
   `stepOut(params: { collectionId: string; token: string }): Promise<{ ended: boolean }>`
-- `badges.list`: The business's badges (admin), a page at a time.
+
+### badges.operatives.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `badges.operatives.admin.create`: Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
+  `create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative>`
+- `badges.operatives.admin.disable`: Switch someone off (admin): their step-ins end and no badge of theirs works.
+  `disable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }>`
+- `badges.operatives.admin.enable`: Switch someone back on (admin).
+  `enable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }>`
+
+### badges.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `badges.admin.list`: The business's badges (admin), a page at a time. `userId` for one person's.
   `list(params: { collectionId: string } & BadgeListOptions): Promise<ListResult<Badge>>`
   Uses [ListResult](shared-types.md#listresult).
-- `badges.get`: One badge (admin).
+- `badges.admin.get`: One badge (admin).
   `get(badgeId: string, params: { collectionId: string }): Promise<Badge>`
-- `badges.issue`: Give someone a badge (admin).
+- `badges.admin.issue`: Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
   `issue(params: { collectionId: string } & BadgeIssueInput): Promise<BadgeIssued>`
-- `badges.revoke`: End a badge (admin): lost, returned or revoked.
+- `badges.admin.revoke`: End a badge (admin): lost, returned or revoked. The person's step-ins end with it.
   `revoke(badgeId: string, params: { collectionId: string; reason?: 'lost' | 'returned' | 'revoked' }): Promise<Badge>`
-
-### badges.operatives
-
-- `badges.operatives.create`: Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
-  `create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative>`
-- `badges.operatives.disable`: Switch someone off (admin): their step-ins end and no badge of theirs works.
-  `disable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }>`
-- `badges.operatives.enable`: Switch someone back on (admin).
-  `enable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }>`
 
 ## Types
 
@@ -44,9 +51,11 @@ interface Badge {
     id: string;
     userId: string;
     kind: BadgeKind;
+    /** The chip's serial number (nfc, card). */
     chipUid: string | null;
     label: string | null;
     status: BadgeStatus;
+    /** The levels this badge can prove: an nfc badge `['named', 'tap', 'present']`, the others `['named']`. */
     proves: SignInLevel[];
     issuedAt: string;
     issuedBy: string | null;
@@ -90,6 +99,7 @@ type BadgeIssueInput = {
 ```ts
 interface BadgeIssued {
     badge: Badge;
+    /** A `qr` badge's code, shown this once, to print. */
     code?: string;
 }
 ```
@@ -105,7 +115,9 @@ type BadgeKind = 'nfc' | 'card' | 'qr' | 'number';
 
 ```ts
 interface BadgeListOptions {
+    /** One person's badges. */
     userId?: string;
+    /** Lost, returned and revoked badges too. */
     includeEnded?: boolean;
     limit?: number;
     cursor?: string;
@@ -125,6 +137,7 @@ interface Operative {
     userId: string;
     contactId: string | null;
     displayName: string;
+    /** Keys given that are not user groups here. */
     userGroupsNotFound: string[];
 }
 ```
@@ -137,6 +150,7 @@ interface OperativeCreateInput {
     displayName?: string;
     firstName?: string;
     lastName?: string;
+    /** User group keys to put them in. */
     userGroups?: string[];
 }
 ```
@@ -152,9 +166,11 @@ type SignInLevel = 'named' | 'tap' | 'present' | 'signed-in' | 'second-step';
 
 ```ts
 interface StepIn {
+    /** Send it with a function call: `functions.call(name, { collectionId, body, stepIn: token })`. */
     token: string;
     expiresAt: string;
     proved: 'named' | 'tap' | 'present';
+    /** `'one-action'`: one function call; a number: minutes; `'until-changed'`: until the next person steps in. */
     length: 'one-action' | 'until-changed' | number;
     person: {
         userId: string;
@@ -168,6 +184,7 @@ interface StepIn {
 ```ts
 interface StepInChallenge {
     challengeId: string;
+    /** The command for the app to send to the chip; send the chip's answer to `stepIn` as `block`. */
     apdu: string;
     expiresIn: number;
 }

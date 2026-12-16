@@ -7,17 +7,24 @@ The business's address in one place (admin): its name, what its front page shows
 
 ## Functions
 
-- `address.page`: Where an app's public page is, on the business's own address.
+### address
+
+- `address.page`: Where an app's public page is, on the business's own address. Public: use it from the app's admin ("Open the game") and from share buttons, instead of building the CDN address by hand. Add the app's own route to it: `${link.url}#/play`. The page carries no collectionId or appId: the address says it. Resolves null when the app has no page on that collection (not installed, or a connector).
   `page(appId: string, params: { collectionId: string }): Promise<AppPageLink | null>`
-- `address.get`: Everything about the business's address: name, own domain, front page, websites that can take it, app pages.
+
+### address.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `address.admin.get`: Everything about the business's address: name, own domain, front page, websites that can take it, app pages.
   `get(params: { collectionId: string }): Promise<AddressResponse>`
-- `address.checkName`: Is this name free?
+- `address.admin.checkName`: Is this name free? (lower-case letters, numbers and hyphens)
   `checkName(params: { collectionId: string; name: string }): Promise<AddressNameAvailability>`
-- `address.setName`: Choose (or change) the business's name: `<name>.smartlinks.host`.
+- `address.admin.setName`: Choose (or change) the business's name: `<name>.smartlinks.host`. The previous name is released.
   `setName(params: { collectionId: string; name: string }): Promise<{ name: string; host: string }>`
-- `address.setFront`: What the front page shows.
+- `address.admin.setFront`: What the front page shows. Applies to the business's name, its automatic address and its own domain together. A website must be installed and live; a redirect must be https and not one of its own addresses.
   `setFront(params: { collectionId: string } & AddressFront): Promise<{ front: AddressFront }>`
-- `address.setPage`: Rename an app's page (old names keep redirecting) and/or show it on the holding page.
+- `address.admin.setPage`: Rename an app's page (old names keep redirecting) and/or show it on the holding page.
   `setPage(appId: string, params: { collectionId: string } & { name?: string; listed?: boolean }): Promise<{ name?: string; listed?: boolean }>`
 
 ## Types
@@ -26,21 +33,32 @@ The business's address in one place (admin): its name, what its front page shows
 What the business's own address shows at its front page.
 
 ```ts
-type AddressFront = {
+/** What the business's own address shows at its front page. */
+export type AddressFront = 
+/** The collection's Hub (the default until the business chooses). */
+{
     kind: 'hub';
     chosen?: boolean;
-} | {
+}
+/** A website built in Forge, installed on the collection and live (stable). */
+ | {
     kind: 'website';
     appId: string;
-} | {
+}
+/** One of the business's apps as its whole front page (its only game, say): installed and live. */
+ | {
     kind: 'app';
     appId: string;
-} | {
+}
+/** Send visitors to another address. */
+ | {
     kind: 'redirect';
     url: string;
     keepPath?: boolean;
     permanent?: boolean;
-} | {
+}
+/** A simple page with the business's name, logo and the app pages it chose to show. */
+ | {
     kind: 'holding';
 };
 ```
@@ -60,11 +78,17 @@ An installed app's public page on the business's address.
 ```ts
 interface AddressPage {
     appId: string;
+    /** The app's name as installed. */
     title: string;
+    /** The page name: `https://<address>/_apps/<name>/`. */
     name: string;
+    /** What the name is when never changed: the app id without its publisher handle. */
     defaultName: string;
+    /** Shown on the holding page. */
     listed: boolean;
+    /** Live (stable, released): its page works on the business's chosen name, and it can be the front page. */
     live: boolean;
+    /** The full address of the page, on the business's main address. */
     url: string;
 }
 ```
@@ -73,9 +97,13 @@ interface AddressPage {
 
 ```ts
 interface AddressResponse {
+    /** The business's chosen name, or null when it hasn't chosen one (it uses `defaultHost`). */
     name: string | null;
+    /** Its address on smartlinks.host: the chosen name, else the automatic one. */
     host: string;
+    /** The automatic address every collection has (`c-<id>.smartlinks.host`). */
     defaultHost: string | null;
+    /** Its own domain for its front page, and whether that works yet. */
     domain: {
         host: string;
         live: boolean;
@@ -93,6 +121,7 @@ A website installed on the collection: what the front page can show.
 interface AddressWebsite {
     appId: string;
     title: string;
+    /** Live (on stable): only a live website can be the front page. */
     live: boolean;
     channel: string | null;
 }
@@ -103,12 +132,18 @@ Where an app's public page is (`address.page`): always a working address.
 
 ```ts
 interface AppPageLink {
+    /** The one to link to: the business's address itself when the app IS its front page, else `pageUrl`. */
     url: string;
+    /** The app's page under the business's address: `https://<address>/_apps/<name>/`. */
     pageUrl: string;
+    /** The page name (the business can rename it in Studio → Your address). */
     name: string;
+    /** Live (stable, released): on the business's own domain or name. */
     live: boolean;
+    /** This app is the business's whole front page. */
     isFront: boolean;
     host: string;
+    /** The release channel the collection runs the app on. */
     channel: string | null;
 }
 ```

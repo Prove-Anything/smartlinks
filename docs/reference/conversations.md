@@ -7,10 +7,10 @@ The Inbox's conversations, read with the standard query: how many are open, what
 
 ## Functions
 
-- `conversations.query`: The standard query on a collection's conversations (admin only): filter, sort, page, count and total in one call (docs/standard-query.md).
+- `conversations.admin.query`: The standard query on a collection's conversations (admin only): filter, sort, page, count and total in one call (docs/standard-query.md). POST /admin/collection/:collectionId/conversations/query
   `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
   Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
-- `conversations.queryFields`: What a conversations query can use: its fields, what each can filter, sort, group or total, and its links.
+- `conversations.admin.queryFields`: What a conversations query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/conversations/query
   `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
   Uses [QueryDescription](shared-types.md#querydescription).
 

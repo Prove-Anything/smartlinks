@@ -79,9 +79,9 @@ active grant token. From then on **every** SDK request carries the token
 (`X-Grant-Token`), so all proof reads/writes are evaluated against the grant.
 
 ```typescript
-import { proofs, setGrantToken } from '@proveanything/smartlinks'
+import { proofs, attestations, setGrantToken } from '@proveanything/smartlinks'
 
-const shareToken = new URLSearchParams(locations.search).get('shareToken')!
+const shareToken = new URLSearchParams(locations.admin.search).get('shareToken')!
 
 // Redeem once (anonymous or signed-in). Records the redemption; optionally names the guest.
 await proofs.redeemGrant(proofId, {
@@ -95,8 +95,8 @@ await proofs.redeemGrant(proofId, {
 setGrantToken(shareToken)
 
 // Now grant-tier reads succeed — e.g. owner-visibility memories on the proof:
-const { attestations } = await attestation.publicList(collectionId, {
-  subjectType: 'proof', subjectId: proofId,
+const { items: memories } = await attestations.list({
+  collectionId, subjectType: 'proof', subjectId: proofId,
 })
 
 // Clear it when leaving the shared view:
@@ -161,8 +161,8 @@ const grant = await proofs.createGrant({
 
 // Contributor (on the shared link) adds a photo attestation.
 setGrantToken(shareToken)
-await attestation.publicCreate(collectionId, {
-  subjectType: 'proof', subjectId: proofId,
+await attestations.create({
+  collectionId, subjectType: 'proof', subjectId: proofId,
   attestationType: 'photo',
   value: { url: 'https://…/photo.jpg' },
   visibility: 'public',
@@ -179,13 +179,13 @@ target `visibility`. The owner reviews and approves (or rejects) it:
 
 ```typescript
 // Owner lists what's waiting (owner-tier read = identity or an owner session):
-const { attestations } = await attestation.publicList(collectionId, {
-  subjectType: 'proof', subjectId: proofId,
+const { items: waiting } = await attestations.list({
+  collectionId, subjectType: 'proof', subjectId: proofId,
   moderationStatus: 'pending',
 })
 
 // Approve → the record goes live at its declared visibility; reject → author+admin only.
-await attestation.moderate(collectionId, attestations[0].id, { decision: 'approve' })
+await attestations.moderate(waiting[0].id, { collectionId, decision: 'approve' })
 ```
 
 The moderation gate is enforced **server-side** — a front end may badge a pending
@@ -233,7 +233,7 @@ Because grants auto-invalidate on transfer, a resale cannot leave a stale
 When a valid grant token is present, these public reads elevate to owner-tier for the
 granted proof (and only that proof):
 
-- **Attestations** — `attestation.publicList({ subjectType: 'proof', subjectId })`
+- **Attestations** — `attestations.list({ collectionId, subjectType: 'proof', subjectId })`
 - **Threads / Records / Cases** — `app.threads.list`, `app.records.*`, `app.cases.list`, and the single-item GETs, filtered to the granted proof
 - **Thread creation / replies** — with a `comment` scope grant (see below)
 - **Attestation / record creation** — with a `contribute` scope grant (see [Contribute access](#contribute-access--let-someone-add-to-a-proof))

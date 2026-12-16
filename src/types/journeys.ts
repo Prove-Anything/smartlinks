@@ -27,7 +27,7 @@ export interface JourneyRecord {
 }
 
 // Query and body helper types used inline by API signatures
-/** Options for journeys.list(): `limit` and `cursor` page the list. */
+/** Options for journeys.admin.list(): `limit` and `cursor` page the list. */
 export interface ListJourneysQuery extends ListOptions {
   appId?: string
   active?: boolean

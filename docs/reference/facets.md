@@ -7,45 +7,69 @@ Facet management and aggregation endpoints.
 
 ## Functions
 
-- `facets.list`: The collection's facets (admin).
+### facets
+
+- `facets.list`: The collection's facets (public). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null.
+  `list(named: { collectionId: string } & PublicFacetListParams): Promise<FacetListResponse>`
+  Uses [ListResult](shared-types.md#listresult).
+- `facets.get`: One facet definition by its key, as a visitor sees it (public).
+  `get(facetKey: string, named: { collectionId: string } & PublicFacetListParams): Promise<FacetDefinition>`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.listValues`: One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one).
+  `listValues(params: { collectionId: string; facetKey: string } & ListOptions): Promise<FacetValueListResponse>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `facets.getValue`: One value of a facet, as a visitor sees it (public).
+  `getValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<FacetValueResponse>`
+- `facets.counts`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null.
+  `counts(params: { collectionId: string } & FacetCountsRequest): Promise<FacetCountsResponse>`
+  Uses [DateRange](shared-types.md#daterange), [ProductSearchRequest](shared-types.md#productsearchrequest), [JsonValue](shared-types.md#jsonvalue), [ListResult](shared-types.md#listresult).
+- `facets.namespaces`: The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null.
+  `namespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
+  Uses [ListResult](shared-types.md#listresult).
+- `facets.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `facets.adminIf(isAdmin).get(…)`. Always admin is `facets.admin.get(…)`; always public is `facets.get(…)`. Only functions both have can be called through it. It makes no request.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof facets`
+  `adminIf(isAdmin: boolean): typeof admin | typeof facets`
+
+### facets.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `facets.admin.list`: The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null.
   `list(named: { collectionId: string } & FacetListParams): Promise<FacetListResponse>`
-- `facets.create`
+  Uses [ListResult](shared-types.md#listresult).
+- `facets.admin.create`: Create a facet definition (admin only).
   `create(params: { collectionId: string } & FacetDefinitionWriteInput): Promise<FacetDefinition>`
-- `facets.get`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.admin.get`: One facet definition by its key, as the business sees it (admin only). A visitor's view is `facets.get`.
   `get(facetKey: string, named: { collectionId: string } & FacetGetParams): Promise<FacetDefinition>`
-- `facets.update`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.admin.update`: Change a facet definition (admin only).
   `update(facetKey: string, params: { collectionId: string } & FacetDefinitionWriteInput): Promise<FacetDefinition>`
-- `facets.remove`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.admin.remove`: Delete a facet definition (admin only).
   `remove(facetKey: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `facets.listValues`: One facet and its values (admin), a page at a time.
+- `facets.admin.listValues`: One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one).
   `listValues(named: { collectionId: string; facetKey: string } & FacetValueListParams): Promise<FacetValueListResponse>`
-- `facets.createValue`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `facets.admin.createValue`: Add a value to a facet (admin only).
   `createValue(params: { collectionId: string; facetKey: string } & FacetValueWriteInput): Promise<FacetValueResponse>`
-- `facets.getValue`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.admin.getValue`: One value of a facet, as the business sees it (admin only). A visitor's view is `facets.getValue`.
   `getValue(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetParams): Promise<FacetValueResponse>`
-- `facets.updateValue`
+- `facets.admin.updateValue`: Change a value of a facet (admin only).
   `updateValue(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput): Promise<FacetValueResponse>`
-- `facets.removeValue`
+  Uses [JsonValue](shared-types.md#jsonvalue).
+- `facets.admin.removeValue`: Delete a value of a facet (admin only).
   `removeValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<Deleted & { facetKey: string }>`
   Uses [Deleted](shared-types.md#deleted).
-- `facets.counts`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`.
+- `facets.admin.counts`: Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null.
   `counts(params: { collectionId: string } & FacetCountsRequest): Promise<FacetCountsResponse>`
-- `facets.namespaces`: The facet namespaces in use (admin).
+  Uses [DateRange](shared-types.md#daterange), [ProductSearchRequest](shared-types.md#productsearchrequest), [JsonValue](shared-types.md#jsonvalue), [ListResult](shared-types.md#listresult).
+- `facets.admin.namespaces`: The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null.
   `namespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
-- `facets.publicList`: The collection's facets (public).
-  `publicList(named: { collectionId: string } & PublicFacetListParams): Promise<FacetListResponse>`
-- `facets.publicGet`
-  `publicGet(facetKey: string, named: { collectionId: string } & PublicFacetListParams): Promise<FacetDefinition>`
-- `facets.publicListValues`: One facet and its values (public), a page at a time.
-  `publicListValues(params: { collectionId: string; facetKey: string } & ListOptions): Promise<FacetValueListResponse>`
-  Uses [ListOptions](shared-types.md#listoptions).
-- `facets.publicGetValue`
-  `publicGetValue(valueKey: string, params: { collectionId: string; facetKey: string }): Promise<FacetValueResponse>`
-- `facets.publicCounts`: Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`.
-  `publicCounts(params: { collectionId: string } & FacetCountsRequest): Promise<FacetCountsResponse>`
-- `facets.publicNamespaces`: The facet namespaces in use (public).
-  `publicNamespaces(params: { collectionId: string }): Promise<FacetNamespaceListResponse>`
+  Uses [ListResult](shared-types.md#listresult).
 
 ## Types
 
@@ -61,7 +85,7 @@ interface FacetBucket {
 ```
 
 ### FacetCountsRequest
-Body for `facets.counts` / `facets.publicCounts`: which facets to count, and which products to count them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`).
+Body for `facets.admin.counts` / `facets.counts`: which facets to count, and which products to count them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`).
 
 ```ts
 interface FacetCountsRequest {
@@ -69,8 +93,11 @@ interface FacetCountsRequest {
     includeEmpty?: boolean;
     includeDeleted?: boolean;
     namespace?: string | null;
+    /** Search text: count only products that match it. */
     q?: string;
+    /** Count only products created in this range. */
     createdAt?: DateRange;
+    /** Count only products last updated in this range. */
     updatedAt?: DateRange;
     query?: ProductSearchRequest["query"] & {
         facetEquals?: Record<string, JsonValue | JsonValue[]>;
@@ -79,7 +106,7 @@ interface FacetCountsRequest {
 ```
 
 ### FacetCountsResponse
-What `facets.counts` / `facets.publicCounts` return: each facet with its values in `items` (`nextCursor` is always null), and the counts in `buckets`.
+What `facets.admin.counts` / `facets.counts` return: each facet with its values in `items` (`nextCursor` is always null), and the counts in `buckets`.
 
 ```ts
 interface FacetCountsResponse extends ListResult<{
@@ -158,14 +185,14 @@ interface FacetListParams {
 ```
 
 ### FacetListResponse
-What `facets.list` / `facets.publicList` return: every facet in `items` (`nextCursor` is always null).
+What `facets.admin.list` / `facets.list` return: every facet in `items` (`nextCursor` is always null).
 
 ```ts
 type FacetListResponse = ListResult<FacetDefinition>;
 ```
 
 ### FacetNamespaceListResponse
-What `facets.namespaces` / `facets.publicNamespaces` return: the namespace names in `items` (`nextCursor` is always null).
+What `facets.admin.namespaces` / `facets.namespaces` return: the namespace names in `items` (`nextCursor` is always null).
 
 ```ts
 type FacetNamespaceListResponse = ListResult<string>;
@@ -209,7 +236,7 @@ interface FacetValueGetParams {
 ```
 
 ### FacetValueListParams
-`facets.listValues` options: `includeDeleted`, plus `limit` (default 50) and `cursor`.
+`facets.admin.listValues` options: `includeDeleted`, plus `limit` (default 50) and `cursor`.
 
 ```ts
 interface FacetValueListParams extends ListOptions {
@@ -218,7 +245,7 @@ interface FacetValueListParams extends ListOptions {
 ```
 
 ### FacetValueListResponse
-What `facets.listValues` / `facets.publicListValues` return: the facet, and all its values in `items`.
+What `facets.admin.listValues` / `facets.listValues` return: the facet, and all its values in `items`.
 
 ```ts
 interface FacetValueListResponse extends ListResult<FacetValue> {

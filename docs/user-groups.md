@@ -109,17 +109,17 @@ await utils.validateCondition({
 ## Manage them (admin)
 
 ```ts
-const qc = await userGroups.create({ collectionId, name: 'QC Controllers' })   // key: 'qc-controllers'
+const qc = await userGroups.admin.create({ collectionId, name: 'QC Controllers' })   // key: 'qc-controllers'
 
-await userGroups.addMember(qc.id, { collectionId, email: 'sam@example.com', name: 'Sam' })
-await userGroups.addMember(qc.id, { collectionId, userId: 'uid_2' })
-await userGroups.removeMember(qc.id, { collectionId, userId: 'uid_2' })
+await userGroups.admin.addMember(qc.id, { collectionId, email: 'sam@example.com', name: 'Sam' })
+await userGroups.admin.addMember(qc.id, { collectionId, userId: 'uid_2' })
+await userGroups.admin.removeMember(qc.id, { collectionId, userId: 'uid_2' })
 
-await userGroups.members({ collectionId, userGroupId: qc.id })   // { items: [{ uid, name, email }], nextCursor: null }
-await userGroups.ofUser({ collectionId, userId: 'uid_1' })  // { items: [{ id, key, name }], nextCursor: null }
-await userGroups.list({ collectionId })             // { items: [{ id, key, name, … }], nextCursor: null }
-await userGroups.update(qc.id, { collectionId, name: 'Quality control' })   // key stays 'qc-controllers'
-await userGroups.remove(qc.id, { collectionId })
+await userGroups.admin.members({ collectionId, userGroupId: qc.id })   // { items: [{ uid, name, email }], nextCursor: null }
+await userGroups.admin.ofUser({ collectionId, userId: 'uid_1' })  // { items: [{ id, key, name }], nextCursor: null }
+await userGroups.admin.list({ collectionId })             // { items: [{ id, key, name, … }], nextCursor: null }
+await userGroups.admin.update(qc.id, { collectionId, name: 'Quality control' })   // key stays 'qc-controllers'
+await userGroups.admin.remove(qc.id, { collectionId })
 ```
 
 - **Add and remove one person at a time** with `addMember` / `removeMember`. Saving a whole `members`
@@ -136,8 +136,8 @@ Every change is recorded: a user group created, renamed or deleted, and each per
 with the admin who did it and when.
 
 ```ts
-await userGroups.history({ collectionId, userGroupId: qc.id })   // one user group
-await userGroups.history({ collectionId, userId: 'uid_1' })      // everything about one person
+await userGroups.admin.history({ collectionId, userGroupId: qc.id })   // one user group
+await userGroups.admin.history({ collectionId, userId: 'uid_1' })      // everything about one person
 // { items: [{ at, type: 'usergroup.member-added', actorId: 'uid_admin', data: { key: 'qc-controllers', userId: 'uid_1', … } }], nextCursor: null }
 ```
 

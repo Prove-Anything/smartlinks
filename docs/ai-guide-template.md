@@ -39,7 +39,7 @@ Walk the user through each question defined in `setup.questions[]` of the manife
 After collecting answers, validate against `setup.configSchema` and save:
 
 ```typescript
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: {
@@ -97,7 +97,7 @@ prod_002,My Second Product,false
 For each row in the CSV:
 
 ```typescript
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   productId: row.productId,  // From CSV
   appId,
@@ -188,7 +188,7 @@ To update a tunable setting:
 const current = await SL.appConfiguration.admin.getConfig({ collectionId, appId });
 
 // 2. Merge the change
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: { ...current, enableNotifications: true }
@@ -202,7 +202,7 @@ Important visibility rule for app settings:
 - If a value should only be visible to admins, put it under `config.admin`.
 
 ```typescript
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: {
@@ -220,7 +220,7 @@ await SL.appConfiguration.setConfig({
 
 ### Tracked Interactions
 
-Use interaction IDs that are defined via `SL.interactions.create(...)` for the collection. Do not invent ad-hoc IDs in app code.
+Use interaction IDs that are defined via `SL.interactions.admin.create(...)` for the collection. Do not invent ad-hoc IDs in app code.
 
 | Interaction ID | Description                                   |
 | -------------- | --------------------------------------------- |
@@ -232,7 +232,7 @@ Use interaction IDs that are defined via `SL.interactions.create(...)` for the c
 
 | KPI         | How to Compute                                                                         |
 | ----------- | -------------------------------------------------------------------------------------- |
-| Total Views | `SL.interactions.countsByOutcome({ collectionId, appId, interactionId: 'page-view' })` |
+| Total Views | `SL.interactions.admin.countsByOutcome({ collectionId, appId, interactionId: 'page-view' })` |
 
 <!-- CUSTOMIZE: Add app-specific KPIs and interpretation guidance. -->
 

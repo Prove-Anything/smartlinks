@@ -731,7 +731,7 @@ const show = await utils.validateCondition({
 
 // Admin: list, create, change, remove
 const { items: all } = await conditions.admin.list({ collectionId: 'col1' })
-await conditions.create({ collectionId: 'col1', title: 'UK only', type: 'and', conditions: [{ type: 'country', countries: ['GB'], contains: true }] })
+await conditions.admin.create({ collectionId: 'col1', title: 'UK only', type: 'and', conditions: [{ type: 'country', countries: ['GB'], contains: true }] })
 ```
 
 A rule can also refer to another saved condition, for reuse:

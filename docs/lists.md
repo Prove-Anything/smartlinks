@@ -21,7 +21,7 @@ interface ListResult<T> {
 ```typescript
 import { tags } from '@proveanything/smartlinks'
 
-const { items, nextCursor } = await tags.list({ collectionId: 'coll_123', limit: 100 })
+const { items, nextCursor } = await tags.admin.list({ collectionId: 'coll_123', limit: 100 })
 ```
 
 ## Paging
@@ -32,7 +32,7 @@ Two options, the same on every list: `limit` (how many) and `cursor` (where to c
 ```typescript
 let cursor: string | undefined
 do {
-  const page = await contacts.list({ collectionId: 'coll_123', limit: 100, cursor })
+  const page = await contacts.admin.list({ collectionId: 'coll_123', limit: 100, cursor })
   for (const c of page.items) console.log(c.email)
   cursor = page.nextCursor ?? undefined
 } while (cursor)
@@ -52,20 +52,21 @@ do {
 ```typescript
 import { each, all, contacts, tags } from '@proveanything/smartlinks'
 
-for await (const c of each((cursor) => contacts.list({ collectionId: 'coll_123', limit: 100, cursor }))) {
+for await (const c of each((cursor) => contacts.admin.list({ collectionId: 'coll_123', limit: 100, cursor }))) {
   console.log(c.email)
 }
 
-const everyTag = await all((cursor) => tags.list({ collectionId: 'coll_123', cursor }))
-const allVariants = await all((cursor) => variants.list({ collectionId: 'coll_123', productId: 'prod_1', limit: 200, cursor }))
+const everyTag = await all((cursor) => tags.admin.list({ collectionId: 'coll_123', cursor }))
+const allVariants = await all((cursor) => variants.admin.list({ collectionId: 'coll_123', productId: 'prod_1', limit: 200, cursor }))
 ```
 
 A bigger `limit` means fewer round trips when you want everything. Each list has a most it gives in
 a page (200 on many, 1,000 at the top): ask for more and you get that many, with a `nextCursor` for the
 rest. So it is `nextCursor` that says there is more, never how many items came back.
 
-`all` stops at 10,000 items so a mistake can't fetch a whole database. Raise it on purpose when you mean
-to: `all(page, { max: 50000 })`.
+`all` stops at 10,000 items so a mistake can't fetch a whole database. At the limit it returns the
+first 10,000 and throws nothing. For a list that may be longer, raise it on purpose, `all(page, { max: 50000 })`,
+or walk the list with `each`, which has no limit.
 
 ## `count`
 
@@ -85,8 +86,8 @@ When you need a count and the list doesn't give one, use the [standard query](st
 A few lists say more than the list, and those fields sit beside `items`:
 
 ```typescript
-const { items, mode } = await knowledge.search({ collectionId: 'coll_123', q: 'how do I descale' })
-const { items: pairs, scanned } = await contacts.listDuplicates({ collectionId: 'coll_123' })
+const { items, mode } = await knowledge.admin.search({ collectionId: 'coll_123', q: 'how do I descale' })
+const { items: pairs, scanned } = await contacts.admin.listDuplicates({ collectionId: 'coll_123' })
 ```
 
 Each function's return type names them.
@@ -114,8 +115,8 @@ const open = await app.cases.list({
   orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
   createdAt: { gte: '2026-11-01T00:00:00Z' },
 })
-const recent = await contacts.search({ collectionId: 'coll_123', q: 'jo', createdAt: { gte: lastWeek } })
-const withItems = await orders.list({ collectionId: 'coll_123', expand: ['items'] })
+const recent = await contacts.admin.search({ collectionId: 'coll_123', q: 'jo', createdAt: { gte: lastWeek } })
+const withItems = await orders.admin.list({ collectionId: 'coll_123', expand: ['items'] })
 ```
 
 - **Dates** are a full date and time (ISO 8601) or a `Date`. A date with no time means midnight UTC at the

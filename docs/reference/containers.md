@@ -7,35 +7,47 @@ Container Tracking API.
 
 ## Functions
 
-- `containers.create`: Create a new container (admin).
-  `create(params: { collectionId: string } & CreateContainerInput): Promise<Container>`
-- `containers.list`: List containers (admin), a page at a time.
-  `list(named: { collectionId: string } & ListContainersParams): Promise<ListResult<Container>>`
+### containers
+
+- `containers.list`: List containers (public), a page at a time.
+  `list(named: { collectionId: string } & PublicListContainersParams): Promise<ListResult<Container>>`
   Uses [ListResult](shared-types.md#listresult).
-- `containers.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
-  `listForItem(named: { collectionId: string } & FindContainersForItemParams): Promise<FindContainersForItemResponse>`
-- `containers.get`: Get a single container by ID (admin).
+- `containers.get`: Get a single container (public).
   `get(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
-- `containers.update`: Partially update a container (admin).
+- `containers.listItems`: List current contents of a container (public), a page at a time.
+  `listItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `containers.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `containers.adminIf(isAdmin).get(…)`. Always admin is `containers.admin.get(…)`; always public is `containers.get(…)`. Only functions both have can be called through it. It makes no request.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof containers`
+  `adminIf(isAdmin: boolean): typeof admin | typeof containers`
+
+### containers.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `containers.admin.create`: Create a new container (admin).
+  `create(params: { collectionId: string } & CreateContainerInput): Promise<Container>`
+- `containers.admin.list`: List containers (admin), a page at a time.
+  `list(named: { collectionId: string } & ListContainersParams): Promise<ListResult<Container>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `containers.admin.listForItem`: Reverse lookup — find all containers currently holding a specific item (admin).
+  `listForItem(named: { collectionId: string } & FindContainersForItemParams): Promise<FindContainersForItemResponse>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `containers.admin.get`: Get a single container by ID (admin).
+  `get(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
+- `containers.admin.update`: Partially update a container (admin).
   `update(containerId: string, params: { collectionId: string } & UpdateContainerInput): Promise<Container>`
-- `containers.remove`: Soft-delete a container (admin).
+- `containers.admin.remove`: Soft-delete a container (admin).
   `remove(containerId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `containers.listItems`: List items currently (or historically) inside a container (admin).
+- `containers.admin.listItems`: List items currently (or historically) inside a container (admin).
   `listItems(named: { collectionId: string; containerId: string } & ListContainerItemsParams): Promise<ListResult<ContainerItem>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `containers.addItems`: Add one or more items to a container (admin).
-  `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResponse>`
-- `containers.removeItems`: Soft-remove items from a container (admin).
-  `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>`
-- `containers.publicList`: List containers (public), a page at a time.
-  `publicList(named: { collectionId: string } & PublicListContainersParams): Promise<ListResult<Container>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `containers.publicGet`: Get a single container (public).
-  `publicGet(containerId: string, named: { collectionId: string } & GetContainerParams): Promise<Container>`
-- `containers.publicListItems`: List current contents of a container (public), a page at a time.
-  `publicListItems(params: { collectionId: string; containerId: string } & ListOptions): Promise<ListResult<ContainerItem>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `containers.admin.addItems`: Add one or more items to a container (admin).
+  `addItems(containerId: string, params: { collectionId: string } & AddContainerItemsInput): Promise<AddContainerItemsResponse>`
+- `containers.admin.removeItems`: Soft-remove items from a container (admin).
+  `removeItems(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>`
 
 ## Types
 
@@ -45,7 +57,9 @@ Request body for `POST /containers/:id/items` — adds items to a container.
 ```ts
 interface AddContainerItemsInput {
     items: Array<{
+        /** Required */
         itemType: ContainerItemType;
+        /** Required — UUID or physical identifier of the item */
         itemId: string;
         productId?: string;
         proofId?: string;
@@ -67,21 +81,33 @@ A physical or logical container entity.
 
 ```ts
 interface Container {
+    /** UUID primary key */
     id: string;
     orgId: string;
     collectionId: string;
+    /** Domain label describing what kind of container this is. */
     containerType: string;
+    /** Human-readable identifier, e.g. a barcode, reference number, or QR code value */
     ref?: string;
     name?: string;
     description?: string;
+    /** Default `'active'` */
     status: ContainerStatus;
+    /** Arbitrary key/value store for application-specific data */
     metadata?: Record<string, any>;
+    /** UUID of the parent container; `undefined` / `null` for top-level containers */
     parentContainerId?: string;
+    /** A place that doesn't move (a site, a rack, a bin) rather than something carried (a pallet, a drum). */
     fixed?: boolean;
+    /** Recursively nested children — populated only when `?tree=true` */
     children?: Container[];
+    /** Current (or historical) items — populated only when `?includeContents=true` */
     items?: ContainerItem[];
+    /** ISO 8601 */
     createdAt: string;
+    /** ISO 8601 */
     updatedAt: string;
+    /** ISO 8601 soft-delete timestamp; present only for deleted containers */
     deletedAt?: string;
 }
 ```
@@ -96,12 +122,19 @@ interface ContainerItem {
     containerId: string;
     collectionId?: string;
     itemType: ContainerItemType;
+    /** UUID or physical identifier of the item (tag ID, proof ID, serial, etc.) */
     itemId: string;
+    /** Convenience denormalisation — product UUID if applicable */
     productId?: string;
+    /** Convenience denormalisation — proof / serial UUID if applicable */
     proofId?: string;
+    /** The item's global id (`itm_…`) for itemType 'proof': how the platform tells same-id items under different products apart */
     itemUid?: string | null;
+    /** ISO 8601 — when the item was placed into the container */
     addedAt: string;
+    /** ISO 8601 — when the item was removed; `null` / `undefined` = still inside */
     removedAt?: string;
+    /** Arbitrary extra metadata */
     metadata?: Record<string, any>;
 }
 ```
@@ -110,7 +143,8 @@ interface ContainerItem {
 What a container holds: items (proofs) and tags.
 
 ```ts
-type ContainerItemType = 'tag' | 'proof';
+/** What a container holds: items (proofs) and tags. */
+export type ContainerItemType = 'tag' | 'proof';
 ```
 
 ### ContainerStatus
@@ -125,24 +159,32 @@ Request body for `POST /containers` — creates a new container.
 
 ```ts
 interface CreateContainerInput {
+    /** Required — domain label for this container */
     containerType: string;
+    /** Human-readable reference / barcode */
     ref?: string;
     name?: string;
     description?: string;
+    /** Default `'active'` */
     status?: ContainerStatus;
     metadata?: Record<string, any>;
+    /** UUID of the parent container; omit to create a top-level container */
     parentContainerId?: string;
+    /** A place that doesn't move (a bin), rather than something carried (a pallet). */
     fixed?: boolean;
 }
 ```
 
 ### FindContainersForItemParams
-`containers.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`.
+`containers.admin.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`.
 
 ```ts
 interface FindContainersForItemParams extends ListOptions {
+    /** Required */
     itemType: ContainerItemType;
+    /** Required: a tag's id, or an item's proof id (or its uid, `itm_…`) */
     itemId: string;
+    /** For an item: its product. */
     productId?: string;
 }
 ```
@@ -160,36 +202,45 @@ interface FindContainersForItemResponse extends ListResult<ContainerItem> {
 
 ```ts
 interface GetContainerParams {
+    /** When `true`, recursively embed child containers up to `treeDepth` levels */
     tree?: boolean;
+    /** Max nesting depth for the tree; default unlimited */
     treeDepth?: number;
+    /** When `true`, embed the current `items` array */
     includeContents?: boolean;
 }
 ```
 
 ### ListContainerItemsParams
-`containers.listItems` options.
+`containers.admin.listItems` options.
 
 ```ts
 interface ListContainerItemsParams extends ListOptions {
+    /** When `true`, include removed items (full membership log); default `false` */
     history?: boolean;
 }
 ```
 
 ### ListContainersParams
-`containers.list` / `containers.publicList` options: the filters, plus `limit` (default 100) and `cursor`.
+`containers.admin.list` / `containers.list` options: the filters, plus `limit` (default 100) and `cursor`.
 
 ```ts
 interface ListContainersParams extends ListOptions {
+    /** Filter by container type label */
     containerType?: string;
+    /** Filter by status */
     status?: ContainerStatus;
+    /** Filter by human-readable reference */
     ref?: string;
+    /** Filter by parent container UUID */
     parentContainerId?: string;
+    /** When `true`, return only top-level containers (no `parentContainerId`) */
     topLevel?: boolean;
 }
 ```
 
 ### PublicListContainersParams
-What `containers.publicList` takes: the public list is always the active containers, so it has no `status` or `ref`.
+What `containers.list` takes: the public list is always the active containers, so it has no `status` or `ref`.
 
 ```ts
 type PublicListContainersParams = Omit<ListContainersParams, 'status' | 'ref'>;
@@ -200,6 +251,7 @@ Request body for `DELETE /containers/:id/items` — soft-removes items.
 
 ```ts
 interface RemoveContainerItemsInput {
+    /** `ContainerItem` UUIDs to mark as removed */
     ids: string[];
 }
 ```
@@ -224,6 +276,7 @@ interface UpdateContainerInput {
     description?: string;
     status?: ContainerStatus;
     metadata?: Record<string, any>;
+    /** Pass `null` to promote the container to top-level. */
     parentContainerId?: string | null;
     fixed?: boolean;
 }

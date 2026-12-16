@@ -113,8 +113,8 @@ function buildAppPath(opts: AppConfigOptions, type: "config" | "data" | "dataIte
  */
 export namespace userAppData {
   /**
-   * Get user's config blob for an app.
-   * This is a single JSON object stored per user+app.
+   * The signed-in person's own config for an app: one JSON object per person and app. Throws a 404
+   * `NOT_FOUND` when they have never saved one.
    * 
    * @param appId - The app ID
    * @returns The user's config object
@@ -131,7 +131,8 @@ export namespace userAppData {
   }
 
   /**
-   * Set user's config blob for an app.
+   * Save the signed-in person's config for an app. It REPLACES the whole object: read it first and send
+   * everything you want kept. (Unlike `appConfiguration.admin.setConfig`, which merges.)
    * 
    * @param appId - The app ID
    * @param config - The config object to store
@@ -269,7 +270,7 @@ export namespace userAppData {
  * });
  * 
  * // Set product-level config (admin only)
- * await appConfiguration.setConfig({
+ * await appConfiguration.admin.setConfig({
  *   appId: 'warranty-portal',
  *   collectionId: 'my-collection',
  *   productId: 'product-123',
@@ -286,10 +287,9 @@ export namespace userAppData {
  */
 export namespace appConfiguration {
   /**
-  * Get app configuration for a collection/product scope.
-  * Public reads return the public view of the config. If the stored config contains a
-  * top-level `admin` object, that block is omitted from public responses and included
-  * when read with `appConfiguration.admin.getConfig`.
+  * An app's saved config for a collection (or a product, variant or batch), as a visitor may see it
+  * (public): `{}` when nothing was ever saved, never an error. The config's top-level `admin` and `owner`
+  * blocks are left out; `appConfiguration.admin.getConfig` returns them.
    * 
    * @param opts - Configuration options including appId and scope (collectionId, productId, etc.)
    * @returns The configuration object
@@ -390,48 +390,6 @@ export namespace appConfiguration {
   }
 
   /**
-  * Set app configuration for a collection/product scope.
-  * Requires admin authentication.
-  * Writing through the admin endpoint does not make every root-level field private.
-  * Use `config.admin` for confidential values that should only be returned on admin reads.
-   * 
-   * @param opts - Configuration options including appId, scope, and config data
-   * @returns The saved configuration
-   * 
-   * @example
-   * ```typescript
-   * await appConfiguration.setConfig({
-   *   appId: 'warranty-portal',
-   *   collectionId: 'my-collection',
-   *   config: { warrantyPeriod: 24, supportEmail: 'support@example.com' }
-   * });
-   * ```
-   */
-  export async function setConfig<T = any>(opts: AppConfigOptions): Promise<T> {
-    const path = buildAppPath(opts, "config", true)
-    return post<T>(path, opts.config)
-  }
-
-  /**
-   * Delete app configuration for a collection/product scope.
-   * Requires admin authentication.
-   * 
-   * @param opts - Configuration options including appId and scope
-   * 
-   * @example
-   * ```typescript
-   * await appConfiguration.removeConfig({
-   *   appId: 'warranty-portal',
-   *   collectionId: 'my-collection',
-   * });
-   * ```
-   */
-  export async function removeConfig(opts: AppConfigOptions): Promise<Deleted> {
-    const path = buildAppPath(opts, "config", true)
-    return del<Deleted>(path)
-  }
-
-  /**
     * Get all keyed data items for an app within a scope.
     * Best for a small set of standalone documents such as FAQs, menus, lookup tables,
     * or content fragments where the caller typically knows the item IDs.
@@ -487,57 +445,6 @@ export namespace appConfiguration {
   }
 
   /**
-    * Set/create a keyed data item within a scope.
-   * Requires admin authentication.
-    *
-    * Use this for simple scoped documents attached to a collection/product/variant/batch,
-    * especially when you want a small number of items with stable IDs.
-    *
-    * Do not treat this as the default write path for every app-owned entity. If the data
-    * starts behaving like a real object with lifecycle, filtering, visibility, ownership,
-    * history, or relationships, prefer `app.records`, `app.cases`, or `app.threads`.
-   * 
-   * @param opts - Options including appId, scope, and data
-   * @returns The saved data item
-   * 
-   * @example
-   * ```typescript
-   * await appConfiguration.setDataItem({
-   *   appId: 'product-docs',
-   *   collectionId: 'my-collection',
-   *   productId: 'product-123',
-   *   data: { id: 'manual-1', title: 'User Manual', url: 'https://...' }
-   * });
-   * ```
-   */
-  export async function setDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
-    const path = buildAppPath(opts, "data", true)
-    return post<T>(path, opts.data)
-  }
-
-  /**
-    * Delete a keyed data item by ID within a scope.
-   * Requires admin authentication.
-   * 
-   * @param opts - Options including appId, scope, and itemId
-   * 
-   * @example
-   * ```typescript
-   * await appConfiguration.removeDataItem({
-   *   appId: 'product-docs',
-   *   collectionId: 'my-collection',
-   *   productId: 'product-123',
-   *   itemId: 'manual-1'
-   * });
-   * ```
-   */
-  export async function removeDataItem(opts: AppConfigOptions): Promise<Deleted> {
-    if (!opts.itemId) throw new Error("itemId is required for removeDataItem")
-    const path = buildAppPath(opts, "dataItem", true)
-    return del<Deleted>(path)
-  }
-
-  /**
    * The business's reads of app configuration: the admin route, which also returns the config's `admin`
    * block (left out of the public read) and data items the public can't see. Writing and deleting are always
    * the business's: {@link setConfig}, {@link removeConfig}, {@link setDataItem}, {@link removeDataItem}.
@@ -569,7 +476,100 @@ export namespace appConfiguration {
       if (!opts.itemId) throw new Error("itemId is required for getDataItem")
       return request<T>(buildAppPath(opts, "dataItem", true))
     }
-  }
+
+    /**
+    * Save an app's config for a collection or a narrower scope (admin only). It MERGES into what is saved:
+    * keys you leave out are kept, objects merge key by key, and arrays and plain values are replaced. So
+    * there is no need to read first, and sending one key changes one key. Returns the whole config.
+    * Only the top-level `admin` and `owner` blocks are kept from visitors: `getConfig` returns every other key.
+     * 
+     * @param opts - Configuration options including appId, scope, and config data
+     * @returns The saved configuration
+     * 
+     * @example
+     * ```typescript
+     * await appConfiguration.admin.setConfig({
+     *   appId: 'warranty-portal',
+     *   collectionId: 'my-collection',
+     *   config: { warrantyPeriod: 24, supportEmail: 'support@example.com' }
+     * });
+     * ```
+     */
+    export async function setConfig<T = any>(opts: AppConfigOptions): Promise<T> {
+      const path = buildAppPath(opts, "config", true)
+      return post<T>(path, opts.config)
+    }
+
+    /**
+     * Delete app configuration for a collection/product scope.
+     * Requires admin authentication.
+     * 
+     * @param opts - Configuration options including appId and scope
+     * 
+     * @example
+     * ```typescript
+     * await appConfiguration.admin.removeConfig({
+     *   appId: 'warranty-portal',
+     *   collectionId: 'my-collection',
+     * });
+     * ```
+     */
+    export async function removeConfig(opts: AppConfigOptions): Promise<Deleted> {
+      const path = buildAppPath(opts, "config", true)
+      return del<Deleted>(path)
+    }
+
+    /**
+      * Set/create a keyed data item within a scope.
+     * Requires admin authentication.
+      *
+      * Use this for simple scoped documents attached to a collection/product/variant/batch,
+      * especially when you want a small number of items with stable IDs.
+      *
+      * Do not treat this as the default write path for every app-owned entity. If the data
+      * starts behaving like a real object with lifecycle, filtering, visibility, ownership,
+      * history, or relationships, prefer `app.records`, `app.cases`, or `app.threads`.
+     * 
+     * @param opts - Options including appId, scope, and data
+     * @returns The saved data item
+     * 
+     * @example
+     * ```typescript
+     * await appConfiguration.admin.setDataItem({
+     *   appId: 'product-docs',
+     *   collectionId: 'my-collection',
+     *   productId: 'product-123',
+     *   data: { id: 'manual-1', title: 'User Manual', url: 'https://...' }
+     * });
+     * ```
+     */
+    export async function setDataItem<T = any>(opts: AppConfigOptions): Promise<T> {
+      const path = buildAppPath(opts, "data", true)
+      return post<T>(path, opts.data)
+    }
+
+    /**
+      * Delete a keyed data item by ID within a scope.
+     * Requires admin authentication.
+     * 
+     * @param opts - Options including appId, scope, and itemId
+     * 
+     * @example
+     * ```typescript
+     * await appConfiguration.admin.removeDataItem({
+     *   appId: 'product-docs',
+     *   collectionId: 'my-collection',
+     *   productId: 'product-123',
+     *   itemId: 'manual-1'
+     * });
+     * ```
+     */
+    export async function removeDataItem(opts: AppConfigOptions): Promise<Deleted> {
+      if (!opts.itemId) throw new Error("itemId is required for removeDataItem")
+      const path = buildAppPath(opts, "dataItem", true)
+      return del<Deleted>(path)
+    }
+    }
 
   /**
    * The admin functions or the public ones, by the `isAdmin` the host passed in:

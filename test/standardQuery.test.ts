@@ -30,16 +30,16 @@ describe('the standard query', () => {
 
   test('each resource posts the body unchanged to its own address', async () => {
     const body = { where: { userId: { isNull: false }, 'data.status': 'released' }, orderBy: [{ createdAt: 'desc' as const }], limit: 5, count: true }
-    await proofs.query({ ...body, collectionId: 'c 1' })
-    await contacts.query({ ...body, collectionId: 'c 1' })
-    await products.query({ ...body, collectionId: 'c 1' })
-    await app.records.query({ ...body, collectionId: 'c 1', appId: 'my app' })
-    await app.cases.query({ ...body, collectionId: 'c 1', appId: 'my app' })
-    await app.threads.query({ ...body, collectionId: 'c 1', appId: 'my app' })
-    await bookings.query({ ...body, collectionId: 'c 1', appId: 'my app' })
-    await orders.query({ ...body, collectionId: 'c 1' })
-    await orders.items.query({ ...body, collectionId: 'c 1' })
-    await conversations.query({ ...body, collectionId: 'c 1' })
+    await proofs.admin.query({ ...body, collectionId: 'c 1' })
+    await contacts.admin.query({ ...body, collectionId: 'c 1' })
+    await products.admin.query({ ...body, collectionId: 'c 1' })
+    await app.records.admin.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await app.cases.admin.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await app.threads.admin.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await bookings.admin.query({ ...body, collectionId: 'c 1', appId: 'my app' })
+    await orders.admin.query({ ...body, collectionId: 'c 1' })
+    await orders.items.admin.query({ ...body, collectionId: 'c 1' })
+    await conversations.admin.query({ ...body, collectionId: 'c 1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'POST /api/v1/admin/collection/c%201/proof/query',
       'POST /api/v1/admin/collection/c%201/contacts/query',
@@ -56,7 +56,7 @@ describe('the standard query', () => {
   })
 
   test('with no body it asks for the first page, and the answer comes back as sent', async () => {
-    const out = await proofs.query({ collectionId: 'c1' })
+    const out = await proofs.admin.query({ collectionId: 'c1' })
     assert.deepEqual(calls[0].body, {})
     assert.deepEqual(out, { items: [{ id: 'p1' }], nextCursor: null, count: 1 })
   })
@@ -72,48 +72,48 @@ describe('the standard query', () => {
     assert.deepEqual(calls[1].body, { q: 'gin', query: { status: ['active'] } })
   })
 
-  test('products.query refuses a call written for the search it used to be, before anything is sent', async () => {
-    // `products.query` was the search until 3.0.0-alpha.13. Its own words are not part of the standard query.
+  test('products.admin.query refuses a call written for the search it used to be, before anything is sent', async () => {
+    // `products.admin.query` was the search until 3.0.0-alpha.13. Its own words are not part of the standard query.
     for (const old of [{ q: 'gin' }, { query: { status: ['active'] } }, { includeDeleted: true }, { createdAt: { gte: '2026-01-01' } }, { page: { limit: 10 } }, { sort: [{ field: 'name' }] }]) {
       await assert.rejects(
-        () => products.query({ collectionId: 'c1', ...old } as any),
+        () => products.admin.query({ collectionId: 'c1', ...old } as any),
         (e: any) => e.name === 'SdkRenamedCallError' && e.code === 'SDK_RENAMED_CALL' && e.now === 'products.search' && /products\.search/.test(e.message) && e.message.includes('`' + Object.keys(old)[0] + '`'),
       )
     }
     assert.equal(calls.length, 0)
     // The standard query's own words pass, a field named in `where` included.
-    await products.query({ collectionId: 'c1', where: { createdAt: { gte: '2026-01-01' }, status: 'active' }, orderBy: [{ name: 'asc' }], limit: 20 })
+    await products.admin.query({ collectionId: 'c1', where: { createdAt: { gte: '2026-01-01' }, status: 'active' }, orderBy: [{ name: 'asc' }], limit: 20 })
     assert.equal(calls.length, 1)
   })
 
-  test('the order search has its own address, and orders.query refuses a call written for it', async () => {
-    await orders.search({ collectionId: 'c1', query: { status: 'paid' }, expand: ['items'] })
+  test('the order search has its own address, and orders.admin.query refuses a call written for it', async () => {
+    await orders.admin.search({ collectionId: 'c1', query: { status: 'paid' }, expand: ['items'] })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), ['POST /api/v1/admin/collection/c1/orders/search'])
     assert.deepEqual(calls[0].body, { query: { status: 'paid' }, expand: ['items'] })
     calls.length = 0
-    // `orders.query` was the search until 3.0.0-alpha.13. Its own words are not part of the standard query.
+    // `orders.admin.query` was the search until 3.0.0-alpha.13. Its own words are not part of the standard query.
     for (const old of [{ query: { status: 'paid' } }, { createdAt: { gte: '2026-01-01' } }, { updatedAt: { lte: '2026-02-01' } }, { includeItems: true }, { offset: 50 }]) {
       await assert.rejects(
-        () => orders.query({ collectionId: 'c1', ...old } as any),
-        (e: any) => e.name === 'SdkRenamedCallError' && e.code === 'SDK_RENAMED_CALL' && e.now === 'orders.search' && e.message.includes('`' + Object.keys(old)[0] + '`'),
+        () => orders.admin.query({ collectionId: 'c1', ...old } as any),
+        (e: any) => e.name === 'SdkRenamedCallError' && e.code === 'SDK_RENAMED_CALL' && e.now === 'orders.admin.search' && e.message.includes('`' + Object.keys(old)[0] + '`'),
       )
     }
     assert.equal(calls.length, 0)
-    await orders.query({ collectionId: 'c1', where: { createdAt: { gte: '2026-01-01' }, status: 'paid' }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' } } })
+    await orders.admin.query({ collectionId: 'c1', where: { createdAt: { gte: '2026-01-01' }, status: 'paid' }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' } } })
     assert.equal(calls.length, 1)
   })
 
   test('what a query can use is a GET on the same address', async () => {
-    await proofs.queryFields({ collectionId: 'c1' })
-    await contacts.queryFields({ collectionId: 'c1' })
-    await products.queryFields({ collectionId: 'c1' })
-    await app.records.queryFields({ collectionId: 'c1', appId: 'a1' })
-    await app.cases.queryFields({ collectionId: 'c1', appId: 'a1' })
-    await app.threads.queryFields({ collectionId: 'c1', appId: 'a1' })
-    await bookings.queryFields({ collectionId: 'c1', appId: 'a1' })
-    await orders.queryFields({ collectionId: 'c1' })
-    await orders.items.queryFields({ collectionId: 'c1' })
-    await conversations.queryFields({ collectionId: 'c1' })
+    await proofs.admin.queryFields({ collectionId: 'c1' })
+    await contacts.admin.queryFields({ collectionId: 'c1' })
+    await products.admin.queryFields({ collectionId: 'c1' })
+    await app.records.admin.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await app.cases.admin.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await app.threads.admin.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await bookings.admin.queryFields({ collectionId: 'c1', appId: 'a1' })
+    await orders.admin.queryFields({ collectionId: 'c1' })
+    await orders.items.admin.queryFields({ collectionId: 'c1' })
+    await conversations.admin.queryFields({ collectionId: 'c1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'GET /api/v1/admin/collection/c1/proof/query',
       'GET /api/v1/admin/collection/c1/contacts/query',

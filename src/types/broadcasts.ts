@@ -8,7 +8,7 @@ import type { ListResult, ListOptions } from './list'
 // create body: Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>
 // update body: Partial<Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>>
 
-/** `broadcasts.list` options: the app that owns them, plus `limit` and `cursor`. */
+/** `broadcasts.admin.list` options: the app that owns them, plus `limit` and `cursor`. */
 export interface ListBroadcastsQuery extends ListOptions {
   appId?: string
 }
@@ -54,7 +54,7 @@ export interface BroadcastRecord {
 }
 
 // New broadcast helpers for recipients and sending flows
-/** What `broadcasts.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
+/** What `broadcasts.admin.recipients` returns: a page of contacts (`count` = how many in all), and sometimes a note. */
 export interface BroadcastRecipientsResponse extends ListResult<import('./comms').Recipient> {
   note?: string
 }

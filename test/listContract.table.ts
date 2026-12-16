@@ -1,7 +1,7 @@
 // One row for every list function: how to call it. test/listContract.test.ts makes each call and holds
 // the request to the API's own list table (test/fixtures/api-lists.json).
 //
-//   name   the function, as upgrade/3.json names it ("batches.list", "app.records.list")
+//   name   the function, as upgrade/3.json names it ("batches.admin.list", "app.records.list")
 //   call   make the call. It is given the options to pass: `{ ...opts, limit: 7, cursor: 'CUR7' }`.
 //          Put them wherever the function takes its options (a trailing options object, its params
 //          object, its request body…).
@@ -34,11 +34,11 @@ export const SAMPLE = { C, DAY, END }
 
 export const ROWS: Row[] = [
   // ── jobs.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'jobs.list', call: (o) => SL.jobs.list({ ...o, collectionId: C }), opts: { from: DAY, to: END } },
+  { name: 'jobs.admin.list', call: (o) => SL.jobs.admin.list({ ...o, collectionId: C }), opts: { from: DAY, to: END } },
 
   // ── comms.ts: two recipient lists that are not in the upgrade table's list entries (they were renamed) ──
-  { name: 'comms.listRecipientsWithInteraction', call: (o) => SL.comms.listRecipientsWithInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
-  { name: 'comms.listRecipientsWithoutInteraction', call: (o) => SL.comms.listRecipientsWithoutInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.admin.listRecipientsWithInteraction', call: (o) => SL.comms.admin.listRecipientsWithInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
+  { name: 'comms.admin.listRecipientsWithoutInteraction', call: (o) => SL.comms.admin.listRecipientsWithoutInteraction({ collectionId: C, broadcastId: 'b1', interactionId: 'i1', ...o }), opts: { from: DAY, to: END } },
 
   ...ROWS_A,
   ...ROWS_B,

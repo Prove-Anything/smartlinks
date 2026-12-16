@@ -10,42 +10,42 @@ const RANGES = { createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: 
 
 export const ROWS_D: Row[] = [
   // ── claimSet.ts ────────────────────────────────────────────────────────────────────────────────
-  { name: 'claimSets.list', call: (o) => SL.claimSets.list({ ...o, collectionId: C }) },
-  { name: 'claimSets.list (own)', call: (o) => SL.claimSets.list({ ...o }) },
-  { name: 'claimSets.listTags', call: (o) => SL.claimSets.listTags({ ...o, claimSetId: '12', collectionId: C }) },
-  { name: 'claimSets.listTags (own)', call: (o) => SL.claimSets.listTags({ ...o, claimSetId: '12' }) },
-  { name: 'claimSets.listAssignedTags', call: (o) => SL.claimSets.listAssignedTags({ ...o, claimSetId: '12', collectionId: C }) },
-  { name: 'claimSets.listAssignedTags (own)', call: (o) => SL.claimSets.listAssignedTags({ ...o, claimSetId: '12' }) },
-  { name: 'claimSets.ranges.list', call: (o) => SL.claimSets.ranges.list({ ...o, claimSetId: '12', collectionId: C }) },
-  { name: 'claimSets.ranges.list (partner)', call: (o) => SL.claimSets.ranges.list({ ...o, claimSetId: '12', partnerId: 'p1' }) },
-  { name: 'claimSets.ranges.tags', call: (o) => SL.claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, collectionId: C }) },
-  { name: 'claimSets.ranges.tags (partner)', call: (o) => SL.claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, partnerId: 'p1' }) },
+  { name: 'claimSets.admin.list', call: (o) => SL.claimSets.admin.list({ ...o, collectionId: C }) },
+  { name: 'claimSets.admin.list (own)', call: (o) => SL.claimSets.admin.list({ ...o }) },
+  { name: 'claimSets.admin.listTags', call: (o) => SL.claimSets.admin.listTags({ ...o, claimSetId: '12', collectionId: C }) },
+  { name: 'claimSets.admin.listTags (own)', call: (o) => SL.claimSets.admin.listTags({ ...o, claimSetId: '12' }) },
+  { name: 'claimSets.admin.listAssignedTags', call: (o) => SL.claimSets.admin.listAssignedTags({ ...o, claimSetId: '12', collectionId: C }) },
+  { name: 'claimSets.admin.listAssignedTags (own)', call: (o) => SL.claimSets.admin.listAssignedTags({ ...o, claimSetId: '12' }) },
+  { name: 'claimSets.ranges.admin.list', call: (o) => SL.claimSets.ranges.admin.list({ ...o, claimSetId: '12', collectionId: C }) },
+  { name: 'claimSets.ranges.admin.list (partner)', call: (o) => SL.claimSets.ranges.admin.list({ ...o, claimSetId: '12', partnerId: 'p1' }) },
+  { name: 'claimSets.ranges.admin.tags', call: (o) => SL.claimSets.ranges.admin.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, collectionId: C }) },
+  { name: 'claimSets.ranges.admin.tags (partner)', call: (o) => SL.claimSets.ranges.admin.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, partnerId: 'p1' }) },
 
   // ── containers.ts ──────────────────────────────────────────────────────────────────────────────
-  { name: 'containers.listForItem', call: (o) => SL.containers.listForItem({ collectionId: C, itemType: 'proof', itemId: 'unit-1', productId: 'p1', ...o }) },
-  { name: 'containers.list', call: (o) => SL.containers.list({ collectionId: C, containerType: 'pallet', status: 'active', ref: 'P-1', parentContainerId: 'k1', topLevel: false, ...o }) },
-  { name: 'containers.listItems', call: (o) => SL.containers.listItems({ collectionId: C, containerId: 'k1', history: true, ...o }) },
-  { name: 'containers.publicList', call: (o) => SL.containers.publicList({ collectionId: C, containerType: 'cask', parentContainerId: 'k1', topLevel: true, ...o }) },
-  { name: 'containers.publicListItems', call: (o) => SL.containers.publicListItems({ ...o, collectionId: C, containerId: 'k1' }) },
+  { name: 'containers.admin.listForItem', call: (o) => SL.containers.admin.listForItem({ collectionId: C, itemType: 'proof', itemId: 'unit-1', productId: 'p1', ...o }) },
+  { name: 'containers.admin.list', call: (o) => SL.containers.admin.list({ collectionId: C, containerType: 'pallet', status: 'active', ref: 'P-1', parentContainerId: 'k1', topLevel: false, ...o }) },
+  { name: 'containers.admin.listItems', call: (o) => SL.containers.admin.listItems({ collectionId: C, containerId: 'k1', history: true, ...o }) },
+  { name: 'containers.list', call: (o) => SL.containers.list({ collectionId: C, containerType: 'cask', parentContainerId: 'k1', topLevel: true, ...o }) },
+  { name: 'containers.listItems', call: (o) => SL.containers.listItems({ ...o, collectionId: C, containerId: 'k1' }) },
 
   // ── crate.ts ───────────────────────────────────────────────────────────────────────────────────
-  { name: 'crates.list', call: (o) => SL.crates.list({ collectionId: C, includeDeleted: true, ...o }) },
+  { name: 'crates.admin.list', call: (o) => SL.crates.admin.list({ collectionId: C, includeDeleted: true, ...o }) },
 
   // ── facets.ts ──────────────────────────────────────────────────────────────────────────────────
-  { name: 'facets.list', whole: true, call: () => SL.facets.list({ collectionId: C, includeDeleted: true, kind: 'custom', reserved: false, namespace: 'catalog' }) },
-  { name: 'facets.listValues', call: (o) => SL.facets.listValues({ collectionId: C, facetKey: 'brand', includeDeleted: true, ...o }) },
+  { name: 'facets.admin.list', whole: true, call: () => SL.facets.admin.list({ collectionId: C, includeDeleted: true, kind: 'custom', reserved: false, namespace: 'catalog' }) },
+  { name: 'facets.admin.listValues', call: (o) => SL.facets.admin.listValues({ collectionId: C, facetKey: 'brand', includeDeleted: true, ...o }) },
+  { name: 'facets.admin.namespaces', whole: true, call: () => SL.facets.admin.namespaces({ collectionId: C }) },
+  { name: 'facets.list', whole: true, call: () => SL.facets.list({ collectionId: C, namespace: 'catalog' }) },
+  { name: 'facets.listValues', call: (o) => SL.facets.listValues({ ...o, collectionId: C, facetKey: 'brand' }) },
   { name: 'facets.namespaces', whole: true, call: () => SL.facets.namespaces({ collectionId: C }) },
-  { name: 'facets.publicList', whole: true, call: () => SL.facets.publicList({ collectionId: C, namespace: 'catalog' }) },
-  { name: 'facets.publicListValues', call: (o) => SL.facets.publicListValues({ ...o, collectionId: C, facetKey: 'brand' }) },
-  { name: 'facets.publicNamespaces', whole: true, call: () => SL.facets.publicNamespaces({ collectionId: C }) },
-  { name: 'facets.publicCounts', whole: true, call: () => SL.facets.publicCounts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
   { name: 'facets.counts', whole: true, call: () => SL.facets.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.admin.counts', whole: true, call: () => SL.facets.admin.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
 
   // ── lots.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'lots.list', call: (o) => SL.lots.list({ collectionId: C, status: 'open', productId: 'p1', includeDeleted: true, ...o }), opts: { q: 'jo' } },
+  { name: 'lots.admin.list', call: (o) => SL.lots.admin.list({ collectionId: C, status: 'open', productId: 'p1', includeDeleted: true, ...o }), opts: { q: 'jo' } },
+  { name: 'lots.admin.listProducts', call: (o) => SL.lots.admin.listProducts({ ...o, collectionId: C, lotId: 'l1' }) },
+  { name: 'lots.list', call: (o) => SL.lots.list({ collectionId: C, status: 'open', productId: 'p1', ...o }), opts: { q: 'jo' } },
   { name: 'lots.listProducts', call: (o) => SL.lots.listProducts({ ...o, collectionId: C, lotId: 'l1' }) },
-  { name: 'lots.publicList', call: (o) => SL.lots.publicList({ collectionId: C, status: 'open', productId: 'p1', ...o }), opts: { q: 'jo' } },
-  { name: 'lots.publicListProducts', call: (o) => SL.lots.publicListProducts({ ...o, collectionId: C, lotId: 'l1' }) },
 
   // ── nfc.ts ─────────────────────────────────────────────────────────────────────────────────────
   { name: 'nfc.resolveTag', whole: true, call: () => SL.nfc.resolveTag({ tagId: '04A1B2C3D4E5F6' }) },
@@ -68,20 +68,20 @@ export const ROWS_D: Row[] = [
 
   // ── proof.ts ───────────────────────────────────────────────────────────────────────────────────
   {
-    name: 'proofs.listForProduct',
-    call: (o) => SL.proofs.listForProduct({ collectionId: C, productId: 'p1', filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
+    name: 'proofs.admin.listForProduct',
+    call: (o) => SL.proofs.admin.listForProduct({ collectionId: C, productId: 'p1', filterBy: [{ field: 'values.colour', value: 'red' }], ...o }),
     opts: { expand: ['assets'] },
   },
-  { name: 'proofs.listByBatch', call: (o) => SL.proofs.listByBatch({ ...o, collectionId: C, productId: 'p1', batchId: 'b1' }) },
-  { name: 'proofs.listByProduct', call: (o) => SL.proofs.listByProduct({ ...o, collectionId: C, productId: 'p1' }) },
-  { name: 'proofs.listByUser', call: (o) => SL.proofs.listByUser({ ...o, collectionId: C, userId: 'u1' }) },
+  { name: 'proofs.admin.listByBatch', call: (o) => SL.proofs.admin.listByBatch({ ...o, collectionId: C, productId: 'p1', batchId: 'b1' }) },
+  { name: 'proofs.admin.listByProduct', call: (o) => SL.proofs.admin.listByProduct({ ...o, collectionId: C, productId: 'p1' }) },
+  { name: 'proofs.admin.listByUser', call: (o) => SL.proofs.admin.listByUser({ ...o, collectionId: C, userId: 'u1' }) },
   { name: 'proofs.list', call: (o) => SL.proofs.list({ ...o, collectionId: C }), opts: { expand: ['product'] } },
   { name: 'proofs.listGrants', call: (o) => SL.proofs.listGrants({ ...o, collectionId: C, productId: 'p1', proofId: 'pr1' }) },
 
   // ── tags.ts ────────────────────────────────────────────────────────────────────────────────────
-  { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }) },
-  { name: 'tags.list', call: (o) => SL.tags.list({ collectionId: C, productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
+  { name: 'tags.admin.byRef', call: (o) => SL.tags.admin.byRef({ collectionId: C, refType: 'container', refId: 'k1', ...o }) },
+  { name: 'tags.admin.list', call: (o) => SL.tags.admin.list({ collectionId: C, productId: 'p1', variantId: 'v1', batchId: 'b1', refType: 'container', refId: 'k1', ...o }) },
   { name: 'tags.resolve', whole: true, call: () => SL.tags.resolve({ collectionId: C, tagIds: ['NFC-001', 'NFC-002'], embed: 'product' }) },
-  { name: 'tags.publicByRef', call: (o) => SL.tags.publicByRef({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
-  { name: 'tags.publicByRefPost', call: (o) => SL.tags.publicByRefPost({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
+  { name: 'tags.byRef', call: (o) => SL.tags.byRef({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
+  { name: 'tags.byRefPost', call: (o) => SL.tags.byRefPost({ collectionId: C, refType: 'container', refId: 'k1', embed: 'container', ...o }) },
 ]

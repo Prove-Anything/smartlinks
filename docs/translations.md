@@ -326,7 +326,7 @@ The namespace also exposes basic admin translation management.
 ### List
 
 ```ts
-const page = await translations.list({
+const page = await translations.admin.list({
   collectionId: 'collection-123',
   targetLanguage: 'fr',
   q: 'authenticity',
@@ -336,20 +336,20 @@ const page = await translations.list({
 
 // The next page: pass nextCursor back as cursor (null = that was the last page).
 if (page.nextCursor) {
-  await translations.list({ collectionId: 'collection-123', targetLanguage: 'fr', q: 'authenticity', limit: 20, cursor: page.nextCursor })
+  await translations.admin.list({ collectionId: 'collection-123', targetLanguage: 'fr', q: 'authenticity', limit: 20, cursor: page.nextCursor })
 }
 ```
 
 ### Get One
 
 ```ts
-const record = await translations.get('translation-id', { collectionId: 'collection-123' })
+const record = await translations.admin.get('translation-id', { collectionId: 'collection-123' })
 ```
 
 ### Update One
 
 ```ts
-const updated = await translations.update('translation-id', {
+const updated = await translations.admin.update('translation-id', {
   collectionId: 'collection-123',
   translatedText: 'Bienvenue sur la page produit',
   isOverride: true,
@@ -360,10 +360,10 @@ const updated = await translations.update('translation-id', {
 ### Summary, places and reset (Studio's Translations screen)
 
 ```ts
-await translations.summary({ collectionId })            // { languages: [{ language, total, edited }] }
-await translations.places({ collectionId, targetLanguage: 'de' })       // { items: [{ contextKey, total, edited }], nextCursor, count }: 50 a page
-await translations.update(id, { collectionId, translatedText: 'Zum Warenkorb' }) // a person's edit: kept, never overwritten
-await translations.reset(id, { collectionId })          // put a fresh machine translation back
+await translations.admin.summary({ collectionId })            // { languages: [{ language, total, edited }] }
+await translations.admin.places({ collectionId, targetLanguage: 'de' })       // { items: [{ contextKey, total, edited }], nextCursor, count }: 50 a page
+await translations.admin.update(id, { collectionId, translatedText: 'Zum Warenkorb' }) // a person's edit: kept, never overwritten
+await translations.admin.reset(id, { collectionId })          // put a fresh machine translation back
 ```
 
 ### Corrections reach returning visitors
@@ -381,7 +381,7 @@ pharmaceutical company whose leaflets must use regulatory wording. They apply to
 translation for that collection; existing translations are not changed.
 
 ```ts
-await translations.setRules({
+await translations.admin.setRules({
   collectionId,
   guidance: 'Patient information for prescription medicines. Formal register.',
   languages: { de: { guidance: 'Address the reader with Sie.' } },
@@ -390,8 +390,8 @@ await translations.setRules({
     { source: 'Lumora', keep: true, note: 'brand name' },   // never translated
   ],
 })
-await translations.rules({ collectionId })                         // what is saved, with its version
-await translations.list({ collectionId, targetLanguage: 'de', termIssues: true }) // translations missing a required term
+await translations.admin.rules({ collectionId })                         // what is saved, with its version
+await translations.admin.list({ collectionId, targetLanguage: 'de', termIssues: true }) // translations missing a required term
 ```
 
 Only the terms a text mentions are sent with it. After translating, each result is checked: if the
@@ -411,4 +411,4 @@ For front-end rendering:
 For back-office or tooling flows:
 
 1. Use `translations.lookup(...)` for direct backend access.
-2. Use `translations.list/get/update` for translation review and correction workflows.
+2. Use `translations.admin.list/get/update` for translation review and correction workflows.

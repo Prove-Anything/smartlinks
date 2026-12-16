@@ -99,9 +99,9 @@ describe('shop', () => {
     await shop.restoreBasket('o1', { collectionId: 'c1', key: 'rk' })
     assert.equal(path(), '/public/collection/c1/shop/orders/o1/basket?key=rk')
 
-    await shop.adminIf(true).getReceipt('o1', { collectionId: 'c1' })
+    await shop.admin.getReceipt('o1', { collectionId: 'c1' })
     assert.equal(path(), '/admin/collection/c1/shop/orders/o1/receipt')
-    await shop.adminIf(false).getOrder('o1', { collectionId: 'c1' })
+    await shop.getOrder('o1', { collectionId: 'c1' })
     assert.equal(path(), '/public/collection/c1/shop/orders/o1')
   })
 

@@ -13,7 +13,7 @@ system. There are two directions:
 
 Flows are triggered three ways, all converging on the same executor:
 
-- **manual** — `integrations.runFlow(...)`, inline (returns a run summary) or enqueued.
+- **manual** — `integrations.admin.runFlow(...)`, inline (returns a run summary) or enqueued.
 - **event** — an outbound flow subscribed to an event type (e.g. `product.updated`,
   `interaction.submitted`, `contact.*`, `tag.scanned`, `*`) fires automatically when it happens. See
   [Event names and patterns](#event-names-and-patterns).
@@ -25,11 +25,11 @@ Provider-specific logic (a provider's payload format, its API, its connect form)
 
 **Reliability.** A record that fails is retried on its own with exponential backoff (honouring the
 destination's `Retry-After`); a permanent failure (most 4xx) or one out of attempts is **dead** and
-waits in `integrations.listFailed` for `integrations.retryFailed`. A destination that keeps failing
+waits in `integrations.admin.listFailed` for `integrations.admin.retryFailed`. A destination that keeps failing
 **pauses the flow automatically** (`flow.circuitOpenedAt`): edits are held, small probes check for
-recovery, and it resumes on its own (or with `integrations.resumeFlow`).
+recovery, and it resumes on its own (or with `integrations.admin.resumeFlow`).
 
-**Observability.** `integrations.getHealth` shows every flow at a glance (paused?, running?, last 24h,
+**Observability.** `integrations.admin.getHealth` shows every flow at a glance (paused?, running?, last 24h,
 backlog): the flows are in `items`, with a `summary` beside them; `getFlowHealth` one flow; `getProductLineage` where a product's data came from and where it
 went. Every run and every record is kept in BigQuery (`analytics.integration_runs`,
 `analytics.integration_run_items`); the API's run history is a 7-day window. Outbound sends carry
@@ -153,7 +153,7 @@ subject, time, datacontenttype, dataschema: 'urn:smartlinks:envelope:v1', data }
 bus, lake and serverless tool already consumes.
 
 ```ts
-const flow = await integrations.createFlow({
+const flow = await integrations.admin.createFlow({
   collectionId,
   appId: 'core-integrations', direction: 'outbound', name: 'Engagement → loyalty', status: 'active',
   eventTypes: ['interaction.*', 'tag.scanned:*'],
@@ -255,7 +255,7 @@ masked hints + metadata) and delete — but a value never comes back over the AP
 import { secrets, integrations } from '@proveanything/smartlinks'
 
 // 1. Store the destination credential — keep the returned ref.
-const { ref } = await secrets.create({
+const { ref } = await secrets.admin.create({
   collectionId,
   name: 'Acme API key',
   purpose: 'integration',
@@ -263,7 +263,7 @@ const { ref } = await secrets.create({
 })
 
 // list shows refs + masked hints only (safe to render)
-const { items: list } = await secrets.list({ collectionId })
+const { items: list } = await secrets.admin.list({ collectionId })
 // → [{ ref, name: 'Acme API key', hint: '…live_1a2b', purpose, createdAt, ... }]
 ```
 
@@ -273,7 +273,7 @@ const { items: list } = await secrets.list({ collectionId })
 
 ```ts
 // 2. Create an outbound flow that pushes products to Acme, authed by the secret above.
-const flow = await integrations.createFlow({
+const flow = await integrations.admin.createFlow({
   collectionId,
   appId: 'my-integration-app',
   direction: 'outbound',
@@ -296,13 +296,13 @@ const flow = await integrations.createFlow({
 })
 
 // 3a. Test it now against one product — inline, returns a summary.
-const result = await integrations.runFlow(flow.id, { collectionId, entityId: 'P1045716' })
+const result = await integrations.admin.runFlow(flow.id, { collectionId, entityId: 'P1045716' })
 if (integrations.isRunSummary(result)) {
   console.log(result) // { records: 1, sent: 1, failed: 0, status: 'success' }
 }
 
 // 3b. Or enqueue on the worker (returns immediately).
-await integrations.runFlow(flow.id, { collectionId, entityId: 'P1045716', async: true })
+await integrations.admin.runFlow(flow.id, { collectionId, entityId: 'P1045716', async: true })
 ```
 
 Once `status: 'active'` with `eventTypes: ['product.updated']`, editing that product in the
@@ -314,14 +314,14 @@ admin API fires the flow automatically — no manual run needed.
 
 | Function | HTTP |
 |---|---|
-| `integrations.listFlows({ collectionId, ...query })` | `GET /integrations/flows` |
-| `integrations.createFlow({ collectionId, ...input })` | `POST /integrations/flows` |
-| `integrations.getFlow(id, { collectionId })` | `GET /integrations/flows/:id` |
-| `integrations.updateFlow(id, { collectionId, ...input })` | `PUT /integrations/flows/:id` |
-| `integrations.removeFlow(id, { collectionId })` | `DELETE /integrations/flows/:id` |
-| `integrations.runFlow(id, { collectionId, ...opts })` | `POST /integrations/flows/:id/run` |
-| `secrets.list({ collectionId, ...query })` | `GET /secrets` |
-| `secrets.create({ collectionId, ...input })` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.setValue`, see server-functions.md) |
-| `secrets.get(ref, { collectionId })` | `GET /secrets/:ref` |
-| `secrets.rotate(ref, { collectionId, ...input })` | `PUT /secrets/:ref` |
-| `secrets.remove(ref, { collectionId })` | `DELETE /secrets/:ref` |
+| `integrations.admin.listFlows({ collectionId, ...query })` | `GET /integrations/flows` |
+| `integrations.admin.createFlow({ collectionId, ...input })` | `POST /integrations/flows` |
+| `integrations.admin.getFlow(id, { collectionId })` | `GET /integrations/flows/:id` |
+| `integrations.admin.updateFlow(id, { collectionId, ...input })` | `PUT /integrations/flows/:id` |
+| `integrations.admin.removeFlow(id, { collectionId })` | `DELETE /integrations/flows/:id` |
+| `integrations.admin.runFlow(id, { collectionId, ...opts })` | `POST /integrations/flows/:id/run` |
+| `secrets.admin.list({ collectionId, ...query })` | `GET /secrets` |
+| `secrets.admin.create({ collectionId, ...input })` | `POST /secrets` (generated ref — for flows; an app's server functions use `secrets.admin.setValue`, see server-functions.md) |
+| `secrets.admin.get(ref, { collectionId })` | `GET /secrets/:ref` |
+| `secrets.admin.rotate(ref, { collectionId, ...input })` | `PUT /secrets/:ref` |
+| `secrets.admin.remove(ref, { collectionId })` | `DELETE /secrets/:ref` |

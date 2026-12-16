@@ -23,7 +23,7 @@ export interface JourneyStatsResponse {
 }
 
 // Recipients
-/** `journeysAnalytics.recipients` options: the filters, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `journeysAnalytics.admin.recipients` options: the filters, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface JourneyStepRecipientsRequest extends ListOptions {
   status?: 'entered' | 'completed' | 'pending'
   idField?: IdField

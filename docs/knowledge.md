@@ -10,7 +10,7 @@ category: AI
 
 Knowledge search makes a business's own content searchable by meaning and by keywords: product manuals,
 help articles, FAQs, docs, or anything your app holds. People search it from a website, Portal or Hub, and
-AI agents search it with the `knowledge.search` tool. Because it matches meaning and exact words together,
+AI agents search it with the `knowledge.admin.search` tool. Because it matches meaning and exact words together,
 "how do I clean it" finds a "Descaling" section, and a model number or error code still finds itself.
 
 ## How it fits together
@@ -21,7 +21,7 @@ AI agents search it with the `knowledge.search` tool. Because it matches meaning
   - `markdown_feed`: a Markdown bundle at an address (documents separated by `---`, each with a
     `Source: <url>` line).
   - `url`: one web page or document.
-  - `documents`: documents your app pushes with `knowledge.upsertDocuments`.
+  - `documents`: documents your app pushes with `knowledge.admin.upsertDocuments`.
 - **Passages.** The platform splits each document into passages along its headings. Each passage keeps its
   heading path ("Settings › Email footer") and a link to its section. Feeds and pages are re-read on a
   schedule (every 24 hours by default), and only changed text is processed again.
@@ -31,11 +31,11 @@ AI agents search it with the `knowledge.search` tool. Because it matches meaning
 ```typescript
 import { knowledge } from '@proveanything/smartlinks'
 
-await knowledge.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Product manuals', visibility: 'public' })
+await knowledge.admin.upsertSet({ collectionId: 'coll_123', key: 'manuals', name: 'Product manuals', visibility: 'public' })
 
 // Documents your app pushes. The same ref replaces its earlier version.
-const src = await knowledge.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
-await knowledge.upsertDocuments({
+const src = await knowledge.admin.addSource('manuals', { collectionId: 'coll_123', kind: 'documents' })
+await knowledge.admin.upsertDocuments({
   collectionId: src.id,
   sourceId: {
     collectionId: 'coll_123',
@@ -52,7 +52,7 @@ await knowledge.upsertDocuments({
 })
 
 // Or a page / a Markdown feed, re-read every 24 hours
-await knowledge.addSource('manuals', {
+await knowledge.admin.addSource('manuals', {
   collectionId: 'coll_123',
   kind: 'url',
   config: { url: 'https://brand.example/support/k200' },
@@ -60,13 +60,13 @@ await knowledge.addSource('manuals', {
 ```
 
 A source's `status` shows whether it's `ready`, still `indexing`, or `failed` (with `error` saying why). A
-failed re-read keeps the previous passages searchable. `knowledge.reindex` reads a source again now.
+failed re-read keeps the previous passages searchable. `knowledge.admin.reindex` reads a source again now.
 
 ## Search
 
 ```typescript
 // From a website, Portal or Hub: public sets, plus customer sets for a signed-in person
-const { items } = await knowledge.publicSearch({
+const { items } = await knowledge.search({
   collectionId: 'coll_123',
   q: 'how do I descale',
   filters: { productId: 'prod_k200' }, // exact matches on a document's meta
@@ -75,7 +75,7 @@ const { items } = await knowledge.publicSearch({
 for (const r of items) console.log(r.title, r.heading, r.url, r.snippet)
 
 // Staff: every set
-const { items: staffMatches, mode } = await knowledge.search({ collectionId: 'coll_123', q: 'refund policy for damaged items' })
+const { items: staffMatches, mode } = await knowledge.admin.search({ collectionId: 'coll_123', q: 'refund policy for damaged items' })
 ```
 
 Both searches answer in the same shape: the matches in `items`, best first, with `query` and `mode` beside
@@ -87,16 +87,16 @@ Each match has `title` (the document), `heading` (its section), `url` (a link to
 
 ## For AI agents
 
-Give an agent the `knowledge.search` tool, and it searches before it answers and can cite the links:
+Give an agent the `knowledge.admin.search` tool, and it searches before it answers and can cite the links:
 
 ```typescript
-const run = await ai.agent.run('coll_123', {
+const run = await ai.agent.admin.run('coll_123', {
   input: 'A customer asks how to descale the K200. Draft a reply with the steps.',
-  toolbelt: { builtins: ['knowledge.search'] },
+  toolbelt: { builtins: ['knowledge.admin.search'] },
 })
 ```
 
-On the public surface (`ai.public.agentRun`), built-in tools are off, so public assistants don't get this
+On the public surface (`ai.agent.run`), built-in tools are off, so public assistants don't get this
 tool yet. A cited-answer call for public use is planned.
 
 ## Who sees what

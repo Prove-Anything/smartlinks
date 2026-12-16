@@ -2,7 +2,7 @@ import type { AdminAsset } from "./asset"
 import type { ListOptions } from "./list"
 
 
-/** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.keep`). */
+/** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.admin.keep`). */
 export type FileTtl = `${number}h` | `${number}d` | number
 
 export type FileExtractVariant = "text" | "markdown" | "ocr" | "json"
@@ -36,7 +36,7 @@ export interface FetchedFile extends AdminAsset {
   unchanged?: boolean
 }
 
-/** `files.list` options: the filters, plus `limit` and `cursor`. */
+/** `files.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface ListFilesQuery extends ListOptions {
   origin?: "upload" | "fetched" | "derived" | "generated"
   retention?: "temporary" | "permanent"

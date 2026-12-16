@@ -60,7 +60,7 @@ While the business requires approval, offer only usable files:
 ```typescript
 import { assets } from '@proveanything/smartlinks'
 
-const { state, settings } = await assets.management.getSettings({ collectionId })
+const { state, settings } = await assets.management.admin.getSettings({ collectionId })
 const page = await assets.admin.list({
   collectionId,
   ...(state.on && settings.approvalRequired ? { reviewState: ['none', 'approved'] } : {}),
@@ -72,7 +72,7 @@ UI utils' asset picker does this for you, and marks files whose rights end withi
 ## Settings
 
 ```typescript
-await assets.management.updateSettings({
+await assets.management.admin.updateSettings({
   collectionId,
   approvalRequired: true,
   steps: [

@@ -25,7 +25,7 @@ export interface SiteContext {
   basePath?: string
 }
 
-type HeaderSource = { headers: Headers | Record<string, string | string[] | undefined> } | Headers
+export type HeaderSource = { headers: Headers | Record<string, string | string[] | undefined> } | Headers
 
 function headerOf(source: HeaderSource, name: string): string | null {
   const headers: any = typeof Headers !== 'undefined' && source instanceof Headers ? source : (source as any).headers

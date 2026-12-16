@@ -178,7 +178,7 @@ export interface CreateAttestationInput {
 }
 
 /**
- * Public attestation write input, used by {@link attestations.publicCreate}.
+ * Public attestation write input, used by {@link attestations.create}.
  *
  * Authorised two ways, same input shape (the server decides from the request):
  *   1. the proof OWNER (Firebase ID token) adds an attestation to their own item;
@@ -221,14 +221,14 @@ export interface ModerateAttestationResponse {
 
 // ─── Response shapes ──────────────────────────────────────────────────────────
 
-/** What `attestations.list` returns: `{ items, nextCursor }`. */
+/** What `attestations.admin.list` returns: `{ items, nextCursor }`. */
 export type ListAttestationsResponse = ListResult<Attestation>
 
 export interface CreateOwnerAttestationResponse {
   attestation: Attestation
 }
 
-/** What `attestations.publicList` and `publicContainerList` return: `{ items, nextCursor, audience }`. */
+/** What `attestations.list` and `publicContainerList` return: `{ items, nextCursor, audience }`. */
 export interface PublicListAttestationsResponse extends ListResult<Attestation> {
   /** Resolved audience tier; governs which data zones are populated */
   audience: AttestationAudience

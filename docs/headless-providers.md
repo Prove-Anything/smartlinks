@@ -100,7 +100,7 @@ Errors block. Warnings are worth fixing, and the most useful one is *real data h
 1. **Find what the app stores.** Search the source for its writes and reads:
    - `SL.app.records.create / upsert / bulkUpsert` (note each `recordType`);
    - `SL.app.cases`, `SL.app.threads`;
-   - `appConfiguration.setConfig` / data items.
+   - `appConfiguration.admin.setConfig` / data items.
 
    Each distinct `recordType` (or config key) the business edits is a candidate type.
 2. **Find the fields.** Read the admin forms and the TypeScript types for what each item holds. Note which zone each field is written to.

@@ -130,19 +130,31 @@ export function _resetRevisionChecks() {
   revisionChecks.clear()
 }
 
+/** A business's translations of its own text: translate texts for a page, and manage the saved translations. */
 export namespace translations {
+  /** The key a text is stored under: a hash of the text after `normalizeText`. Used by the local cache. */
   export async function hashText(text: string, options?: TranslationHashOptions): Promise<string> {
     return hashTranslationText(text, options)
   }
 
+  /** `hashText` for each of several texts, in the same order. */
   export async function hashTexts(texts: string[], options?: TranslationHashOptions): Promise<string[]> {
     return Promise.all(texts.map((text) => hashTranslationText(text, options)))
   }
 
+  /**
+   * A text as it is compared for translation, so copies that differ only in ways that don't matter (see
+   * `TranslationHashOptions`) share one translation.
+   */
   export function normalizeText(text: string, options?: TranslationHashOptions): string {
     return normalizeTranslationText(text, options)
   }
 
+  /**
+   * Ask the server for the translations of these texts into `targetLanguage`: one item per text sent, in the
+   * order sent (public). From a page prefer `translations.resolve`, which asks only for what it hasn't already
+   * got.
+   */
   export async function lookup(params: { collectionId: string } & TranslationLookupRequest
   ): Promise<TranslationLookupResponse> {
     checkArgs("translations.lookup({ collectionId, … })", arguments, false)
@@ -182,6 +194,11 @@ export namespace translations {
     return translationActivity()
   }
 
+  /**
+   * Translate these texts into `targetLanguage`, using the business's saved translations: answers come from
+   * this browser's saved copies first, and only the rest are asked of the server (public). One item per text,
+   * in the order given; each carries its `index` in `texts`. `useLocalCache: false` always asks the server.
+   */
   export async function resolve(
     params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions
   ): Promise<ResolvedTranslationResponse> {
@@ -347,80 +364,89 @@ export namespace translations {
     }
   }
 
-  /**
-   * Admin: the collection's stored translations, a page at a time. Filter by language, content type, where
-   * the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether
-   * it misses the site's required wording (`termIssues`). `count` is how many match in all.
-   *
-   * @example
-   * ```typescript
-   * let page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 })
-   * page.items // TranslationRecord[]
-   * while (page.nextCursor) {
-   *   page = await translations.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
-   * }
-   * ```
-   */
-  export async function list(named: { collectionId: string } & TranslationListParams
-  ): Promise<ListResult<TranslationRecord>> {
-    checkArgs("translations.list({ collectionId, … })", arguments, false)
-    const { collectionId, ...params } = named
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations${listQuery(params)}`
-    return request<ListResult<TranslationRecord>>(path)
-  }
-
-  export async function get(translationId: string, params: { collectionId: string }
-  ): Promise<TranslationRecord> {
-    checkArgs("translations.get(translationId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
-    return request<TranslationRecord>(path)
-  }
-
-  export async function update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest
-  ): Promise<TranslationRecord> {
-    checkArgs("translations.update(translationId, { collectionId, … })", arguments, true)
-    const { collectionId, ...body } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
-    return patch<TranslationRecord>(path, body)
-  }
-
-  /** Admin: how many translations exist per language, and how many a person has edited. */
-  export async function summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }> {
-    checkArgs("translations.summary({ collectionId })", arguments, false)
-    const { collectionId } = params
-    return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`)
-  }
-
-  /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
-  export async function places(params: { collectionId: string; targetLanguage: string } & ListOptions): Promise<ListResult<{ contextKey: string; total: number; edited: number }>> {
-    checkArgs("translations.places({ collectionId, targetLanguage, … })", arguments, false)
-    const { collectionId, targetLanguage, ...options } = params
-    return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`)
-  }
-
-  /** Admin: undo a person's edit with a fresh machine translation. */
-  export async function reset(translationId: string, params: { collectionId: string }): Promise<TranslationRecord> {
-    checkArgs("translations.reset(translationId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return post<TranslationRecord>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}/reset`, {})
-  }
-
-  /** Admin: the site's translation rules (brief, notes per language, required terms). */
-  export async function rules(params: { collectionId: string }): Promise<TranslationRules> {
-    checkArgs("translations.rules({ collectionId })", arguments, false)
-    const { collectionId } = params
-    return request<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`)
-  }
-
-  /** Admin: replace the site's translation rules. They apply to new translations from now on. */
-  export async function setRules(params: { collectionId: string } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>)): Promise<TranslationRules> {
-    checkArgs("translations.setRules({ collectionId, … })", arguments, false)
-    const { collectionId, ...body } = params
-    return put<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body)
-  }
-
+  /** Forget this browser's saved translations, for one collection or for all. */
   export async function clearLocalCache(collectionId?: string): Promise<void> {
     await clearCachedTranslations(collectionId)
+  }
+
+  /**
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
+   */
+  export namespace admin {
+    /**
+     * Admin: the collection's stored translations, a page at a time. Filter by language, content type, where
+     * the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether
+     * it misses the site's required wording (`termIssues`). `count` is how many match in all.
+     *
+     * @example
+     * ```typescript
+     * let page = await translations.admin.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 })
+     * page.items // TranslationRecord[]
+     * while (page.nextCursor) {
+     *   page = await translations.admin.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor })
+     * }
+     * ```
+     */
+    export async function list(named: { collectionId: string } & TranslationListParams
+    ): Promise<ListResult<TranslationRecord>> {
+      checkArgs("translations.admin.list({ collectionId, … })", arguments, false)
+      const { collectionId, ...params } = named
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations${listQuery(params)}`
+      return request<ListResult<TranslationRecord>>(path)
+    }
+
+    /** One saved translation by id (admin only). */
+    export async function get(translationId: string, params: { collectionId: string }
+    ): Promise<TranslationRecord> {
+      checkArgs("translations.admin.get(translationId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
+      return request<TranslationRecord>(path)
+    }
+
+    /** Change a saved translation, for example to correct its wording (admin only). */
+    export async function update(translationId: string, params: { collectionId: string } & TranslationUpdateRequest
+    ): Promise<TranslationRecord> {
+      checkArgs("translations.admin.update(translationId, { collectionId, … })", arguments, true)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}`
+      return patch<TranslationRecord>(path, body)
+    }
+
+    /** Admin: how many translations exist per language, and how many a person has edited. */
+    export async function summary(params: { collectionId: string }): Promise<{ languages: Array<{ language: string; total: number; edited: number; issues?: number }> }> {
+      checkArgs("translations.admin.summary({ collectionId })", arguments, false)
+      const { collectionId } = params
+      return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/summary`)
+    }
+
+    /** Admin: where translated text appears for one language (context keys), with counts. 50 a page unless you say. */
+    export async function places(params: { collectionId: string; targetLanguage: string } & ListOptions): Promise<ListResult<{ contextKey: string; total: number; edited: number }>> {
+      checkArgs("translations.admin.places({ collectionId, targetLanguage, … })", arguments, false)
+      const { collectionId, targetLanguage, ...options } = params
+      return request(`/admin/collection/${encodeURIComponent(collectionId)}/translations/places${listQuery({ targetLanguage, limit: options.limit, cursor: options.cursor })}`)
+    }
+
+    /** Admin: undo a person's edit with a fresh machine translation. */
+    export async function reset(translationId: string, params: { collectionId: string }): Promise<TranslationRecord> {
+      checkArgs("translations.admin.reset(translationId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return post<TranslationRecord>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/${encodeURIComponent(translationId)}/reset`, {})
+    }
+
+    /** Admin: the site's translation rules (brief, notes per language, required terms). */
+    export async function rules(params: { collectionId: string }): Promise<TranslationRules> {
+      checkArgs("translations.admin.rules({ collectionId })", arguments, false)
+      const { collectionId } = params
+      return request<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`)
+    }
+
+    /** Admin: replace the site's translation rules. They apply to new translations from now on. */
+    export async function setRules(params: { collectionId: string } & (Pick<TranslationRules, 'guidance' | 'languages' | 'terms'>)): Promise<TranslationRules> {
+      checkArgs("translations.admin.setRules({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      return put<TranslationRules>(`/admin/collection/${encodeURIComponent(collectionId)}/translations/rules`, body)
+    }
   }
 }

@@ -31,31 +31,31 @@ Assigning always needs you to be an admin of the collection the tags go to.
 ```ts
 import { partners, claimSets } from '@proveanything/smartlinks'
 
-const { items: [p] } = await partners.list()            // the partners you belong to
+const { items: [p] } = await partners.admin.list()            // the partners you belong to
 const scope = { partnerId: p.id }
-const { items: [set] } = await partners.claimSets(p.id) // or partners.createClaimSet(p.id, { name, tagType: 'ntag424', tapDomain })
+const { items: [set] } = await partners.admin.claimSets(p.id) // or partners.admin.createClaimSet(p.id, { name, tagType: 'ntag424', tapDomain })
 
 // 1. Mint
-const range = await claimSets.ranges.create({ ...scope, claimSetId: set.id, name: 'Tap to donate - February', quantity: 100 })
+const range = await claimSets.ranges.admin.create({ ...scope, claimSetId: set.id, name: 'Tap to donate - February', quantity: 100 })
 
 // 2. Send to print: the CSV (carries each tag's key) and the instruction sheet
-const file = await claimSets.ranges.exportFile(range.id, { ...scope, claimSetId: set.id })          // { filename, csv }
-const sheet = await claimSets.ranges.instructions(range.id, { ...scope, claimSetId: set.id, format: 'pdf' }) // { filename, base64 }
-await claimSets.ranges.update(range.id, { ...scope, claimSetId: set.id, stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
+const file = await claimSets.ranges.admin.exportFile(range.id, { ...scope, claimSetId: set.id })          // { filename, csv }
+const sheet = await claimSets.ranges.admin.instructions(range.id, { ...scope, claimSetId: set.id, format: 'pdf' }) // { filename, base64 }
+await claimSets.ranges.admin.update(range.id, { ...scope, claimSetId: set.id, stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
 
 // 3. Receive: the manufacturer sends back the same file with UID filled in
-const check = await claimSets.ranges.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv })
+const check = await claimSets.ranges.admin.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv })
 // check.rows: ok / index_mismatch / bad_uid / uid_in_use / … ; nothing written yet
-await claimSets.ranges.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv, commit: true })
+await claimSets.ranges.admin.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv, commit: true })
 
 // 4. Assign all of it, or from-to
-await claimSets.ranges.assign(range.id, { ...scope, claimSetId: set.id, toCollectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
+await claimSets.ranges.admin.assign(range.id, { ...scope, claimSetId: set.id, toCollectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
 ```
 
 **Programming on a phone instead of a manufacturer** (Sidekick): `ranges.next()` gives the lowest
 tag without a chip, with its URL and key; write it, then `ranges.recordTag(code, { ...scope, claimSetId: set.id, rangeId: range.id, uid })` (add `password` for a plain tag's write password).
 
-To find where a chip or code went, `partners.resolveTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
+To find where a chip or code went, `partners.admin.resolveTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
 
 ## Open ranges and groups
 
@@ -80,10 +80,10 @@ Status reads `open` or `group` for these (and `assigned` once every member of a 
 
 ## When a tag fails on the phone
 
-`errors.report({ app: 'sidekick', operation: 'tag.program', errorCode: 'TAG_LOST', message, entityType: 'tag',
+`errors.admin.report({ app: 'sidekick', operation: 'tag.program', errorCode: 'TAG_LOST', message, entityType: 'tag',
 entityId: chipUid, labels: { claimSetId, code, failedStep }, context: { steps, timings, hostLog } })` keeps what
 the phone saw in the platform's one error log (never a key: fields that look like one are dropped).
-`partners.tagAttempts({ partnerId: partner.id, uid: chipUid })` (in `items`) and the platform's tag lookup read it back, newest first, so a
+`partners.admin.tagAttempts({ partnerId: partner.id, uid: chipUid })` (in `items`) and the platform's tag lookup read it back, newest first, so a
 failing chip can be understood by its UID without the phone's console.
 
 ## The printer file

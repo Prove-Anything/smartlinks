@@ -7,27 +7,29 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 
 ## Functions
 
-- `files.list`: Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin).
+- `files.admin.list`: Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin). A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`.
   `list(params: { collectionId: string } & ListFilesQuery): Promise<ListResult<AdminAsset>>`
-  Uses [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
-- `files.create`: A new file from text, base64 or JSON.
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [AdminAsset](shared-types.md#adminasset).
+- `files.admin.create`: A new file from text, base64 or JSON. Temporary (default 1 day) and private.
   `create(params: { collectionId: string } & PutFileRequest): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
-- `files.fetch`: A web address's contents as a file, cached by address.
+- `files.admin.fetch`: A web address's contents as a file, cached by address.
   `fetch(params: { collectionId: string } & FetchFileRequest): Promise<{ ok: true; file: FetchedFile }>`
-- `files.get`: One file.
+  Uses [AdminAsset](shared-types.md#adminasset).
+- `files.admin.get`: One file. @throws `NOT_FOUND`, `EXPIRED`
   `get(fileId: string, params: { collectionId: string }): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
-- `files.read`: A file's contents, as text (default) or base64 (up to 25 MB).
+- `files.admin.read`: A file's contents, as text (default) or base64 (up to 25 MB).
   `read(fileId: string, params: { collectionId: string; as?: "text" | "base64" }): Promise<ReadFileResponse>`
-- `files.link`: A signed link to a private file (default 15 minutes), or a kept file's permanent address.
+- `files.admin.link`: A signed link to a private file (default 15 minutes), or a kept file's permanent address.
   `link(fileId: string, params: { collectionId: string; minutes?: number }): Promise<FileLinkResponse>`
-- `files.extract`: What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`).
+- `files.admin.extract`: What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
   `extract(fileId: string, params: { collectionId: string } & ExtractFileRequest): Promise<ExtractFileResponse>`
-- `files.keep`: Keep a file: permanent and public, with an `assetUrl`.
+  Uses [AdminAsset](shared-types.md#adminasset).
+- `files.admin.keep`: Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload.
   `keep(fileId: string, params: { collectionId: string; private?: boolean }): Promise<{ ok: true; file: AdminAsset }>`
   Uses [AdminAsset](shared-types.md#adminasset).
-- `files.remove`: Remove a file.
+- `files.admin.remove`: Remove a file. A kept file is only marked deleted, like any asset, and can be restored: the answer then says `softDeleted: true`. A file that is not there rejects with a 404.
   `remove(fileId: string, params: { collectionId: string }): Promise<Deleted & { softDeleted?: true }>`
   Uses [Deleted](shared-types.md#deleted).
 
@@ -38,8 +40,11 @@ Files: temporary or kept files, web pages and documents fetched by address, and 
 ```ts
 interface ExtractFileRequest {
     variant: FileExtractVariant;
+    /** For `json`: a JSON schema of the fields to pull out. */
     schema?: Record<string, any>;
+    /** For `json`: what to look for, in words. */
     prompt?: string;
+    /** Read the file again even if it was already read this way. */
     force?: boolean;
 }
 ```
@@ -49,9 +54,13 @@ interface ExtractFileRequest {
 ```ts
 interface ExtractFileResponse {
     ok: true;
+    /** The derived file holding the result (hidden from lists; lives as long as its source). */
     file: AdminAsset;
+    /** text / markdown / ocr */
     text?: string;
+    /** json */
     data?: any;
+    /** True when this file had already been read this way. */
     cached: boolean;
 }
 ```
@@ -60,9 +69,12 @@ interface ExtractFileResponse {
 
 ```ts
 interface FetchFileRequest {
+    /** A public web address (http/https). */
     url: string;
     ttl?: FileTtl;
+    /** How old a cached copy can be before the source is asked again (default: the ttl). */
     maxAge?: FileTtl;
+    /** Ask the source again now (an unchanged page keeps the same file). */
     force?: boolean;
     appId?: string;
 }
@@ -72,7 +84,9 @@ interface FetchFileRequest {
 
 ```ts
 interface FetchedFile extends AdminAsset {
+    /** True when this address was already here and fresh enough, or the source said it hasn't changed. */
     cached: boolean;
+    /** True when the source answered "not changed" (the same file is returned). */
     unchanged?: boolean;
 }
 ```
@@ -89,7 +103,9 @@ type FileExtractVariant = "text" | "markdown" | "ocr" | "json";
 interface FileLinkResponse {
     ok: true;
     url: string;
+    /** When the signed link stops working (private files). */
     expiresAt?: string;
+    /** True for a kept file: `url` is its permanent address. */
     permanent?: boolean;
 }
 ```
@@ -102,13 +118,14 @@ type FileTtl = `${number}h` | `${number}d` | number;
 ```
 
 ### ListFilesQuery
-`files.list` options: the filters, plus `limit` and `cursor`.
+`files.admin.list` options: the filters, plus `limit` and `cursor`.
 
 ```ts
 interface ListFilesQuery extends ListOptions {
     origin?: "upload" | "fetched" | "derived" | "generated";
     retention?: "temporary" | "permanent";
     appId?: string;
+    /** The results extracted from one file. */
     derivedFromId?: string;
 }
 ```
@@ -118,6 +135,7 @@ interface ListFilesQuery extends ListOptions {
 ```ts
 interface PutFileRequest {
     name: string;
+    /** One of text, base64 or json. */
     text?: string;
     base64?: string;
     json?: unknown;

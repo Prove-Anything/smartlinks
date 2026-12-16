@@ -97,6 +97,10 @@ function sourceFiles(appDir) {
 
 function indexTable(table, applied = null) {
   const renames = new Map() // old full name → new full name, mechanical only
+  // A name renamed twice: it went to one call (`products.query` → `products.search`) and the call that then
+  // took the name moved later (`products.query` → `products.admin.query`). The first is in `renames`; this
+  // holds the second, for a call that `unless` shows is the newer owner.
+  const renamesNext = new Map()
   const unless = new Map() // a renamed name → argument keys that show the call is the NEW owner of that name
   const removed = new Map() // name → entry (also renames a script must not do)
   const lists = new Map()
@@ -111,7 +115,7 @@ function indexTable(table, applied = null) {
     if (c.kind === 'renamed' && c.mechanical && c.unless) unless.set(c.name, c.unless)
     if (c.kind === 'admin') admin.set(c.name, c)
     else if (c.kind === 'arguments') args.set(c.name, c)
-    else if (c.kind === 'renamed' && c.mechanical) renames.set(c.name, c.to)
+    else if (c.kind === 'renamed' && c.mechanical) { if (renames.has(c.name) && !c.what) renamesNext.set(c.name, c.to); else renames.set(c.name, c.to) }
     else if (c.kind === 'renamed' || c.kind === 'removed') {
       if (c.what === 'field') fields.push(c)
       else removed.set(c.name, c)
@@ -122,7 +126,7 @@ function indexTable(table, applied = null) {
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
   const adminIf = new Set((table.adminIf && table.adminIf.namespaces) || []) // namespaces with adminIf(isAdmin)
-  return { renames, unless, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  return { renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -333,7 +337,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   }
 
   /** Is this argument an object (true), an id or other value (false), or can't the script tell (null)? */
+  // `{ … } as any`, `({ … })` and `{ … } satisfies T` are the object inside.
+  const bare = (a) => { while (a && (ts.isAsExpression(a) || ts.isParenthesizedExpression(a) || ts.isNonNullExpression(a) || (ts.isSatisfiesExpression && ts.isSatisfiesExpression(a)))) a = a.expression; return a }
   const objectArg = (a) => {
+    a = bare(a)
     if (ts.isObjectLiteralExpression(a)) return true
     if (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a) || ts.isTemplateExpression(a) || ts.isNumericLiteral(a)) return false
     const t = checker.getTypeAtLocation(a)
@@ -344,6 +351,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   }
   // Does this object hold only the call's named keys (true), something else (false), or can't it be told (null)?
   const namedOnly = (shape, a) => {
+    a = bare(a)
     const keys = new Set(shape.from.filter((p) => p !== shape.own).map((p) => (shape.as && shape.as[p]) || p))
     if (ts.isObjectLiteralExpression(a)) {
       return a.properties.length > 0 && a.properties.every((pr) => !ts.isSpreadAssignment(pr) && pr.name && !ts.isComputedPropertyName(pr.name) && keys.has(pr.name.getText(sf).replace(/^['"]|['"]$/g, '')))
@@ -351,6 +359,15 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     const props = checker.getTypeAtLocation(a).getProperties().map((x) => x.getName())
     if (!props.length) return null
     return props.every((p) => keys.has(p)) ? true : false
+  }
+  // An object written out that names one of the call's parents (`collectionId: …`) is SDK 3's named object:
+  // SDK 2 passed those in a row, never as a key. So the call is in the new shape already, whatever else the
+  // object holds (a field the function gained since the table was written).
+  const namesAParent = (shape, a) => {
+    a = bare(a)
+    if (!ts.isObjectLiteralExpression(a)) return false
+    const parents = new Set(shape.from.filter((p) => p !== shape.own && p !== shape.spread && !(shape.merge || []).includes(p) && !(shape.tail || []).includes(p) && /Id$/.test(p)).map((p) => (shape.as && shape.as[p]) || p))
+    return a.properties.some((pr) => !ts.isSpreadAssignment(pr) && pr.name && !ts.isComputedPropertyName(pr.name) && parents.has(pr.name.getText(sf).replace(/^['"]|['"]$/g, '')))
   }
   const colOf = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).character
   const isUndefinedArg = (a) => (ts.isIdentifier(a) && a.text === 'undefined') || ts.isVoidExpression(a)
@@ -368,6 +385,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     if (args.some((a) => ts.isSpreadElement(a))) return hand('Its arguments are spread from an array, so the script can\'t move them.')
     // Already the new shape. Where nothing is spread, the new object holds only the named keys, so an SDK 2 call
     // whose own second argument was an object (`userAppData.setConfig(appId, { ...cfg, theme })`) isn't taken for it.
+    if (shape.own && args.length === 2 && objectArg(args[0]) !== true && namesAParent(shape, args[1])) return
     if (shape.own && args.length === 2 && objectArg(args[1]) === true) {
       const fits = shape.spread ? true : namedOnly(shape, args[1])
       if (fits === true) return
@@ -519,9 +537,31 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     return null
   }
 
+  // The SDK loaded by the app itself: `await import('@proveanything/smartlinks')`, a variable typed
+  // `typeof import('@proveanything/smartlinks')`, or a helper of the app's own that hands either back
+  // (`const sl = await getSL()`). Read from the code, since this script resolves no packages.
+  const isSdkImportCall = (e) => ts.isCallExpression(e) && e.expression.kind === ts.SyntaxKind.ImportKeyword
+    && e.arguments.length === 1 && ts.isStringLiteralLike(e.arguments[0]) && SDK.test(e.arguments[0].text)
+  const typedAsSdk = (decl) => !!(decl && (ts.isVariableDeclaration(decl) || ts.isParameter(decl)) && decl.type
+    && /typeof import\((['"])@proveanything\/smartlinks(-v3)?\1\)/.test(decl.type.getText()))
+  const handsBackSdk = (sym, depth) => {
+    if (!sym || depth > 6) return false
+    if (sym.flags & ts.SymbolFlags.Alias) { try { sym = checker.getAliasedSymbol(sym) } catch { return false } }
+    let fn = sym && sym.declarations && sym.declarations[0]
+    if (fn && ts.isVariableDeclaration(fn)) fn = fn.initializer
+    if (!fn || !(ts.isFunctionDeclaration(fn) || ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) || !fn.body) return false
+    const results = []
+    if (!ts.isBlock(fn.body)) results.push(fn.body)
+    else { const walk = (n) => { if (n !== fn && ts.isFunctionLike(n)) return; if (ts.isReturnStatement(n) && n.expression) results.push(n.expression); ts.forEachChild(n, walk) }; walk(fn.body) }
+    return results.length > 0 && results.every((r) => { const p = sdkPath(r, depth + 1); return !!p && p.length === 0 })
+  }
   const sdkPath = (node, depth = 0) => {
     if (!node || depth > 8) return null
-    if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node)) return sdkPath(node.expression, depth + 1)
+    if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node) || ts.isAwaitExpression(node)) return sdkPath(node.expression, depth + 1)
+    if (ts.isCallExpression(node)) {
+      if (isSdkImportCall(node)) return []
+      return ts.isIdentifier(node.expression) && handsBackSdk(symbolOf(node.expression), depth + 1) ? [] : null
+    }
     if (ts.isIdentifier(node)) {
       const sym = symbolOf(node)
       if (sym && imports.has(sym)) return [imports.get(sym).imported]
@@ -549,6 +589,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       }
       // The SDK handed over by a host is called SL by convention (window.SL, host.SL, a prop named SL).
       if (node.text === 'SL' || node.text === 'SL3') return []
+      if (typedAsSdk(decl)) return []
       return null
     }
     if (ts.isPropertyAccessExpression(node)) {
@@ -624,18 +665,32 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
           && a.properties.some((pr) => pr.name && !ts.isComputedPropertyName(pr.name) && idx.unless.get(name).includes(pr.name.getText(sf).replace(/^['"]|['"]$/g, ''))))
 
         // A call that only changed name.
-        if (idx.renames.has(name) && !newOwner) {
-          const to = idx.renames.get(name)
+        const renamedTo = !idx.renames.has(name) ? null : newOwner ? idx.renamesNext.get(name) || null : idx.renames.get(name)
+        if (renamedTo) {
+          const to = renamedTo
           const [fromHead, toHead] = [name.split('.')[0], to.split('.')[0]]
           const [fromLast, toLast] = [name.split('.').pop(), to.split('.').pop()]
-          // The last part changed (jobs.listJobs → jobs.list, async.enqueueAsyncJob → jobs.enqueue), or became a
-          // path inside the namespace (asset.listAdmin → assets.admin.list).
-          if (p.length > 1 && fromLast !== toLast && ts.isPropertyAccessExpression(node) && node.name.text === fromLast) {
-            const from = name.split('.'), toParts = to.split('.')
-            // The head is renamed below, so only the parts between head and name must match (asset.listAdmin →
-            // assets.admin.list keeps `admin.list`).
-            const samePrefix = toParts.length >= from.length && from.slice(1, -1).every((part, k) => part === toParts[k + 1])
-            edits.push({ start: node.name.getStart(sf), end: node.name.getEnd(), text: samePrefix ? toParts.slice(from.length - 1).join('.') : toLast })
+          // What follows the namespace's first part changed: the last part (jobs.listJobs → jobs.list), a path
+          // inside the namespace (asset.listAdmin → assets.admin.list, products.update → products.admin.update),
+          // or a part that went (ai.public.sessions.create → ai.sessions.create). The code may reach the call
+          // through a name of its own (`records.remove` where `records` is `SL.app.records`): then only the
+          // parts written out are rewritten, and only if the parts behind that name are unchanged.
+          const from = name.split('.'), toParts = to.split('.')
+          if (p.length > 1 && from.slice(1).join('.') !== toParts.slice(1).join('.') && ts.isPropertyAccessExpression(node) && node.name.text === fromLast) {
+            let cur = node; const names = [] // the name tokens written out, last first
+            while (names.length < from.length - 1 && ts.isPropertyAccessExpression(cur) && cur.name.text === from[from.length - 1 - names.length]) { names.push(cur.name); cur = cur.expression }
+            names.reverse()
+            const behind = from.length - names.length // parts the expression `cur` stands for
+            if (behind === 1 || (toParts.length > behind && from.slice(1, behind).every((part, k) => part === toParts[k + 1]))) {
+              // Only from the first part that differs, so an edit made just before the call's name by another
+              // step (the admin flag's `.admin`) is not written over.
+              const was = from.slice(behind), now = toParts.slice(behind)
+              let same = 0
+              while (same < was.length - 1 && same < now.length - 1 && was[same] === now[same]) same++
+              edits.push({ start: names[same].getStart(sf), end: node.getEnd(), text: now.slice(same).join('.') })
+            } else {
+              push('by-hand', node, name, { to, note: `Renamed to \`${to}\`, but reached here through another name: rename it by hand.` })
+            }
           }
           // The first part changed: `product` in product.get, or the whole of a type's name.
           let head = node

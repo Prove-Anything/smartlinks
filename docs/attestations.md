@@ -63,7 +63,7 @@ await attestation.create(collectionId, productId, proofId, {
 })
 
 // After (new)
-await attestations.create({
+await attestations.admin.create({
   collectionId,
   subjectType:     'proof',
   subjectId:       proofId,
@@ -162,7 +162,7 @@ The middleware resolves the UID and checks ownership:
 
 When ownership is confirmed the request is served at `audience='owner'`, which includes `ownerData`.
 
-**Owner write** — the proof owner may also *author* an attestation on their own item via `POST /api/v1/public/collection/:collectionId/attestations` (`attestations.publicCreate`). It is the public counterpart to the admin write, with tight guardrails:
+**Owner write** — the proof owner may also *author* an attestation on their own item via `POST /api/v1/public/collection/:collectionId/attestations` (`attestations.create`). It is the public counterpart to the admin write, with tight guardrails:
 
 - the caller must be authenticated and **own the linked proof** (identity — a read grant is not enough); a subject with no linked proof is rejected;
 - they may write `value` and `ownerData` only — **`adminData` is dropped** (the business zone);
@@ -184,7 +184,7 @@ whatever its target visibility — and is excluded from public analytics. The ow
 (identity) or a collection admin resolves it with `attestations.moderate(collectionId,
 attestationId, { decision: 'approve' | 'reject' })`; approve releases it to its
 declared visibility, reject keeps it author+admin-only. The review queue is
-`attestations.publicList({ ..., moderationStatus: 'pending' })`. Flipping the status
+`attestations.list({ ..., moderationStatus: 'pending' })`. Flipping the status
 leaves the hashed fact and its chain untouched. See
 [Proof Share Grants → Contribute access](proof-share-grants.md#contribute-access--let-someone-add-to-a-proof).
 
@@ -215,7 +215,7 @@ import { attestations } from '@proveanything/smartlinks'
 #### Create a single attestation
 
 ```typescript
-const record = await attestations.create({
+const record = await attestations.admin.create({
   collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
@@ -231,7 +231,7 @@ const record = await attestations.create({
 #### Batch-create attestations
 
 ```typescript
-const records = await attestations.createBatch({
+const records = await attestations.admin.createBatch({
   collectionId: 'coll_123',
   items: [
     { subjectType: 'container', subjectId: 'cask-uuid', attestationType: 'temperature', value: { celsius: 12.4 } },
@@ -245,7 +245,7 @@ const records = await attestations.createBatch({
 #### List attestations
 
 ```typescript
-const { items: records, nextCursor } = await attestations.list({
+const { items: records, nextCursor } = await attestations.admin.list({
   collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
@@ -259,7 +259,7 @@ const { items: records, nextCursor } = await attestations.list({
 #### Time-series summary
 
 ```typescript
-const { summary } = await attestations.summary({
+const { summary } = await attestations.admin.summary({
   collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
@@ -275,7 +275,7 @@ const { summary } = await attestations.summary({
 Returns one entry per `attestationType` — the most recent record for each type:
 
 ```typescript
-const { latest } = await attestations.latest({
+const { latest } = await attestations.admin.latest({
   collectionId: 'coll_123',
   subjectType: 'container',
   subjectId:   'fridge-uuid',
@@ -287,7 +287,7 @@ const { latest } = await attestations.latest({
 #### Verify hash chain
 
 ```typescript
-const result = await attestations.verify({
+const result = await attestations.admin.verify({
   collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
@@ -303,7 +303,7 @@ if (!result.valid) {
 Aggregates attestations across an **entire container subtree** (BFS traversal from a root container):
 
 ```typescript
-const { summary, subjectCount } = await attestations.treeSummary({
+const { summary, subjectCount } = await attestations.admin.treeSummary({
   collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',
@@ -317,7 +317,7 @@ console.log(`Aggregated over ${subjectCount} subjects`)
 #### Tree latest snapshot
 
 ```typescript
-const { latest, subjectCount } = await attestations.treeLatest({
+const { latest, subjectCount } = await attestations.admin.treeLatest({
   collectionId: 'coll_123',
   subjectId:    'warehouse-uuid',
   includeItems: true,
@@ -329,7 +329,7 @@ const { latest, subjectCount } = await attestations.treeLatest({
 #### List (with optional owner elevation)
 
 ```typescript
-const { items: records, nextCursor, audience } = await attestations.publicList({
+const { items: records, nextCursor, audience } = await attestations.list({
   collectionId: 'coll_123',
   subjectType: 'proof',
   subjectId:   'proof-uuid',
@@ -340,7 +340,7 @@ const { items: records, nextCursor, audience } = await attestations.publicList({
 #### Time-series summary (always public)
 
 ```typescript
-const { summary } = await attestations.publicSummary({
+const { summary } = await attestations.summary({
   collectionId: 'coll_123',
   subjectType:     'container',
   subjectId:       'cask-uuid',
@@ -352,7 +352,7 @@ const { summary } = await attestations.publicSummary({
 #### Latest snapshot
 
 ```typescript
-const { latest, audience } = await attestations.publicLatest({
+const { latest, audience } = await attestations.latest({
   collectionId: 'coll_123',
   subjectType: 'container',
   subjectId:   'cask-uuid',
@@ -362,14 +362,14 @@ const { latest, audience } = await attestations.publicLatest({
 #### Tree variants
 
 ```typescript
-const { summary, subjectCount } = await attestations.publicTreeSummary({
+const { summary, subjectCount } = await attestations.treeSummary({
   collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',
   groupBy:         'day',
 })
 
-const { latest } = await attestations.publicTreeLatest({
+const { latest } = await attestations.treeLatest({
   collectionId: 'coll_123',
   subjectId: 'warehouse-uuid',
 })
@@ -381,15 +381,15 @@ The public containers router re-exposes attestation endpoints pre-scoped to `sub
 
 ```typescript
 // List attestations for a container
-const { items: records } = await attestations.publicContainerList(
+const { items: records } = await attestations.containerList(
   { collectionId: 'coll_123', containerId: 'cask-uuid', attestationType: 'temperature', limit: 10 }
 )
 
 // Latest snapshot
-const { latest } = await attestations.publicContainerLatest('cask-uuid', { collectionId: 'coll_123' })
+const { latest } = await attestations.containerLatest('cask-uuid', { collectionId: 'coll_123' })
 
 // Time-series summary
-const { summary } = await attestations.publicContainerSummary('cask-uuid', {
+const { summary } = await attestations.containerSummary('cask-uuid', {
   collectionId: 'coll_123',
   attestationType: 'temperature',
   valueField:      'celsius',
@@ -397,14 +397,14 @@ const { summary } = await attestations.publicContainerSummary('cask-uuid', {
 })
 
 // Tree summary rooted at this container
-const { summary: treeSummary } = await attestations.publicContainerTreeSummary('warehouse-uuid', {
+const { summary: treeSummary } = await attestations.containerTreeSummary('warehouse-uuid', {
   collectionId: 'coll_123',
   attestationType: 'temperature',
   groupBy:         'hour',
 })
 
 // Tree latest
-const { latest: treeLatest } = await attestations.publicContainerTreeLatest('warehouse-uuid', { collectionId: 'coll_123' })
+const { latest: treeLatest } = await attestations.containerTreeLatest('warehouse-uuid', { collectionId: 'coll_123' })
 ```
 
 ---
@@ -533,7 +533,7 @@ SHA-256(subjectType + subjectId + attestationType + recordedAt + JSON(value) + p
 The tree endpoints enable queries like *"what was the average temperature inside the warehouse (and all sub-containers and their items) over the last 7 days?"*:
 
 ```typescript
-const { summary } = await attestations.publicTreeSummary({
+const { summary } = await attestations.treeSummary({
   collectionId: 'coll_123',
   subjectId:       'warehouse-uuid',
   attestationType: 'temperature',

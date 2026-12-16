@@ -26,26 +26,26 @@ agent loop (below) only for open-ended tasks with no matching skill.
 import { ai } from '@proveanything/smartlinks'
 
 // Research a client's brand from their website — no prompt, just input.
-const { profile, sources } = await ai.skills.run(collectionId, 'research.brand', {
+const { profile, sources } = await ai.skills.admin.run(collectionId, 'research.brand', {
   url: 'https://acme.com',
 })
 // profile → { name, description, tagline, palette:[{hex}], logoUrl, tone, keyProducts, socials }
 // sources → which signals were available (markdown, branding, schema.org)
 
 // Discover skills at runtime too (this catalog, live):
-const { items: skills } = await ai.skills.list(collectionId)
+const { items: skills } = await ai.skills.admin.list(collectionId)
 ```
 
 ## Deterministic extraction (no AI)
 
-For structured pages, skip the LLM entirely — `research.fetch` returns schema.org
+For structured pages, skip the LLM entirely — `research.admin.fetch` returns schema.org
 JSON-LD deterministically:
 
 ```ts
 const res = await ai./* research */ // see the `research` namespace
 // or the tool directly inside an agent run: web.extractSchema
 ```
-(See the **Integrations / research** doc for `research.fetch`, used e.g. by the Recipes
+(See the **Integrations / research** doc for `research.admin.fetch`, used e.g. by the Recipes
 app to pull a recipe's schema.org data without any AI.)
 
 ## Open-ended tasks: the agent loop
@@ -54,13 +54,13 @@ When no skill fits, run the agent — it's given the tool catalog and reaches fo
 as your prompt warrants:
 
 ```ts
-const result = await ai.agent.run(collectionId, {
+const result = await ai.agent.admin.run(collectionId, {
   prompt: 'Research acme.com and draft a one-paragraph brand summary with 3 hero image ideas.',
   allowCapabilities: ['web:read', 'ai:image'], // cap blast radius to these capabilities
 })
 // result.finalText + result.toolResults (the trace of tools the AI called)
 
-const { items: tools } = await ai.agent.listTools(collectionId) // what the AI could reach for
+const { items: tools } = await ai.agent.admin.listTools(collectionId) // what the AI could reach for
 ```
 
 `allowCapabilities` gates which tools a run may use (e.g. omit `ai:image` to forbid
@@ -68,7 +68,7 @@ image generation). Capability tags are listed against each tool below.
 
 ## How the AI discovers tools
 
-Within a skill or `ai.agent.run`, the tool definitions (names, descriptions, JSON
+Within a skill or `ai.agent.admin.run`, the tool definitions (names, descriptions, JSON
 schemas) are passed to the model, so it discovers and calls them automatically. Outside
 a run — e.g. the plain chat endpoints — tools are **not** auto-injected; use a skill or
 the agent loop to give the AI tool access.
@@ -81,7 +81,7 @@ the agent loop to give the AI tool access.
 
 ## Skills
 
-Named, composed capabilities an app invokes **by name** with structured input — no prompt-shaping. Call `SL.ai.skills.run(collectionId, name, input)`.
+Named, composed capabilities an app invokes **by name** with structured input — no prompt-shaping. Call `SL.ai.skills.admin.run(collectionId, name, input)`.
 
 ### `research.brand`
 
@@ -95,7 +95,7 @@ _Capabilities: web:read, ai:text_
 
 ## Tools
 
-Atomic building blocks the AI reaches for **during** an agent/skill run — you rarely call these directly. Enumerable via `SL.ai.agent.listTools(collectionId)`; capability tags cap what a run may use.
+Atomic building blocks the AI reaches for **during** an agent/skill run — you rarely call these directly. Enumerable via `SL.ai.agent.admin.listTools(collectionId)`; capability tags cap what a run may use.
 
 ### `web.fetchPage`
 

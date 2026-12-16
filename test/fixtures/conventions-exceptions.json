@@ -9,7 +9,7 @@
   },
   {
    "rule": "get-returns-one",
-   "name": "integrations.getHealth",
+   "name": "integrations.admin.getHealth",
    "status": "allowed",
    "reason": "Returns one report (the flows and a summary), not a page of records."
   },
@@ -423,7 +423,7 @@
   },
   {
    "rule": "standard-verb",
-   "name": "files.fetch",
+   "name": "files.admin.fetch",
    "status": "allowed",
    "reason": "Fetches a web page or document from the web: the verb is the action, not a read of a record."
   },
@@ -447,7 +447,7 @@
   },
   {
    "rule": "standard-verb",
-   "name": "research.fetch",
+   "name": "research.admin.fetch",
    "status": "allowed",
    "reason": "Fetches a web page from the web: the verb is the action, not a read of a record."
   },

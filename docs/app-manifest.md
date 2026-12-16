@@ -243,7 +243,7 @@ Never move a public page off the root to make room for the admin: sign-in links 
 #### `requires`
 
 What the app needs before it can do its job. Installing it turns on what can be turned on; the rest shows
-in the business's readiness list (`collections.readiness`, Studio's home page), with the screen that fixes it.
+in the business's readiness list (`collections.admin.readiness`, Studio's home page), with the screen that fixes it.
 
 ```json
 "requires": ["signIn", { "need": "payments", "optional": true, "why": "to charge for tickets" }]
@@ -627,7 +627,7 @@ Fetched only by the admin UI and AI-assisted setup flows — never loaded on the
       "welcomeEnabled": { "type": "boolean" }
     },
     "saveWith": {
-      "method": "appConfiguration.setConfig",
+      "method": "appConfiguration.admin.setConfig",
       "scope": "collection",
       "admin": true,
       "note": "Saved under the collection scope; readable by all app users."
@@ -729,7 +729,7 @@ Drives the initial configuration wizard shown to admins when they first install 
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `method` | string | SDK method to call, e.g. `"appConfiguration.setConfig"` |
+| `method` | string | SDK method to call, e.g. `"appConfiguration.admin.setConfig"` |
 | `scope` | string | Data scope: `"collection"`, `"product"`, or `"proof"` |
 | `admin` | boolean | Whether the save call requires admin credentials |
 | `note` | string | Human-readable note explaining the save behaviour |

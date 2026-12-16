@@ -223,13 +223,13 @@ The custom-field definitions that drive the editors above are stored on the
 settings API:
 
 ```ts
-// Read (the admin read, `collection.admin.getSettings`, is required for admin-scoped fields to be returned)
-const productFields = await SL.collection.admin.getSettings(collectionId, 'productFields');
-const proofFields   = await SL.collection.admin.getSettings(collectionId, 'proofFields');
+// Read (the admin read, `collections.admin.getSettings`, is required for admin-scoped fields to be returned)
+const productFields = await collections.admin.getSettings(collectionId, { settingGroup: 'productFields' });
+const proofFields   = await collections.admin.getSettings(collectionId, { settingGroup: 'proofFields' });
 
 // Write
-await SL.collection.updateSettings(collectionId, 'productFields', productFieldsConfig);
-await SL.collection.updateSettings(collectionId, 'proofFields',   proofFieldsConfig);
+await collections.admin.updateSettings(collectionId, { settingGroup: 'productFields', settings: productFieldsConfig });
+await collections.admin.updateSettings(collectionId, { settingGroup: 'proofFields', settings: proofFieldsConfig });
 ```
 
 Third-party apps (CRM, warranty, provenance, etc.) that render a product or

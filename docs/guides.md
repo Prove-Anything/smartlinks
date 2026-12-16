@@ -7,6 +7,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 
 - [conventions](conventions.md): How every call is named and shaped: know one call, guess the rest. Read first.
 - [lists](lists.md): Every list call answers the same way and pages the same way.
+- [errors](errors.md): What a failed call throws, how to catch it, and which code to check.
 - [overview](overview.md): Building a SmartLinks microapp: what an app is, how it's hosted, how it talks to the platform.
 - [api-versions](api-versions.md): Dated API versions: what each request is answered by, and how changes reach you without breaking you.
 - [upgrading-to-3](upgrading-to-3.md): Every change from SDK 2 to 3, and how `npx smartlinks-upgrade` makes most of them for you.
@@ -14,7 +15,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 ## Building an app
 
 - [app-manifest](app-manifest.md): `app.manifest.json` and `app.admin.json`: what an app declares to its hosts. Reference: [config](reference/config.md).
-- [appConfig](appConfig.md): `appConfig`: the collection settings contract, and which settings an app reads. Reference: [appConfiguration](reference/appConfiguration.md).
+- [appConfig](appConfig.md): `appConfig`: the platform's settings for a collection (plan, feature flags). Not an app's own config: see app-data-storage. Reference: [appConfiguration](reference/appConfiguration.md).
 - [host-dependency-contract](host-dependency-contract.md): What hosts provide (React, router, the SDK, UI pieces) and what an app must not bundle.
 - [building-react-components](building-react-components.md): Writing an app's React components to run inside Portal and the Hub.
 - [widgets](widgets.md): Embeddable widgets: small app components other apps and pages show.
@@ -63,6 +64,7 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [app-records-pattern](app-records-pattern.md): The standard way to keep per-product, per-facet or rule-targeted data in app records. Reference: [app](reference/app.md).
 - [app-data-storage](app-data-storage.md): Where an app keeps data: per-user, per-collection and per-item storage. Reference: [userAppData](reference/userAppData.md), [appConfiguration](reference/appConfiguration.md).
 - [standard-query](standard-query.md): The standard query: filter, sort, count, total and follow links, the same on every resource that has `query`. Reference: [conversations](reference/conversations.md).
+- [query-fields](query-fields.md): Every field each standard query can filter, sort, group or total on, and what it means.
 - [PRODUCT_FACETS_SDK](PRODUCT_FACETS_SDK.md): Facets: the attributes products are grouped and filtered by. Reference: [facets](reference/facets.md).
 - [versions](versions.md): Versions: more than one GS1 Digital Link for one product (`?v=`). Reference: [products](reference/products.md).
 - [lots](lots.md): Lots: production runs of a product, with their own data. Reference: [lots](reference/lots.md).

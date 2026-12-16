@@ -7,29 +7,36 @@ Wallet passes: an event ticket, booking, membership card or loyalty card in the 
 
 ## Functions
 
+### walletPasses
+
 - `walletPasses.addLinks`: "Add to Wallet" links for the signed-in person's pass about `ref` (made on first ask for a booking or a membership card).
   `addLinks(params: { collectionId: string; ref: WalletPassRef } & { editToken?: string }): Promise<{ ok: true; pass: WalletPassSummary }>`
-- `walletPasses.mine`: The signed-in person's active passes on this site, with their links, a page at a time.
+- `walletPasses.mine`: The signed-in person's active passes on this site, with their links, a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `mine(params: { collectionId: string } & ListOptions): Promise<ListResult<WalletPassSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `walletPasses.status`: Which wallets are switched on (admin).
+
+### walletPasses.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `walletPasses.admin.status`: Which wallets are switched on (admin).
   `status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }>`
-- `walletPasses.list`: Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
+- `walletPasses.admin.list`: Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless `includeVoided` is true.
   `list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `walletPasses.get`: One pass, with its links (admin).
+- `walletPasses.admin.get`: One pass, with its links (admin).
   `get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }>`
-- `walletPasses.byCode`: The pass whose QR this is, for checking a ticket at the door (admin).
+- `walletPasses.admin.byCode`: The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
   `byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }>`
-- `walletPasses.issue`: Issue a pass (admin).
+- `walletPasses.admin.issue`: Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass.
   `issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }>`
-- `walletPasses.update`: Change what a pass shows; both wallets follow (admin).
+- `walletPasses.admin.update`: Change what a pass shows; both wallets follow (admin).
   `update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }>`
-- `walletPasses.voidPass`: The pass no longer counts: shown as void on the phone (admin).
+- `walletPasses.admin.voidPass`: The pass no longer counts: shown as void on the phone (admin).
   `voidPass(passId: string, params: { collectionId: string; reason?: string }): Promise<{ ok: true; pass: WalletPass }>`
-- `walletPasses.messageAll`: The same lock-screen message on every active pass for one thing, e.g.
+- `walletPasses.admin.messageAll`: The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event (admin).
   `messageAll(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }>`
-- `walletPasses.message`: A lock-screen message on the pass (admin).
+- `walletPasses.admin.message`: A lock-screen message on the pass (admin).
   `message(passId: string, params: { collectionId: string } & { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }>`
 
 ## Types
@@ -66,8 +73,10 @@ interface WalletPass {
     ref: WalletPassRef;
     contactId?: string | null;
     status: 'active' | 'voided';
+    /** The app that issued it. */
     issuedBy?: string | null;
     model: WalletPassContent;
+    /** The value in its QR code (check it with `walletPasses.admin.byCode`). */
     code: string;
     version: number;
     notice?: {
@@ -75,6 +84,7 @@ interface WalletPass {
         body: string;
         at: string;
     };
+    /** Whether the person has it in each wallet (Apple: a phone registered it; Google: Google's save / delete callback). */
     inWallet?: {
         apple?: WalletInWallet;
         google?: WalletInWallet;
@@ -92,11 +102,15 @@ What a pass shows.
 ```ts
 interface WalletPassContent {
     kind: WalletPassKind;
+    /** The main line: the event, "Table for 4", "Gold member". */
     title: string;
     subtitle?: string;
+    /** ISO times (events and bookings); the pass surfaces near `start`. */
     start?: string;
     end?: string;
+    /** IANA timezone, e.g. 'Europe/London'. */
     timezone?: string;
+    /** `lat` / `lng` make the pass appear when the person is nearby. */
     venue?: {
         name?: string;
         address?: string;
@@ -104,20 +118,26 @@ interface WalletPassContent {
         lng?: number;
     };
     holder?: string;
+    /** A booking reference or member number. */
     number?: string;
     level?: string;
+    /** Loyalty balance. */
     points?: number;
     validUntil?: string;
+    /** Up to 4 extra lines on the front. */
     fields?: Array<{
         label: string;
         value: string;
     }>;
+    /** Lines on the back. */
     back?: Array<{
         label: string;
         value: string;
     }>;
+    /** https only. */
     image?: string;
     url?: string;
+    /** The QR value; the pass's own code unless you give one. */
     barcode?: string;
 }
 ```

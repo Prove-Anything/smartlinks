@@ -16,10 +16,10 @@ never change, and a deleted link's code is never given out again.
 import { shortLinks } from '@proveanything/smartlinks'
 
 // To a product, on the default domain (prv.bz), with a random 7-character code
-const link = await shortLinks.create({ collectionId, target: { kind: 'product', productId }, name: 'Neck tag' })
+const link = await shortLinks.admin.create({ collectionId, target: { kind: 'product', productId }, name: 'Neck tag' })
 
 // To a web address, with a code of your own, UTM fields and an end date
-const promo = await shortLinks.create({
+const promo = await shortLinks.admin.create({
   collectionId,
   target: { kind: 'url', url: 'https://shop.example.com/spring' },
   code: 'spring27',
@@ -29,8 +29,8 @@ const promo = await shortLinks.create({
   afterEndUrl: 'https://shop.example.com',
 })
 
-const free = await shortLinks.checkCode({ collectionId, code: 'spring27' })   // { available, reason }
-const where = await shortLinks.domains({ collectionId })                       // prv.bz, gtin.app, its own
+const free = await shortLinks.admin.checkCode({ collectionId, code: 'spring27' })   // { available, reason }
+const where = await shortLinks.admin.domains({ collectionId })                       // prv.bz, gtin.app, its own
 ```
 
 Web addresses are checked with Google Web Risk: a known phishing or malware address is refused
@@ -46,9 +46,9 @@ an answer.
 ## Opens
 
 ```typescript
-const byDay = await shortLinks.opens(link.id, { collectionId, days: 90 })              // opens, qrOpens, nfcOpens, uniqueVisitors per day
-const byCountry = await shortLinks.opens(link.id, { collectionId, by: 'country' })     // { key: 'GB', opens, uniqueVisitors }
-const everything = await shortLinks.opensAll({ collectionId, by: 'channel' })
+const byDay = await shortLinks.admin.opens(link.id, { collectionId, days: 90 })              // opens, qrOpens, nfcOpens, uniqueVisitors per day
+const byCountry = await shortLinks.admin.opens(link.id, { collectionId, by: 'country' })     // { key: 'GB', opens, uniqueVisitors }
+const everything = await shortLinks.admin.opensAll({ collectionId, by: 'channel' })
 ```
 
 Only people count: WhatsApp, iMessage, Slack and email-scanner previews and other bots are recorded but left
@@ -59,9 +59,9 @@ totals (`importedDays`), without country or device for those days.
 ## Changing, pausing, deleting
 
 ```typescript
-await shortLinks.update(link.id, { collectionId, target: { kind: 'url', url: 'https://example.com/new' } })
-await shortLinks.update(link.id, { collectionId, status: 'paused' })   // shows "This link isn't active right now"
-await shortLinks.remove(link.id, { collectionId })                      // stops working; opens stay
+await shortLinks.admin.update(link.id, { collectionId, target: { kind: 'url', url: 'https://example.com/new' } })
+await shortLinks.admin.update(link.id, { collectionId, status: 'paused' })   // shows "This link isn't active right now"
+await shortLinks.admin.remove(link.id, { collectionId })                      // stops working; opens stay
 ```
 
 ## From a server function

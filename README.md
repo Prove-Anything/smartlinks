@@ -70,7 +70,7 @@ initializeApi({
   apiKey: process.env.SMARTLINKS_API_KEY,
 })
 
-const created = await products.create({ collectionId: 'collectionId', name: 'New product' })
+const created = await products.admin.create({ collectionId: 'collectionId', name: 'New product' })
 console.log(created.id)
 ```
 
@@ -102,7 +102,7 @@ initializeApi({
   apiKey: process.env.SMARTLINKS_API_KEY,
 })
 
-const response = await ai.chat.responses.create('collectionId', {
+const response = await ai.chat.responses.admin.create('collectionId', {
   input: 'Write a concise onboarding checklist for a new product launch.'
 })
 
@@ -135,7 +135,7 @@ Admin flows:
 
 ```ts
 // Request an admin JWT for a collection (requires prior auth)
-const jwt = await auth.requestAdminJWT({ collectionId: 'collectionId' })
+const jwt = await auth.admin.requestAdminJWT({ collectionId: 'collectionId' })
 
 // Or request a public JWT authorized for a collection/product/proof
 const publicJwt = await auth.requestPublicJWT('proofId', { collectionId: 'collectionId', productId: 'productId' })
@@ -143,76 +143,34 @@ const publicJwt = await auth.requestPublicJWT('proofId', { collectionId: 'collec
 
 ## Error Handling
 
-The SDK throws `SmartlinksApiError` for all API errors, providing structured access to:
-- **HTTP status code** (`statusCode` / `code`) - Numeric HTTP status (400, 401, 500, etc.)
-- **Server error code** (`errorCode`) - String identifier ("NOT_AUTHORIZED", "broadcasts.topic.invalid", etc.)
-- **Error message** (`message`) - Human-readable description
-- **Additional details** (`details`) - Server-specific fields
+A failed call throws `SmartlinksApiError`. Narrow the caught value with `instanceof`, then read:
 
-### Automatic Error Normalization
-
-The SDK automatically normalizes various server error response formats into a consistent structure:
+- `error.statusCode`: the HTTP status, a number (`404`)
+- `error.errorCode`: the server's own code, as text (`'NOT_FOUND'`). Check this in code.
+- `error.message`: a sentence for people. The wording may change, so never match on it.
+- `error.details` and `error.requestId`: extra facts, and the id to quote when reporting a problem
+- `error.isNotFound()`, `isAuthError()`, `isRateLimited()`, `isClientError()`, `isServerError()`
 
 ```ts
-// Server may return errors in different formats:
-// { errorText: "...", errorCode: "..." }
-// { error: "...", message: "..." }
-// { ok: false, error: "..." }
-// { error: "..." }
-
-// All are normalized to SmartlinksApiError with consistent access:
 import { SmartlinksApiError, products } from '@proveanything/smartlinks'
 
 try {
-  const item = await products.get('productId', { collectionId: 'collectionId' })
+  const product = await products.get('productId', { collectionId: 'collectionId' })
 } catch (error) {
   if (error instanceof SmartlinksApiError) {
-    console.error({
-      message: error.message,       // "Error 404: Product not found"
-      statusCode: error.statusCode, // 404 (HTTP status)
-      code: error.code,             // 404 (same as statusCode)
-      errorCode: error.errorCode,   // "NOT_FOUND" (server error code string)
-      details: error.details,       // Additional server details
-      url: error.url,               // Failed URL
-    })
-    
-    // Handle specific server error codes (primary identifier)
-    switch (error.errorCode) {
-      case 'NOT_AUTHORIZED':
-        // Invalid credentials
-        break
-      case 'broadcasts.topic.invalid':
-        // Invalid broadcast topic
-        break
-      default:
-        // Fall back to HTTP status code
-        if (error.isNotFound()) {
-          // Handle 404
-        } else if (error.isAuthError()) {
-          // Handle 401/403 - redirect to login
-        }
-    }
-    
-    // Use helper methods for HTTP status-based handling
-    if (error.isRateLimited()) {
-      // Handle 429 - implement retry logic
-    } else if (error.isServerError()) {
-      // Handle 5xx - show maintenance message
+    if (error.isNotFound()) {
+      // nothing there
+    } else if (error.isAuthError()) {
+      // 401 not signed in, 403 not allowed
+    } else if (error.errorCode === 'UNKNOWN_PARAMETER') {
+      // error.details names the option the list doesn't read
     }
   }
 }
 ```
 
-### Helper Methods
-
-- `error.isClientError()` - 4xx status codes
-- `error.isServerError()` - 5xx status codes  
-- `error.isAuthError()` - 401 or 403
-- `error.isNotFound()` - 404
-- `error.isRateLimited()` - 429
-- `error.toJSON()` - Serializable object for logging
-
-For comprehensive error handling examples and migration guidance, see [examples/error-handling-demo.ts](examples/error-handling-demo.ts).
+The codes, what each status means, and the errors the SDK throws itself: [docs/errors.md](docs/errors.md).
+Every member of the class: [docs/reference/_errors.md](docs/reference/_errors.md).
 
 ## Utility Functions
 
@@ -272,9 +230,9 @@ import { products } from '@proveanything/smartlinks'
 const item = await products.get('productId', { collectionId: 'collectionId' })
 
 // Admin create/update/delete (requires auth)
-await products.create({ collectionId: 'collectionId', name: 'New product' })
-await products.update('productId', { collectionId: 'collectionId', description: 'Updated' })
-await products.remove('productId', { collectionId: 'collectionId' })
+await products.admin.create({ collectionId: 'collectionId', name: 'New product' })
+await products.admin.update('productId', { collectionId: 'collectionId', description: 'Updated' })
+await products.admin.remove('productId', { collectionId: 'collectionId' })
 ```
 
 ### Assets
@@ -329,7 +287,7 @@ const a = await assets.get({
 #### Remove (scoped, admin)
 
 ```ts
-await assets.remove({
+await assets.admin.removeScoped({
   assetId,
   scope: { type: 'product', collectionId, productId },
 })
@@ -461,7 +419,7 @@ If you maintain the parent proxy, ensure its handler for `_smartlinksProxyReques
 ```ts
 import { ai } from '@proveanything/smartlinks'
 
-const reply = await ai.chat.completions.create('collectionId', {
+const reply = await ai.chat.completions.admin.create('collectionId', {
   messages: [{ role: 'user', content: 'Write a friendly product blurb for our coffee beans.' }],
 })
 console.log(reply.choices[0].message.content)
@@ -503,7 +461,7 @@ const recipients = await broadcasts.recipientIds('collectionId', {
 })
 
 // Append broadcast recipients in bulk (preferred shape)
-await broadcasts.appendBulk({
+await broadcasts.admin.appendBulk({
   collectionId: 'collectionId',
   params: { broadcastId: 'br_456', channel: 'email' },
   ids: ['contact_1','contact_2'],
@@ -517,14 +475,14 @@ await broadcasts.appendBulk({
 import { broadcasts } from '@proveanything/smartlinks'
 
 // Preview a broadcast (HTML)
-const preview = await broadcasts.preview('broadcastId', {
+const preview = await broadcasts.admin.preview('broadcastId', {
   collectionId: 'collectionId',
   contactId: 'contact_123',
   props: { firstName: 'Sam' },
 })
 
 // Send a test email
-await broadcasts.sendTest('broadcastId', {
+await broadcasts.admin.sendTest('broadcastId', {
   collectionId: 'collectionId',
   to: 'test@example.com',
   subject: 'Test subject',
@@ -532,14 +490,14 @@ await broadcasts.sendTest('broadcastId', {
 })
 
 // Enqueue broadcast sending (background)
-await broadcasts.send('broadcastId', {
+await broadcasts.admin.send('broadcastId', {
   collectionId: 'collectionId',
   pageSize: 100,
   sharedContext: { campaign: 'summer' },
 })
 
 // Manual page send (for testing/UX)
-const manual = await broadcasts.sendManual('broadcastId', {
+const manual = await broadcasts.admin.sendManual('broadcastId', {
   collectionId: 'collectionId',
   limit: 50,
   dryRun: true,
@@ -556,7 +514,7 @@ End-to-end explainer covering comms settings (unsubscribe, types), Web Push regi
 import { jobs } from '@proveanything/smartlinks'
 
 // Enqueue an async job
-const queued = await jobs.enqueue({
+const queued = await jobs.admin.enqueue({
   collectionId: 'collectionId',
   task: 'email:daily-digest',
   payload: { segmentId: 'seg_1' },
@@ -565,13 +523,13 @@ const queued = await jobs.enqueue({
 })
 
 // Check job status
-const status = await jobs.status(queued.id, { collectionId: 'collectionId' })
+const status = await jobs.admin.status(queued.id, { collectionId: 'collectionId' })
 
 // List recent jobs
-const recent = await jobs.list({ collectionId: 'collectionId', state: 'queued', limit: 20 })
+const recent = await jobs.admin.list({ collectionId: 'collectionId', state: 'queued', limit: 20 })
 
 // Get a single job
-const job = await jobs.get(queued.id, { collectionId: 'collectionId' })
+const job = await jobs.admin.get(queued.id, { collectionId: 'collectionId' })
 ```
 
 ## Browser and React
@@ -583,7 +541,7 @@ import { initializeApi } from '@proveanything/smartlinks'
 import { collections } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
-const collections = await collections.list()
+const collections = await collections.admin.list()
 ```
 
 For a fuller UI example, see `examples/react-demo.tsx`.

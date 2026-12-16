@@ -209,7 +209,7 @@ const config = await SL.appConfiguration.getConfig({ collectionId, appId });
 const config = await SL.appConfiguration.admin.getConfig({ collectionId, appId });
 
 // Writes always go as the business
-await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig });
+await SL.appConfiguration.admin.setConfig({ collectionId, appId, config: myConfig });
 ```
 
 ### Endpoint Auth vs Data Visibility
@@ -223,7 +223,7 @@ await SL.appConfiguration.setConfig({ collectionId, appId, config: myConfig });
 For `appConfiguration` config blobs and `collections.getSettings()` groups, root-level fields are typically the public-facing settings. If you need private values such as tokens or secrets, store them inside a top-level `admin` object:
 
 ```typescript
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId,
   appId,
   config: {
@@ -278,14 +278,14 @@ See `docs/proof-product-data-scoping.md` for the full read/write authority matri
 
 ## Error Handling
 
-The SmartLinks SDK returns structured `SmartlinksApiError` objects. Use `instanceof SmartlinksApiError` to access `.statusCode`, `.message`, and helper methods:
+A failed call throws `SmartlinksApiError`. Narrow with `instanceof SmartlinksApiError`, then read `.statusCode` (the HTTP status), `.errorCode` (the server's code as text, such as `'NOT_FOUND'`; check this in code), `.message` (for people) and the helper methods:
 
 - `.isAuthError()` — 401/403 responses
 - `.isNotFound()` — 404 responses
 - `.isRateLimited()` — 429 responses
 - `.isServerError()` — 5xx responses
 
-Errors are described on [reference/errors.md](reference/errors.md).
+The guide is [errors.md](errors.md); every member of the class is on [reference/_errors.md](reference/_errors.md).
 
 ---
 
@@ -303,7 +303,7 @@ See `docs/ai.md` for complete documentation.
 
 The `SL.interactions` namespace tracks user engagement — competition entries, votes, form submissions, warranty registrations. Events can trigger automated journeys and communications.
 
-**The one rule:** you never choose an interaction id. In admin, `SL.interactions.ensureType({ collectionId, appId, key: 'vote', … })` finds-or-creates the type and returns its server-minted `id`; store it in app config (`interactionIds: { vote: type.id }`); everywhere else — public widgets included — read `interactionIds.vote` from config and pass that as `interactionId`. Never write an interactionId as a string literal.
+**The one rule:** you never choose an interaction id. In admin, `SL.interactions.admin.ensureType({ collectionId, appId, key: 'vote', … })` finds-or-creates the type and returns its server-minted `id`; store it in app config (`interactionIds: { vote: type.id }`); everywhere else — public widgets included — read `interactionIds.vote` from config and pass that as `interactionId`. Never write an interactionId as a string literal.
 
 Key functions: `submitPublicEvent()`, `appendEvent()` (admin), `countsByOutcome()`, `query()`.
 
@@ -470,7 +470,7 @@ const isAdmin = account?.admin === true;
 ### Save Configuration (Admin Only)
 
 ```typescript
-await SL.appConfiguration.setConfig({
+await SL.appConfiguration.admin.setConfig({
   collectionId, appId,
   config: { myKey: 'myValue' }
 });  // always saves as the business

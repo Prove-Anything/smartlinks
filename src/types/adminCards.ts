@@ -128,7 +128,7 @@ export type AdminCardState =
   /** The last attempt failed; `payload` is the last good one, if any. */
   | 'error'
 
-/** One card on the dashboard, as `adminCards.list` returns it — in display order. */
+/** One card on the dashboard, as `adminCards.admin.list` returns it — in display order. */
 export interface AdminCard {
   /** `<appId>:<cardId>` — the key used in the layout. */
   key: string
@@ -163,7 +163,7 @@ export interface StudioHomeLayout {
 }
 
 /**
- * `adminCards.list` → the whole dashboard in one call: the cards to show are in `items`, in display
+ * `adminCards.admin.list` → the whole dashboard in one call: the cards to show are in `items`, in display
  * order. It is not paged, so `nextCursor` is always `null`.
  */
 export interface AdminCardsResponse extends ListResult<AdminCard> {

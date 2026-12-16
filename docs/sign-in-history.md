@@ -18,9 +18,9 @@ their entries on the business's own sign-ins; deleting a login removes all of it
 | Call | Who can | What |
 |---|---|---|
 | `signInHistory.mine({ clientId })` | the signed-in person | their own sign-ins, everywhere their login is used |
-| `signInHistory.listForContact({ collectionId, contactId })` | the business's admins | that contact's sign-ins on the business's own sign-ins |
-| `signInHistory.listStaff({ collectionId, userId? })` | owners and admins (people only) | the team's sign-ins on the business's own sign-ins and on SmartLinks Studio, each with `person` |
-| `signInHistory.listForUser({ userId })` | platform admins | any person's sign-ins |
+| `signInHistory.admin.listForContact({ collectionId, contactId })` | the business's admins | that contact's sign-ins on the business's own sign-ins |
+| `signInHistory.admin.listStaff({ collectionId, userId? })` | owners and admins (people only) | the team's sign-ins on the business's own sign-ins and on SmartLinks Studio, each with `person` |
+| `signInHistory.admin.listForUser({ userId })` | platform admins | any person's sign-ins |
 
 A business never sees what its customers or staff did on another business's site.
 
@@ -32,13 +32,13 @@ the next page; it is `null` at the end.
 ```ts
 import { signInHistory } from '@proveanything/smartlinks'
 
-const page = await signInHistory.listForContact({ collectionId, contactId, limit: 20 })
+const page = await signInHistory.admin.listForContact({ collectionId, contactId, limit: 20 })
 for (const e of page.items) {
   // e.at, e.outcome ('success' | 'failed' | 'second_step' | 'signed_out'), e.methodLabel ("Password"),
   // e.reasonLabel ("Wrong email or password"), e.site, e.device, e.ip, e.country, e.city,
   // e.newDevice / e.newPlace (true, false, or null when there was nothing earlier to compare with)
 }
-const older = page.nextCursor ? await signInHistory.listForContact({ collectionId, contactId, cursor: page.nextCursor }) : null
+const older = page.nextCursor ? await signInHistory.admin.listForContact({ collectionId, contactId, cursor: page.nextCursor }) : null
 ```
 
 Show `methodLabel` and `reasonLabel` as they are: they are plain words. `reason` is the code behind

@@ -7,33 +7,47 @@ Tag Management API Manages mappings between physical tag identifiers (NFC UIDs, 
 
 ## Functions
 
-- `tags.create`: Create a single tag mapping (admin).
-  `create(params: { collectionId: string } & CreateTagRequest): Promise<CreateTagResponse>`
-- `tags.createBatch`: Batch-create tags (admin).
-  `createBatch(params: { collectionId: string } & BatchCreateTagRequest): Promise<BatchCreateResult>`
-- `tags.get`: Get a single tag by `tagId` (admin).
-  `get(tagId: string, params: { collectionId: string }): Promise<GetTagResponse>`
-- `tags.update`: Update a tag (admin).
-  `update(tagId: string, params: { collectionId: string } & UpdateTagRequest): Promise<UpdateTagResponse>`
-- `tags.remove`: Delete a tag (admin).
-  `remove(tagId: string, params: { collectionId: string }): Promise<Deleted>`
-  Uses [Deleted](shared-types.md#deleted).
-- `tags.list`: List tags with optional filters, a page at a time (admin).
-  `list(named: { collectionId: string } & ListTagsRequest): Promise<ListResult<Tag>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `tags.byRef`: Reverse lookup — find all tags linked to a given object (admin).
-  `byRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ListResult<Tag>>`
-  Uses [ListResult](shared-types.md#listresult).
+### tags
+
 - `tags.resolveTag`: Global tag resolve — returns `{ tagId, collectionId }` only.
   `resolveTag(params: { tagId: string }): Promise<TagIndexEntry>`
-- `tags.publicGetByCollection`: Single tag lookup with optional embedded data (public).
-  `publicGetByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResponse>`
+- `tags.getByCollection`: Single tag lookup with optional embedded data (public).
+  `getByCollection(tagId: string, params: { collectionId: string; embed?: string }): Promise<PublicGetTagResponse>`
 - `tags.resolve`: Batch tag lookup via POST (public).
   `resolve(params: { collectionId: string } & LookupTagsRequest): Promise<TagLookupResponse>`
-- `tags.publicByRef`: Reverse lookup by ref via GET (public).
-  `publicByRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ByRefResponse>`
-- `tags.publicByRefPost`: Reverse lookup by ref via POST (public).
-  `publicByRefPost(params: { collectionId: string } & ByRefRequest): Promise<ByRefResponse>`
+  Uses [ListResult](shared-types.md#listresult).
+- `tags.byRef`: Reverse lookup by ref via GET (public).
+  `byRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ByRefResponse>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `tags.byRefPost`: Reverse lookup by ref via POST (public).
+  `byRefPost(params: { collectionId: string } & ByRefRequest): Promise<ByRefResponse>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `tags.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `tags.adminIf(isAdmin).byRef(…)`. Always admin is `tags.admin.byRef(…)`; always public is `tags.byRef(…)`. Only functions both have can be called through it. It makes no request.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof tags`
+  `adminIf(isAdmin: boolean): typeof admin | typeof tags`
+
+### tags.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `tags.admin.create`: Create a single tag mapping (admin).
+  `create(params: { collectionId: string } & CreateTagRequest): Promise<CreateTagResponse>`
+- `tags.admin.createBatch`: Batch-create tags (admin).
+  `createBatch(params: { collectionId: string } & BatchCreateTagRequest): Promise<BatchCreateResult>`
+- `tags.admin.get`: Get a single tag by `tagId` (admin).
+  `get(tagId: string, params: { collectionId: string }): Promise<GetTagResponse>`
+- `tags.admin.update`: Update a tag (admin).
+  `update(tagId: string, params: { collectionId: string } & UpdateTagRequest): Promise<UpdateTagResponse>`
+- `tags.admin.remove`: Delete a tag (admin).
+  `remove(tagId: string, params: { collectionId: string }): Promise<Deleted>`
+  Uses [Deleted](shared-types.md#deleted).
+- `tags.admin.list`: List tags with optional filters, a page at a time (admin).
+  `list(named: { collectionId: string } & ListTagsRequest): Promise<ListResult<Tag>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `tags.admin.byRef`: Reverse lookup — find all tags linked to a given object (admin).
+  `byRef(named: { collectionId: string } & ReverseTagLookupParams): Promise<ListResult<Tag>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
 
@@ -102,17 +116,17 @@ Request body to create a single tag mapping.
 
 ```ts
 interface CreateTagRequest {
-    tagId: string;
+    tagId: string; // Required
     productId?: string;
     variantId?: string;
     batchId?: string;
-    proofId?: string;
-    useSerialNumber?: boolean;
-    refType?: string;
-    refId?: string;
-    containerId?: string;
+    proofId?: string; // Required if productId set, unless useSerialNumber=true
+    useSerialNumber?: boolean; // Auto-generate a serial number as proofId
+    refType?: string; // Must be paired with refId
+    refId?: string; // Must be paired with refType
+    containerId?: string; // The label on this container (not with proofId)
     metadata?: Record<string, any>;
-    force?: boolean;
+    force?: boolean; // Overwrite if tag already exists in this collection
 }
 ```
 
@@ -133,14 +147,16 @@ interface GetTagResponse extends Tag {
 ```
 
 ### ListTagsRequest
-`tags.list` options: the filters, plus `limit` and `cursor`.
+`tags.admin.list` options: the filters, plus `limit` and `cursor`.
 
 ```ts
 interface ListTagsRequest extends ListOptions {
     productId?: string;
     variantId?: string;
     batchId?: string;
+    /** Filter by polymorphic ref type (e.g. `'container'`, `'app_record'`) */
     refType?: string;
+    /** Filter by polymorphic ref UUID */
     refId?: string;
 }
 ```
@@ -170,8 +186,11 @@ Query parameters for admin and public GET by-ref requests, plus `limit` (default
 
 ```ts
 interface ReverseTagLookupParams extends ListOptions {
+    /** Required — polymorphic ref type */
     refType: string;
+    /** Required — UUID of the referenced object */
     refId: string;
+    /** Optional embed string (public endpoint only) */
     embed?: string;
 }
 ```
@@ -181,21 +200,25 @@ Full tag record, stored on the per-org shard.
 
 ```ts
 interface Tag {
-    id: string;
-    orgId: string;
-    tagId: string;
-    collectionId: string;
-    productId: string | null;
-    variantId: string | null;
-    batchId: string | null;
-    proofId: string | null;
+    id: string; // Internal UUID
+    orgId: string; // Organisation ID
+    tagId: string; // Physical tag identifier (NFC UID, QR code, etc.)
+    collectionId: string; // Owning collection
+    productId: string | null; // Linked product
+    variantId: string | null; // Product variant
+    batchId: string | null; // Production batch
+    proofId: string | null; // Proof / serial number
+    /** Polymorphic ref type: `'app_record'`, `'app_case'`, `'app_thread'`, etc. Always paired with `refId`. */
     refType: string | null;
+    /** UUID of the referenced object. */
     refId: string | null;
+    /** The container this tag is the label on (a box, a cask): never where the tag is. */
     containerId?: string | null;
+    /** The item's global id when the tag is on an item */
     itemUid?: string | null;
     metadata: Record<string, any>;
-    createdAt: string;
-    updatedAt: string;
+    createdAt: string; // ISO 8601
+    updatedAt: string; // ISO 8601
 }
 ```
 
@@ -204,9 +227,13 @@ Deduplicated embedded objects attached to collection-scoped tag lookup responses
 
 ```ts
 interface TagEmbedded {
+    /** `productId → Firestore product record` (when `embed` includes `'product'`) */
     products?: Record<string, any>;
+    /** `proofId → proof record or virtual serial-number proof` (when `embed` includes `'proof'`) */
     proofs?: Record<string, any>;
+    /** `containerId → Container row` (for tags where `refType === 'container'`, when `embed` includes `'container'`) */
     containers?: Record<string, any>;
+    /** `refId → app_record | app_case | app_thread | container` (when `embed` includes `'ref'`) */
     refs?: Record<string, any>;
 }
 ```
@@ -226,6 +253,7 @@ Response from the collection-scoped batch lookup endpoints.
 
 ```ts
 interface TagLookupResponse extends ListResult<Tag> {
+    /** How many tags were found. */
     count: number;
     embedded: TagEmbedded;
 }
@@ -240,10 +268,13 @@ interface UpdateTagRequest {
     variantId?: string;
     batchId?: string;
     proofId?: string;
+    /** Pass `null` to clear the polymorphic ref. */
     refType?: string | null;
+    /** Pass `null` to clear the polymorphic ref. */
     refId?: string | null;
+    /** The label on this container; `null` to clear. */
     containerId?: string | null;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, any>; // Merged with existing metadata
 }
 ```
 

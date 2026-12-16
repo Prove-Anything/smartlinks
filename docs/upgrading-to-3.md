@@ -271,32 +271,32 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ContactSchema` | `ContactSchemaResponse` |  |
 | `MobileAdminBundleManifest` | `AdminMobileBundleManifest` |  |
 | `MobileAdminComponentManifest` | `AdminMobileComponentManifest` |  |
-| `product.clone` | `products.clone` |  |
-| `product.create` | `products.create` |  |
-| `product.createClaimWindow` | `products.createClaimWindow` |  |
+| `product.clone` | `products.admin.clone` |  |
+| `product.create` | `products.admin.create` |  |
+| `product.createClaimWindow` | `products.admin.createClaimWindow` |  |
 | `product.get` | `products.get` | The whole `product` namespace (singular) is gone: use `products`. |
-| `product.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `product.getSN` | `products.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `product.list` | `products.list` | Then treat it as a list: `products.list` returns ListResult<ProductResponse>. |
 | `product.listAssets` | `products.listAssets` | Then treat it as a list: `products.listAssets` returns ListResult<AssetResponse>. |
-| `product.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `product.publicCreateClaim` | `products.publicCreateClaim` |  |
-| `product.publicLookupClaim` | `products.publicGetByClaim` | It reads one thing by a code, like `getBySerial`. |
-| `product.refresh` | `products.refresh` |  |
-| `product.remove` | `products.remove` |  |
-| `product.update` | `products.update` |  |
-| `product.updateClaimWindow` | `products.updateClaimWindow` |  |
+| `product.lookupSN` | `products.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `product.publicCreateClaim` | `products.createClaim` |  |
+| `product.publicLookupClaim` | `products.getByClaim` | It reads one thing by a code, like `getBySerial`. |
+| `product.refresh` | `products.admin.refresh` |  |
+| `product.remove` | `products.admin.remove` |  |
+| `product.update` | `products.admin.update` |  |
+| `product.updateClaimWindow` | `products.admin.updateClaimWindow` |  |
 | `ScannerEventSubscriber` | `AdminMobileEventCallback` |  |
-| `async.enqueueAsyncJob` | `jobs.enqueue` | The `async` namespace is gone: starting and following a job live in `jobs` with listing them. |
-| `async.getAsyncJobStatus` | `jobs.status` |  |
-| `jobs.listJobs` | `jobs.list` | Then treat it as a list: `jobs.list` returns ListResult<Job>. |
-| `jobs.getJob` | `jobs.get` |  |
-| `collection.getUsers` | `collections.listUsers` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByUser` | `proofs.listByUser` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByProduct` | `proofs.listByProduct` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `proof.getByBatch` | `proofs.listByBatch` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `appConfiguration.deleteConfig` | `appConfiguration.removeConfig` | Deleting is `remove` in every namespace. |
+| `async.enqueueAsyncJob` | `jobs.admin.enqueue` | The `async` namespace is gone: starting and following a job live in `jobs` with listing them. |
+| `async.getAsyncJobStatus` | `jobs.admin.status` |  |
+| `jobs.listJobs` | `jobs.admin.list` | Then treat it as a list: `jobs.admin.list` returns ListResult<Job>. |
+| `jobs.getJob` | `jobs.admin.get` |  |
+| `collection.getUsers` | `collections.admin.listUsers` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByUser` | `proofs.admin.listByUser` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByProduct` | `proofs.admin.listByProduct` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `proof.getByBatch` | `proofs.admin.listByBatch` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `appConfiguration.deleteConfig` | `appConfiguration.admin.removeConfig` | Deleting is `remove` in every namespace. |
 | `appConfiguration.getData` | `appConfiguration.listData` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `appConfiguration.deleteDataItem` | `appConfiguration.removeDataItem` | Deleting is `remove` in every namespace. |
+| `appConfiguration.deleteDataItem` | `appConfiguration.admin.removeDataItem` | Deleting is `remove` in every namespace. |
 | `appConfiguration.getWidgets` | `appConfiguration.listWidgets` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `userAppData.deleteConfig` | `userAppData.removeConfig` | Deleting is `remove` in every namespace. |
 | `asset.deleteAdmin` | `assets.admin.remove` | Deleting is `remove` in every namespace, and the business's asset calls are in `assets.admin`. |
@@ -306,28 +306,28 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.restoreAdmin` | `assets.admin.restore` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `asset.linkAdmin` | `assets.admin.link` | The business's asset calls are in `assets.admin`, like `memberships.admin` and `payments.admin`. |
 | `authKit.deleteAccount` | `authKit.removeAccount` | Deleting is `remove` in every namespace. |
-| `claimSet.getAll` | `claimSets.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `claimSet.getAllTags` | `claimSets.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `claimSet.getAssignedTags` | `claimSets.listAssignedTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `batch.getPublic` | `batches.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `batch.getBatchTags` | `batches.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `variant.getPublic` | `variants.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `knowledge.deleteSet` | `knowledge.removeSet` | Deleting is `remove` in every namespace. |
-| `knowledge.deleteSource` | `knowledge.removeSource` | Deleting is `remove` in every namespace. |
-| `template.getAll` | `templates.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `template.del` | `templates.remove` | Deleting is `remove` in every namespace. |
+| `claimSet.getAll` | `claimSets.admin.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAllTags` | `claimSets.admin.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `claimSet.getAssignedTags` | `claimSets.admin.listAssignedTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `batch.getPublic` | `batches.get` | A public call starts with `public`, as the other 45 do. |
+| `batch.getBatchTags` | `batches.admin.listTags` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `variant.getPublic` | `variants.get` | A public call starts with `public`, as the other 45 do. |
+| `knowledge.deleteSet` | `knowledge.admin.removeSet` | Deleting is `remove` in every namespace. |
+| `knowledge.deleteSource` | `knowledge.admin.removeSource` | Deleting is `remove` in every namespace. |
+| `template.getAll` | `templates.admin.list` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `template.del` | `templates.admin.remove` | Deleting is `remove` in every namespace. |
 | `template.getAllowed` | `templates.listAllowed` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `template.getPublic` | `templates.publicGet` | A public call starts with `public`, as the other 45 do. |
+| `template.getPublic` | `templates.get` | A public call starts with `public`, as the other 45 do. |
 | `template.getAllowedGlobal` | `templates.listAllowedGlobal` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `location.getPublic` | `locations.publicGet` | A public call starts with `public`, as the other 45 do. |
-| `order.getItems` | `orders.listItems` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `order.getTimeline` | `orders.listTimeline` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `order.getLocationHistory` | `orders.listLocationHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `location.getPublic` | `locations.get` | A public call starts with `public`, as the other 45 do. |
+| `order.getItems` | `orders.admin.listItems` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getTimeline` | `orders.admin.listTimeline` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `order.getLocationHistory` | `orders.admin.listLocationHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `app.threads.deleteReply` | `app.threads.removeReply` | Deleting is `remove` in every namespace. |
-| `loyalty.getMemberHistory` | `loyalty.listMemberHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `loyalty.publicGetMe` | `loyalty.publicListMine` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `loyalty.publicGetMineHistory` | `loyalty.publicListMineHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
-| `integrations.deleteFlow` | `integrations.removeFlow` | Deleting is `remove` in every namespace. |
+| `loyalty.getMemberHistory` | `loyalty.admin.listMemberHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `loyalty.publicGetMe` | `loyalty.listMine` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `loyalty.publicGetMineHistory` | `loyalty.listMineHistory` | It returns a list, so it is named `list…`; `get…` is for one thing. |
+| `integrations.deleteFlow` | `integrations.admin.removeFlow` | Deleting is `remove` in every namespace. |
 | `config.getFields` | `config.listFields` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `config.getProofTypes` | `config.listProofTypes` | It returns a list, so it is named `list…`; `get…` is for one thing. |
 | `subscriptions.plans` | `memberships.plans` | The `subscriptions` namespace is `memberships` (from SDK 2.2.20 too): it names the feature, as its routes do. The row is still a subscription (`subscriptionId`, `subscription.*` events). |
@@ -362,9 +362,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.admin.update` | `assets.admin.update` |  |
 | `asset.AssetUploadError` | `assets.AssetUploadError` |  |
 | `asset.UploadPausedError` | `assets.UploadPausedError` |  |
-| `asset.bulkDelete` | `assets.bulkDelete` |  |
+| `asset.bulkDelete` | `assets.admin.bulkDelete` |  |
 | `asset.createResumableUpload` | `assets.createResumableUpload` |  |
-| `asset.ensureAssetUrl` | `assets.ensureAssetUrl` |  |
+| `asset.ensureAssetUrl` | `assets.admin.ensureAssetUrl` |  |
 | `asset.get` | `assets.get` |  |
 | `asset.getForCollection` | `assets.getForCollection` |  |
 | `asset.getForProduct` | `assets.getForProduct` |  |
@@ -373,221 +373,221 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `asset.listForCollection` | `assets.listForCollection` |  |
 | `asset.listForProduct` | `assets.listForProduct` |  |
 | `asset.listForProof` | `assets.listForProof` |  |
-| `asset.publicUploadWithToken` | `assets.publicUploadWithToken` |  |
-| `asset.remove` | `assets.remove` |  |
-| `asset.replaceFile` | `assets.replaceFile` |  |
+| `asset.publicUploadWithToken` | `assets.uploadWithToken` |  |
+| `asset.remove` | `assets.admin.removeScoped` |  |
+| `asset.replaceFile` | `assets.admin.replaceFile` |  |
 | `asset.requestUploadToken` | `assets.requestUploadToken` |  |
 | `asset.resumeUpload` | `assets.resumeUpload` |  |
 | `asset.upload` | `assets.upload` |  |
 | `asset.uploadFromUrl` | `assets.uploadFromUrl` |  |
-| `batch.create` | `batches.create` | The `batch` namespace is `batches` in SDK 3: stored things are plural (docs/conventions.md). |
-| `batch.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
-| `batch.get` | `batches.get` |  |
-| `batch.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
-| `batch.list` | `batches.list` |  |
-| `batch.listTags` | `batches.listTags` |  |
-| `batch.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `batch.publicGet` | `batches.publicGet` |  |
-| `batch.remove` | `batches.remove` |  |
-| `batch.searchInCollection` | `batches.searchInCollection` |  |
-| `batch.update` | `batches.update` |  |
-| `claimSet.assignClaims` | `claimSets.assignClaims` | The `claimSet` namespace is `claimSets` in SDK 3: stored things are plural (docs/conventions.md). |
-| `claimSet.create` | `claimSets.create` |  |
-| `claimSet.createTag` | `claimSets.createTag` |  |
-| `claimSet.get` | `claimSets.get` |  |
-| `claimSet.getReport` | `claimSets.getReport` |  |
-| `claimSet.getTagSummary` | `claimSets.getTagSummary` |  |
-| `claimSet.importTags` | `claimSets.importTags` |  |
-| `claimSet.list` | `claimSets.list` |  |
-| `claimSet.listAssignedTags` | `claimSets.listAssignedTags` |  |
-| `claimSet.listTags` | `claimSets.listTags` |  |
-| `claimSet.ranges.addMember` | `claimSets.ranges.addMember` |  |
-| `claimSet.ranges.assign` | `claimSets.ranges.assign` |  |
-| `claimSet.ranges.close` | `claimSets.ranges.close` |  |
-| `claimSet.ranges.create` | `claimSets.ranges.create` |  |
-| `claimSet.ranges.exportFile` | `claimSets.ranges.exportFile` |  |
-| `claimSet.ranges.get` | `claimSets.ranges.get` |  |
-| `claimSet.ranges.importUids` | `claimSets.ranges.importUids` |  |
-| `claimSet.ranges.instructions` | `claimSets.ranges.instructions` |  |
-| `claimSet.ranges.list` | `claimSets.ranges.list` |  |
-| `claimSet.ranges.next` | `claimSets.ranges.next` |  |
-| `claimSet.ranges.recordTag` | `claimSets.ranges.recordTag` |  |
-| `claimSet.ranges.removeMember` | `claimSets.ranges.removeMember` |  |
-| `claimSet.ranges.resume` | `claimSets.ranges.resume` |  |
-| `claimSet.ranges.tags` | `claimSets.ranges.tags` |  |
-| `claimSet.ranges.update` | `claimSets.ranges.update` |  |
-| `claimSet.remove` | `claimSets.remove` |  |
-| `claimSet.tagQuery` | `claimSets.getTagSummaryForProduct` |  |
-| `claimSet.update` | `claimSets.update` |  |
-| `claimSet.updateClaimData` | `claimSets.updateClaimData` |  |
+| `batch.create` | `batches.admin.create` | The `batch` namespace is `batches` in SDK 3: stored things are plural (docs/conventions.md). |
+| `batch.findInCollection` | `batches.admin.resolve` | Turning a code into what it names is `resolve`. |
+| `batch.get` | `batches.admin.get` |  |
+| `batch.getSN` | `batches.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `batch.list` | `batches.admin.list` |  |
+| `batch.listTags` | `batches.admin.listTags` |  |
+| `batch.lookupSN` | `batches.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `batch.publicGet` | `batches.get` |  |
+| `batch.remove` | `batches.admin.remove` |  |
+| `batch.searchInCollection` | `batches.admin.searchInCollection` |  |
+| `batch.update` | `batches.admin.update` |  |
+| `claimSet.assignClaims` | `claimSets.admin.assignClaims` | The `claimSet` namespace is `claimSets` in SDK 3: stored things are plural (docs/conventions.md). |
+| `claimSet.create` | `claimSets.admin.create` |  |
+| `claimSet.createTag` | `claimSets.admin.createTag` |  |
+| `claimSet.get` | `claimSets.admin.get` |  |
+| `claimSet.getReport` | `claimSets.admin.getReport` |  |
+| `claimSet.getTagSummary` | `claimSets.admin.getTagSummary` |  |
+| `claimSet.importTags` | `claimSets.admin.importTags` |  |
+| `claimSet.list` | `claimSets.admin.list` |  |
+| `claimSet.listAssignedTags` | `claimSets.admin.listAssignedTags` |  |
+| `claimSet.listTags` | `claimSets.admin.listTags` |  |
+| `claimSet.ranges.addMember` | `claimSets.ranges.admin.addMember` |  |
+| `claimSet.ranges.assign` | `claimSets.ranges.admin.assign` |  |
+| `claimSet.ranges.close` | `claimSets.ranges.admin.close` |  |
+| `claimSet.ranges.create` | `claimSets.ranges.admin.create` |  |
+| `claimSet.ranges.exportFile` | `claimSets.ranges.admin.exportFile` |  |
+| `claimSet.ranges.get` | `claimSets.ranges.admin.get` |  |
+| `claimSet.ranges.importUids` | `claimSets.ranges.admin.importUids` |  |
+| `claimSet.ranges.instructions` | `claimSets.ranges.admin.instructions` |  |
+| `claimSet.ranges.list` | `claimSets.ranges.admin.list` |  |
+| `claimSet.ranges.next` | `claimSets.ranges.admin.next` |  |
+| `claimSet.ranges.recordTag` | `claimSets.ranges.admin.recordTag` |  |
+| `claimSet.ranges.removeMember` | `claimSets.ranges.admin.removeMember` |  |
+| `claimSet.ranges.resume` | `claimSets.ranges.admin.resume` |  |
+| `claimSet.ranges.tags` | `claimSets.ranges.admin.tags` |  |
+| `claimSet.ranges.update` | `claimSets.ranges.admin.update` |  |
+| `claimSet.remove` | `claimSets.admin.remove` |  |
+| `claimSet.tagQuery` | `claimSets.admin.getTagSummaryForProduct` |  |
+| `claimSet.update` | `claimSets.admin.update` |  |
+| `claimSet.updateClaimData` | `claimSets.admin.updateClaimData` |  |
 | `collection.admin.get` | `collections.admin.get` | The `collection` namespace is `collections` in SDK 3: stored things are plural (docs/conventions.md). |
 | `collection.admin.getSettings` | `collections.admin.getSettings` |  |
-| `collection.assignSN` | `collections.assignSN` |  |
-| `collection.checkHubAvailability` | `collections.checkHubAvailability` |  |
-| `collection.claimHub` | `collections.claimHub` |  |
-| `collection.create` | `collections.create` |  |
+| `collection.assignSN` | `collections.admin.assignSN` |  |
+| `collection.checkHubAvailability` | `collections.admin.checkHubAvailability` |  |
+| `collection.claimHub` | `collections.admin.claimHub` |  |
+| `collection.create` | `collections.admin.create` |  |
 | `collection.get` | `collections.get` |  |
 | `collection.getAppsConfig` | `collections.getAppsConfig` |  |
 | `collection.getByDomain` | `collections.getByDomain` |  |
 | `collection.getByHub` | `collections.getByHub` |  |
-| `collection.getDomainStatus` | `collections.getDomainStatus` |  |
-| `collection.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `collection.getDomainStatus` | `collections.admin.getDomainStatus` |  |
+| `collection.getSN` | `collections.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `collection.getSettings` | `collections.getSettings` |  |
 | `collection.getShortId` | `collections.getShortId` |  |
 | `collection.inviteUser` | `collections.inviteUser` |  |
-| `collection.list` | `collections.list` |  |
-| `collection.listUsers` | `collections.listUsers` |  |
-| `collection.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `collection.readiness` | `collections.readiness` |  |
-| `collection.registerDomain` | `collections.registerDomain` |  |
-| `collection.releaseDomain` | `collections.releaseDomain` |  |
-| `collection.remove` | `collections.remove` |  |
-| `collection.setUserAccess` | `collections.setUserAccess` |  |
-| `collection.update` | `collections.update` |  |
-| `collection.updateSettings` | `collections.updateSettings` |  |
-| `contact.create` | `contacts.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
-| `contact.erase` | `contacts.erase` |  |
-| `contact.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
-| `contact.get` | `contacts.get` |  |
-| `contact.getUser` | `contacts.getUser` |  |
-| `contact.linkLogin` | `contacts.linkLogin` |  |
-| `contact.list` | `contacts.list` |  |
-| `contact.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
-| `contact.merge` | `contacts.merge` |  |
-| `contact.publicGetMine` | `contacts.publicGetMine` |  |
-| `contact.publicGetSchema` | `contacts.publicGetSchema` |  |
-| `contact.publicUpdateMine` | `contacts.publicUpdateMine` |  |
-| `contact.publicUpsert` | `contacts.publicUpsert` |  |
-| `contact.query` | `contacts.query` |  |
-| `contact.queryFields` | `contacts.queryFields` |  |
-| `contact.remove` | `contacts.remove` |  |
-| `contact.search` | `contacts.search` |  |
-| `contact.update` | `contacts.update` |  |
-| `contact.upsert` | `contacts.upsert` |  |
-| `crate.create` | `crates.create` | The `crate` namespace is `crates` in SDK 3: stored things are plural (docs/conventions.md). |
-| `crate.get` | `crates.get` |  |
-| `crate.list` | `crates.list` |  |
-| `crate.remove` | `crates.remove` |  |
-| `crate.update` | `crates.update` |  |
+| `collection.list` | `collections.admin.list` |  |
+| `collection.listUsers` | `collections.admin.listUsers` |  |
+| `collection.lookupSN` | `collections.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `collection.readiness` | `collections.admin.readiness` |  |
+| `collection.registerDomain` | `collections.admin.registerDomain` |  |
+| `collection.releaseDomain` | `collections.admin.releaseDomain` |  |
+| `collection.remove` | `collections.admin.remove` |  |
+| `collection.setUserAccess` | `collections.admin.setUserAccess` |  |
+| `collection.update` | `collections.admin.update` |  |
+| `collection.updateSettings` | `collections.admin.updateSettings` |  |
+| `contact.create` | `contacts.admin.create` | The `contact` namespace is `contacts` in SDK 3: stored things are plural (docs/conventions.md). |
+| `contact.erase` | `contacts.admin.erase` |  |
+| `contact.findDuplicates` | `contacts.admin.listDuplicates` | Reads many: `list…`. |
+| `contact.get` | `contacts.admin.get` |  |
+| `contact.getUser` | `contacts.admin.getUser` |  |
+| `contact.linkLogin` | `contacts.admin.linkLogin` |  |
+| `contact.list` | `contacts.admin.list` |  |
+| `contact.lookup` | `contacts.admin.resolve` | Turning a code into what it names is `resolve`. |
+| `contact.merge` | `contacts.admin.merge` |  |
+| `contact.publicGetMine` | `contacts.getMine` |  |
+| `contact.publicGetSchema` | `contacts.getSchema` |  |
+| `contact.publicUpdateMine` | `contacts.updateMine` |  |
+| `contact.publicUpsert` | `contacts.upsert` |  |
+| `contact.query` | `contacts.admin.query` |  |
+| `contact.queryFields` | `contacts.admin.queryFields` |  |
+| `contact.remove` | `contacts.admin.remove` |  |
+| `contact.search` | `contacts.admin.search` |  |
+| `contact.update` | `contacts.admin.update` |  |
+| `contact.upsert` | `contacts.admin.upsert` |  |
+| `crate.create` | `crates.admin.create` | The `crate` namespace is `crates` in SDK 3: stored things are plural (docs/conventions.md). |
+| `crate.get` | `crates.admin.get` |  |
+| `crate.list` | `crates.admin.list` |  |
+| `crate.remove` | `crates.admin.remove` |  |
+| `crate.update` | `crates.admin.update` |  |
 | `form.admin.get` | `forms.admin.get` | The `form` namespace is `forms` in SDK 3: stored things are plural (docs/conventions.md). |
 | `form.admin.list` | `forms.admin.list` |  |
-| `form.create` | `forms.create` |  |
+| `form.create` | `forms.admin.create` |  |
 | `form.get` | `forms.get` |  |
 | `form.list` | `forms.list` |  |
-| `form.remove` | `forms.remove` |  |
-| `form.update` | `forms.update` |  |
-| `location.create` | `locations.create` | The `location` namespace is `locations` in SDK 3: stored things are plural (docs/conventions.md). |
-| `location.createGlobal` | `locations.createGlobal` |  |
+| `form.remove` | `forms.admin.remove` |  |
+| `form.update` | `forms.admin.update` |  |
+| `location.create` | `locations.admin.create` | The `location` namespace is `locations` in SDK 3: stored things are plural (docs/conventions.md). |
+| `location.createGlobal` | `locations.admin.createGlobal` |  |
 | `location.getPublicForCollection` | `locations.getPublicForCollection` |  |
-| `location.publicGet` | `locations.publicGet` |  |
-| `location.search` | `locations.search` |  |
-| `order.addItems` | `orders.addItems` | The `order` namespace is `orders` in SDK 3: stored things are plural (docs/conventions.md). |
-| `order.create` | `orders.create` |  |
-| `order.get` | `orders.get` |  |
-| `order.getAnalytics` | `orders.getAnalytics` |  |
-| `order.getBulkAnalytics` | `orders.getBulkAnalytics` |  |
-| `order.getCollectionSummary` | `orders.getCollectionSummary` |  |
-| `order.lineDone` | `orders.lineDone` |  |
-| `order.list` | `orders.list` |  |
-| `order.listItems` | `orders.listItems` |  |
-| `order.listLocationHistory` | `orders.listLocationHistory` |  |
-| `order.listTimeline` | `orders.listTimeline` |  |
-| `order.query` | `orders.search` |  |
-| `order.remove` | `orders.remove` |  |
-| `order.removeItems` | `orders.removeItems` |  |
-| `order.reports` | `orders.reports` |  |
-| `order.update` | `orders.update` |  |
-| `partner.claimSets` | `partners.claimSets` | The `partner` namespace is `partners` in SDK 3: stored things are plural (docs/conventions.md). |
-| `partner.createClaimSet` | `partners.createClaimSet` |  |
-| `partner.get` | `partners.get` |  |
-| `partner.getClaimSet` | `partners.getClaimSet` |  |
-| `partner.list` | `partners.list` |  |
-| `partner.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
-| `partner.tagAttempts` | `partners.tagAttempts` |  |
+| `location.publicGet` | `locations.get` |  |
+| `location.search` | `locations.admin.search` |  |
+| `order.addItems` | `orders.admin.addItems` | The `order` namespace is `orders` in SDK 3: stored things are plural (docs/conventions.md). |
+| `order.create` | `orders.admin.create` |  |
+| `order.get` | `orders.admin.get` |  |
+| `order.getAnalytics` | `orders.admin.getAnalytics` |  |
+| `order.getBulkAnalytics` | `orders.admin.getBulkAnalytics` |  |
+| `order.getCollectionSummary` | `orders.admin.getCollectionSummary` |  |
+| `order.lineDone` | `orders.admin.lineDone` |  |
+| `order.list` | `orders.admin.list` |  |
+| `order.listItems` | `orders.admin.listItems` |  |
+| `order.listLocationHistory` | `orders.admin.listLocationHistory` |  |
+| `order.listTimeline` | `orders.admin.listTimeline` |  |
+| `order.query` | `orders.admin.search` |  |
+| `order.remove` | `orders.admin.remove` |  |
+| `order.removeItems` | `orders.admin.removeItems` |  |
+| `order.reports` | `orders.admin.reports` |  |
+| `order.update` | `orders.admin.update` |  |
+| `partner.claimSets` | `partners.admin.claimSets` | The `partner` namespace is `partners` in SDK 3: stored things are plural (docs/conventions.md). |
+| `partner.createClaimSet` | `partners.admin.createClaimSet` |  |
+| `partner.get` | `partners.admin.get` |  |
+| `partner.getClaimSet` | `partners.admin.getClaimSet` |  |
+| `partner.list` | `partners.admin.list` |  |
+| `partner.lookupTags` | `partners.admin.resolveTags` | Turning a code into what it names is `resolve`. |
+| `partner.tagAttempts` | `partners.admin.tagAttempts` |  |
 | `proof.acceptTransfer` | `proofs.acceptTransfer` | The `proof` namespace is `proofs` in SDK 3: stored things are plural (docs/conventions.md). |
 | `proof.admin.get` | `proofs.admin.get` |  |
 | `proof.cancelTransfer` | `proofs.cancelTransfer` |  |
 | `proof.claim` | `proofs.claim` |  |
 | `proof.claimProduct` | `proofs.claimProduct` |  |
-| `proof.create` | `proofs.create` |  |
+| `proof.create` | `proofs.admin.create` |  |
 | `proof.createGrant` | `proofs.createGrant` |  |
-| `proof.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
+| `proof.findByProduct` | `proofs.admin.listForProduct` | Reads many: `list…`. |
 | `proof.get` | `proofs.get` |  |
 | `proof.getTransfer` | `proofs.getTransfer` |  |
 | `proof.list` | `proofs.list` |  |
-| `proof.listByBatch` | `proofs.listByBatch` |  |
-| `proof.listByProduct` | `proofs.listByProduct` |  |
-| `proof.listByUser` | `proofs.listByUser` |  |
+| `proof.listByBatch` | `proofs.admin.listByBatch` |  |
+| `proof.listByProduct` | `proofs.admin.listByProduct` |  |
+| `proof.listByUser` | `proofs.admin.listByUser` |  |
 | `proof.listGrants` | `proofs.listGrants` |  |
-| `proof.migrate` | `proofs.migrate` |  |
-| `proof.query` | `proofs.query` |  |
-| `proof.queryFields` | `proofs.queryFields` |  |
+| `proof.migrate` | `proofs.admin.migrate` |  |
+| `proof.query` | `proofs.admin.query` |  |
+| `proof.queryFields` | `proofs.admin.queryFields` |  |
 | `proof.redeemGrant` | `proofs.redeemGrant` |  |
-| `proof.remove` | `proofs.remove` |  |
+| `proof.remove` | `proofs.admin.remove` |  |
 | `proof.revokeGrant` | `proofs.revokeGrant` |  |
 | `proof.transfer` | `proofs.transfer` |  |
-| `proof.update` | `proofs.update` |  |
+| `proof.update` | `proofs.admin.update` |  |
 | `proof.updateValues` | `proofs.updateValues` |  |
-| `template.create` | `templates.create` | The `template` namespace is `templates` in SDK 3: stored things are plural (docs/conventions.md). |
-| `template.get` | `templates.get` |  |
+| `template.create` | `templates.admin.create` | The `template` namespace is `templates` in SDK 3: stored things are plural (docs/conventions.md). |
+| `template.get` | `templates.admin.get` |  |
 | `template.getGlobal` | `templates.getGlobal` |  |
-| `template.list` | `templates.list` |  |
+| `template.list` | `templates.admin.list` |  |
 | `template.listAllowed` | `templates.listAllowed` |  |
 | `template.listAllowedGlobal` | `templates.listAllowedGlobal` |  |
-| `template.publicGet` | `templates.publicGet` |  |
-| `template.remove` | `templates.remove` |  |
-| `template.render` | `templates.render` |  |
-| `template.renderSource` | `templates.renderSource` |  |
-| `template.update` | `templates.update` |  |
-| `template.uploadAsset` | `templates.uploadAsset` |  |
-| `variant.create` | `variants.create` | The `variant` namespace is `variants` in SDK 3: stored things are plural (docs/conventions.md). |
-| `variant.get` | `variants.get` |  |
-| `variant.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
-| `variant.list` | `variants.list` |  |
-| `variant.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `variant.publicGet` | `variants.publicGet` |  |
-| `variant.remove` | `variants.remove` |  |
-| `variant.update` | `variants.update` |  |
+| `template.publicGet` | `templates.get` |  |
+| `template.remove` | `templates.admin.remove` |  |
+| `template.render` | `templates.admin.render` |  |
+| `template.renderSource` | `templates.admin.renderSource` |  |
+| `template.update` | `templates.admin.update` |  |
+| `template.uploadAsset` | `templates.admin.uploadAsset` |  |
+| `variant.create` | `variants.admin.create` | The `variant` namespace is `variants` in SDK 3: stored things are plural (docs/conventions.md). |
+| `variant.get` | `variants.admin.get` |  |
+| `variant.getSN` | `variants.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `variant.list` | `variants.admin.list` |  |
+| `variant.lookupSN` | `variants.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `variant.publicGet` | `variants.get` |  |
+| `variant.remove` | `variants.admin.remove` |  |
+| `variant.update` | `variants.admin.update` |  |
 | `wallet.addLinks` | `walletPasses.addLinks` | `wallet` is `walletPasses` in SDK 3: it holds Apple and Google Wallet passes, not a payment wallet. |
-| `wallet.byCode` | `walletPasses.byCode` |  |
-| `wallet.get` | `walletPasses.get` |  |
-| `wallet.issue` | `walletPasses.issue` |  |
-| `wallet.list` | `walletPasses.list` |  |
-| `wallet.message` | `walletPasses.message` |  |
-| `wallet.messageAll` | `walletPasses.messageAll` |  |
+| `wallet.byCode` | `walletPasses.admin.byCode` |  |
+| `wallet.get` | `walletPasses.admin.get` |  |
+| `wallet.issue` | `walletPasses.admin.issue` |  |
+| `wallet.list` | `walletPasses.admin.list` |  |
+| `wallet.message` | `walletPasses.admin.message` |  |
+| `wallet.messageAll` | `walletPasses.admin.messageAll` |  |
 | `wallet.mine` | `walletPasses.mine` |  |
-| `wallet.status` | `walletPasses.status` |  |
-| `wallet.update` | `walletPasses.update` |  |
-| `wallet.voidPass` | `walletPasses.voidPass` |  |
+| `wallet.status` | `walletPasses.admin.status` |  |
+| `wallet.update` | `walletPasses.admin.update` |  |
+| `wallet.voidPass` | `walletPasses.admin.voidPass` |  |
 | `functions.callAdmin` | `functions.admin.call` | The business's server functions are in `functions.admin`, like every other admin call. |
-| `adminCards.saveLayout` | `adminCards.setLayout` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
-| `app.options.saveList` | `app.options.setList` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
-| `authKit.load` | `authKit.publicGet` | The public read of a sign-in kit: `publicGet` (`get` is the admin read). |
-| `batches.findInCollection` | `batches.resolve` | Turning a code into what it names is `resolve`. |
-| `batches.lookupSN` | `batches.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `batches.getSN` | `batches.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
-| `collections.lookupSN` | `collections.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `collections.getSN` | `collections.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
-| `comms.patchSettings` | `comms.updateSettings` | Changes the fields given: `updateSettings`. |
-| `contacts.findDuplicates` | `contacts.listDuplicates` | Reads many: `list…`. |
-| `contacts.lookup` | `contacts.resolve` | Turning a code into what it names is `resolve`. |
-| `containers.findForItem` | `containers.listForItem` | Reads many: `list…`. |
-| `files.put` | `files.create` | Makes a new file: `create`. |
-| `integrations.saveConnectorInstallation` | `integrations.setConnectorInstallation` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
-| `knowledge.saveSet` | `knowledge.upsertSet` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `adminCards.saveLayout` | `adminCards.admin.setLayout` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `app.options.saveList` | `app.options.admin.setList` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `authKit.load` | `authKit.get` | The public read of a sign-in kit: `publicGet` (`get` is the admin read). |
+| `batches.findInCollection` | `batches.admin.resolve` | Turning a code into what it names is `resolve`. |
+| `batches.lookupSN` | `batches.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `batches.getSN` | `batches.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `collections.lookupSN` | `collections.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `collections.getSN` | `collections.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `comms.patchSettings` | `comms.admin.updateSettings` | Changes the fields given: `updateSettings`. |
+| `contacts.findDuplicates` | `contacts.admin.listDuplicates` | Reads many: `list…`. |
+| `contacts.lookup` | `contacts.admin.resolve` | Turning a code into what it names is `resolve`. |
+| `containers.findForItem` | `containers.admin.listForItem` | Reads many: `list…`. |
+| `files.put` | `files.admin.create` | Makes a new file: `create`. |
+| `integrations.saveConnectorInstallation` | `integrations.admin.setConnectorInstallation` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `knowledge.saveSet` | `knowledge.admin.upsertSet` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
 | `nfc.lookupTag` | `nfc.resolveTag` | Turning a code into what it names is `resolve`. |
-| `partners.lookupTags` | `partners.resolveTags` | Turning a code into what it names is `resolve`. |
-| `products.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `products.getSN` | `products.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
-| `proofs.findByProduct` | `proofs.listForProduct` | Reads many: `list…`. |
+| `partners.lookupTags` | `partners.admin.resolveTags` | Turning a code into what it names is `resolve`. |
+| `products.lookupSN` | `products.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `products.getSN` | `products.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `proofs.findByProduct` | `proofs.admin.listForProduct` | Reads many: `list…`. |
 | `qr.lookupShortCode` | `qr.resolveShortCode` | Turning a code into what it names is `resolve`. |
-| `secrets.set` | `secrets.create` | Makes a secret with a generated ref: `create`. Saving a named secret is `setValue` (was `put`). |
-| `secrets.put` | `secrets.setValue` | Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.) |
-| `tagCodes.lookup` | `tagCodes.resolve` | Turning a code into what it names is `resolve`. |
+| `secrets.set` | `secrets.admin.create` | Makes a secret with a generated ref: `create`. Saving a named secret is `setValue` (was `put`). |
+| `secrets.put` | `secrets.admin.setValue` | Saves the named secret your server functions read: `setValue`. (`secrets.set` is now `create`.) |
+| `tagCodes.lookup` | `tagCodes.admin.resolve` | Turning a code into what it names is `resolve`. |
 | `tags.lookupTags` | `tags.resolve` | Turning a code into what it names is `resolve`. |
-| `translations.saveRules` | `translations.setRules` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
-| `variants.lookupSN` | `variants.getBySerial` | A serial number reads one record: `getBySerial`. |
-| `variants.getSN` | `variants.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
+| `translations.saveRules` | `translations.admin.setRules` | Replacing a whole setting is `set`; making-or-changing is `upsert`. |
+| `variants.lookupSN` | `variants.admin.getBySerial` | A serial number reads one record: `getBySerial`. |
+| `variants.getSN` | `variants.admin.listSerials` | It lists serial numbers: `listSerials` (`get` never returns a list). |
 | `app.options.get` | `app.options.list` | It returns a list: `list` (`get` never returns a list). |
 | `app.options.admin.get` | `app.options.admin.list` | It returns a list: `list` (`get` never returns a list). |
 | `ProductResponse` | `Product` | One name per thing. A public product no longer declares the business-only `admin` block: `products.admin.*` answers `AdminProduct`. |
@@ -596,30 +596,31 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ProofResponse` | `Proof` | One name per thing. `proofs.admin.*` answers `AdminProof`, with the business-only `admin` block. |
 | `AssetResponse` | `Asset` | One name per thing. A public asset no longer carries who uploaded it; `assets.admin.*` answers `AdminAsset`. |
 | `FileRecord` | `AdminAsset` | Files are the business's own, so a file is an `AdminAsset`. |
-| `integrations.saveConnectorOAuthApp` | `integrations.setConnectorOAuthApp` | Verbs: `set` replaces one whole setting. |
+| `integrations.saveConnectorOAuthApp` | `integrations.admin.setConnectorOAuthApp` | Verbs: `set` replaces one whole setting. |
 | `shop.findOrder` | `shop.resolveOrder` | Turning codes people hold (an order number and an email) into the thing they name is `resolve`; `find` isn't used (docs/conventions.md). |
 | `shop.order` | `shop.getOrder` | Reading one thing by its id is `get`. The seller's view stays `shop.admin.getOrder`; `shop.adminIf(isAdmin).getOrder` chooses. |
 | `shop.receipt` | `shop.getReceipt` | Reading one thing by its id is `get`. |
 | `shop.admin.stockLevels` | `shop.admin.listStockLevels` | It reads many, so it is a `list`. |
 | `shop.admin.resolveAttention` | `shop.admin.clearAttention` | `resolve` is for turning codes into things; a note dealt with is cleared. |
 | `shop.admin.receipt` | `shop.admin.getReceipt` | Reading one thing by its id is `get`. |
-| `signInHistory.contact` | `signInHistory.listForContact` | It reads many, so it is a `list`; a contact's, like `proofs.listForProduct`. |
-| `signInHistory.staff` | `signInHistory.listStaff` | It reads many, so it is a `list`. |
-| `signInHistory.platform` | `signInHistory.listForUser` | It reads many, so it is a `list`; one person's. |
-| `integrations.connectorActionOptions` | `integrations.getConnectorActionOptions` | Every call starts with its verb. |
+| `signInHistory.contact` | `signInHistory.admin.listForContact` | It reads many, so it is a `list`; a contact's, like `proofs.admin.listForProduct`. |
+| `signInHistory.staff` | `signInHistory.admin.listStaff` | It reads many, so it is a `list`. |
+| `signInHistory.platform` | `signInHistory.admin.listForUser` | It reads many, so it is a `list`; one person's. |
+| `integrations.connectorActionOptions` | `integrations.admin.getConnectorActionOptions` | Every call starts with its verb. |
 | `products.query` | `products.search` | `query` is the standard query now (below). The product search keeps its arguments and its answer under `search`. |
-| `products.standardQuery` | `products.query` | The standard query has the name `query` on every resource. |
-| `products.standardQueryFields` | `products.queryFields` |  |
-| `interactions.query` | `interactions.listEvents` | A filtered list of events. |
-| `facets.query` | `facets.counts` | It returns counts per facet value, not rows. |
-| `facets.publicQuery` | `facets.publicCounts` | It returns counts per facet value, not rows. |
-| `comms.queryByUser` | `comms.listByUser` | A filtered list. |
-| `comms.queryRecipientIds` | `comms.listRecipientIds` | A filtered list. |
+| `products.standardQuery` | `products.admin.query` | The standard query has the name `query` on every resource. |
+| `products.standardQueryFields` | `products.admin.queryFields` |  |
+| `interactions.query` | `interactions.admin.listEvents` | A filtered list of events. |
+| `facets.query` | `facets.admin.counts` | It returns counts per facet value, not rows. |
+| `facets.publicQuery` | `facets.counts` | It returns counts per facet value, not rows. |
+| `comms.queryByUser` | `comms.admin.listByUser` | A filtered list. |
+| `comms.queryRecipientIds` | `comms.admin.listRecipientIds` | A filtered list. |
 | `ProductQueryRequest` | `ProductSearchRequest` |  |
 | `QueryOrdersRequest` | `OrderSearchRequest` |  |
 | `AdminInteractionsQueryRequest` | `ListInteractionEventsRequest` |  |
 | `FacetQueryRequest` | `FacetCountsRequest` |  |
 | `FacetQueryResponse` | `FacetCountsResponse` |  |
+| `broadcasts.sendBroadcast` | `broadcasts.admin.send` | A second name for `send`. |
 
 **Removed** (no like-for-like call):
 
@@ -628,80 +629,80 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `tags.lookupTagsQuery` | Use `tags.resolve`. The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 | `AblyTokenRequest` | Went with `realtime.getPublicToken` and `realtime.getAdminToken`: see `realtime.onMine`. |
 | `AdminListAssetsResponse` | Use `ListResult<Asset>`. What `assets.admin.list` returns: the list is `items`. |
-| `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.listTools` returns: the list is `items`. |
-| `ai.generateContent` | Use `ai.chat.completions.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.create(collectionId, { messages: [{ role: "user", content }] })`. |
+| `AgentToolsResponse` | Use `ListResult<AgentToolDefinition>`. What `ai.agent.admin.listTools` returns: the list is `items`. |
+| `ai.generateContent` | Use `ai.chat.completions.admin.create`. A different call: it takes chat messages, not `contents`, and answers in the chat-completions shape (`choices[0].message.content`). `ai.chat.completions.admin.create(collectionId, { messages: [{ role: "user", content }] })`. |
 | `Asset.thumbnails` | Use `Asset.thumbnail`. One thumbnail address (`string \| null`), not a map of sizes. |
 | `asset.uploadAsset` | Use `assets.upload`. Takes one options object: `assets.upload({ file, scope, … })` (type UploadAssetOptions). |
 | `BatchCreateRequest.id` | The server generates the batch id. Don't send one. |
-| `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.list` returns: the list is `items`. |
-| `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.tags` returns: the list is `items`. |
-| `comms.queryRecipientsWithAction` | Use `comms.listRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
-| `comms.queryRecipientsWithoutAction` | Use `comms.listRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
+| `BroadcastList` | Use `ListResult<BroadcastRecord>`. What `broadcasts.admin.list` returns: the list is `items`. |
+| `ClaimSetRangeTagsPage` | Use `ListResult<ClaimSetRangeTag>`. What `claimSets.ranges.admin.tags` returns: the list is `items`. |
+| `comms.queryRecipientsWithAction` | Use `comms.admin.listRecipientsWithInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids, or of `{ id, outcome }` with `includeOutcome: true`. |
+| `comms.queryRecipientsWithoutAction` | Use `comms.admin.listRecipientsWithoutInteraction`. It posted to an address the API never had, so it never worked. The real call takes `interactionId` (not `actionId`) and returns a list of ids. |
 | `CommsRecipientsWithActionQuery` | Use `CommsRecipientsWithInteractionQuery`. `actionId` is `interactionId`. |
 | `CommsRecipientsWithoutActionQuery` | Use `CommsRecipientsWithoutInteractionQuery`. `actionId` is `interactionId`. |
-| `ContactListResponse` | Use `ListResult<Contact>`. What `contacts.list` returns: the list is `items`. |
-| `ContactSearchResponse` | Use `ListResult<Contact>`. What `contacts.search` returns: the list is `items`. |
-| `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.listItems` and `containers.publicListItems` return: the list is `items`. |
+| `ContactListResponse` | Use `ListResult<Contact>`. What `contacts.admin.list` returns: the list is `items`. |
+| `ContactSearchResponse` | Use `ListResult<Contact>`. What `contacts.admin.search` returns: the list is `items`. |
+| `ContainerItemsResponse` | Use `ListResult<ContainerItem>`. What `containers.admin.listItems` and `containers.listItems` return: the list is `items`. |
 | `evaluateCondition` | Use `evaluateConditions`. Takes the field's whole condition list: `evaluateConditions(property.conditions, property.showWhen, values)`. |
-| `FailedRecordList` | Use `ListResult<FailedRecord> & { direction: FlowDirection; }`. What `integrations.listFailed` returns: the list is `items`. |
-| `FindItemsByAttributeParams` | Went with `orders.findItemsByProduct`: see `orders.search`. |
-| `FindItemsByAttributeResponse` | Went with `orders.findItemsByProduct`: see `orders.search`. |
-| `FindOrdersByAttributeParams` | Went with `orders.findOrdersByProduct`: see `orders.search`. |
-| `FindOrdersByAttributeResponse` | Went with `orders.findOrdersByProduct`: see `orders.search`. |
+| `FailedRecordList` | Use `ListResult<FailedRecord> & { direction: FlowDirection; }`. What `integrations.admin.listFailed` returns: the list is `items`. |
+| `FindItemsByAttributeParams` | Went with `orders.findItemsByProduct`: see `orders.admin.search`. |
+| `FindItemsByAttributeResponse` | Went with `orders.findItemsByProduct`: see `orders.admin.search`. |
+| `FindOrdersByAttributeParams` | Went with `orders.findOrdersByProduct`: see `orders.admin.search`. |
+| `FindOrdersByAttributeResponse` | Went with `orders.findOrdersByProduct`: see `orders.admin.search`. |
 | `FirebaseTimestamp` | Dates are ISO 8601 strings or a Date: `BatchCreateRequest.expiryDate` and `BatchUpdateRequest.expiryDate` are `string \| Date`. |
-| `FlowList` | Use `ListResult<IntegrationFlow>`. What `integrations.listFlows` returns: the list is `items`. |
-| `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.search`. |
-| `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.search`. |
-| `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `orders.listItems` returns: the list is `items`. |
-| `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.list` and `interactions.publicList` return: the list is `items`. |
-| `JobsPage` | Use `ListResult<Job>`. What `jobs.list` returns: the list is `items`. |
-| `JourneyList` | Use `ListResult<JourneyRecord>`. What `journeys.list` returns: the list is `items`. |
-| `JourneyStepRecipientsResponse` | Use `ListResult<string>`. What `journeysAnalytics.recipients` returns: the list is `items`. |
-| `ListContainersResponse` | Use `ListResult<Container>`. What `containers.list` returns: the list is `items`. |
-| `ListCratesResponse` | Use `ListResult<Crate>`. What `crates.list` returns: the list is `items`. |
-| `ListLotProductsResponse` | Use `ListResult<LotProductSummary>`. What `lots.listProducts` and `lots.publicListProducts` return: the list is `items`. |
-| `ListLotsResponse` | Use `ListResult<Lot>`. What `lots.list` and `lots.publicList` return: the lots are `items`. |
-| `ListOrdersResponse` | Use `ListResult<Order>`. What `orders.list` returns: the list is `items`. |
-| `ListTagsResponse` | Use `ListResult<Tag>`. What `tags.list` returns: the list is `items`. |
-| `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `orders.listLocationHistory` returns: the list is `items`. |
-| `LocationSearchResponse` | Use `ListResult<Location>`. What `locations.search` returns: the list is `items`. |
-| `LookupByProductParams` | Went with `orders.findByProduct`: see `orders.search`. |
-| `LookupByProductResponse` | Went with `orders.findByProduct`: see `orders.search`. |
-| `LookupOrdersRequest` | Went with `orders.lookup`: see `orders.search`. |
-| `LookupOrdersResponse` | Went with `orders.lookup`: see `orders.search`. |
-| `LoyaltyPaginatedResult` | Use `ListResult<T>`. `loyalty.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.publicListMineHistory` returns `ListResult<LoyaltyTransaction>`. |
+| `FlowList` | Use `ListResult<IntegrationFlow>`. What `integrations.admin.listFlows` returns: the list is `items`. |
+| `GetOrderIdsParams` | Went with `orders.getOrderIdsByAttribute`: see `orders.admin.search`. |
+| `GetOrderIdsResponse` | Went with `orders.getOrderIdsByAttribute`: see `orders.admin.search`. |
+| `GetOrderItemsResponse` | Use `ListResult<OrderItem>`. What `orders.admin.listItems` returns: the list is `items`. |
+| `InteractionTypeList` | Use `ListResult<InteractionTypeRecord>`. What `interactions.admin.list` and `interactions.list` return: the list is `items`. |
+| `JobsPage` | Use `ListResult<Job>`. What `jobs.admin.list` returns: the list is `items`. |
+| `JourneyList` | Use `ListResult<JourneyRecord>`. What `journeys.admin.list` returns: the list is `items`. |
+| `JourneyStepRecipientsResponse` | Use `ListResult<string>`. What `journeysAnalytics.admin.recipients` returns: the list is `items`. |
+| `ListContainersResponse` | Use `ListResult<Container>`. What `containers.admin.list` returns: the list is `items`. |
+| `ListCratesResponse` | Use `ListResult<Crate>`. What `crates.admin.list` returns: the list is `items`. |
+| `ListLotProductsResponse` | Use `ListResult<LotProductSummary>`. What `lots.admin.listProducts` and `lots.listProducts` return: the list is `items`. |
+| `ListLotsResponse` | Use `ListResult<Lot>`. What `lots.admin.list` and `lots.list` return: the lots are `items`. |
+| `ListOrdersResponse` | Use `ListResult<Order>`. What `orders.admin.list` returns: the list is `items`. |
+| `ListTagsResponse` | Use `ListResult<Tag>`. What `tags.admin.list` returns: the list is `items`. |
+| `LocationResponse` | Use `ListResult<LocationScan> & { orderRef: string; orderId: string; }`. What `orders.admin.listLocationHistory` returns: the list is `items`. |
+| `LocationSearchResponse` | Use `ListResult<Location>`. What `locations.admin.search` returns: the list is `items`. |
+| `LookupByProductParams` | Went with `orders.findByProduct`: see `orders.admin.search`. |
+| `LookupByProductResponse` | Went with `orders.findByProduct`: see `orders.admin.search`. |
+| `LookupOrdersRequest` | Went with `orders.lookup`: see `orders.admin.search`. |
+| `LookupOrdersResponse` | Went with `orders.lookup`: see `orders.admin.search`. |
+| `LoyaltyPaginatedResult` | Use `ListResult<T>`. `loyalty.admin.listMembers` returns `ListResult<LoyaltyMember>`; `loyalty.admin.listMemberHistory` returns `ListResult<LoyaltyTransaction>`; `loyalty.listMineHistory` returns `ListResult<LoyaltyTransaction>`. |
 | `LoyaltyPaginationParams` | Use `ListOptions`. `limit` and `cursor`; there is no `offset`. |
-| `order.findByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId } })`. |
-| `order.findItemsByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
-| `order.findOrdersByProduct` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search(collectionId, { query: { productId } })`. |
-| `order.getOrderIdsByAttribute` | Use `orders.search`. The API never had this address, so the call could only fail. Use `orders.search` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
-| `order.lookup` | Use `orders.search`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.search(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
+| `order.findByProduct` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Use `orders.admin.search(collectionId, { query: { productId } })`. |
+| `order.findItemsByProduct` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Use `orders.admin.search(collectionId, { query: { productId }, includeItems: true })` and read each order's items. |
+| `order.findOrdersByProduct` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Use `orders.admin.search(collectionId, { query: { productId } })`. |
+| `order.getOrderIdsByAttribute` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Use `orders.admin.search` with `productId`, `batchId` or `variantId` in `query`, and read the ids from `items`. |
+| `order.lookup` | Use `orders.admin.search`. The API never had this address, so the call could only fail. Find the orders that hold items with `orders.admin.search(collectionId, { query: { items: [{ itemType, itemId }] } })`. |
 | `PaymentList` | Use `ListResult<PaymentRecord>`. What `payments.admin.intents` returns: the list is `items`. |
 | `product.find` | Use `products.search`. A different body (type ProductSearchRequest). Returns a list and pages with `limit` + `cursor`. |
 | `product.publicFind` | Use `products.get` when you know the id, `products.search` to search. The server retired this route some time ago. |
 | `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductSearchMeta; }`. What `products.search` returns: the list is `items`. |
-| `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.publicList` returns: the list is `items`. |
-| `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.search` returns: the list is `items`. |
+| `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.list` returns: the list is `items`. |
+| `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.admin.search` returns: the list is `items`. |
 | `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine({ collectionId }, onMessage)`. |
 | `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(name, { collectionId, appId })` or `realtime.onChange({ collectionId, where }, onChange)`. |
 | `RealtimeTokenRequest` | Went with `realtime.getPublicToken`. |
-| `RecordTypesResponse` | Use `ListResult<RecordTypeInfo>`. What `integrations.listRecordTypes` returns: the list is `items`. |
-| `ReverseTagLookupResponse` | Use `ListResult<Tag>`. What `tags.byRef` returns: the list is `items`. |
-| `RunItemList` | Use `ListResult<FlowRunItem>`. What `integrations.listRunItems` returns: the list is `items`. |
-| `RunList` | Use `ListResult<FlowRun>`. What `integrations.listRuns` and `integrations.listEntityRuns` return: the list is `items`. |
-| `SecretList` | Use `ListResult<SecretMeta>`. What `secrets.listOwn` and `secrets.list` return: the list is `items`. |
-| `SegmentList` | Use `ListResult<SegmentRecord>`. What `segments.list` returns: the list is `items`. |
+| `RecordTypesResponse` | Use `ListResult<RecordTypeInfo>`. What `integrations.admin.listRecordTypes` returns: the list is `items`. |
+| `ReverseTagLookupResponse` | Use `ListResult<Tag>`. What `tags.admin.byRef` returns: the list is `items`. |
+| `RunItemList` | Use `ListResult<FlowRunItem>`. What `integrations.admin.listRunItems` returns: the list is `items`. |
+| `RunList` | Use `ListResult<FlowRun>`. What `integrations.admin.listRuns` and `integrations.admin.listEntityRuns` return: the list is `items`. |
+| `SecretList` | Use `ListResult<SecretMeta>`. What `secrets.admin.listOwn` and `secrets.admin.list` return: the list is `items`. |
+| `SegmentList` | Use `ListResult<SegmentRecord>`. What `segments.admin.list` returns: the list is `items`. |
 | `ShopPage` | Use `ListResult<T>`. `shop.myOrders` returns `ListResult<ShopBuyerOrder>`; `shop.admin.listPrices` returns `ListResult<ShopPrice>`; `shop.admin.listOrders` returns `ListResult<ShopAdminOrder>`. |
 | `site.ready` | Sites are server-rendered and nothing waits for the signal. Delete the call. |
-| `SkillsListResponse` | Use `ListResult<SkillDescriptor>`. What `ai.skills.list` returns: the list is `items`. |
-| `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `orders.listTimeline` returns: the list is `items`. |
-| `TranslationListResponse` | Use `ListResult<TranslationRecord>`. What `translations.list` returns: the list is `items`. |
+| `SkillsListResponse` | Use `ListResult<SkillDescriptor>`. What `ai.skills.admin.list` returns: the list is `items`. |
+| `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `orders.admin.listTimeline` returns: the list is `items`. |
+| `TranslationListResponse` | Use `ListResult<TranslationRecord>`. What `translations.admin.list` returns: the list is `items`. |
 | `VariantCreateRequest.id` | The server generates the variant id. Don't send one. |
-| `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSets.assignClaims`, or attach one to a thing with `tagCodes.attach`. |
+| `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSets.admin.assignClaims`, or attach one to a thing with `tagCodes.admin.attach`. |
 | `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteTagResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
-| `AddServiceAccountToCollectionInput` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
+| `AddServiceAccountToCollectionInput` | `serviceAccounts.admin.addTo(id, { collectionId, otherCollectionId, access })` names its fields directly. |
 | `ShopSort` | Use `OrderBy<'amount' \| 'createdAt' \| 'name'>`. `shop.products` sorts with the standard `orderBy` (see its `sort` option). |
 | `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
 | `LookupTagsQueryRequest` | Use `LookupTagsRequest`. `tagIds` is a list, not a comma-separated string. |
@@ -712,12 +713,586 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | SDK 3 alpha | SDK 3 | From | Note |
 |---|---|---|---|
 | `products.admin.query` | `products.admin.search` | 3.0.0-alpha.13 | The product search as the business. |
-| `orders.query` | `orders.search` | 3.0.0-alpha.13 | The order filters are a search; `query` is the standard query (below). |
-| `comms.queryRecipientsWithInteraction` | `comms.listRecipientsWithInteraction` | 3.0.0-alpha.13 | A filtered list. |
-| `comms.queryRecipientsWithoutInteraction` | `comms.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
-| `claimSets.tagQuery` | `claimSets.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |
+| `orders.query` | `orders.admin.search` | 3.0.0-alpha.13 | The order filters are a search; `query` is the standard query (below). |
+| `comms.queryRecipientsWithInteraction` | `comms.admin.listRecipientsWithInteraction` | 3.0.0-alpha.13 | A filtered list. |
+| `comms.queryRecipientsWithoutInteraction` | `comms.admin.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
+| `claimSets.tagQuery` | `claimSets.admin.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |
 | `ProductQueryMeta` | `ProductSearchMeta` | 3.0.0-alpha.13 |  |
-| `products.publicLookupClaim` | `products.publicGetByClaim` | 3.0.0-alpha.15 | It reads one thing by a code, like `getBySerial`. |
+| `products.publicLookupClaim` | `products.getByClaim` | 3.0.0-alpha.15 | It reads one thing by a code, like `getBySerial`. |
+| `collections.readiness` | `collections.admin.readiness` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.list` | `collections.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.checkHubAvailability` | `collections.admin.checkHubAvailability` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.claimHub` | `collections.admin.claimHub` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.registerDomain` | `collections.admin.registerDomain` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.getDomainStatus` | `collections.admin.getDomainStatus` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.releaseDomain` | `collections.admin.releaseDomain` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.updateSettings` | `collections.admin.updateSettings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.create` | `collections.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.update` | `collections.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.remove` | `collections.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.listSerials` | `collections.admin.listSerials` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.getBySerial` | `collections.admin.getBySerial` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.assignSN` | `collections.admin.assignSN` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.listUsers` | `collections.admin.listUsers` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `collections.setUserAccess` | `collections.admin.setUserAccess` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.list` | `facets.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.create` | `facets.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.get` | `facets.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.update` | `facets.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.remove` | `facets.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.listValues` | `facets.admin.listValues` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.createValue` | `facets.admin.createValue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.getValue` | `facets.admin.getValue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.updateValue` | `facets.admin.updateValue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.removeValue` | `facets.admin.removeValue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.counts` | `facets.admin.counts` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.namespaces` | `facets.admin.namespaces` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `facets.publicList` | `facets.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `facets.publicGet` | `facets.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `facets.publicListValues` | `facets.listValues` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `facets.publicGetValue` | `facets.getValue` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `facets.publicCounts` | `facets.counts` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `facets.publicNamespaces` | `facets.namespaces` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `products.create` | `products.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.update` | `products.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.remove` | `products.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.query` | `products.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.queryFields` | `products.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.clone` | `products.admin.clone` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.createClaimWindow` | `products.admin.createClaimWindow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.updateClaimWindow` | `products.admin.updateClaimWindow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.refresh` | `products.admin.refresh` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.listSerials` | `products.admin.listSerials` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.getBySerial` | `products.admin.getBySerial` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `products.publicGetByClaim` | `products.getByClaim` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `products.publicCreateClaim` | `products.createClaim` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `proofs.query` | `proofs.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.queryFields` | `proofs.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.create` | `proofs.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.update` | `proofs.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.remove` | `proofs.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.listByUser` | `proofs.admin.listByUser` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.listByProduct` | `proofs.admin.listByProduct` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.listForProduct` | `proofs.admin.listForProduct` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.listByBatch` | `proofs.admin.listByBatch` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `proofs.migrate` | `proofs.admin.migrate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `appConfiguration.setConfig` | `appConfiguration.admin.setConfig` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `appConfiguration.removeConfig` | `appConfiguration.admin.removeConfig` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `appConfiguration.setDataItem` | `appConfiguration.admin.setDataItem` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `appConfiguration.removeDataItem` | `appConfiguration.admin.removeDataItem` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.remove` | `assets.admin.removeScoped` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.replaceFile` | `assets.admin.replaceFile` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.ensureAssetUrl` | `assets.admin.ensureAssetUrl` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.bulkDelete` | `assets.admin.bulkDelete` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.publicUploadWithToken` | `assets.uploadWithToken` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `assets.management.getSettings` | `assets.management.admin.getSettings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.updateSettings` | `assets.management.admin.updateSettings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.submit` | `assets.management.admin.submit` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.decide` | `assets.management.admin.decide` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.setFields` | `assets.management.admin.setFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.setRights` | `assets.management.admin.setRights` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.withdraw` | `assets.management.admin.withdraw` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.reinstate` | `assets.management.admin.reinstate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `assets.management.history` | `assets.management.admin.history` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `auth.requestAdminJWT` | `auth.admin.requestAdminJWT` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `auth.getUserToken` | `auth.admin.getUserToken` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `forms.create` | `forms.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `forms.update` | `forms.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `forms.remove` | `forms.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.publicGet` | `authKit.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `authKit.get` | `authKit.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.list` | `authKit.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.create` | `authKit.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.update` | `authKit.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.setIdentity` | `authKit.admin.setIdentity` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.invite` | `authKit.admin.invite` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.schema` | `authKit.admin.schema` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.setup` | `authKit.admin.setup` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.settings` | `authKit.admin.settings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.redirectDomains` | `authKit.admin.redirectDomains` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.secretEntryLink` | `authKit.admin.secretEntryLink` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.setSecret` | `authKit.admin.setSecret` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.removeSecret` | `authKit.admin.removeSecret` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.previewEmail` | `authKit.admin.previewEmail` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `authKit.remove` | `authKit.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.list` | `claimSets.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.get` | `claimSets.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.create` | `claimSets.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.update` | `claimSets.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.remove` | `claimSets.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.listTags` | `claimSets.admin.listTags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.listAssignedTags` | `claimSets.admin.listAssignedTags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.createTag` | `claimSets.admin.createTag` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.importTags` | `claimSets.admin.importTags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.getReport` | `claimSets.admin.getReport` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.getTagSummary` | `claimSets.admin.getTagSummary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.getTagSummaryForProduct` | `claimSets.admin.getTagSummaryForProduct` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.assignClaims` | `claimSets.admin.assignClaims` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.updateClaimData` | `claimSets.admin.updateClaimData` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.list` | `claimSets.ranges.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.create` | `claimSets.ranges.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.get` | `claimSets.ranges.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.update` | `claimSets.ranges.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.resume` | `claimSets.ranges.admin.resume` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.close` | `claimSets.ranges.admin.close` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.addMember` | `claimSets.ranges.admin.addMember` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.removeMember` | `claimSets.ranges.admin.removeMember` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.tags` | `claimSets.ranges.admin.tags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.next` | `claimSets.ranges.admin.next` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.recordTag` | `claimSets.ranges.admin.recordTag` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.exportFile` | `claimSets.ranges.admin.exportFile` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.instructions` | `claimSets.ranges.admin.instructions` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.importUids` | `claimSets.ranges.admin.importUids` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `claimSets.ranges.assign` | `claimSets.ranges.admin.assign` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.list` | `partners.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.get` | `partners.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.claimSets` | `partners.admin.claimSets` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.getClaimSet` | `partners.admin.getClaimSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.createClaimSet` | `partners.admin.createClaimSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.resolveTags` | `partners.admin.resolveTags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `partners.tagAttempts` | `partners.admin.tagAttempts` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tagCodes.resolve` | `tagCodes.admin.resolve` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tagCodes.attach` | `tagCodes.admin.attach` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tagCodes.detach` | `tagCodes.admin.detach` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `places.move` | `places.admin.move` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `errors.report` | `errors.admin.report` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `crates.list` | `crates.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `crates.get` | `crates.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `crates.create` | `crates.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `crates.update` | `crates.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `crates.remove` | `crates.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.get` | `batches.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.list` | `batches.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.create` | `batches.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.update` | `batches.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.remove` | `batches.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.publicGet` | `batches.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `batches.listSerials` | `batches.admin.listSerials` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.getBySerial` | `batches.admin.getBySerial` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.searchInCollection` | `batches.admin.searchInCollection` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.resolve` | `batches.admin.resolve` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `batches.listTags` | `batches.admin.listTags` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.get` | `variants.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.list` | `variants.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.create` | `variants.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.update` | `variants.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.remove` | `variants.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.publicGet` | `variants.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `variants.listSerials` | `variants.admin.listSerials` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `variants.getBySerial` | `variants.admin.getBySerial` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.chat.responses.create` | `ai.chat.responses.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.chat.completions.create` | `ai.chat.completions.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.models.list` | `ai.models.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.models.get` | `ai.models.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.stats` | `ai.sessions.admin.stats` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.create` | `ai.sessions.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.list` | `ai.sessions.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.get` | `ai.sessions.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.append` | `ai.sessions.admin.append` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.sessions.remove` | `ai.sessions.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.rateLimit.reset` | `ai.rateLimit.admin.reset` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.podcast.generate` | `ai.podcast.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.podcast.getStatus` | `ai.podcast.admin.getStatus` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.tts.generate` | `ai.tts.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.agent.run` | `ai.agent.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.agent.listTools` | `ai.agent.admin.listTools` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.tools.run` | `ai.tools.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.skills.list` | `ai.skills.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.skills.run` | `ai.skills.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.catalog` | `ai.admin.catalog` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.generateImage` | `ai.admin.generateImage` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.searchPhotos` | `ai.admin.searchPhotos` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.uploadFile` | `ai.admin.uploadFile` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.createCache` | `ai.admin.createCache` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.getSettings` | `comms.admin.getSettings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.updateSettings` | `comms.admin.updateSettings` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.listByUser` | `comms.admin.listByUser` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.listRecipientIds` | `comms.admin.listRecipientIds` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.listRecipientsWithoutInteraction` | `comms.admin.listRecipientsWithoutInteraction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.listRecipientsWithInteraction` | `comms.admin.listRecipientsWithInteraction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.sendTransactional` | `comms.admin.sendTransactional` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.logCommunicationEvent` | `comms.admin.logCommunicationEvent` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `comms.logBulkCommunicationEvents` | `comms.admin.logBulkCommunicationEvents` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.query` | `contacts.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.queryFields` | `contacts.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.create` | `contacts.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.list` | `contacts.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.search` | `contacts.admin.search` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.get` | `contacts.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.update` | `contacts.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.remove` | `contacts.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.resolve` | `contacts.admin.resolve` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.upsert` | `contacts.admin.upsert` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.publicUpsert` | `contacts.upsert` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `contacts.publicGetMine` | `contacts.getMine` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `contacts.publicUpdateMine` | `contacts.updateMine` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `contacts.publicGetSchema` | `contacts.getSchema` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `contacts.erase` | `contacts.admin.erase` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.listDuplicates` | `contacts.admin.listDuplicates` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.merge` | `contacts.admin.merge` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.linkLogin` | `contacts.admin.linkLogin` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `contacts.getUser` | `contacts.admin.getUser` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.create` | `broadcasts.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.list` | `broadcasts.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.get` | `broadcasts.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.update` | `broadcasts.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.remove` | `broadcasts.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.recipients` | `broadcasts.admin.recipients` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.preview` | `broadcasts.admin.preview` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.send` | `broadcasts.admin.send` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.sendTest` | `broadcasts.admin.sendTest` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.sendManual` | `broadcasts.admin.sendManual` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.append` | `broadcasts.admin.append` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `broadcasts.appendBulk` | `broadcasts.admin.appendBulk` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `jobs.list` | `jobs.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `jobs.get` | `jobs.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `jobs.enqueue` | `jobs.admin.enqueue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `jobs.status` | `jobs.admin.status` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.create` | `segments.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.list` | `segments.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.get` | `segments.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.update` | `segments.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.remove` | `segments.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.calculate` | `segments.admin.calculate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `segments.recipients` | `segments.admin.recipients` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.list` | `userGroups.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.get` | `userGroups.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.create` | `userGroups.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.update` | `userGroups.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.remove` | `userGroups.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.members` | `userGroups.admin.members` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.addMember` | `userGroups.admin.addMember` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.removeMember` | `userGroups.admin.removeMember` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.history` | `userGroups.admin.history` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `userGroups.ofUser` | `userGroups.admin.ofUser` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.list` | `badges.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.get` | `badges.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.issue` | `badges.admin.issue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.revoke` | `badges.admin.revoke` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.operatives.create` | `badges.operatives.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.operatives.disable` | `badges.operatives.admin.disable` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `badges.operatives.enable` | `badges.operatives.admin.enable` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `conversations.query` | `conversations.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `conversations.queryFields` | `conversations.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `devices.list` | `devices.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `devices.get` | `devices.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `devices.create` | `devices.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `devices.renewCode` | `devices.admin.renewCode` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `devices.unpair` | `devices.admin.unpair` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.list` | `shortLinks.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.get` | `shortLinks.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.create` | `shortLinks.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.update` | `shortLinks.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.remove` | `shortLinks.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.checkCode` | `shortLinks.admin.checkCode` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.opens` | `shortLinks.admin.opens` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.opensAll` | `shortLinks.admin.opensAll` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `shortLinks.domains` | `shortLinks.admin.domains` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `conditions.create` | `conditions.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `conditions.update` | `conditions.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `conditions.remove` | `conditions.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.status` | `walletPasses.admin.status` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.list` | `walletPasses.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.get` | `walletPasses.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.byCode` | `walletPasses.admin.byCode` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.issue` | `walletPasses.admin.issue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.update` | `walletPasses.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.voidPass` | `walletPasses.admin.voidPass` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.messageAll` | `walletPasses.admin.messageAll` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `walletPasses.message` | `walletPasses.admin.message` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.list` | `files.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.create` | `files.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.fetch` | `files.admin.fetch` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.get` | `files.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.read` | `files.admin.read` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.link` | `files.admin.link` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.extract` | `files.admin.extract` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.keep` | `files.admin.keep` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `files.remove` | `files.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.listSets` | `knowledge.admin.listSets` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.upsertSet` | `knowledge.admin.upsertSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.getSet` | `knowledge.admin.getSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.updateSet` | `knowledge.admin.updateSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.removeSet` | `knowledge.admin.removeSet` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.listSources` | `knowledge.admin.listSources` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.addSource` | `knowledge.admin.addSource` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.updateSource` | `knowledge.admin.updateSource` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.removeSource` | `knowledge.admin.removeSource` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.reindex` | `knowledge.admin.reindex` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.upsertDocuments` | `knowledge.admin.upsertDocuments` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.removeDocuments` | `knowledge.admin.removeDocuments` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.search` | `knowledge.admin.search` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `knowledge.publicSearch` | `knowledge.search` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `operations.admin` | `operations.admin.admin` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `operations.describe` | `operations.admin.describe` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeys.create` | `journeys.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeys.list` | `journeys.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeys.get` | `journeys.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeys.update` | `journeys.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeys.remove` | `journeys.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeysAnalytics.stats` | `journeysAnalytics.admin.stats` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeysAnalytics.recipients` | `journeysAnalytics.admin.recipients` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `journeysAnalytics.funnelReport` | `journeysAnalytics.admin.funnelReport` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.list` | `templates.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.get` | `templates.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.create` | `templates.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.update` | `templates.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.remove` | `templates.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.uploadAsset` | `templates.admin.uploadAsset` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.publicGet` | `templates.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `templates.render` | `templates.admin.render` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `templates.renderSource` | `templates.admin.renderSource` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.listEvents` | `interactions.admin.listEvents` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.countsByOutcome` | `interactions.admin.countsByOutcome` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.aggregate` | `interactions.admin.aggregate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.aggregateByOutcome` | `interactions.admin.aggregateByOutcome` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.appendEvent` | `interactions.admin.appendEvent` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.updateEvent` | `interactions.admin.updateEvent` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.create` | `interactions.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.list` | `interactions.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.ensureType` | `interactions.admin.ensureType` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.get` | `interactions.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.update` | `interactions.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.remove` | `interactions.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `interactions.publicCountsByOutcome` | `interactions.countsByOutcome` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `interactions.publicMyInteractions` | `interactions.myInteractions` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `interactions.publicList` | `interactions.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `interactions.publicGet` | `interactions.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `locations.createGlobal` | `locations.admin.createGlobal` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `locations.create` | `locations.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `locations.search` | `locations.admin.search` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `locations.publicGet` | `locations.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `adminCards.list` | `adminCards.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `adminCards.refresh` | `adminCards.admin.refresh` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `adminCards.setLayout` | `adminCards.admin.setLayout` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `address.get` | `address.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `address.checkName` | `address.admin.checkName` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `address.setName` | `address.admin.setName` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `address.setFront` | `address.admin.setFront` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `address.setPage` | `address.admin.setPage` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.create` | `tags.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.createBatch` | `tags.admin.createBatch` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.get` | `tags.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.update` | `tags.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.remove` | `tags.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.list` | `tags.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.byRef` | `tags.admin.byRef` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `tags.publicGetByCollection` | `tags.getByCollection` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `tags.publicByRef` | `tags.byRef` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `tags.publicByRefPost` | `tags.byRefPost` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `orders.create` | `orders.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.get` | `orders.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.update` | `orders.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.remove` | `orders.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.list` | `orders.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.listItems` | `orders.admin.listItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.addItems` | `orders.admin.addItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.lineDone` | `orders.admin.lineDone` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.removeItems` | `orders.admin.removeItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.search` | `orders.admin.search` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.query` | `orders.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.queryFields` | `orders.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.reports` | `orders.admin.reports` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.getAnalytics` | `orders.admin.getAnalytics` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.listTimeline` | `orders.admin.listTimeline` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.listLocationHistory` | `orders.admin.listLocationHistory` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.getBulkAnalytics` | `orders.admin.getBulkAnalytics` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.getCollectionSummary` | `orders.admin.getCollectionSummary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.items.query` | `orders.items.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `orders.items.queryFields` | `orders.items.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.options.setList` | `app.options.admin.setList` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.query` | `app.cases.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.queryFields` | `app.cases.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.remove` | `app.cases.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.aggregate` | `app.cases.admin.aggregate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.summary` | `app.cases.admin.summary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.appendHistory` | `app.cases.admin.appendHistory` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.cases.related` | `app.cases.admin.related` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.threads.query` | `app.threads.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.threads.queryFields` | `app.threads.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.threads.remove` | `app.threads.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.threads.aggregate` | `app.threads.admin.aggregate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.query` | `app.records.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.queryFields` | `app.records.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.remove` | `app.records.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.aggregate` | `app.records.admin.aggregate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.restore` | `app.records.admin.restore` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.upsert` | `app.records.admin.upsert` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.bulkUpsert` | `app.records.admin.bulkUpsert` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.bulkDelete` | `app.records.admin.bulkDelete` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `app.records.previewRule` | `app.records.admin.previewRule` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.query` | `bookings.admin.query` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.queryFields` | `bookings.admin.queryFields` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.list` | `bookings.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.update` | `bookings.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.refund` | `bookings.admin.refund` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.extendHold` | `bookings.admin.extendHold` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.complete` | `bookings.admin.complete` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.noShow` | `bookings.admin.noShow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.message` | `bookings.admin.message` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.slots.create` | `bookings.slots.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.slots.createMany` | `bookings.slots.admin.createMany` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.slots.update` | `bookings.slots.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.slots.cancel` | `bookings.slots.admin.cancel` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.slots.remove` | `bookings.slots.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.blocks.create` | `bookings.blocks.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.blocks.list` | `bookings.blocks.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `bookings.blocks.remove` | `bookings.blocks.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.create` | `attestations.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.createBatch` | `attestations.admin.createBatch` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.list` | `attestations.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.summary` | `attestations.admin.summary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.latest` | `attestations.admin.latest` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.verify` | `attestations.admin.verify` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.treeSummary` | `attestations.admin.treeSummary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.treeLatest` | `attestations.admin.treeLatest` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `attestations.publicList` | `attestations.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicCreate` | `attestations.create` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicSummary` | `attestations.summary` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicLatest` | `attestations.latest` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicTreeSummary` | `attestations.treeSummary` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicTreeLatest` | `attestations.treeLatest` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicContainerList` | `attestations.containerList` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicContainerSummary` | `attestations.containerSummary` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicContainerLatest` | `attestations.containerLatest` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicContainerTreeSummary` | `attestations.containerTreeSummary` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `attestations.publicContainerTreeLatest` | `attestations.containerTreeLatest` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `containers.create` | `containers.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.list` | `containers.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.listForItem` | `containers.admin.listForItem` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.get` | `containers.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.update` | `containers.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.remove` | `containers.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.listItems` | `containers.admin.listItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.addItems` | `containers.admin.addItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.removeItems` | `containers.admin.removeItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `containers.publicList` | `containers.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `containers.publicGet` | `containers.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `containers.publicListItems` | `containers.listItems` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `lots.create` | `lots.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.list` | `lots.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.get` | `lots.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.getByNumber` | `lots.admin.getByNumber` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.update` | `lots.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.remove` | `lots.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.archive` | `lots.admin.archive` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.restore` | `lots.admin.restore` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.resolve` | `lots.admin.resolve` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.listProducts` | `lots.admin.listProducts` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `lots.publicList` | `lots.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `lots.publicGet` | `lots.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `lots.publicGetByNumber` | `lots.getByNumber` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `lots.publicListProducts` | `lots.listProducts` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.list` | `loyalty.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.get` | `loyalty.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.create` | `loyalty.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.update` | `loyalty.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.remove` | `loyalty.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.listEarningRules` | `loyalty.admin.listEarningRules` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.getEarningRule` | `loyalty.admin.getEarningRule` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.createEarningRule` | `loyalty.admin.createEarningRule` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.updateEarningRule` | `loyalty.admin.updateEarningRule` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.removeEarningRule` | `loyalty.admin.removeEarningRule` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.listMembers` | `loyalty.admin.listMembers` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.getMember` | `loyalty.admin.getMember` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.recordTransaction` | `loyalty.admin.recordTransaction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.listMemberHistory` | `loyalty.admin.listMemberHistory` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `loyalty.publicList` | `loyalty.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.publicGet` | `loyalty.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.publicListEarningRules` | `loyalty.listEarningRules` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.publicListMine` | `loyalty.listMine` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.publicGetMine` | `loyalty.getMine` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `loyalty.publicListMineHistory` | `loyalty.listMineHistory` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `translations.list` | `translations.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.get` | `translations.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.update` | `translations.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.summary` | `translations.admin.summary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.places` | `translations.admin.places` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.reset` | `translations.admin.reset` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.rules` | `translations.admin.rules` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `translations.setRules` | `translations.admin.setRules` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listFlows` | `integrations.admin.listFlows` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listRecordTypes` | `integrations.admin.listRecordTypes` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.createFlow` | `integrations.admin.createFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getFlow` | `integrations.admin.getFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.updateFlow` | `integrations.admin.updateFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.removeFlow` | `integrations.admin.removeFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.runFlow` | `integrations.admin.runFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listRuns` | `integrations.admin.listRuns` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getRun` | `integrations.admin.getRun` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listRunItems` | `integrations.admin.listRunItems` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listEntityRuns` | `integrations.admin.listEntityRuns` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getLogging` | `integrations.admin.getLogging` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.setLogging` | `integrations.admin.setLogging` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listFailed` | `integrations.admin.listFailed` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.retryFailed` | `integrations.admin.retryFailed` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getHealth` | `integrations.admin.getHealth` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getFlowHealth` | `integrations.admin.getFlowHealth` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getProductLineage` | `integrations.admin.getProductLineage` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.resumeFlow` | `integrations.admin.resumeFlow` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.cancelLogging` | `integrations.admin.cancelLogging` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listConnectors` | `integrations.admin.listConnectors` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.setConnectorInstallation` | `integrations.admin.setConnectorInstallation` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.startConnectorConnect` | `integrations.admin.startConnectorConnect` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.completeConnectorConnect` | `integrations.admin.completeConnectorConnect` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.disconnectConnector` | `integrations.admin.disconnectConnector` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.setConnectorOAuthApp` | `integrations.admin.setConnectorOAuthApp` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.removeConnectorOAuthApp` | `integrations.admin.removeConnectorOAuthApp` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.listLibrary` | `integrations.admin.listLibrary` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.addLibraryConnector` | `integrations.admin.addLibraryConnector` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.removeLibraryConnector` | `integrations.admin.removeLibraryConnector` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getConnector` | `integrations.admin.getConnector` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.getConnectorActionOptions` | `integrations.admin.getConnectorActionOptions` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.setConnectorAgentActions` | `integrations.admin.setConnectorAgentActions` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.runConnectorStep` | `integrations.admin.runConnectorStep` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `integrations.runConnectorAction` | `integrations.admin.runConnectorAction` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.setValue` | `secrets.admin.setValue` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.listOwn` | `secrets.admin.listOwn` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.removeOwn` | `secrets.admin.removeOwn` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.list` | `secrets.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.create` | `secrets.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.get` | `secrets.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.rotate` | `secrets.admin.rotate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `secrets.remove` | `secrets.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.list` | `serviceAccounts.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.create` | `serviceAccounts.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.update` | `serviceAccounts.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.newKey` | `serviceAccounts.admin.newKey` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.addTo` | `serviceAccounts.admin.addTo` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.removeFrom` | `serviceAccounts.admin.removeFrom` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `serviceAccounts.remove` | `serviceAccounts.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `signInHistory.listForContact` | `signInHistory.admin.listForContact` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `signInHistory.listStaff` | `signInHistory.admin.listStaff` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `signInHistory.listForUser` | `signInHistory.admin.listForUser` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.groups` | `dpp.admin.groups` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.register` | `dpp.admin.register` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.list` | `dpp.registry.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.get` | `dpp.registry.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.makeKey` | `dpp.registry.admin.makeKey` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.set` | `dpp.registry.admin.set` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.enrolPractice` | `dpp.registry.admin.enrolPractice` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.registry.check` | `dpp.registry.admin.check` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.list` | `dpp.passports.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.get` | `dpp.passports.admin.get` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.create` | `dpp.passports.admin.create` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.update` | `dpp.passports.admin.update` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.upsert` | `dpp.passports.admin.upsert` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.upsertMany` | `dpp.passports.admin.upsertMany` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.versions` | `dpp.passports.admin.versions` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.withdraw` | `dpp.passports.admin.withdraw` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.passports.restore` | `dpp.passports.admin.restore` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.tasks.list` | `dpp.tasks.admin.list` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `dpp.tasks.refresh` | `dpp.tasks.admin.refresh` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `research.fetch` | `research.admin.fetch` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.public.sessions.create` | `ai.sessions.create` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.sessions.list` | `ai.sessions.list` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.sessions.get` | `ai.sessions.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.sessions.append` | `ai.sessions.append` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.sessions.remove` | `ai.sessions.remove` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.agentRun` | `ai.agent.run` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.getSession` | `ai.getSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.clearSession` | `ai.clearSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.public.getRateLimit` | `ai.rateLimit.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `tags.resolveQuery` | `tags.resolve` (by hand) | 3.0.0-alpha.13 | The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 
 <!-- upgrade-table:names:end -->
@@ -839,10 +1414,10 @@ public type. `ProductResponse`, `CollectionResponse`, `ProofResponse`, `AssetRes
 | `assets.uploadFromUrl({ …, admin: true })` | `assets.admin.uploadFromUrl` |
 | `assets.createResumableUpload({ …, admin: true })` | `assets.admin.createResumableUpload` |
 | `app.options.list({ …, admin: true })` | `app.options.admin.list` |
-| `appConfiguration.setConfig({ …, admin: true })` | `appConfiguration.setConfig({ … })` (always the business) |
-| `appConfiguration.removeConfig({ …, admin: true })` | `appConfiguration.removeConfig({ … })` (always the business) |
-| `appConfiguration.setDataItem({ …, admin: true })` | `appConfiguration.setDataItem({ … })` (always the business) |
-| `appConfiguration.removeDataItem({ …, admin: true })` | `appConfiguration.removeDataItem({ … })` (always the business) |
+| `appConfiguration.admin.setConfig({ …, admin: true })` | `appConfiguration.admin.setConfig({ … })` (always the business) |
+| `appConfiguration.admin.removeConfig({ …, admin: true })` | `appConfiguration.admin.removeConfig({ … })` (always the business) |
+| `appConfiguration.admin.setDataItem({ …, admin: true })` | `appConfiguration.admin.setDataItem({ … })` (always the business) |
+| `appConfiguration.admin.removeDataItem({ …, admin: true })` | `appConfiguration.admin.removeDataItem({ … })` (always the business) |
 <!-- upgrade-table:admin:end -->
 
 ## Arguments: the thing's own id, then one named object
@@ -877,62 +1452,62 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 |---|---|
 | `products.get(collectionId, productId)` | `products.get(productId, { collectionId })` |
 | `products.list(collectionId, options)` | `products.list({ collectionId, … })` |
-| `products.create(collectionId, data)` | `products.create({ collectionId, … })` |
-| `products.update(collectionId, productId, data)` | `products.update(productId, { collectionId, … })` |
-| `products.remove(collectionId, productId)` | `products.remove(productId, { collectionId })` |
+| `products.admin.create(collectionId, data)` | `products.admin.create({ collectionId, … })` |
+| `products.admin.update(collectionId, productId, data)` | `products.admin.update(productId, { collectionId, … })` |
+| `products.admin.remove(collectionId, productId)` | `products.admin.remove(productId, { collectionId })` |
 | `products.search(collectionId, body)` | `products.search({ collectionId, … })` |
-| `products.query(collectionId, body)` | `products.query({ collectionId, … })` |
-| `products.queryFields(collectionId)` | `products.queryFields({ collectionId })` |
-| `products.clone(collectionId, productId, body)` | `products.clone(productId, { collectionId, data })` |
+| `products.admin.query(collectionId, body)` | `products.admin.query({ collectionId, … })` |
+| `products.admin.queryFields(collectionId)` | `products.admin.queryFields({ collectionId })` |
+| `products.admin.clone(collectionId, productId, body)` | `products.admin.clone(productId, { collectionId, data })` |
 | `products.listAssets(collectionId, productId, options)` | `products.listAssets({ collectionId, productId, … })` |
-| `products.createClaimWindow(collectionId, productId, body)` | `products.createClaimWindow({ collectionId, productId, data })` |
-| `products.updateClaimWindow(collectionId, productId, claimId, body)` | `products.updateClaimWindow(claimId, { collectionId, productId, data })` |
-| `products.refresh(collectionId, productId)` | `products.refresh(productId, { collectionId })` |
-| `products.listSerials(collectionId, productId, startIndex, count)` | `products.listSerials({ collectionId, productId, startIndex, count })` |
-| `products.getBySerial(collectionId, productId, codeId)` | `products.getBySerial(codeId, { collectionId, productId })` |
-| `products.publicGetByClaim(collectionId, productId, claimId)` | `products.publicGetByClaim(claimId, { collectionId, productId })` |
-| `products.publicCreateClaim(collectionId, productId, body)` | `products.publicCreateClaim({ collectionId, productId, … })` |
+| `products.admin.createClaimWindow(collectionId, productId, body)` | `products.admin.createClaimWindow({ collectionId, productId, data })` |
+| `products.admin.updateClaimWindow(collectionId, productId, claimId, body)` | `products.admin.updateClaimWindow(claimId, { collectionId, productId, data })` |
+| `products.admin.refresh(collectionId, productId)` | `products.admin.refresh(productId, { collectionId })` |
+| `products.admin.listSerials(collectionId, productId, startIndex, count)` | `products.admin.listSerials({ collectionId, productId, startIndex, count })` |
+| `products.admin.getBySerial(collectionId, productId, codeId)` | `products.admin.getBySerial(codeId, { collectionId, productId })` |
+| `products.getByClaim(collectionId, productId, claimId)` | `products.getByClaim(claimId, { collectionId, productId })` |
+| `products.createClaim(collectionId, productId, body)` | `products.createClaim({ collectionId, productId, … })` |
 | `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
 | `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
 | `products.admin.search(collectionId, body)` | `products.admin.search({ collectionId, … })` |
 | `products.admin.listAssets(collectionId, productId, options)` | `products.admin.listAssets({ collectionId, productId, … })` |
 | `app.records.create(collectionId, appId, input)` | `app.records.create({ collectionId, appId, … })` |
-| `app.records.query(collectionId, appId, body)` | `app.records.query({ collectionId, appId, … })` |
-| `app.records.queryFields(collectionId, appId)` | `app.records.queryFields({ collectionId, appId })` |
+| `app.records.admin.query(collectionId, appId, body)` | `app.records.admin.query({ collectionId, appId, … })` |
+| `app.records.admin.queryFields(collectionId, appId)` | `app.records.admin.queryFields({ collectionId, appId })` |
 | `app.records.list(collectionId, appId, params)` | `app.records.list({ collectionId, appId, … })` |
 | `app.records.get(collectionId, appId, recordId)` | `app.records.get(recordId, { collectionId, appId })` |
 | `app.records.update(collectionId, appId, recordId, input)` | `app.records.update(recordId, { collectionId, appId, … })` |
 | `app.records.updateWithToken(collectionId, appId, recordId, data, editToken)` | `app.records.updateWithToken(recordId, { collectionId, appId, data, editToken })` |
-| `app.records.remove(collectionId, appId, recordId)` | `app.records.remove(recordId, { collectionId, appId })` |
-| `app.records.aggregate(collectionId, appId, request)` | `app.records.aggregate({ collectionId, appId, … })` |
-| `app.records.restore(collectionId, appId, recordId)` | `app.records.restore(recordId, { collectionId, appId })` |
-| `app.records.upsert(collectionId, appId, input)` | `app.records.upsert({ collectionId, appId, … })` |
+| `app.records.admin.remove(collectionId, appId, recordId)` | `app.records.admin.remove(recordId, { collectionId, appId })` |
+| `app.records.admin.aggregate(collectionId, appId, request)` | `app.records.admin.aggregate({ collectionId, appId, … })` |
+| `app.records.admin.restore(collectionId, appId, recordId)` | `app.records.admin.restore(recordId, { collectionId, appId })` |
+| `app.records.admin.upsert(collectionId, appId, input)` | `app.records.admin.upsert({ collectionId, appId, … })` |
 | `app.records.match(collectionId, appId, input)` | `app.records.match({ collectionId, appId, … })` |
-| `app.records.bulkUpsert(collectionId, appId, records)` | `app.records.bulkUpsert({ collectionId, appId, records })` |
-| `app.records.bulkDelete(collectionId, appId, input)` | `app.records.bulkDelete({ collectionId, appId, … })` |
+| `app.records.admin.bulkUpsert(collectionId, appId, records)` | `app.records.admin.bulkUpsert({ collectionId, appId, records })` |
+| `app.records.admin.bulkDelete(collectionId, appId, input)` | `app.records.admin.bulkDelete({ collectionId, appId, … })` |
 | `app.records.resolveAll(collectionId, appId, input)` | `app.records.resolveAll({ collectionId, appId, … })` |
-| `app.records.previewRule(collectionId, appId, input)` | `app.records.previewRule({ collectionId, appId, … })` |
+| `app.records.admin.previewRule(collectionId, appId, input)` | `app.records.admin.previewRule({ collectionId, appId, … })` |
 | `app.records.admin.create(collectionId, appId, input)` | `app.records.admin.create({ collectionId, appId, … })` |
 | `app.records.admin.list(collectionId, appId, params)` | `app.records.admin.list({ collectionId, appId, … })` |
 | `app.records.admin.get(collectionId, appId, recordId)` | `app.records.admin.get(recordId, { collectionId, appId })` |
 | `app.records.admin.update(collectionId, appId, recordId, input)` | `app.records.admin.update(recordId, { collectionId, appId, … })` |
 | `app.records.admin.match(collectionId, appId, input)` | `app.records.admin.match({ collectionId, appId, … })` |
 | `app.records.admin.resolveAll(collectionId, appId, input)` | `app.records.admin.resolveAll({ collectionId, appId, … })` |
-| `proofs.query(collectionId, body)` | `proofs.query({ collectionId, … })` |
-| `proofs.queryFields(collectionId)` | `proofs.queryFields({ collectionId })` |
+| `proofs.admin.query(collectionId, body)` | `proofs.admin.query({ collectionId, … })` |
+| `proofs.admin.queryFields(collectionId)` | `proofs.admin.queryFields({ collectionId })` |
 | `proofs.get(collectionId, productId, proofId, include)` | `proofs.get(proofId, { collectionId, productId, include })` |
 | `proofs.list(collectionId, options)` | `proofs.list({ collectionId, … })` |
-| `proofs.create(collectionId, productId, request)` | `proofs.create({ collectionId, productId, … })` |
-| `proofs.update(collectionId, productId, proofId, values)` | `proofs.update(proofId, { collectionId, productId, … })` |
+| `proofs.admin.create(collectionId, productId, request)` | `proofs.admin.create({ collectionId, productId, … })` |
+| `proofs.admin.update(collectionId, productId, proofId, values)` | `proofs.admin.update(proofId, { collectionId, productId, … })` |
 | `proofs.updateValues(collectionId, productId, proofId, values)` | `proofs.updateValues(proofId, { collectionId, productId, values })` |
 | `proofs.claim(collectionId, productId, proofId, values)` | `proofs.claim(proofId, { collectionId, productId, … })` |
 | `proofs.claimProduct(collectionId, productId, values)` | `proofs.claimProduct({ collectionId, productId, … })` |
-| `proofs.remove(collectionId, productId, proofId)` | `proofs.remove(proofId, { collectionId, productId })` |
-| `proofs.listByUser(collectionId, userId, options)` | `proofs.listByUser({ collectionId, userId, … })` |
-| `proofs.listByProduct(collectionId, productId, options)` | `proofs.listByProduct({ collectionId, productId, … })` |
-| `proofs.listForProduct(collectionId, productId, query)` | `proofs.listForProduct({ collectionId, productId, … })` |
-| `proofs.listByBatch(collectionId, productId, batchId, options)` | `proofs.listByBatch({ collectionId, productId, batchId, … })` |
-| `proofs.migrate(collectionId, productId, proofId, data)` | `proofs.migrate(proofId, { collectionId, productId, … })` |
+| `proofs.admin.remove(collectionId, productId, proofId)` | `proofs.admin.remove(proofId, { collectionId, productId })` |
+| `proofs.admin.listByUser(collectionId, userId, options)` | `proofs.admin.listByUser({ collectionId, userId, … })` |
+| `proofs.admin.listByProduct(collectionId, productId, options)` | `proofs.admin.listByProduct({ collectionId, productId, … })` |
+| `proofs.admin.listForProduct(collectionId, productId, query)` | `proofs.admin.listForProduct({ collectionId, productId, … })` |
+| `proofs.admin.listByBatch(collectionId, productId, batchId, options)` | `proofs.admin.listByBatch({ collectionId, productId, batchId, … })` |
+| `proofs.admin.migrate(collectionId, productId, proofId, data)` | `proofs.admin.migrate(proofId, { collectionId, productId, … })` |
 | `proofs.createGrant(collectionId, productId, proofId, options)` | `proofs.createGrant({ collectionId, productId, proofId, … })` |
 | `proofs.listGrants(collectionId, productId, proofId, options)` | `proofs.listGrants({ collectionId, productId, proofId, … })` |
 | `proofs.revokeGrant(collectionId, productId, proofId, grantId)` | `proofs.revokeGrant(grantId, { collectionId, productId, proofId })` |
@@ -942,18 +1517,18 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `proofs.cancelTransfer(collectionId, productId, proofId, options)` | `proofs.cancelTransfer(proofId, { collectionId, productId, … })` |
 | `proofs.getTransfer(collectionId, productId, proofId)` | `proofs.getTransfer(proofId, { collectionId, productId })` |
 | `proofs.admin.get(collectionId, productId, proofId, include)` | `proofs.admin.get(proofId, { collectionId, productId, include })` |
-| `collections.checkHubAvailability(collectionId, name)` | `collections.checkHubAvailability(collectionId, { name })` |
-| `collections.claimHub(collectionId, hubName)` | `collections.claimHub(collectionId, { hubName })` |
-| `collections.registerDomain(collectionId, domain, target)` | `collections.registerDomain(collectionId, { domain, target })` |
-| `collections.getDomainStatus(collectionId, target)` | `collections.getDomainStatus(collectionId, { target })` |
-| `collections.releaseDomain(collectionId, domain)` | `collections.releaseDomain(collectionId, { domain })` |
+| `collections.admin.checkHubAvailability(collectionId, name)` | `collections.admin.checkHubAvailability(collectionId, { name })` |
+| `collections.admin.claimHub(collectionId, hubName)` | `collections.admin.claimHub(collectionId, { hubName })` |
+| `collections.admin.registerDomain(collectionId, domain, target)` | `collections.admin.registerDomain(collectionId, { domain, target })` |
+| `collections.admin.getDomainStatus(collectionId, target)` | `collections.admin.getDomainStatus(collectionId, { target })` |
+| `collections.admin.releaseDomain(collectionId, domain)` | `collections.admin.releaseDomain(collectionId, { domain })` |
 | `collections.getSettings(collectionId, settingGroup)` | `collections.getSettings(collectionId, { settingGroup })` |
-| `collections.updateSettings(collectionId, settingGroup, settings)` | `collections.updateSettings(collectionId, { settingGroup, settings })` |
-| `collections.listSerials(collectionId, startIndex, count)` | `collections.listSerials({ collectionId, startIndex, count })` |
-| `collections.getBySerial(collectionId, codeId)` | `collections.getBySerial(codeId, { collectionId })` |
-| `collections.assignSN(collectionId, codeId, value)` | `collections.assignSN(codeId, { collectionId, value })` |
-| `collections.listUsers(collectionId, options)` | `collections.listUsers({ collectionId, … })` |
-| `collections.setUserAccess(collectionId, userId, access)` | `collections.setUserAccess(userId, { collectionId, access })` |
+| `collections.admin.updateSettings(collectionId, settingGroup, settings)` | `collections.admin.updateSettings(collectionId, { settingGroup, settings })` |
+| `collections.admin.listSerials(collectionId, startIndex, count)` | `collections.admin.listSerials({ collectionId, startIndex, count })` |
+| `collections.admin.getBySerial(collectionId, codeId)` | `collections.admin.getBySerial(codeId, { collectionId })` |
+| `collections.admin.assignSN(collectionId, codeId, value)` | `collections.admin.assignSN(codeId, { collectionId, value })` |
+| `collections.admin.listUsers(collectionId, options)` | `collections.admin.listUsers({ collectionId, … })` |
+| `collections.admin.setUserAccess(collectionId, userId, access)` | `collections.admin.setUserAccess(userId, { collectionId, access })` |
 | `collections.admin.getSettings(collectionId, settingGroup)` | `collections.admin.getSettings(collectionId, { settingGroup })` |
 | `assets.getForCollection(collectionId, assetId)` | `assets.getForCollection(assetId, { collectionId })` |
 | `assets.listForCollection(collectionId, options)` | `assets.listForCollection({ collectionId, … })` |
@@ -961,7 +1536,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `assets.listForProduct(collectionId, productId, options)` | `assets.listForProduct({ collectionId, productId, … })` |
 | `assets.getForProof(collectionId, productId, proofId, assetId)` | `assets.getForProof(assetId, { collectionId, productId, proofId })` |
 | `assets.listForProof(collectionId, productId, proofId, appId, options)` | `assets.listForProof({ collectionId, productId, proofId, appId, … })` |
-| `assets.ensureAssetUrl(collectionId, assetId)` | `assets.ensureAssetUrl(assetId, { collectionId })` |
+| `assets.admin.ensureAssetUrl(collectionId, assetId)` | `assets.admin.ensureAssetUrl(assetId, { collectionId })` |
 | `assets.admin.get(collectionId, assetId)` | `assets.admin.get(assetId, { collectionId })` |
 | `assets.admin.restore(collectionId, assetId)` | `assets.admin.restore(assetId, { collectionId })` |
 | `assets.admin.link(collectionId, assetId, options)` | `assets.admin.link(assetId, { collectionId, purpose })` |
@@ -971,17 +1546,17 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `appConfiguration.isEnabled(collectionId, key, options)` | `appConfiguration.isEnabled(key, { collectionId, … })` |
 | `appConfiguration.isEnabledSync(collectionId, key)` | `appConfiguration.isEnabledSync(key, { collectionId })` |
 | `app.options.list(collectionId, appId, source, opts)` | `app.options.list({ collectionId, appId, source, … })` |
-| `app.options.setList(collectionId, appId, listId, values)` | `app.options.setList(listId, { collectionId, appId, values })` |
+| `app.options.admin.setList(collectionId, appId, listId, values)` | `app.options.admin.setList(listId, { collectionId, appId, values })` |
 | `app.options.admin.list(collectionId, appId, source, opts)` | `app.options.admin.list({ collectionId, appId, source, … })` |
 | `app.cases.create(collectionId, appId, input)` | `app.cases.create({ collectionId, appId, … })` |
 | `app.cases.list(collectionId, appId, params)` | `app.cases.list({ collectionId, appId, … })` |
 | `app.cases.get(collectionId, appId, caseId)` | `app.cases.get(caseId, { collectionId, appId })` |
 | `app.cases.update(collectionId, appId, caseId, input)` | `app.cases.update(caseId, { collectionId, appId, … })` |
-| `app.cases.remove(collectionId, appId, caseId)` | `app.cases.remove(caseId, { collectionId, appId })` |
-| `app.cases.aggregate(collectionId, appId, request)` | `app.cases.aggregate({ collectionId, appId, … })` |
-| `app.cases.summary(collectionId, appId, request)` | `app.cases.summary({ collectionId, appId, … })` |
-| `app.cases.appendHistory(collectionId, appId, caseId, input)` | `app.cases.appendHistory(caseId, { collectionId, appId, … })` |
-| `app.cases.related(collectionId, appId, caseId)` | `app.cases.related(caseId, { collectionId, appId })` |
+| `app.cases.admin.remove(collectionId, appId, caseId)` | `app.cases.admin.remove(caseId, { collectionId, appId })` |
+| `app.cases.admin.aggregate(collectionId, appId, request)` | `app.cases.admin.aggregate({ collectionId, appId, … })` |
+| `app.cases.admin.summary(collectionId, appId, request)` | `app.cases.admin.summary({ collectionId, appId, … })` |
+| `app.cases.admin.appendHistory(collectionId, appId, caseId, input)` | `app.cases.admin.appendHistory(caseId, { collectionId, appId, … })` |
+| `app.cases.admin.related(collectionId, appId, caseId)` | `app.cases.admin.related(caseId, { collectionId, appId })` |
 | `app.cases.admin.create(collectionId, appId, input)` | `app.cases.admin.create({ collectionId, appId, … })` |
 | `app.cases.admin.list(collectionId, appId, params)` | `app.cases.admin.list({ collectionId, appId, … })` |
 | `app.cases.admin.get(collectionId, appId, caseId)` | `app.cases.admin.get(caseId, { collectionId, appId })` |
@@ -990,95 +1565,95 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `app.threads.list(collectionId, appId, params)` | `app.threads.list({ collectionId, appId, … })` |
 | `app.threads.get(collectionId, appId, threadId)` | `app.threads.get(threadId, { collectionId, appId })` |
 | `app.threads.update(collectionId, appId, threadId, input)` | `app.threads.update(threadId, { collectionId, appId, … })` |
-| `app.threads.remove(collectionId, appId, threadId)` | `app.threads.remove(threadId, { collectionId, appId })` |
+| `app.threads.admin.remove(collectionId, appId, threadId)` | `app.threads.admin.remove(threadId, { collectionId, appId })` |
 | `app.threads.reply(collectionId, appId, threadId, input)` | `app.threads.reply(threadId, { collectionId, appId, … })` |
 | `app.threads.removeReply(collectionId, appId, threadId, replyId)` | `app.threads.removeReply(replyId, { collectionId, appId, threadId })` |
-| `app.threads.aggregate(collectionId, appId, request)` | `app.threads.aggregate({ collectionId, appId, … })` |
+| `app.threads.admin.aggregate(collectionId, appId, request)` | `app.threads.admin.aggregate({ collectionId, appId, … })` |
 | `app.threads.admin.create(collectionId, appId, input)` | `app.threads.admin.create({ collectionId, appId, … })` |
 | `app.threads.admin.list(collectionId, appId, params)` | `app.threads.admin.list({ collectionId, appId, … })` |
 | `app.threads.admin.get(collectionId, appId, threadId)` | `app.threads.admin.get(threadId, { collectionId, appId })` |
 | `app.threads.admin.update(collectionId, appId, threadId, input)` | `app.threads.admin.update(threadId, { collectionId, appId, … })` |
 | `app.threads.admin.reply(collectionId, appId, threadId, input)` | `app.threads.admin.reply(threadId, { collectionId, appId, … })` |
+| `facets.admin.list(collectionId, params)` | `facets.admin.list({ collectionId, … })` |
+| `facets.admin.create(collectionId, data)` | `facets.admin.create({ collectionId, … })` |
+| `facets.admin.get(collectionId, facetKey, params)` | `facets.admin.get(facetKey, { collectionId, … })` |
+| `facets.admin.update(collectionId, facetKey, data)` | `facets.admin.update(facetKey, { collectionId, … })` |
+| `facets.admin.remove(collectionId, facetKey)` | `facets.admin.remove(facetKey, { collectionId })` |
+| `facets.admin.listValues(collectionId, facetKey, params)` | `facets.admin.listValues({ collectionId, facetKey, … })` |
+| `facets.admin.createValue(collectionId, facetKey, data)` | `facets.admin.createValue({ collectionId, facetKey, … })` |
+| `facets.admin.getValue(collectionId, facetKey, valueKey, params)` | `facets.admin.getValue(valueKey, { collectionId, facetKey, … })` |
+| `facets.admin.updateValue(collectionId, facetKey, valueKey, data)` | `facets.admin.updateValue(valueKey, { collectionId, facetKey, … })` |
+| `facets.admin.removeValue(collectionId, facetKey, valueKey)` | `facets.admin.removeValue(valueKey, { collectionId, facetKey })` |
+| `facets.admin.counts(collectionId, body)` | `facets.admin.counts({ collectionId, … })` |
 | `facets.list(collectionId, params)` | `facets.list({ collectionId, … })` |
-| `facets.create(collectionId, data)` | `facets.create({ collectionId, … })` |
 | `facets.get(collectionId, facetKey, params)` | `facets.get(facetKey, { collectionId, … })` |
-| `facets.update(collectionId, facetKey, data)` | `facets.update(facetKey, { collectionId, … })` |
-| `facets.remove(collectionId, facetKey)` | `facets.remove(facetKey, { collectionId })` |
-| `facets.listValues(collectionId, facetKey, params)` | `facets.listValues({ collectionId, facetKey, … })` |
-| `facets.createValue(collectionId, facetKey, data)` | `facets.createValue({ collectionId, facetKey, … })` |
-| `facets.getValue(collectionId, facetKey, valueKey, params)` | `facets.getValue(valueKey, { collectionId, facetKey, … })` |
-| `facets.updateValue(collectionId, facetKey, valueKey, data)` | `facets.updateValue(valueKey, { collectionId, facetKey, … })` |
-| `facets.removeValue(collectionId, facetKey, valueKey)` | `facets.removeValue(valueKey, { collectionId, facetKey })` |
+| `facets.listValues(collectionId, facetKey, options)` | `facets.listValues({ collectionId, facetKey, … })` |
+| `facets.getValue(collectionId, facetKey, valueKey)` | `facets.getValue(valueKey, { collectionId, facetKey })` |
 | `facets.counts(collectionId, body)` | `facets.counts({ collectionId, … })` |
-| `facets.publicList(collectionId, params)` | `facets.publicList({ collectionId, … })` |
-| `facets.publicGet(collectionId, facetKey, params)` | `facets.publicGet(facetKey, { collectionId, … })` |
-| `facets.publicListValues(collectionId, facetKey, options)` | `facets.publicListValues({ collectionId, facetKey, … })` |
-| `facets.publicGetValue(collectionId, facetKey, valueKey)` | `facets.publicGetValue(valueKey, { collectionId, facetKey })` |
-| `facets.publicCounts(collectionId, body)` | `facets.publicCounts({ collectionId, … })` |
+| `batches.admin.get(collectionId, productId, batchId)` | `batches.admin.get(batchId, { collectionId, productId })` |
+| `batches.admin.list(collectionId, productId, options)` | `batches.admin.list({ collectionId, productId, … })` |
+| `batches.admin.create(collectionId, productId, data)` | `batches.admin.create({ collectionId, productId, … })` |
+| `batches.admin.update(collectionId, productId, batchId, data)` | `batches.admin.update(batchId, { collectionId, productId, … })` |
+| `batches.admin.remove(collectionId, productId, batchId)` | `batches.admin.remove(batchId, { collectionId, productId })` |
 | `batches.get(collectionId, productId, batchId)` | `batches.get(batchId, { collectionId, productId })` |
-| `batches.list(collectionId, productId, options)` | `batches.list({ collectionId, productId, … })` |
-| `batches.create(collectionId, productId, data)` | `batches.create({ collectionId, productId, … })` |
-| `batches.update(collectionId, productId, batchId, data)` | `batches.update(batchId, { collectionId, productId, … })` |
-| `batches.remove(collectionId, productId, batchId)` | `batches.remove(batchId, { collectionId, productId })` |
-| `batches.publicGet(collectionId, productId, batchId)` | `batches.publicGet(batchId, { collectionId, productId })` |
-| `batches.listSerials(collectionId, productId, batchId, startIndex, count)` | `batches.listSerials({ collectionId, productId, batchId, startIndex, count })` |
-| `batches.getBySerial(collectionId, productId, batchId, codeId)` | `batches.getBySerial(codeId, { collectionId, productId, batchId })` |
-| `batches.searchInCollection(collectionId, params)` | `batches.searchInCollection({ collectionId, … })` |
-| `batches.resolve(collectionId, batchId)` | `batches.resolve({ collectionId, batchId })` |
-| `batches.listTags(collectionId, batchId, claimSetId, options)` | `batches.listTags({ collectionId, batchId, claimSetId, … })` |
+| `batches.admin.listSerials(collectionId, productId, batchId, startIndex, count)` | `batches.admin.listSerials({ collectionId, productId, batchId, startIndex, count })` |
+| `batches.admin.getBySerial(collectionId, productId, batchId, codeId)` | `batches.admin.getBySerial(codeId, { collectionId, productId, batchId })` |
+| `batches.admin.searchInCollection(collectionId, params)` | `batches.admin.searchInCollection({ collectionId, … })` |
+| `batches.admin.resolve(collectionId, batchId)` | `batches.admin.resolve({ collectionId, batchId })` |
+| `batches.admin.listTags(collectionId, batchId, claimSetId, options)` | `batches.admin.listTags({ collectionId, batchId, claimSetId, … })` |
+| `variants.admin.get(collectionId, productId, variantId)` | `variants.admin.get(variantId, { collectionId, productId })` |
+| `variants.admin.list(collectionId, productId, options)` | `variants.admin.list({ collectionId, productId, … })` |
+| `variants.admin.create(collectionId, productId, data)` | `variants.admin.create({ collectionId, productId, … })` |
+| `variants.admin.update(collectionId, productId, variantId, data)` | `variants.admin.update(variantId, { collectionId, productId, … })` |
+| `variants.admin.remove(collectionId, productId, variantId)` | `variants.admin.remove(variantId, { collectionId, productId })` |
 | `variants.get(collectionId, productId, variantId)` | `variants.get(variantId, { collectionId, productId })` |
-| `variants.list(collectionId, productId, options)` | `variants.list({ collectionId, productId, … })` |
-| `variants.create(collectionId, productId, data)` | `variants.create({ collectionId, productId, … })` |
-| `variants.update(collectionId, productId, variantId, data)` | `variants.update(variantId, { collectionId, productId, … })` |
-| `variants.remove(collectionId, productId, variantId)` | `variants.remove(variantId, { collectionId, productId })` |
-| `variants.publicGet(collectionId, productId, variantId)` | `variants.publicGet(variantId, { collectionId, productId })` |
-| `variants.listSerials(collectionId, productId, variantId, startIndex, count)` | `variants.listSerials({ collectionId, productId, variantId, startIndex, count })` |
-| `variants.getBySerial(collectionId, productId, variantId, codeId)` | `variants.getBySerial(codeId, { collectionId, productId, variantId })` |
+| `variants.admin.listSerials(collectionId, productId, variantId, startIndex, count)` | `variants.admin.listSerials({ collectionId, productId, variantId, startIndex, count })` |
+| `variants.admin.getBySerial(collectionId, productId, variantId, codeId)` | `variants.admin.getBySerial(codeId, { collectionId, productId, variantId })` |
 | `conditions.list(collectionId, options)` | `conditions.list({ collectionId, … })` |
 | `conditions.get(collectionId, conditionId)` | `conditions.get(conditionId, { collectionId })` |
-| `conditions.create(collectionId, data)` | `conditions.create({ collectionId, … })` |
-| `conditions.update(collectionId, conditionId, data)` | `conditions.update(conditionId, { collectionId, … })` |
-| `conditions.remove(collectionId, conditionId)` | `conditions.remove(conditionId, { collectionId })` |
+| `conditions.admin.create(collectionId, data)` | `conditions.admin.create({ collectionId, … })` |
+| `conditions.admin.update(collectionId, conditionId, data)` | `conditions.admin.update(conditionId, { collectionId, … })` |
+| `conditions.admin.remove(collectionId, conditionId)` | `conditions.admin.remove(conditionId, { collectionId })` |
 | `conditions.admin.list(collectionId, options)` | `conditions.admin.list({ collectionId, … })` |
 | `conditions.admin.get(collectionId, conditionId)` | `conditions.admin.get(conditionId, { collectionId })` |
 | `walletPasses.addLinks(collectionId, ref, opts)` | `walletPasses.addLinks({ collectionId, ref, … })` |
 | `walletPasses.mine(collectionId, options)` | `walletPasses.mine({ collectionId, … })` |
-| `walletPasses.list(collectionId, query)` | `walletPasses.list({ collectionId, … })` |
-| `walletPasses.get(collectionId, passId)` | `walletPasses.get(passId, { collectionId })` |
-| `walletPasses.byCode(collectionId, code)` | `walletPasses.byCode(code, { collectionId })` |
-| `walletPasses.issue(collectionId, input)` | `walletPasses.issue({ collectionId, … })` |
-| `walletPasses.update(collectionId, passId, fields)` | `walletPasses.update(passId, { collectionId, … })` |
-| `walletPasses.voidPass(collectionId, passId, reason)` | `walletPasses.voidPass(passId, { collectionId, reason })` |
-| `walletPasses.messageAll(collectionId, ref, msg)` | `walletPasses.messageAll({ collectionId, ref, … })` |
-| `walletPasses.message(collectionId, passId, msg)` | `walletPasses.message(passId, { collectionId, … })` |
+| `walletPasses.admin.list(collectionId, query)` | `walletPasses.admin.list({ collectionId, … })` |
+| `walletPasses.admin.get(collectionId, passId)` | `walletPasses.admin.get(passId, { collectionId })` |
+| `walletPasses.admin.byCode(collectionId, code)` | `walletPasses.admin.byCode(code, { collectionId })` |
+| `walletPasses.admin.issue(collectionId, input)` | `walletPasses.admin.issue({ collectionId, … })` |
+| `walletPasses.admin.update(collectionId, passId, fields)` | `walletPasses.admin.update(passId, { collectionId, … })` |
+| `walletPasses.admin.voidPass(collectionId, passId, reason)` | `walletPasses.admin.voidPass(passId, { collectionId, reason })` |
+| `walletPasses.admin.messageAll(collectionId, ref, msg)` | `walletPasses.admin.messageAll({ collectionId, ref, … })` |
+| `walletPasses.admin.message(collectionId, passId, msg)` | `walletPasses.admin.message(passId, { collectionId, … })` |
 | `bookings.create(collectionId, appId, input)` | `bookings.create({ collectionId, appId, … })` |
-| `bookings.list(collectionId, appId, params)` | `bookings.list({ collectionId, appId, … })` |
+| `bookings.admin.list(collectionId, appId, params)` | `bookings.admin.list({ collectionId, appId, … })` |
 | `bookings.mine(collectionId, appId, params)` | `bookings.mine({ collectionId, appId, … })` |
 | `bookings.get(collectionId, appId, bookingId, opts)` | `bookings.get(bookingId, { collectionId, appId, … })` |
-| `bookings.update(collectionId, appId, bookingId, input)` | `bookings.update(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.update(collectionId, appId, bookingId, input)` | `bookings.admin.update(bookingId, { collectionId, appId, … })` |
 | `bookings.confirm(collectionId, appId, bookingId, opts)` | `bookings.confirm(bookingId, { collectionId, appId, … })` |
 | `bookings.cancel(collectionId, appId, bookingId, opts)` | `bookings.cancel(bookingId, { collectionId, appId, … })` |
 | `bookings.checkout(collectionId, appId, input)` | `bookings.checkout({ collectionId, appId, … })` |
 | `bookings.bySession(collectionId, appId, sessionId)` | `bookings.bySession(sessionId, { collectionId, appId })` |
 | `bookings.pay(collectionId, appId, bookingId, token)` | `bookings.pay(bookingId, { collectionId, appId, token })` |
-| `bookings.refund(collectionId, appId, bookingId, opts)` | `bookings.refund(bookingId, { collectionId, appId, … })` |
-| `bookings.extendHold(collectionId, appId, bookingId, holdMinutes)` | `bookings.extendHold(bookingId, { collectionId, appId, holdMinutes })` |
-| `bookings.complete(collectionId, appId, bookingId)` | `bookings.complete(bookingId, { collectionId, appId })` |
-| `bookings.noShow(collectionId, appId, bookingId)` | `bookings.noShow(bookingId, { collectionId, appId })` |
+| `bookings.admin.refund(collectionId, appId, bookingId, opts)` | `bookings.admin.refund(bookingId, { collectionId, appId, … })` |
+| `bookings.admin.extendHold(collectionId, appId, bookingId, holdMinutes)` | `bookings.admin.extendHold(bookingId, { collectionId, appId, holdMinutes })` |
+| `bookings.admin.complete(collectionId, appId, bookingId)` | `bookings.admin.complete(bookingId, { collectionId, appId })` |
+| `bookings.admin.noShow(collectionId, appId, bookingId)` | `bookings.admin.noShow(bookingId, { collectionId, appId })` |
 | `bookings.freebusy(collectionId, appId, q)` | `bookings.freebusy({ collectionId, appId, … })` |
-| `bookings.message(collectionId, appId, input)` | `bookings.message({ collectionId, appId, … })` |
-| `bookings.slots.create(collectionId, appId, input)` | `bookings.slots.create({ collectionId, appId, … })` |
-| `bookings.slots.createMany(collectionId, appId, slots, opts)` | `bookings.slots.createMany({ collectionId, appId, slots, … })` |
+| `bookings.admin.message(collectionId, appId, input)` | `bookings.admin.message({ collectionId, appId, … })` |
+| `bookings.slots.admin.create(collectionId, appId, input)` | `bookings.slots.admin.create({ collectionId, appId, … })` |
+| `bookings.slots.admin.createMany(collectionId, appId, slots, opts)` | `bookings.slots.admin.createMany({ collectionId, appId, slots, … })` |
 | `bookings.slots.list(collectionId, appId, params)` | `bookings.slots.list({ collectionId, appId, … })` |
 | `bookings.slots.get(collectionId, appId, slotId)` | `bookings.slots.get(slotId, { collectionId, appId })` |
-| `bookings.slots.update(collectionId, appId, slotId, input)` | `bookings.slots.update(slotId, { collectionId, appId, … })` |
-| `bookings.slots.cancel(collectionId, appId, slotId, input)` | `bookings.slots.cancel(slotId, { collectionId, appId, … })` |
-| `bookings.slots.remove(collectionId, appId, slotId)` | `bookings.slots.remove(slotId, { collectionId, appId })` |
+| `bookings.slots.admin.update(collectionId, appId, slotId, input)` | `bookings.slots.admin.update(slotId, { collectionId, appId, … })` |
+| `bookings.slots.admin.cancel(collectionId, appId, slotId, input)` | `bookings.slots.admin.cancel(slotId, { collectionId, appId, … })` |
+| `bookings.slots.admin.remove(collectionId, appId, slotId)` | `bookings.slots.admin.remove(slotId, { collectionId, appId })` |
 | `bookings.slots.admin.list(collectionId, appId, params)` | `bookings.slots.admin.list({ collectionId, appId, … })` |
 | `bookings.slots.admin.get(collectionId, appId, slotId)` | `bookings.slots.admin.get(slotId, { collectionId, appId })` |
-| `bookings.blocks.create(collectionId, appId, input)` | `bookings.blocks.create({ collectionId, appId, … })` |
-| `bookings.blocks.list(collectionId, appId, params)` | `bookings.blocks.list({ collectionId, appId, … })` |
-| `bookings.blocks.remove(collectionId, appId, blockId)` | `bookings.blocks.remove(blockId, { collectionId, appId })` |
+| `bookings.blocks.admin.create(collectionId, appId, input)` | `bookings.blocks.admin.create({ collectionId, appId, … })` |
+| `bookings.blocks.admin.list(collectionId, appId, params)` | `bookings.blocks.admin.list({ collectionId, appId, … })` |
+| `bookings.blocks.admin.remove(collectionId, appId, blockId)` | `bookings.blocks.admin.remove(blockId, { collectionId, appId })` |
 | `bookings.admin.create(collectionId, appId, input)` | `bookings.admin.create({ collectionId, appId, … })` |
 | `bookings.admin.get(collectionId, appId, bookingId, opts)` | `bookings.admin.get(bookingId, { collectionId, appId, … })` |
 | `bookings.admin.confirm(collectionId, appId, bookingId, opts)` | `bookings.admin.confirm(bookingId, { collectionId, appId, … })` |
@@ -1147,158 +1722,158 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `authKit.removeMfaFactor(clientId, factor, password)` | `authKit.removeMfaFactor(clientId, { factor, password })` |
 | `authKit.listTrustedDevices(clientId, options)` | `authKit.listTrustedDevices({ clientId, … })` |
 | `authKit.revokeTrustedDevice(clientId, id)` | `authKit.revokeTrustedDevice(id, { clientId })` |
-| `authKit.get(collectionId, authKitId)` | `authKit.get(authKitId, { collectionId })` |
-| `authKit.list(collectionId, options)` | `authKit.list({ collectionId, … })` |
-| `authKit.create(collectionId, data)` | `authKit.create({ collectionId, … })` |
-| `authKit.update(collectionId, authKitId, data)` | `authKit.update(authKitId, { collectionId, … })` |
-| `authKit.setIdentity(collectionId, authKitId, body)` | `authKit.setIdentity(authKitId, { collectionId, … })` |
-| `authKit.invite(collectionId, authKitId, body)` | `authKit.invite(authKitId, { collectionId, … })` |
-| `authKit.settings(collectionId, authKitId)` | `authKit.settings(authKitId, { collectionId })` |
-| `authKit.redirectDomains(collectionId, authKitId)` | `authKit.redirectDomains(authKitId, { collectionId })` |
-| `authKit.secretEntryLink(collectionId, authKitId, name, opts)` | `authKit.secretEntryLink(authKitId, { collectionId, name, … })` |
-| `authKit.setSecret(collectionId, authKitId, name, value)` | `authKit.setSecret(authKitId, { collectionId, name, value })` |
-| `authKit.removeSecret(collectionId, authKitId, name)` | `authKit.removeSecret(authKitId, { collectionId, name })` |
-| `authKit.previewEmail(collectionId, authKitId, kind, draft)` | `authKit.previewEmail(authKitId, { collectionId, kind, draft })` |
-| `authKit.remove(collectionId, authKitId)` | `authKit.remove(authKitId, { collectionId })` |
-| `claimSets.list(collectionId, options)` | `claimSets.list({ collectionId, … })` |
-| `claimSets.get(claimSetId, collectionId)` | `claimSets.get(claimSetId, { collectionId })` |
-| `claimSets.create(params, collectionId)` | `claimSets.create({ collectionId, … })` |
-| `claimSets.update(claimSetId, params, collectionId)` | `claimSets.update(claimSetId, { collectionId, … })` |
-| `claimSets.remove(claimSetId, collectionId)` | `claimSets.remove(claimSetId, { collectionId })` |
-| `claimSets.listTags(claimSetId, collectionId, options)` | `claimSets.listTags({ claimSetId, collectionId, … })` |
-| `claimSets.listAssignedTags(claimSetId, collectionId, options)` | `claimSets.listAssignedTags({ claimSetId, collectionId, … })` |
-| `claimSets.createTag(claimSetId, data, collectionId)` | `claimSets.createTag({ claimSetId, collectionId, … })` |
-| `claimSets.importTags(claimSetId, data, collectionId)` | `claimSets.importTags(claimSetId, { collectionId, … })` |
-| `claimSets.getReport(collectionId, claimSetId)` | `claimSets.getReport(claimSetId, { collectionId })` |
-| `contacts.query(collectionId, body)` | `contacts.query({ collectionId, … })` |
-| `contacts.queryFields(collectionId)` | `contacts.queryFields({ collectionId })` |
-| `contacts.create(collectionId, data)` | `contacts.create({ collectionId, … })` |
-| `contacts.list(collectionId, params)` | `contacts.list({ collectionId, … })` |
-| `contacts.get(collectionId, contactId, params)` | `contacts.get(contactId, { collectionId, … })` |
-| `contacts.update(collectionId, contactId, data)` | `contacts.update(contactId, { collectionId, … })` |
-| `contacts.remove(collectionId, contactId)` | `contacts.remove(contactId, { collectionId })` |
-| `contacts.resolve(collectionId, params)` | `contacts.resolve({ collectionId, … })` |
+| `authKit.admin.get(collectionId, authKitId)` | `authKit.admin.get(authKitId, { collectionId })` |
+| `authKit.admin.list(collectionId, options)` | `authKit.admin.list({ collectionId, … })` |
+| `authKit.admin.create(collectionId, data)` | `authKit.admin.create({ collectionId, … })` |
+| `authKit.admin.update(collectionId, authKitId, data)` | `authKit.admin.update(authKitId, { collectionId, … })` |
+| `authKit.admin.setIdentity(collectionId, authKitId, body)` | `authKit.admin.setIdentity(authKitId, { collectionId, … })` |
+| `authKit.admin.invite(collectionId, authKitId, body)` | `authKit.admin.invite(authKitId, { collectionId, … })` |
+| `authKit.admin.settings(collectionId, authKitId)` | `authKit.admin.settings(authKitId, { collectionId })` |
+| `authKit.admin.redirectDomains(collectionId, authKitId)` | `authKit.admin.redirectDomains(authKitId, { collectionId })` |
+| `authKit.admin.secretEntryLink(collectionId, authKitId, name, opts)` | `authKit.admin.secretEntryLink(authKitId, { collectionId, name, … })` |
+| `authKit.admin.setSecret(collectionId, authKitId, name, value)` | `authKit.admin.setSecret(authKitId, { collectionId, name, value })` |
+| `authKit.admin.removeSecret(collectionId, authKitId, name)` | `authKit.admin.removeSecret(authKitId, { collectionId, name })` |
+| `authKit.admin.previewEmail(collectionId, authKitId, kind, draft)` | `authKit.admin.previewEmail(authKitId, { collectionId, kind, draft })` |
+| `authKit.admin.remove(collectionId, authKitId)` | `authKit.admin.remove(authKitId, { collectionId })` |
+| `claimSets.admin.list(collectionId, options)` | `claimSets.admin.list({ collectionId, … })` |
+| `claimSets.admin.get(claimSetId, collectionId)` | `claimSets.admin.get(claimSetId, { collectionId })` |
+| `claimSets.admin.create(params, collectionId)` | `claimSets.admin.create({ collectionId, … })` |
+| `claimSets.admin.update(claimSetId, params, collectionId)` | `claimSets.admin.update(claimSetId, { collectionId, … })` |
+| `claimSets.admin.remove(claimSetId, collectionId)` | `claimSets.admin.remove(claimSetId, { collectionId })` |
+| `claimSets.admin.listTags(claimSetId, collectionId, options)` | `claimSets.admin.listTags({ claimSetId, collectionId, … })` |
+| `claimSets.admin.listAssignedTags(claimSetId, collectionId, options)` | `claimSets.admin.listAssignedTags({ claimSetId, collectionId, … })` |
+| `claimSets.admin.createTag(claimSetId, data, collectionId)` | `claimSets.admin.createTag({ claimSetId, collectionId, … })` |
+| `claimSets.admin.importTags(claimSetId, data, collectionId)` | `claimSets.admin.importTags(claimSetId, { collectionId, … })` |
+| `claimSets.admin.getReport(collectionId, claimSetId)` | `claimSets.admin.getReport(claimSetId, { collectionId })` |
+| `contacts.admin.query(collectionId, body)` | `contacts.admin.query({ collectionId, … })` |
+| `contacts.admin.queryFields(collectionId)` | `contacts.admin.queryFields({ collectionId })` |
+| `contacts.admin.create(collectionId, data)` | `contacts.admin.create({ collectionId, … })` |
+| `contacts.admin.list(collectionId, params)` | `contacts.admin.list({ collectionId, … })` |
+| `contacts.admin.get(collectionId, contactId, params)` | `contacts.admin.get(contactId, { collectionId, … })` |
+| `contacts.admin.update(collectionId, contactId, data)` | `contacts.admin.update(contactId, { collectionId, … })` |
+| `contacts.admin.remove(collectionId, contactId)` | `contacts.admin.remove(contactId, { collectionId })` |
+| `contacts.admin.resolve(collectionId, params)` | `contacts.admin.resolve({ collectionId, … })` |
+| `contacts.admin.upsert(collectionId, data)` | `contacts.admin.upsert({ collectionId, … })` |
 | `contacts.upsert(collectionId, data)` | `contacts.upsert({ collectionId, … })` |
-| `contacts.publicUpsert(collectionId, data)` | `contacts.publicUpsert({ collectionId, … })` |
-| `contacts.listDuplicates(collectionId, params)` | `contacts.listDuplicates({ collectionId, … })` |
-| `contacts.merge(collectionId, keepContactId, fromContactId)` | `contacts.merge(keepContactId, { collectionId, fromContactId })` |
-| `contacts.linkLogin(collectionId, userId)` | `contacts.linkLogin(userId, { collectionId })` |
-| `contacts.getUser(collectionId, userId)` | `contacts.getUser(userId, { collectionId })` |
-| `knowledge.listSets(collectionId, options)` | `knowledge.listSets({ collectionId, … })` |
-| `knowledge.upsertSet(collectionId, body)` | `knowledge.upsertSet({ collectionId, … })` |
-| `knowledge.getSet(collectionId, set)` | `knowledge.getSet(set, { collectionId })` |
-| `knowledge.updateSet(collectionId, set, body)` | `knowledge.updateSet(set, { collectionId, … })` |
-| `knowledge.removeSet(collectionId, set)` | `knowledge.removeSet(set, { collectionId })` |
-| `knowledge.listSources(collectionId, set, options)` | `knowledge.listSources({ collectionId, set, … })` |
-| `knowledge.addSource(collectionId, set, body)` | `knowledge.addSource(set, { collectionId, … })` |
-| `knowledge.updateSource(collectionId, sourceId, body)` | `knowledge.updateSource(sourceId, { collectionId, … })` |
-| `knowledge.removeSource(collectionId, sourceId)` | `knowledge.removeSource(sourceId, { collectionId })` |
-| `knowledge.reindex(collectionId, sourceId, opts)` | `knowledge.reindex(sourceId, { collectionId, … })` |
-| `knowledge.upsertDocuments(collectionId, sourceId, documents)` | `knowledge.upsertDocuments({ collectionId, sourceId, documents })` |
-| `knowledge.removeDocuments(collectionId, sourceId, refs)` | `knowledge.removeDocuments(sourceId, { collectionId, refs })` |
+| `contacts.admin.listDuplicates(collectionId, params)` | `contacts.admin.listDuplicates({ collectionId, … })` |
+| `contacts.admin.merge(collectionId, keepContactId, fromContactId)` | `contacts.admin.merge(keepContactId, { collectionId, fromContactId })` |
+| `contacts.admin.linkLogin(collectionId, userId)` | `contacts.admin.linkLogin(userId, { collectionId })` |
+| `contacts.admin.getUser(collectionId, userId)` | `contacts.admin.getUser(userId, { collectionId })` |
+| `knowledge.admin.listSets(collectionId, options)` | `knowledge.admin.listSets({ collectionId, … })` |
+| `knowledge.admin.upsertSet(collectionId, body)` | `knowledge.admin.upsertSet({ collectionId, … })` |
+| `knowledge.admin.getSet(collectionId, set)` | `knowledge.admin.getSet(set, { collectionId })` |
+| `knowledge.admin.updateSet(collectionId, set, body)` | `knowledge.admin.updateSet(set, { collectionId, … })` |
+| `knowledge.admin.removeSet(collectionId, set)` | `knowledge.admin.removeSet(set, { collectionId })` |
+| `knowledge.admin.listSources(collectionId, set, options)` | `knowledge.admin.listSources({ collectionId, set, … })` |
+| `knowledge.admin.addSource(collectionId, set, body)` | `knowledge.admin.addSource(set, { collectionId, … })` |
+| `knowledge.admin.updateSource(collectionId, sourceId, body)` | `knowledge.admin.updateSource(sourceId, { collectionId, … })` |
+| `knowledge.admin.removeSource(collectionId, sourceId)` | `knowledge.admin.removeSource(sourceId, { collectionId })` |
+| `knowledge.admin.reindex(collectionId, sourceId, opts)` | `knowledge.admin.reindex(sourceId, { collectionId, … })` |
+| `knowledge.admin.upsertDocuments(collectionId, sourceId, documents)` | `knowledge.admin.upsertDocuments({ collectionId, sourceId, documents })` |
+| `knowledge.admin.removeDocuments(collectionId, sourceId, refs)` | `knowledge.admin.removeDocuments(sourceId, { collectionId, refs })` |
+| `knowledge.admin.search(collectionId, body)` | `knowledge.admin.search({ collectionId, … })` |
 | `knowledge.search(collectionId, body)` | `knowledge.search({ collectionId, … })` |
-| `knowledge.publicSearch(collectionId, body)` | `knowledge.publicSearch({ collectionId, … })` |
-| `orders.create(collectionId, data)` | `orders.create({ collectionId, … })` |
-| `orders.get(collectionId, orderId, params)` | `orders.get(orderId, { collectionId, … })` |
-| `orders.update(collectionId, orderId, data)` | `orders.update(orderId, { collectionId, … })` |
-| `orders.remove(collectionId, orderId)` | `orders.remove(orderId, { collectionId })` |
-| `orders.list(collectionId, params)` | `orders.list({ collectionId, … })` |
-| `orders.listItems(collectionId, orderId, params)` | `orders.listItems({ collectionId, orderId, … })` |
-| `orders.addItems(collectionId, orderId, data)` | `orders.addItems(orderId, { collectionId, … })` |
-| `orders.lineDone(collectionId, orderId, itemId, by)` | `orders.lineDone(itemId, { collectionId, orderId, by })` |
-| `orders.removeItems(collectionId, orderId, data)` | `orders.removeItems(orderId, { collectionId, … })` |
-| `orders.search(collectionId, data)` | `orders.search({ collectionId, … })` |
-| `orders.getAnalytics(collectionId, orderId)` | `orders.getAnalytics(orderId, { collectionId })` |
-| `orders.listTimeline(collectionId, orderId, params)` | `orders.listTimeline({ collectionId, orderId, … })` |
-| `orders.listLocationHistory(collectionId, orderId, params)` | `orders.listLocationHistory({ collectionId, orderId, … })` |
-| `attestations.create(collectionId, data)` | `attestations.create({ collectionId, … })` |
-| `attestations.createBatch(collectionId, items)` | `attestations.createBatch({ collectionId, items })` |
+| `orders.admin.create(collectionId, data)` | `orders.admin.create({ collectionId, … })` |
+| `orders.admin.get(collectionId, orderId, params)` | `orders.admin.get(orderId, { collectionId, … })` |
+| `orders.admin.update(collectionId, orderId, data)` | `orders.admin.update(orderId, { collectionId, … })` |
+| `orders.admin.remove(collectionId, orderId)` | `orders.admin.remove(orderId, { collectionId })` |
+| `orders.admin.list(collectionId, params)` | `orders.admin.list({ collectionId, … })` |
+| `orders.admin.listItems(collectionId, orderId, params)` | `orders.admin.listItems({ collectionId, orderId, … })` |
+| `orders.admin.addItems(collectionId, orderId, data)` | `orders.admin.addItems(orderId, { collectionId, … })` |
+| `orders.admin.lineDone(collectionId, orderId, itemId, by)` | `orders.admin.lineDone(itemId, { collectionId, orderId, by })` |
+| `orders.admin.removeItems(collectionId, orderId, data)` | `orders.admin.removeItems(orderId, { collectionId, … })` |
+| `orders.admin.search(collectionId, data)` | `orders.admin.search({ collectionId, … })` |
+| `orders.admin.getAnalytics(collectionId, orderId)` | `orders.admin.getAnalytics(orderId, { collectionId })` |
+| `orders.admin.listTimeline(collectionId, orderId, params)` | `orders.admin.listTimeline({ collectionId, orderId, … })` |
+| `orders.admin.listLocationHistory(collectionId, orderId, params)` | `orders.admin.listLocationHistory({ collectionId, orderId, … })` |
+| `attestations.admin.create(collectionId, data)` | `attestations.admin.create({ collectionId, … })` |
+| `attestations.admin.createBatch(collectionId, items)` | `attestations.admin.createBatch({ collectionId, items })` |
+| `attestations.admin.list(collectionId, params)` | `attestations.admin.list({ collectionId, … })` |
 | `attestations.list(collectionId, params)` | `attestations.list({ collectionId, … })` |
-| `attestations.publicList(collectionId, params)` | `attestations.publicList({ collectionId, … })` |
-| `attestations.publicCreate(collectionId, data)` | `attestations.publicCreate({ collectionId, … })` |
+| `attestations.create(collectionId, data)` | `attestations.create({ collectionId, … })` |
 | `attestations.moderate(collectionId, attestationId, input)` | `attestations.moderate(attestationId, { collectionId, … })` |
-| `attestations.publicContainerList(collectionId, containerId, params)` | `attestations.publicContainerList({ collectionId, containerId, … })` |
-| `attestations.publicContainerSummary(collectionId, containerId, params)` | `attestations.publicContainerSummary(containerId, { collectionId, … })` |
-| `attestations.publicContainerLatest(collectionId, containerId)` | `attestations.publicContainerLatest(containerId, { collectionId })` |
-| `attestations.publicContainerTreeSummary(collectionId, containerId, params)` | `attestations.publicContainerTreeSummary(containerId, { collectionId, … })` |
-| `attestations.publicContainerTreeLatest(collectionId, containerId, params)` | `attestations.publicContainerTreeLatest(containerId, { collectionId, … })` |
-| `containers.create(collectionId, data)` | `containers.create({ collectionId, … })` |
+| `attestations.containerList(collectionId, containerId, params)` | `attestations.containerList({ collectionId, containerId, … })` |
+| `attestations.containerSummary(collectionId, containerId, params)` | `attestations.containerSummary(containerId, { collectionId, … })` |
+| `attestations.containerLatest(collectionId, containerId)` | `attestations.containerLatest(containerId, { collectionId })` |
+| `attestations.containerTreeSummary(collectionId, containerId, params)` | `attestations.containerTreeSummary(containerId, { collectionId, … })` |
+| `attestations.containerTreeLatest(collectionId, containerId, params)` | `attestations.containerTreeLatest(containerId, { collectionId, … })` |
+| `containers.admin.create(collectionId, data)` | `containers.admin.create({ collectionId, … })` |
+| `containers.admin.list(collectionId, params)` | `containers.admin.list({ collectionId, … })` |
+| `containers.admin.listForItem(collectionId, params)` | `containers.admin.listForItem({ collectionId, … })` |
+| `containers.admin.get(collectionId, containerId, params)` | `containers.admin.get(containerId, { collectionId, … })` |
+| `containers.admin.update(collectionId, containerId, data)` | `containers.admin.update(containerId, { collectionId, … })` |
+| `containers.admin.remove(collectionId, containerId)` | `containers.admin.remove(containerId, { collectionId })` |
+| `containers.admin.listItems(collectionId, containerId, params)` | `containers.admin.listItems({ collectionId, containerId, … })` |
+| `containers.admin.addItems(collectionId, containerId, data)` | `containers.admin.addItems(containerId, { collectionId, … })` |
+| `containers.admin.removeItems(collectionId, containerId, data)` | `containers.admin.removeItems(containerId, { collectionId, … })` |
 | `containers.list(collectionId, params)` | `containers.list({ collectionId, … })` |
-| `containers.listForItem(collectionId, params)` | `containers.listForItem({ collectionId, … })` |
 | `containers.get(collectionId, containerId, params)` | `containers.get(containerId, { collectionId, … })` |
-| `containers.update(collectionId, containerId, data)` | `containers.update(containerId, { collectionId, … })` |
-| `containers.remove(collectionId, containerId)` | `containers.remove(containerId, { collectionId })` |
-| `containers.listItems(collectionId, containerId, params)` | `containers.listItems({ collectionId, containerId, … })` |
-| `containers.addItems(collectionId, containerId, data)` | `containers.addItems(containerId, { collectionId, … })` |
-| `containers.removeItems(collectionId, containerId, data)` | `containers.removeItems(containerId, { collectionId, … })` |
-| `containers.publicList(collectionId, params)` | `containers.publicList({ collectionId, … })` |
-| `containers.publicGet(collectionId, containerId, params)` | `containers.publicGet(containerId, { collectionId, … })` |
-| `containers.publicListItems(collectionId, containerId, options)` | `containers.publicListItems({ collectionId, containerId, … })` |
-| `lots.create(collectionId, lot)` | `lots.create({ collectionId, … })` |
+| `containers.listItems(collectionId, containerId, options)` | `containers.listItems({ collectionId, containerId, … })` |
+| `lots.admin.create(collectionId, lot)` | `lots.admin.create({ collectionId, … })` |
+| `lots.admin.list(collectionId, params)` | `lots.admin.list({ collectionId, … })` |
+| `lots.admin.get(collectionId, lotId, opts)` | `lots.admin.get(lotId, { collectionId, … })` |
+| `lots.admin.getByNumber(collectionId, lotNumber, opts)` | `lots.admin.getByNumber(lotNumber, { collectionId, … })` |
+| `lots.admin.update(collectionId, lotId, lot)` | `lots.admin.update(lotId, { collectionId, … })` |
+| `lots.admin.remove(collectionId, lotId)` | `lots.admin.remove(lotId, { collectionId })` |
+| `lots.admin.archive(collectionId, lotId)` | `lots.admin.archive(lotId, { collectionId })` |
+| `lots.admin.restore(collectionId, lotId)` | `lots.admin.restore(lotId, { collectionId })` |
+| `lots.admin.resolve(collectionId, lotId)` | `lots.admin.resolve({ collectionId, lotId })` |
+| `lots.admin.listProducts(collectionId, lotId, opts)` | `lots.admin.listProducts({ collectionId, lotId, … })` |
 | `lots.list(collectionId, params)` | `lots.list({ collectionId, … })` |
-| `lots.get(collectionId, lotId, opts)` | `lots.get(lotId, { collectionId, … })` |
-| `lots.getByNumber(collectionId, lotNumber, opts)` | `lots.getByNumber(lotNumber, { collectionId, … })` |
-| `lots.update(collectionId, lotId, lot)` | `lots.update(lotId, { collectionId, … })` |
-| `lots.remove(collectionId, lotId)` | `lots.remove(lotId, { collectionId })` |
-| `lots.archive(collectionId, lotId)` | `lots.archive(lotId, { collectionId })` |
-| `lots.restore(collectionId, lotId)` | `lots.restore(lotId, { collectionId })` |
-| `lots.resolve(collectionId, lotId)` | `lots.resolve({ collectionId, lotId })` |
+| `lots.get(collectionId, lotId)` | `lots.get(lotId, { collectionId })` |
+| `lots.getByNumber(collectionId, lotNumber)` | `lots.getByNumber(lotNumber, { collectionId })` |
 | `lots.listProducts(collectionId, lotId, opts)` | `lots.listProducts({ collectionId, lotId, … })` |
-| `lots.publicList(collectionId, params)` | `lots.publicList({ collectionId, … })` |
-| `lots.publicGet(collectionId, lotId)` | `lots.publicGet(lotId, { collectionId })` |
-| `lots.publicGetByNumber(collectionId, lotNumber)` | `lots.publicGetByNumber(lotNumber, { collectionId })` |
-| `lots.publicListProducts(collectionId, lotId, opts)` | `lots.publicListProducts({ collectionId, lotId, … })` |
-| `loyalty.list(collectionId, params)` | `loyalty.list({ collectionId, … })` |
+| `loyalty.admin.list(collectionId, params)` | `loyalty.admin.list({ collectionId, … })` |
+| `loyalty.admin.get(collectionId, schemeId)` | `loyalty.admin.get(schemeId, { collectionId })` |
+| `loyalty.admin.create(collectionId, body)` | `loyalty.admin.create({ collectionId, … })` |
+| `loyalty.admin.update(collectionId, schemeId, body)` | `loyalty.admin.update(schemeId, { collectionId, … })` |
+| `loyalty.admin.remove(collectionId, schemeId)` | `loyalty.admin.remove(schemeId, { collectionId })` |
+| `loyalty.admin.listEarningRules(collectionId, schemeId, options)` | `loyalty.admin.listEarningRules({ collectionId, schemeId, … })` |
+| `loyalty.admin.getEarningRule(collectionId, schemeId, ruleId)` | `loyalty.admin.getEarningRule(ruleId, { collectionId, schemeId })` |
+| `loyalty.admin.createEarningRule(collectionId, schemeId, body)` | `loyalty.admin.createEarningRule({ collectionId, schemeId, … })` |
+| `loyalty.admin.updateEarningRule(collectionId, schemeId, ruleId, body)` | `loyalty.admin.updateEarningRule(ruleId, { collectionId, schemeId, … })` |
+| `loyalty.admin.removeEarningRule(collectionId, schemeId, ruleId)` | `loyalty.admin.removeEarningRule(ruleId, { collectionId, schemeId })` |
+| `loyalty.admin.listMembers(collectionId, schemeId, params)` | `loyalty.admin.listMembers({ collectionId, schemeId, … })` |
+| `loyalty.admin.getMember(collectionId, schemeId, contactId)` | `loyalty.admin.getMember(contactId, { collectionId, schemeId })` |
+| `loyalty.admin.recordTransaction(collectionId, schemeId, contactId, body)` | `loyalty.admin.recordTransaction(contactId, { collectionId, schemeId, … })` |
+| `loyalty.admin.listMemberHistory(collectionId, schemeId, contactId, params)` | `loyalty.admin.listMemberHistory({ collectionId, schemeId, contactId, … })` |
+| `loyalty.list(collectionId, options)` | `loyalty.list({ collectionId, … })` |
 | `loyalty.get(collectionId, schemeId)` | `loyalty.get(schemeId, { collectionId })` |
-| `loyalty.create(collectionId, body)` | `loyalty.create({ collectionId, … })` |
-| `loyalty.update(collectionId, schemeId, body)` | `loyalty.update(schemeId, { collectionId, … })` |
-| `loyalty.remove(collectionId, schemeId)` | `loyalty.remove(schemeId, { collectionId })` |
 | `loyalty.listEarningRules(collectionId, schemeId, options)` | `loyalty.listEarningRules({ collectionId, schemeId, … })` |
-| `loyalty.getEarningRule(collectionId, schemeId, ruleId)` | `loyalty.getEarningRule(ruleId, { collectionId, schemeId })` |
-| `loyalty.createEarningRule(collectionId, schemeId, body)` | `loyalty.createEarningRule({ collectionId, schemeId, … })` |
-| `loyalty.updateEarningRule(collectionId, schemeId, ruleId, body)` | `loyalty.updateEarningRule(ruleId, { collectionId, schemeId, … })` |
-| `loyalty.removeEarningRule(collectionId, schemeId, ruleId)` | `loyalty.removeEarningRule(ruleId, { collectionId, schemeId })` |
-| `loyalty.listMembers(collectionId, schemeId, params)` | `loyalty.listMembers({ collectionId, schemeId, … })` |
-| `loyalty.getMember(collectionId, schemeId, contactId)` | `loyalty.getMember(contactId, { collectionId, schemeId })` |
-| `loyalty.recordTransaction(collectionId, schemeId, contactId, body)` | `loyalty.recordTransaction(contactId, { collectionId, schemeId, … })` |
-| `loyalty.listMemberHistory(collectionId, schemeId, contactId, params)` | `loyalty.listMemberHistory({ collectionId, schemeId, contactId, … })` |
-| `loyalty.publicList(collectionId, options)` | `loyalty.publicList({ collectionId, … })` |
-| `loyalty.publicGet(collectionId, schemeId)` | `loyalty.publicGet(schemeId, { collectionId })` |
-| `loyalty.publicListEarningRules(collectionId, schemeId, options)` | `loyalty.publicListEarningRules({ collectionId, schemeId, … })` |
-| `loyalty.publicListMine(collectionId, options)` | `loyalty.publicListMine({ collectionId, … })` |
-| `loyalty.publicGetMine(collectionId, schemeId)` | `loyalty.publicGetMine(schemeId, { collectionId })` |
-| `loyalty.publicListMineHistory(collectionId, schemeId, params)` | `loyalty.publicListMineHistory({ collectionId, schemeId, … })` |
-| `integrations.listFlows(collectionId, query)` | `integrations.listFlows({ collectionId, … })` |
-| `integrations.listRecordTypes(collectionId)` | `integrations.listRecordTypes({ collectionId })` |
-| `integrations.createFlow(collectionId, input)` | `integrations.createFlow({ collectionId, … })` |
-| `integrations.getFlow(collectionId, id)` | `integrations.getFlow(id, { collectionId })` |
-| `integrations.updateFlow(collectionId, id, input)` | `integrations.updateFlow(id, { collectionId, … })` |
-| `integrations.removeFlow(collectionId, id)` | `integrations.removeFlow(id, { collectionId })` |
-| `integrations.runFlow(collectionId, id, options)` | `integrations.runFlow(id, { collectionId, … })` |
-| `integrations.listRuns(collectionId, flowId, query)` | `integrations.listRuns({ collectionId, flowId, … })` |
-| `integrations.getRun(collectionId, flowId, runId)` | `integrations.getRun(runId, { collectionId, flowId })` |
-| `integrations.listRunItems(collectionId, flowId, runId, query)` | `integrations.listRunItems({ collectionId, flowId, runId, … })` |
-| `integrations.listEntityRuns(collectionId, entityId, query)` | `integrations.listEntityRuns({ collectionId, entityId, … })` |
-| `integrations.getLogging(collectionId, connectionId)` | `integrations.getLogging(connectionId, { collectionId })` |
-| `integrations.setLogging(collectionId, connectionId, input)` | `integrations.setLogging(connectionId, { collectionId, … })` |
-| `integrations.listFailed(collectionId, flowId, query)` | `integrations.listFailed({ collectionId, flowId, … })` |
-| `integrations.retryFailed(collectionId, flowId, ids)` | `integrations.retryFailed(flowId, { collectionId, ids })` |
-| `integrations.getFlowHealth(collectionId, flowId)` | `integrations.getFlowHealth(flowId, { collectionId })` |
-| `integrations.getProductLineage(collectionId, productId, opts)` | `integrations.getProductLineage(productId, { collectionId, … })` |
-| `integrations.resumeFlow(collectionId, flowId)` | `integrations.resumeFlow(flowId, { collectionId })` |
-| `integrations.cancelLogging(collectionId, connectionId)` | `integrations.cancelLogging(connectionId, { collectionId })` |
-| `integrations.listConnectors(collectionId)` | `integrations.listConnectors({ collectionId })` |
-| `integrations.setConnectorInstallation(collectionId, appId, input)` | `integrations.setConnectorInstallation(appId, { collectionId, … })` |
-| `integrations.startConnectorConnect(collectionId, appId, opts)` | `integrations.startConnectorConnect(appId, { collectionId, … })` |
-| `integrations.completeConnectorConnect(collectionId, appId, connectionId)` | `integrations.completeConnectorConnect(appId, { collectionId, connectionId })` |
-| `integrations.disconnectConnector(collectionId, appId)` | `integrations.disconnectConnector(appId, { collectionId })` |
-| `integrations.setConnectorOAuthApp(collectionId, appId, input)` | `integrations.setConnectorOAuthApp(appId, { collectionId, … })` |
-| `integrations.removeConnectorOAuthApp(collectionId, appId)` | `integrations.removeConnectorOAuthApp(appId, { collectionId })` |
-| `integrations.runConnectorStep(collectionId, appId, step, input)` | `integrations.runConnectorStep(appId, { collectionId, step, … })` |
-| `integrations.runConnectorAction(collectionId, appId, action, input)` | `integrations.runConnectorAction(appId, { collectionId, action, … })` |
+| `loyalty.listMine(collectionId, options)` | `loyalty.listMine({ collectionId, … })` |
+| `loyalty.getMine(collectionId, schemeId)` | `loyalty.getMine(schemeId, { collectionId })` |
+| `loyalty.listMineHistory(collectionId, schemeId, params)` | `loyalty.listMineHistory({ collectionId, schemeId, … })` |
+| `integrations.admin.listFlows(collectionId, query)` | `integrations.admin.listFlows({ collectionId, … })` |
+| `integrations.admin.listRecordTypes(collectionId)` | `integrations.admin.listRecordTypes({ collectionId })` |
+| `integrations.admin.createFlow(collectionId, input)` | `integrations.admin.createFlow({ collectionId, … })` |
+| `integrations.admin.getFlow(collectionId, id)` | `integrations.admin.getFlow(id, { collectionId })` |
+| `integrations.admin.updateFlow(collectionId, id, input)` | `integrations.admin.updateFlow(id, { collectionId, … })` |
+| `integrations.admin.removeFlow(collectionId, id)` | `integrations.admin.removeFlow(id, { collectionId })` |
+| `integrations.admin.runFlow(collectionId, id, options)` | `integrations.admin.runFlow(id, { collectionId, … })` |
+| `integrations.admin.listRuns(collectionId, flowId, query)` | `integrations.admin.listRuns({ collectionId, flowId, … })` |
+| `integrations.admin.getRun(collectionId, flowId, runId)` | `integrations.admin.getRun(runId, { collectionId, flowId })` |
+| `integrations.admin.listRunItems(collectionId, flowId, runId, query)` | `integrations.admin.listRunItems({ collectionId, flowId, runId, … })` |
+| `integrations.admin.listEntityRuns(collectionId, entityId, query)` | `integrations.admin.listEntityRuns({ collectionId, entityId, … })` |
+| `integrations.admin.getLogging(collectionId, connectionId)` | `integrations.admin.getLogging(connectionId, { collectionId })` |
+| `integrations.admin.setLogging(collectionId, connectionId, input)` | `integrations.admin.setLogging(connectionId, { collectionId, … })` |
+| `integrations.admin.listFailed(collectionId, flowId, query)` | `integrations.admin.listFailed({ collectionId, flowId, … })` |
+| `integrations.admin.retryFailed(collectionId, flowId, ids)` | `integrations.admin.retryFailed(flowId, { collectionId, ids })` |
+| `integrations.admin.getFlowHealth(collectionId, flowId)` | `integrations.admin.getFlowHealth(flowId, { collectionId })` |
+| `integrations.admin.getProductLineage(collectionId, productId, opts)` | `integrations.admin.getProductLineage(productId, { collectionId, … })` |
+| `integrations.admin.resumeFlow(collectionId, flowId)` | `integrations.admin.resumeFlow(flowId, { collectionId })` |
+| `integrations.admin.cancelLogging(collectionId, connectionId)` | `integrations.admin.cancelLogging(connectionId, { collectionId })` |
+| `integrations.admin.listConnectors(collectionId)` | `integrations.admin.listConnectors({ collectionId })` |
+| `integrations.admin.setConnectorInstallation(collectionId, appId, input)` | `integrations.admin.setConnectorInstallation(appId, { collectionId, … })` |
+| `integrations.admin.startConnectorConnect(collectionId, appId, opts)` | `integrations.admin.startConnectorConnect(appId, { collectionId, … })` |
+| `integrations.admin.completeConnectorConnect(collectionId, appId, connectionId)` | `integrations.admin.completeConnectorConnect(appId, { collectionId, connectionId })` |
+| `integrations.admin.disconnectConnector(collectionId, appId)` | `integrations.admin.disconnectConnector(appId, { collectionId })` |
+| `integrations.admin.setConnectorOAuthApp(collectionId, appId, input)` | `integrations.admin.setConnectorOAuthApp(appId, { collectionId, … })` |
+| `integrations.admin.removeConnectorOAuthApp(collectionId, appId)` | `integrations.admin.removeConnectorOAuthApp(appId, { collectionId })` |
+| `integrations.admin.runConnectorStep(collectionId, appId, step, input)` | `integrations.admin.runConnectorStep(appId, { collectionId, step, … })` |
+| `integrations.admin.runConnectorAction(collectionId, appId, action, input)` | `integrations.admin.runConnectorAction(appId, { collectionId, action, … })` |
 | `integrations.listConnectorActions(collectionId, appId)` | `integrations.listConnectorActions({ collectionId, appId })` |
 | `integrations.callConnectorAction(collectionId, appId, action, input)` | `integrations.callConnectorAction(appId, { collectionId, action, … })` |
-| `contacts.erase(collectionId, contactId)` | `contacts.erase(contactId, { collectionId })` |
+| `contacts.admin.erase(collectionId, contactId)` | `contacts.admin.erase(contactId, { collectionId })` |
 | `userAppData.setConfig(appId, config)` | `userAppData.setConfig(appId, { config })` |
 | `userAppData.list(appId, options)` | `userAppData.list({ appId, … })` |
 | `userAppData.get(appId, itemId)` | `userAppData.get(itemId, { appId })` |
@@ -1308,110 +1883,110 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `auth.requestPublicJWT(collectionId, productId, proofId)` | `auth.requestPublicJWT(proofId, { collectionId, productId })` |
 | `forms.get(collectionId, formId)` | `forms.get(formId, { collectionId })` |
 | `forms.list(collectionId, options)` | `forms.list({ collectionId, … })` |
-| `forms.create(collectionId, data)` | `forms.create({ collectionId, … })` |
-| `forms.update(collectionId, formId, data)` | `forms.update(formId, { collectionId, … })` |
-| `forms.remove(collectionId, formId)` | `forms.remove(formId, { collectionId })` |
+| `forms.admin.create(collectionId, data)` | `forms.admin.create({ collectionId, … })` |
+| `forms.admin.update(collectionId, formId, data)` | `forms.admin.update(formId, { collectionId, … })` |
+| `forms.admin.remove(collectionId, formId)` | `forms.admin.remove(formId, { collectionId })` |
 | `forms.admin.get(collectionId, formId)` | `forms.admin.get(formId, { collectionId })` |
 | `forms.admin.list(collectionId, options)` | `forms.admin.list({ collectionId, … })` |
-| `partners.getClaimSet(partnerId, claimSetId)` | `partners.getClaimSet(claimSetId, { partnerId })` |
-| `partners.createClaimSet(partnerId, params)` | `partners.createClaimSet({ partnerId, … })` |
-| `partners.resolveTags(partnerId, query)` | `partners.resolveTags({ partnerId, … })` |
-| `partners.tagAttempts(partnerId, uid, options)` | `partners.tagAttempts({ partnerId, uid, … })` |
-| `tagCodes.resolve(collectionId, tag)` | `tagCodes.resolve({ collectionId, … })` |
-| `crates.list(collectionId, params)` | `crates.list({ collectionId, … })` |
-| `crates.get(collectionId, crateId)` | `crates.get(crateId, { collectionId })` |
-| `crates.create(collectionId, data)` | `crates.create({ collectionId, … })` |
-| `crates.update(collectionId, crateId, data)` | `crates.update(crateId, { collectionId, … })` |
-| `crates.remove(collectionId, crateId)` | `crates.remove(crateId, { collectionId })` |
+| `partners.admin.getClaimSet(partnerId, claimSetId)` | `partners.admin.getClaimSet(claimSetId, { partnerId })` |
+| `partners.admin.createClaimSet(partnerId, params)` | `partners.admin.createClaimSet({ partnerId, … })` |
+| `partners.admin.resolveTags(partnerId, query)` | `partners.admin.resolveTags({ partnerId, … })` |
+| `partners.admin.tagAttempts(partnerId, uid, options)` | `partners.admin.tagAttempts({ partnerId, uid, … })` |
+| `tagCodes.admin.resolve(collectionId, tag)` | `tagCodes.admin.resolve({ collectionId, … })` |
+| `crates.admin.list(collectionId, params)` | `crates.admin.list({ collectionId, … })` |
+| `crates.admin.get(collectionId, crateId)` | `crates.admin.get(crateId, { collectionId })` |
+| `crates.admin.create(collectionId, data)` | `crates.admin.create({ collectionId, … })` |
+| `crates.admin.update(collectionId, crateId, data)` | `crates.admin.update(crateId, { collectionId, … })` |
+| `crates.admin.remove(collectionId, crateId)` | `crates.admin.remove(crateId, { collectionId })` |
 | `comms.upsertConsent(collectionId, body)` | `comms.upsertConsent({ collectionId, … })` |
 | `comms.upsertPreferences(collectionId, body)` | `comms.upsertPreferences({ collectionId, … })` |
 | `comms.listMethods(collectionId, query)` | `comms.listMethods({ collectionId, … })` |
 | `comms.resolveSubscriptions(collectionId, body)` | `comms.resolveSubscriptions({ collectionId, … })` |
-| `comms.listByUser(collectionId, body)` | `comms.listByUser({ collectionId, … })` |
-| `comms.listRecipientIds(collectionId, body)` | `comms.listRecipientIds({ collectionId, … })` |
-| `comms.listRecipientsWithoutInteraction(collectionId, body)` | `comms.listRecipientsWithoutInteraction({ collectionId, … })` |
-| `comms.listRecipientsWithInteraction(collectionId, body)` | `comms.listRecipientsWithInteraction({ collectionId, … })` |
-| `comms.logBulkCommunicationEvents(collectionId, body)` | `comms.logBulkCommunicationEvents({ collectionId, … })` |
+| `comms.admin.listByUser(collectionId, body)` | `comms.admin.listByUser({ collectionId, … })` |
+| `comms.admin.listRecipientIds(collectionId, body)` | `comms.admin.listRecipientIds({ collectionId, … })` |
+| `comms.admin.listRecipientsWithoutInteraction(collectionId, body)` | `comms.admin.listRecipientsWithoutInteraction({ collectionId, … })` |
+| `comms.admin.listRecipientsWithInteraction(collectionId, body)` | `comms.admin.listRecipientsWithInteraction({ collectionId, … })` |
+| `comms.admin.logBulkCommunicationEvents(collectionId, body)` | `comms.admin.logBulkCommunicationEvents({ collectionId, … })` |
 | `nfc.resolveTag(tagId)` | `nfc.resolveTag({ tagId })` |
-| `broadcasts.create(collectionId, body)` | `broadcasts.create({ collectionId, … })` |
-| `broadcasts.list(collectionId, query)` | `broadcasts.list({ collectionId, … })` |
-| `broadcasts.get(collectionId, id)` | `broadcasts.get(id, { collectionId })` |
-| `broadcasts.update(collectionId, id, body)` | `broadcasts.update(id, { collectionId, … })` |
-| `broadcasts.remove(collectionId, id)` | `broadcasts.remove(id, { collectionId })` |
-| `broadcasts.recipients(collectionId, id, query)` | `broadcasts.recipients({ collectionId, id, … })` |
-| `broadcasts.preview(collectionId, id, body)` | `broadcasts.preview(id, { collectionId, … })` |
-| `broadcasts.send(collectionId, id, body)` | `broadcasts.send(id, { collectionId, … })` |
-| `broadcasts.sendTest(collectionId, id, body)` | `broadcasts.sendTest(id, { collectionId, … })` |
-| `broadcasts.sendManual(collectionId, id, body)` | `broadcasts.sendManual(id, { collectionId, … })` |
-| `jobs.list(collectionId, query)` | `jobs.list({ collectionId, … })` |
-| `jobs.get(collectionId, jobId)` | `jobs.get(jobId, { collectionId })` |
-| `jobs.status(collectionId, jobId)` | `jobs.status(jobId, { collectionId })` |
-| `segments.create(collectionId, body)` | `segments.create({ collectionId, … })` |
-| `segments.list(collectionId, query)` | `segments.list({ collectionId, … })` |
-| `segments.get(collectionId, id)` | `segments.get(id, { collectionId })` |
-| `segments.update(collectionId, id, body)` | `segments.update(id, { collectionId, … })` |
-| `segments.remove(collectionId, id)` | `segments.remove(id, { collectionId })` |
-| `segments.calculate(collectionId, id)` | `segments.calculate(id, { collectionId })` |
-| `segments.recipients(collectionId, id, query)` | `segments.recipients({ collectionId, id, … })` |
-| `userGroups.list(collectionId, options)` | `userGroups.list({ collectionId, … })` |
-| `userGroups.get(collectionId, userGroupId)` | `userGroups.get(userGroupId, { collectionId })` |
-| `userGroups.create(collectionId, data)` | `userGroups.create({ collectionId, … })` |
-| `userGroups.update(collectionId, userGroupId, data)` | `userGroups.update(userGroupId, { collectionId, … })` |
-| `userGroups.remove(collectionId, userGroupId)` | `userGroups.remove(userGroupId, { collectionId })` |
-| `userGroups.members(collectionId, userGroupId, options)` | `userGroups.members({ collectionId, userGroupId, … })` |
-| `userGroups.addMember(collectionId, userGroupId, who)` | `userGroups.addMember(userGroupId, { collectionId, … })` |
-| `userGroups.removeMember(collectionId, userGroupId, userId)` | `userGroups.removeMember(userGroupId, { collectionId, userId })` |
-| `userGroups.ofUser(collectionId, userId, options)` | `userGroups.ofUser({ collectionId, userId, … })` |
-| `files.list(collectionId, query)` | `files.list({ collectionId, … })` |
-| `files.create(collectionId, body)` | `files.create({ collectionId, … })` |
-| `files.get(collectionId, fileId)` | `files.get(fileId, { collectionId })` |
-| `files.read(collectionId, fileId, as)` | `files.read(fileId, { collectionId, as })` |
-| `files.link(collectionId, fileId, minutes)` | `files.link(fileId, { collectionId, minutes })` |
-| `files.extract(collectionId, fileId, body)` | `files.extract(fileId, { collectionId, … })` |
-| `files.keep(collectionId, fileId)` | `files.keep(fileId, { collectionId })` |
-| `files.remove(collectionId, fileId)` | `files.remove(fileId, { collectionId })` |
-| `journeys.create(collectionId, body)` | `journeys.create({ collectionId, … })` |
-| `journeys.list(collectionId, query)` | `journeys.list({ collectionId, … })` |
-| `journeys.get(collectionId, id)` | `journeys.get(id, { collectionId })` |
-| `journeys.update(collectionId, id, body)` | `journeys.update(id, { collectionId, … })` |
-| `journeys.remove(collectionId, id)` | `journeys.remove(id, { collectionId })` |
-| `journeysAnalytics.stats(collectionId, journeyId, body)` | `journeysAnalytics.stats(journeyId, { collectionId, … })` |
-| `journeysAnalytics.recipients(collectionId, journeyId, stepId, body)` | `journeysAnalytics.recipients({ collectionId, journeyId, stepId, … })` |
-| `journeysAnalytics.funnelReport(collectionId, journeyId, body)` | `journeysAnalytics.funnelReport(journeyId, { collectionId, … })` |
+| `broadcasts.admin.create(collectionId, body)` | `broadcasts.admin.create({ collectionId, … })` |
+| `broadcasts.admin.list(collectionId, query)` | `broadcasts.admin.list({ collectionId, … })` |
+| `broadcasts.admin.get(collectionId, id)` | `broadcasts.admin.get(id, { collectionId })` |
+| `broadcasts.admin.update(collectionId, id, body)` | `broadcasts.admin.update(id, { collectionId, … })` |
+| `broadcasts.admin.remove(collectionId, id)` | `broadcasts.admin.remove(id, { collectionId })` |
+| `broadcasts.admin.recipients(collectionId, id, query)` | `broadcasts.admin.recipients({ collectionId, id, … })` |
+| `broadcasts.admin.preview(collectionId, id, body)` | `broadcasts.admin.preview(id, { collectionId, … })` |
+| `broadcasts.admin.send(collectionId, id, body)` | `broadcasts.admin.send(id, { collectionId, … })` |
+| `broadcasts.admin.sendTest(collectionId, id, body)` | `broadcasts.admin.sendTest(id, { collectionId, … })` |
+| `broadcasts.admin.sendManual(collectionId, id, body)` | `broadcasts.admin.sendManual(id, { collectionId, … })` |
+| `jobs.admin.list(collectionId, query)` | `jobs.admin.list({ collectionId, … })` |
+| `jobs.admin.get(collectionId, jobId)` | `jobs.admin.get(jobId, { collectionId })` |
+| `jobs.admin.status(collectionId, jobId)` | `jobs.admin.status(jobId, { collectionId })` |
+| `segments.admin.create(collectionId, body)` | `segments.admin.create({ collectionId, … })` |
+| `segments.admin.list(collectionId, query)` | `segments.admin.list({ collectionId, … })` |
+| `segments.admin.get(collectionId, id)` | `segments.admin.get(id, { collectionId })` |
+| `segments.admin.update(collectionId, id, body)` | `segments.admin.update(id, { collectionId, … })` |
+| `segments.admin.remove(collectionId, id)` | `segments.admin.remove(id, { collectionId })` |
+| `segments.admin.calculate(collectionId, id)` | `segments.admin.calculate(id, { collectionId })` |
+| `segments.admin.recipients(collectionId, id, query)` | `segments.admin.recipients({ collectionId, id, … })` |
+| `userGroups.admin.list(collectionId, options)` | `userGroups.admin.list({ collectionId, … })` |
+| `userGroups.admin.get(collectionId, userGroupId)` | `userGroups.admin.get(userGroupId, { collectionId })` |
+| `userGroups.admin.create(collectionId, data)` | `userGroups.admin.create({ collectionId, … })` |
+| `userGroups.admin.update(collectionId, userGroupId, data)` | `userGroups.admin.update(userGroupId, { collectionId, … })` |
+| `userGroups.admin.remove(collectionId, userGroupId)` | `userGroups.admin.remove(userGroupId, { collectionId })` |
+| `userGroups.admin.members(collectionId, userGroupId, options)` | `userGroups.admin.members({ collectionId, userGroupId, … })` |
+| `userGroups.admin.addMember(collectionId, userGroupId, who)` | `userGroups.admin.addMember(userGroupId, { collectionId, … })` |
+| `userGroups.admin.removeMember(collectionId, userGroupId, userId)` | `userGroups.admin.removeMember(userGroupId, { collectionId, userId })` |
+| `userGroups.admin.ofUser(collectionId, userId, options)` | `userGroups.admin.ofUser({ collectionId, userId, … })` |
+| `files.admin.list(collectionId, query)` | `files.admin.list({ collectionId, … })` |
+| `files.admin.create(collectionId, body)` | `files.admin.create({ collectionId, … })` |
+| `files.admin.get(collectionId, fileId)` | `files.admin.get(fileId, { collectionId })` |
+| `files.admin.read(collectionId, fileId, as)` | `files.admin.read(fileId, { collectionId, as })` |
+| `files.admin.link(collectionId, fileId, minutes)` | `files.admin.link(fileId, { collectionId, minutes })` |
+| `files.admin.extract(collectionId, fileId, body)` | `files.admin.extract(fileId, { collectionId, … })` |
+| `files.admin.keep(collectionId, fileId)` | `files.admin.keep(fileId, { collectionId })` |
+| `files.admin.remove(collectionId, fileId)` | `files.admin.remove(fileId, { collectionId })` |
+| `journeys.admin.create(collectionId, body)` | `journeys.admin.create({ collectionId, … })` |
+| `journeys.admin.list(collectionId, query)` | `journeys.admin.list({ collectionId, … })` |
+| `journeys.admin.get(collectionId, id)` | `journeys.admin.get(id, { collectionId })` |
+| `journeys.admin.update(collectionId, id, body)` | `journeys.admin.update(id, { collectionId, … })` |
+| `journeys.admin.remove(collectionId, id)` | `journeys.admin.remove(id, { collectionId })` |
+| `journeysAnalytics.admin.stats(collectionId, journeyId, body)` | `journeysAnalytics.admin.stats(journeyId, { collectionId, … })` |
+| `journeysAnalytics.admin.recipients(collectionId, journeyId, stepId, body)` | `journeysAnalytics.admin.recipients({ collectionId, journeyId, stepId, … })` |
+| `journeysAnalytics.admin.funnelReport(collectionId, journeyId, body)` | `journeysAnalytics.admin.funnelReport(journeyId, { collectionId, … })` |
 | `qr.resolveShortCode(shortId, code)` | `qr.resolveShortCode({ shortId, code })` |
-| `templates.list(collectionId, options)` | `templates.list({ collectionId, … })` |
-| `templates.get(collectionId, templateId)` | `templates.get(templateId, { collectionId })` |
-| `templates.create(collectionId, data)` | `templates.create({ collectionId, … })` |
-| `templates.update(collectionId, templateId, data)` | `templates.update(templateId, { collectionId, … })` |
-| `templates.remove(collectionId, templateId)` | `templates.remove(templateId, { collectionId })` |
-| `templates.uploadAsset(collectionId, templateId, file)` | `templates.uploadAsset(templateId, { collectionId, file })` |
+| `templates.admin.list(collectionId, options)` | `templates.admin.list({ collectionId, … })` |
+| `templates.admin.get(collectionId, templateId)` | `templates.admin.get(templateId, { collectionId })` |
+| `templates.admin.create(collectionId, data)` | `templates.admin.create({ collectionId, … })` |
+| `templates.admin.update(collectionId, templateId, data)` | `templates.admin.update(templateId, { collectionId, … })` |
+| `templates.admin.remove(collectionId, templateId)` | `templates.admin.remove(templateId, { collectionId })` |
+| `templates.admin.uploadAsset(collectionId, templateId, file)` | `templates.admin.uploadAsset(templateId, { collectionId, file })` |
 | `templates.listAllowed(collectionId, options)` | `templates.listAllowed({ collectionId, … })` |
-| `templates.publicGet(collectionId, templateId)` | `templates.publicGet(templateId, { collectionId })` |
+| `templates.get(collectionId, templateId)` | `templates.get(templateId, { collectionId })` |
 | `templates.listAllowedGlobal(collectionId, options)` | `templates.listAllowedGlobal({ collectionId, … })` |
-| `templates.render(collectionId, templateId, body)` | `templates.render(templateId, { collectionId, … })` |
-| `interactions.listEvents(collectionId, body)` | `interactions.listEvents({ collectionId, … })` |
-| `interactions.create(collectionId, body)` | `interactions.create({ collectionId, … })` |
+| `templates.admin.render(collectionId, templateId, body)` | `templates.admin.render(templateId, { collectionId, … })` |
+| `interactions.admin.listEvents(collectionId, body)` | `interactions.admin.listEvents({ collectionId, … })` |
+| `interactions.admin.create(collectionId, body)` | `interactions.admin.create({ collectionId, … })` |
+| `interactions.admin.list(collectionId, query)` | `interactions.admin.list({ collectionId, … })` |
+| `interactions.admin.get(collectionId, id)` | `interactions.admin.get(id, { collectionId })` |
+| `interactions.admin.update(collectionId, id, patchBody)` | `interactions.admin.update(id, { collectionId, … })` |
+| `interactions.admin.remove(collectionId, id)` | `interactions.admin.remove(id, { collectionId })` |
+| `interactions.countsByOutcome(collectionId, body, authToken)` | `interactions.countsByOutcome({ collectionId, body, authToken })` |
+| `interactions.myInteractions(collectionId, body, authToken)` | `interactions.myInteractions({ collectionId, body, authToken })` |
 | `interactions.list(collectionId, query)` | `interactions.list({ collectionId, … })` |
 | `interactions.get(collectionId, id)` | `interactions.get(id, { collectionId })` |
-| `interactions.update(collectionId, id, patchBody)` | `interactions.update(id, { collectionId, … })` |
-| `interactions.remove(collectionId, id)` | `interactions.remove(id, { collectionId })` |
-| `interactions.publicCountsByOutcome(collectionId, body, authToken)` | `interactions.publicCountsByOutcome({ collectionId, body, authToken })` |
-| `interactions.publicMyInteractions(collectionId, body, authToken)` | `interactions.publicMyInteractions({ collectionId, body, authToken })` |
-| `interactions.publicList(collectionId, query)` | `interactions.publicList({ collectionId, … })` |
-| `interactions.publicGet(collectionId, id)` | `interactions.publicGet(id, { collectionId })` |
-| `locations.create(collectionId, params)` | `locations.create({ collectionId, … })` |
-| `locations.search(collectionId, query)` | `locations.search({ collectionId, … })` |
+| `locations.admin.create(collectionId, params)` | `locations.admin.create({ collectionId, … })` |
+| `locations.admin.search(collectionId, query)` | `locations.admin.search({ collectionId, … })` |
 | `locations.getPublicForCollection(collectionId, locationId)` | `locations.getPublicForCollection(locationId, { collectionId })` |
-| `adminCards.list(collectionId)` | `adminCards.list({ collectionId })` |
-| `adminCards.refresh(collectionId, appId, cardId)` | `adminCards.refresh(cardId, { collectionId, appId })` |
-| `tags.create(collectionId, data)` | `tags.create({ collectionId, … })` |
-| `tags.createBatch(collectionId, data)` | `tags.createBatch({ collectionId, … })` |
-| `tags.get(collectionId, tagId)` | `tags.get(tagId, { collectionId })` |
-| `tags.update(collectionId, tagId, data)` | `tags.update(tagId, { collectionId, … })` |
-| `tags.remove(collectionId, tagId)` | `tags.remove(tagId, { collectionId })` |
-| `tags.list(collectionId, params)` | `tags.list({ collectionId, … })` |
+| `adminCards.admin.list(collectionId)` | `adminCards.admin.list({ collectionId })` |
+| `adminCards.admin.refresh(collectionId, appId, cardId)` | `adminCards.admin.refresh(cardId, { collectionId, appId })` |
+| `tags.admin.create(collectionId, data)` | `tags.admin.create({ collectionId, … })` |
+| `tags.admin.createBatch(collectionId, data)` | `tags.admin.createBatch({ collectionId, … })` |
+| `tags.admin.get(collectionId, tagId)` | `tags.admin.get(tagId, { collectionId })` |
+| `tags.admin.update(collectionId, tagId, data)` | `tags.admin.update(tagId, { collectionId, … })` |
+| `tags.admin.remove(collectionId, tagId)` | `tags.admin.remove(tagId, { collectionId })` |
+| `tags.admin.list(collectionId, params)` | `tags.admin.list({ collectionId, … })` |
 | `tags.resolveTag(tagId)` | `tags.resolveTag({ tagId })` |
-| `tags.publicGetByCollection(collectionId, tagId, embed)` | `tags.publicGetByCollection(tagId, { collectionId, embed })` |
+| `tags.getByCollection(collectionId, tagId, embed)` | `tags.getByCollection(tagId, { collectionId, embed })` |
 | `tags.resolve(collectionId, data)` | `tags.resolve({ collectionId, … })` |
 | `shop.orderBySession(collectionId, sessionId)` | `shop.orderBySession(sessionId, { collectionId })` |
 | `shop.admin.listPrices(collectionId, params)` | `shop.admin.listPrices({ collectionId, … })` |
@@ -1424,51 +1999,51 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `shop.admin.markDelivered(collectionId, orderId, itemId, input)` | `shop.admin.markDelivered(itemId, { collectionId, orderId, … })` |
 | `shop.admin.cancelCheckout(collectionId, orderId)` | `shop.admin.cancelCheckout(orderId, { collectionId })` |
 | `translations.lookup(collectionId, body)` | `translations.lookup({ collectionId, … })` |
-| `translations.list(collectionId, params)` | `translations.list({ collectionId, … })` |
-| `translations.get(collectionId, translationId)` | `translations.get(translationId, { collectionId })` |
-| `translations.update(collectionId, translationId, body)` | `translations.update(translationId, { collectionId, … })` |
-| `translations.places(collectionId, targetLanguage, options)` | `translations.places({ collectionId, targetLanguage, … })` |
-| `translations.reset(collectionId, translationId)` | `translations.reset(translationId, { collectionId })` |
-| `secrets.setValue(collectionId, name, value, opts)` | `secrets.setValue(name, { collectionId, value, … })` |
-| `secrets.listOwn(collectionId, opts)` | `secrets.listOwn({ collectionId, … })` |
-| `secrets.removeOwn(collectionId, name, opts)` | `secrets.removeOwn(name, { collectionId, … })` |
-| `secrets.list(collectionId, query)` | `secrets.list({ collectionId, … })` |
-| `secrets.create(collectionId, input)` | `secrets.create({ collectionId, … })` |
-| `secrets.get(collectionId, ref)` | `secrets.get(ref, { collectionId })` |
-| `secrets.rotate(collectionId, ref, input)` | `secrets.rotate(ref, { collectionId, … })` |
-| `secrets.remove(collectionId, ref)` | `secrets.remove(ref, { collectionId })` |
-| `serviceAccounts.list(collectionId, options)` | `serviceAccounts.list({ collectionId, … })` |
-| `serviceAccounts.create(collectionId, input)` | `serviceAccounts.create({ collectionId, … })` |
-| `serviceAccounts.update(collectionId, id, input)` | `serviceAccounts.update(id, { collectionId, … })` |
-| `serviceAccounts.newKey(collectionId, id)` | `serviceAccounts.newKey(id, { collectionId })` |
-| `serviceAccounts.remove(collectionId, id)` | `serviceAccounts.remove(id, { collectionId })` |
+| `translations.admin.list(collectionId, params)` | `translations.admin.list({ collectionId, … })` |
+| `translations.admin.get(collectionId, translationId)` | `translations.admin.get(translationId, { collectionId })` |
+| `translations.admin.update(collectionId, translationId, body)` | `translations.admin.update(translationId, { collectionId, … })` |
+| `translations.admin.places(collectionId, targetLanguage, options)` | `translations.admin.places({ collectionId, targetLanguage, … })` |
+| `translations.admin.reset(collectionId, translationId)` | `translations.admin.reset(translationId, { collectionId })` |
+| `secrets.admin.setValue(collectionId, name, value, opts)` | `secrets.admin.setValue(name, { collectionId, value, … })` |
+| `secrets.admin.listOwn(collectionId, opts)` | `secrets.admin.listOwn({ collectionId, … })` |
+| `secrets.admin.removeOwn(collectionId, name, opts)` | `secrets.admin.removeOwn(name, { collectionId, … })` |
+| `secrets.admin.list(collectionId, query)` | `secrets.admin.list({ collectionId, … })` |
+| `secrets.admin.create(collectionId, input)` | `secrets.admin.create({ collectionId, … })` |
+| `secrets.admin.get(collectionId, ref)` | `secrets.admin.get(ref, { collectionId })` |
+| `secrets.admin.rotate(collectionId, ref, input)` | `secrets.admin.rotate(ref, { collectionId, … })` |
+| `secrets.admin.remove(collectionId, ref)` | `secrets.admin.remove(ref, { collectionId })` |
+| `serviceAccounts.admin.list(collectionId, options)` | `serviceAccounts.admin.list({ collectionId, … })` |
+| `serviceAccounts.admin.create(collectionId, input)` | `serviceAccounts.admin.create({ collectionId, … })` |
+| `serviceAccounts.admin.update(collectionId, id, input)` | `serviceAccounts.admin.update(id, { collectionId, … })` |
+| `serviceAccounts.admin.newKey(collectionId, id)` | `serviceAccounts.admin.newKey(id, { collectionId })` |
+| `serviceAccounts.admin.remove(collectionId, id)` | `serviceAccounts.admin.remove(id, { collectionId })` |
 | `address.page(collectionId, appId)` | `address.page(appId, { collectionId })` |
-| `address.checkName(collectionId, name)` | `address.checkName({ collectionId, name })` |
-| `address.setName(collectionId, name)` | `address.setName({ collectionId, name })` |
-| `address.setFront(collectionId, front)` | `address.setFront({ collectionId, … })` |
-| `address.setPage(collectionId, appId, change)` | `address.setPage(appId, { collectionId, … })` |
+| `address.admin.checkName(collectionId, name)` | `address.admin.checkName({ collectionId, name })` |
+| `address.admin.setName(collectionId, name)` | `address.admin.setName({ collectionId, name })` |
+| `address.admin.setFront(collectionId, front)` | `address.admin.setFront({ collectionId, … })` |
+| `address.admin.setPage(collectionId, appId, change)` | `address.admin.setPage(appId, { collectionId, … })` |
 | `payments.createIntent(collectionId, input)` | `payments.createIntent({ collectionId, … })` |
 | `payments.admin.setMethods(collectionId, choices)` | `payments.admin.setMethods({ collectionId, … })` |
 | `payments.admin.registerDomain(collectionId, domain)` | `payments.admin.registerDomain({ collectionId, domain })` |
-| `serviceAccounts.removeFrom(collectionId, id, otherCollectionId)` | `serviceAccounts.removeFrom(id, { collectionId, otherCollectionId })` |
-| `serviceAccounts.addTo(collectionId, id, input)` | `serviceAccounts.addTo(id, { collectionId, otherCollectionId, access })` |
+| `serviceAccounts.admin.removeFrom(collectionId, id, otherCollectionId)` | `serviceAccounts.admin.removeFrom(id, { collectionId, otherCollectionId })` |
+| `serviceAccounts.admin.addTo(collectionId, id, input)` | `serviceAccounts.admin.addTo(id, { collectionId, otherCollectionId, access })` |
+| `facets.admin.namespaces(collectionId)` | `facets.admin.namespaces({ collectionId })` |
 | `facets.namespaces(collectionId)` | `facets.namespaces({ collectionId })` |
-| `facets.publicNamespaces(collectionId)` | `facets.publicNamespaces({ collectionId })` |
 | `appConfiguration.getAppConfig(collectionId, options)` | `appConfiguration.getAppConfig({ collectionId, … })` |
-| `auth.requestAdminJWT(collectionId)` | `auth.requestAdminJWT({ collectionId })` |
-| `authKit.schema(collectionId)` | `authKit.schema({ collectionId })` |
-| `authKit.setup(collectionId, body)` | `authKit.setup({ collectionId, … })` |
-| `claimSets.getTagSummary(collectionId)` | `claimSets.getTagSummary({ collectionId })` |
-| `claimSets.getTagSummaryForProduct(collectionId, data)` | `claimSets.getTagSummaryForProduct({ collectionId, … })` |
-| `claimSets.assignClaims(collectionId, data)` | `claimSets.assignClaims({ collectionId, … })` |
-| `claimSets.updateClaimData(collectionId, data)` | `claimSets.updateClaimData({ collectionId, … })` |
-| `tagCodes.attach(collectionId, params)` | `tagCodes.attach({ collectionId, … })` |
-| `tagCodes.detach(collectionId, tag)` | `tagCodes.detach({ collectionId, … })` |
-| `places.move(collectionId, params)` | `places.move({ collectionId, … })` |
+| `auth.admin.requestAdminJWT(collectionId)` | `auth.admin.requestAdminJWT({ collectionId })` |
+| `authKit.admin.schema(collectionId)` | `authKit.admin.schema({ collectionId })` |
+| `authKit.admin.setup(collectionId, body)` | `authKit.admin.setup({ collectionId, … })` |
+| `claimSets.admin.getTagSummary(collectionId)` | `claimSets.admin.getTagSummary({ collectionId })` |
+| `claimSets.admin.getTagSummaryForProduct(collectionId, data)` | `claimSets.admin.getTagSummaryForProduct({ collectionId, … })` |
+| `claimSets.admin.assignClaims(collectionId, data)` | `claimSets.admin.assignClaims({ collectionId, … })` |
+| `claimSets.admin.updateClaimData(collectionId, data)` | `claimSets.admin.updateClaimData({ collectionId, … })` |
+| `tagCodes.admin.attach(collectionId, params)` | `tagCodes.admin.attach({ collectionId, … })` |
+| `tagCodes.admin.detach(collectionId, tag)` | `tagCodes.admin.detach({ collectionId, … })` |
+| `places.admin.move(collectionId, params)` | `places.admin.move({ collectionId, … })` |
 | `comms.getPushVapidPublicKey(collectionId)` | `comms.getPushVapidPublicKey({ collectionId })` |
 | `comms.registerPush(collectionId, body)` | `comms.registerPush({ collectionId, … })` |
-| `comms.getSettings(collectionId, opts)` | `comms.getSettings({ collectionId, … })` |
-| `comms.updateSettings(collectionId, body)` | `comms.updateSettings({ collectionId, … })` |
+| `comms.admin.getSettings(collectionId, opts)` | `comms.admin.getSettings({ collectionId, … })` |
+| `comms.admin.updateSettings(collectionId, body)` | `comms.admin.updateSettings({ collectionId, … })` |
 | `comms.getPublicTopics(collectionId)` | `comms.getPublicTopics({ collectionId })` |
 | `comms.unsubscribe(collectionId, query)` | `comms.unsubscribe({ collectionId, … })` |
 | `comms.signup(collectionId, body)` | `comms.signup({ collectionId, … })` |
@@ -1476,28 +2051,28 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `comms.checkSubscription(collectionId, query)` | `comms.checkSubscription({ collectionId, … })` |
 | `comms.registerEmail(collectionId, body)` | `comms.registerEmail({ collectionId, … })` |
 | `comms.registerSms(collectionId, body)` | `comms.registerSms({ collectionId, … })` |
-| `comms.sendTransactional(collectionId, body)` | `comms.sendTransactional({ collectionId, … })` |
-| `comms.logCommunicationEvent(collectionId, body)` | `comms.logCommunicationEvent({ collectionId, … })` |
-| `contacts.publicGetMine(collectionId)` | `contacts.publicGetMine({ collectionId })` |
-| `contacts.publicUpdateMine(collectionId, data)` | `contacts.publicUpdateMine({ collectionId, … })` |
-| `contacts.publicGetSchema(collectionId)` | `contacts.publicGetSchema({ collectionId })` |
-| `broadcasts.append(collectionId, body)` | `broadcasts.append({ collectionId, … })` |
-| `broadcasts.appendBulk(collectionId, body)` | `broadcasts.appendBulk({ collectionId, … })` |
-| `jobs.enqueue(collectionId, params)` | `jobs.enqueue({ collectionId, … })` |
+| `comms.admin.sendTransactional(collectionId, body)` | `comms.admin.sendTransactional({ collectionId, … })` |
+| `comms.admin.logCommunicationEvent(collectionId, body)` | `comms.admin.logCommunicationEvent({ collectionId, … })` |
+| `contacts.getMine(collectionId)` | `contacts.getMine({ collectionId })` |
+| `contacts.updateMine(collectionId, data)` | `contacts.updateMine({ collectionId, … })` |
+| `contacts.getSchema(collectionId)` | `contacts.getSchema({ collectionId })` |
+| `broadcasts.admin.append(collectionId, body)` | `broadcasts.admin.append({ collectionId, … })` |
+| `broadcasts.admin.appendBulk(collectionId, body)` | `broadcasts.admin.appendBulk({ collectionId, … })` |
+| `jobs.admin.enqueue(collectionId, params)` | `jobs.admin.enqueue({ collectionId, … })` |
 | `userGroups.mine(collectionId)` | `userGroups.mine({ collectionId })` |
-| `userGroups.history(collectionId, params)` | `userGroups.history({ collectionId, … })` |
-| `walletPasses.status(collectionId)` | `walletPasses.status({ collectionId })` |
-| `files.fetch(collectionId, body)` | `files.fetch({ collectionId, … })` |
-| `operations.admin(collectionId, opts)` | `operations.admin({ collectionId, … })` |
-| `operations.describe(collectionId)` | `operations.describe({ collectionId })` |
-| `templates.renderSource(collectionId, body)` | `templates.renderSource({ collectionId, … })` |
-| `interactions.countsByOutcome(collectionId, query)` | `interactions.countsByOutcome({ collectionId, … })` |
-| `interactions.aggregate(collectionId, body)` | `interactions.aggregate({ collectionId, … })` |
-| `interactions.aggregateByOutcome(collectionId, body)` | `interactions.aggregateByOutcome({ collectionId, … })` |
-| `interactions.appendEvent(collectionId, body)` | `interactions.appendEvent({ collectionId, … })` |
-| `interactions.updateEvent(collectionId, body)` | `interactions.updateEvent({ collectionId, … })` |
+| `userGroups.admin.history(collectionId, params)` | `userGroups.admin.history({ collectionId, … })` |
+| `walletPasses.admin.status(collectionId)` | `walletPasses.admin.status({ collectionId })` |
+| `files.admin.fetch(collectionId, body)` | `files.admin.fetch({ collectionId, … })` |
+| `operations.admin.admin(collectionId, opts)` | `operations.admin.admin({ collectionId, … })` |
+| `operations.admin.describe(collectionId)` | `operations.admin.describe({ collectionId })` |
+| `templates.admin.renderSource(collectionId, body)` | `templates.admin.renderSource({ collectionId, … })` |
+| `interactions.admin.countsByOutcome(collectionId, query)` | `interactions.admin.countsByOutcome({ collectionId, … })` |
+| `interactions.admin.aggregate(collectionId, body)` | `interactions.admin.aggregate({ collectionId, … })` |
+| `interactions.admin.aggregateByOutcome(collectionId, body)` | `interactions.admin.aggregateByOutcome({ collectionId, … })` |
+| `interactions.admin.appendEvent(collectionId, body)` | `interactions.admin.appendEvent({ collectionId, … })` |
+| `interactions.admin.updateEvent(collectionId, body)` | `interactions.admin.updateEvent({ collectionId, … })` |
 | `interactions.submitPublicEvent(collectionId, body)` | `interactions.submitPublicEvent({ collectionId, … })` |
-| `interactions.ensureType(collectionId, input)` | `interactions.ensureType({ collectionId, … })` |
+| `interactions.admin.ensureType(collectionId, input)` | `interactions.admin.ensureType({ collectionId, … })` |
 | `analytics.admin.summary(collectionId, body)` | `analytics.admin.summary({ collectionId, … })` |
 | `analytics.admin.timeseries(collectionId, body)` | `analytics.admin.timeseries({ collectionId, … })` |
 | `analytics.admin.breakdown(collectionId, body)` | `analytics.admin.breakdown({ collectionId, … })` |
@@ -1515,14 +2090,14 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `analytics.admin.topCampaigns(collectionId, body)` | `analytics.admin.topCampaigns({ collectionId, … })` |
 | `analytics.admin.topSources(collectionId, body)` | `analytics.admin.topSources({ collectionId, … })` |
 | `analytics.admin.topDestinations(collectionId, body)` | `analytics.admin.topDestinations({ collectionId, … })` |
-| `adminCards.setLayout(collectionId, layout)` | `adminCards.setLayout({ collectionId, … })` |
-| `address.get(collectionId)` | `address.get({ collectionId })` |
+| `adminCards.admin.setLayout(collectionId, layout)` | `adminCards.admin.setLayout({ collectionId, … })` |
+| `address.admin.get(collectionId)` | `address.admin.get({ collectionId })` |
+| `tags.admin.byRef(collectionId, params)` | `tags.admin.byRef({ collectionId, … })` |
 | `tags.byRef(collectionId, params)` | `tags.byRef({ collectionId, … })` |
-| `tags.publicByRef(collectionId, params)` | `tags.publicByRef({ collectionId, … })` |
-| `tags.publicByRefPost(collectionId, data)` | `tags.publicByRefPost({ collectionId, … })` |
-| `orders.reports(collectionId, params)` | `orders.reports({ collectionId, … })` |
-| `orders.getBulkAnalytics(collectionId, data)` | `orders.getBulkAnalytics({ collectionId, … })` |
-| `orders.getCollectionSummary(collectionId, params)` | `orders.getCollectionSummary({ collectionId, … })` |
+| `tags.byRefPost(collectionId, data)` | `tags.byRefPost({ collectionId, … })` |
+| `orders.admin.reports(collectionId, params)` | `orders.admin.reports({ collectionId, … })` |
+| `orders.admin.getBulkAnalytics(collectionId, data)` | `orders.admin.getBulkAnalytics({ collectionId, … })` |
+| `orders.admin.getCollectionSummary(collectionId, params)` | `orders.admin.getCollectionSummary({ collectionId, … })` |
 | `shop.config(collectionId)` | `shop.config({ collectionId })` |
 | `shop.products(collectionId, params)` | `shop.products({ collectionId, … })` |
 | `shop.checkout(collectionId, input)` | `shop.checkout({ collectionId, … })` |
@@ -1541,22 +2116,22 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `payments.admin.intents(collectionId, params)` | `payments.admin.intents({ collectionId, … })` |
 | `payments.admin.sync(collectionId, input)` | `payments.admin.sync({ collectionId, … })` |
 | `payments.admin.methods(collectionId)` | `payments.admin.methods({ collectionId })` |
+| `attestations.admin.summary(collectionId, params)` | `attestations.admin.summary({ collectionId, … })` |
+| `attestations.admin.latest(collectionId, params)` | `attestations.admin.latest({ collectionId, … })` |
+| `attestations.admin.verify(collectionId, params)` | `attestations.admin.verify({ collectionId, … })` |
+| `attestations.admin.treeSummary(collectionId, params)` | `attestations.admin.treeSummary({ collectionId, … })` |
+| `attestations.admin.treeLatest(collectionId, params)` | `attestations.admin.treeLatest({ collectionId, … })` |
 | `attestations.summary(collectionId, params)` | `attestations.summary({ collectionId, … })` |
 | `attestations.latest(collectionId, params)` | `attestations.latest({ collectionId, … })` |
-| `attestations.verify(collectionId, params)` | `attestations.verify({ collectionId, … })` |
 | `attestations.treeSummary(collectionId, params)` | `attestations.treeSummary({ collectionId, … })` |
 | `attestations.treeLatest(collectionId, params)` | `attestations.treeLatest({ collectionId, … })` |
-| `attestations.publicSummary(collectionId, params)` | `attestations.publicSummary({ collectionId, … })` |
-| `attestations.publicLatest(collectionId, params)` | `attestations.publicLatest({ collectionId, … })` |
-| `attestations.publicTreeSummary(collectionId, params)` | `attestations.publicTreeSummary({ collectionId, … })` |
-| `attestations.publicTreeLatest(collectionId, params)` | `attestations.publicTreeLatest({ collectionId, … })` |
-| `translations.summary(collectionId)` | `translations.summary({ collectionId })` |
-| `translations.rules(collectionId)` | `translations.rules({ collectionId })` |
-| `translations.setRules(collectionId, body)` | `translations.setRules({ collectionId, … })` |
-| `integrations.getHealth(collectionId)` | `integrations.getHealth({ collectionId })` |
-| `dpp.groups(collectionId)` | `dpp.groups({ collectionId })` |
-| `dpp.registry.enrolPractice(collectionId)` | `dpp.registry.enrolPractice({ collectionId })` |
-| `research.fetch(collectionId, body)` | `research.fetch({ collectionId, … })` |
+| `translations.admin.summary(collectionId)` | `translations.admin.summary({ collectionId })` |
+| `translations.admin.rules(collectionId)` | `translations.admin.rules({ collectionId })` |
+| `translations.admin.setRules(collectionId, body)` | `translations.admin.setRules({ collectionId, … })` |
+| `integrations.admin.getHealth(collectionId)` | `integrations.admin.getHealth({ collectionId })` |
+| `dpp.admin.groups(collectionId)` | `dpp.admin.groups({ collectionId })` |
+| `dpp.registry.admin.enrolPractice(collectionId)` | `dpp.registry.admin.enrolPractice({ collectionId })` |
+| `research.admin.fetch(collectionId, body)` | `research.admin.fetch({ collectionId, … })` |
 | `shop.product(collectionId, productId)` | `shop.product(productId, { collectionId })` |
 | `shop.notifyWhenBack(collectionId, productId, input)` | `shop.notifyWhenBack(productId, { collectionId, … })` |
 | `shop.checkDiscount(collectionId, input)` | `shop.checkDiscount({ collectionId, … })` |
@@ -1577,51 +2152,51 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `shop.admin.clearAttention(collectionId, orderId, index)` | `shop.admin.clearAttention(orderId, { collectionId, index })` |
 | `shop.admin.getReceipt(collectionId, orderId)` | `shop.admin.getReceipt(orderId, { collectionId })` |
 | `signInHistory.mine(clientId, params)` | `signInHistory.mine({ clientId, … })` |
-| `signInHistory.listForContact(collectionId, contactId, params)` | `signInHistory.listForContact({ collectionId, contactId, … })` |
-| `signInHistory.listStaff(collectionId, params)` | `signInHistory.listStaff({ collectionId, … })` |
-| `signInHistory.listForUser(userId, params)` | `signInHistory.listForUser({ userId, … })` |
-| `integrations.listLibrary(collectionId)` | `integrations.listLibrary({ collectionId })` |
-| `integrations.addLibraryConnector(collectionId, slug)` | `integrations.addLibraryConnector({ collectionId, slug })` |
-| `integrations.removeLibraryConnector(collectionId, appId)` | `integrations.removeLibraryConnector(appId, { collectionId })` |
-| `integrations.getConnector(collectionId, appId)` | `integrations.getConnector(appId, { collectionId })` |
-| `integrations.getConnectorActionOptions(collectionId, appId, action, prop, values)` | `integrations.getConnectorActionOptions(appId, { collectionId, action, prop, values })` |
-| `integrations.setConnectorAgentActions(collectionId, appId, actions)` | `integrations.setConnectorAgentActions(appId, { collectionId, actions })` |
+| `signInHistory.admin.listForContact(collectionId, contactId, params)` | `signInHistory.admin.listForContact({ collectionId, contactId, … })` |
+| `signInHistory.admin.listStaff(collectionId, params)` | `signInHistory.admin.listStaff({ collectionId, … })` |
+| `signInHistory.admin.listForUser(userId, params)` | `signInHistory.admin.listForUser({ userId, … })` |
+| `integrations.admin.listLibrary(collectionId)` | `integrations.admin.listLibrary({ collectionId })` |
+| `integrations.admin.addLibraryConnector(collectionId, slug)` | `integrations.admin.addLibraryConnector({ collectionId, slug })` |
+| `integrations.admin.removeLibraryConnector(collectionId, appId)` | `integrations.admin.removeLibraryConnector(appId, { collectionId })` |
+| `integrations.admin.getConnector(collectionId, appId)` | `integrations.admin.getConnector(appId, { collectionId })` |
+| `integrations.admin.getConnectorActionOptions(collectionId, appId, action, prop, values)` | `integrations.admin.getConnectorActionOptions(appId, { collectionId, action, prop, values })` |
+| `integrations.admin.setConnectorAgentActions(collectionId, appId, actions)` | `integrations.admin.setConnectorAgentActions(appId, { collectionId, actions })` |
 | `ai.guide.teamChat(collectionId, sessionId, options)` | `ai.guide.teamChat(sessionId, { collectionId, onMessages })` |
 | `shop.feedUrl(collectionId)` | `shop.feedUrl({ collectionId })` |
 | `shop.admin.importSale(collectionId, input)` | `shop.admin.importSale({ collectionId, items, … })` |
 | `dpp.read(collectionId, passportId, opts)` | `dpp.read(passportId, { collectionId, … })` |
-| `dpp.register(collectionId, env, passportIds, opts)` | `dpp.register({ collectionId, env, passportIds, … })` |
-| `dpp.registry.list(collectionId)` | `dpp.registry.list({ collectionId })` |
-| `dpp.registry.get(collectionId, env)` | `dpp.registry.get(env, { collectionId })` |
-| `dpp.registry.makeKey(collectionId, env, opts)` | `dpp.registry.makeKey(env, { collectionId, … })` |
-| `dpp.registry.set(collectionId, env, input)` | `dpp.registry.set(env, { collectionId, … })` |
-| `dpp.registry.check(collectionId, env)` | `dpp.registry.check(env, { collectionId })` |
-| `dpp.passports.list(collectionId, q)` | `dpp.passports.list({ collectionId, … })` |
-| `dpp.passports.get(collectionId, passportId)` | `dpp.passports.get(passportId, { collectionId })` |
-| `dpp.passports.create(collectionId, input)` | `dpp.passports.create({ collectionId, … })` |
-| `dpp.passports.upsertMany(collectionId, items, opts)` | `dpp.passports.upsertMany({ collectionId, items, … })` |
-| `dpp.passports.versions(collectionId, passportId, options)` | `dpp.passports.versions({ collectionId, passportId, … })` |
-| `dpp.passports.withdraw(collectionId, passportId)` | `dpp.passports.withdraw(passportId, { collectionId })` |
-| `dpp.passports.restore(collectionId, passportId)` | `dpp.passports.restore(passportId, { collectionId })` |
-| `dpp.tasks.list(collectionId, env, options)` | `dpp.tasks.list({ collectionId, env, … })` |
-| `dpp.tasks.refresh(collectionId, env, taskId)` | `dpp.tasks.refresh(taskId, { collectionId, env })` |
-| `dpp.passports.update(collectionId, passportId, input, opts)` | `dpp.passports.update(passportId, { collectionId, replace?, … })` |
-| `dpp.passports.upsert(collectionId, input, opts)` | `dpp.passports.upsert({ collectionId, merge?, … })` |
-| `claimSets.ranges.list(scope, claimSetId, options)` | `claimSets.ranges.list({ collectionId | partnerId, claimSetId, … })` |
-| `claimSets.ranges.create(scope, claimSetId, params)` | `claimSets.ranges.create({ collectionId | partnerId, claimSetId, … })` |
-| `claimSets.ranges.get(scope, claimSetId, rangeId)` | `claimSets.ranges.get(rangeId, { collectionId | partnerId, claimSetId })` |
-| `claimSets.ranges.resume(scope, claimSetId, rangeId)` | `claimSets.ranges.resume(rangeId, { collectionId | partnerId, claimSetId })` |
-| `claimSets.ranges.close(scope, claimSetId, rangeId)` | `claimSets.ranges.close(rangeId, { collectionId | partnerId, claimSetId })` |
-| `claimSets.ranges.next(scope, claimSetId, rangeId)` | `claimSets.ranges.next(rangeId, { collectionId | partnerId, claimSetId })` |
-| `claimSets.ranges.update(scope, claimSetId, rangeId, params)` | `claimSets.ranges.update(rangeId, { collectionId | partnerId, claimSetId, … })` |
-| `claimSets.ranges.importUids(scope, claimSetId, rangeId, params)` | `claimSets.ranges.importUids(rangeId, { collectionId | partnerId, claimSetId, … })` |
-| `claimSets.ranges.tags(scope, claimSetId, rangeId, options)` | `claimSets.ranges.tags({ collectionId | partnerId, claimSetId, rangeId, … })` |
-| `claimSets.ranges.removeMember(scope, claimSetId, groupId, code)` | `claimSets.ranges.removeMember(code, { collectionId | partnerId, claimSetId, groupId })` |
-| `claimSets.ranges.recordTag(scope, claimSetId, rangeId, code, params)` | `claimSets.ranges.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })` |
-| `claimSets.ranges.exportFile(scope, claimSetId, rangeId, part)` | `claimSets.ranges.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })` |
-| `claimSets.ranges.instructions(scope, claimSetId, rangeId, format)` | `claimSets.ranges.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })` |
-| `claimSets.ranges.assign(scope, claimSetId, rangeId, params)` | `claimSets.ranges.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })` |
-| `claimSets.ranges.addMember(scope, claimSetId, groupId, params)` | `claimSets.ranges.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })` |
+| `dpp.admin.register(collectionId, env, passportIds, opts)` | `dpp.admin.register({ collectionId, env, passportIds, … })` |
+| `dpp.registry.admin.list(collectionId)` | `dpp.registry.admin.list({ collectionId })` |
+| `dpp.registry.admin.get(collectionId, env)` | `dpp.registry.admin.get(env, { collectionId })` |
+| `dpp.registry.admin.makeKey(collectionId, env, opts)` | `dpp.registry.admin.makeKey(env, { collectionId, … })` |
+| `dpp.registry.admin.set(collectionId, env, input)` | `dpp.registry.admin.set(env, { collectionId, … })` |
+| `dpp.registry.admin.check(collectionId, env)` | `dpp.registry.admin.check(env, { collectionId })` |
+| `dpp.passports.admin.list(collectionId, q)` | `dpp.passports.admin.list({ collectionId, … })` |
+| `dpp.passports.admin.get(collectionId, passportId)` | `dpp.passports.admin.get(passportId, { collectionId })` |
+| `dpp.passports.admin.create(collectionId, input)` | `dpp.passports.admin.create({ collectionId, … })` |
+| `dpp.passports.admin.upsertMany(collectionId, items, opts)` | `dpp.passports.admin.upsertMany({ collectionId, items, … })` |
+| `dpp.passports.admin.versions(collectionId, passportId, options)` | `dpp.passports.admin.versions({ collectionId, passportId, … })` |
+| `dpp.passports.admin.withdraw(collectionId, passportId)` | `dpp.passports.admin.withdraw(passportId, { collectionId })` |
+| `dpp.passports.admin.restore(collectionId, passportId)` | `dpp.passports.admin.restore(passportId, { collectionId })` |
+| `dpp.tasks.admin.list(collectionId, env, options)` | `dpp.tasks.admin.list({ collectionId, env, … })` |
+| `dpp.tasks.admin.refresh(collectionId, env, taskId)` | `dpp.tasks.admin.refresh(taskId, { collectionId, env })` |
+| `dpp.passports.admin.update(collectionId, passportId, input, opts)` | `dpp.passports.admin.update(passportId, { collectionId, replace?, … })` |
+| `dpp.passports.admin.upsert(collectionId, input, opts)` | `dpp.passports.admin.upsert({ collectionId, merge?, … })` |
+| `claimSets.ranges.admin.list(scope, claimSetId, options)` | `claimSets.ranges.admin.list({ collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.admin.create(scope, claimSetId, params)` | `claimSets.ranges.admin.create({ collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.admin.get(scope, claimSetId, rangeId)` | `claimSets.ranges.admin.get(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.admin.resume(scope, claimSetId, rangeId)` | `claimSets.ranges.admin.resume(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.admin.close(scope, claimSetId, rangeId)` | `claimSets.ranges.admin.close(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.admin.next(scope, claimSetId, rangeId)` | `claimSets.ranges.admin.next(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.admin.update(scope, claimSetId, rangeId, params)` | `claimSets.ranges.admin.update(rangeId, { collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.admin.importUids(scope, claimSetId, rangeId, params)` | `claimSets.ranges.admin.importUids(rangeId, { collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.admin.tags(scope, claimSetId, rangeId, options)` | `claimSets.ranges.admin.tags({ collectionId | partnerId, claimSetId, rangeId, … })` |
+| `claimSets.ranges.admin.removeMember(scope, claimSetId, groupId, code)` | `claimSets.ranges.admin.removeMember(code, { collectionId | partnerId, claimSetId, groupId })` |
+| `claimSets.ranges.admin.recordTag(scope, claimSetId, rangeId, code, params)` | `claimSets.ranges.admin.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })` |
+| `claimSets.ranges.admin.exportFile(scope, claimSetId, rangeId, part)` | `claimSets.ranges.admin.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })` |
+| `claimSets.ranges.admin.instructions(scope, claimSetId, rangeId, format)` | `claimSets.ranges.admin.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })` |
+| `claimSets.ranges.admin.assign(scope, claimSetId, rangeId, params)` | `claimSets.ranges.admin.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })` |
+| `claimSets.ranges.admin.addMember(scope, claimSetId, groupId, params)` | `claimSets.ranges.admin.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })` |
 | `functions.call(collectionId, name, body, opts)` | `functions.call(name, { collectionId, body, … })` |
 | `functions.list(collectionId, opts)` | `functions.list({ collectionId, … })` |
 | `functions.admin.call(collectionId, name, body, opts)` | `functions.admin.call(name, { collectionId, body, … })` |
@@ -1648,37 +2223,37 @@ longer have them.
 | Function | Option | Why, and what to do |
 |---|---|---|
 | `assets.list` | `mimeTypePrefix` | No asset list ever read it, so it never filtered anything. Filter the items you get back (`a.mimeType?.startsWith('image/')`), or as an admin use `assets.admin.list` with `assetType`. |
-| `authKit.list` | `admin (the argument)` | There is no public list of AuthKit configs, so the call without `true` always failed. Call `authKit.list(collectionId)`. |
-| `bookings.mine` | `contactId` | `mine` is always the caller's own bookings. To list a contact's bookings as an admin use `bookings.list`. |
-| `collections.list` | `admin (the argument)` | There is no public list of collections, so `collections.list(false)` always failed. Call `collections.list()`: it lists the collections the signed-in user can work on. |
-| `app.cases.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `app.cases.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `app.threads.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `app.threads.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `authKit.admin.list` | `admin (the argument)` | There is no public list of AuthKit configs, so the call without `true` always failed. Call `authKit.admin.list(collectionId)`. |
+| `bookings.mine` | `contactId` | `mine` is always the caller's own bookings. To list a contact's bookings as an admin use `bookings.admin.list`. |
+| `collections.admin.list` | `admin (the argument)` | There is no public list of collections, so `collections.admin.list(false)` always failed. Call `collections.admin.list()`: it lists the collections the signed-in user can work on. |
+| `app.cases.admin.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.cases.admin.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.admin.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.threads.admin.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
 | `app.threads.removeReply` | `admin (the argument)` | There is no admin route for this, so the call with `true` always failed. It always uses the public route now: drop the `true`. |
-| `app.records.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `app.records.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `bookings.list` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `bookings.update` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
-| `comms.listRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.recipients`. |
-| `containers.publicList` | `status` | The public list is always the active containers. |
-| `containers.publicList` | `ref` | The public list never filtered by ref. |
+| `app.records.admin.remove` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `app.records.admin.aggregate` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.admin.list` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `bookings.admin.update` | `admin (the argument)` | There is no public route for this, so the call without `true` always failed. It always uses the admin route now: drop the `true`. |
+| `comms.admin.listRecipientIds` | `journeyStepId` | The server never read it. For one journey step's recipients use `journeysAnalytics.admin.recipients`. |
+| `containers.list` | `status` | The public list is always the active containers. |
+| `containers.list` | `ref` | The public list never filtered by ref. |
+| `facets.admin.list` | `includeValues` | The list never read it, and never needed it: every facet in the list already comes with its `values`. Remove the option. |
 | `facets.list` | `includeValues` | The list never read it, and never needed it: every facet in the list already comes with its `values`. Remove the option. |
-| `facets.publicList` | `includeValues` | The list never read it, and never needed it: every facet in the list already comes with its `values`. Remove the option. |
-| `interactions.publicMyInteractions` | `scope` | The server never read it. |
-| `lots.publicList` | `includeDeleted` | Admin only: use `lots.list`. |
+| `interactions.myInteractions` | `scope` | The server never read it. |
+| `lots.list` | `includeDeleted` | Admin only: use `lots.admin.list`. |
+| `attestations.admin.summary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
+| `attestations.admin.summary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `attestations.summary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.summary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
-| `attestations.publicSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
-| `attestations.publicSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
+| `attestations.admin.treeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
+| `attestations.admin.treeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `attestations.treeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
 | `attestations.treeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
-| `attestations.publicTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
-| `attestations.publicTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
-| `attestations.publicContainerSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
-| `attestations.publicContainerSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
-| `attestations.publicContainerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
-| `attestations.publicContainerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
+| `attestations.containerSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
+| `attestations.containerSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
+| `attestations.containerTreeSummary` | `recordedAfter` | Now `recordedAt: { gte: … }`, the same range the attestation lists take. |
+| `attestations.containerTreeSummary` | `recordedBefore` | Now `recordedAt: { lte: … }`, the same range the attestation lists take. |
 | `assets.requestUploadToken` | `contactId` | The server no longer takes a contact named in the request: for an app that needs a contact, the token goes to the signed-in person's own contact. Remove the option, and make sure the person is signed in before asking for a token. |
 | `shop.products` | `sort` | Sort with the standard `orderBy`: `'price-low'` is `[{ amount: 'asc' }]`, `'price-high'` `[{ amount: 'desc' }]`, `'newest'` `[{ createdAt: 'desc' }]`, `'name'` `[{ name: 'asc' }]`; `'featured'` (the seller's order) is leaving `orderBy` out. |
 <!-- upgrade-table:options:end -->
@@ -1719,7 +2294,7 @@ Every error from the API is now `{ error: { code, message, details, requestId } 
 
 ```typescript
 try {
-  await products.get(collectionId, productId)
+  await products.get(productId, { collectionId })
 } catch (e) {
   if (e instanceof SmartlinksApiError) {
     e.statusCode   // 404
@@ -1818,9 +2393,9 @@ Search for these by hand (or let the Forge step do it):
 
 | Function | SDK 2 returned | SDK 3 returns | Options |
 |---|---|---|---|
-| `adminCards.list` | `{ cards, hidden, layout }` | `ListResult<AdminCard> & { hidden, layout }` | always whole |
-| `ai.agent.listTools` | `AgentToolsResponse { tools }` | `ListResult<AgentToolDefinition>` | always whole |
-| `ai.skills.list` | `SkillsListResponse { skills }` | `ListResult<SkillDescriptor>` | always whole |
+| `adminCards.admin.list` | `{ cards, hidden, layout }` | `ListResult<AdminCard> & { hidden, layout }` | always whole |
+| `ai.agent.admin.listTools` | `AgentToolsResponse { tools }` | `ListResult<AgentToolDefinition>` | always whole |
+| `ai.skills.admin.list` | `SkillsListResponse { skills }` | `ListResult<SkillDescriptor>` | always whole |
 | `analytics.admin.events` | `{ source, limit, offset, sort, count, rows }` | `ListResult<Record<string, any>> & { source, sort }` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `app.cases.admin.list` | `{ data, pagination: { total, limit, offset, hasMore } }` | `ListResult<AppCase>` | no `offset`, `sort`; now `cursor`, `orderBy` |
@@ -1841,104 +2416,104 @@ Search for these by hand (or let the Forge step do it):
 | `assets.listForProduct` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
 | `assets.listForProof` | `Asset[]` | `ListResult<Asset>` | now `limit`, `cursor`; **one page now** |
 | `attestation.list` | `AttestationResponse[]` | `ListResult<AttestationResponse>` | now `limit`, `cursor`; **one page now** |
-| `attestations.list` | `{ attestations }` | `ListResult<Attestation>` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
-| `attestations.publicContainerList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
-| `attestations.publicList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
-| `authKit.list` | `AuthKitConfig[]` | `ListResult<AuthKitConfig>` | now `limit`, `cursor`; **one page now** |
+| `attestations.admin.list` | `{ attestations }` | `ListResult<Attestation>` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
+| `attestations.containerList` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
+| `attestations.list` | `{ attestations, audience }` | `ListResult<Attestation> & { audience }` | no `offset`, `recordedAfter`, `recordedBefore`; now `cursor`, `recordedAt` |
+| `authKit.admin.list` | `AuthKitConfig[]` | `ListResult<AuthKitConfig>` | now `limit`, `cursor`; **one page now** |
 | `authKit.listTrustedDevices` | `{ devices: TrustedDevice[] }` | `ListResult<TrustedDevice>` | now `limit`, `cursor`; **one page now** |
-| `batches.list` | `BatchResponse[]` | `ListResult<BatchResponse>` | now `limit`, `cursor`; **one page now** |
-| `batches.listTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
-| `batches.searchInCollection` | `BatchResponse[]` | `ListResult<BatchResponse>` | no `search`; now `q`, `cursor`, `limit` |
-| `bookings.blocks.list` | `PaginatedResponse<BookingAllocation>` | `ListResult<BookingAllocation> (with count)` | no `offset`; now `cursor` |
-| `bookings.list` | `PaginatedResponse<Booking> = { data, pagination: { total, limit, offset, hasMore } }` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
+| `batches.admin.list` | `BatchResponse[]` | `ListResult<BatchResponse>` | now `limit`, `cursor`; **one page now** |
+| `batches.admin.listTags` | `BatchTag[]` | `ListResult<BatchTag>` | now `limit`, `cursor`; **one page now** |
+| `batches.admin.searchInCollection` | `BatchResponse[]` | `ListResult<BatchResponse>` | no `search`; now `q`, `cursor`, `limit` |
+| `bookings.blocks.admin.list` | `PaginatedResponse<BookingAllocation>` | `ListResult<BookingAllocation> (with count)` | no `offset`; now `cursor` |
+| `bookings.admin.list` | `PaginatedResponse<Booking> = { data, pagination: { total, limit, offset, hasMore } }` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.mine` | `PaginatedResponse<Booking>` | `ListResult<Booking> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.slots.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
 | `bookings.slots.admin.list` | `PaginatedResponse<BookingSlot>` | `ListResult<BookingSlot> (with count)` | no `offset`, `sort`; now `cursor`, `orderBy` |
-| `broadcasts.list` | `BroadcastList = { items, limit, offset }` | `ListResult<BroadcastRecord>` | no `offset`; now `cursor` |
-| `broadcasts.recipients` | `{ items, total, limit, offset, note? }` | `ListResult<Recipient> & { note?: string } (with count)` | no `offset`; now `cursor` |
-| `claimSets.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
-| `claimSets.listAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
-| `claimSets.listTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
-| `claimSets.ranges.list` | `ClaimSetRange[]` | `ListResult<ClaimSetRange>` | now `limit`, `cursor`; **one page now** |
-| `claimSets.ranges.tags` | `ClaimSetRangeTagsPage { tags, next }` | `ListResult<ClaimSetRangeTag>` | no `from`; now `cursor` |
-| `collections.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
-| `collections.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
+| `broadcasts.admin.list` | `BroadcastList = { items, limit, offset }` | `ListResult<BroadcastRecord>` | no `offset`; now `cursor` |
+| `broadcasts.admin.recipients` | `{ items, total, limit, offset, note? }` | `ListResult<Recipient> & { note?: string } (with count)` | no `offset`; now `cursor` |
+| `claimSets.admin.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.admin.listAssignedTags` | `any (the claim set with its tags in tags)` | `ListResult<any> & Record<string, any>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.admin.listTags` | `{ ...claimSet, tags } (your own set) | { ...claimSet, codes } | { ...claimSet, codeMap } (a collection's set)` | `ListResult<any> & { ...claimSet }` | now `limit`, `cursor`; **one page now** |
+| `claimSets.ranges.admin.list` | `ClaimSetRange[]` | `ListResult<ClaimSetRange>` | now `limit`, `cursor`; **one page now** |
+| `claimSets.ranges.admin.tags` | `ClaimSetRangeTagsPage { tags, next }` | `ListResult<ClaimSetRangeTag>` | no `from`; now `cursor` |
+| `collections.admin.list` | `CollectionResponse[]` | `ListResult<CollectionResponse>` | now `limit`, `cursor`; **one page now** |
+| `collections.admin.listUsers` | `CollectionUser[]` | `ListResult<CollectionUser>` | now `limit`, `cursor`; **one page now** |
 | `comms.listMethods` | `{ ok: true, methods: CommMethod[] }` | `ListResult<CommMethod>` | always whole |
-| `comms.listByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
-| `comms.listRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
+| `comms.admin.listByUser` | `CommunicationEvent[]` | `ListResult<CommunicationEvent>` | now `cursor`, `limit` |
+| `comms.admin.listRecipientIds` | `RecipientId[]` | `ListResult<RecipientId>` | now `cursor`, `limit` |
 | `conditions.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `conditions.admin.list` | `SavedCondition[]` | `ListResult<SavedCondition>` | now `limit`, `cursor`; **one page now** |
 | `config.listFields` | `FieldDefinition[]` | `ListResult<FieldDefinition>` | always whole |
 | `config.listProofTypes` | `ProofTypeDefinition[]` | `ListResult<ProofTypeDefinition>` | always whole |
-| `contacts.listDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
-| `contacts.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
-| `contacts.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
-| `containers.listForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
-| `containers.list` | `ListContainersResponse = { containers, limit, offset }` | `ListResult<Container>` | no `offset`; now `cursor` |
-| `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor` |
-| `containers.publicList` | `PublicListContainersResponse = { containers }` | `ListResult<Container>` | no `offset`; now `cursor` |
-| `containers.publicListItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `limit`, `offset`; now `limit`, `cursor`; **one page now** |
-| `crates.list` | `ListCratesResponse = { items, hasMore, lastId }` | `ListResult<Crate>` | no `startAfter`; now `cursor` |
-| `dpp.groups` | `DppGroup[] (the function unwrapped { groups })` | `ListResult<DppGroup>` | always whole |
-| `dpp.passports.list` | `DppPassport[] (unwrapped { passports })` | `ListResult<DppPassport>` | no `offset`; now `cursor` |
-| `dpp.passports.versions` | `DppPassportVersion[] (unwrapped { versions })` | `ListResult<DppPassportVersion>` | now `limit`, `cursor`; **one page now** |
-| `dpp.registry.list` | `DppRegistry[] (unwrapped { registries })` | `ListResult<DppRegistry>` | always whole |
-| `dpp.tasks.list` | `DppTask[] (unwrapped { tasks })` | `ListResult<DppTask>` | now `limit`, `cursor`; **one page now** |
+| `contacts.admin.listDuplicates` | `{ pairs, scanned, more }` | `ListResult<ContactDuplicatePair> & { scanned: number }` | no `offset`; now `cursor` |
+| `contacts.admin.list` | `ContactListResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`; now `cursor` |
+| `contacts.admin.search` | `ContactSearchResponse = { items, limit, offset }` | `ListResult<Contact>` | no `offset`, `createdFrom`, `createdTo`; now `cursor`, `createdAt` |
+| `containers.admin.listForItem` | `{ items: ContainerItem[], containers: Container[] }` | `ListResult<ContainerItem> & { containers: Container[] }` | now `limit`, `cursor`; **one page now** |
+| `containers.admin.list` | `ListContainersResponse = { containers, limit, offset }` | `ListResult<Container>` | no `offset`; now `cursor` |
+| `containers.admin.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `offset`; now `cursor` |
+| `containers.list` | `PublicListContainersResponse = { containers }` | `ListResult<Container>` | no `offset`; now `cursor` |
+| `containers.listItems` | `ContainerItemsResponse = { items, limit, offset }` | `ListResult<ContainerItem>` | no `limit`, `offset`; now `limit`, `cursor`; **one page now** |
+| `crates.admin.list` | `ListCratesResponse = { items, hasMore, lastId }` | `ListResult<Crate>` | no `startAfter`; now `cursor` |
+| `dpp.admin.groups` | `DppGroup[] (the function unwrapped { groups })` | `ListResult<DppGroup>` | always whole |
+| `dpp.passports.admin.list` | `DppPassport[] (unwrapped { passports })` | `ListResult<DppPassport>` | no `offset`; now `cursor` |
+| `dpp.passports.admin.versions` | `DppPassportVersion[] (unwrapped { versions })` | `ListResult<DppPassportVersion>` | now `limit`, `cursor`; **one page now** |
+| `dpp.registry.admin.list` | `DppRegistry[] (unwrapped { registries })` | `ListResult<DppRegistry>` | always whole |
+| `dpp.tasks.admin.list` | `DppTask[] (unwrapped { tasks })` | `ListResult<DppTask>` | now `limit`, `cursor`; **one page now** |
+| `facets.admin.list` | `FacetListResponse = { items }` | `ListResult<FacetDefinition>` | always whole |
+| `facets.admin.listValues` | `FacetValueListResponse = { facet, items }` | `ListResult<FacetValue> & { facet: FacetDefinition }` | now `limit`, `cursor`; **one page now** |
+| `facets.admin.namespaces` | `FacetNamespaceListResponse = { namespaces: string[] }` | `ListResult<string>` | always whole |
 | `facets.list` | `FacetListResponse = { items }` | `ListResult<FacetDefinition>` | always whole |
 | `facets.listValues` | `FacetValueListResponse = { facet, items }` | `ListResult<FacetValue> & { facet: FacetDefinition }` | now `limit`, `cursor`; **one page now** |
 | `facets.namespaces` | `FacetNamespaceListResponse = { namespaces: string[] }` | `ListResult<string>` | always whole |
-| `facets.publicList` | `FacetListResponse = { items }` | `ListResult<FacetDefinition>` | always whole |
-| `facets.publicListValues` | `FacetValueListResponse = { facet, items }` | `ListResult<FacetValue> & { facet: FacetDefinition }` | now `limit`, `cursor`; **one page now** |
-| `facets.publicNamespaces` | `FacetNamespaceListResponse = { namespaces: string[] }` | `ListResult<string>` | always whole |
-| `facets.publicCounts` | `FacetCountsResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
 | `facets.counts` | `FacetCountsResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
-| `files.list` | `{ ok: true, files: FileRecord[] }` | `ListResult<FileRecord>` | now `cursor`, `limit` |
+| `facets.admin.counts` | `FacetCountsResponse = { items, buckets, meta? }` | `ListResult<{ facet, values }> & { buckets: FacetBucket[], meta? }` | no `query.search`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `q`, `createdAt`, `updatedAt`; always whole |
+| `files.admin.list` | `{ ok: true, files: FileRecord[] }` | `ListResult<FileRecord>` | now `cursor`, `limit` |
 | `forms.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `forms.admin.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
 | `functions.list` | `FunctionListResponse { functions }` | `ListResult<FunctionListEntry>` | always whole |
-| `integrations.getHealth` | `IntegrationHealth { flows, summary }` | `ListResult<FlowHealth> & { summary }` | always whole |
+| `integrations.admin.getHealth` | `IntegrationHealth { flows, summary }` | `ListResult<FlowHealth> & { summary }` | always whole |
 | `integrations.listConnectorActions` | `{ actions }` | `ListResult<{ name, title, description?, visibility, input?, output? }>` | always whole |
-| `integrations.listConnectors` | `{ connectors }` | `ListResult<InstalledConnector>` | always whole |
-| `integrations.listEntityRuns` | `{ runs, nextCursor? }` | `ListResult<FlowRun>` | now `cursor`, `limit` |
-| `integrations.listFailed` | `{ direction, items, nextCursor }` | `ListResult<FailedRecord> & { direction: FlowDirection }` |  |
-| `integrations.listFlows` | `{ flows }` | `ListResult<IntegrationFlow>` | now `limit`, `cursor`; **one page now** |
-| `integrations.listRecordTypes` | `{ recordTypes }` | `ListResult<RecordTypeInfo>` | always whole |
-| `integrations.listRunItems` | `{ items, nextCursor? }` | `ListResult<FlowRunItem>` |  |
-| `integrations.listRuns` | `{ runs, nextCursor? }` | `ListResult<FlowRun>` |  |
+| `integrations.admin.listConnectors` | `{ connectors }` | `ListResult<InstalledConnector>` | always whole |
+| `integrations.admin.listEntityRuns` | `{ runs, nextCursor? }` | `ListResult<FlowRun>` | now `cursor`, `limit` |
+| `integrations.admin.listFailed` | `{ direction, items, nextCursor }` | `ListResult<FailedRecord> & { direction: FlowDirection }` |  |
+| `integrations.admin.listFlows` | `{ flows }` | `ListResult<IntegrationFlow>` | now `limit`, `cursor`; **one page now** |
+| `integrations.admin.listRecordTypes` | `{ recordTypes }` | `ListResult<RecordTypeInfo>` | always whole |
+| `integrations.admin.listRunItems` | `{ items, nextCursor? }` | `ListResult<FlowRunItem>` |  |
+| `integrations.admin.listRuns` | `{ runs, nextCursor? }` | `ListResult<FlowRun>` |  |
+| `interactions.admin.list` | `{ items, limit, offset }` | `ListResult<InteractionTypeRecord>` | no `offset`; now `cursor` |
 | `interactions.list` | `{ items, limit, offset }` | `ListResult<InteractionTypeRecord>` | no `offset`; now `cursor` |
-| `interactions.publicList` | `{ items, limit, offset }` | `ListResult<InteractionTypeRecord>` | no `offset`; now `cursor` |
-| `interactions.publicMyInteractions` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | now `cursor`, `limit` |
-| `interactions.listEvents` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | no `order`, `include`; now `cursor`, `orderBy`, `expand`, `limit` |
-| `jobs.list` | `{ items, limit, offset }` | `ListResult<Job>` | no `offset`; now `cursor` |
-| `journeys.list` | `{ items, limit, offset }` | `ListResult<JourneyRecord>` | no `offset`; now `cursor` |
-| `journeysAnalytics.recipients` | `string[]` | `ListResult<string>` | now `cursor`, `limit` |
-| `knowledge.listSets` | `KnowledgeSet[]` | `ListResult<KnowledgeSet>` | now `limit`, `cursor`; **one page now** |
-| `knowledge.listSources` | `KnowledgeSource[]` | `ListResult<KnowledgeSource>` | now `limit`, `cursor`; **one page now** |
-| `knowledge.publicSearch` | `KnowledgeSearchResponse { query, results, mode }` | `ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>` | no `query`, `k`; now `q`, `limit`, `cursor` |
-| `knowledge.search` | `{ query, results, mode }` | `ListResult<KnowledgeSearchResult> & { query, mode }` | no `query`, `k`; now `q`, `limit`, `cursor` |
-| `locations.search` | `{ items, count }` | `ListResult<Location>` | no `sort`; now `cursor`, `orderBy`, `limit` |
+| `interactions.myInteractions` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | now `cursor`, `limit` |
+| `interactions.admin.listEvents` | `InteractionEventRow[]` | `ListResult<InteractionEventRow>` | no `order`, `include`; now `cursor`, `orderBy`, `expand`, `limit` |
+| `jobs.admin.list` | `{ items, limit, offset }` | `ListResult<Job>` | no `offset`; now `cursor` |
+| `journeys.admin.list` | `{ items, limit, offset }` | `ListResult<JourneyRecord>` | no `offset`; now `cursor` |
+| `journeysAnalytics.admin.recipients` | `string[]` | `ListResult<string>` | now `cursor`, `limit` |
+| `knowledge.admin.listSets` | `KnowledgeSet[]` | `ListResult<KnowledgeSet>` | now `limit`, `cursor`; **one page now** |
+| `knowledge.admin.listSources` | `KnowledgeSource[]` | `ListResult<KnowledgeSource>` | now `limit`, `cursor`; **one page now** |
+| `knowledge.search` | `KnowledgeSearchResponse { query, results, mode }` | `ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>` | no `query`, `k`; now `q`, `limit`, `cursor` |
+| `knowledge.admin.search` | `{ query, results, mode }` | `ListResult<KnowledgeSearchResult> & { query, mode }` | no `query`, `k`; now `q`, `limit`, `cursor` |
+| `locations.admin.search` | `{ items, count }` | `ListResult<Location>` | no `sort`; now `cursor`, `orderBy`, `limit` |
+| `lots.admin.list` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
+| `lots.admin.listProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
 | `lots.list` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
 | `lots.listProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
-| `lots.publicList` | `Lot[] (the SDK unwrapped { lots })` | `ListResult<Lot>` | no `search`; now `limit`, `cursor`, `q`; **one page now** |
-| `lots.publicListProducts` | `{ products, total, page, limit }` | `ListResult<LotProductSummary>` | no `page`; now `cursor` |
+| `loyalty.admin.list` | `LoyaltyScheme[]` | `ListResult<LoyaltyScheme>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.admin.listEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.admin.listMemberHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
+| `loyalty.admin.listMembers` | `{ items, limit, offset }` | `ListResult<LoyaltyMember>` | no `offset`; now `cursor` |
 | `loyalty.list` | `LoyaltyScheme[]` | `ListResult<LoyaltyScheme>` | now `limit`, `cursor`; **one page now** |
 | `loyalty.listEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
-| `loyalty.listMemberHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
-| `loyalty.listMembers` | `{ items, limit, offset }` | `ListResult<LoyaltyMember>` | no `offset`; now `cursor` |
-| `loyalty.publicList` | `LoyaltyScheme[]` | `ListResult<LoyaltyScheme>` | now `limit`, `cursor`; **one page now** |
-| `loyalty.publicListEarningRules` | `LoyaltyEarningRule[]` | `ListResult<LoyaltyEarningRule>` | now `limit`, `cursor`; **one page now** |
-| `loyalty.publicListMine` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
-| `loyalty.publicListMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
+| `loyalty.listMine` | `LoyaltySchemeWithMembership[]` | `ListResult<LoyaltySchemeWithMembership>` | now `limit`, `cursor`; **one page now** |
+| `loyalty.listMineHistory` | `{ items, limit, offset }` | `ListResult<LoyaltyTransaction>` | no `offset`; now `cursor` |
 | `nfc.resolveTag` | `NfcTagInfo[]` | `ListResult<NfcTagInfo>` | always whole |
-| `orders.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
-| `orders.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
-| `orders.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `orders.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
-| `orders.search` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `partners.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
-| `partners.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
-| `partners.resolveTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
-| `partners.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
+| `orders.admin.list` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `includeItems`; now `cursor`, `expand` |
+| `orders.admin.listItems` | `{ items, limit, offset }` | `ListResult<OrderItem>` | no `offset`; now `cursor` |
+| `orders.admin.listLocationHistory` | `{ orderRef, orderId, locations, count }` | `ListResult<LocationScan> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
+| `orders.admin.listTimeline` | `{ orderRef, orderId, timeline, count }` | `ListResult<TagScanEvent> & { orderRef: string; orderId: string }` | now `cursor`, `limit` |
+| `orders.admin.search` | `{ orders, limit, offset }` | `ListResult<Order>` | no `offset`, `query.sortBy`, `query.sortOrder`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`, `includeItems`; now `cursor`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
+| `partners.admin.claimSets` | `PartnerClaimSet[]` | `ListResult<PartnerClaimSet>` | now `limit`, `cursor`; **one page now** |
+| `partners.admin.list` | `Partner[]` | `ListResult<Partner>` | now `limit`, `cursor`; **one page now** |
+| `partners.admin.resolveTags` | `PartnerTagHit[]` | `ListResult<PartnerTagHit>` | always whole |
+| `partners.admin.tagAttempts` | `ClientErrorEvent[]` | `ListResult<ClientErrorEvent>` | now `limit`, `cursor` |
 | `payments.admin.intents` | `PaymentList { data, hasMore, next }` | `ListResult<PaymentRecord>` | no `since`, `after`; now `from`, `cursor` |
 | `products.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
 | `products.admin.list` | `ProductResponse[]` | `ListResult<ProductResponse>` | now `limit`, `cursor`, `expand`; **one page now** |
@@ -1946,17 +2521,17 @@ Search for these by hand (or let the Forge step do it):
 | `products.admin.listAssets` | `unknown` | `ListResult<AssetResponse>` | now `limit`, `cursor`; **one page now** |
 | `products.search` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductSearchMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
 | `products.admin.search` | `{ items, page: { limit, offset, returned, total, hasMore, nextCursor }, meta }` | `ListResult<ProductResponse> & { meta?: ProductSearchMeta }` | no `page.limit`, `page.offset`, `page.cursor`, `query.search`, `sort`, `query.createdAfter`, `query.createdBefore`, `query.updatedAfter`, `query.updatedBefore`; now `limit`, `cursor`, `q`, `orderBy`, `createdAt`, `updatedAt`, `expand` |
-| `proofs.listForProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
+| `proofs.admin.listForProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `lastCursor`, `page`, `perPage`, `includes`; now `limit`, `cursor`, `expand` |
 | `proofs.list` | `ProofResponse[]` | `ListResult<ProofResponse>` | no `include`; now `limit`, `cursor`, `expand`; **one page now** |
-| `proofs.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proofs.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
-| `proofs.listByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.admin.listByBatch` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.admin.listByProduct` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
+| `proofs.admin.listByUser` | `ProofResponse[]` | `ListResult<ProofResponse>` | now `limit`, `cursor`; **one page now** |
 | `proofs.listGrants` | `ProofGrant[]` | `ListResult<ProofGrant>` | now `limit`, `cursor`; **one page now** |
-| `secrets.list` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
-| `secrets.listOwn` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
-| `segments.list` | `{ items, limit, offset }` | `ListResult<SegmentRecord>` | no `offset`; now `cursor` |
-| `segments.recipients` | `{ items, limit, offset, total, note? }` | `ListResult<Recipient> & { note?: string }` | no `offset`; now `cursor` |
-| `serviceAccounts.list` | `{ serviceAccounts, access }` | `ListResult<ServiceAccount> & { access: ServiceAccountAccess[] }` | now `limit`, `cursor`; **one page now** |
+| `secrets.admin.list` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
+| `secrets.admin.listOwn` | `SecretList { secrets }` | `ListResult<SecretMeta>` | always whole |
+| `segments.admin.list` | `{ items, limit, offset }` | `ListResult<SegmentRecord>` | no `offset`; now `cursor` |
+| `segments.admin.recipients` | `{ items, limit, offset, total, note? }` | `ListResult<Recipient> & { note?: string }` | no `offset`; now `cursor` |
+| `serviceAccounts.admin.list` | `{ serviceAccounts, access }` | `ListResult<ServiceAccount> & { access: ServiceAccountAccess[] }` | now `limit`, `cursor`; **one page now** |
 | `shop.admin.listOrders` | `{ items, total, limit, offset }` | `ListResult<ShopAdminOrder>` | no `offset`; now `cursor` |
 | `shop.admin.listPrices` | `{ items, total, limit, offset }` | `ListResult<ShopPrice>` | no `offset`; now `cursor` |
 | `shop.myOrders` | `{ items, total, limit, offset }` | `ListResult<ShopBuyerOrder>` | no `offset`; now `cursor` |
@@ -1965,28 +2540,28 @@ Search for these by hand (or let the Forge step do it):
 | `memberships.admin.listPlans` | `{ items, total, limit, offset }` | `ListResult<PlanWithPrices>` | no `offset`; now `cursor` |
 | `memberships.mine` | `MySubscription[]` | `ListResult<MySubscription>` | now `limit`, `cursor`; **one page now** |
 | `memberships.plans` | `PublicPlan[]` | `ListResult<PublicPlan>` | now `limit`, `cursor`; **one page now** |
-| `tags.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
-| `tags.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
+| `tags.admin.byRef` | `{ tags }` | `ListResult<Tag>` | now `limit`, `cursor`; **one page now** |
+| `tags.admin.list` | `{ tags, limit, offset }` | `ListResult<Tag>` | no `offset`; now `cursor` |
 | `tags.resolve` | `{ count, tags, embedded }` | `ListResult<Tag> & { count: number; embedded: TagEmbedded }` | always whole |
-| `tags.publicByRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
-| `tags.publicByRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
-| `templates.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
+| `tags.byRef` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
+| `tags.byRefPost` | `{ tags, embedded }` | `ListResult<Tag> & { embedded: TagEmbedded }` | now `limit`, `cursor`; **one page now** |
+| `templates.admin.list` | `Template[]` | `ListResult<Template>` | now `limit`, `cursor`; **one page now** |
 | `templates.listAllowed` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
 | `templates.listAllowedGlobal` | `TemplatePublic[]` | `ListResult<TemplatePublic>` | now `limit`, `cursor`; **one page now** |
-| `translations.list` | `{ items, total?, limit?, offset? }` | `ListResult<TranslationRecord>` | no `offset`; now `cursor` |
+| `translations.admin.list` | `{ items, total?, limit?, offset? }` | `ListResult<TranslationRecord>` | no `offset`; now `cursor` |
 | `translations.lookup` | `TranslationLookupResponse { targetLanguage, sourceLanguage?, mode?, items }` | `ListResult<TranslationLookupItem> & { targetLanguage, sourceLanguage?, mode? }` | always whole |
-| `translations.places` | `{ places }` | `ListResult<{ contextKey, total, edited }>` | now `limit`, `cursor`; **one page now** |
+| `translations.admin.places` | `{ places }` | `ListResult<{ contextKey, total, edited }>` | now `limit`, `cursor`; **one page now** |
 | `userAppData.list` | `any[]` | `ListResult<any>` | now `limit`, `cursor`; **one page now** |
-| `userGroups.history` | `UserGroupChange[]` | `ListResult<UserGroupChange>` | now `cursor`, `limit` |
-| `userGroups.list` | `UserGroup[]` | `ListResult<UserGroup>` | now `limit`, `cursor`; **one page now** |
-| `userGroups.members` | `UserGroupMember[]` | `ListResult<UserGroupMember>` | now `limit`, `cursor`; **one page now** |
-| `userGroups.ofUser` | `UserGroupRef[]` | `ListResult<UserGroupRef>` | now `limit`, `cursor`; **one page now** |
-| `variants.list` | `VariantResponse[]` | `ListResult<VariantResponse>` | now `limit`, `cursor`; **one page now** |
-| `walletPasses.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
+| `userGroups.admin.history` | `UserGroupChange[]` | `ListResult<UserGroupChange>` | now `cursor`, `limit` |
+| `userGroups.admin.list` | `UserGroup[]` | `ListResult<UserGroup>` | now `limit`, `cursor`; **one page now** |
+| `userGroups.admin.members` | `UserGroupMember[]` | `ListResult<UserGroupMember>` | now `limit`, `cursor`; **one page now** |
+| `userGroups.admin.ofUser` | `UserGroupRef[]` | `ListResult<UserGroupRef>` | now `limit`, `cursor`; **one page now** |
+| `variants.admin.list` | `VariantResponse[]` | `ListResult<VariantResponse>` | now `limit`, `cursor`; **one page now** |
+| `walletPasses.admin.list` | `{ ok: true, passes }` | `ListResult<WalletPass>` | now `limit`, `cursor`; **one page now** |
 | `walletPasses.mine` | `{ ok: true, passes }` | `ListResult<WalletPassSummary>` | now `limit`, `cursor`; **one page now** |
 | `shop.admin.listDiscounts` | `{ items, total, limit, offset }` | `ListResult<ShopDiscountCode>` | no `offset`, `search`; now `cursor`, `q` |
 | `shop.admin.listStockLevels` | `{ items }` | `ListResult<ShopStockLevel>` | now `limit`, `cursor`; **one page now** |
-| `integrations.listLibrary` | `{ pieces }` | `ListResult<LibraryPiece>` | always whole |
+| `integrations.admin.listLibrary` | `{ pieces }` | `ListResult<LibraryPiece>` | always whole |
 <!-- upgrade-table:lists:end -->
 
 ## Every delete that changed
@@ -1998,57 +2573,57 @@ Generated from `upgrade/3.json` (`node scripts/upgrade-table.mjs`).
 
 | Function | SDK 2 returned | SDK 3 returns | Note |
 |---|---|---|---|
-| `ai.public.clearSession` | `{ success: boolean }` | `Deleted` |  |
-| `app.cases.remove` | `{ success: boolean }` | `Deleted` |  |
-| `app.records.remove` | `{ success: boolean }` | `Deleted` |  |
-| `app.threads.remove` | `{ success: boolean }` | `Deleted` |  |
-| `appConfiguration.removeConfig` | `void` | `Deleted` |  |
-| `appConfiguration.removeDataItem` | `void` | `Deleted` |  |
-| `assets.remove` | `void` | `Deleted` |  |
+| `ai.clearSession` | `{ success: boolean }` | `Deleted` |  |
+| `app.cases.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `app.records.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `app.threads.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `appConfiguration.admin.removeConfig` | `void` | `Deleted` |  |
+| `appConfiguration.admin.removeDataItem` | `void` | `Deleted` |  |
+| `assets.admin.removeScoped` | `void` | `Deleted` |  |
 | `assets.admin.remove` | `{ deleted: true }` | `Deleted` |  |
 | `attestation.remove` | `void` | `Deleted` | The types said nothing came back; the record did. Now `{ id, deleted: true }`. |
-| `authKit.remove` | `void` | `Deleted` |  |
+| `authKit.admin.remove` | `void` | `Deleted` |  |
 | `authKit.removeAccount` | `SuccessResponse` | `Deleted` | SDK 2 sent this as a POST, which the API has no route for, so the call could not succeed. It is a DELETE now and works. `id` is the account's user id. |
 | `authKit.removeMfaFactor` | `SuccessResponse` | `Deleted` | `id` is the factor (it was `factor`). |
-| `authKit.removeSecret` | `{ name: string; removed: true }` | `Deleted` | `id` is the secret's name (it was `name`). |
+| `authKit.admin.removeSecret` | `{ name: string; removed: true }` | `Deleted` | `id` is the secret's name (it was `name`). |
 | `authKit.revokeTrustedDevice` | `SuccessResponse` | `Deleted` |  |
-| `batches.remove` | `void` | `Deleted` |  |
-| `bookings.blocks.remove` | `{ success: boolean }` | `Deleted` |  |
-| `bookings.slots.remove` | `{ success: boolean }` | `Deleted` |  |
-| `broadcasts.remove` | `void` | `Deleted` |  |
-| `claimSets.remove` | `any (the claim set)` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `collections.remove` | `void` | `Deleted` |  |
-| `conditions.remove` | `SavedCondition` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `contacts.remove` | `void` | `Deleted` |  |
-| `containers.remove` | `{ success: true }` | `Deleted` |  |
-| `crates.remove` | `{ success: boolean }` | `Deleted` |  |
-| `facets.remove` | `void` | `Deleted` |  |
-| `facets.removeValue` | `void` | `Deleted & { facetKey }` | `id` is the value's key; its facet is beside it as `facetKey`. |
-| `files.remove` | `{ ok: true; removed: boolean; softDeleted?: boolean }` | `Deleted & { softDeleted? }` | A file that is not there rejects with a 404 (it was `{ removed: false }`). `softDeleted` is still beside the answer for a kept file. |
-| `forms.remove` | `void` | `Deleted` |  |
-| `integrations.removeFlow` | `{ deleted: boolean }` | `Deleted` |  |
-| `interactions.remove` | `void` | `Deleted` |  |
-| `journeys.remove` | `void` | `Deleted` |  |
-| `knowledge.removeSet` | `{ deleted: boolean }` | `Deleted` | A set that is not there rejects with a 404 (it was `{ deleted: false }`). |
-| `knowledge.removeSource` | `{ deleted: boolean }` | `Deleted` | A source that is not there rejects with a 404 (it was `{ deleted: false }`). |
-| `lots.remove` | `{ success: boolean }` | `Deleted` |  |
-| `loyalty.remove` | `LoyaltyScheme` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `loyalty.removeEarningRule` | `LoyaltyEarningRule` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `orders.remove` | `{ success: boolean }` | `Deleted` |  |
-| `products.remove` | `void` | `Deleted` |  |
-| `proofs.remove` | `void` | `Deleted` |  |
-| `secrets.remove` | `{ deleted: boolean }` | `Deleted` |  |
-| `secrets.removeOwn` | `{ deleted: boolean }` | `Deleted` |  |
-| `segments.remove` | `void` | `Deleted` |  |
-| `serviceAccounts.remove` | `{ ok: true }` | `Deleted` |  |
+| `batches.admin.remove` | `void` | `Deleted` |  |
+| `bookings.blocks.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `bookings.slots.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `broadcasts.admin.remove` | `void` | `Deleted` |  |
+| `claimSets.admin.remove` | `any (the claim set)` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `collections.admin.remove` | `void` | `Deleted` |  |
+| `conditions.admin.remove` | `SavedCondition` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `contacts.admin.remove` | `void` | `Deleted` |  |
+| `containers.admin.remove` | `{ success: true }` | `Deleted` |  |
+| `crates.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `facets.admin.remove` | `void` | `Deleted` |  |
+| `facets.admin.removeValue` | `void` | `Deleted & { facetKey }` | `id` is the value's key; its facet is beside it as `facetKey`. |
+| `files.admin.remove` | `{ ok: true; removed: boolean; softDeleted?: boolean }` | `Deleted & { softDeleted? }` | A file that is not there rejects with a 404 (it was `{ removed: false }`). `softDeleted` is still beside the answer for a kept file. |
+| `forms.admin.remove` | `void` | `Deleted` |  |
+| `integrations.admin.removeFlow` | `{ deleted: boolean }` | `Deleted` |  |
+| `interactions.admin.remove` | `void` | `Deleted` |  |
+| `journeys.admin.remove` | `void` | `Deleted` |  |
+| `knowledge.admin.removeSet` | `{ deleted: boolean }` | `Deleted` | A set that is not there rejects with a 404 (it was `{ deleted: false }`). |
+| `knowledge.admin.removeSource` | `{ deleted: boolean }` | `Deleted` | A source that is not there rejects with a 404 (it was `{ deleted: false }`). |
+| `lots.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `loyalty.admin.remove` | `LoyaltyScheme` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `loyalty.admin.removeEarningRule` | `LoyaltyEarningRule` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `orders.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `products.admin.remove` | `void` | `Deleted` |  |
+| `proofs.admin.remove` | `void` | `Deleted` |  |
+| `secrets.admin.remove` | `{ deleted: boolean }` | `Deleted` |  |
+| `secrets.admin.removeOwn` | `{ deleted: boolean }` | `Deleted` |  |
+| `segments.admin.remove` | `void` | `Deleted` |  |
+| `serviceAccounts.admin.remove` | `{ ok: true }` | `Deleted` |  |
 | `shop.admin.removePrice` | `{ deleted: true }` | `Deleted` |  |
 | `memberships.admin.removePlan` | `{ ok: true }` | `Deleted` |  |
 | `memberships.admin.removePrice` | `{ ok: true }` | `Deleted` |  |
-| `tags.remove` | `{ success: boolean }` | `Deleted` |  |
-| `templates.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `tags.admin.remove` | `{ success: boolean }` | `Deleted` |  |
+| `templates.admin.remove` | `Template` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
 | `userAppData.remove` | `void` | `Deleted` |  |
 | `userAppData.removeConfig` | `void` | `Deleted` | Before API 2027-01 this failed on every call (a server fault, mended 9 Dec 2026). It deletes the signed-in person's config for the app. |
-| `userGroups.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
-| `variants.remove` | `void` | `Deleted` |  |
+| `userGroups.admin.remove` | `UserGroup` | `Deleted` | It no longer answers the record: read it before deleting if you need it. |
+| `variants.admin.remove` | `void` | `Deleted` |  |
 | `shop.admin.removeDiscount` | `{ deleted: true }` | `Deleted` |  |
 <!-- upgrade-table:deletes:end -->

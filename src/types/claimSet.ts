@@ -168,7 +168,7 @@ export interface ClaimSetCode {
   [key: string]: any
 }
 
-/** `claimSets.getReport`: code id to the number of taps counted on it. Codes never tapped are left out. */
+/** `claimSets.admin.getReport`: code id to the number of taps counted on it. Codes never tapped are left out. */
 export type ClaimSetReport = Record<string, number>
 
 /** How many of a claim set's codes are assigned to the collection, and to what. */
@@ -186,7 +186,7 @@ export interface ClaimSetSummary {
   tags?: ClaimSetCode[]
 }
 
-/** `claimSets.getTagSummary` and `claimSets.getTagSummaryForProduct`. */
+/** `claimSets.admin.getTagSummary` and `claimSets.admin.getTagSummaryForProduct`. */
 export interface ClaimSetTagSummary {
   /** The collection's "claimSets" settings group (which sets it uses), or null when it has none */
   claimSets: { id: 'claimSets'; claimSets: Array<{ id: string; [key: string]: any }>; [key: string]: any } | null
@@ -197,12 +197,12 @@ export interface ClaimSetTagSummary {
 }
 
 /**
- * `claimSets.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
+ * `claimSets.admin.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
  * One code: a single item, null when there is no such code.
  */
 export type AssignClaimsResponse = Array<ClaimSetCode | null>
 
-/** `claimSets.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
+/** `claimSets.admin.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
 export type UpdateClaimDataResponse = Array<ClaimSetCode | null>
 
 /**
@@ -452,7 +452,7 @@ export interface Partner {
   status: 'active' | 'suspended'
   tapDomains: string[]
   features: Record<string, boolean>
-  /** Your role (from partners.list / partners.get) */
+  /** Your role (from partners.admin.list / partners.admin.get) */
   role?: 'owner' | 'admin' | 'assigner'
   /** Owners only */
   members?: Array<{ userId: string; role: 'owner' | 'admin' | 'assigner'; grantedBy: string | null; grantedAt: string }>
@@ -480,7 +480,7 @@ export interface PartnerClaimSet {
   createdAt: string | null
 }
 
-/** One hit from partners.resolveTags */
+/** One hit from partners.admin.resolveTags */
 export interface PartnerTagHit {
   namespace: string
   claimSetId: string
@@ -564,7 +564,7 @@ export interface TagCodeState {
   proofId?: string | null
 }
 
-/** places.move: one thing to move. */
+/** places.admin.move: one thing to move. */
 export type PlaceMoveItem = { productId: string; proofId: string } | { tagId: string } | { containerId: string }
 
 export interface PlaceMoveResult {

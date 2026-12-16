@@ -18,13 +18,13 @@ An *asset* is a proof; its *asset type* is the proof's product. Design note: pro
 import * as SL from '@proveanything/smartlinks'
 
 // What was scanned: the address on the tag (or { claimSetId, code })
-const tag = await SL.tagCodes.resolve({ collectionId, url: 'https://atag.co/4fK2qPx' })
+const tag = await SL.tagCodes.admin.resolve({ collectionId, url: 'https://atag.co/4fK2qPx' })
 // → { claimSetId, code, url, computed: true, tagType: 'qr', status: 'free' }
 
-await SL.tagCodes.attach({ collectionId, url, productId: 'bed-sb755', proofId: 'bed14' })
+await SL.tagCodes.admin.attach({ collectionId, url, productId: 'bed-sb755', proofId: 'bed14' })
 // → { …, status: 'attached', productId: 'bed-sb755', proofId: 'bed14' }
 
-await SL.tagCodes.detach({ collectionId, url })
+await SL.tagCodes.admin.detach({ collectionId, url })
 // → { …, status: 'free', proofId: null }
 ```
 
@@ -52,7 +52,7 @@ its index with a signature (24 bits by default, `sigBits` 16 to 32). A run in su
 1,000,000 tags. Its printer file downloads in parts:
 
 ```ts
-await SL.claimSets.ranges.exportFile(rangeId, { ...scope, claimSetId, from: 1, to: 200000 })
+await SL.claimSets.ranges.admin.exportFile(rangeId, { ...scope, claimSetId, from: 1, to: 200000 })
 ```
 
 A computed set with `bareCodes: true` answers bare codes on its tap domain: `https://{domain}/{code}`.
@@ -66,16 +66,16 @@ The same three calls take an RFID or NFC chip by its id (`tagId`), or whatever a
 is read as a claim code, anything else as a chip id):
 
 ```ts
-await SL.tagCodes.resolve({ collectionId, scan: 'E28011700000020F1E2D3C4B' })
+await SL.tagCodes.admin.resolve({ collectionId, scan: 'E28011700000020F1E2D3C4B' })
 // → { kind: 'chip', tagId, tagType: 'chip', status: 'free', on: null }
 ```
 
 A tag goes on **an item** or **a container** (it's the label on a box, a bag, a shelf, a cask), never both:
 
 ```ts
-await SL.tagCodes.attach({ collectionId, url, productId, proofId })            // on an item
-await SL.tagCodes.attach({ collectionId, tagId, containerId })                 // the label on an existing container
-await SL.tagCodes.attach({ collectionId, url, container: { name: 'Box 12', parentContainerId: storeRoomId } })  // a new box
+await SL.tagCodes.admin.attach({ collectionId, url, productId, proofId })            // on an item
+await SL.tagCodes.admin.attach({ collectionId, tagId, containerId })                 // the label on an existing container
+await SL.tagCodes.admin.attach({ collectionId, url, container: { name: 'Box 12', parentContainerId: storeRoomId } })  // a new box
 ```
 
 `on` says what a tag is on: `{ type: 'item', productId, proofId }`, `{ type: 'container', containerId, name }`, or
@@ -86,7 +86,7 @@ where the tag is); a claim code's in its own row.
 ## Moving things
 
 ```ts
-await SL.places.move({ collectionId, to: vanId, items: [{ productId, proofId }, { containerId: boxId }], note: 'Acme job' })
+await SL.places.admin.move({ collectionId, to: vanId, items: [{ productId, proofId }, { containerId: boxId }], note: 'Acme job' })
 // → { moved: [...], unchanged: [...], refused: [...] }
 ```
 
@@ -95,5 +95,5 @@ await SL.places.move({ collectionId, to: vanId, items: [{ productId, proofId }, 
 - `to: null` takes things out of every place.
 - Each move leaves a history line: `asset.moved` on an item, `tag.moved` on a chip, `container.moved` on a container.
 
-Where something is: an item's place is `containers.listForItem({ collectionId: cid, itemType: 'proof', itemId })` (its
+Where something is: an item's place is `containers.admin.listForItem({ collectionId: cid, itemType: 'proof', itemId })` (its
 membership rows and the containers); a container's is its `parentContainerId`.

@@ -23,7 +23,7 @@ function query(params: Record<string, unknown>): string {
  *
  * @example
  * ```typescript
- * const link = await shortLinks.create({ collectionId, target: { kind: 'product', productId }, name: 'Bottle neck tag' })
+ * const link = await shortLinks.admin.create({ collectionId, target: { kind: 'product', productId }, name: 'Bottle neck tag' })
  * link.shortUrl            // https://prv.bz/Ab3x9Kq
  * `${link.shortUrl}?q`     // what to put in a QR code, so its opens count as QR
  * ```
@@ -31,65 +31,71 @@ function query(params: Record<string, unknown>): string {
 export namespace shortLinks {
   const adm = (c: string) => `/admin/collection/${enc(c)}/shortLinks`
 
-  /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
-  export async function list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>> {
-    const { collectionId, ...opts } = params
-    return request<ListResult<ShortLink>>(`${adm(collectionId)}${query(opts)}`)
-  }
-
-  /** One link. */
-  export async function get(linkId: string, params: { collectionId: string }): Promise<ShortLink> {
-    return request<ShortLink>(`${adm(params.collectionId)}/${enc(linkId)}`)
-  }
-
   /**
-   * Make a link. A web address is checked with Google Web Risk first.
-   * @throws `shortLinks.code_taken` (409), `shortLinks.code_invalid` (400), `shortLinks.unsafe_url` (422),
-   *   `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
    */
-  export async function create(params: { collectionId: string } & ShortLinkCreateInput): Promise<ShortLink> {
-    const { collectionId, ...input } = params
-    return post<ShortLink>(adm(collectionId), input)
-  }
+  export namespace admin {
+    /** The business's links, newest first (or most opened, `sort: 'opens'`), a page at a time. */
+    export async function list(params: { collectionId: string } & ShortLinkListOptions): Promise<ListResult<ShortLink>> {
+      const { collectionId, ...opts } = params
+      return request<ListResult<ShortLink>>(`${adm(collectionId)}${query(opts)}`)
+    }
 
-  /**
-   * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
-   * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
-   */
-  export async function update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink> {
-    const { collectionId, ...input } = params
-    return patch<ShortLink>(`${adm(collectionId)}/${enc(linkId)}`, input)
-  }
+    /** One link. */
+    export async function get(linkId: string, params: { collectionId: string }): Promise<ShortLink> {
+      return request<ShortLink>(`${adm(params.collectionId)}/${enc(linkId)}`)
+    }
 
-  /** Delete a link: it stops working, its opens stay in the totals, and its code is never given out again. */
-  export async function remove(linkId: string, params: { collectionId: string }): Promise<Deleted> {
-    return del<Deleted>(`${adm(params.collectionId)}/${enc(linkId)}`)
-  }
+    /**
+     * Make a link. A web address is checked with Google Web Risk first.
+     * @throws `shortLinks.code_taken` (409), `shortLinks.code_invalid` (400), `shortLinks.unsafe_url` (422),
+     *   `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
+     */
+    export async function create(params: { collectionId: string } & ShortLinkCreateInput): Promise<ShortLink> {
+      const { collectionId, ...input } = params
+      return post<ShortLink>(adm(collectionId), input)
+    }
 
-  /** Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer"). */
-  export async function checkCode(params: { collectionId: string; code: string; host?: string }): Promise<ShortLinkCodeCheck> {
-    const { collectionId, ...q } = params
-    return request<ShortLinkCodeCheck>(`${adm(collectionId)}/check${query(q)}`)
-  }
+    /**
+     * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
+     * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off
+     */
+    export async function update(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput): Promise<ShortLink> {
+      const { collectionId, ...input } = params
+      return patch<ShortLink>(`${adm(collectionId)}/${enc(linkId)}`, input)
+    }
 
-  /**
-   * Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region,
-   * city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
-   */
-  export async function opens(linkId: string, params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>> {
-    const { collectionId, ...q } = params
-    return request<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>(`${adm(collectionId)}/${enc(linkId)}/opens${query(q)}`)
-  }
+    /** Delete a link: it stops working, its opens stay in the totals, and its code is never given out again. */
+    export async function remove(linkId: string, params: { collectionId: string }): Promise<Deleted> {
+      return del<Deleted>(`${adm(params.collectionId)}/${enc(linkId)}`)
+    }
 
-  /** Opens of all the business's links together, the same way as `opens`. */
-  export async function opensAll(params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>> {
-    const { collectionId, ...q } = params
-    return request<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>(`${adm(collectionId)}/opens${query(q)}`)
-  }
+    /** Is a code of your own free on a domain? Codes are compared without case ("Summer" takes "summer"). */
+    export async function checkCode(params: { collectionId: string; code: string; host?: string }): Promise<ShortLinkCodeCheck> {
+      const { collectionId, ...q } = params
+      return request<ShortLinkCodeCheck>(`${adm(collectionId)}/check${query(q)}`)
+    }
 
-  /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
-  export async function domains(params: { collectionId: string }): Promise<ShortDomain[]> {
-    const r = await request<ListResult<ShortDomain>>(`${adm(params.collectionId)}/domains`)
-    return r.items
+    /**
+     * Opens of one link: by day (with QR / NFC counts and unique visitors), or broken down by country, region,
+     * city, device, os, browser, channel, referrer or language. Only people: link previews and bots are left out.
+     */
+    export async function opens(linkId: string, params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>> {
+      const { collectionId, ...q } = params
+      return request<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>(`${adm(collectionId)}/${enc(linkId)}/opens${query(q)}`)
+    }
+
+    /** Opens of all the business's links together, the same way as `opens`. */
+    export async function opensAll(params: { collectionId: string } & ShortLinkOpensOptions): Promise<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>> {
+      const { collectionId, ...q } = params
+      return request<ShortLinkOpens<ShortLinkOpensDay | ShortLinkOpensRow>>(`${adm(collectionId)}/opens${query(q)}`)
+    }
+
+    /** The short domains the business can make links on. A small fixed set: it always comes back whole. */
+    export async function domains(params: { collectionId: string }): Promise<ShortDomain[]> {
+      const r = await request<ListResult<ShortDomain>>(`${adm(params.collectionId)}/domains`)
+      return r.items
+    }
   }
 }

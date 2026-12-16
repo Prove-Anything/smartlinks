@@ -7,11 +7,11 @@
 
 - `realtime.channel`: One of your app's declared channels (manifest `realtime.channels`).
   `channel(name: string, scope: RealtimeScope & { appId: string })`
-- `realtime.onChange`: Something changed: refetch it.
+- `realtime.onChange`: Something changed: refetch it. IDs only — never data.
   `onChange(params: { collectionId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
-- `realtime.onStaffChange`: Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records.
+- `realtime.onStaffChange`: Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records. For the people who use the app, admins or not: someone hears these when they are in one of the app's user groups (the ones its server functions are limited to, or `realtime.staff` in its manifest), and so does a collection admin. IDs only — refetch through your own API.
   `onStaffChange(params: { collectionId: string; appId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
-- `realtime.onMine`: Messages for the signed-in person only (e.g.
+- `realtime.onMine`: Messages for the signed-in person only (e.g. "scan" — a tag they just scanned on another device).
   `onMine(params: { collectionId: string }, onMessage: (msg: RealtimeMessage) => void): () => void`
 
 ## Types
@@ -21,13 +21,17 @@
 
 ```ts
 interface RealtimeChangeEvent {
+    /** 'product' | 'proof' | 'asset' | 'record' | 'collection' | 'collection.apps' | 'settings' | … and, on an app's staff feed (`onStaffChange`): 'workOrder' | 'conta */
     type: string;
+    /** The thing that changed. */
     id?: string;
     appId?: string;
     recordType?: string;
     productId?: string;
     proofId?: string;
+    /** 'created' | 'updated' | 'deleted' (records) or 'create' | 'update' | 'delete' (products, proofs…) */
     status?: string;
+    /** A container's type ("drum", "pallet"), on a 'container' change. */
     kind?: string;
     at: number;
 }
@@ -38,9 +42,13 @@ Which changes to hear about — every field given must match.
 
 ```ts
 interface RealtimeChangeFilter {
+    /** What kind of thing changed. */
     type?: string;
+    /** The id of the thing that changed. */
     id?: string;
+    /** With `type: 'record'`: only this app's records. */
     appId?: string;
+    /** With `type: 'record'`: only records of this record type. */
     recordType?: string;
     productId?: string;
     proofId?: string;
@@ -56,6 +64,7 @@ interface RealtimeMessage {
     channel: string;
     event: string;
     data: unknown;
+    /** When it was sent (ms since epoch), when known. */
     at?: number;
 }
 ```

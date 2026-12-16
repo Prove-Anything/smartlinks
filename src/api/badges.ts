@@ -63,54 +63,67 @@ export namespace badges {
     return post<{ ended: boolean }>(`${pub(params.collectionId)}/stepOut`, {}, { 'X-SL-Step-In': params.token })
   }
 
-  /** The business's badges (admin), a page at a time. `userId` for one person's. */
-  export async function list(params: { collectionId: string } & BadgeListOptions): Promise<ListResult<Badge>> {
-    const { collectionId, userId, includeEnded, limit, cursor } = params
-    return request<ListResult<Badge>>(`${adm(collectionId)}${qs({ userId, includeEnded: includeEnded || undefined, limit, cursor })}`)
-  }
-
-  /** One badge (admin). */
-  export async function get(badgeId: string, params: { collectionId: string }): Promise<Badge> {
-    return request<Badge>(`${adm(params.collectionId)}/${enc(badgeId)}`)
-  }
-
-  /**
-   * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
-   * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
-   */
-  export async function issue(params: { collectionId: string } & BadgeIssueInput): Promise<BadgeIssued> {
-    const { collectionId, ...input } = params
-    return post<BadgeIssued>(adm(collectionId), input)
-  }
-
-  /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
-  export async function revoke(badgeId: string, params: { collectionId: string; reason?: 'lost' | 'returned' | 'revoked' }): Promise<Badge> {
-    return post<Badge>(`${adm(params.collectionId)}/${enc(badgeId)}/revoke`, { reason: params.reason || 'revoked' })
-  }
-
   /** People who only step in with a badge: no password, no sign-in anywhere (admin). */
   export namespace operatives {
+
     /**
-     * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
-     * @example
-     * ```typescript
-     * const jane = await badges.operatives.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
-     * await badges.issue({ collectionId, userId: jane.userId, kind: 'qr' })
-     * ```
+     * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+     * screens, server functions). They fail for anyone else.
      */
-    export async function create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative> {
+    export namespace admin {
+      /**
+       * Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups.
+       * @example
+       * ```typescript
+       * const jane = await badges.operatives.admin.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] })
+       * await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' })
+       * ```
+       */
+      export async function create(params: { collectionId: string } & OperativeCreateInput): Promise<Operative> {
+        const { collectionId, ...input } = params
+        return post<Operative>(`${adm(collectionId)}/operatives`, input)
+      }
+
+      /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
+      export async function disable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }> {
+        return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/disable`, {})
+      }
+
+      /** Switch someone back on (admin). */
+      export async function enable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }> {
+        return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/enable`, {})
+      }
+    }
+    }
+
+  /**
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
+   */
+  export namespace admin {
+    /** The business's badges (admin), a page at a time. `userId` for one person's. */
+    export async function list(params: { collectionId: string } & BadgeListOptions): Promise<ListResult<Badge>> {
+      const { collectionId, userId, includeEnded, limit, cursor } = params
+      return request<ListResult<Badge>>(`${adm(collectionId)}${qs({ userId, includeEnded: includeEnded || undefined, limit, cursor })}`)
+    }
+
+    /** One badge (admin). */
+    export async function get(badgeId: string, params: { collectionId: string }): Promise<Badge> {
+      return request<Badge>(`${adm(params.collectionId)}/${enc(badgeId)}`)
+    }
+
+    /**
+     * Give someone a badge (admin). A `qr` badge's code comes back this once, to print.
+     * @throws `DUPLICATE` when the chip or code is already someone's active badge; `OWN_LOGINS_REQUIRED`
+     */
+    export async function issue(params: { collectionId: string } & BadgeIssueInput): Promise<BadgeIssued> {
       const { collectionId, ...input } = params
-      return post<Operative>(`${adm(collectionId)}/operatives`, input)
+      return post<BadgeIssued>(adm(collectionId), input)
     }
 
-    /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
-    export async function disable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }> {
-      return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/disable`, {})
-    }
-
-    /** Switch someone back on (admin). */
-    export async function enable(userId: string, params: { collectionId: string }): Promise<{ userId: string; disabled: boolean }> {
-      return post(`${adm(params.collectionId)}/operatives/${enc(userId)}/enable`, {})
+    /** End a badge (admin): lost, returned or revoked. The person's step-ins end with it. */
+    export async function revoke(badgeId: string, params: { collectionId: string; reason?: 'lost' | 'returned' | 'revoked' }): Promise<Badge> {
+      return post<Badge>(`${adm(params.collectionId)}/${enc(badgeId)}/revoke`, { reason: params.reason || 'revoked' })
     }
   }
 }

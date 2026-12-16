@@ -5,8 +5,36 @@
 
 ## Functions
 
-- `site.fromRequest`: On the server: the site this request is rendering.
+- `site.fromRequest`: On the server: the site this request is rendering. The SmartLinks site router sets it on every request it hands to your site's server (and drops any value a visitor sends). Null outside the site runtime, e.g. in local development without the router: fall back to your dev collection.
   `fromRequest(request: HeaderSource): SiteContext | null`
-- `site.current`: In the browser: the site the page is served as (the router puts it in the page).
+- `site.current`: In the browser: the site the page is served as (the router puts it in the page). Null elsewhere.
   `current(): SiteContext | null`
 
+## Types
+
+### HeaderSource
+
+```ts
+type HeaderSource = {
+    headers: Headers | Record<string, string | string[] | undefined>;
+} | Headers;
+```
+
+### SiteContext
+The site a page is being served as.
+
+```ts
+interface SiteContext {
+    /** The hostname this request arrived on (an automatic address, a chosen name or a custom domain). */
+    host: string;
+    /** The collection the site belongs to: pass it to every SDK call. */
+    collectionId: string;
+    appId: string;
+    /** The release channel being served ('stable' on a live address; 'dev' etc. on a test address). */
+    channel: string;
+    /** Where search engines consolidate the site (custom domain > chosen name > automatic address). */
+    canonicalHost: string;
+    /** Set when the app is served as a page under the business's address (`/_apps/<name>`): build links and share buttons to the app from it, e.g. `https://${canonical */
+    basePath?: string;
+}
+```

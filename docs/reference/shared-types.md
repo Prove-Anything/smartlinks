@@ -17,36 +17,51 @@ An asset as the business sees it (`assets.admin.*`): the public asset, plus who 
 
 ```ts
 interface AdminAsset extends Asset {
+    /** User id of the admin who uploaded it. */
     uploadedBy: string | null;
+    /** Contact id, for a public or token upload. */
     uploaderContactId: string | null;
+    /** The upload token used, for a public upload. */
     uploadTokenId: string | null;
+    /** Address it was uploaded from. */
     uploaderIp: string | null;
+    /** Asset management (a paid add-on): where the file is in the business's approval. */
     reviewState?: AssetReviewState;
+    /** Asset management: when the business's right to use the file ends. */
     rightsUntil?: string | null;
+    /** Asset management: the current approval step, due date, note and last comment. */
     review?: AssetReview;
+    /** Asset management: the licence details that go with `rightsUntil`. */
     rights?: AssetRights;
+    /** Asset management: the business's own fields, by key (see `AssetManagementSettings.fields`). */
     fields?: Record<string, string | number | null>;
 }
 ```
 
 ### AdminCard
-One card on the dashboard, as `adminCards.list` returns it — in display order.
+One card on the dashboard, as `adminCards.admin.list` returns it — in display order.
 
 ```ts
 interface AdminCard {
+    /** `<appId>:<cardId>` — the key used in the layout. */
     key: string;
+    /** The contributing app, or `platform` for Studio's own cards (products, contacts, visitors). */
     appId: string;
     cardId: string;
     title: string;
     description?: string;
     kind: 'data' | 'component';
     sizes: AdminCardSize[];
+    /** The size to draw it at (the layout's choice, else the card's default). */
     size: AdminCardSize;
     priority: number;
     state: AdminCardState;
     payload: AdminCardPayload | null;
+    /** When `payload` was computed (ms since epoch). */
     computedAt: number | null;
+    /** Why the last attempt failed (state `error`). */
     error?: string;
+    /** `component` cards: the bundle to load and the export to mount. */
     component?: {
         name: string;
         files: NonNullable<AppManifestAdminCards['files']>;
@@ -55,12 +70,14 @@ interface AdminCard {
 ```
 
 ### AdminCardAction
-A link from a card into the app's admin (`path`, e.g.
+A link from a card into the app's admin (`path`, e.g. "/enquiries?status=new") or elsewhere (`url`).
 
 ```ts
 interface AdminCardAction {
     label: string;
+    /** A path inside this app's admin. */
     path?: string;
+    /** An absolute https URL (opens in a new tab). */
     url?: string;
 }
 ```
@@ -70,14 +87,23 @@ One card an app contributes — `app.manifest.json` → `adminCards.cards[]`.
 
 ```ts
 interface AdminCardDeclaration {
+    /** Unique within the app: letters, digits, `-` and `_`, up to 40. */
     id: string;
+    /** Shown as the card's heading (the payload may override it). */
     title: string;
+    /** One line for the "add a card" picker. */
     description?: string;
+    /** `data` (default) or `component`. */
     kind?: 'data' | 'component';
+    /** The ADMIN http server function that returns this card's {@link AdminCardPayload} (a function declared in `functions.definitions` with `visibility: "admin"`). */
     function?: string;
+    /** `component` cards: the export name in the `adminCards` bundle. */
     component?: string;
+    /** Sizes the card supports; the first is its default. */
     sizes?: AdminCardSize[];
+    /** Lower comes first when the collection hasn't arranged its dashboard. */
     priority?: number;
+    /** Where the card can appear. */
     levels?: Array<'collection'>;
     refresh?: AdminCardRefresh;
 }
@@ -88,24 +114,31 @@ What a card's function returns.
 
 ```ts
 interface AdminCardPayload {
+    /** Overrides the declared title (e.g. "3 new enquiries"). */
     title?: string;
+    /** The headline number or short value. */
     value?: number | string;
+    /** Shown after/under the value ("enquiries this week"). */
     label?: string;
     unit?: string;
+    /** Change against a previous period. */
     trend?: {
         direction: 'up' | 'down' | 'flat';
         label?: string;
         good?: boolean;
     };
+    /** One status line. */
     status?: {
         tone: 'ok' | 'attention' | 'neutral' | 'error';
         text: string;
     };
+    /** Setup or completion progress ("4 of 6 steps"). */
     progress?: {
         done: number;
         total: number;
         label?: string;
     };
+    /** A short list — at most 5 are shown. */
     items?: Array<{
         title: string;
         subtitle?: string;
@@ -113,11 +146,14 @@ interface AdminCardPayload {
         path?: string;
         image?: string;
     }>;
+    /** Things that need doing — collected into the dashboard's To do strip. */
     todo?: Array<{
         text: string;
         action?: AdminCardAction;
     }>;
+    /** At most two buttons. */
     actions?: AdminCardAction[];
+    /** Shown instead of the body when there's nothing yet ("No enquiries yet"). */
     empty?: {
         text: string;
         action?: AdminCardAction;
@@ -129,7 +165,9 @@ interface AdminCardPayload {
 
 ```ts
 interface AdminCardRefresh {
+    /** Recompute when any of these change. */
     on?: AdminCardRefreshOn[];
+    /** The longest a payload is shown before it's recomputed anyway: seconds, or "30m" / "6h" / "2d". */
     maxAge?: number | string;
 }
 ```
@@ -152,7 +190,15 @@ type AdminCardSize = 'small' | 'medium' | 'wide' | 'full';
 How fresh a card's payload is.
 
 ```ts
-type AdminCardState = 'fresh' | 'stale' | 'pending' | 'error';
+type AdminCardState = 
+/** Up to date. */
+'fresh'
+/** The last payload, being recomputed in the background (a newer one arrives by realtime). */
+ | 'stale'
+/** Never computed yet, and not ready in time — it arrives by realtime. */
+ | 'pending'
+/** The last attempt failed; `payload` is the last good one, if any. */
+ | 'error';
 ```
 
 ### AdminView
@@ -160,13 +206,21 @@ One ADMIN VIEW of the app: a screen of its admin side that a host or the assista
 
 ```ts
 interface AdminView {
+    /** Stable id, unique within the app (`campaigns`, `campaign`, `campaign.results`). */
     id: string;
+    /** The label in a menu: short, the business's words ("Campaigns", "Message log"). */
     title: string;
+    /** Hash route within the admin page, with `{name}` placeholders for the params it needs: `"/campaigns"`, `"/campaigns/{campaignId}"`, `"/day/{date}"`. */
     path: string;
+    /** Where the view sits: - `main` (default): an area in the side menu, in declared order; - `settings`: pinned at the bottom of the menu; - `record`: inside one rec */
     group?: 'main' | 'settings' | 'record';
+    /** The view this one sits inside. */
     within?: string;
+    /** A Lucide icon name, kebab-case (`megaphone`, `scroll-text`, `package`). */
     icon?: string;
+    /** One line on what the screen shows, for the assistant ("Every message sent and what happened to it"). */
     description?: string;
+    /** The params the view takes, each with a few words on what it is (`{ campaignId: "a campaign's id", status: "draft | scheduled | sent" }`). */
     params?: Record<string, string>;
 }
 ```
@@ -182,14 +236,15 @@ type AiToolCapability = 'web:read' | 'ai:vision' | 'ai:image' | 'ai:text' | 'med
 The names of the built-in server-side agent tools (run via `server_tools`).
 
 ```ts
-type AiToolName = 'web.fetchPage' | 'web.extractSchema' | 'web.screenshot' | 'web.search' | 'brand.assets' | 'document.read' | 'data.extract' | 'image.describe' | 'image.generate' | 'image.fromReference' | 'image.searchStock' | 'image.transform' | 'image.ocr' | 'pdf.create' | 'pdf.fill' | 'pdf.merge' | 'pdf.inspect' | 'pdf.render' | 'pdf.extract' | 'pdf.decodeBarcodes' | 'pdf.inspectGraphics' | 'pdf.edit' | 'pdf.preflight' | 'pdf.printReady' | 'http.request' | 'translate' | 'knowledge.search';
+type AiToolName = 'web.fetchPage' | 'web.extractSchema' | 'web.screenshot' | 'web.search' | 'brand.assets' | 'document.read' | 'data.extract' | 'image.describe' | 'image.generate' | 'image.fromReference' | 'image.searchStock' | 'image.transform' | 'image.ocr' | 'pdf.create' | 'pdf.fill' | 'pdf.merge' | 'pdf.inspect' | 'pdf.render' | 'pdf.extract' | 'pdf.decodeBarcodes' | 'pdf.inspectGraphics' | 'pdf.edit' | 'pdf.preflight' | 'pdf.printReady' | 'http.request' | 'translate' | 'knowledge.admin.search';
 ```
 
 ### AnalyticsEventType
-Includes `scan_redirect` - logged automatically by the server (not the client) at the moment a GS1 digital-link scan, claim short-link scan, or NFC tap decides on a redirect destination, before the client ever loads anyt
+The kind of event, as text.
 
 ```ts
-type AnalyticsEventType = string;
+/** The kind of event, as text. */
+export type AnalyticsEventType = string;
 ```
 
 ### AnalyticsLocation
@@ -245,11 +300,17 @@ Full `appConfig` settings document for a SmartLinks collection.
 ```ts
 interface AppConfigSettings {
     id: 'appConfig';
+    /** Installed modules — the customer's chosen surface. */
     apps: AppEntry[];
+    /** Optional mirror of add-on keys the customer has toggled. */
     addOns?: string[];
+    /** Wizard hint — which base plan the customer picked pre-checkout. */
     requestedBasePlanId?: string;
+    /** How the account handles individual physical items. */
     itemRecordMode?: 'registered' | 'owned' | null;
+    /** What this collection has SWITCHED ON — separate from what its plan allows (`system.features`). */
     enabled?: Record<string, boolean>;
+    /** Resolved entitlement truth. */
     system?: SystemBlock;
 }
 ```
@@ -259,31 +320,51 @@ The connector contract.
 
 ```ts
 interface AppConnectorDeclaration {
+    /** Stable provider key, e.g. 'syndigo', 'oneworldsync'. */
     provider: string;
+    /** Display name of the provider ("1WorldSync"). */
     title?: string;
     directions: Array<'inbound' | 'outbound'>;
+    /** SmartLinks entities it maps, e.g. ['product']. */
     entities: string[];
+    /** The console's "Connect" form, and how the connection signs in (`auth`; keys when absent). */
     connection?: {
         fields: ConnectorConnectionField[];
         auth?: ConnectorAuth;
     };
+    /** Per-installation settings: a JSON Schema the console renders as a form. */
     settings?: Record<string, unknown>;
+    /** Ready-made flows; a preset's `flow.config.fieldMappings` is a suggested mapping the customer can edit. */
     presets?: ConnectorPreset[];
+    /** Names of this app's server functions implementing each step. */
     functions: {
+        /** → ConnectorTestResult. */
         testConnection?: string;
+        /** → ConnectorTargetSchema: the provider's fields for THIS customer (the mapper's right-hand side). */
         describeTarget?: string;
+        /** → ConnectorRecords: real records for the mapper, the AI assistant and dry runs (inbound). */
         sample?: string;
+        /** Inbound: (ConnectorShapeInput) → ConnectorShapeResult. */
         shape?: string;
+        /** Outbound: (ConnectorSerializeInput) → ConnectorSerializeResult. */
         serialize?: string;
+        /** (ConnectorSendInput) → ConnectorSendResult. */
         send?: string;
+        /** (ConnectorFetchInput) → ConnectorRecords: inbound pull, one page per call. */
         fetch?: string;
+        /** Loyalty / engagement providers: → ConnectorEventsSchema, the event names (and attributes) the provider has registered for this installation. */
         describeEvents?: string;
+        /** (ConnectorLookupInput) → ConnectorLookupResult: one identity → member id, tier, points, status. */
         lookup?: string;
     };
     panels?: ConnectorPanel[];
+    /** On-demand operations the connector offers (see ConnectorAction). */
     actions?: ConnectorAction[];
+    /** Path (under the app's public files) of a guide the AI mapping assistant reads. */
     aiGuide?: string;
+    /** Path of the provider's own id in a fetched record (e.g. 'gtin', 'item.id'). */
     recordId?: string;
+    /** Requests per second toward the provider, shared by every SmartLinks worker; and, for providers that cap registered events, how many distinct events / attributes */
     limits?: {
         requestsPerSecond?: number;
         maxEvents?: number;
@@ -296,8 +377,10 @@ interface AppConnectorDeclaration {
 
 ```ts
 interface AppDataDeclaration {
+    /** Semver of the data contract itself (not the app's version). */
     schemaVersion: string;
     types: Record<string, AppDataType>;
+    /** Value lists the admin edits, by id (lowercase, dashes): picked by `enum` fields with `list`. */
     lists?: Record<string, AppValueList>;
 }
 ```
@@ -310,11 +393,17 @@ interface AppDataField {
     label?: string;
     description?: string;
     required?: boolean;
+    /** Translated per language (string / text / richtext / markdown only). */
     localized?: boolean;
+    /** The JSONB zone it lives in (app objects): `data` (default), `owner`, or `admin`. */
     zone?: 'data' | 'owner' | 'admin';
+    /** Readable by anonymous visitors (when the item's visibility is public). */
     public?: boolean;
+    /** For `ref` / `ref[]`: the declared type id, or 'product' | 'contact' | 'proof'. */
     to?: string;
+    /** For `enum`: the allowed values, fixed by the app (changed by a release). */
     options?: string[];
+    /** For `enum`: the id of a value list in `data.lists` whose values the admin edits (hold reasons, teams). */
     list?: string;
 }
 ```
@@ -323,23 +412,40 @@ interface AppDataField {
 Field value types.
 
 ```ts
-type AppDataFieldType = 'string' | 'text' | 'richtext' | 'markdown' | 'number' | 'boolean' | 'date' | 'datetime' | 'enum' | 'url' | 'image' | 'file' | 'ref' | 'string[]' | 'ref[]' | 'json';
+type AppDataFieldType = 'string' | 'text' // multi-line plain text
+ | 'richtext' // HTML
+ | 'markdown' | 'number' | 'boolean' | 'date' // ISO date (YYYY-MM-DD)
+ | 'datetime' // ISO date-time
+ | 'enum' // one of `options` (fixed by the app), or of a value list the admin edits (`list`)
+ | 'url' | 'image' // { url, alt? } or an asset ref
+ | 'file' // { url, name? } or an asset ref
+ | 'ref' // id of another declared type (`to`) — or a platform entity ('product', 'contact', 'proof')
+ | 'string[]' | 'ref[]' | 'json'; // anything else (avoid where a typed field fits)
+
 ```
 
 ### AppDataStorage
 How a type's items are stored.
 
 ```ts
-type AppDataStorage = {
+type AppDataStorage = 
+/** App records (`SL.app.records`), filtered by recordType. */
+{
     kind: 'record';
     recordType: string;
-} | {
+}
+/** App cases (`SL.app.cases`) — requests that get resolved. */
+ | {
     kind: 'case';
     category?: string;
-} | {
+}
+/** App threads (`SL.app.threads`) — discussions, Q&A, reviews. */
+ | {
     kind: 'thread';
     slug?: string;
-} | {
+}
+/** App configuration (`SL.appConfiguration.getConfig` / data items) — settings, small lists. */
+ | {
     kind: 'config';
     key?: string;
 };
@@ -349,29 +455,44 @@ type AppDataStorage = {
 
 ```ts
 interface AppDataType {
+    /** What one item is, in a sentence. */
     description: string;
     storage: AppDataStorage;
+    /** The visibility items normally have (app objects): public, owner or admin. */
     visibility?: 'public' | 'owner' | 'admin';
+    /** What an item can be attached to (app objects' anchor columns). */
     anchors?: Array<'product' | 'variant' | 'batch' | 'proof' | 'contact'>;
     fields: Record<string, AppDataField>;
+    /** How a site normally lists them. */
     listing?: {
         sort?: string[];
         filters?: string[];
     };
+    /** Real-shaped sample items (the `data` zone's JSON). */
     examples?: Array<Record<string, unknown>>;
+    /** SDK recipes a site uses. */
     read?: {
         list?: string;
         get?: string;
         notes?: string;
     };
+    /** The app version that introduced this type. */
     since?: string;
+    /** The list's name in Studio's Set-up lists (plural, short): "Machines". */
     title?: string;
+    /** The field a picker shows. */
     label?: string;
+    /** A field shown as a picker entry's second line (e.g. a machine's stage). */
     sublabel?: string;
+    /** A boolean field that switches an entry off (false = off). */
     activeField?: string;
+    /** A number field pickers sort by. */
     orderField?: string;
+    /** A short list (dozens to hundreds): `ctx.sl.appRecords.all` reads it from cache. */
     small?: boolean;
+    /** A set-up list the admin keeps: Studio shows a generated list and form for it. */
     setup?: boolean;
+    /** Records of this type are checked against these fields when saved (400 INVALID_RECORD). */
     checked?: boolean;
 }
 ```
@@ -381,15 +502,24 @@ One installed module instance on a collection.
 
 ```ts
 interface AppEntry {
+    /** Instance id (typically === uniqueName). */
     id: string;
+    /** Module id from the module catalog. */
     uniqueName: string;
+    /** Display name, overrideable. */
     customName?: string;
+    /** User toggle. */
     active: boolean;
+    /** Legacy scope flag. */
     all?: boolean;
+    /** Legacy flag. */
     live?: boolean;
+    /** Optional FA icon override. */
     faIcon?: string;
     versionChannel?: 'stable' | 'beta' | 'dev';
+    /** Set by reconcile when app category is outside entitledAppGroups. */
     reason?: 'not_entitled';
+    /** Per-module inline settings preserved verbatim. */
     [key: string]: unknown;
 }
 ```
@@ -398,14 +528,18 @@ interface AppEntry {
 
 ```ts
 interface AppHeadlessDeclaration {
+    /** What content this app holds, and when a site should use it rather than build its own. */
     purpose: string;
     categories: HeadlessCategory[];
+    /** The `data` types a site renders (the rest are supporting types, e.g. categories). */
     primaryTypes: string[];
+    /** Where the business edits the content — the app's admin inside SmartLinks. */
     editedIn: {
         label: string;
         adminPath?: string;
         notes?: string;
     };
+    /** How a site should present it. */
     render?: {
         guidance?: string;
         seo?: HeadlessSeoHelper[];
@@ -419,6 +553,7 @@ interface AppHeadlessDeclaration {
 ```ts
 interface AppManifestAdminCards {
     cards: AdminCardDeclaration[];
+    /** The `adminCards` bundle — only when the app has `component` cards. */
     files?: {
         js: {
             umd: string;
@@ -444,7 +579,9 @@ interface AppValueList {
     label: string;
     description?: string;
     values: AppValueListValue[];
+    /** The admin may add, rename, reorder and switch off values. */
     editable?: boolean;
+    /** Anyone may read it (`SL.app.options` on the public API). */
     public?: boolean;
 }
 ```
@@ -454,8 +591,11 @@ One value of a value list.
 
 ```ts
 interface AppValueListValue {
+    /** Stored on records. */
     code: string;
+    /** What people see; free to change. */
     label?: string;
+    /** Switched off: hidden from new choices, still shown on records that carry it. */
     active?: boolean;
 }
 ```
@@ -496,6 +636,7 @@ Response containing app configurations for a collection.
 
 ```ts
 interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps'> {
+    /** Array of app catalog definitions for this collection. */
     apps: AppConfig[];
 }
 ```
@@ -505,35 +646,64 @@ Full Asset object as returned by the platform.
 
 ```ts
 interface Asset {
+    /** Postgres UUID — stable permanent identifier */
     id: string;
+    /** Owning collection */
     collectionId: string;
+    /** Set when scoped to a product */
     productId: string | null;
+    /** Set when scoped to a proof (ledger entry) */
     proofId: string | null;
+    /** App that owns this asset, e.g. 'homepage' */
     appId: string | null;
+    /** Address of the asset's current **file**. */
     url: string | null;
+    /** Who can open the file. */
     access: AssetAccess;
+    /** A private asset's link, on the answers that carry one: the upload that made it, and a proof's file list for its owner side. */
     link?: AssetLink;
+    /** The **asset's** own address: `https://cdn.smartlinks.app/sites/{collectionId}/a/{assetId}`. */
     assetUrl: string | null;
+    /** CDN URL of the WebP thumbnail (max 512px longest edge, no crop). */
     thumbnail: string | null;
+    /** Original filename */
     name: string;
+    /** Filename without extension */
     cleanName: string | null;
+    /** Broad asset classification */
     assetType: 'Image' | 'Video' | 'Audio' | 'Document';
+    /** File extension, e.g. 'jpg' */
     fileType: string | null;
+    /** Alias for fileType (compat) */
     type: string | null;
+    /** MIME type, e.g. 'image/jpeg' */
     mimeType: string | null;
+    /** Alias for mimeType (compat) */
     contentType: string | null;
+    /** File size in bytes */
     size: number | null;
+    /** Width in pixels (images only) */
     width: number | null;
+    /** Height in pixels (images only) */
     height: number | null;
+    /** SHA-256 of file content */
     hash: string | null;
+    /** Arbitrary string labels for filtering */
     labels: string[];
     metadata: Record<string, any>;
+    /** Previous file versions, populated by replace */
     versions: AssetVersion[];
+    /** `temporary` files are removed at `expiresAt` and stay out of asset lists. */
     retention?: 'permanent' | 'temporary';
+    /** When a temporary file goes. */
     expiresAt?: string | null;
+    /** Where it came from: uploaded, fetched from an address, extracted from another file, or made by something. */
     origin?: 'upload' | 'fetched' | 'derived' | 'generated';
+    /** What it is a copy or extract of (an address key, or `<fileId>:<variant>:<version>`). */
     sourceKey?: string | null;
+    /** The file this was extracted from. */
     derivedFromId?: string | null;
+    /** How it was extracted: `text`, `markdown`, `ocr`, `json`. */
     variant?: string | null;
     status: AssetStatus;
     createdAt: string;
@@ -554,9 +724,13 @@ A link to a private asset's files.
 
 ```ts
 interface AssetLink {
+    /** The file itself. */
     url: string;
+    /** Its 512px WebP thumbnail (images, once made). */
     thumbnail?: string;
+    /** A video's poster still, when it has one. */
     poster?: string;
+    /** When the link stops working (ISO 8601). */
     expiresAt: string;
 }
 ```
@@ -566,8 +740,11 @@ Slim reference to an asset embedded inside product and collection documents.
 
 ```ts
 interface AssetRef {
+    /** Postgres UUID — use to fetch the full Asset */
     id: string;
+    /** CDN URL of the original file */
     url: string;
+    /** WebP thumbnail URL (max 512px longest edge), or null if not yet generated */
     thumbnail: string | null;
 }
 ```
@@ -576,17 +753,24 @@ interface AssetRef {
 
 ```ts
 interface AssetReview {
+    /** Index of the current step. */
     step?: number;
     stepKey?: string;
     stepName?: string;
+    /** The user group that decides the current step; `null` = any admin. */
     group?: string | null;
+    /** When the current step should be decided by. */
     dueAt?: string | null;
+    /** The note sent with the file for approval. */
     note?: string | null;
+    /** The last reviewer's comment (needed when asking for changes). */
     comment?: string | null;
     submittedAt?: string;
     submittedBy?: string | null;
     approvedAt?: string;
+    /** The file version (`url`) being reviewed. */
     version?: string;
+    /** While a replacement of an approved file is in review, the approved version the asset address still serves. */
     liveUrl?: string;
 }
 ```
@@ -605,6 +789,7 @@ interface AssetRights {
     licence?: string | null;
     credit?: string | null;
     holder?: string | null;
+    /** Where the file may be used, e.g. "UK and Ireland". */
     territory?: string | null;
     notes?: string | null;
 }
@@ -638,17 +823,20 @@ Represents a Batch object.
 
 ```ts
 interface BatchResponse {
-    id: string;
-    name?: string | null;
+    id: string; // Batch ID
+    name?: string | null; // Batch name
+    /** ISO 8601 date-time (was a Firebase Timestamp; now normalised to a string). */
     expiryDate?: string | null;
-    productId?: string;
-    collectionId?: string;
-    createdAt?: string;
-    updatedAt?: string;
+    productId?: string; // Product ID
+    collectionId?: string; // Collection ID
+    createdAt?: string; // ISO 8601
+    updatedAt?: string; // ISO 8601
+    /** Present only on soft-deleted batches. */
     deleted?: boolean;
-    deletedAt?: string;
+    deletedAt?: string; // ISO 8601
+    /** Admin-only zone (e.g. `lastSerialId`). */
     admin?: Record<string, any>;
-    [key: string]: any;
+    [key: string]: any; // Additional (schemaless) batch fields
 }
 ```
 
@@ -675,12 +863,18 @@ interface ClaimSetRange {
     kind: ClaimSetRangeKind;
     name: string;
     notes: string | null;
+    /** null for a group */
     startIndex: number | null;
+    /** open: the highest index minted so far (null until the first); group: null */
     endIndex: number | null;
+    /** range: the block; open: minted so far; group: its members */
     quantity: number;
     tagType: ClaimSetTagType;
+    /** open ranges and groups are always 'sidekick' */
     fulfilment: 'printer' | 'sidekick';
+    /** The stored step: minting | minted | sent | received (always 'minted' for open ranges and groups) */
     stage: 'minting' | 'minted' | 'sent' | 'received';
+    /** What to show: the stage, 'open', 'group', or 'assigned' once every tag is assigned */
     status: ClaimSetRangeStatus;
     intendedCollectionId: string | null;
     intendedProductId: string | null;
@@ -718,15 +912,19 @@ type ClaimSetRangeStatus = 'minting' | 'minted' | 'sent' | 'received' | 'assigne
 ```ts
 interface ClaimSetRangeTag {
     code: string;
+    /** The printed code: 3-character set id + code */
     printed: string;
     index: number;
     uid: string | null;
+    /** Only for owners/admins, and only when asked for */
     key?: string;
     collectionId: string | null;
     productId: string | null;
     batchId: string | null;
     proofId: string | null;
+    /** The range it was minted into, if any */
     rangeId: string | null;
+    /** The group it was added to, if any */
     groupId: string | null;
     programmedAt: string | null;
     scans: number;
@@ -744,39 +942,66 @@ Represents a Collection object.
 
 ```ts
 interface Collection {
+    /** Unique identifier for the collection */
     id: string;
+    /** Human-readable title of the collection */
     title: string;
+    /** Description of collection */
     description: string;
+    /** Slim reference to the collection's header/hero image */
     headerImage?: AssetRef | null;
+    /** Slim reference to the collection's logo image */
     logoImage?: AssetRef | null;
+    /** Collection's loader image */
     loaderImage?: {
+        /** Override name for the file */
         overwriteName: string;
+        /** Name of the asset */
         name: string;
+        /** File type/extension */
         type: string;
+        /** URL to the asset */
         url: string;
     };
+    /** Array of supported languages */
     languages?: {
+        /** Language code (e.g., "fr", "it", "es") */
         code: string;
+        /** Human-readable language name (e.g., "French", "Italian") */
         lang: string;
+        /** Whether this language is supported */
         supported: boolean;
     }[];
+    /** Who has a role in the business, by user id. */
     roles?: {
         [userId: string]: string;
     };
-    groupTags?: string[];
-    redirectUrl?: string;
+    /** Array of group tag names */
+    groupTags?: string[]; // Array of group tag names
+    /** Whether the collection has a custom domain */
+    redirectUrl?: string; // Whether the collection has a custom domain
+    /** The claimed Hub subdomain prefix (e.g. "acme" → acme.smartlinks.host) */
     hubName?: string;
+    /** The collection's bring-your-own custom Hub domain (e.g. "hub.acme.com") */
     hubCustomDomain?: string;
+    /** The collection's SITE HOST on the tenant domain — computed by the server, never stored: `<hubName>.smartlinks.host` when a name is claimed, else the default `c- */
     siteHost?: string | null;
-    shortId: string;
-    dark?: boolean;
+    /** The shortId of this collection */
+    shortId: string; // The shortId of this collection
+    /** if dark mode is enabled for this collection */
+    dark?: boolean; // if dark mode is enabled for this collection
+    /** Primary theme color */
     primaryColor?: string;
+    /** Secondary theme color */
     secondaryColor?: string;
-    portalUrl?: string;
+    portalUrl?: string; // URL for the collection's portal (if applicable)
+    /** The address this collection's short links (`/c/{shortId}/…`, `/gc/{shortId}/…`, `/q/{shortId}/…`) resolve on: `https://host`, no path. */
     shortCodeUrl?: string;
+    /** Versions: more links into the same products, each with its own code. */
     versions?: CollectionVersion[];
+    /** Allow users to claim products without providing a proof ID (auto-generates serial on-demand) */
     allowAutoGenerateClaims?: boolean;
-    defaultAuthKitId: string;
+    defaultAuthKitId: string; // default auth kit for this collection, used for auth
 }
 ```
 
@@ -799,6 +1024,7 @@ interface CollectionAnalyticsEvent extends AnalyticsStandardEventFields {
     path?: string;
     isExternal?: boolean;
     location?: AnalyticsLocation;
+    /** Free-form identifier for which client app logged the event, e.g. `'portal'`, `'hub'`. */
     source?: string;
     metadata?: Record<string, any>;
 }
@@ -809,25 +1035,38 @@ Configuration for an app module within a collection.
 
 ```ts
 interface AppConfig {
+    /** Unique identifier for the app */
     id: string;
+    /** Underling app module id */
     srcAppId: string;
+    /** Display name of the app */
     name: string;
+    /** Optional description of the app */
     description?: string;
+    /** Optional icon for the app */
     faIcon?: string;
+    /** app category */
     category: "Authenticity" | "Documentation" | "Commerce" | "Engagement" | "AI" | "Digital Product Passports" | "Integration" | "Web3" | "Other";
+    /** Whether the app is enabled for this collection */
     active?: boolean;
+    /** Whether the app is only accessible to owners */
     ownersOnly?: boolean;
+    /** Whether the app is hidden in the UI */
     hidden?: boolean;
+    /** Universal iframe URL for external embedding */
     publicIframeUrl?: string;
+    /** Where to get the app manifest for AI and widget definitions */
     manifestUrl?: string;
+    /** supports multiple pages / deep links into the app */
     supportsDeepLinks?: boolean;
+    /** App component configuration */
     usage: {
-        collection: boolean;
-        product: boolean;
-        proof: boolean;
-        widget: boolean;
+        collection: boolean; // use at the collecton level
+        product: boolean; // use at the product level
+        proof: boolean; // use at the proof level
+        widget: boolean; // has a widget component available
     };
-    directComponent: boolean;
+    directComponent: boolean; // Whether the app provides a direct React component for embedding (instead of using an iframe)
     [key: string]: any;
 }
 ```
@@ -837,8 +1076,11 @@ One version of a collection: one more link into the same products, for when a pr
 
 ```ts
 interface CollectionVersion {
+    /** The name people see ("Plain", "Trade") */
     title: string;
+    /** The code a link for this version carries: `?v=<code>` */
     code: string;
+    /** What the version is for */
     description?: string;
 }
 ```
@@ -879,8 +1121,16 @@ Communications state embedded in contact customFields or first-party column
 interface CommsState {
     methods?: CommMethod[];
     subscriptions?: Subscription[];
+    /** Keyed by `_default` or `${type}_${id}` */
     preferences?: Record<string, PreferenceEntry>;
 }
+```
+
+### Condition
+Union of all condition types
+
+```ts
+type Condition = CountryCondition | VersionCondition | DeviceCondition | NestedCondition | UserCondition | ProductCondition | TagCondition | FacetCondition | DateCondition | GeofenceCondition | ValueCondition | ItemStatusCondition;
 ```
 
 ### ConditionOperator
@@ -890,18 +1140,35 @@ Operators for conditional field visibility.
 type ConditionOperator = 'equals' | 'not_equals' | 'contains' | 'not_contains' | 'is_empty' | 'is_not_empty' | 'is_true' | 'is_false' | 'greater_than' | 'less_than';
 ```
 
+### ConditionSet
+Condition set that combines multiple conditions
+
+```ts
+interface ConditionSet {
+    id?: string;
+    type?: 'and' | 'or';
+    conditions?: Condition[];
+}
+```
+
 ### ConnectorAction
 A named provider operation invoked ON DEMAND (not by the engine): redeem a reward, enrol a member, issue a coupon, raise a ticket, send a receipt.
 
 ```ts
 interface ConnectorAction {
+    /** `^[a-zA-Z][a-zA-Z0-9_-]{0,63}$` */
     name: string;
     title?: string;
     description?: string;
+    /** This app's server function implementing it. */
     function: string;
+    /** Who may invoke it outside functions and the console. */
     visibility?: 'admin' | 'member' | 'public';
+    /** JSON Schema for `input`; `required` fields are checked before the function runs. */
     input?: Record<string, unknown>;
+    /** JSON Schema for the result (documentation; not enforced). */
     output?: Record<string, unknown>;
+    /** Offer this action to AI agents as a tool (toolbelt `connectors`), named `<appId>__<name>`. */
     agent?: {
         tool: true;
         approval?: 'auto' | 'require';
@@ -926,11 +1193,14 @@ One field of a connector's "Connect" form.
 
 ```ts
 interface ConnectorConnectionField {
+    /** Key in the installation's connection settings (non-secret fields) — `name` for a secret too. */
     name: string;
     label: string;
     description?: string;
+    /** Store the value as this app's SECRET of this name (sealed, write-only; the function reads it with `ctx.secrets.get(secret)`), never in the settings. */
     secret?: string;
     required?: boolean;
+    /** Input hint for the form. */
     type?: 'text' | 'url' | 'select' | 'number' | 'boolean';
     options?: Array<{
         value: string;
@@ -941,12 +1211,13 @@ interface ConnectorConnectionField {
 ```
 
 ### ConnectorPanel
-A panel the connector contributes to the integrations console (e.g.
+A panel the connector contributes to the integrations console (e.g. an API explorer).
 
 ```ts
 interface ConnectorPanel {
     id: string;
     title: string;
+    /** Exported component name in the app's widgets bundle (manifest `widgets.files`). */
     component: string;
 }
 ```
@@ -960,7 +1231,9 @@ interface ConnectorPreset {
     title: string;
     description?: string;
     direction: 'inbound' | 'outbound';
+    /** SmartLinks entity: outbound source / inbound target. */
     entity: string;
+    /** Defaults for the flow (event types, schedule, mapping, settings…). */
     flow?: Record<string, unknown>;
 }
 ```
@@ -971,12 +1244,16 @@ interface ConnectorPreset {
 interface Contact {
     contactId: string;
     orgId: string;
+    /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;
     firstName: string | null;
     lastName: string | null;
+    /** The name to show. */
     displayName: string | null;
     company: string | null;
+    /** Their main email address, lower-cased. */
     email: string | null;
+    /** Their main phone number. */
     phone: string | null;
     emails?: string[];
     phones?: string[];
@@ -987,6 +1264,7 @@ interface Contact {
     locale?: string | null;
     timezone?: string | null;
     externalIds?: Record<string, any>;
+    /** First-party communications state (preferred). */
     comms?: CommsState;
     customFields: ContactCustomFields;
     createdAt: string;
@@ -1016,6 +1294,7 @@ interface DateRange {
 
 ```ts
 interface Deleted {
+    /** The id of the thing deleted, as it was in the call */
     id: string;
     deleted: true;
 }
@@ -1045,9 +1324,18 @@ A single visibility condition on a field.
 
 ```ts
 interface FieldCondition {
-    targetFieldId: string;
+    targetFieldId: string; // The field whose value is tested
     operator: ConditionOperator;
-    value?: unknown;
+    value?: unknown; // Required for equals / not_equals / contains / not_contains / greater_than / less_than
+}
+```
+
+### FreeBusyInterval
+
+```ts
+interface FreeBusyInterval {
+    start: string;
+    end: string;
 }
 ```
 
@@ -1055,7 +1343,14 @@ interface FieldCondition {
 What kind of content a provider supplies — how site builders find it.
 
 ```ts
-type HeadlessCategory = 'faq' | 'media' | 'pages' | 'articles' | 'catalog' | 'events' | 'locations' | 'people' | 'reviews' | 'documents' | 'forms' | 'other';
+type HeadlessCategory = 'faq' | 'media' // images, video, galleries
+ | 'pages' // configurable content pages
+ | 'articles' // blog, news, guides
+ | 'catalog' // product-like listings
+ | 'events' | 'locations' | 'people' // team, staff, authors
+ | 'reviews' // testimonials, ratings
+ | 'documents' // manuals, downloads
+ | 'forms' | 'other';
 ```
 
 ### HeadlessSeoHelper
@@ -1096,7 +1391,9 @@ The paging options every list takes.
 
 ```ts
 interface ListOptions {
+    /** How many to return. */
     limit?: number;
+    /** A `nextCursor` from the previous page. */
     cursor?: string;
 }
 ```
@@ -1107,7 +1404,9 @@ What every list returns: the items, a cursor for the next page (null when there 
 ```ts
 interface ListResult<T> {
     items: T[];
+    /** Pass as `cursor` to get the next page. */
     nextCursor: string | null;
+    /** How many there are in all, where the list knows (not every list counts). */
     count?: number;
 }
 ```
@@ -1136,8 +1435,11 @@ Per-subject consent (or `_default` when no subject)
 interface PreferenceEntry {
     subjectType?: SubjectType | null;
     subjectId?: string | null;
+    /** Channel-level toggles for delivery */
     channels?: Partial<Record<ChannelName, boolean>>;
+    /** Topic-level toggles (apply across channels) */
     topics?: Record<string, boolean>;
+    /** Optional per-channel topic preferences */
     topicsByChannel?: Partial<Record<ChannelName, Record<string, boolean>>>;
     updatedAt?: string;
 }
@@ -1147,6 +1449,7 @@ interface PreferenceEntry {
 
 ```ts
 interface Product extends ProductKey {
+    /** The product's global id (`prd_` + 14 characters): never changes, unique everywhere. */
     uid?: string | null;
     orgId?: string | null;
     name: string;
@@ -1155,16 +1458,23 @@ interface Product extends ProductKey {
     ownGtin?: string | null;
     additionalGtins?: AdditionalGtin[] | null;
     sku?: string | null;
+    /** Canonical type key, e.g. 'ownable-product' */
     schemaType?: string | null;
+    /** Alias for schemaType (compat) */
     type?: string | null;
+    /** First segment of schemaType, e.g. 'ownable' */
     category?: string | null;
     label?: string | null;
     status?: 'active' | 'deleted' | null;
     sortOrder?: number | null;
+    /** The product's main image; null when it has none. */
     heroImage?: AssetRef | null;
+    /** Ordered array of additional image references */
     additionalImages?: AssetRef[];
     facets?: ProductFacetMap;
+    /** Tag keys where value is true */
     tags?: Record<string, boolean>;
+    /** Public custom data — readable by everyone, writable by business admins only. */
     data?: Record<string, JsonValue>;
     extra?: Record<string, JsonValue>;
     validCollections?: string[] | null;
@@ -1204,11 +1514,17 @@ Body for products.search(): search, sorting, date ranges and filters, with `limi
 
 ```ts
 interface ProductSearchRequest extends ListOptions {
+    /** Search text. */
     q?: string;
+    /** What to sort by, most important first. */
     orderBy?: OrderBy<'id' | 'name' | 'status' | 'category' | 'type' | 'schemaType' | 'sku' | 'gtin' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'groupKey'>;
+    /** Only products created in this range. */
     createdAt?: DateRange;
+    /** Only products last updated in this range. */
     updatedAt?: DateRange;
+    /** Related things to bring along: `'facets'` gives each product's facets as full values. */
     expand?: Array<'facets'>;
+    /** The other filters. */
     query?: {
         status?: string[];
         productIds?: string[];
@@ -1225,19 +1541,33 @@ Represents a Proof object.
 
 ```ts
 interface Proof {
+    /** Unique identifier for the collection */
     collectionId: string;
+    /** Creation timestamp */
     createdAt: string;
+    /** Unique identifier for the proof */
     id: string;
+    /** The item's global id (`itm_` + 14 characters): never changes, unique everywhere. */
     uid?: string | null;
+    /** Unique identifier for the product */
     productId: string;
+    /** Unique identifier for the token */
     tokenId: string;
+    /** The owner's user id. */
     userId: string;
+    /** Batch (single production run of this product) this item belongs to, if any. */
     batchId?: string | null;
+    /** Variant (product definition) this item belongs to, if any. */
     variantId?: string | null;
+    /** Lot (cross-product production grouping) this item belongs to, if any. */
     lotId?: string | null;
+    /** `true` while the proof is open to claim: nobody owns it yet. */
     claimable?: boolean;
+    /** Is this proof virtual */
     virtual?: boolean;
+    /** Public, business-writable spec data — readable by everyone. */
     data?: Record<string, JsonValue>;
+    /** Owner + business-writable consumer data. */
     values: ProofValues;
 }
 ```
@@ -1248,7 +1578,9 @@ interface Proof {
 ```ts
 interface ProofValues {
     [key: string]: JsonValue | Record<string, JsonValue> | Record<string, Record<string, JsonValue>> | undefined;
+    /** Owner-scoped: read/write by business + current owner; transfers with ownership. */
     owner?: Record<string, JsonValue>;
+    /** Per-user: read/write only by the matching userId; not visible to the next owner, not even business admins. */
     personal?: Record<string, Record<string, JsonValue>>;
 }
 ```
@@ -1294,6 +1626,7 @@ interface QueryDescription {
         limit: number;
         groups: number;
     };
+    /** The query shape in a few lines of plain words. */
     shape: string;
 }
 ```
@@ -1309,13 +1642,21 @@ interface QueryFieldTest {
     gte?: QueryValue;
     lt?: QueryValue;
     lte?: QueryValue;
+    /** One of these values (1 to 100). */
     in?: QueryValue[];
+    /** None of these values (1 to 100). */
     nin?: QueryValue[];
+    /** Text containing this, in any case. */
     contains?: string;
+    /** Text starting with this, in any case. */
     startsWith?: string;
+    /** true: the field is empty. */
     isNull?: boolean;
+    /** A list field (e.g. a contact's tags) holds this value. */
     has?: string;
+    /** A list field holds at least one of these. */
     hasAny?: string[];
+    /** A list field holds all of these. */
     hasAll?: string[];
 }
 ```
@@ -1326,12 +1667,13 @@ The answer to a query with `groupBy` and/or `aggregates`.
 ```ts
 interface QueryGroups<G = Record<string, unknown>> {
     groups: G[];
+    /** True when there were more groups than `limit`. */
     more: boolean;
 }
 ```
 
 ### QueryKeyedTest
-A keyed field (e.g.
+A keyed field (e.g. a product's `facets`) is filtered key by key: `{ brand: "Breville" }` or `{ category: { in: ["Toasters", "Kettles"] } }`.
 
 ```ts
 type QueryKeyedTest = Record<string, QueryValue | {
@@ -1352,7 +1694,9 @@ A page of rows.
 ```ts
 interface QueryRows<T = Record<string, unknown>> {
     items: T[];
+    /** Pass as `cursor` for the next page; null on the last page. */
     nextCursor: string | null;
+    /** Present when the query asked for `count: true`. */
     count?: number;
 }
 ```
@@ -1389,13 +1733,21 @@ The standard query body.
 ```ts
 interface StandardQuery {
     where?: QueryWhere;
+    /** e.g. `[{ createdAt: "desc" }]`. */
     orderBy?: Array<Record<string, 'asc' | 'desc'>>;
+    /** Rows per page (1 to 200, default 50), or groups (1 to 500) with groupBy / aggregates. */
     limit?: number;
+    /** `nextCursor` from the previous page, with the same `where` and `orderBy`. */
     cursor?: string | null;
+    /** Which fields to return. */
     select?: string[];
+    /** Also return how many rows match `where` in all (not just this page). */
     count?: boolean;
+    /** Group rows by up to 3 fields (or document paths). */
     groupBy?: string[];
+    /** Named totals, e.g. `{ owners: { countDistinct: "userId" } }`. */
     aggregates?: Record<string, QueryAggregate>;
+    /** Follow a link and return the linked thing inside each row: `["product", "owner"]`, or with the fields wanted `{ owner: ["firstName", "email"] }`. */
     expand?: string[] | Record<string, string[] | true>;
 }
 ```
@@ -1411,12 +1763,12 @@ Subject-level opt-in linking contact to a subject (audience targeting)
 
 ```ts
 interface Subscription {
-    id: string;
+    id: string; // canonical key derived from subject (opaque to clients)
     subjectType: SubjectType;
     subjectId: string;
     productId?: string | null;
     contactId: string;
-    source?: string;
+    source?: string; // e.g., 'api'
     createdAt?: string;
     deletedAt?: string | null;
 }
@@ -1427,17 +1779,41 @@ Resolved entitlements — written only by `entitlements-reconcile`, safe for eve
 
 ```ts
 interface SystemBlock {
+    /** Internal billing/plan identifier — see docs/appConfig.md §4.1. */
     basePlanId?: string;
+    /** Stable capability tier microapps should branch on instead of `basePlanId` — see docs/appConfig.md §4.1. */
     productMode?: ProductMode | (string & {});
     addOnKeys?: string[];
+    /** Apps unlocked by add-ons. */
     apps?: string[];
+    /** Explicit overrides only — an absent key is NOT "off". */
     features?: Record<string, boolean>;
     meters?: Record<string, MeterEntry>;
+    /** Lowercased category names. */
     entitledAppGroups?: string[];
+    /** Explicit account tier. */
     accountType?: 'enterprise' | 'standard';
+    /** ISO-8601 UTC. */
     syncedAt?: string;
     syncedFromSubscriptionId?: string;
+    /** Diagnostic: which override keys reconcile applied on this pass. */
     appliedOverrides?: AppliedOverridesSummary;
+}
+```
+
+### VersionCondition
+Version-based condition.
+
+```ts
+interface VersionCondition extends BaseCondition {
+    type: 'version';
+    /** The versions the rule lists. */
+    versions: Array<string | null | {
+        value?: string | null;
+        title?: string;
+    }>;
+    /** true = "is one of", anything else = "is not one of" */
+    contains?: boolean;
 }
 ```
 
@@ -1446,9 +1822,13 @@ A widget's declared styling support — see {@link AppWidgetComponent.styleSuppo
 
 ```ts
 interface WidgetStyleSupport {
+    /** Widget reads --sl-widget-accent / --sl-widget-accent-contrast for buttons, links, focus, active states. */
     accent?: boolean;
+    /** Widget reads --sl-widget-text for its body text, titles and secondary text. */
     text?: boolean;
+    /** Widget's titles and messages use `text-align: inherit`. */
     textAlign?: boolean;
+    /** 'transparent' (recommended): the widget draws no background, so the host's Background shows. */
     background?: 'transparent' | 'own';
 }
 ```

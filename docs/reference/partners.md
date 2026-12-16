@@ -7,22 +7,24 @@ Partners: organisations above collections (FanConnect, Zenith Coins, …) that o
 
 ## Functions
 
-- `partners.list`: The partners you belong to, with your role in each.
+- `partners.admin.list`: The partners you belong to, with your role in each. Returns `{ items, nextCursor }`: the partners are in `items` (empty for everyone else). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `list(options: ListOptions = {}): Promise<ListResult<Partner>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `partners.get`: One partner (owners also see its members).
+- `partners.admin.get`: One partner (owners also see its members).
   `get(partnerId: string): Promise<Partner>`
-- `partners.claimSets`: The partner's claim sets.
+- `partners.admin.claimSets`: The partner's claim sets. Returns `{ items, nextCursor }`: the sets are in `items`. A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `claimSets(partnerId: string, options: ListOptions = {}): Promise<ListResult<PartnerClaimSet>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `partners.getClaimSet`: One of the partner's claim sets.
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetTagType](shared-types.md#claimsettagtype).
+- `partners.admin.getClaimSet`: One of the partner's claim sets.
   `getClaimSet(claimSetId: string, params: { partnerId: string }): Promise<PartnerClaimSet>`
-- `partners.createClaimSet`: A new claim set for the partner, on one of its tap domains (owners and admins).
+  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+- `partners.admin.createClaimSet`: A new claim set for the partner, on one of its tap domains (owners and admins).
   `createClaimSet(named: { partnerId: string } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>`
-- `partners.resolveTags`: Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare).
+  Uses [ClaimSetTagType](shared-types.md#claimsettagtype).
+- `partners.admin.resolveTags`: Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare). Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in (usually one; none if the tag isn't the partner's). Never returns keys. A look-up is never paged: every hit comes back in the one answer.
   `resolveTags(params: { partnerId: string } & { uid?: string; code?: string }): Promise<ListResult<PartnerTagHit>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `partners.tagAttempts`: What phones reported about one chip (errors.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context.
+  Uses [ListResult](shared-types.md#listresult), [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
+- `partners.admin.tagAttempts`: What phones reported about one chip (errors.admin.report with entityType 'tag'), newest first: a tag that failed to program or register, with the host's NFC log in context. For a chip in the partner's sets, or attempts that named one of them. Returns `{ items, nextCursor }`: the latest reports are in `items` (ten unless `limit` says otherwise); `cursor` is the previous page's `nextCursor`.
   `tagAttempts(params: { partnerId: string; uid: string } & ListOptions): Promise<ListResult<ClientErrorEvent>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
@@ -55,10 +57,15 @@ interface ClientErrorEvent {
 interface CreatePartnerClaimSetRequest {
     name: string;
     tagType: ClaimSetTagType;
+    /** One of the partner's tap domains; default smartlinks.app */
     tapDomain?: string;
+    /** 'computed' (QR only): codes are worked out from their index and nothing is stored per code until one is claimed, so a run can hold up to 1,000,000 tags. */
     codeSource?: 'stored' | 'computed';
+    /** computed sets: signature size, 16 to 32 bits; default 24 (about 1 in 16.7 million guesses passes) */
     sigBits?: number;
+    /** computed sets: answer bare codes on the tap domain (https://{domain}/{code}); one set per domain */
     bareCodes?: boolean;
+    /** computed sets: a full https:// address for an unused code's scan, with {set} and {code} placeholders */
     unassignedUrl?: string;
 }
 ```
@@ -72,7 +79,9 @@ interface Partner {
     status: 'active' | 'suspended';
     tapDomains: string[];
     features: Record<string, boolean>;
+    /** Your role (from partners.admin.list / partners.admin.get) */
     role?: 'owner' | 'admin' | 'assigner';
+    /** Owners only */
     members?: Array<{
         userId: string;
         role: 'owner' | 'admin' | 'assigner';
@@ -98,9 +107,13 @@ interface PartnerClaimSet {
         id: string | null;
     };
     codes: number;
+    /** 'computed': codes are worked out from their index, nothing stored until one is claimed (QR only) */
     codeSource?: 'stored' | 'computed';
+    /** computed sets: the signature size, 16 to 32 bits (default 24) */
     sigBits?: number;
+    /** computed sets: this set answers bare codes on its domain, https://{tapDomain}/{code} */
     bareCodes?: boolean;
+    /** computed sets: where an unused code's scan goes; {set} and {code} are filled in */
     unassignedUrl?: string | null;
     deleted: boolean;
     createdAt: string | null;
@@ -108,7 +121,7 @@ interface PartnerClaimSet {
 ```
 
 ### PartnerTagHit
-One hit from partners.resolveTags
+One hit from partners.admin.resolveTags
 
 ```ts
 interface PartnerTagHit {
@@ -119,6 +132,7 @@ interface PartnerTagHit {
         url: string | null;
     };
     range: ClaimSetRange | null;
+    /** The group the tag was added to, if any */
     group: ClaimSetRange | null;
 }
 ```

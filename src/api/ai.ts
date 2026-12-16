@@ -71,6 +71,7 @@ import type {
 } from "../types/ai"
 import type { ListResult, ListOptions } from "../types/list"
 import { listQuery } from "../list"
+import { pickAdmin } from "../adminIf"
 import type { Deleted } from "../types/common"
 
 // Re-export types for backwards compatibility
@@ -207,7 +208,7 @@ namespace aiInternal {
      *
      * @example
      * ```typescript
-     * const { items: tools } = await ai.agent.listTools('coll_123', { allowCapabilities: 'read' })
+     * const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' })
      * ```
      */
     export async function listTools(collectionId: string, query: AgentToolsQuery = {}): Promise<ListResult<AgentToolDefinition>> {
@@ -266,7 +267,7 @@ namespace aiInternal {
      *
      * @example
      * ```typescript
-     * const { items: skills } = await ai.skills.list('coll_123')
+     * const { items: skills } = await ai.skills.admin.list('coll_123')
      * ```
      */
     export async function list(collectionId: string): Promise<ListResult<SkillDescriptor>> {
@@ -328,7 +329,7 @@ namespace aiInternal {
     /**
      * Persisted AI assistant sessions (admin scope) — durable conversation history for
      * admin/host assistants. Create one, then either append your turns explicitly, OR pass
-     * its `id` as `session_id` to `ai.chat.responses.create` and the server threads prior
+     * its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior
      * turns into the input and persists the new turn automatically (works with `server_tools`).
      */
     export async function create(collectionId: string, body: AiSessionCreate = {}): Promise<AiSession> {
@@ -483,6 +484,7 @@ namespace aiInternal {
      * session where possession of the id is the capability.
      */
     export namespace sessions {
+      /** Start an assistant session for a visitor (public). */
       export async function create(
         collectionId: string,
         body: AiSessionCreate & { scope?: 'owner' | 'public' } = {}
@@ -500,11 +502,13 @@ namespace aiInternal {
         return request<ListResult<AiSession>>(path)
       }
 
+      /** One of the visitor's own assistant sessions (public). */
       export async function get(collectionId: string, id: string): Promise<AiSession> {
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
         return request<AiSession>(path)
       }
 
+      /** Add items to a visitor's assistant session (public). */
       export async function append(
         collectionId: string,
         id: string,
@@ -695,88 +699,181 @@ namespace aiInternal {
   }
 }
 
+// What `ai.sessions.adminIf` and `ai.agent.adminIf` hand back: the same functions as in `ai` below.
+const sessionsPublic = {
+  create: aiInternal.publicClient.sessions.create,
+  list: aiInternal.publicClient.sessions.list,
+  get: aiInternal.publicClient.sessions.get,
+  append: aiInternal.publicClient.sessions.append,
+  remove: aiInternal.publicClient.sessions.remove,
+}
+const sessionsAdmin = {
+  stats: aiInternal.sessions.stats,
+  create: aiInternal.sessions.create,
+  list: aiInternal.sessions.list,
+  get: aiInternal.sessions.get,
+  append: aiInternal.sessions.append,
+  remove: aiInternal.sessions.remove,
+}
+/**
+ * The admin session calls or the public ones, by the `isAdmin` the host passed in. Only functions both have
+ * can be called through it. It makes no request.
+ */
+function sessionsAdminIf(isAdmin: true): typeof sessionsAdmin
+function sessionsAdminIf(isAdmin: false): typeof sessionsPublic
+function sessionsAdminIf(isAdmin: boolean): typeof sessionsAdmin | typeof sessionsPublic
+function sessionsAdminIf(isAdmin: boolean): typeof sessionsAdmin | typeof sessionsPublic {
+  return pickAdmin('ai.sessions', isAdmin, sessionsAdmin, sessionsPublic)
+}
+const agentPublic = {
+  run: aiInternal.publicClient.agentRun,
+}
+const agentAdmin = {
+  run: aiInternal.agent.run,
+  listTools: aiInternal.agent.listTools,
+}
+/**
+ * The admin agent calls or the public ones, by the `isAdmin` the host passed in. Only functions both have
+ * can be called through it. It makes no request.
+ */
+function agentAdminIf(isAdmin: true): typeof agentAdmin
+function agentAdminIf(isAdmin: false): typeof agentPublic
+function agentAdminIf(isAdmin: boolean): typeof agentAdmin | typeof agentPublic
+function agentAdminIf(isAdmin: boolean): typeof agentAdmin | typeof agentPublic {
+  return pickAdmin('ai.agent', isAdmin, agentAdmin, agentPublic)
+}
+
+/** The assistant: chat and responses, models, saved sessions, speech and usage limits. */
 export const ai = {
+  /** Talk to a model: the Responses API and OpenAI-compatible chat completions. */
   chat: {
+    /** The Responses API: one request in, text or tool calls back, streamed or whole. */
     responses: {
-      create: aiInternal.chat.responses.create,
+      /** The calls that need an admin sign-in. */
+      admin: {
+        create: aiInternal.chat.responses.create,
+      },
     },
+    /** OpenAI-compatible chat completions, for code written against that shape. */
     completions: {
-      create: aiInternal.chat.completions.create,
+      /** The calls that need an admin sign-in. */
+      admin: {
+        create: aiInternal.chat.completions.create,
+      },
     },
   },
+  /** The models a collection can use. */
   models: {
-    list: aiInternal.models.list,
-    get: aiInternal.models.get,
-  },
-  /** Saved assistant conversations (admin): create one, then pass its id as `session_id` to `ai.chat.responses.create`. */
-  sessions: {
-    stats: aiInternal.sessions.stats,
-    create: aiInternal.sessions.create,
-    list: aiInternal.sessions.list,
-    get: aiInternal.sessions.get,
-    append: aiInternal.sessions.append,
-    remove: aiInternal.sessions.remove,
-  },
-  rateLimit: {
-    reset: aiInternal.rateLimit.reset,
-  },
-  podcast: {
-    generate: aiInternal.podcast.generate,
-    getStatus: aiInternal.podcast.getStatus,
-  },
-  tts: {
-    generate: aiInternal.tts.generate,
-  },
-  public: {
-    agentRun: aiInternal.publicClient.agentRun,
-    getSession: aiInternal.publicClient.getSession,
-    clearSession: aiInternal.publicClient.clearSession,
-    getRateLimit: aiInternal.publicClient.getRateLimit,
-    /** Saved conversations for a visitor: `scope: 'owner'` belongs to the signed-in person, `'public'` to whoever holds the id. */
-    sessions: {
-      create: aiInternal.publicClient.sessions.create,
-      list: aiInternal.publicClient.sessions.list,
-      get: aiInternal.publicClient.sessions.get,
-      append: aiInternal.publicClient.sessions.append,
-      remove: aiInternal.publicClient.sessions.remove,
+    /** The calls that need an admin sign-in. */
+    admin: {
+      list: aiInternal.models.list,
+      get: aiInternal.models.get,
     },
   },
+  /**
+   * Saved assistant conversations. The plain calls are a visitor's own; `ai.sessions.admin` is the
+   * business's view of them all. Create one, then pass its id as `session_id` to a chat or agent call.
+   */
+  sessions: {
+    create: aiInternal.publicClient.sessions.create,
+    list: aiInternal.publicClient.sessions.list,
+    get: aiInternal.publicClient.sessions.get,
+    append: aiInternal.publicClient.sessions.append,
+    remove: aiInternal.publicClient.sessions.remove,
+    /** Every conversation, as the business sees them. Needs an admin sign-in. */
+    admin: {
+      stats: aiInternal.sessions.stats,
+      create: aiInternal.sessions.create,
+      list: aiInternal.sessions.list,
+      get: aiInternal.sessions.get,
+      append: aiInternal.sessions.append,
+      remove: aiInternal.sessions.remove,
+    },
+    /** `ai.sessions.admin` or the visitor's own calls, by the `isAdmin` the host passed in. It makes no request. */
+    adminIf: sessionsAdminIf,
+  },
+  /** The assistant's per-person usage limits: a visitor reads their own; the business can reset one. */
+  rateLimit: {
+    get: aiInternal.publicClient.getRateLimit,
+    /** The calls that need an admin sign-in. */
+    admin: {
+      reset: aiInternal.rateLimit.reset,
+    },
+  },
+  /** Turn content into a spoken, two-voice podcast, and follow the job. */
+  podcast: {
+    /** The calls that need an admin sign-in. */
+    admin: {
+      generate: aiInternal.podcast.generate,
+      getStatus: aiInternal.podcast.getStatus,
+    },
+  },
+  /** Text to speech. */
+  tts: {
+    /** The calls that need an admin sign-in. */
+    admin: {
+      generate: aiInternal.tts.generate,
+    },
+  },
+  /** A visitor's earlier, unsaved conversation by its id: read it. `ai.sessions` replaces it for saved ones. */
+  getSession: aiInternal.publicClient.getSession,
+  /** Clear a visitor's earlier, unsaved conversation by its id. */
+  clearSession: aiInternal.publicClient.clearSession,
+  /** Voice in the browser: listen to the person and speak a reply. */
   voice: {
     isSupported: aiInternal.voice.isSupported,
     listen: aiInternal.voice.listen,
     speak: aiInternal.voice.speak,
   },
-  /** The customer guide: a business's assistant for its visitors (docs/customer-guide.md). */
+  /** The guide: the assistant a visitor talks to on a site or app, including a hand-over to a person. */
   guide: {
     get: guideApi.get,
     start: guideApi.start,
     teamChat: guideApi.teamChat,
   },
-  /** What's on screen, in words, for an assistant: apps provide it, hosts request it. */
+  /** What is on screen, in words: an app tells the host, so the assistant can talk about it. */
   content: {
     provide: contentApi.provide,
     request: contentApi.request,
   },
-  /** A live conversation by voice or text, with your own endpoints (the guide and the Studio assistant use it). */
+  /** A live, spoken conversation with the assistant. */
   live: {
     start: startLive,
   },
+  /** The agent: the tool loop. The plain call is the one for visitors; `ai.agent.admin` is the server-side agent. */
   agent: {
-    run: aiInternal.agent.run,
-    listTools: aiInternal.agent.listTools,
+    run: aiInternal.publicClient.agentRun,
+    /** The server-side agent, with every tool the business allows. Needs an admin sign-in. */
+    admin: {
+      run: aiInternal.agent.run,
+      listTools: aiInternal.agent.listTools,
+    },
+    /** `ai.agent.admin` or the visitors' agent, by the `isAdmin` the host passed in. It makes no request. */
+    adminIf: agentAdminIf,
   },
+  /** Run one of the platform's built-in server tools directly, without a model. */
   tools: {
-    run: aiInternal.tools.run,
+    /** The calls that need an admin sign-in. */
+    admin: {
+      run: aiInternal.tools.run,
+    },
   },
   defineClientTool: aiInternal.defineClientTool,
   runWithClientTools: aiInternal.runWithClientTools,
+  /** Skills apps can call by name with structured input: list them and run one. */
   skills: {
-    list: aiInternal.skills.list,
-    run: aiInternal.skills.run,
+    /** The calls that need an admin sign-in. */
+    admin: {
+      list: aiInternal.skills.list,
+      run: aiInternal.skills.run,
+    },
   },
-  catalog: aiInternal.catalog,
-  generateImage: aiInternal.generateImage,
-  searchPhotos: aiInternal.searchPhotos,
-  uploadFile: aiInternal.uploadFile,
-  createCache: aiInternal.createCache,
+  /** The calls that need an admin sign-in. */
+  admin: {
+    catalog: aiInternal.catalog,
+    generateImage: aiInternal.generateImage,
+    searchPhotos: aiInternal.searchPhotos,
+    uploadFile: aiInternal.uploadFile,
+    createCache: aiInternal.createCache,
+  },
 }

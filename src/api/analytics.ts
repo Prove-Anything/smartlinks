@@ -417,7 +417,12 @@ function queueAnalytics(path: string, body: unknown, options?: AnalyticsTrackOpt
   return { queued: false, transport: 'unavailable' }
 }
 
+/** Web and tag analytics: send events (page views, clicks, scans) and read the reports. */
 export namespace analytics {
+  /**
+   * Send a web event (a page view, a click) for a collection. From a page prefer `analytics.browser`, which
+   * fills in what the browser knows.
+   */
   export namespace collection {
     /**
      * Fire-and-forget collection analytics event.
@@ -430,6 +435,10 @@ export namespace analytics {
     }
   }
 
+  /**
+   * Send a tag event (a scan) for a collection. From a page prefer `analytics.browser`, which fills in what
+   * the browser knows.
+   */
   export namespace tag {
     /**
      * Fire-and-forget tag analytics event.
@@ -442,7 +451,15 @@ export namespace analytics {
     }
   }
 
+  /**
+   * Helpers for a page: they add the session, visitor, device, page and campaign to each event, and can track
+   * page views and link clicks by themselves.
+   */
   export namespace browser {
+    /**
+     * Set defaults for every event the browser helpers send: fixed fields, a function that supplies fields at
+     * send time, and whether campaign parameters are read from the address.
+     */
     export function configure(config: AnalyticsBrowserConfig): void {
       const { visitorId, ...nextConfig } = config
 
@@ -456,14 +473,17 @@ export namespace analytics {
       }
     }
 
+    /** This visit's session id; made on first use. */
     export function getSessionId(): AnalyticsSessionId | undefined {
       return getOrCreateSessionId()
     }
 
+    /** This browser's visitor id; made and remembered on first use. */
     export function getVisitorId(): string | undefined {
       return getOrCreateVisitorId()
     }
 
+    /** Use your own visitor id from now on, and remember it. */
     export function setVisitorId(
       visitorId: string,
       options?: AnalyticsVisitorIdOptions
@@ -471,6 +491,7 @@ export namespace analytics {
       return persistVisitorId(visitorId, options) ?? visitorId
     }
 
+    /** Forget the remembered visitor id. */
     export function clearVisitorId(options?: Pick<AnalyticsVisitorIdOptions, 'storage' | 'storageKey'>): void {
       persistVisitorId(undefined, {
         ...options,
@@ -478,26 +499,35 @@ export namespace analytics {
       })
     }
 
+    /** The campaign fields (utm and the like) read from the page's address, or from the query string given. */
     export function captureCampaignParams(search?: string): Partial<CollectionAnalyticsEvent> {
       return getCampaignFields(search)
     }
 
+    /** Set the location that later tag events carry; null clears it. */
     export function setLocation(location: TagAnalyticsEvent['location'] | null): void {
       analyticsBrowserState.location = location
     }
 
+    /** Stop adding a location to later events. */
     export function clearLocation(): void {
       analyticsBrowserState.location = null
     }
 
+    /** The location later events will carry, if one is set. */
     export function getLocation(): TagAnalyticsEvent['location'] | undefined {
       return getResolvedLocation()
     }
 
+    /** The kind of device this browser is on. */
     export function detectDevice(): CollectionAnalyticsEvent['deviceType'] {
       return detectDeviceType()
     }
 
+    /**
+     * Ask the browser where the device is (the visitor is asked to allow it) and keep the answer for later
+     * events. Null when refused or unavailable.
+     */
     export async function captureLocation(
       options: AnalyticsGeolocationCaptureOptions = {}
     ): Promise<TagAnalyticsEvent['location'] | null> {
@@ -525,18 +555,31 @@ export namespace analytics {
       return location
     }
 
+    /**
+     * Send a web event after filling in what the browser knows: session, visitor, device, page, referrer and
+     * campaign. Nothing to await: the event is queued. Use this, not `analytics.collection.track`, from a
+     * page.
+     */
     export function trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
       checkArgs("analytics.browser.trackCollection({ eventType, …, preferBeacon? })", arguments, false)
       const { preferBeacon, ...rest } = event
       return collection.track({ ...mergeCollectionEventDefaults(rest), preferBeacon })
     }
 
+    /**
+     * Send a tag event after filling in what the browser knows (session, visitor, device, location). Nothing
+     * to await: the event is queued.
+     */
     export function trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
       checkArgs("analytics.browser.trackTag({ eventType, …, preferBeacon? })", arguments, false)
       const { preferBeacon, ...rest } = event
       return tag.track({ ...mergeTagEventDefaults(rest), preferBeacon })
     }
 
+    /**
+     * Record that the visitor saw a page: `trackCollection` with `eventType` already `'page_view'`. Pass
+     * `collectionId` and whatever the page is about (`productId`, `appId`).
+     */
     export function trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
       checkArgs("analytics.browser.trackPageView({ …, preferBeacon? })", arguments, false)
       return trackCollection({
@@ -545,6 +588,10 @@ export namespace analytics {
       })
     }
 
+    /**
+     * Record a click on a link: `trackCollection` with `eventType` `'click_link'`, the page it was on, and
+     * whether the link leaves the site.
+     */
     export function trackLinkClick(event: AnalyticsLinkClickInput & AnalyticsTrackOptions): AnalyticsTrackResult {
       checkArgs("analytics.browser.trackLinkClick({ href, …, preferBeacon? })", arguments, false)
       return trackCollection({
@@ -556,6 +603,7 @@ export namespace analytics {
       })
     }
 
+    /** Record a tag scan: `trackTag` with `eventType` already `'scan_tag'`. */
     export function trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
       checkArgs("analytics.browser.trackTagScan({ …, preferBeacon? })", arguments, false)
       return trackTag({
@@ -564,6 +612,10 @@ export namespace analytics {
       })
     }
 
+    /**
+     * Record a page view on load and on every later change of address in a single-page app. Returns the
+     * function that stops it.
+     */
     export function bindPageViews(binding: AnalyticsPageViewBindingOptions = {}): () => void {
       if (typeof window === 'undefined' || typeof history === 'undefined') return () => {}
 
@@ -620,6 +672,10 @@ export namespace analytics {
       }
     }
 
+    /**
+     * Record every click on a link inside `root` (the whole page by default). Returns the function that stops
+     * it.
+     */
     export function bindLinkTracking(binding: AnalyticsLinkBindingOptions = {}): () => void {
       if (typeof document === 'undefined') return () => {}
 
@@ -652,6 +708,7 @@ export namespace analytics {
     }
   }
 
+  /** The reports: totals, counts over time and breakdowns (admin only). */
   export namespace admin {
     async function classicBreakdown(
       collectionId: string,
@@ -682,6 +739,7 @@ export namespace analytics {
       })
     }
 
+    /** Totals for a period, with the filters given (admin only). */
     export async function summary(params: { collectionId: string } & AnalyticsSummaryRequest
     ): Promise<AnalyticsSummaryResponse> {
     checkArgs("analytics.admin.summary({ collectionId, … })", arguments, false)
@@ -689,6 +747,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/summary`, body)
     }
 
+    /** A count for each day, week or month of a period (admin only). */
     export async function timeseries(params: { collectionId: string } & AnalyticsTimeseriesRequest
     ): Promise<AnalyticsTimeseriesResponse> {
     checkArgs("analytics.admin.timeseries({ collectionId, … })", arguments, false)
@@ -696,6 +755,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/timeseries`, body)
     }
 
+    /** A count for each value of one field, such as page, country or device (admin only). */
     export async function breakdown(params: { collectionId: string } & AnalyticsBreakdownRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.breakdown({ collectionId, … })", arguments, false)
@@ -724,6 +784,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/events`, body)
     }
 
+    /** The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`. */
     export async function web(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
     checkArgs("analytics.admin.web({ collectionId, … })", arguments, false)
@@ -731,6 +792,10 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/web`, body)
     }
 
+    /**
+     * The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and
+     * `breakdown`.
+     */
     export async function clicks(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
     checkArgs("analytics.admin.clicks({ collectionId, … })", arguments, false)
@@ -738,6 +803,10 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/clicks`, body)
     }
 
+    /**
+     * The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and
+     * `breakdown`.
+     */
     export async function tagScans(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsDashboardResponse> {
     checkArgs("analytics.admin.tagScans({ collectionId, … })", arguments, false)
@@ -745,6 +814,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tag-scans`, body)
     }
 
+    /** The older per-product report (admin only). */
     export async function products(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsProductsResponse> {
     checkArgs("analytics.admin.products({ collectionId, … })", arguments, false)
@@ -752,6 +822,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/products`, body)
     }
 
+    /** The older per-QR-code report (admin only). */
     export async function qrCodes(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsQrCodesResponse> {
     checkArgs("analytics.admin.qrCodes({ collectionId, … })", arguments, false)
@@ -759,6 +830,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/qr-codes`, body)
     }
 
+    /** The older per-tag report (admin only). */
     export async function tags(params: { collectionId: string } & LegacyAnalyticsRequest
     ): Promise<AnalyticsTagsResponse> {
     checkArgs("analytics.admin.tags({ collectionId, … })", arguments, false)
@@ -766,6 +838,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/tags`, body)
     }
 
+    /** A count for each week of a period (admin only). */
     export async function weekly(params: { collectionId: string } & AnalyticsWeeklyRequest
     ): Promise<AnalyticsTimeseriesResponse> {
     checkArgs("analytics.admin.weekly({ collectionId, … })", arguments, false)
@@ -773,6 +846,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/weekly`, body)
     }
 
+    /** A count for each country (admin only). */
     export async function country(params: { collectionId: string } & AnalyticsCountryRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.country({ collectionId, … })", arguments, false)
@@ -780,6 +854,7 @@ export namespace analytics {
       return post(`/admin/collection/${encodeURIComponent(collectionId)}/analytics/country`, body)
     }
 
+    /** The most-viewed pages in a period (admin only). */
     export async function topPages(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.topPages({ collectionId, … })", arguments, false)
@@ -791,6 +866,7 @@ export namespace analytics {
       })
     }
 
+    /** The sites that sent the most visitors in a period (admin only). */
     export async function topReferrers(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.topReferrers({ collectionId, … })", arguments, false)
@@ -802,6 +878,7 @@ export namespace analytics {
       })
     }
 
+    /** The campaigns that brought the most visitors in a period (admin only). */
     export async function topCampaigns(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.topCampaigns({ collectionId, … })", arguments, false)
@@ -813,6 +890,7 @@ export namespace analytics {
       })
     }
 
+    /** The campaign sources that brought the most visitors in a period (admin only). */
     export async function topSources(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.topSources({ collectionId, … })", arguments, false)
@@ -824,6 +902,7 @@ export namespace analytics {
       })
     }
 
+    /** The outside sites visitors clicked through to most in a period (admin only). */
     export async function topDestinations(params: { collectionId: string } & AnalyticsClassicReportRequest
     ): Promise<AnalyticsBreakdownResponse> {
     checkArgs("analytics.admin.topDestinations({ collectionId, … })", arguments, false)

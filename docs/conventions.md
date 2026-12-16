@@ -35,7 +35,7 @@ If you know one of these calls, you can guess the rest.
 | `upsert` | makes it, or changes it if one with the same key exists | the thing |
 | `set` / `set<Thing>` | replaces one whole setting or value (`setConfig`, `setPrice`, `setLayout`) | the value as it now is |
 | `remove` | deletes one | `{ id, deleted: true }` |
-| `add<Thing>` / `remove<Thing>` | links or unlinks things that exist already (`userGroups.addMember`) | |
+| `add<Thing>` / `remove<Thing>` | links or unlinks things that exist already (`userGroups.admin.addMember`) | |
 | any other verb | an action with its own meaning: `cancel`, `confirm`, `refund`, `verify` | what the action made |
 
 Not used, because each says the same as one above: `fetch`, `find`, `lookup`, `load`, `retrieve`
@@ -45,7 +45,7 @@ Not used, because each says the same as one above: `fetch`, `find`, `lookup`, `l
 **`query` means one thing.** A function called `query` takes the standard query body and nothing else,
 and has `queryFields` beside it, which says what that resource's query can use. No other function has
 "query" in its name: free text and a resource's own filters are `search`, a filtered list is `list…`,
-and a call that returns counts or one summary is named for what it returns (`facets.counts`). So an
+and a call that returns counts or one summary is named for what it returns (`facets.admin.counts`). So an
 agent that has learned the standard query once can use it wherever it sees `query`.
 
 ## Arguments
@@ -55,10 +55,10 @@ else is named, in one object.**
 
 ```ts
 await products.get(productId, { collectionId })
-await products.update(productId, { collectionId, name: 'Rioja 2019', description })
+await products.admin.update(productId, { collectionId, name: 'Rioja 2019', description })
 await products.list({ collectionId, limit: 20 })
 await app.records.update(recordId, { collectionId, appId, data: { stage: 'packed' } })
-await proofs.listForProduct({ collectionId, productId, limit: 50 })
+await proofs.admin.listForProduct({ collectionId, productId, limit: 50 })
 ```
 
 - **The thing's own id comes first, on its own:** `get`, `update`, `remove` and actions on one thing
@@ -66,8 +66,8 @@ await proofs.listForProduct({ collectionId, productId, limit: 50 })
 - **A call about no one stored thing takes no positional id:** `list`, `create`, `query`, `search`,
   `resolve`, `upsert`. Its `collectionId` and other parents are named like everything else.
 - **`collectionId` is positional only in `collections`:** everywhere else the collection is where the
-  thing lives, so it is named, even when nothing else is: `jobs.enqueue({ collectionId, task })`,
-  `analytics.admin.summary({ collectionId, from, to })`, `address.setFront({ collectionId, … })`. One
+  thing lives, so it is named, even when nothing else is: `jobs.admin.enqueue({ collectionId, task })`,
+  `analytics.admin.summary({ collectionId, from, to })`, `address.admin.setFront({ collectionId, … })`. One
   rule, with no judgment about when the collection counts as the thing.
 - **One object, flat:** the parents' ids (`collectionId`, `productId`, `appId`), the fields to write and
   the read options (`limit`, `cursor`, `embed`) sit side by side. There is no separate body and
@@ -88,19 +88,34 @@ their one or two values positionally.
 
 ## Admin and public
 
-Most calls go one way only. Where a call can be made both ways:
+**`.admin` means "needs an admin sign-in", everywhere.** The name says who may call:
 
-- **The plain function is the public one:** what a visitor may see or do.
-- **Its twin in `<namespace>.admin` is the admin one:** the business's own view and actions (Studio,
-  an app's admin screens, server functions). It needs an admin sign-in.
+- **A call under `.admin` is the business's own:** Studio, an app's admin screens, server functions. It
+  needs an admin sign-in and fails without one.
+- **Every other call is one a visitor or a signed-in person may make.** If a name has no `.admin` in it,
+  it is safe on a public page.
+
+`.admin` sits right before the function's name, after the group it belongs to:
 
 ```ts
-await products.get(productId, { collectionId })        // public
-await products.admin.get(productId, { collectionId })  // admin
+await products.get(productId, { collectionId })                 // anyone
+await products.admin.get(productId, { collectionId })           // the business: the full record
+await products.admin.update(productId, { collectionId, name })  // only the business can, so only .admin has it
+await app.records.admin.remove(recordId, { collectionId, appId })
+await orders.items.admin.query({ collectionId, where })
 ```
 
-There is no `admin` flag, no `{ admin: true }` option and no `…Admin` name. In a namespace used mostly
-by staff, the less common public calls are named `public…` (`attestations.publicList`).
+- **No exceptions.** A group only the business uses has all its calls under `.admin`
+  (`broadcasts.admin.send`, `secrets.admin.create`). It is longer to write, and that is the point: nobody
+  learns that a plain name might need an admin after all.
+- **Where a call can be made both ways,** the plain function is the public one and its twin in `.admin`
+  is the admin one, with the same name and the same arguments.
+- **There is no `admin` flag, no `{ admin: true }` option, no `…Admin` name, no `public…` name and no
+  `public` group.** The check refuses each of them.
+- **Signed-in is not admin.** A call a signed-in person makes about their own things (`shop.myOrders`,
+  `loyalty.listMine`) is a plain call: the session says whose they are.
+- **The names are checked against the routes.** A test runs every call and fails if one under `.admin`
+  asks for anything but an admin route (`/admin/…`, `/platform/…`), or if any other call asks for one.
 
 **A screen that serves staff and visitors alike** passes on the `isAdmin` the host gave it, through the
 namespace's switch:
@@ -114,6 +129,9 @@ await products.adminIf(isAdmin).get(productId, { collectionId })  // admin if is
 - **It takes a variable.** A fixed choice is written directly: `products.admin.get`, or the plain
   `products.get`, never `adminIf(true)` or `adminIf(false)`. Anything but `true` or `false` throws.
 - **Every namespace whose `.admin` shares functions with its public ones has it,** and no other does.
+- **A function only the admin side has is not for the switch:** write `if (isAdmin) await products.admin.update(…)`,
+  so a visitor is never offered it. The types refuse it through `adminIf`. Where types aren't checked, a
+  visitor's call is refused with a `SmartlinksApiError` (status 403, code `ADMIN_REQUIRED`) and nothing is sent.
 - **Read an admin-only field only after checking it is there:** the same code runs for visitors, who
   never get it.
 
@@ -126,7 +144,8 @@ await products.adminIf(isAdmin).get(productId, { collectionId })  // admin if is
 - **A delete** answers `{ id, deleted: true }`.
 - **Nothing there** is not an error for a list (no items); for one thing it is a 404 `NOT_FOUND`.
 - **An error** is one shape: `{ error: { code, message, details?, requestId } }`, with `code` stable
-  and `message` for people. The SDK throws it as `SmartlinksApiError`.
+  and `message` for people. The SDK throws it as `SmartlinksApiError`: the code is `error.errorCode`,
+  the status `error.statusCode`. See [errors](errors.md).
 
 ## Types
 

@@ -5,13 +5,40 @@
 
 ## Functions
 
-- `headless.responseShape`: What a type's read calls return, and where one item's declared fields live — fixed by the storage kind (see app-objects.md "Paginated List Responses").
+- `headless.responseShape`: What a type's read calls return, and where one item's declared fields live — fixed by the storage kind (see app-objects.md "Paginated List Responses"). Sites must read items from `response.items`.
   `responseShape(type: AppDataType): { returns: string; item: string }`
   Uses [AppDataType](shared-types.md#appdatatype).
-- `headless.standardRecipe`: The standard SDK read calls for a type, from how it's stored.
+- `headless.standardRecipe`: The standard SDK read calls for a type, from how it's stored. `appId` / `collectionId` are the caller's variables.
   `standardRecipe(type: AppDataType): { list: string; get?: string }`
   Uses [AppDataType](shared-types.md#appdatatype).
 - `headless.validate`: Validate a manifest's `data` + `headless` blocks.
   `validate(manifest: { data?: AppDataDeclaration; headless?: AppHeadlessDeclaration; [k: string]: any }, opts: ValidateOptions = {}): HeadlessValidation`
   Uses [AppDataDeclaration](shared-types.md#appdatadeclaration), [AppHeadlessDeclaration](shared-types.md#appheadlessdeclaration).
 
+## Types
+
+### HeadlessValidation
+
+```ts
+interface HeadlessValidation {
+    ok: boolean;
+    errors: HeadlessIssue[];
+    warnings: HeadlessIssue[];
+    /** The read recipe for each type: the declared one, else the standard one for its storage — plus what the call returns and where an item's fields are. */
+    recipes: Record<string, {
+        list: string;
+        get?: string;
+        returns: string;
+        item: string;
+    }>;
+}
+```
+
+### ValidateOptions
+
+```ts
+interface ValidateOptions {
+    /** Real items per type id (each item's `data` zone JSON), e.g. sampled from a test collection. */
+    samples?: Record<string, Array<Record<string, unknown>>>;
+}
+```

@@ -3,7 +3,7 @@
  *
  * The same calls are reached two ways, with the same shapes:
  *   - in a server function:  ctx.sl.workOrders / ctx.sl.stock / ctx.sl.boms / ctx.sl.madeFrom / ctx.sl.operations
- *   - from an admin screen:  operations.admin({ collectionId })  →  { workOrders, stock, boms, madeFrom, transaction }
+ *   - from an admin screen:  operations.admin.admin({ collectionId })  →  { workOrders, stock, boms, madeFrom, transaction }
  */
 
 // ── Work orders ─────────────────────────────────────────────────────────────────────────────────────
@@ -341,7 +341,7 @@ export interface OperationsApi {
   transaction(steps: OperationStep[]): Promise<{ results: any[] }>
 }
 
-/** What `operations.admin({ collectionId })` gives an admin screen. */
+/** What `operations.admin.admin({ collectionId })` gives an admin screen. */
 export interface OperationsAdmin {
   workOrders: WorkOrdersApi
   stock: StockApi

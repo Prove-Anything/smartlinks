@@ -60,9 +60,17 @@ export interface RealtimeChangeEvent {
  * given, a change of that type that names no id ("many changed") is heard too.
  */
 export interface RealtimeChangeFilter {
+  /**
+   * What kind of thing changed. On `onChange`: 'product', 'proof', 'asset', 'record' (an app record),
+   * 'collection', 'collection.apps' or 'settings'. `onStaffChange` adds the business's own kinds: see the
+   * realtime guide.
+   */
   type?: string
+  /** The id of the thing that changed. */
   id?: string
+  /** With `type: 'record'`: only this app's records. */
   appId?: string
+  /** With `type: 'record'`: only records of this record type. */
   recordType?: string
   productId?: string
   proofId?: string

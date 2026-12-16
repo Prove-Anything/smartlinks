@@ -48,7 +48,8 @@ never a silent denial.
 **An interaction type** — the public submit route checks it; the caller may present a claim:
 
 ```ts
-await SL.interactions.updateInteraction(collectionId, appId, typeId, {
+await interactions.admin.update(typeId, {
+  collectionId,
   permissions: { allowPublicSubmit: true, requires: { entitlement: 'tier>=gold', fallback: 'deny' } },
 })
 // A refused submit: 403 { error: 'FORBIDDEN', reason: 'entitlement_denied' }

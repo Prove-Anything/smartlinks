@@ -21,7 +21,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 ┌─────────────────────────────────────────────────────────────────────┐
 │ User registers a product                                            │
 │         ↓                                                           │
-│ interactions.appendEvent({ collectionId,                            │
+│ interactions.admin.appendEvent({ collectionId,                            │
 │   interactionId: 'product-registration',                            │
 │   outcome: 'activated',                                             │
 │   contactId: '...'                                                  │
@@ -31,7 +31,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 │         ↓                                                           │
 │ Rule matches → contact awarded 50 points automatically              │
 │         ↓                                                           │
-│ loyalty.publicListMine({ collectionId }) → balance: 50                 │
+│ loyalty.listMine({ collectionId }) → balance: 50                 │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -42,7 +42,7 @@ Loyalty is designed to be **decoupled from your app logic**. You configure earni
 ### Create a Scheme
 
 ```typescript
-const scheme = await SL.loyalty.create({
+const scheme = await SL.loyalty.admin.create({
   collectionId,
   name: 'Brand Rewards',
   type: 'points',
@@ -58,19 +58,19 @@ const scheme = await SL.loyalty.create({
 
 ```typescript
 // Admin: all schemes including inactive/deleted
-const { items: schemes } = await SL.loyalty.list({ collectionId });
-const scheme  = await SL.loyalty.get(schemeId, { collectionId });
+const { items: schemes } = await SL.loyalty.admin.list({ collectionId });
+const scheme  = await SL.loyalty.admin.get(schemeId, { collectionId });
 
 // Public: active schemes only (no admin/owner data blocks)
-const { items: schemes } = await SL.loyalty.publicList({ collectionId });
-const scheme  = await SL.loyalty.publicGet(schemeId, { collectionId });
+const { items: schemes } = await SL.loyalty.list({ collectionId });
+const scheme  = await SL.loyalty.get(schemeId, { collectionId });
 ```
 
 ### Update & Delete
 
 ```typescript
-await SL.loyalty.update(schemeId, { collectionId, active: false });
-await SL.loyalty.remove(schemeId, { collectionId }); // soft-delete
+await SL.loyalty.admin.update(schemeId, { collectionId, active: false });
+await SL.loyalty.admin.remove(schemeId, { collectionId }); // soft-delete
 ```
 
 ---
@@ -82,7 +82,7 @@ await SL.loyalty.remove(schemeId, { collectionId }); // soft-delete
 `publicListMine` is the primary entry point for any loyalty UI. It returns all active schemes with the caller's membership embedded — one request, everything you need.
 
 ```typescript
-const { items: schemes } = await SL.loyalty.publicListMine({ collectionId });
+const { items: schemes } = await SL.loyalty.listMine({ collectionId });
 
 // schemes[0] looks like:
 // {
@@ -108,12 +108,12 @@ Unauthenticated callers get `member: null` on every scheme — useful for previe
 
 ```typescript
 // Current balance + lifetime points
-const member = await SL.loyalty.publicGetMine(schemeId, { collectionId });
+const member = await SL.loyalty.getMine(schemeId, { collectionId });
 
 // Transaction history (newest first, a page at a time)
-const { items, nextCursor } = await SL.loyalty.publicListMineHistory({ collectionId, schemeId, limit: 20 });
+const { items, nextCursor } = await SL.loyalty.listMineHistory({ collectionId, schemeId, limit: 20 });
 // The next page: pass the cursor back (nextCursor is null on the last page)
-if (nextCursor) await SL.loyalty.publicListMineHistory({ collectionId, schemeId, limit: 20, cursor: nextCursor });
+if (nextCursor) await SL.loyalty.listMineHistory({ collectionId, schemeId, limit: 20, cursor: nextCursor });
 ```
 
 ---
@@ -128,7 +128,7 @@ Every `interactionId` in a loyalty rule must reference an existing interaction t
 
 ```typescript
 // Award 50 points when a product is registered
-await SL.loyalty.createEarningRule({
+await SL.loyalty.admin.createEarningRule({
   collectionId,
   schemeId,
   interactionId: 'product-registration',
@@ -138,7 +138,7 @@ await SL.loyalty.createEarningRule({
 });
 
 // Award 1 point for any vote, no limit, 24-hour cooldown
-await SL.loyalty.createEarningRule({
+await SL.loyalty.admin.createEarningRule({
   collectionId,
   schemeId,
   interactionId: 'competition-vote',
@@ -147,7 +147,7 @@ await SL.loyalty.createEarningRule({
 });
 
 // Award 10 points for winning — conditions match event fields
-await SL.loyalty.createEarningRule({
+await SL.loyalty.admin.createEarningRule({
   collectionId,
   schemeId,
   interactionId: 'spin-to-win',
@@ -156,7 +156,7 @@ await SL.loyalty.createEarningRule({
 });
 
 // Award 2 points for entering — same interaction, different rule
-await SL.loyalty.createEarningRule({
+await SL.loyalty.admin.createEarningRule({
   collectionId,
   schemeId,
   interactionId: 'spin-to-win',
@@ -183,7 +183,7 @@ Conditions are key-value pairs matched against the interaction event before a ru
 
 ```typescript
 // Only award points to gold-tier members in UK events
-await SL.loyalty.createEarningRule({
+await SL.loyalty.admin.createEarningRule({
   collectionId,
   schemeId,
   interactionId: 'competition-entry',
@@ -207,13 +207,13 @@ await SL.loyalty.createEarningRule({
 
 ```typescript
 // List rules (admin)
-const { items: rules } = await SL.loyalty.listEarningRules({ collectionId, schemeId });
+const { items: rules } = await SL.loyalty.admin.listEarningRules({ collectionId, schemeId });
 
 // Public: show "how to earn" in UI (active rules only)
-const { items: rules } = await SL.loyalty.publicListEarningRules({ collectionId, schemeId });
+const { items: rules } = await SL.loyalty.listEarningRules({ collectionId, schemeId });
 
 // Update
-await SL.loyalty.updateEarningRule(ruleId, {
+await SL.loyalty.admin.updateEarningRule(ruleId, {
   collectionId,
   schemeId,
   points: 75,
@@ -221,7 +221,7 @@ await SL.loyalty.updateEarningRule(ruleId, {
 });
 
 // Delete
-await SL.loyalty.removeEarningRule(ruleId, { collectionId, schemeId });
+await SL.loyalty.admin.removeEarningRule(ruleId, { collectionId, schemeId });
 ```
 
 ---
@@ -232,7 +232,7 @@ For welcome bonuses, corrections, or admin overrides — points that aren't tied
 
 ```typescript
 // Award a welcome bonus
-await SL.loyalty.recordTransaction(contactId, {
+await SL.loyalty.admin.recordTransaction(contactId, {
   collectionId,
   schemeId,
   points: 100,
@@ -241,7 +241,7 @@ await SL.loyalty.recordTransaction(contactId, {
 });
 
 // Deduct points (spend)
-await SL.loyalty.recordTransaction(contactId, {
+await SL.loyalty.admin.recordTransaction(contactId, {
   collectionId,
   schemeId,
   points: -50,
@@ -257,7 +257,7 @@ Deducting below zero returns HTTP 422 `INSUFFICIENT_BALANCE`. The transaction is
 Supply `idempotencyKey` whenever there is any risk of the request being retried (network failures, client retries, webhook replays). The key is scoped per scheme — reusing it on a different scheme is fine.
 
 ```typescript
-await SL.loyalty.recordTransaction(contactId, {
+await SL.loyalty.admin.recordTransaction(contactId, {
   collectionId,
   schemeId,
   points: 50,
@@ -271,13 +271,13 @@ await SL.loyalty.recordTransaction(contactId, {
 
 ```typescript
 // All members in a scheme
-const { items } = await SL.loyalty.listMembers({ collectionId, schemeId, limit: 50 });
+const { items } = await SL.loyalty.admin.listMembers({ collectionId, schemeId, limit: 50 });
 
 // A specific member
-const member = await SL.loyalty.getMember(contactId, { collectionId, schemeId });
+const member = await SL.loyalty.admin.getMember(contactId, { collectionId, schemeId });
 
 // Full transaction history for a member
-const { items, nextCursor } = await SL.loyalty.listMemberHistory({ collectionId, schemeId, contactId, limit: 100 });
+const { items, nextCursor } = await SL.loyalty.admin.listMemberHistory({ collectionId, schemeId, contactId, limit: 100 });
 ```
 
 ---
@@ -295,11 +295,11 @@ Use `lifetimePoints` for tier calculations (Bronze / Silver / Gold). Use `balanc
 
 ## Integration with Interactions
 
-Loyalty earning is a side-effect of the interaction system. Your app calls `interactions.appendEvent` exactly as it would without loyalty — the platform handles the rest.
+Loyalty earning is a side-effect of the interaction system. Your app calls `interactions.admin.appendEvent` exactly as it would without loyalty — the platform handles the rest.
 
 ```typescript
 // Your app logs an interaction event as normal
-await SL.interactions.appendEvent({
+await SL.interactions.admin.appendEvent({
   collectionId,
   appId: 'my-app',
   interactionId: 'product-registration',

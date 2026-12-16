@@ -42,16 +42,16 @@ This guide is written for SDK users building real products, not backend operator
 > **Which API for which job:**
 > - **`ai.chat.responses`**: the default for new work. Structured input, tool use, multi-agent, streaming. You keep any conversation history yourself and send it with each call.
 > - **`ai.chat.completions`**: OpenAI-compatible (`messages[]`). Use it only to drop into existing OpenAI-style code.
-> - **`knowledge.publicSearch`**: finds the passages in your own content (manuals, help articles) that answer a question. Works from a website, Portal or Hub without an API key.
-> - **`ai.agent.run`**: an admin-side agent loop that can call built-in tools such as `knowledge.search` and write an answer from what it finds.
+> - **`knowledge.search`**: finds the passages in your own content (manuals, help articles) that answer a question. Works from a website, Portal or Hub without an API key.
+> - **`ai.agent.admin.run`**: an admin-side agent loop that can call built-in tools such as `knowledge.admin.search` and write an answer from what it finds.
 >
 > Responses and Completions are generation APIs; both take history, neither stores it for you.
 
 ### Recommended starting points
 
-- New AI features: start with `ai.chat.responses.create(...)`
-- Product/manual Q&A: start with `knowledge.publicSearch(...)`; for an AI-written answer, run `ai.agent.run(...)` with the `knowledge.search` tool on your own server
-- Existing OpenAI-style clients: use `ai.chat.completions.create(...)`
+- New AI features: start with `ai.chat.responses.admin.create(...)`
+- Product/manual Q&A: start with `knowledge.search(...)`; for an AI-written answer, run `ai.agent.admin.run(...)` with the `knowledge.admin.search` tool on your own server
+- Existing OpenAI-style clients: use `ai.chat.completions.admin.create(...)`
 - Real-time voice: use `ai.live.start(...)` or your provider's live client
 
 SmartLinks AI provides five main capabilities:
@@ -90,7 +90,7 @@ initializeApi({
 });
 
 // Preferred: create a response
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   input: 'Summarize the key safety steps for descaling a coffee maker.'
 });
@@ -105,7 +105,7 @@ import { initializeApi, knowledge } from '@proveanything/smartlinks';
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' });
 
-const { items: results } = await knowledge.publicSearch({
+const { items: results } = await knowledge.search({
   collectionId: 'my-collection',
   q: 'How do I descale this machine?',
   filters: { productId: 'coffee-maker-deluxe' },
@@ -123,7 +123,7 @@ This needs a knowledge set with content in it; see [Knowledge: answers from your
 ### 3. Stream output into your UI
 
 ```typescript
-const stream = await ai.chat.responses.create('my-collection', {
+const stream = await ai.chat.responses.admin.create('my-collection', {
   input: 'Write a launch checklist for a new product page.',
   stream: true
 });
@@ -158,13 +158,13 @@ Public endpoints don't require an API key. Anonymous callers see public content 
 
 ```typescript
 // No API key needed
-const { items: results } = await knowledge.publicSearch({
+const { items: results } = await knowledge.search({
   collectionId: 'my-collection',
   q: 'How do I clean this?'
 });
 ```
 
-Public AI calls such as `ai.public.agentRun` are rate-limited per user (see [Rate Limiting](#rate-limiting)).
+Public AI calls such as `ai.agent.run` are rate-limited per user (see [Rate Limiting](#rate-limiting)).
 
 ---
 
@@ -175,7 +175,7 @@ The Responses API is the recommended starting point for new integrations. Use it
 ### Basic Response
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   input: 'Write a friendly two-sentence welcome for a product assistant.'
 });
@@ -186,7 +186,7 @@ console.log(response.output_text);
 ### Multimessage Input
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   input: [
     {
@@ -212,7 +212,7 @@ console.log(response.output_text);
 When you pass `stream: true`, the SDK returns an `AsyncIterable` of SSE events instead of a final JSON object. You do not need to parse raw SSE frames yourself — just iterate with `for await...of`.
 
 ```typescript
-const result = await ai.chat.responses.create('my-collection', {
+const result = await ai.chat.responses.admin.create('my-collection', {
   input: 'Summarize the manual',
   stream: true
 });
@@ -227,7 +227,7 @@ for await (const event of result) {
 If you omit `stream: true`, the same method returns the final `ResponsesResult` object instead.
 
 ```typescript
-const stream = await ai.chat.responses.create('my-collection', {
+const stream = await ai.chat.responses.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   input: 'Explain how to descale an espresso machine step by step.',
   stream: true
@@ -243,7 +243,7 @@ for await (const event of stream) {
 ### Tool Calling
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   input: 'What is the weather in Paris?',
   tools: [
@@ -276,7 +276,7 @@ You get one final response; no relay code.
 
 ```typescript
 // Enable the whole built-in toolset:
-const res = await ai.chat.responses.create('my-collection', {
+const res = await ai.chat.responses.admin.create('my-collection', {
   model: 'balanced',
   input: 'Research acme.com and summarise what they sell, with their brand colours.',
   server_tools: true
@@ -290,7 +290,7 @@ Scope it to specific tools (recommended — smaller blast radius, faster), by na
 ```typescript
 import { AI_TOOL_NAMES } from '@proveanything/smartlinks';
 
-const res = await ai.chat.responses.create('my-collection', {
+const res = await ai.chat.responses.admin.create('my-collection', {
   input: 'Find the current price of this product and return it as JSON.',
   server_tools: [AI_TOOL_NAMES.WEB_SEARCH, AI_TOOL_NAMES.DATA_EXTRACT],
   // or: allowCapabilities: ['web:read'],   exclude: ['image.generate'],
@@ -302,7 +302,7 @@ const res = await ai.chat.responses.create('my-collection', {
 `agent.tool_call` / `agent.tool_result` events, then a final `response.completed`:
 
 ```typescript
-const stream = await ai.chat.responses.create('my-collection', {
+const stream = await ai.chat.responses.admin.create('my-collection', {
   input: 'Research acme.com', server_tools: true, stream: true
 });
 for await (const ev of stream) {
@@ -397,11 +397,11 @@ in `input`.
   Outlined text can't be edited or searched afterwards: keep the source PDF for changes and regenerate.
 
 ```ts
-const edited = await SL.ai.tools.run(collectionId, 'pdf.edit', {
+const edited = await SL.ai.tools.admin.run(collectionId, 'pdf.edit', {
   url: artworkUrl,
   replaceText: [{ id: 'f1', page: 1, find: 'Best before: see lid', replace: 'Best before: see base' }],
 })
-const ready = await SL.ai.tools.run(collectionId, 'pdf.printReady', {
+const ready = await SL.ai.tools.admin.run(collectionId, 'pdf.printReady', {
   url: edited.result.url, profile: 'pdfx-4', outputIntent: 'FOGRA39', bleed: { mm: 3 },
   layers: { hide: ['Dieline'] }, cropMarks: {},
 })
@@ -416,12 +416,12 @@ if (!ready.result.report.compliant) showFindings(ready.result.report.findings)
   stylesheets load only from SmartLinks hosts, Google Fonts or `data:` URIs. From a server function:
   `ctx.sl.tools.run('pdf.create', …)` with the `tools:pdf.create` capability (server-functions.md).
 
-Every tool is also directly callable without the model loop via `ai.tools.run(collectionId, name,
+Every tool is also directly callable without the model loop via `ai.tools.admin.run(collectionId, name,
 args)` — e.g. render a page or extract fields straight from a UI, no agent round-trip:
 
 ```ts
 // Read the ingredients panel of a sleeve exactly (deterministic OCR of a clipped region)
-const { result } = await SL.ai.tools.run(collectionId, 'image.ocr', {
+const { result } = await SL.ai.tools.admin.run(collectionId, 'image.ocr', {
   url: sleevePdfUrl, page: 1, dpi: 400,
   clip: { x0: 0.40, y0: 0.20, x1: 0.60, y1: 0.40 },
   languages: ['en', 'fr'],
@@ -434,7 +434,7 @@ Discover tools two ways:
 - **Design time (typed):** import `BUILTIN_AI_TOOLS`, `AI_TOOL_NAMES`, and the per-tool arg types
   (`WebSearchArgs`, `DataExtractArgs`, `PdfExtractArgs`, …) from the SDK. This is the core set —
   stable, versioned, documented here.
-- **Runtime (live):** `await ai.catalog(collectionId)` returns the registry as the server sees it,
+- **Runtime (live):** `await ai.admin.catalog(collectionId)` returns the registry as the server sees it,
   including any future app-contributed tools. The built-in set above is always present.
 
 ### Recommended Models
@@ -450,7 +450,7 @@ GPT-6 family (prices per 1M tokens, input / output, OpenAI list price):
 | Most capable | `openai/gpt-6-astra` | `'premium'` | $10 / $50 | The hardest reasoning, coding and long multi-step tool use |
 
 The previous generation stays available by id — `openai/gpt-5.6-luna` ($0.20 / $1.20),
-`openai/gpt-5.6-terra` ($2 / $12) and `openai/gpt-5.6-sol` ($4 / $20) — and `ai.models.list(collectionId)` returns
+`openai/gpt-5.6-terra` ($2 / $12) and `openai/gpt-5.6-sol` ($4 / $20) — and `ai.models.admin.list(collectionId)` returns
 the full current set. GPT-6.1 Sol is the same input price as GPT-5.6 Terra with cheaper output, so prefer
 the tiers. If OpenAI refuses a GPT-6 request for a model/option reason, SmartLinks retries it once on the
 GPT-5.6 equivalent, so a call never fails just because a GPT-6 model doesn't accept something yet.
@@ -460,7 +460,7 @@ three accept `service_tier: 'flex'` (≈50% cheaper, Batch-API rates, slower) or
 throughput) alongside the default `'standard'` tier. Pass it straight through in the request body:
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'balanced',
   input: 'Summarize this week\'s ingested documents.',
   service_tier: 'flex' // non-interactive/background work: cheaper, but can take minutes
@@ -481,7 +481,7 @@ call. Add the hosted `programmatic_tool_calling` tool, and mark each function to
 allowed to invoke with `allowed_callers: ['programmatic']`:
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'balanced',
   input: 'Compare inventory with demand for every SKU in this collection.',
   tools: [
@@ -522,7 +522,7 @@ This is upstream beta functionality (OpenAI may still be limiting it to certain 
 so treat behavior and availability as subject to change until it's GA.
 
 ```typescript
-const response = await ai.chat.responses.create('my-collection', {
+const response = await ai.chat.responses.admin.create('my-collection', {
   model: 'premium', // Sol recommended for the root agent when spawning subagents
   input: 'Research three competitor loyalty programs, then draft a comparison summary.',
   multi_agent: { enabled: true, max_concurrent_subagents: 3 }
@@ -546,7 +546,7 @@ OpenAI-compatible chat completions with streaming and tool calling support. Use 
 ### Basic Chat
 
 ```typescript
-const response = await ai.chat.completions.create('my-collection', {
+const response = await ai.chat.completions.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'system', content: 'You are a helpful assistant.' },
@@ -569,7 +569,7 @@ Stream responses in real-time for better UX:
 - If `stream` is omitted or `false`, the method returns the normal `ChatCompletionResponse`
 
 ```typescript
-const stream = await ai.chat.completions.create('my-collection', {
+const stream = await ai.chat.completions.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'user', content: 'Write a short poem about coding' }
@@ -612,7 +612,7 @@ const tools = [
   }
 ];
 
-const response = await ai.chat.completions.create('my-collection', {
+const response = await ai.chat.completions.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'user', content: 'What\'s the weather in Paris?' }
@@ -632,14 +632,14 @@ if (toolCall) {
 
 ```typescript
 // List all available models
-const models = await ai.models.list('my-collection');
+const models = await ai.models.admin.list('my-collection');
 
 // Or filter by provider / capability
-const openAiModels = await ai.models.list('my-collection', {
+const openAiModels = await ai.models.admin.list('my-collection', {
   provider: 'openai'
 });
 
-const visionModels = await ai.models.list('my-collection', {
+const visionModels = await ai.models.admin.list('my-collection', {
   capability: 'vision'
 });
 
@@ -651,11 +651,11 @@ models.data.forEach(model => {
 });
 
 // Get specific model info
-const model = await ai.models.get('my-collection', 'google/gemini-2.5-flash');
+const model = await ai.models.admin.get('my-collection', 'google/gemini-2.5-flash');
 console.log(model.capabilities); // ['text', 'vision', 'audio', 'code']
 ```
 
-Use `ai.models.list(collectionId)` as the source of truth for what your collection can use at runtime. The public docs provide recommendations, but actual availability depends on the SmartLinks model catalog exposed to that collection.
+Use `ai.models.admin.list(collectionId)` as the source of truth for what your collection can use at runtime. The public docs provide recommendations, but actual availability depends on the SmartLinks model catalog exposed to that collection.
 
 **Recommended Models:**
 
@@ -672,7 +672,7 @@ If you want a safe default for most new work, start with `openai/gpt-5.4`. If yo
 
 ## Knowledge: answers from your own content
 
-Knowledge search makes a collection's own content (product manuals, help articles, web pages) searchable by meaning and keywords together, so a question like "how do I descale it" finds the right section, and exact terms such as model numbers and error codes are found too. People can search it from a website, Portal or Hub, and AI agents can search it with the `knowledge.search` tool.
+Knowledge search makes a collection's own content (product manuals, help articles, web pages) searchable by meaning and keywords together, so a question like "how do I descale it" finds the right section, and exact terms such as model numbers and error codes are found too. People can search it from a website, Portal or Hub, and AI agents can search it with the `knowledge.admin.search` tool.
 
 ### How it fits together
 
@@ -683,7 +683,7 @@ Knowledge search makes a collection's own content (product manuals, help article
 - A set has **sources**:
   - `markdown_feed`: a Markdown bundle at an https address (documents separated by `---`, each with a `Source: <url>` line).
   - `url`: one web page or document at an address.
-  - `documents`: documents your app pushes itself with `knowledge.upsertDocuments`.
+  - `documents`: documents your app pushes itself with `knowledge.admin.upsertDocuments`.
 - The platform splits each document into passages along its headings and keeps them up to date: feeds and pages are re-read every 24 hours by default, and pushing a document with the same `ref` replaces its earlier version.
 
 ### Set up a set and its sources (admin)
@@ -692,7 +692,7 @@ Knowledge search makes a collection's own content (product manuals, help article
 import { knowledge } from '@proveanything/smartlinks';
 
 // Create the set (or update the one with this key)
-await knowledge.upsertSet({
+await knowledge.admin.upsertSet({
   collectionId: 'my-collection',
   key: 'manuals',
   name: 'Product manuals',
@@ -700,16 +700,16 @@ await knowledge.upsertSet({
 });
 
 // A web page or Markdown feed, read in the background
-await knowledge.addSource('manuals', {
+await knowledge.admin.addSource('manuals', {
   collectionId: 'my-collection',
   kind: 'url',
   config: { url: 'https://example.com/manuals/coffee-maker' }
 });
 
 // Or documents your app pushes itself (up to 500 at a time)
-const source = await knowledge.addSource('manuals', { collectionId: 'my-collection', kind: 'documents' });
+const source = await knowledge.admin.addSource('manuals', { collectionId: 'my-collection', kind: 'documents' });
 
-await knowledge.upsertDocuments({
+await knowledge.admin.upsertDocuments({
   collectionId: source.id,
   sourceId: {
     collectionId: 'my-collection',
@@ -726,15 +726,15 @@ await knowledge.upsertDocuments({
 });
 
 // Check progress: status is 'pending' | 'indexing' | 'ready' | 'failed'
-const { items: sources } = await knowledge.listSources({ collectionId: 'my-collection', set: 'manuals' });
+const { items: sources } = await knowledge.admin.listSources({ collectionId: 'my-collection', set: 'manuals' });
 ```
 
 ### Search from a website, Portal or Hub
 
-`knowledge.publicSearch` needs no API key. Anyone sees `public` sets; a signed-in person sees `customer` sets too. `staff` sets are never searchable here.
+`knowledge.search` needs no API key. Anyone sees `public` sets; a signed-in person sees `customer` sets too. `staff` sets are never searchable here.
 
 ```typescript
-const { items: results, mode } = await knowledge.publicSearch({
+const { items: results, mode } = await knowledge.search({
   collectionId: 'my-collection',
   q: 'How do I descale my coffee maker?',
   sets: ['manuals'],                              // optional: ids or keys
@@ -750,30 +750,30 @@ for (const r of results) {
 }
 ```
 
-`mode` says how the search ran: `hybrid` (meaning and keywords), `keywords`, or `none` (there were no sets to search). Admins can search every set, staff ones included, with `knowledge.search({ collectionId, q })`. Both searches return their matches as `items`, with `query` (what was searched for) and `mode` beside them.
+`mode` says how the search ran: `hybrid` (meaning and keywords), `keywords`, or `none` (there were no sets to search). Admins can search every set, staff ones included, with `knowledge.admin.search({ collectionId, q })`. Both searches return their matches as `items`, with `query` (what was searched for) and `mode` beside them.
 
-### AI-written answers (admin agent with `knowledge.search`)
+### AI-written answers (admin agent with `knowledge.admin.search`)
 
-When you want the AI to write an answer from the passages, run an admin-side agent with the `knowledge.search` built-in tool. This needs admin credentials, so for a public website call it from your own server, behind your own endpoint:
+When you want the AI to write an answer from the passages, run an admin-side agent with the `knowledge.admin.search` built-in tool. This needs admin credentials, so for a public website call it from your own server, behind your own endpoint:
 
 ```typescript
 // On your server (initialised with an admin API key)
-const result = await ai.agent.run('my-collection', {
+const result = await ai.agent.admin.run('my-collection', {
   input: 'How do I descale the Coffee Maker Deluxe?',
   instructions: 'Answer from the knowledge base only. Cite the page for each step. If nothing is found, say so.',
-  toolbelt: { builtins: ['knowledge.search'] }
+  toolbelt: { builtins: ['knowledge.admin.search'] }
 });
 
 console.log(result.finalText);
 ```
 
-The same `toolbelt` works with `ai.chat.responses.create`.
+The same `toolbelt` works with `ai.chat.responses.admin.create`.
 
-> **Not available yet on the public surface.** Built-in tools are off for `ai.public.agentRun`, so a public agent can't call `knowledge.search` yet. A cited-answer call for websites is planned. Until then, show passages from `knowledge.publicSearch`, or call an admin agent from your own server as above.
+> **Not available yet on the public surface.** Built-in tools are off for `ai.agent.run`, so a public agent can't call `knowledge.admin.search` yet. A cited-answer call for websites is planned. Until then, show passages from `knowledge.search`, or call an admin agent from your own server as above.
 
 ### Conversations
 
-Knowledge search answers one question at a time; it doesn't keep a conversation. If you need follow-up questions ("how often should I do that?"), keep the history yourself and send it with each `ai.chat.responses.create` call (see [Multimessage Input](#multimessage-input)), searching the knowledge base on your server for each new question.
+Knowledge search answers one question at a time; it doesn't keep a conversation. If you need follow-up questions ("how often should I do that?"), keep the history yourself and send it with each `ai.chat.responses.admin.create` call (see [Multimessage Input](#multimessage-input)), searching the knowledge base on your server for each new question.
 
 ---
 
@@ -787,20 +787,20 @@ The SDK supports three practical voice patterns:
 
 | Pattern | Best For | SDK Building Blocks |
 |---------|----------|---------------------|
-| Voice → Text → Answer → Text | Manual helper Q&A, troubleshooting steps | `ai.voice.listen()` + `knowledge.publicSearch()` |
-| Voice → Text → Answer → Voice | Hands-free assistants, accessibility | `ai.voice.listen()` + `knowledge.publicSearch()` + `ai.voice.speak()` or `ai.tts.generate()` |
+| Voice → Text → Answer → Text | Manual helper Q&A, troubleshooting steps | `ai.voice.listen()` + `knowledge.search()` |
+| Voice → Text → Answer → Voice | Hands-free assistants, accessibility | `ai.voice.listen()` + `knowledge.search()` + `ai.voice.speak()` or `ai.tts.admin.generate()` |
 | Real-time Voice | Low-latency spoken conversation | `ai.live.start()` with your own endpoints |
 
 ### Current SDK Support
 
 - `ai.voice.listen()` and `ai.voice.speak()` are browser helpers built on the Web Speech APIs.
 - `ai.live.start()` runs a live voice (or text) conversation in the browser; you supply the endpoints that start the session and run server tools.
-- `ai.tts.generate()` supports server-side text-to-speech generation.
-- The SDK does not currently expose a first-class transcription endpoint like Whisper; if you need that flow, implement it as your own backend endpoint and feed the transcribed text into `knowledge.publicSearch()` or your own backend.
+- `ai.tts.admin.generate()` supports server-side text-to-speech generation.
+- The SDK does not currently expose a first-class transcription endpoint like Whisper; if you need that flow, implement it as your own backend endpoint and feed the transcribed text into `knowledge.search()` or your own backend.
 
 ### Recommended Approach
 
-For product help and manuals, start with Voice → Text → Answer → Text/Voice. The text step is either `knowledge.publicSearch` (read out the best passage) or your own backend calling an admin agent with the `knowledge.search` tool (see [AI-written answers](#ai-written-answers-admin-agent-with-knowledgesearch)). Use a live session when low-latency spoken conversation matters more than answers grounded in your documents.
+For product help and manuals, start with Voice → Text → Answer → Text/Voice. The text step is either `knowledge.search` (read out the best passage) or your own backend calling an admin agent with the `knowledge.admin.search` tool (see [AI-written answers](#ai-written-answers-admin-agent-with-knowledgesearch)). Use a live session when low-latency spoken conversation matters more than answers grounded in your documents.
 
 ### Browser Voice Helpers
 
@@ -814,7 +814,7 @@ if (ai.voice.isSupported()) {
   console.log('User said:', question);
   
   // Find the best passage in the manuals
-  const { items: results } = await knowledge.publicSearch({
+  const { items: results } = await knowledge.search({
     collectionId: 'my-collection',
     q: question,
     filters: { productId: 'coffee-maker-deluxe' },
@@ -840,7 +840,7 @@ class ProductVoiceAssistant {
     const question = await ai.voice.listen();
 
     // Find the best passage
-    const { items: results } = await knowledge.publicSearch({
+    const { items: results } = await knowledge.search({
       collectionId: this.collectionId,
       q: question,
       filters: { productId: this.productId },
@@ -859,7 +859,7 @@ const assistant = new ProductVoiceAssistant('my-collection', 'coffee-maker-delux
 await assistant.ask(); // Voice question → spoken passage
 ```
 
-For an AI-written answer instead of a passage, replace the search with a call to your own endpoint that runs `ai.agent.run` with `toolbelt: { builtins: ['knowledge.search'] }`.
+For an AI-written answer instead of a passage, replace the search with a call to your own endpoint that runs `ai.agent.admin.run` with `toolbelt: { builtins: ['knowledge.admin.search'] }`.
 
 ### Live Voice Sessions
 
@@ -884,9 +884,9 @@ live.stop();
 For answers grounded in your documents, prefer this pattern:
 
 1. Capture voice with `ai.voice.listen()` or your own transcription flow.
-2. Search with `knowledge.publicSearch()`, or send the text to your own backend, which runs an admin agent with `knowledge.search`.
+2. Search with `knowledge.search()`, or send the text to your own backend, which runs an admin agent with `knowledge.admin.search`.
 3. Render the text response for readability.
-4. Optionally speak the answer with `ai.voice.speak()` or `ai.tts.generate()`.
+4. Optionally speak the answer with `ai.voice.speak()` or `ai.tts.admin.generate()`.
 
 This is usually a better fit for manuals and procedural guidance than trying to use a live voice session as the primary search layer.
 
@@ -899,7 +899,7 @@ Generate NotebookLM-style multi-voice conversational podcasts from product docum
 ### Generate a Podcast
 
 ```typescript
-const podcast = await ai.podcast.generate('my-collection', {
+const podcast = await ai.podcast.admin.generate('my-collection', {
   productId: 'coffee-maker-deluxe',
   duration: 5,              // Target 5 minutes
   style: 'casual',          // 'casual' | 'professional' | 'educational' | 'entertaining'
@@ -948,7 +948,7 @@ For long-running podcast generation, poll for status:
 
 ```typescript
 // Start generation
-const podcast = await ai.podcast.generate('my-collection', {
+const podcast = await ai.podcast.admin.generate('my-collection', {
   productId: 'coffee-maker-deluxe',
   duration: 10,
   includeAudio: true
@@ -956,7 +956,7 @@ const podcast = await ai.podcast.generate('my-collection', {
 
 // Poll for status
 const checkStatus = async () => {
-  const status = await ai.podcast.getStatus('my-collection', podcast.podcastId);
+  const status = await ai.podcast.admin.getStatus('my-collection', podcast.podcastId);
   
   console.log(`Status: ${status.status} (${status.progress}%)`);
   
@@ -984,7 +984,7 @@ const interval = setInterval(async () => {
 Generate custom audio from text:
 
 ```typescript
-const audioBlob = await ai.tts.generate('my-collection', {
+const audioBlob = await ai.tts.admin.generate('my-collection', {
   text: 'Welcome to our podcast about coffee makers!',
   voice: 'nova',
   speed: 1.0,
@@ -1017,9 +1017,9 @@ import { knowledge } from '@proveanything/smartlinks';
 
 // Admin, once: a public set with the manual pushed into it
 async function setUpManual(collectionId: string) {
-  await knowledge.upsertSet({ collectionId, key: 'manuals', name: 'Product manuals', visibility: 'public' });
-  const source = await knowledge.addSource('manuals', { collectionId, kind: 'documents' });
-  await knowledge.upsertDocuments({
+  await knowledge.admin.upsertSet({ collectionId, key: 'manuals', name: 'Product manuals', visibility: 'public' });
+  const source = await knowledge.admin.addSource('manuals', { collectionId, kind: 'documents' });
+  await knowledge.admin.upsertDocuments({
     collectionId: source.id,
     sourceId: {
       collectionId,
@@ -1037,7 +1037,7 @@ async function setUpManual(collectionId: string) {
 
 // Website, any time: show the matching sections
 async function answerQuestion(collectionId: string, question: string) {
-  const { items: results } = await knowledge.publicSearch({
+  const { items: results } = await knowledge.search({
     collectionId,
     q: question,
     filters: { productId: 'coffee-maker-deluxe' },
@@ -1051,7 +1051,7 @@ async function answerQuestion(collectionId: string, question: string) {
 
 ```typescript
 async function streamingChatbot(userMessage: string) {
-  const stream = await ai.chat.completions.create('my-collection', {
+  const stream = await ai.chat.completions.admin.create('my-collection', {
     model: 'google/gemini-2.5-flash',
     messages: [
       { role: 'system', content: 'You are a helpful assistant.' },
@@ -1085,7 +1085,7 @@ async function chatConversation() {
 
   async function say(text: string) {
     history.push({ role: 'user', content: text });
-    const response = await ai.chat.responses.create(collectionId, { input: history });
+    const response = await ai.chat.responses.admin.create(collectionId, { input: history });
     history.push({ role: 'assistant', content: response.output_text });
     return response.output_text;
   }
@@ -1111,7 +1111,7 @@ export function useProductHelp(collectionId: string, productId: string) {
     setLoading(true);
     setError(null);
     try {
-      const res = await knowledge.publicSearch({ collectionId, q: query, filters: { productId }, limit: 3 });
+      const res = await knowledge.search({ collectionId, q: query, filters: { productId }, limit: 3 });
       setResults(res.items);
     } catch (err: any) {
       setError(err.message);
@@ -1166,7 +1166,7 @@ import { SmartLinksAIError } from '@proveanything/smartlinks';
 
 async function robustChat() {
   try {
-    const response = await ai.chat.responses.create('my-collection', {
+    const response = await ai.chat.responses.admin.create('my-collection', {
       input: 'Help!'
     });
     return response.output_text;
@@ -1205,7 +1205,7 @@ async function chatWithRetry(
 
   while (retries < maxRetries) {
     try {
-      return await ai.chat.responses.create('my-collection', request);
+      return await ai.chat.responses.admin.create('my-collection', request);
     } catch (error) {
       if (error instanceof SmartLinksAIError && error.isRateLimitError()) {
         if (retries === maxRetries - 1) throw error;
@@ -1231,7 +1231,7 @@ async function chatWithRetry(
 
 ### Rate Limit Overview
 
-Public AI calls (such as `ai.public.agentRun`) are rate-limited per user: the signed-in person, or the `userId` you pass for an anonymous caller. Admin endpoints use API key authentication and are not rate-limited per user by default.
+Public AI calls (such as `ai.agent.run`) are rate-limited per user: the signed-in person, or the `userId` you pass for an anonymous caller. Admin endpoints use API key authentication and are not rate-limited per user by default.
 
 ### Rate Limit Headers
 
@@ -1247,7 +1247,7 @@ X-RateLimit-Reset: 1707300000000
 
 ```typescript
 // Check rate limit status before making requests
-const status = await ai.public.getRateLimit('my-collection', 'user-123');
+const status = await ai.rateLimit.get('my-collection', 'user-123');
 
 console.log('Used:', status.used);
 console.log('Remaining:', status.remaining);
@@ -1255,7 +1255,7 @@ console.log('Resets at:', new Date(status.resetAt));
 
 if (status.remaining > 0) {
   // Safe to make request
-  await ai.public.agentRun('my-collection', { input: question, userId: 'user-123' });
+  await ai.agent.run('my-collection', { input: question, userId: 'user-123' });
 } else {
   // Show user when they can ask again
   console.log('Rate limit reached. Try again at:', status.resetAt);
@@ -1266,7 +1266,7 @@ if (status.remaining > 0) {
 
 ```typescript
 // Reset rate limit for a specific user
-await ai.rateLimit.reset('my-collection', 'user-123');
+await ai.rateLimit.admin.reset('my-collection', 'user-123');
 console.log('Rate limit reset for user-123');
 ```
 
@@ -1278,25 +1278,25 @@ console.log('Rate limit reset for user-123');
 
 ```typescript
 // For most new workflows (recommended default)
-await ai.chat.responses.create('my-collection', {
+await ai.chat.responses.admin.create('my-collection', {
   model: 'openai/gpt-5.4',
   input: 'Create a concise onboarding checklist.'
 });
 
 // For lower-cost structured or JSON-oriented work
-await ai.chat.responses.create('my-collection', {
+await ai.chat.responses.admin.create('my-collection', {
   model: 'openai/gpt-5-mini',
   input: 'Return a color palette as JSON.'
 });
 
 // For fast multimodal or cost-sensitive general use
-await ai.chat.completions.create('my-collection', {
+await ai.chat.completions.admin.create('my-collection', {
   model: 'google/gemini-2.5-flash',
   messages: [...]
 });
 
 // When you need the actual available catalog for this collection
-const available = await ai.models.list('my-collection');
+const available = await ai.models.admin.list('my-collection');
 console.log(available.data.map(model => model.id));
 ```
 
@@ -1306,12 +1306,12 @@ Improve perceived performance with streaming:
 
 ```typescript
 // Non-streaming: User waits for full response
-const response = await ai.chat.completions.create('my-collection', {
+const response = await ai.chat.completions.admin.create('my-collection', {
   messages: [...]
 });
 
 // Streaming: User sees progress immediately
-const stream = await ai.chat.completions.create('my-collection', {
+const stream = await ai.chat.completions.admin.create('my-collection', {
   stream: true,
   messages: [...]
 });
@@ -1329,11 +1329,11 @@ The Responses API doesn't store a conversation for you. Keep the turns and send 
 const history: ResponseInputItem[] = [];
 
 history.push({ role: 'user', content: 'First question' });
-const first = await ai.chat.responses.create('my-collection', { input: history });
+const first = await ai.chat.responses.admin.create('my-collection', { input: history });
 history.push({ role: 'assistant', content: first.output_text });
 
 history.push({ role: 'user', content: 'Follow-up question' });
-const second = await ai.chat.responses.create('my-collection', { input: history });
+const second = await ai.chat.responses.admin.create('my-collection', { input: history });
 ```
 
 ### 4. Handle Rate Limits Gracefully
@@ -1342,7 +1342,7 @@ Show clear feedback to users:
 
 ```typescript
 try {
-  await ai.public.agentRun('my-collection', { input: question, userId });
+  await ai.agent.run('my-collection', { input: question, userId });
 } catch (error) {
   if (error instanceof SmartLinksAIError && error.isRateLimitError()) {
     const resetTime = new Date(error.resetAt!);
@@ -1365,7 +1365,7 @@ async function voiceAssistant() {
     const question = await ai.voice.listen();
 
     showStatus('Searching...');
-    const { items: results } = await knowledge.publicSearch({ collectionId: 'my-collection', q: question, limit: 1 });
+    const { items: results } = await knowledge.search({ collectionId: 'my-collection', q: question, limit: 1 });
     const answer = results[0]?.text ?? "Sorry, I couldn't find that.";
 
     showStatus('Speaking...');
@@ -1399,7 +1399,7 @@ Put details you want to filter on (such as `productId`) in a pushed document's `
 Provide clear instructions:
 
 ```typescript
-await ai.chat.completions.create('my-collection', {
+await ai.chat.completions.admin.create('my-collection', {
   messages: [
     {
       role: 'system',
@@ -1419,7 +1419,7 @@ await ai.chat.completions.create('my-collection', {
 Track usage for cost management:
 
 ```typescript
-const response = await ai.chat.completions.create('my-collection', {
+const response = await ai.chat.completions.admin.create('my-collection', {
   messages: [...]
 });
 
@@ -1430,7 +1430,7 @@ console.log('Completion tokens:', response.usage.completion_tokens);
 console.log('Total tokens:', response.usage.total_tokens);
 
 // Calculate estimated cost
-const model = await ai.models.get('my-collection', response.model);
+const model = await ai.models.admin.get('my-collection', response.model);
 const cost = 
   (response.usage.prompt_tokens * model.pricing.input / 1_000_000) +
   (response.usage.completion_tokens * model.pricing.output / 1_000_000);
@@ -1540,7 +1540,7 @@ interface AIContentResponse {
 
   /**
    * Which documents to ground answers in. When provided, the assistant can search
-   * the collection's knowledge sets (SL.knowledge.publicSearch) for this product.
+   * the collection's knowledge sets (SL.knowledge.search) for this product.
    */
   ragHint?: {
     /** The product whose documents to search (matched against a document's meta.productId) */
@@ -1606,7 +1606,7 @@ return {
 For the `rag` strategy to find anything, the product's documents must be in a knowledge set the visitor can read (`public`, or `customer` for signed-in people), with `productId` in each document's `meta`. A search scoped by the hint looks like this:
 
 ```typescript
-const { items: results } = await SL.knowledge.publicSearch({
+const { items: results } = await SL.knowledge.search({
   collectionId,
   q: userQuestion,
   filters: { productId: ragHint.productId },

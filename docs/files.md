@@ -9,9 +9,9 @@ to pass between steps.
 A file is an asset, with three differences:
 
 - **It can be temporary.** It's removed at `expiresAt` (`ttl` from `1h` to `30d`, default `1d`).
-- **It's private** until kept. You read it through `files.read` or a signed link from `files.link`.
+- **It's private** until kept. You read it through `files.admin.read` or a signed link from `files.admin.link`.
 - **It stays out of asset lists.** Pickers, the media library, the Hub and the portal never show temporary or
-  extracted files. `files.keep` makes a file permanent and public (with an `assetUrl`), and it then shows like any
+  extracted files. `files.admin.keep` makes a file permanent and public (with an `assetUrl`), and it then shows like any
   upload.
 
 ## Fetch once, extract once
@@ -20,12 +20,12 @@ A file is an asset, with three differences:
 import { files } from '@proveanything/smartlinks'
 
 // The same address returns the same file while it's fresh; once stale, an unchanged page isn't downloaded again.
-const { file } = await files.fetch({ collectionId, url: 'https://supplier.example/spec.pdf', ttl: '7d' })
+const { file } = await files.admin.fetch({ collectionId, url: 'https://supplier.example/spec.pdf', ttl: '7d' })
 
 // Each file is read each way once: asking again returns the same result (cached: true).
-const { text } = await files.extract(file.id, { collectionId, variant: 'markdown' })
+const { text } = await files.admin.extract(file.id, { collectionId, variant: 'markdown' })
 
-const { data } = await files.extract(file.id, {
+const { data } = await files.admin.extract(file.id, {
   collectionId,
   variant: 'json',
   schema: { type: 'object', properties: { gtin: { type: 'string' }, weightKg: { type: 'number' } } },
@@ -45,13 +45,13 @@ lives as long as the source does.
 ## Your own files
 
 ```typescript
-const { file } = await files.create({ collectionId, name: 'notes.json', json: { step: 2 }, ttl: '1d' })
-const { text } = await files.read(file.id, { collectionId })          // or 'base64'
-const { url } = await files.link(file.id, { collectionId, minutes: 15 })        // a signed link for 15 minutes
-await files.keep(file.id, { collectionId })                            // permanent, public, shows in pickers
-await files.keep(file.id, { collectionId, private: true })             // permanent but private: links only (private-assets.md)
-await files.remove(file.id, { collectionId })
-const { items: mine } = await files.list({ collectionId, appId: 'my-app', origin: 'fetched' })
+const { file } = await files.admin.create({ collectionId, name: 'notes.json', json: { step: 2 }, ttl: '1d' })
+const { text } = await files.admin.read(file.id, { collectionId })          // or 'base64'
+const { url } = await files.admin.link(file.id, { collectionId, minutes: 15 })        // a signed link for 15 minutes
+await files.admin.keep(file.id, { collectionId })                            // permanent, public, shows in pickers
+await files.admin.keep(file.id, { collectionId, private: true })             // permanent but private: links only (private-assets.md)
+await files.admin.remove(file.id, { collectionId })
+const { items: mine } = await files.admin.list({ collectionId, appId: 'my-app', origin: 'fetched' })
 ```
 
 ## In a server function

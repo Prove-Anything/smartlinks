@@ -96,7 +96,7 @@ Google's notices are best-effort, so treat them as a good signal rather than a g
 The QR holds the pass's own code, never an id. Scan it, then:
 
 ```typescript
-const { pass, valid } = await walletPasses.byCode(scanned, { collectionId })     // admin
+const { pass, valid } = await walletPasses.admin.byCode(scanned, { collectionId })     // admin
 // or in a function: await ctx.sl.walletPasses.byCode(scanned)
 ```
 

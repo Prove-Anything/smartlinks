@@ -111,6 +111,15 @@ describe('each rule finds what it is for', () => {
     ], 'admin'), ['no-admin-flag orders.get', 'no-admin-flag orders.list', 'no-admin-flag orders.removeAdmin'])
   })
 
+  test('no `public…` function and no `public` namespace: the plain call is the public one', async () => {
+    assert.deepEqual(await rulesOf([
+      fn('orders.publicList', [{ name: 'params', object: true, props: ['collectionId'] }]),
+      fn('ai.public.run', [{ name: 'params', object: true, props: ['collectionId'] }]),
+      fn('orders.list', [{ name: 'params', object: true, props: ['collectionId'] }]),
+      fn('orders.publish', [{ name: 'params', object: true, props: ['collectionId'] }]),
+    ], 'admin'), ['no-public-name ai.public', 'no-public-name orders.publicList'])
+  })
+
   test('a namespace whose `.admin` shares functions with its public ones has `adminIf`, and no other does', async () => {
     const id = [{ name: 'orderId' }, { name: 'params', object: true, props: ['collectionId'] }]
     assert.deepEqual(await rulesOf([

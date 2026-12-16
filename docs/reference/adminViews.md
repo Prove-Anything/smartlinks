@@ -8,35 +8,35 @@
 - `adminViews.pathFor`: The hash path for a view: `{name}` placeholders filled from `params` (required — null when one is missing or empty), every other param appended as a query string.
   `pathFor(view: Pick<AdminView, 'path'>, params: Record<string, string | undefined> = {}): string | null`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.match`: Which declared view a hash path is (with its params), or null.
+- `adminViews.match`: Which declared view a hash path is (with its params), or null. When several match, the one with the most fixed segments wins (`/campaigns/new` over `/campaigns/{campaignId}`).
   `match(views: AdminView[], path: string): { view: AdminView; params: Record<string, string> } | null`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.menu`: The side menu: areas in declared order, and Settings for the bottom.
+- `adminViews.menu`: The side menu: areas in declared order, and Settings for the bottom. Record views are left out.
   `menu(views: AdminView[]): { main: AdminView[]; settings: AdminView[] }`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.trail`: The chain from a top-level area down to `id`: `['campaigns', 'campaign', 'campaign.results']`.
+- `adminViews.trail`: The chain from a top-level area down to `id`: `['campaigns', 'campaign', 'campaign.results']`. The first entry is the menu item to show as current; for a record view, the record's first view is `chain[1]`.
   `trail(views: AdminView[], id: string): AdminView[]`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.recordMenu`: The swapped menu while one record is open: `back` is the area to return to ("← All campaigns"), `items` the record's first view followed by the views within it.
+- `adminViews.recordMenu`: The swapped menu while one record is open: `back` is the area to return to ("← All campaigns"), `items` the record's first view followed by the views within it. Null when `id` isn't a record view.
   `recordMenu(views: AdminView[], id: string): { back?: AdminView; record: AdminView; items: AdminView[] } | null`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.resolve`: Resolve a host's request against the app's views: a named view becomes its path; a raw path is matched to a view where it can be.
+- `adminViews.resolve`: Resolve a host's request against the app's views: a named view becomes its path; a raw path is matched to a view where it can be. Null when the view is unknown, a required param is missing, or the path isn't a hash route of this app (`/…`, no scheme, no `//`).
   `resolve(views: AdminView[], req: NavigateRequest): NavigateTarget | null`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.hostChrome`: `'none'` when the host opened this page with `chrome=none`: the host's own menu carries this app's views, so the app hides its side menu (and the bar with its toggle) and shows only the content.
+- `adminViews.hostChrome`: `'none'` when the host opened this page with `chrome=none`: the host's own menu carries this app's views, so the app hides its side menu (and the bar with its toggle) and shows only the content. Read from the address the page was first opened at.
   `hostChrome(): 'none' | 'full'`
-- `adminViews.onNavigate`: Follow the host's `smartlinks:navigate`: the handler gets the resolved hash path and hands it to the app's router (no reload).
+- `adminViews.onNavigate`: Follow the host's `smartlinks:navigate`: the handler gets the resolved hash path and hands it to the app's router (no reload). Registering tells the host this page follows navigate, so it stops reloading the frame to change screens. Only messages from the parent window are taken. Returns a function that stops listening.
   `onNavigate(views: AdminView[] | undefined | null, handler: (to: NavigateTarget) => void): () => void`
   Uses [AdminView](shared-types.md#adminview).
-- `adminViews.openApp`: Ask the host (Studio) to open ANOTHER app at one of its screens: a contact in the CRM, a booking in the booking app, a person's messages in Messages.
+- `adminViews.openApp`: Ask the host (Studio) to open ANOTHER app at one of its screens: a contact in the CRM, a booking in the booking app, a person's messages in Messages. The host reads that app's manifest `adminViews`, turns the view into its address and opens it, so it works whichever SDK the other app is on. Posts `{ type: 'smartlinks:open-app', payload: { appId, view?, params?, path? } }` to the parent. No-op outside a frame.
   `openApp(req: OpenAppRequest): void`
-- `adminViews.available`: The destinations this host can open here: `['contact', 'message.compose', 'settings.domain', …]`.
+- `adminViews.available`: The destinations this host can open here: `['contact', 'message.compose', 'settings.domain', …]`. Leaves out a screen whose app isn't on in this collection. `[]` with no host (the admin page opened on its own), after a short wait.
   `available(): Promise<string[]>`
-- `adminViews.canOpen`: Whether `open(name)` will open something here.
+- `adminViews.canOpen`: Whether `open(name)` will open something here. Ask before showing a button: false when the screen's app isn't on (Messages not switched on) or there is no host. Then hide the button, or say what to switch on. Build your own only when the platform has nothing.
   `canOpen(name: Destination): Promise<boolean>`
-- `adminViews.open`: Open one of the platform's screens by name: a contact, the Messages composer, a person's messages, a template, a product, a settings page.
+- `adminViews.open`: Open one of the platform's screens by name: a contact, the Messages composer, a person's messages, a template, a product, a settings page. The host (Studio) decides which app or page that is today, so the app never hard-codes another app's address or builds its own copy. Resolves with whether it opened (`{ ok: false, reason: 'no-host' }` outside Studio).
   `open(to: Destination, params: OpenParams = {}): Promise<OpenResult>`
-- `adminViews.postNavigate`: Ask an embedded app to open a screen.
+- `adminViews.postNavigate`: Ask an embedded app to open a screen. Post this only once the app has said it follows navigate (`smartlinks:navigable`); otherwise reload the frame at the new path as before.
   `postNavigate(target: Window | null | undefined, req: NavigateRequest, targetOrigin = '*'): void`
 - `adminViews.postDestinations`: Tell an embedded app which destinations it can open here (on load, on request, and when it changes).
   `postDestinations(target: Window | null | undefined, availableNames: string[], targetOrigin = '*'): void`
@@ -53,7 +53,7 @@ type Destination = 'contacts' | 'contact' | 'contact.messages' | 'contact.conver
 ```
 
 ### DestinationAbout
-What a message is about (the same shape as `comms.sendTransactional`'s `about`).
+What a message is about (the same shape as `comms.admin.sendTransactional`'s `about`).
 
 ```ts
 interface DestinationAbout {
@@ -74,6 +74,7 @@ interface NavigateRequest {
     view?: string;
     path?: string;
     params?: Record<string, string>;
+    /** Something on the screen to point at: an id the app understands (a row, a field). */
     highlight?: string;
 }
 ```
@@ -83,7 +84,9 @@ What the app's handler is given: the resolved hash path (query included) to hand
 
 ```ts
 interface NavigateTarget {
+    /** Hash route, with any optional params as a query string: `/campaigns/c_1?tab=results`. */
     path: string;
+    /** The declared view, when the host named one or the path matches one. */
     view?: AdminView;
     params: Record<string, string>;
     highlight?: string;
@@ -95,6 +98,7 @@ Another app's screen to open: by its admin view (and params), or by a hash path.
 
 ```ts
 interface OpenAppRequest {
+    /** The installed app's id in this collection (`'crm'`, `'messages'`, `'appointment-booking'`). */
     appId: string;
     view?: string;
     params?: Record<string, string>;
@@ -122,7 +126,9 @@ interface OpenParams {
     schemeId?: string;
     appId?: string;
     view?: string;
+    /** `message.compose` / `message.log`: the record the message is about, so it is logged against it. */
     about?: DestinationAbout;
+    /** `app`: that app's view params. */
     params?: Record<string, string>;
     [key: string]: string | DestinationAbout | Record<string, string> | undefined;
 }
@@ -133,6 +139,7 @@ interface OpenParams {
 ```ts
 interface OpenResult {
     ok: boolean;
+    /** `no-host` (not inside Studio) · `unknown` · `not-here` (its app isn't on) · `missing-param` · `preview`. */
     reason?: string;
 }
 ```

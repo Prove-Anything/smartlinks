@@ -32,7 +32,7 @@ export interface Crate {
 }
 
 /**
- * `crates.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include
+ * `crates.admin.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include
  * soft-deleted crates.
  */
 export interface ListCratesRequest extends ListOptions {

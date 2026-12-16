@@ -64,7 +64,7 @@ const acme = await ctx.sl.appRecords.create({
 })
 // Each person at Acme is a contact with a custom field: customFields.companyRef = 'ACME'
 // A purchase order's party is the company (an admin screen; operations.md):
-await SL.order.create(collectionId, { direction: 'purchase', partyId: 'ACME', orderRef: 'PO-2041', items })
+await orders.admin.create({ collectionId, direction: 'purchase', partyId: 'ACME', orderRef: 'PO-2041', items })
 ```
 
 A contact custom field (rather than a list of people on the company) keeps one fact in one place, and

@@ -25,7 +25,7 @@ import type { AdminCard, AdminCardAction, AdminCardPayload } from './types/admin
 // The few React APIs the views use — the host's React satisfies this. Elements are the host's own
 // (any), so the components drop straight into a host's JSX.
 type Node = any
-interface ReactLike {
+export interface ReactLike {
   createElement: (type: any, props?: any, ...children: any[]) => Node
   Fragment: any
   useEffect: (fn: () => void | (() => void), deps?: unknown[]) => void

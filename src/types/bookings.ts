@@ -190,7 +190,7 @@ export interface MoveBookingInput {
 
 /**
  * The filters and paging of `ctx.sl.bookings.query` / `mine` in a server function (which pages with
- * `limit` + `offset`). The SDK's `bookings.list` / `bookings.mine` take {@link BookingListOptions}.
+ * `limit` + `offset`). The SDK's `bookings.admin.list` / `bookings.mine` take {@link BookingListOptions}.
  */
 export interface BookingListQueryParams {
   status?: string
@@ -213,7 +213,7 @@ export interface BookingListQueryParams {
 }
 
 /**
- * `bookings.list` / `bookings.mine` options: the filters, plus `limit`, `cursor` and `orderBy`
+ * `bookings.admin.list` / `bookings.mine` options: the filters, plus `limit`, `cursor` and `orderBy`
  * (earliest start first unless you say: `[{ startsAt: 'asc' }]`).
  */
 export interface BookingListOptions extends Omit<BookingListQueryParams, 'offset' | 'sort'>, ListOptions {
@@ -251,7 +251,7 @@ export type UpdateSlotInput = Partial<Omit<CreateSlotInput, 'blockResource' | 's
   moveBookings?: boolean
 }
 
-/** `bookings.slots.cancel`: call a slot off. */
+/** `bookings.slots.admin.cancel`: call a slot off. */
 export interface CancelSlotInput {
   /** What each paid booking gets back: 'full' (default), 'none', or an amount each (minor units). */
   refund?: 'full' | 'none' | number
@@ -298,7 +298,7 @@ export interface CreateBlockInput {
   data?: Record<string, any>
 }
 
-/** `ctx.sl.bookings.blocks.query` in a server function (`limit` + `offset`). The SDK's `bookings.blocks.list` takes {@link BlockListOptions}. */
+/** `ctx.sl.bookings.blocks.query` in a server function (`limit` + `offset`). The SDK's `bookings.blocks.admin.list` takes {@link BlockListOptions}. */
 export interface BlockListQueryParams {
   resourceType?: string
   resourceId?: string
@@ -308,7 +308,7 @@ export interface BlockListQueryParams {
   offset?: number
 }
 
-/** `bookings.blocks.list` options: the filters, plus `limit` and `cursor`. */
+/** `bookings.blocks.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface BlockListOptions extends Omit<BlockListQueryParams, 'offset'>, ListOptions {}
 
 /** A resource reference: `{ type, id }` or the string form `'record:staff-1'`. */
@@ -331,7 +331,7 @@ export interface FreeBusyResponse {
   resources: Array<{ resourceType: string; resourceId: string; busy: FreeBusyInterval[] }>
 }
 
-/** `bookings.message`: a template (or a typed message) to everyone booked on a slot, or in a date range. */
+/** `bookings.admin.message`: a template (or a typed message) to everyone booked on a slot, or in a date range. */
 export interface MessageBookersInput {
   /** A comms template of the collection (edited in Studio) … */
   templateId?: string
@@ -350,7 +350,7 @@ export interface MessageBookersInput {
   /** Default: held, pending, confirmed. */
   statuses?: BookingStatus[]
   ref?: string
-  /** Files on each email, as comms.sendTransactional — `'calendar'` is each person's own booking. */
+  /** Files on each email, as comms.admin.sendTransactional — `'calendar'` is each person's own booking. */
   attach?: import('./comms').EmailAttachmentSpec[]
 }
 
@@ -366,11 +366,11 @@ export interface BookingAccessOptions {
   editToken?: string
 }
 
-/** What `bookings.list` / `bookings.mine` return: a page of bookings, `nextCursor`, and `count` (how many in all). */
+/** What `bookings.admin.list` / `bookings.mine` return: a page of bookings, `nextCursor`, and `count` (how many in all). */
 export type BookingList = ListResult<Booking>
 /** What `bookings.slots.list` returns. */
 export type SlotList = ListResult<BookingSlot>
-/** What `bookings.blocks.list` returns. */
+/** What `bookings.blocks.admin.list` returns. */
 export type BlockList = ListResult<BookingAllocation>
 
 /** Error codes a booking call can fail with (HTTP 409 unless noted). */
@@ -502,7 +502,7 @@ export interface BookingRemindersConfig {
 }
 
 /**
- * The app's `bookingInteractions` config: the interaction type (made once with interactions.ensureType) the platform
+ * The app's `bookingInteractions` config: the interaction type (made once with interactions.admin.ensureType) the platform
  * logs each booker's bookings under, for the CRM history: outcomes booked, attended, no_show, cancelled, waitlisted.
  */
 export interface BookingInteractionsConfig {

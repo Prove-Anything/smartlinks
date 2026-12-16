@@ -7,31 +7,38 @@ User groups: named lists of people in a collection, used to say who may do what.
 
 ## Functions
 
-- `userGroups.mine`: The signed-in person's own user groups in this collection.
+### userGroups
+
+- `userGroups.mine`: The signed-in person's own user groups in this collection. Not signed in → both lists empty. Nobody can ask about anyone else with this.
   `mine(params: { collectionId: string }): Promise<MyUserGroups>`
-- `userGroups.list`: The collection's user groups (admin), a page at a time.
+
+### userGroups.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `userGroups.admin.list`: The collection's user groups (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<UserGroup>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `userGroups.get`: One user group (admin).
+- `userGroups.admin.get`: One user group (admin).
   `get(userGroupId: string, params: { collectionId: string }): Promise<UserGroup>`
-- `userGroups.create`: Create a user group (admin).
+- `userGroups.admin.create`: Create a user group (admin). Its key is made from the name unless you give one.
   `create(params: { collectionId: string } & CreateUserGroupRequest): Promise<UserGroup>`
-- `userGroups.update`: Change a user group (admin): its name, description, or anything else you keep on it.
+- `userGroups.admin.update`: Change a user group (admin): its name, description, or anything else you keep on it. The key stays. To change who is in it, prefer `addMember` / `removeMember`: saving a whole `members` list here can overwrite a change someone else made at the same moment.
   `update(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest): Promise<UserGroup>`
-- `userGroups.remove`: Delete a user group (admin).
+- `userGroups.admin.remove`: Delete a user group (admin). Its members lose whatever it allowed.
   `remove(userGroupId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `userGroups.members`: The people in a user group, with name and email (admin), a page at a time.
+- `userGroups.admin.members`: The people in a user group, with name and email (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `members(params: { collectionId: string; userGroupId: string } & ListOptions): Promise<ListResult<UserGroupMember>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `userGroups.addMember`: Add one person (admin), by user id or by email.
+- `userGroups.admin.addMember`: Add one person (admin), by user id or by email. By email, the person is found in the collection's logins or added to them (no welcome email is sent). Adding someone who is already in changes nothing.
   `addMember(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest): Promise<UserGroup>`
-- `userGroups.removeMember`: Remove one person (admin).
+- `userGroups.admin.removeMember`: Remove one person (admin).
   `removeMember(userGroupId: string, params: { collectionId: string; userId: string }): Promise<UserGroup>`
-- `userGroups.history`: What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`).
+- `userGroups.admin.history`: What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`). Give `userGroupId` for one user group, `userId` for everything about one person, or neither for the whole collection. Covers the last 30 days unless you give `from` / `to` (at most 400 days). Takes about a second. A page at a time:
   `history(named: { collectionId: string } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `userGroups.ofUser`: The user groups one person is in (admin), a page at a time.
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `userGroups.admin.ofUser`: The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`.
   `ofUser(params: { collectionId: string; userId: string } & ListOptions): Promise<ListResult<UserGroupRef>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
@@ -54,6 +61,7 @@ type AddUserGroupMemberRequest = {
 ```ts
 interface CreateUserGroupRequest {
     name: string;
+    /** Optional. */
     key?: string;
     description?: string;
     members?: string[];
@@ -66,7 +74,9 @@ What a signed-in person learns about their own membership (`userGroups.mine`).
 
 ```ts
 interface MyUserGroups {
+    /** Keys of the user groups they are in. */
     userGroups: string[];
+    /** Ids of the same user groups (older saved conditions refer to ids). */
     userGroupIds: string[];
 }
 ```
@@ -88,11 +98,15 @@ A user group.
 
 ```ts
 interface UserGroup {
+    /** Random id. */
     id: string;
     collectionId?: string;
+    /** The short stable name code uses: `'qc-controller'`. */
     key?: string;
+    /** What people see. */
     name: string;
     description?: string;
+    /** User ids of the people in it. */
     members?: string[];
     createdAt?: string;
     updatedAt?: string;
@@ -103,23 +117,29 @@ interface UserGroup {
 ```
 
 ### UserGroupChange
-One recorded change to a user group (`userGroups.history`).
+One recorded change to a user group (`userGroups.admin.history`).
 
 ```ts
 interface UserGroupChange {
     id: string;
+    /** When it happened (ISO 8601). */
     at: string;
     type: UserGroupChangeType;
+    /** The user group's id. */
     entityId: string | null;
     data: {
         userGroupId: string;
         key: string | null;
         name: string | null;
+        /** `member-added` / `member-removed`: the person. */
         userId?: string;
+        /** `renamed`: what it was called before. */
         previousName?: string | null;
+        /** `deleted`: who was in it at the time. */
         members?: string[];
     };
     actorType: string | null;
+    /** The admin who made the change, when known. */
     actorId: string | null;
 }
 ```
@@ -132,12 +152,15 @@ type UserGroupChangeType = 'usergroup.created' | 'usergroup.renamed' | 'usergrou
 ```
 
 ### UserGroupHistoryParams
-`userGroups.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`.
+`userGroups.admin.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`.
 
 ```ts
 interface UserGroupHistoryParams extends ListOptions {
+    /** Only this user group. */
     userGroupId?: string;
+    /** Only changes about this person. */
     userId?: string;
+    /** ISO dates. */
     from?: string;
     to?: string;
 }
@@ -155,7 +178,7 @@ interface UserGroupMember {
 ```
 
 ### UserGroupRef
-A user group a person is in, as `userGroups.ofUser` lists it.
+A user group a person is in, as `userGroups.admin.ofUser` lists it.
 
 ```ts
 interface UserGroupRef {

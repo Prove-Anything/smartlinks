@@ -7,6 +7,8 @@ Namespace containing helper functions for the new AuthKit API.
 
 ## Functions
 
+### authKit
+
 - `authKit.login`: Login with email + password (public).
   `login(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
 - `authKit.register`: Register a new user (public).
@@ -19,11 +21,11 @@ Namespace containing helper functions for the new AuthKit API.
   `linkedInLogin(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }): Promise<AuthLoginResponse>`
 - `authKit.appleLogin`: Sign in with Apple via an Apple identity token (public).
   `appleLogin(clientId: string, params: { identityToken: string } & AppleLoginOptions): Promise<AuthLoginResponse>`
-- `authKit.microsoftLogin`: Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public).
+- `authKit.microsoftLogin`: Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public). Mirrors {@link appleLogin}: on success the bearer token is stored and the cache invalidated.
   `microsoftLogin(clientId: string, params: { idToken: string } & MicrosoftLoginOptions): Promise<AuthLoginResponse>`
-- `authKit.refreshToken`: Exchange a refresh token for a fresh access token (public — the refresh token IS the credential).
+- `authKit.refreshToken`: Exchange a refresh token for a fresh access token (public — the refresh token IS the credential). **Native sessions only**; refresh tokens are issued only when the host opted in via `initializeApi({ platform: 'native' })`.
   `refreshToken(clientId: string, params: { refreshToken: string }): Promise<RefreshResponse>`
-- `authKit.logout`: Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token.
+- `authKit.logout`: Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token. Idempotent — always resolves to `{ success: true }`, never revealing whether the token existed. Call on explicit sign-out. Persisted tokens in the host's own storage must be cleared separately.
   `logout(clientId: string, params: { refreshToken: string }): Promise<LogoutResponse>`
 - `authKit.sendMagicLink`: Send a magic link email to the user (public).
   `sendMagicLink(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }): Promise<MagicLinkSendResponse>`
@@ -47,38 +49,38 @@ Namespace containing helper functions for the new AuthKit API.
   `verifySms(clientId: string, params: { token: string; phoneNumber?: string }): Promise<VerifySmsResponse>`
 - `authKit.upsertContact`: Upsert contact identity after lightweight verification (public).
   `upsertContact(params: { clientId: string } & UpsertContactRequest): Promise<UpsertContactResponse>`
-- `authKit.requestPasswordReset`
+- `authKit.requestPasswordReset`: Email a password-reset link to a person who signs in with this kit.
   `requestPasswordReset(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }): Promise<PasswordResetRequestResponse>`
-- `authKit.verifyResetToken`
+- `authKit.verifyResetToken`: Check that a password-reset token is still good, before asking for the new password.
   `verifyResetToken(clientId: string, params: { token: string }): Promise<VerifyResetTokenResponse>`
-- `authKit.completePasswordReset`: Complete a password reset / invite acceptance.
+- `authKit.completePasswordReset`: Complete a password reset / invite acceptance. On invite acceptance under `verify-auto-login` the server returns a session — adopt it so the caller is logged straight in (plain resets return no token and leave the bearer untouched).
   `completePasswordReset(clientId: string, params: { token: string; newPassword: string }): Promise<PasswordResetCompleteResponse>`
-- `authKit.sendEmailVerification`
+- `authKit.sendEmailVerification`: Email a person the link that verifies their address.
   `sendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
 - `authKit.verifyEmail`: Verify an email token; under `verify-auto-login` the server returns a session — adopt it.
   `verifyEmail(clientId: string, params: { token: string }): Promise<EmailVerifyTokenResponse>`
-- `authKit.resendEmailVerification`
+- `authKit.resendEmailVerification`: Send the address-verification email again.
   `resendEmailVerification(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }): Promise<EmailVerificationActionResponse>`
-- `authKit.getProfile`
+- `authKit.getProfile`: The signed-in person's own profile on this kit.
   `getProfile(clientId: string): Promise<UserProfile>`
 - `authKit.updateProfile`: Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
   `updateProfile(clientId: string, data: ProfileUpdateData): Promise<UpdateProfileResponse>`
-- `authKit.changePassword`
+- `authKit.changePassword`: Change the signed-in person's password; they give the current one.
   `changePassword(clientId: string, params: { currentPassword: string; newPassword: string }): Promise<SuccessResponse>`
-- `authKit.changeEmail`
+- `authKit.changeEmail`: Start changing the signed-in person's email address: a link is sent to the new address, and `verifyEmailChange` completes it.
   `changeEmail(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }): Promise<SuccessResponse>`
-- `authKit.verifyEmailChange`
+- `authKit.verifyEmailChange`: Complete an email-address change with the token from the link.
   `verifyEmailChange(clientId: string, params: { token: string }): Promise<SuccessResponse>`
-- `authKit.updatePhone`
+- `authKit.updatePhone`: Set the signed-in person's phone number, with the code that was sent to it.
   `updatePhone(clientId: string, params: { phoneNumber: string; verificationCode: string }): Promise<SuccessResponse>`
-- `authKit.removeAccount`: Delete the signed-in person's own account, for good.
+- `authKit.removeAccount`: Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
   `removeAccount(clientId: string, params: { password: string; confirmText: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `authKit.mfaChallengeSend`: Send (or resend) an MFA challenge code to the given factor (public).
+- `authKit.mfaChallengeSend`: Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent — it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
   `mfaChallengeSend(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }): Promise<MfaChallengeSendResponse>`
-- `authKit.mfaChallengeVerify`: Verify an MFA challenge code and finalize the login (public).
+- `authKit.mfaChallengeVerify`: Verify an MFA challenge code and finalize the login (public). On success this behaves like {@link login} — the bearer token is adopted and the cache invalidated.
   `mfaChallengeVerify(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
-- `authKit.mfaRecoveryCode`: Finalize a challenged login using a single-use recovery code instead of a sent code (public).
+- `authKit.mfaRecoveryCode`: Finalize a challenged login using a single-use recovery code instead of a sent code (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
   `mfaRecoveryCode(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }): Promise<MfaFinalizeResponse>`
 - `authKit.getMfaFactors`: List enrolled factors and recovery-code count for the current user (authenticated).
   `getMfaFactors(clientId: string): Promise<MfaFactorsResponse>`
@@ -90,54 +92,63 @@ Namespace containing helper functions for the new AuthKit API.
   `enrollSmsMfa(clientId: string, params: { phoneNumber: string }): Promise<MfaEnrollSendResponse>`
 - `authKit.confirmSmsMfa`: Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated).
   `confirmSmsMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
-- `authKit.enrollTotpMfa`: Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like.
+- `authKit.enrollTotpMfa`: Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like. Show `otpauthUri` as a QR code (and `secret` for typing in), then {@link confirmTotpMfa} with the code the app shows. Nothing is kept until then; setting up again replaces the previous app once confirmed.
   `enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResponse>`
 - `authKit.confirmTotpMfa`: Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated).
   `confirmTotpMfa(clientId: string, params: { mfaSessionToken: string; code: string }): Promise<MfaEnrolledResponse>`
-- `authKit.generateMfaRecoveryCodes`: Generate a fresh set of recovery codes, invalidating any previous set (authenticated).
+- `authKit.generateMfaRecoveryCodes`: Generate a fresh set of recovery codes, invalidating any previous set (authenticated). Returned **in plaintext, exactly once** — nothing else in the API ever returns them again, so the caller must display/export them immediately.
   `generateMfaRecoveryCodes(clientId: string, params: { password: string }): Promise<{ recoveryCodes: string[] }>`
-- `authKit.removeMfaFactor`: Remove an enrolled MFA factor (authenticated).
+- `authKit.removeMfaFactor`: Remove an enrolled MFA factor (authenticated). Server route is DELETE with a body.
   `removeMfaFactor(clientId: string, params: { factor: MfaFactor; password: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `authKit.listTrustedDevices`: List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time.
+- `authKit.listTrustedDevices`: List devices trusted to skip MFA challenges for the current user (authenticated), a page at a time. Returns `{ items, nextCursor }`: the devices are in `items`. Page with `limit` (50 unless you say) and `cursor`.
   `listTrustedDevices(params: { clientId: string } & ListOptions): Promise<ListResult<TrustedDevice>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `authKit.revokeTrustedDevice`: Revoke a single trusted device by id (authenticated).
   `revokeTrustedDevice(id: string, params: { clientId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `authKit.publicGet`: Load the **public** AuthKit config for a client (no auth).
-  `publicGet(authKitId: string): Promise<AuthKitConfig>`
-- `authKit.get`: Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth).
+- `authKit.get`: Load the **public** AuthKit config for a client (no auth). Returns branding + the public security subset (`security.passwordPolicy` + `security.session`); `security.lockout` is admin-only and never included here. Use this in the login UI to render password checklists and drive idle sign-out.
+  `get(authKitId: string): Promise<AuthKitConfig>`
+- `authKit.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `authKit.adminIf(isAdmin).get(…)`. Always admin is `authKit.admin.get(…)`; always public is `authKit.get(…)`. Only functions both have can be called through it. It makes no request.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof authKit`
+  `adminIf(isAdmin: boolean): typeof admin | typeof authKit`
+
+### authKit.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `authKit.admin.get`: Get the full AuthKit config, including admin-only fields like `security.lockout` (admin auth).
   `get(authKitId: string, params: { collectionId: string }): Promise<AuthKitConfig>`
-- `authKit.list`: List a collection's AuthKit configs (admin), a page at a time.
+- `authKit.admin.list`: List a collection's AuthKit configs (admin), a page at a time. Returns `{ items, nextCursor }`: the configs are in `items`. Page with `limit` (50 unless you say) and `cursor`. There is no public list.
   `list(params: { collectionId: string } & ListOptions): Promise<ListResult<AuthKitConfig>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `authKit.create`: Create an AuthKit client config (admin).
+- `authKit.admin.create`: Create an AuthKit client config (admin). Accepts the account `security` policy — see {@link AuthKitConfigInput}.
   `create(params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
-- `authKit.update`: Update an AuthKit client config (admin).
+- `authKit.admin.update`: Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig }). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet }.
   `update(authKitId: string, params: { collectionId: string } & AuthKitConfigInput): Promise<AuthKitConfig>`
-- `authKit.setIdentity`: Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared acro
+- `authKit.admin.setIdentity`: Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the shared pool. Members who signed up before keep their SmartLinks account until moved across.
   `setIdentity(authKitId: string, params: { collectionId: string } & { mode: 'own' }): Promise<AuthKitSetIdentityResponse>`
-- `authKit.invite`: Invite someone to be a member of a site with its own logins (admin).
+- `authKit.admin.invite`: Invite someone to be a member of a site with its own logins (admin). Makes their account if they have none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their contact in this collection with the `customFields` you pass (their level), links the two, and emails them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days.
   `invite(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>`
-- `authKit.schema`: Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
+- `authKit.admin.schema`: Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
   `schema(params: { collectionId: string }): Promise<AuthKitSchema>`
-- `authKit.setup`: Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ON
+- `authKit.admin.setup`: Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first settings patch. Errors:
   `setup(params: { collectionId: string } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>`
-- `authKit.settings`: What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
+- `authKit.admin.settings`: What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
   `settings(authKitId: string, params: { collectionId: string }): Promise<AuthKitSettingsResponse>`
-- `authKit.redirectDomains`: Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the ca
+- `authKit.admin.redirectDomains`: Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the caller's other collections it could also allow (offered only to an Owner of both). A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
   `redirectDomains(authKitId: string, params: { collectionId: string }): Promise<AuthKitRedirectDomainsResponse>`
-- `authKit.secretEntryLink`: A one-time SmartLinks page where the PERSON types a secret (e.g.
+- `authKit.admin.secretEntryLink`: A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again replaces the link. Check it landed with {@link settings} (`secrets.<name>.set`).
   `secretEntryLink(authKitId: string, params: { collectionId: string; name: string } & { label?: string }): Promise<AuthKitSecretLink>`
-- `authKit.setSecret`: Store a secret you already hold (server-side code only — never ask a person to paste one to you).
+- `authKit.admin.setSecret`: Store a secret you already hold (server-side code only — never ask a person to paste one to you). Returns the masked hint.
   `setSecret(authKitId: string, params: { collectionId: string; name: string; value: string }): Promise<{ name: string; hint: string; setAt: string }>`
-- `authKit.removeSecret`: Remove a secret (that provider then uses SmartLinks' own app).
+- `authKit.admin.removeSecret`: Remove a secret (that provider then uses SmartLinks' own app).
   `removeSecret(authKitId: string, params: { collectionId: string; name: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `authKit.previewEmail`: An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored).
+- `authKit.admin.previewEmail`: An account email as it would be sent now — or with draft settings (`emailTemplates`, `emailBranding`, `branding`; checked like a save, nothing stored). Sample values stand in for the person and the link.
   `previewEmail(authKitId: string, params: { collectionId: string; kind: AuthKitEmailKind; draft?: Pick<AuthKitConfigInput, 'emailTemplates' | 'emailBranding' | 'branding'> }): Promise<AuthKitEmailPreview>`
-- `authKit.remove`
+- `authKit.admin.remove`: Delete a sign-in kit from a collection (admin only).
   `remove(authKitId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
@@ -147,12 +158,16 @@ Namespace containing helper functions for the new AuthKit API.
 
 ```ts
 interface AppleLoginOptions {
+    /** Apple authorization code. */
     authorizationCode?: string;
+    /** The **raw** nonce the client generated, if nonce binding was used. */
     nonce?: string;
+    /** Name/email from Apple's **first** authorization callback only — Apple never returns these again, and never inside the token. */
     userInfo?: {
         email?: string;
         name?: string;
     };
+    /** A previously-issued trusted-device token (from a prior MFA `challenge/verify` or `challenge/recovery-code` response). */
     trustedDeviceToken?: string;
 }
 ```
@@ -163,8 +178,11 @@ Who can sign in through a login setup, whatever the method (password, magic link
 ```ts
 interface AuthKitAccess {
     mode: 'anyone' | 'organisation';
+    /** e.g. `['acme.com']` (no `@`; exact domains — list subsidiaries' domains too). */
     domains?: string[];
+    /** Particular people allowed besides the organisations, e.g. a contractor. */
     emails?: string[];
+    /** Server-filled on save: `{ 'acme.com': '<Microsoft tenant id>' }` for domains with a Microsoft organisation. */
     microsoftTenants?: Record<string, string>;
 }
 ```
@@ -174,17 +192,21 @@ The sign-in screens' look (read by `@proveanything/smartlinks-auth-ui`).
 
 ```ts
 interface AuthKitBrandingConfig {
+    /** Absent = the SmartLinks logo; `''` = no logo. */
     logoUrl?: string | null;
     title?: string;
     subtitle?: string;
     registerTitle?: string;
     registerSubtitle?: string;
+    /** CSS colours, e.g. `#1D4ED8`. */
     primaryColor?: string;
     secondaryColor?: string;
     backgroundColor?: string;
     buttonStyle?: 'rounded' | 'square' | 'pill' | string;
     fontFamily?: string;
+    /** Light or dark screens; `auto` follows the visitor's device. */
     theme?: 'light' | 'dark' | 'auto';
+    /** Use the host page's colours (default true). */
     inheritHostStyles?: boolean;
     minimal?: boolean;
     customCss?: string;
@@ -195,13 +217,15 @@ interface AuthKitBrandingConfig {
 ```
 
 ### AuthKitCheck
-One thing worth knowing about a sign-in's settings (from {@link authKit.settings }).
+One thing worth knowing about a sign-in's settings (from {@link authKit.admin.settings }).
 
 ```ts
 interface AuthKitCheck {
+    /** `problem`: on but will fail; `warning`: works, probably not meant; `info`: worth knowing. */
     level: 'problem' | 'warning' | 'info';
     code: string;
     message: string;
+    /** The setting to change. */
     setting?: string;
 }
 ```
@@ -212,17 +236,26 @@ A sign-in (AuthKit) config — the ONE shape every setting lives in.
 ```ts
 interface AuthKitConfig {
     id: string;
+    /** The name staff see. */
     name?: string;
     branding?: AuthKitBrandingConfig;
+    /** Which ways to sign in the screens offer. */
     enabledProviders?: AuthKitProvider[];
+    /** The order they appear in. */
     providerOrder?: AuthKitProvider[];
+    /** `form` (email + password form straight away, default) or `button` ("Continue with email" first). */
     emailDisplayMode?: 'form' | 'button';
+    /** How much the screens push creating an account. */
     signupProminence?: 'none' | 'minimal' | 'balanced' | 'emphasized';
     signupRedirectUrl?: string;
+    /** Your own Google OAuth web client id (public; no secret needed). */
     googleClientId?: string;
     googleOAuthFlow?: 'oneTap' | 'popup' | 'redirect';
+    /** Site domains registered on your own Google client (open Google directly, not via the SmartLinks proxy). */
     whitelistedGoogleDomains?: string[];
+    /** Sign in with Apple: your Services ID / bundle ids. */
     appleClientIds?: string[];
+    /** Your own LinkedIn app's client id. */
     linkedInClientId?: string;
     whatsappPrefillMessage?: string;
     whatsappReply?: {
@@ -235,6 +268,7 @@ interface AuthKitConfig {
             mediaUrl?: string;
         };
     };
+    /** Extra contact fields on the sign-up form. */
     registrationFields?: Array<{
         key: string;
         showDuringRegistration?: boolean;
@@ -242,22 +276,33 @@ interface AuthKitConfig {
         required?: boolean;
     }>;
     collectNameOnPasswordlessSignup?: boolean;
+    /** Default `verify-auto-login`. */
     emailVerificationMode?: 'immediate' | 'verify-auto-login' | 'verify-manual-login';
     emailVerificationGracePeriod?: number;
     lockUnverifiedAfterGrace?: boolean;
+    /** Offer "Forgot password?" and send reset emails (default true). */
     allowPasswordReset?: boolean;
+    /** Second step at sign-in. */
     mfa?: AuthKitMfaConfig;
+    /** Where the site sends people after they sign in: your page reads it from {@link authKit.get} in `onAuthSuccess`. */
     afterSignInUrl?: string;
+    /** Extra domains emailed links may return to (the collection's own domains are always allowed). */
     allowedRedirectDomains?: string[];
+    /** Wording on the screens, in the language `textsLanguage` names (English when not set). */
     texts?: Partial<Record<AuthKitTextKey, string>>;
+    /** The language `texts` is written in ("en", "de", ...): only visitors in that language see it. */
     textsLanguage?: string;
+    /** The same wording per language, e.g. `{ fr: { signInTitle: 'Connexion' } }`; wins over `texts`. */
     textsByLanguage?: Record<string, Partial<Record<AuthKitTextKey, string>>>;
+    /** Wording of the account emails, per email. */
     emailTemplates?: Partial<Record<AuthKitEmailKind, AuthKitEmailTemplate>>;
+    /** The account emails' look. */
     emailBranding?: {
         logoUrl?: string;
         buttonColor?: string;
         footerHtml?: string;
     };
+    /** Where each secret is and a masked hint — never the value. */
     secrets?: Record<string, {
         ref: string;
         hint?: string | null;
@@ -270,17 +315,23 @@ interface AuthKitConfig {
     supportEmail?: string;
     redirectUrl?: string;
     updatedAt?: string;
+    /** Per-collection security policy. */
     security?: AuthKitSecurityConfig;
+    /** The collections this AuthKit serves. */
     collectionIds?: string[];
+    /** Which user pool this site's members sign in to. */
     identity?: AuthKitIdentity;
+    /** Who may join a site with its own logins. */
     signUp?: 'open' | 'invite';
+    /** Who can sign in — see {@link AuthKitAccess}. */
     access?: AuthKitAccess;
+    /** Sign in with Microsoft: add `'microsoft'` to `enabledProviders`. */
     microsoftClientId?: string;
 }
 ```
 
 ### AuthKitConfigInput
-Writable shape for `authKit.create` / `authKit.update` (admin).
+Writable shape for `authKit.admin.create` / `authKit.admin.update` (admin).
 
 ```ts
 type AuthKitConfigInput = Partial<Omit<AuthKitConfig, 'id' | 'updatedAt' | 'identity' | 'secrets'>> & Record<string, any>;
@@ -294,7 +345,7 @@ type AuthKitEmailKind = 'passwordReset' | 'emailVerification' | 'magicLink' | 'm
 ```
 
 ### AuthKitEmailPreview
-Result of {@link authKit.previewEmail }.
+Result of {@link authKit.admin.previewEmail }.
 
 ```ts
 interface AuthKitEmailPreview {
@@ -323,13 +374,14 @@ An AuthKit's member pool.
 ```ts
 interface AuthKitIdentity {
     mode: 'shared' | 'own';
+    /** The site's own pool (set by the platform). */
     tenantId?: string;
     createdAt?: string;
 }
 ```
 
 ### AuthKitInviteRequest
-Body of {@link authKit.invite }.
+Body of {@link authKit.admin.invite }.
 
 ```ts
 interface AuthKitInviteRequest {
@@ -337,20 +389,24 @@ interface AuthKitInviteRequest {
     firstName?: string;
     lastName?: string;
     displayName?: string;
+    /** Set on their contact in this collection, e.g. `{ level: 'member' }` (staff-only and visible fields alike). */
     customFields?: Record<string, unknown>;
+    /** Where the emailed link opens: the site's sign-in page (one of its own addresses). */
     redirectUrl?: string;
 }
 ```
 
 ### AuthKitInviteResponse
-Result of {@link authKit.invite }.
+Result of {@link authKit.admin.invite }.
 
 ```ts
 interface AuthKitInviteResponse {
     ok: true;
     userId: string;
     contactId: string;
+    /** true when their account was made by this invite; false when they had one (they got a new link). */
     created: boolean;
+    /** When the emailed link stops working (it works once). */
     expiresAt: string;
 }
 ```
@@ -373,7 +429,9 @@ Second step at sign-in (TOTP authenticator app, email or text code, recovery cod
 
 ```ts
 interface AuthKitMfaConfig {
+    /** off; optional (people may add one, never asked); risk-based / always (asked at sign-in once they have one). */
     mode?: 'off' | 'optional' | 'risk-based' | 'always';
+    /** Switch a method off with `false`. */
     factorsEnabled?: {
         email?: boolean;
         sms?: boolean;
@@ -396,7 +454,9 @@ interface AuthKitPasswordPolicy {
     requireNumber?: boolean;
     requireSymbol?: boolean;
     blockCommonPasswords?: boolean;
+    /** 0 = never expires. */
     expiryDays?: number;
+    /** 0 = reuse allowed. */
     historyCount?: number;
 }
 ```
@@ -409,30 +469,36 @@ type AuthKitProvider = 'email' | 'magic-link' | 'phone' | 'whatsapp' | 'google' 
 ```
 
 ### AuthKitRedirectDomain
-A domain in {@link authKit.redirectDomains }.
+A domain in {@link authKit.admin.redirectDomains }.
 
 ```ts
 interface AuthKitRedirectDomain {
     domain: string;
+    /** The collection the domain is connected to. */
     collectionId: string;
+    /** That collection's name. */
     title: string;
 }
 ```
 
 ### AuthKitRedirectDomainsResponse
-{@link authKit.redirectDomains }: where this sign-in may send emailed links (password reset, magic link, verification).
+{@link authKit.admin.redirectDomains }: where this sign-in may send emailed links (password reset, magic link, verification).
 
 ```ts
 interface AuthKitRedirectDomainsResponse {
+    /** Connected domains of the collections this sign-in serves: always allowed. */
     automatic: AuthKitRedirectDomain[];
+    /** The extra domains in its settings (`allowedRedirectDomains`). */
     allowed: string[];
+    /** Connected domains of the caller's OTHER collections, where the caller is an Owner of both: add one to `allowedRedirectDomains` to trust it. */
     suggested: AuthKitRedirectDomain[];
+    /** The caller is an Owner of this collection (only owners are offered other collections' domains). */
     canSuggest: boolean;
 }
 ```
 
 ### AuthKitSchema
-{@link authKit.schema }: every setting, its default, what reads it, in plain words.
+{@link authKit.admin.schema }: every setting, its default, what reads it, in plain words.
 
 ```ts
 interface AuthKitSchema {
@@ -440,8 +506,11 @@ interface AuthKitSchema {
     emailKinds: AuthKitEmailKind[];
     emailFields: Array<keyof AuthKitEmailTemplate>;
     textKeys: AuthKitTextKey[];
+    /** Secret names (set through {@link authKit.admin.secretEntryLink}). */
     secrets: string[];
+    /** Fields never written through create/update. */
     serverOwned: string[];
+    /** where: `screens` (the sign-in UI reads it), `server` (the API enforces it), `both`, `host` (your page reads it from {@link authKit.get}). */
     fields: Array<{
         path: string;
         group: string;
@@ -453,10 +522,11 @@ interface AuthKitSchema {
 ```
 
 ### AuthKitSecretLink
-Result of {@link authKit.secretEntryLink }.
+Result of {@link authKit.admin.secretEntryLink }.
 
 ```ts
 interface AuthKitSecretLink {
+    /** A SmartLinks page where the person types the secret. */
     url: string;
     expiresAt: string;
 }
@@ -469,6 +539,7 @@ Per-collection account-security policy.
 interface AuthKitSecurityConfig {
     passwordPolicy?: AuthKitPasswordPolicy;
     session?: AuthKitSessionPolicy;
+    /** Admin-only; never returned on the public config endpoint. */
     lockout?: AuthKitLockoutPolicy;
 }
 ```
@@ -477,15 +548,17 @@ interface AuthKitSecurityConfig {
 
 ```ts
 interface AuthKitSessionPolicy {
+    /** 0 = never (client-enforced idle sign-out). */
     inactivityTimeoutMinutes?: number;
     inactivityWarningSeconds?: number;
+    /** 0 = use token lifetime. */
     absoluteTimeoutHours?: number;
     rememberMe?: boolean;
 }
 ```
 
 ### AuthKitSetIdentityResponse
-Result of {@link authKit.setIdentity }.
+Result of {@link authKit.admin.setIdentity }.
 
 ```ts
 interface AuthKitSetIdentityResponse {
@@ -495,13 +568,15 @@ interface AuthKitSetIdentityResponse {
 ```
 
 ### AuthKitSettingsResponse
-{@link authKit.settings }: what sign-in does now.
+{@link authKit.admin.settings }: what sign-in does now.
 
 ```ts
 interface AuthKitSettingsResponse {
     authKitId: string;
     ownLogins: 'own' | 'shared';
+    /** As stored (no secret values). */
     config: AuthKitConfig;
+    /** Every default filled in. */
     effective: Required<Pick<AuthKitConfig, 'enabledProviders' | 'providerOrder' | 'signUp' | 'allowPasswordReset' | 'emailVerificationMode'>> & AuthKitConfig;
     secrets: Record<string, {
         set: boolean;
@@ -514,24 +589,28 @@ interface AuthKitSettingsResponse {
 ```
 
 ### AuthKitSetupRequest
-Body of {@link authKit.setup }.
+Body of {@link authKit.admin.setup }.
 
 ```ts
 interface AuthKitSetupRequest {
+    /** For a new sign-in. */
     name?: string;
+    /** Give it its own logins (members of this site only). */
     ownLogins?: boolean;
+    /** A first settings patch, checked like {@link authKit.admin.update}. */
     settings?: AuthKitConfigInput;
 }
 ```
 
 ### AuthKitSetupResponse
-Result of {@link authKit.setup }.
+Result of {@link authKit.admin.setup }.
 
 ```ts
 interface AuthKitSetupResponse {
     authKit: AuthKitConfig;
     created: boolean;
     ownLogins: 'own' | 'shared';
+    /** What this call changed, in plain words (empty when nothing). */
     changed: string[];
 }
 ```
@@ -565,12 +644,16 @@ interface AuthLoginResponse {
     user: AuthKitUser;
     accountData?: Record<string, any>;
     emailVerificationMode?: 'immediate' | 'verify-auto-login' | 'verify-manual-login';
-    requiresEmailVerification?: boolean;
-    emailVerificationDeadline?: number;
-    accountLocked?: boolean;
+    requiresEmailVerification?: boolean; // True if email verification is required but not yet completed
+    emailVerificationDeadline?: number; // Unix timestamp - for 'immediate' mode grace period deadline
+    accountLocked?: boolean; // True if account is locked due to expired verification deadline
+    /** True when this login created a brand-new account. */
     isNewUser?: boolean;
+    /** Session token expiry, in **milliseconds since epoch** (not seconds, not a duration), or null when the server could not decode it. */
     expiresAt?: number | null;
+    /** Opaque, single-use refresh token. */
     refreshToken?: string;
+    /** Absolute expiry of the refresh-token family, in **milliseconds since epoch**. */
     refreshTokenExpiresAt?: number;
 }
 ```
@@ -640,7 +723,9 @@ Response from {@link authKit.mfaChallengeSend }.
 interface MfaChallengeSendResponse {
     success: true;
     factor: MfaFactor;
+    /** Masked, e.g. `"j***@x.com"` or `"+1******1234"`. */
     destination: string;
+    /** ISO timestamp, 10 minutes from send. */
     expiresAt: string;
 }
 ```
@@ -687,6 +772,7 @@ interface MfaFactorsResponse {
             enrolledAt: string;
             destination: string;
         };
+        /** `destination` is "Authenticator app". */
         totp?: {
             enrolledAt: string;
             destination: string;
@@ -702,6 +788,7 @@ Response from {@link authKit.mfaChallengeVerify } / {@link authKit.mfaRecoveryCo
 
 ```ts
 interface MfaFinalizeResponse extends AuthLoginResponse {
+    /** Present only when the challenge was completed with `trustDevice: true`. */
     trustedDeviceToken?: string;
     trustedDeviceExpiresAt?: string;
 }
@@ -713,8 +800,11 @@ Response from {@link authKit.enrollTotpMfa }: show `otpauthUri` as a QR code, an
 ```ts
 interface MfaTotpEnrollResponse {
     mfaSessionToken: string;
+    /** Base32, for people who type it into their app instead of scanning. */
     secret: string;
+    /** `otpauth://totp/…` — render it as a QR code for the app to scan. */
     otpauthUri: string;
+    /** What the app shows the entry as: the site, and the account. */
     issuer: string;
     account: string;
     expiresAt: string;
@@ -725,8 +815,11 @@ interface MfaTotpEnrollResponse {
 Options for {@link authKit.microsoftLogin }.
 
 ```ts
-interface MicrosoftLoginOptions {
+/** Options for {@link authKit.microsoftLogin}. */
+export interface MicrosoftLoginOptions {
+    /** The site the session will be handed to, when signing in through a popup page on another address (the SmartLinks Microsoft sign-in page does this). */
     returnOrigin?: string;
+    /** Skip the step-up MFA challenge on a recognised device. */
     trustedDeviceToken?: string;
 }
 ```
@@ -738,12 +831,19 @@ Response from {@link authKit.completePasswordReset }.
 interface PasswordResetCompleteResponse {
     success: boolean;
     message: string;
+    /** Session token (a `SL.` bearer JWT). */
     token?: string;
+    /** The authenticated user. */
     user?: AuthKitUser;
+    /** The `clients[clientId]` account-data slice, or `null`. */
     accountData?: Record<string, any> | null;
+    /** Configured verification mode echoed back; auto-login only occurs for `verify-auto-login`. */
     emailVerificationMode?: 'immediate' | 'verify-auto-login' | 'verify-manual-login';
+    /** Opaque, single-use refresh token. */
     refreshToken?: string;
+    /** Absolute expiry of the refresh-token family, in **ms since epoch**. */
     refreshTokenExpiresAt?: number;
+    /** Access-token expiry, in **ms since epoch**. */
     expiresAt?: number;
 }
 ```
@@ -790,9 +890,13 @@ Response from {@link authKit.refreshToken }.
 
 ```ts
 interface RefreshResponse {
+    /** New short-lived access token (a `SL.` bearer JWT). */
     token: string;
+    /** Rotated refresh token — replace the stored value with this. */
     refreshToken: string;
+    /** Absolute family expiry (ms epoch). */
     refreshTokenExpiresAt: number;
+    /** New access-token expiry (ms epoch). */
     expiresAt: number;
     user: AuthKitUser;
     accountData?: Record<string, any>;
@@ -847,7 +951,7 @@ interface SendWhatsAppResponse {
 interface SuccessResponse {
     success: boolean;
     message?: string;
-    token?: string;
+    token?: string; // some flows may return a refreshed token
 }
 ```
 
@@ -974,7 +1078,7 @@ interface WhatsAppReplyCta {
     body: string;
     buttonLabel: string;
     buttonUrl: string;
-    mediaUrl?: string;
+    mediaUrl?: string; // optional image (JPEG/PNG, public https) — selects image card template
 }
 ```
 
@@ -982,9 +1086,12 @@ interface WhatsAppReplyCta {
 
 ```ts
 interface WhatsAppReplyOptions {
+    /** Option A: explicit Twilio Content SID */
     contentSid?: string;
     contentVariables?: Record<string, unknown>;
+    /** Option B: CTA shorthand (uses shared generic CTA content SID) */
     cta?: WhatsAppReplyCta;
+    /** Option C: plain-text fallback */
     text?: string;
 }
 ```

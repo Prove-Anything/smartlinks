@@ -7,29 +7,36 @@ Report an error an app saw, into the platform's one error log (the same BigQuery
 
 ## Functions
 
-- `errors.report`
+- `errors.admin.report`: Send an error your app caught to the platform's log. This is not how to read an error a call threw: for that see `SmartlinksApiError`.
   `report(event: ClientErrorReport): Promise<{ kept: boolean }>`
 
 ## Types
 
 ### ClientErrorReport
-An app reporting an error it saw (errors.report): kept in the platform's one error log (CloudEvents + ECS rows in BigQuery), the same place server-side errors go.
+An app reporting an error it saw (errors.admin.report): kept in the platform's one error log (CloudEvents + ECS rows in BigQuery), the same place server-side errors go.
 
 ```ts
 interface ClientErrorReport {
+    /** Which app: 'sidekick', 'studio', a site's app id. */
     app?: string;
     appVersion?: string;
+    /** The collection it concerns, when there is one (owners see their collection's errors) */
     collectionId?: string;
+    /** What was being done: 'tag.program', 'order.submit', … */
     operation?: string;
     severity?: 'debug' | 'info' | 'warning' | 'error' | 'critical';
+    /** A short stable code: 'TAG_LOST', 'TIMEOUT', … (this or message is required) */
     errorCode?: string;
     errorType?: string;
     message?: string;
     stack?: string;
+    /** What it was about: 'tag', 'product', 'order', … */
     entityType?: string;
+    /** …and which one: a chip UID (normalised for 'tag'), a product id, … */
     entityId?: string;
     labels?: Record<string, unknown>;
     context?: Record<string, unknown>;
+    /** An operation id to group by (a batch, a job) */
     refId?: string;
     correlationId?: string;
 }

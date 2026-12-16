@@ -37,7 +37,8 @@ export const RULES = {
   'collection-is-a-parent': { family: 'arguments', says: 'Outside `collections`, `collectionId` is never positional: there the collection is where the thing lives, not the thing, so it is named like the other parents.' },
   'one-object': { family: 'arguments', says: 'One object for everything named: parent ids, the fields to write and the read options together, not a body and an options object.' },
   'admin-switch': { family: 'admin', says: 'A namespace whose `.admin` shares functions with its public ones has `adminIf(isAdmin)`, and no other namespace has it.' },
-  'no-admin-flag': { family: 'admin', says: 'No `admin` flag, option or name suffix: the admin call is the twin in `<namespace>.admin`.' },
+  'no-admin-flag': { family: 'admin', says: 'No `admin` flag, option or name suffix: a call that needs an admin is in `<namespace>.admin`.' },
+  'no-public-name': { family: 'admin', says: 'No `public…` function and no `public` namespace: the plain call is the one anyone may make, and `.admin` holds the rest.' },
 }
 
 /** Verbs that say the same as a standard one, so they may not lead a function's name. */
@@ -124,6 +125,8 @@ export function breachesOf(fns) {
   const shared = new Set(fns.filter((f) => /\.admin$/.test(nsOf(f)) && paths.has(nsOf(f).slice(0, -6) + '.' + f.fn)).map((f) => nsOf(f).slice(0, -6)))
   for (const ns of shared) if (!paths.has(ns + '.adminIf')) out.push({ rule: 'admin-switch', name: ns, detail: 'has shared admin functions but no `adminIf`' })
   for (const f of fns.filter((f) => f.fn === 'adminIf')) if (!shared.has(nsOf(f))) out.push({ rule: 'admin-switch', name: f.path, detail: 'no admin functions to switch to' })
+  for (const ns of [...namespaces].sort()) if (ns.split('.').pop() === 'public') out.push({ rule: 'no-public-name', name: ns, detail: 'a `public` namespace' })
+  for (const f of fns) if (/^public[A-Z]/.test(f.fn)) out.push({ rule: 'no-public-name', name: f.path, detail: '`public` in the name' })
   for (const f of fns) {
     if (f.fn === 'adminIf') continue // checked above: it is the switch, not a call
     const verb = verbOf(f.fn)

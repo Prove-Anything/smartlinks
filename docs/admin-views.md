@@ -224,7 +224,7 @@ const canMessage = await SL.adminViews.canOpen('message.compose')
 
 ### `about`: what a message is for
 
-`message.compose` and `message.log` take `about`, the same shape as `comms.sendTransactional`
+`message.compose` and `message.log` take `about`, the same shape as `comms.admin.sendTransactional`
 ([comms.md](comms.md), "What a message is about"). `appId` defaults to your app.
 - **The composer** sends it with the message. The Message log then shows the message against your
   record ("Bookings · Sat 3pm"), with a link back to your screen (`view` + `params`).

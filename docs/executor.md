@@ -472,7 +472,7 @@ export function createMyAppExecutor(ctx: ExecutorContext) {
 
   async function saveConfig(config: MyConfig) {
     // Validate with Zod or similar, then save
-    await SL.appConfiguration.setConfig({ collectionId, appId, config });
+    await SL.appConfiguration.admin.setConfig({ collectionId, appId, config });
   }
 
   return {

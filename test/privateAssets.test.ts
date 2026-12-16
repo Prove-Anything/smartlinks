@@ -117,10 +117,10 @@ describe('private assets', () => {
     assert.equal(path(), '/admin/collection/c1/asset?include=private%2Ctemporary')
   })
 
-  test('files.keep: private: true is sent; without it the body is empty', async () => {
-    await files.keep('f1', { collectionId: 'c1', private: true })
+  test('files.admin.keep: private: true is sent; without it the body is empty', async () => {
+    await files.admin.keep('f1', { collectionId: 'c1', private: true })
     assert.deepEqual([last().method, path(), last().body], ['POST', '/admin/collection/c1/files/f1/keep', { private: true }])
-    await files.keep('f1', { collectionId: 'c1' })
+    await files.admin.keep('f1', { collectionId: 'c1' })
     assert.deepEqual(last().body, {})
   })
 

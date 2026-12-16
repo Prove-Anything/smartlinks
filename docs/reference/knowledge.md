@@ -7,40 +7,51 @@ Knowledge search: make a collection's content searchable by meaning and keywords
 
 ## Functions
 
-- `knowledge.listSets`: The collection's sets, with their source and passage counts (admin).
+### knowledge
+
+- `knowledge.search`: Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person. The options and the answer are the same as the admin `search`: `q` is what to look for, and the matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
+  `search(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `knowledge.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `knowledge.adminIf(isAdmin).search(…)`. Always admin is `knowledge.admin.search(…)`; always public is `knowledge.search(…)`. Only functions both have can be called through it. It makes no request.
+  `adminIf(isAdmin: true): typeof admin`
+  `adminIf(isAdmin: false): typeof knowledge`
+  `adminIf(isAdmin: boolean): typeof admin | typeof knowledge`
+
+### knowledge.admin
+
+The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin screens, server functions).
+
+- `knowledge.admin.listSets`: The collection's sets, with their source and passage counts (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `listSets(params: { collectionId: string } & ListOptions): Promise<ListResult<KnowledgeSet>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `knowledge.upsertSet`: Create a set, or update the one with this key (admin).
+- `knowledge.admin.upsertSet`: Create a set, or update the one with this key (admin).
   `upsertSet(params: { collectionId: string } & SaveKnowledgeSetRequest): Promise<KnowledgeSet>`
-- `knowledge.getSet`: One set, by id or key (admin).
+- `knowledge.admin.getSet`: One set, by id or key (admin).
   `getSet(set: string, params: { collectionId: string }): Promise<KnowledgeSet>`
-- `knowledge.updateSet`
+- `knowledge.admin.updateSet`: Change a knowledge set: only the fields given (admin only).
   `updateSet(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet>`
-- `knowledge.removeSet`: Delete a set with its sources and passages (admin).
+- `knowledge.admin.removeSet`: Delete a set with its sources and passages (admin).
   `removeSet(set: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `knowledge.listSources`: A set's sources, with their status (admin).
+- `knowledge.admin.listSources`: A set's sources, with their status (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise).
   `listSources(params: { collectionId: string; set: string } & ListOptions): Promise<ListResult<KnowledgeSource>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
-- `knowledge.addSource`: Add a source; feeds and pages are read in the background (admin).
+- `knowledge.admin.addSource`: Add a source; feeds and pages are read in the background (admin).
   `addSource(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest): Promise<KnowledgeSource>`
-- `knowledge.updateSource`
+- `knowledge.admin.updateSource`: Change a knowledge source: only the fields given (admin only).
   `updateSource(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>`
-- `knowledge.removeSource`
+- `knowledge.admin.removeSource`: Delete a knowledge source (admin only).
   `removeSource(sourceId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
-- `knowledge.reindex`: Read a source again now (`force` re-splits even if it hasn't changed) (admin).
+- `knowledge.admin.reindex`: Read a source again now (`force` re-splits even if it hasn't changed) (admin).
   `reindex(sourceId: string, params: { collectionId: string } & { force?: boolean }): Promise<{ queued: boolean }>`
-- `knowledge.upsertDocuments`: Push documents into a `documents` source; the same `ref` replaces its earlier version.
+- `knowledge.admin.upsertDocuments`: Push documents into a `documents` source; the same `ref` replaces its earlier version. Up to 500 at a time (admin).
   `upsertDocuments(params: { collectionId: string; sourceId: string; documents: KnowledgeDocument[] }): Promise<{ documents: number; passages: number }>`
-- `knowledge.removeDocuments`: Remove pushed documents by `ref` (admin).
+- `knowledge.admin.removeDocuments`: Remove pushed documents by `ref` (admin).
   `removeDocuments(sourceId: string, params: { collectionId: string; refs: string[] }): Promise<{ removed: number }>`
-- `knowledge.search`: Search every set, staff ones included (admin).
+- `knowledge.admin.search`: Search every set, staff ones included (admin). `q` is what to look for. The matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`.
   `search(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `knowledge.publicSearch`: Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person.
-  `publicSearch(params: { collectionId: string } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
-  Uses [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 
 ## Types
 
@@ -65,20 +76,27 @@ A document an app pushes into a `documents` source.
 interface KnowledgeDocument {
     ref: string;
     title: string;
+    /** Markdown. */
     body: string;
+    /** The link to show with an answer. */
     url?: string;
+    /** Details to filter searches on, e.g. `{ productId: 'p1' }`. */
     meta?: Record<string, any>;
 }
 ```
 
 ### KnowledgeSearchRequest
-What `knowledge.search` and `knowledge.publicSearch` take.
+What `knowledge.admin.search` and `knowledge.search` take.
 
 ```ts
 interface KnowledgeSearchRequest extends ListOptions {
+    /** What to look for, in words. */
     q: string;
+    /** Only these sets (ids or keys). */
     sets?: string[];
+    /** Exact matches on a passage's details, e.g. `{ productId: 'p1' }`. */
     filters?: Record<string, any>;
+    /** How many results (default 8, at most 25). */
     limit?: number;
 }
 ```
@@ -89,6 +107,7 @@ interface KnowledgeSearchRequest extends ListOptions {
 interface KnowledgeSearchResponse {
     query: string;
     results: KnowledgeSearchResult[];
+    /** `hybrid` (meaning + keywords), `keywords` (where vectors aren't available) or `none` (no sets to search). */
     mode: 'hybrid' | 'keywords' | 'none';
 }
 ```
@@ -98,10 +117,15 @@ interface KnowledgeSearchResponse {
 ```ts
 interface KnowledgeSearchResult {
     id: string;
+    /** The document it came from. */
     title: string;
+    /** Its section: "Settings › Email footer". */
     heading: string | null;
+    /** A link to the section. */
     url: string | null;
+    /** A short piece around the match, for a results list. */
     snippet: string;
+    /** The whole passage, for an AI to read. */
     text: string;
     score: number;
     set: {
@@ -119,14 +143,18 @@ interface KnowledgeSearchResult {
 ```ts
 interface KnowledgeSet {
     id: string;
+    /** Lower-case key, unique in the collection: "docs", "manuals". */
     key: string;
     name: string;
     description: string | null;
     visibility: KnowledgeVisibility;
+    /** The app that declared the set, if any. */
     ownerAppId: string | null;
+    /** The embedding model its passages were embedded with (null until embedded). */
     embedModel: string | null;
     createdAt: string;
     updatedAt: string;
+    /** On list: how many sources and passages it has. */
     sourceCount?: number;
     passageCount?: number;
 }
@@ -140,9 +168,12 @@ interface KnowledgeSource {
     setId: string;
     kind: KnowledgeSourceKind;
     name: string | null;
+    /** `markdown_feed` and `url`: `{ url }` (https). */
     config: Record<string, any>;
+    /** Re-read every this many hours (default 24 for feeds and pages; null = only when asked). */
     refreshHours: number | null;
     status: 'pending' | 'indexing' | 'ready' | 'failed';
+    /** Why the last read failed (the previous passages stay searchable meanwhile). */
     error: string | null;
     passageCount: number;
     lastIndexedAt: string | null;
@@ -155,7 +186,13 @@ interface KnowledgeSource {
 Where a set's passages come from.
 
 ```ts
-type KnowledgeSourceKind = 'markdown_feed' | 'url' | 'documents';
+type KnowledgeSourceKind = 
+/** A Markdown bundle: documents separated by `---`, each with a `Source: <url>` line (the llms-full format). */
+'markdown_feed'
+/** One web page or document at an address. */
+ | 'url'
+/** Documents an app pushes itself with `knowledge.admin.upsertDocuments`. */
+ | 'documents';
 ```
 
 ### KnowledgeVisibility
@@ -172,6 +209,7 @@ interface SaveKnowledgeSetRequest {
     key: string;
     name: string;
     description?: string | null;
+    /** Default `staff`. */
     visibility?: KnowledgeVisibility;
 }
 ```

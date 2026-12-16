@@ -33,6 +33,7 @@ import { pickAdmin } from "../adminIf"
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/memberships`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/memberships`
 
+/** Paid memberships: the plans a business offers, joining and leaving one, and the staff side. */
 export namespace memberships {
   /**
    * Plans open to new members, each with its prices (monthly, yearly, one-off), a page at a time. Page
@@ -191,6 +192,7 @@ export namespace memberships {
     }
 
     /** @throws `INVALID_INPUT` */
+    /** Create a membership plan (admin only). */
     export async function createPlan(params: { collectionId: string } & PlanInput): Promise<Plan> {
     checkArgs("memberships.admin.createPlan({ collectionId, … })", arguments, false)
     const { collectionId, ...input } = params
@@ -221,6 +223,7 @@ export namespace memberships {
       return put<PlanPrice>(`${adm(collectionId)}/plans/${encodeURIComponent(planId)}/prices`, input)
     }
 
+    /** Change one of a plan's prices: only the fields given (admin only). */
     export async function updatePrice(priceId: string, params: { collectionId: string } & Partial<PlanPriceInput>): Promise<PlanPrice> {
     checkArgs("memberships.admin.updatePrice(priceId, { collectionId, … })", arguments, true)
     const { collectionId, ...changes } = params
@@ -250,6 +253,7 @@ export namespace memberships {
       return request(`${adm(collectionId)}/subscriptions${listQuery(params)}`)
     }
 
+    /** One membership by its subscription id (admin only). */
     export async function get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription> {
     checkArgs("memberships.admin.get(subscriptionId, { collectionId })", arguments, true)
     const { collectionId } = params
@@ -270,12 +274,14 @@ export namespace memberships {
       return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts)
     }
 
+    /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */
     export async function resume(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription> {
     checkArgs("memberships.admin.resume(subscriptionId, { collectionId })", arguments, true)
     const { collectionId } = params
       return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/resume`, {})
     }
 
+    /** Move a membership to another plan's price (admin only). */
     export async function change(subscriptionId: string, params: { collectionId: string; priceId: string }): Promise<PlanSubscription> {
     checkArgs("memberships.admin.change(subscriptionId, { collectionId, priceId })", arguments, true)
     const { collectionId, priceId } = params

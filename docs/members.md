@@ -41,7 +41,7 @@ Ask these before building, because they change what you build:
 ## 1. Sign-in: the site's own logins
 
 - A site's members sign in through its auth kit. The collection's kit is `collection.defaultAuthKitId`
-  (`SL.collection.get(collectionId)`).
+  (`collections.get(collectionId)`).
 - A club should have **its own logins**, so its members are accounts of this site only. In Forge: the
   Site tab → Members → "Set up member sign-in" (or "Use my own members" on a site that has the shared
   login). That creates the kit if needed, makes it the site's, and switches it to its own members.
@@ -53,7 +53,7 @@ Ask these before building, because they change what you build:
 By default anyone can create a login, and **being a member is the level, not the login**: an approval
 club is just "signed in, no level yet".
 
-**Invitation only.** A site with its own logins can turn sign-up off: `SL.authKit.update(authKitId,
+**Invitation only.** A site with its own logins can turn sign-up off: `SL.authKit.admin.update(authKitId,
 { collectionId, signUp: 'invite' })` (or the owner, in the Customer Login app: Members → Who can join). Then nobody can
 create an account by any route: password, magic link, phone, Google and the rest refuse with
 `SIGN_UP_CLOSED`, and "email me a link" answers the same for strangers without sending anything. The
@@ -61,7 +61,7 @@ site's admins invite people instead:
 
 ```ts
 // admin session (the site's admin page, Studio): their account, their contact with a level, and an email
-await SL.authKit.invite(authKitId, {
+await SL.authKit.admin.invite(authKitId, {
   collectionId,
   email: "jo@example.com", firstName: "Jo",
   customFields: { level: "member" },
@@ -73,7 +73,7 @@ The email's link works once for 7 days and opens the sign-in page with `mode=mag
 it with `SL.authKit.verifyMagicLink(clientId, { token })`, as for any magic link. After that the member
 signs in however the site offers (a magic link to their email, "forgot password" to set one, Google
 with the same email). Build the sign-in page with no "Create an account" option when the kit's
-`signUp` is `invite` (it's on the public config, `SL.authKit.publicGet(authKitId)`), and say "Members only.
+`signUp` is `invite` (it's on the public config, `SL.authKit.get(authKitId)`), and say "Members only.
 Ask the club for an invitation."
 
 **Added by the staff first?** When someone signs in with a verified email or phone, their login is
@@ -101,7 +101,7 @@ In a **website**, contact fields are part of its cloud blueprint (`cloud/contact
 | `visible` | yes | **no** | **The level**, an expiry date |
 | `editable` | yes | yes | Preferences and consent the member owns |
 
-A member's own reads and writes (`SL.contact.publicGetMine`, `SL.contact.publicUpdateMine`) and public
+A member's own reads and writes (`contacts.getMine`, `contacts.updateMine`) and public
 forms follow these settings on the server, so a `visible` level can't be changed from the browser.
 
 Outside a website (a plain app), the same settings live in the collection's `contactCustomFields`
@@ -113,7 +113,7 @@ fields up in Studio → Customers.
 ## 3. Showing members their status
 
 ```ts
-const me = await SL.contact.publicGetMine(collectionId) // needs the member's session
+const me = await contacts.getMine({ collectionId }) // needs the member's session
 // me.contact?.customFields?.level → "gold"; only fields the member may see are returned
 ```
 
@@ -151,7 +151,7 @@ export async function memberNews(ctx, event) {
 |---|---|
 | **Open** (sign up = member) | Signed in is enough; no level needed, or a `level` the site never gates on |
 | **Approval** ("sign up and I'll add you") | Anyone signs up; the owner sets `level` in Studio → Customers; until then the site says "We'll confirm your membership" |
-| **Invite only** (no sign-up) | `signUp: 'invite'`; the owner invites people with their level (`SL.authKit.invite`): the Customer Login app's Members card, or an "Invite a member" screen on the site's admin page; the sign-in page has no sign-up |
+| **Invite only** (no sign-up) | `signUp: 'invite'`; the owner invites people with their level (`SL.authKit.admin.invite`): the Customer Login app's Members card, or an "Invite a member" screen on the site's admin page; the sign-in page has no sign-up |
 | **Tiers** (silver, gold) | `level` with an `enum`; each gated function lists the levels it allows |
 | **Paid** | By hand: the owner sets `level` (and `memberUntil`) once paid. Online: a memberships app or connector writes the same fields after payment |
 
@@ -163,7 +163,7 @@ Record joining as an interaction (`ctx.sl.interactions.record`, e.g. `member-joi
 - **Studio → Customers**: everyone who signed up, their level, and when they joined. Filter by level
   and set it on the contact.
 - **Inviting**: the Customer Login app's Members card (Who can join, Invite a member), or the site's own
-  admin screen calling `SL.authKit.invite`; inviting someone again sends a fresh link.
+  admin screen calling `SL.authKit.admin.invite`; inviting someone again sends a fresh link.
 - **Email a level**: a segment on `customFields.level`, sent from Studio (comms.md).
 - **Tags** suit many-valued labels (`committee`, `coach`); a member has one `level`.
 

@@ -16,7 +16,7 @@ straight into your app's admin.
 
 Dashboards that load 20 widgets × 50 calls on every visit are the thing to avoid. So:
 
-1. **One request per dashboard.** Studio calls `adminCards.list({ collectionId })` once and gets every
+1. **One request per dashboard.** Studio calls `adminCards.admin.list({ collectionId })` once and gets every
    card back — never one request per card.
 2. **Served from a cache.** A card's last payload is kept and shown immediately. On a warm dashboard
    **no card function runs at all.**
@@ -138,16 +138,16 @@ sign-up wizard, or an admin arranging it). It's the `studioHome` settings group:
 ```
 
 Cards not in the layout follow by `priority`, so a newly installed app's cards appear on their own;
-an uninstalled app's cards drop out. Save it with `adminCards.setLayout`.
+an uninstalled app's cards drop out. Save it with `adminCards.admin.setLayout`.
 
 ## Reading the dashboard (hosts)
 
 ```ts
 import { adminCards, realtime } from '@proveanything/smartlinks'
 
-const { items: cards, hidden, layout } = await adminCards.list({ collectionId })   // display order
+const { items: cards, hidden, layout } = await adminCards.admin.list({ collectionId })   // display order
 realtime.onChange({ collectionId, where: { type: 'cards' } }, () => reload())  // a card was recomputed
-await adminCards.refresh('unanswered', { collectionId, appId: 'faq' })             // the card's refresh button
+await adminCards.admin.refresh('unanswered', { collectionId, appId: 'faq' })             // the card's refresh button
 ```
 
 Draw them with the SDK's renderer, so every host (Studio, Forge's preview) shows a card the same

@@ -9,6 +9,48 @@
   },
   {
    "rule": "admin-not-extension",
+   "name": "attestations.admin.create",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "attestations.admin.latest",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "attestations.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "attestations.admin.summary",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "attestations.admin.treeLatest",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "attestations.admin.treeSummary",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "contacts.admin.upsert",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-not-extension",
    "name": "memberships.admin.cancel",
    "status": "to-fix",
    "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."
@@ -24,6 +66,48 @@
    "name": "memberships.admin.resume",
    "status": "to-fix",
    "reason": "MySubscription and PlanSubscription are two copies with different plan shapes. To become Subscription and AdminSubscription extends Subscription; needs the server answers aligned first."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "shop.admin.getOrder",
+   "status": "allowed",
+   "reason": "Two views of an order: the buyer's page carries its downloads and what they can ask for (aftercare); the seller's carries the customer, payments and notes. Neither is the other plus fields."
+  },
+  {
+   "rule": "admin-not-extension",
+   "name": "tags.admin.byRef",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). The two answers were designed apart: make the admin one extend the public one."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "ai.agent.admin.run",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "ai.sessions.admin.append",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "ai.sessions.admin.create",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "ai.sessions.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "ai.sessions.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
   },
   {
    "rule": "admin-same-type",
@@ -57,6 +141,18 @@
   },
   {
    "rule": "admin-same-type",
+   "name": "authKit.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "batches.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
    "name": "bookings.admin.freebusy",
    "status": "allowed",
    "reason": "Same answer both ways; public needs publicRead.bookings.freebusy."
@@ -87,6 +183,60 @@
   },
   {
    "rule": "admin-same-type",
+   "name": "containers.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "containers.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "containers.admin.listItems",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.counts",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.getValue",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.listValues",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "facets.admin.namespaces",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
    "name": "forms.admin.get",
    "status": "allowed",
    "reason": "Same answer both ways: the public and admin routes run the same code (research for docs/design/sdk3-answer-types.md)."
@@ -102,6 +252,84 @@
    "name": "functions.admin.call",
    "status": "allowed",
    "reason": "The function decides what it returns for each caller (it is told the caller role)."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "interactions.admin.countsByOutcome",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "interactions.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "interactions.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "knowledge.admin.search",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "lots.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "lots.admin.getByNumber",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "lots.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "lots.admin.listProducts",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "loyalty.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "loyalty.admin.list",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "loyalty.admin.listEarningRules",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "shop.admin.getReceipt",
+   "status": "allowed",
+   "reason": "A receipt is the same document for the seller as for the buyer; the admin route only needs no order key."
+  },
+  {
+   "rule": "admin-same-type",
+   "name": "variants.admin.get",
+   "status": "to-fix",
+   "reason": "Paired when every admin call moved under .admin (alpha.16). Both sides still declare one type: split it, or confirm the server answers the same to both."
   },
   {
    "rule": "alias",
@@ -279,6 +507,12 @@
   },
   {
    "rule": "same-shape",
+   "name": "ContactUpdateRequest",
+   "status": "to-fix",
+   "reason": "The same fields as ContactCreateRequest now that every field of a new contact is optional (the API never required them). Goes with the contact types in the type list work: one ContactInput."
+  },
+  {
+   "rule": "same-shape",
    "name": "DestinationAbout",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -348,6 +582,12 @@
    "name": "ReverseTagLookupParams",
    "status": "to-fix",
    "reason": "Not decided yet."
+  },
+  {
+   "rule": "same-shape",
+   "name": "ScheduleHours",
+   "status": "to-fix",
+   "reason": "The same fields as FreeTimeSlot (utils.freeTimes), which is exported now that signatures' types are. One of the two goes in the type list work."
   },
   {
    "rule": "same-shape",
@@ -741,6 +981,42 @@
   },
   {
    "rule": "unused",
+   "name": "ConversationActionParams",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what an action’s admin screen is opened with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationForApp",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what Messages sends an app’s panel, action and suggester functions about the conversation. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationPanelRequest",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a panel function with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationSuggestRequest",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a reply suggester with. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationSuggestion",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what a reply suggester function returns. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "ConversationTurn",
+   "status": "allowed",
+   "reason": "The conversation extensions contract (docs/conversation-extensions.md): one turn of the thread, in a suggester function’s body. Apps implement it in their server functions; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "DataExtractResult",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -816,6 +1092,12 @@
    "name": "FacetValueDefinition",
    "status": "to-fix",
    "reason": "Not decided yet."
+  },
+  {
+   "rule": "unused",
+   "name": "FunctionCallResult",
+   "status": "allowed",
+   "reason": "The default for functions.call's type argument (`call<T = FunctionCallResult>`): a signature names it, so it is exported."
   },
   {
    "rule": "unused",
@@ -1548,54 +1830,6 @@
    "name": "WebSourceMode",
    "status": "allowed",
    "reason": "The SL.native facade contract: hosts implement it and apps call it; no SDK function takes it."
-  },
-  {
-   "rule": "admin-not-extension",
-   "name": "shop.admin.getOrder",
-   "status": "allowed",
-   "reason": "Two views of an order: the buyer's page carries its downloads and what they can ask for (aftercare); the seller's carries the customer, payments and notes. Neither is the other plus fields."
-  },
-  {
-   "rule": "admin-same-type",
-   "name": "shop.admin.getReceipt",
-   "status": "allowed",
-   "reason": "A receipt is the same document for the seller as for the buyer; the admin route only needs no order key."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationForApp",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what Messages sends an app’s panel, action and suggester functions about the conversation. Apps implement it in their server functions; no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationPanelRequest",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a panel function with. Apps implement it in their server functions; no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationActionParams",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what an action’s admin screen is opened with. Apps implement it in their server functions; no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationTurn",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): one turn of the thread, in a suggester function’s body. Apps implement it in their server functions; no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationSuggestRequest",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): the body Messages calls a reply suggester with. Apps implement it in their server functions; no SDK function takes it."
-  },
-  {
-   "rule": "unused",
-   "name": "ConversationSuggestion",
-   "status": "allowed",
-   "reason": "The conversation extensions contract (docs/conversation-extensions.md): what a reply suggester function returns. Apps implement it in their server functions; no SDK function takes it."
   }
  ]
 }

@@ -25,6 +25,16 @@ export interface OrderItem {
   dueAt?: string | null             // When this line is wanted or expected, if different from the order's
   metadata: Record<string, any>     // Item-specific metadata
   createdAt: string                 // ISO 8601 timestamp
+  /** The Shop price the line was sold at. Null on a line the Shop didn't sell. */
+  priceId?: string | null
+  /** The price of one, in minor units (1299 is 12.99). Null on a line the Shop didn't sell. */
+  unitAmount?: number | null
+  /** The line's total, in minor units. Null on a line the Shop didn't sell. */
+  lineTotal?: number | null
+  /** How a Shop line reaches the buyer: posted, a download, access, a proof. */
+  delivery?: string | null
+  /** How many of the line have been refunded. */
+  quantityRefunded?: number
   order?: OrderSummary              // Optional order summary (when includeOrder=true)
 }
 
@@ -81,6 +91,26 @@ export interface Order {
   items?: OrderItem[]               // Array of items (only when includeItems=true)
   createdAt: string                 // ISO 8601 timestamp
   updatedAt: string                 // ISO 8601 timestamp
+  /** 'shop' for a Shop order; null for one an app or an import recorded. */
+  source?: string | null
+  /** The contact who bought, when known. */
+  contactId?: string | null
+  /** The currency the money fields are in (GBP, EUR…). Null on an order with no money on it. */
+  currency?: string | null
+  /** Before delivery and tax, in minor units (1299 is 12.99). */
+  subtotal?: number | null
+  /** Delivery, in minor units. */
+  shipping?: number | null
+  /** Tax, in minor units. */
+  tax?: number | null
+  /** What the buyer paid or will pay, in minor units. */
+  total?: number | null
+  /** What has been given back so far, in minor units. */
+  refunded?: number
+  /** When it was paid. Null until then, and on an order that isn't paid for through the platform. */
+  paidAt?: string | null
+  /** When an unpaid Shop checkout runs out. */
+  expiresAt?: string | null
 }
 
 /**

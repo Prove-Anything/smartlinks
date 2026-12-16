@@ -39,56 +39,56 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('claim sets: your own and a collection\'s come back as items', async () => {
     const mine = answer({ items: [{ id: '12', name: 'Coins' }], nextCursor: null })
-    assert.deepEqual(await claimSets.list(), mine)
+    assert.deepEqual(await claimSets.admin.list(), mine)
     assert.deepEqual(call(), ['GET', '/admin/claimSet'])
-    assert.deepEqual(await claimSets.list({ collectionId: 'c1' }), mine)
+    assert.deepEqual(await claimSets.admin.list({ collectionId: 'c1' }), mine)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet'])
   })
 
   test('claim sets: assigned tags are items, with the claim set\'s own fields beside them', async () => {
     const set = answer({ items: [{ id: 'a1', collectionId: 'c1' }], nextCursor: null, id: '12', name: 'Coins' })
-    const own = await claimSets.listAssignedTags({ claimSetId: '12' })
+    const own = await claimSets.admin.listAssignedTags({ claimSetId: '12' })
     assert.deepEqual(call(), ['GET', '/admin/claimSet/12/assignedTags'])
     assert.deepEqual(own, set)
     assert.equal(own.name, 'Coins')
-    assert.deepEqual((await claimSets.listAssignedTags({ claimSetId: '12', collectionId: 'c1' })).items, [{ id: 'a1', collectionId: 'c1' }])
+    assert.deepEqual((await claimSets.admin.listAssignedTags({ claimSetId: '12', collectionId: 'c1' })).items, [{ id: 'a1', collectionId: 'c1' }])
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/assignedTags'])
   })
 
   test('claim set ranges: one list for a collection and for a partner; tags page by limit and cursor', async () => {
     const ranges = answer({ items: [{ id: 'r1', name: 'February' }], nextCursor: null })
-    assert.deepEqual(await claimSets.ranges.list({ claimSetId: '12', collectionId: 'c1' }), ranges)
+    assert.deepEqual(await claimSets.ranges.admin.list({ claimSetId: '12', collectionId: 'c1' }), ranges)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges'])
-    assert.deepEqual(await claimSets.ranges.list({ claimSetId: '12', partnerId: 'p1' }), ranges)
+    assert.deepEqual(await claimSets.ranges.admin.list({ claimSetId: '12', partnerId: 'p1' }), ranges)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges'])
 
     const page = answer({ items: [{ code: 'abc', index: 1 }], nextCursor: '201' })
-    assert.deepEqual(await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', limit: 200, keys: true, partnerId: 'p1' }), page)
+    assert.deepEqual(await claimSets.ranges.admin.tags({ claimSetId: '12', rangeId: 'r1', limit: 200, keys: true, partnerId: 'p1' }), page)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges/r1/tags?limit=200&keys=1'])
-    await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', cursor: '201', collectionId: 'c1' })
+    await claimSets.ranges.admin.tags({ claimSetId: '12', rangeId: 'r1', cursor: '201', collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags?cursor=201'])
-    await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', collectionId: 'c1' })
+    await claimSets.ranges.admin.tags({ claimSetId: '12', rangeId: 'r1', collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags'])
     assert.ok(calls.every((c) => !/[?&]from=/.test(c.url)), 'the old `from` paging is never sent')
   })
 
   test('partners: the partners, their claim sets, tag lookups and tag attempts are all items', async () => {
     const partnerPage = answer({ items: [{ id: 'p1', name: 'Partner', role: 'owner' }], nextCursor: null })
-    assert.deepEqual(await partners.list(), partnerPage)
+    assert.deepEqual(await partners.admin.list(), partnerPage)
     assert.deepEqual(call(), ['GET', '/admin/partner'])
 
     const sets = answer({ items: [{ claimSetId: '12', name: 'Coins' }], nextCursor: null })
-    assert.deepEqual(await partners.claimSets('p1'), sets)
+    assert.deepEqual(await partners.admin.claimSets('p1'), sets)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet'])
 
     const hits = answer({ items: [{ claimSetId: '12', tag: { code: 'abc' }, range: null, group: null }], nextCursor: null })
-    assert.deepEqual(await partners.resolveTags({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), hits)
+    assert.deepEqual(await partners.admin.resolveTags({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), hits)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?uid=04A1B2C3D4E5F6'])
-    await partners.resolveTags({ partnerId: 'p1', code: '012abc' })
+    await partners.admin.resolveTags({ partnerId: 'p1', code: '012abc' })
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/lookup?code=012abc'])
 
     const attempts = answer({ items: [{ id: 'e1', error_code: 'WRITE_FAILED' }], nextCursor: null })
-    assert.deepEqual(await partners.tagAttempts({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), attempts)
+    assert.deepEqual(await partners.admin.tagAttempts({ partnerId: 'p1', uid: '04A1B2C3D4E5F6' }), attempts)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/tags/attempts?uid=04A1B2C3D4E5F6'])
   })
 
@@ -112,19 +112,19 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('secrets: a collection\'s and an app\'s own come back as items', async () => {
     const all = answer({ items: [{ ref: 'sec_1', name: 'API key', purpose: 'integration', hint: '…1a2b' }], nextCursor: null })
-    assert.deepEqual(await secrets.list({ collectionId: 'c1', purpose: 'integration' }), all)
+    assert.deepEqual(await secrets.admin.list({ collectionId: 'c1', purpose: 'integration' }), all)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/secrets?purpose=integration'])
-    await secrets.list({ collectionId: 'c1' })
+    await secrets.admin.list({ collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/secrets'])
 
     const own = answer({ items: [{ ref: 'shop-api-key', hint: '••••1234' }], nextCursor: null })
-    assert.deepEqual(await secrets.listOwn({ collectionId: 'c1', appId: 'shop' }), own)
+    assert.deepEqual(await secrets.admin.listOwn({ collectionId: 'c1', appId: 'shop' }), own)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/app/shop/secrets'])
   })
 
   test('AuthKit: the admin list of configs and a person\'s trusted devices are items', async () => {
     const kits = answer({ items: [{ id: 'kit1', name: 'Customer login' }], nextCursor: null })
-    assert.deepEqual(await authKit.list({ collectionId: 'c1' }), kits)
+    assert.deepEqual(await authKit.admin.list({ collectionId: 'c1' }), kits)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/authKit'])
 
     const devices = answer({ items: [{ id: 'd1', label: 'Chrome on Windows' }], nextCursor: null })
@@ -134,25 +134,25 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('knowledge: the public search answers in the same shape as the admin search', async () => {
     const found = answer({ items: [{ title: 'Kettle manual', heading: 'Descaling', score: 0.9 }], nextCursor: null, query: 'descale', mode: 'hybrid' })
-    const open = await knowledge.publicSearch({ collectionId: 'c1', q: 'descale', filters: { productId: 'p1' }, limit: 5 })
+    const open = await knowledge.search({ collectionId: 'c1', q: 'descale', filters: { productId: 'p1' }, limit: 5 })
     assert.deepEqual(call(), ['POST', '/public/collection/c1/knowledge/search'])
     assert.deepEqual(last().body, { q: 'descale', filters: { productId: 'p1' }, limit: 5 })
     assert.deepEqual(open, found)
     assert.equal(open.mode, 'hybrid')
 
-    const staff = await knowledge.search({ collectionId: 'c1', q: 'descale', limit: 5 })
+    const staff = await knowledge.admin.search({ collectionId: 'c1', q: 'descale', limit: 5 })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/knowledge/search'])
     assert.deepEqual(staff, open)
   })
 
   test('AI: skills and the agent\'s tools are items', async () => {
     const skills = answer({ items: [{ name: 'brand.research', description: 'Look a brand up' }], nextCursor: null })
-    assert.deepEqual(await ai.skills.list('c1'), skills)
+    assert.deepEqual(await ai.skills.admin.list('c1'), skills)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/ai/skills'])
 
-    const tools = answer({ items: [{ name: 'knowledge.search', capabilities: ['read'] }], nextCursor: null })
-    assert.deepEqual(await ai.agent.listTools('c1', { allowCapabilities: 'read', only: 'knowledge.search' }), tools)
-    assert.deepEqual(call(), ['GET', '/admin/collection/c1/ai/agent/tools?allowCapabilities=read&only=knowledge.search'])
+    const tools = answer({ items: [{ name: 'knowledge.admin.search', capabilities: ['read'] }], nextCursor: null })
+    assert.deepEqual(await ai.agent.admin.listTools('c1', { allowCapabilities: 'read', only: 'knowledge.admin.search' }), tools)
+    assert.deepEqual(call(), ['GET', '/admin/collection/c1/ai/agent/tools?allowCapabilities=read&only=knowledge.admin.search'])
   })
 
   test('user app data: a person\'s items for an app', async () => {

@@ -42,7 +42,7 @@ test('ctx.sl delegates to an injected impl when provided', async () => {
   assert.deepEqual(seen, { recordType: 'entry' })
 })
 
-test('secrets.get is gated to declared refs and returns fixtures', async () => {
+test('secrets.admin.get is gated to declared refs and returns fixtures', async () => {
   const ctx = createFunctionTestContext({ def: httpDef(['secrets:api-key']), secrets: { 'api-key': 'shh' } })
   assert.equal(await ctx.secrets.get('api-key'), 'shh')
   await assert.rejects(() => ctx.secrets.get('other'), (e: any) => e instanceof CapabilityError)

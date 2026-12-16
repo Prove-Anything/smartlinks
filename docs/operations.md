@@ -50,7 +50,7 @@ one list of the jobs.
 ```ts
 import { operations } from '@proveanything/smartlinks'
 
-const ops = operations.admin({ collectionId, appId: 'production' })
+const ops = operations.admin.admin({ collectionId, appId: 'production' })
 await ops.stock.position({ productId: 'brass-cap', horizonDays: 90 })
 ```
 
@@ -139,7 +139,7 @@ await ctx.sl.stock.adjust({ containerId: bin, productId: 'brass-cap', by: -3, re
 - **A movement for a work order is refused while that work order is frozen.**
 - **A scanner that retries:** pass `{ idempotencyKey }` as the second argument. The same key again
   moves nothing and returns `replayed: true`.
-- Putting a pallet away is not a stock movement: move the container (`containers.update(id, { parentContainerId })`).
+- Putting a pallet away is not a stock movement: move the container (`containers.admin.update(id, { parentContainerId })`).
 - Every movement is recorded with who, when, from, to and why.
 
 ### Several writes at once
@@ -252,11 +252,11 @@ An order has a `direction`: `sales` (someone wants it from us, the default) or `
 from a supplier, `partyId`). A line can be a quantity of a product:
 
 ```ts
-await SL.order.create(collectionId, {
-  direction: 'purchase', partyId: 'tagworks', orderRef: 'PO-2041',
+await orders.admin.create({
+  collectionId, direction: 'purchase', partyId: 'tagworks', orderRef: 'PO-2041',
   items: [{ productId: 'brass-cap', quantity: 5000, dueAt: '2026-12-01' }],
 })
-await SL.order.lineDone(collectionId, orderId, lineId, 2000)   // 2,000 arrived
+await orders.admin.lineDone(lineId, { collectionId, orderId, by: 2000 })   // 2,000 arrived
 ```
 
 Open sales lines are what is wanted; open purchase lines are what is coming. Both feed the position.

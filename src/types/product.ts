@@ -112,7 +112,7 @@ export interface Product extends ProductKey {
   label?: string | null
   status?: 'active' | 'deleted' | null
   sortOrder?: number | null
-  /** Slim image reference — use `id` to fetch the full Asset record */
+  /** The product's main image; null when it has none. A slim reference: `url` is the picture, and `id` fetches the full asset. */
   heroImage?: AssetRef | null
   /** Ordered array of additional image references */
   additionalImages?: AssetRef[]

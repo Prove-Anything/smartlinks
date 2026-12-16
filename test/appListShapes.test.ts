@@ -84,17 +84,17 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
 
   test('attestations page with limit and cursor; the public lists keep audience', async () => {
     answer = { items: [{ id: 'att1' }], nextCursor: 'next-2' }
-    const page = await attestations.list({ collectionId: 'c1', subjectType: 'container', subjectId: 'cask', limit: 50, cursor: 'cur-3' })
+    const page = await attestations.admin.list({ collectionId: 'c1', subjectType: 'container', subjectId: 'cask', limit: 50, cursor: 'cur-3' })
     assert.equal(path(), '/admin/collection/c1/attestations?subjectType=container&subjectId=cask&limit=50&cursor=cur-3')
     assert.deepEqual(page, { items: [{ id: 'att1' }], nextCursor: 'next-2' })
 
     answer = { items: [{ id: 'att1' }], nextCursor: null, audience: 'owner' }
-    const pub = await attestations.publicList({ collectionId: 'c1', subjectType: 'proof', subjectId: 'pr1', moderationStatus: 'pending' })
+    const pub = await attestations.list({ collectionId: 'c1', subjectType: 'proof', subjectId: 'pr1', moderationStatus: 'pending' })
     assert.equal(path(), '/public/collection/c1/attestations?subjectType=proof&subjectId=pr1&moderationStatus=pending')
     assert.equal(pub.audience, 'owner')
     assert.equal(pub.items.length, 1)
 
-    const cont = await attestations.publicContainerList({ collectionId: 'c1', containerId: 'cask', attestationType: 'temperature', limit: 10 })
+    const cont = await attestations.containerList({ collectionId: 'c1', containerId: 'cask', attestationType: 'temperature', limit: 10 })
     assert.equal(path(), '/public/collection/c1/containers/cask/attestations?attestationType=temperature&limit=10')
     assert.equal(cont.nextCursor, null)
   })
@@ -134,7 +134,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(widgets.items[0].appId, 'raffle')
 
     answer = { items: [{ key: 'faq:open' }], nextCursor: null, hidden: [{ key: 'faq:old' }], layout: null }
-    const cards = await adminCards.list({ collectionId: 'c1' })
+    const cards = await adminCards.admin.list({ collectionId: 'c1' })
     assert.equal(path(), '/admin/collection/c1/cards')
     assert.equal(cards.items[0].key, 'faq:open')
     assert.equal(cards.hidden[0].key, 'faq:old')

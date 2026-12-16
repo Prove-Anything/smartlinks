@@ -44,7 +44,7 @@ export class SdkRenamedCallError extends Error {
 }
 
 /**
- * `products.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
+ * `products.admin.query` was the product search until 3.0.0-alpha.13 and is the standard query now. A body with
  * the search's own words is a call that still means the search: say so before anything is sent.
  */
 export function checkNotSearch(fn: string, search: string, params: unknown, words: string[]): void {

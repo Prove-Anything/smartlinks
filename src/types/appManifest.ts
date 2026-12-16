@@ -483,7 +483,7 @@ export interface ContactUpsertDetails {
 
 /** An interaction event recorded from a server function. */
 export interface ServerFunctionInteractionEvent {
-  /** The interaction TYPE id — created first in admin with `interactions.ensureType`, kept in config. */
+  /** The interaction TYPE id — created first in admin with `interactions.admin.ensureType`, kept in config. */
   interactionId: string;
   contactId?: string | null;
   /** e.g. 'entered'. Letters, digits, `. : - _`. Default 'submitted'. */
@@ -1296,7 +1296,7 @@ export interface AppManifest {
   /**
    * What the app needs before it can do its job. Installing the app turns on what can be turned on
    * (signIn: the standard customer sign-in; crm / products: switched back on); the rest shows in the
-   * collection's readiness list (`collections.readiness`). An app that takes money says `payments`:
+   * collection's readiness list (`collections.admin.readiness`). An app that takes money says `payments`:
    * Studio → Payments then lists it. @see AppRequirement
    * @example requires: ["signIn", { need: "crm", optional: true, why: "to keep a customer list" }]
    * @example requires: [{ need: "payments", optional: true, why: "to charge for tickets" }]

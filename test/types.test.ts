@@ -139,6 +139,24 @@ describe('the agent reference (docs/reference)', () => {
     assert.deepEqual(stalePages(buildPages(await surface())), [], 'docs/reference is out of date: run npm run docs:reference')
   })
 
+  test('every function, namespace and group has a description', async () => {
+    const { undescribed } = await index
+    assert.deepEqual(undescribed(await surface()), [], 'Add a one-line comment above each: what it does, and who may call it.')
+  })
+
+  test('every type a function signature names is exported', async () => {
+    const { unexportedTypes } = await index
+    assert.deepEqual(unexportedTypes(await surface()), [], 'Export each from src/index.ts: a caller needs to import it, and the reference needs to show it.')
+  })
+
+  test('docs/query-fields.md names query functions that exist', async () => {
+    const { QUERY_FUNCTIONS } = await script('scripts/query-fields.mjs')
+    const paths = new Set((await surface()).functions.map((f: any) => f.path))
+    assert.deepEqual(Object.values(QUERY_FUNCTIONS).filter((fn: any) => !paths.has(fn)), [])
+    const page = fs.readFileSync(path.resolve(__dirname, '..', 'docs', 'query-fields.md'), 'utf8').replace(/\r\n?/g, '\n')
+    for (const fn of Object.values(QUERY_FUNCTIONS) as string[]) assert.ok(page.includes(`## ${fn}\n`), `${fn} has no section in docs/query-fields.md`)
+  })
+
   test('the index and every page stay under their size limits', async () => {
     const { buildPages, overLimit } = await index
     const over = overLimit(buildPages(await surface())).map((o: any) => `${o.page}: ${o.bytes} bytes, limit ${o.limit}`)

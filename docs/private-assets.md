@@ -139,8 +139,8 @@ await shop.admin.setPrice({
 
 ## Files kept privately
 
-`files.keep(id, { collectionId, private: true })` keeps a temporary file for good without publishing it. It
-stays private and is read through `files.link` or a `{ $asset }` reference.
+`files.admin.keep(id, { collectionId, private: true })` keeps a temporary file for good without publishing it. It
+stays private and is read through `files.admin.link` or a `{ $asset }` reference.
 
 ## In server functions
 

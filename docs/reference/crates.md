@@ -7,16 +7,16 @@ Crate Management API Manage crates (containers for tags/products) within collect
 
 ## Functions
 
-- `crates.list`: List crates for a collection, a page at a time.
+- `crates.admin.list`: List crates for a collection, a page at a time. Soft-deleted crates are left out unless `includeDeleted` is set.
   `list(named: { collectionId: string } & ListCratesRequest): Promise<ListResult<Crate>>`
-  Uses [ListResult](shared-types.md#listresult).
-- `crates.get`: Get a single crate by ID for a collection (admin only).
+  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `crates.admin.get`: Get a single crate by ID for a collection (admin only).
   `get(crateId: string, params: { collectionId: string }): Promise<GetCrateResponse>`
-- `crates.create`: Create a new crate for a collection (admin only).
+- `crates.admin.create`: Create a new crate for a collection (admin only).
   `create(params: { collectionId: string } & CreateCrateRequest): Promise<CreateCrateResponse>`
-- `crates.update`: Update a crate for a collection (admin only).
+- `crates.admin.update`: Update a crate for a collection (admin only).
   `update(crateId: string, params: { collectionId: string } & UpdateCrateRequest): Promise<UpdateCrateResponse>`
-- `crates.remove`: Delete a crate for a collection (admin only).
+- `crates.admin.remove`: Delete a crate for a collection (admin only). This performs a soft delete.
   `remove(crateId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
@@ -27,10 +27,10 @@ Represents a crate containing items.
 
 ```ts
 interface Crate {
-    id: string;
-    items?: CrateItem[];
-    deleted?: boolean;
-    deletedAt?: string | null;
+    id: string; // Crate ID
+    items?: CrateItem[]; // Array of items in the crate
+    deleted?: boolean; // Whether the crate is soft-deleted
+    deletedAt?: string | null; // ISO 8601 timestamp when deleted
 }
 ```
 
@@ -39,15 +39,15 @@ Item within a crate.
 
 ```ts
 interface CrateItem {
-    id: string;
-    codeId: string;
-    batchId?: string;
-    productId?: string;
-    claimId?: string;
-    productName?: string;
-    productGtin?: string;
-    productImage?: string;
-    data?: Record<string, any>;
+    id: string; // Item ID (tag ID)
+    codeId: string; // Code identifier
+    batchId?: string; // Batch identifier
+    productId?: string; // Product identifier
+    claimId?: string; // Claim identifier
+    productName?: string; // Product name
+    productGtin?: string; // Product GTIN
+    productImage?: string; // Product image URL
+    data?: Record<string, any>; // Additional item data
 }
 ```
 
@@ -56,8 +56,8 @@ Request to create a crate.
 
 ```ts
 interface CreateCrateRequest {
-    items?: CrateItem[];
-    [key: string]: any;
+    items?: CrateItem[]; // Initial items for the crate
+    [key: string]: any; // Additional fields
 }
 ```
 
@@ -78,11 +78,11 @@ interface GetCrateResponse extends Crate {
 ```
 
 ### ListCratesRequest
-`crates.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include soft-deleted crates.
+`crates.admin.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include soft-deleted crates.
 
 ```ts
 interface ListCratesRequest extends ListOptions {
-    includeDeleted?: boolean;
+    includeDeleted?: boolean; // Include soft-deleted crates (default: false)
 }
 ```
 
@@ -91,8 +91,8 @@ Request to update a crate.
 
 ```ts
 interface UpdateCrateRequest {
-    items?: CrateItem[];
-    [key: string]: any;
+    items?: CrateItem[]; // Updated items
+    [key: string]: any; // Additional fields
 }
 ```
 

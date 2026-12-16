@@ -6,6 +6,10 @@ import { listQuery } from "../list";
 import type { Deleted } from "../types/common";
 import { pickAdmin } from "../adminIf"
 
+/**
+ * Forms a business defines for people to fill in: read one to show it (public), and create and change them
+ * (admin).
+ */
 export namespace forms {
   /**
    * Get a single form by ID for a collection: what was saved, with `id`, `collectionId`, `createdAt`
@@ -54,45 +58,6 @@ export namespace forms {
   }
 
   /**
-   * Create a new form for a collection (admin only).
-   * @param collectionId – The collection identifier
-   * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
-   *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
-   */
-  export async function create<T = any>(params: { collectionId: string } & T): Promise<Form<T>> {
-    checkArgs("forms.create({ collectionId, … })", arguments, false)
-    const { collectionId, ...data } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
-    return post<Form<T>>(path, data);
-  }
-
-  /**
-   * Update a form for a collection (admin only).
-   * @param collectionId – The collection identifier
-   * @param formId – The form identifier
-   * @param data – The keys to change: each one replaces what is stored under it (a nested object is
-   *   replaced whole). An id that does not exist yet makes a new form with that id.
-   */
-  export async function update<T = any>(formId: string, params: { collectionId: string } & Partial<T>): Promise<Form<T>> {
-    checkArgs("forms.update(formId, { collectionId, … })", arguments, true)
-    const { collectionId, ...data } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-    return put<Form<T>>(path, data);
-  }
-
-  /**
-   * Delete a form for a collection (admin only).
-   * @param collectionId – The collection identifier
-   * @param formId – The form identifier
-   */
-  export async function remove(formId: string, params: { collectionId: string }): Promise<Deleted> {
-    checkArgs("forms.remove(formId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
-    return del<Deleted>(path);
-  }
-
-  /**
    * The same calls through the admin route: the business's own view and actions (Studio, an app's
    * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
    */
@@ -110,7 +75,46 @@ export namespace forms {
     const { collectionId, ...options } = params
       return _list(true, collectionId, options)
     }
-  }
+
+    /**
+     * Create a new form for a collection (admin only).
+     * @param collectionId – The collection identifier
+     * @param data – The form: any object. It is saved as it is (apart from `id`, `collectionId`,
+     *   `createdAt`, `updatedAt`, `deleted` and `deletedAt`, which are the server's)
+     */
+    export async function create<T = any>(params: { collectionId: string } & T): Promise<Form<T>> {
+      checkArgs("forms.admin.create({ collectionId, … })", arguments, false)
+      const { collectionId, ...data } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/form`;
+      return post<Form<T>>(path, data);
+    }
+
+    /**
+     * Update a form for a collection (admin only).
+     * @param collectionId – The collection identifier
+     * @param formId – The form identifier
+     * @param data – The keys to change: each one replaces what is stored under it (a nested object is
+     *   replaced whole). An id that does not exist yet makes a new form with that id.
+     */
+    export async function update<T = any>(formId: string, params: { collectionId: string } & Partial<T>): Promise<Form<T>> {
+      checkArgs("forms.admin.update(formId, { collectionId, … })", arguments, true)
+      const { collectionId, ...data } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
+      return put<Form<T>>(path, data);
+    }
+
+    /**
+     * Delete a form for a collection (admin only).
+     * @param collectionId – The collection identifier
+     * @param formId – The form identifier
+     */
+    export async function remove(formId: string, params: { collectionId: string }): Promise<Deleted> {
+      checkArgs("forms.admin.remove(formId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/form/${encodeURIComponent(formId)}`;
+      return del<Deleted>(path);
+    }
+    }
 
   /**
    * The admin functions or the public ones, by the `isAdmin` the host passed in:

@@ -157,7 +157,7 @@ let cacheServeStaleOnOffline: boolean = true
 // NOTE: `logger` is declared HERE (not lower down) on purpose. The diagnostics below
 // read it, and clearSessionCachesOnPageLoad() runs at MODULE LOAD — so `logger` must be
 // initialized before that point or it hits the temporal-dead-zone. Do not move it down.
-type Logger = {
+export type Logger = {
   debug?: (...args: any[]) => void
   info?: (...args: any[]) => void
   warn?: (...args: any[]) => void
@@ -600,6 +600,11 @@ function normalizeErrorResponse(responseBody: any, statusCode: number): ErrorRes
 import { iframe } from './iframe'
 import { watchDataChanged } from './dataChanged'
 
+/**
+ * Set the SDK up, once, before any call: where the API is (`baseURL`), who is calling (`apiKey` or
+ * `bearerToken`), and, in an app, which app this is (`appId`). Inside Portal or Hub the host has already
+ * done this for the app.
+ */
 export function initializeApi(options: {
   baseURL: string
   apiKey?: string

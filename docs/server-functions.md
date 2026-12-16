@@ -439,14 +439,14 @@ Include your app's functions in an agent run:
 
 ```ts
 // Agentic Responses:
-await SL.ai.chat.responses.create(collectionId, {
+await SL.ai.chat.responses.admin.create(collectionId, {
   model: 'balanced', input: 'What is member 42's balance?',
   server_tools: true,                              // built-in tools
   app_functions: { appId: 'my-loyalty-app' },      // + this app's ai.tool functions
 })
 
 // Or the one-shot agent loop:
-await SL.ai.agent.run(collectionId, {
+await SL.ai.agent.admin.run(collectionId, {
   input: '…', appFunctions: { appId: 'my-loyalty-app' },
 })
 ```
@@ -456,7 +456,7 @@ public agent loop — the caller runs as the signed-in consumer (`'owner'`, send
 anonymous (`'public'`):
 
 ```ts
-await SL.ai.publicClient.agentRun(collectionId, {
+await ai.agent.run(collectionId, {
   input: '…',
   appFunctions: { appId: 'my-app' },   // this app's public agent tools
   server_tools: ['web.search'],         // built-ins are an explicit allowlist on the public surface
@@ -473,7 +473,7 @@ Rather than juggling `server_tools` + `app_functions`, declare everything in one
 tools, one **or several** apps' functions, and (reserved, staged) front-end client tools:
 
 ```ts
-await SL.ai.chat.responses.create(collectionId, {
+await SL.ai.chat.responses.admin.create(collectionId, {
   input: '…',
   toolbelt: {
     builtins: ['web.search', 'document.read'],      // true = all, [names] = subset, omit = none
@@ -483,12 +483,12 @@ await SL.ai.chat.responses.create(collectionId, {
 })
 ```
 
-The same `toolbelt` works on `ai.agent.run` and `ai.publicClient.agentRun` (on the public surface
+The same `toolbelt` works on `ai.agent.admin.run` and `ai.publicClient.agentRun` (on the public surface
 `builtins` is an explicit allowlist — `true` is treated as none). Precedence on a name clash: a
 built-in wins, then earlier `appFunctions` sources win over later ones.
 
 > Directly (no model): every function is also callable deterministically — `SL.functions.call` /
-> `SL.functions.admin.call` (above), the same way the built-in tools are callable via `SL.ai.tools.run`.
+> `SL.functions.admin.call` (above), the same way the built-in tools are callable via `SL.ai.tools.admin.run`.
 
 ---
 
@@ -536,7 +536,7 @@ Prefer the platform primitives above over a dependency; when you do need one, pi
 > **PDFs in a server function:** for a cheap text-layer check use `unpdf` (edge-safe, WASM). For
 > anything heavier — rendering pages, vision extraction, **barcode/QR decode**, or prepress/spot-colour
 > inspection, **OCR of small print** — call the platform tools `pdf.render` / `pdf.extract` /
-> `pdf.decodeBarcodes` / `pdf.inspectGraphics` / `image.ocr` via `ai.tools.run`; those run in the full
+> `pdf.decodeBarcodes` / `pdf.inspectGraphics` / `image.ocr` via `ai.tools.admin.run`; those run in the full
 > platform runtime, not the sandbox.
 
 **The common actions, and how to do each:**
@@ -710,7 +710,7 @@ await ctx.sl.appRecords.aggregate({
 ```
 
 Non-numbers are ignored by `sum`/`avg`/`min`/`max`. The same request works from the browser through
-`app.records.aggregate` (admin) — see [app-objects.md](app-objects.md).
+`app.records.admin.aggregate` (admin) — see [app-objects.md](app-objects.md).
 
 ### `tags.resolve(id)` — is this tap real?
 
@@ -718,7 +718,7 @@ A tap hands your app the virtual-proof id `<claimSetId>-<code>`. `resolve` retur
 `{ id, claimSetId, code }` when that code exists in a claim set of **this** collection, else `null`.
 Key records to the returned canonical `id`, and refuse `null` — otherwise anyone can invent ids.
 
-### `contacts.upsert(details)` / `contacts.forCaller()`
+### `contacts.admin.upsert(details)` / `contacts.forCaller()`
 
 `upsert` finds the contact by `email` or `phone` (one is required) or creates it, and only **fills
 empty fields** — it never overwrites a name or field the contact already has, because a visitor's typed
@@ -735,7 +735,7 @@ someone to marketing is the double opt-in flow (`comms.signup`, see comms.md).
 ### `interactions.record(event)` — "they did X"
 
 Records an event of one of **your app's interaction types**: create the type once in admin with
-`SL.interactions.ensureType({ collectionId, appId, key: 'raffle-entry' })`, keep its id in your app
+`SL.interactions.admin.ensureType({ collectionId, appId, key: 'raffle-entry' })`, keep its id in your app
 config, and pass that id. Unknown ids are refused (`INTERACTION_TYPE_NOT_FOUND`). The event runs the
 type's effects and emits `interaction.submitted`, like any submission.
 
@@ -1012,9 +1012,9 @@ has its own. Your app's **admin screen** saves it; your **functions** read it by
 **2. Save it from your admin screen**, signed in as a collection admin:
 
 ```ts
-await SL.secrets.setValue('shop-api-key', { collectionId, value: apiKeyFromTheForm })   // create or replace
-const { items: secrets } = await SL.secrets.listOwn({ collectionId })       // names + masked hints, e.g. "••••1234"
-await SL.secrets.removeOwn('shop-api-key', { collectionId })
+await SL.secrets.admin.setValue('shop-api-key', { collectionId, value: apiKeyFromTheForm })   // create or replace
+const { items: secrets } = await SL.secrets.admin.listOwn({ collectionId })       // names + masked hints, e.g. "••••1234"
+await SL.secrets.admin.removeOwn('shop-api-key', { collectionId })
 ```
 
 The app comes from the SDK's app context (`initializeApi({ appId })`), or pass `{ appId }` as the
@@ -1033,11 +1033,11 @@ if (!key) { ctx.log('shop not connected yet'); return { skipped: 'not connected'
 another app on the same collection are two different secrets; your functions only ever read yours.
 
 `ctx.secrets.get(name)` looks in this order:
-1. your app's secret on this collection (saved with `SL.secrets.setValue`);
+1. your app's secret on this collection (saved with `SL.secrets.admin.setValue`);
 2. *SmartLinks' own apps only:* a collection-wide secret of that name. Third-party apps never read these;
 3. your app's shared, app-level secret (the same for every collection), if Forge has one for it.
 
-Don't use `SL.secrets.create` for this. It creates a collection secret with a **generated** ref
+Don't use `SL.secrets.admin.create` for this. It creates a collection secret with a **generated** ref
 (`sec_…`) for integration flows, which a function can't name in its manifest.
 
 ---

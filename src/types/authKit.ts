@@ -566,8 +566,8 @@ export interface AuthKitMfaConfig {
 /**
  * A sign-in (AuthKit) config — the ONE shape every setting lives in. The server validates every write
  * (`INVALID_CONFIG`, 400, with `problems: [{ path, message }]`) and fills defaults; GET
- * {@link authKit.schema} lists every field with its default and what reads it, and
- * {@link authKit.settings} shows what sign-in does now. See `docs/auth-kit.md` → "Setting up sign-in".
+ * {@link authKit.admin.schema} lists every field with its default and what reads it, and
+ * {@link authKit.admin.settings} shows what sign-in does now. See `docs/auth-kit.md` → "Setting up sign-in".
  */
 export interface AuthKitConfig {
   id: string
@@ -590,7 +590,7 @@ export interface AuthKitConfig {
   whitelistedGoogleDomains?: string[]
   /** Sign in with Apple: your Services ID / bundle ids. Required for `apple`. */
   appleClientIds?: string[]
-  /** Your own LinkedIn app's client id. Its secret goes through {@link authKit.secretEntryLink}, never here. */
+  /** Your own LinkedIn app's client id. Its secret goes through {@link authKit.admin.secretEntryLink}, never here. */
   linkedInClientId?: string
   whatsappPrefillMessage?: string
   whatsappReply?: { enabled?: boolean; text?: string; cta?: { body?: string; buttonLabel?: string; buttonUrl?: string; mediaUrl?: string } }
@@ -605,7 +605,7 @@ export interface AuthKitConfig {
   allowPasswordReset?: boolean
   /** Second step at sign-in. */
   mfa?: AuthKitMfaConfig
-  /** Where the site sends people after they sign in: your page reads it from {@link authKit.publicGet} in `onAuthSuccess`. */
+  /** Where the site sends people after they sign in: your page reads it from {@link authKit.get} in `onAuthSuccess`. */
   afterSignInUrl?: string
   /** Extra domains emailed links may return to (the collection's own domains are always allowed). */
   allowedRedirectDomains?: string[]
@@ -615,7 +615,7 @@ export interface AuthKitConfig {
   textsLanguage?: string
   /** The same wording per language, e.g. `{ fr: { signInTitle: 'Connexion' } }`; wins over `texts`. */
   textsByLanguage?: Record<string, Partial<Record<AuthKitTextKey, string>>>
-  /** Wording of the account emails, per email. Preview with {@link authKit.previewEmail}. */
+  /** Wording of the account emails, per email. Preview with {@link authKit.admin.previewEmail}. */
   emailTemplates?: Partial<Record<AuthKitEmailKind, AuthKitEmailTemplate>>
   /** The account emails' look. The sender is the collection's email settings (verified domain). */
   emailBranding?: { logoUrl?: string; buttonColor?: string; footerHtml?: string }
@@ -639,12 +639,12 @@ export interface AuthKitConfig {
   /**
    * Which user pool this site's members sign in to. Absent or `shared` = the SmartLinks account (the
    * same account on every site that uses it). `own` = the site's own members (a separate account per
-   * site, its own passwords). Switch with {@link authKit.setIdentity}; never via create/update.
+   * site, its own passwords). Switch with {@link authKit.admin.setIdentity}; never via create/update.
    */
   identity?: AuthKitIdentity
   /**
    * Who may join a site with its own logins. `open` (default): anyone can create an account.
-   * `invite`: only people the site's admins invite ({@link authKit.invite}). Every way of signing up
+   * `invite`: only people the site's admins invite ({@link authKit.admin.invite}). Every way of signing up
    * (password, magic link, phone, Google, Apple, LinkedIn, WhatsApp) then refuses anyone else with
    * `SIGN_UP_CLOSED` (403), and "send me a link / a code" answers as if sent without sending anything,
    * so nobody can find out who is a member. Hide your "Create an account" option when it's `invite`.
@@ -663,7 +663,7 @@ export interface AuthKitConfig {
   microsoftClientId?: string
 }
 
-/** Body of {@link authKit.invite}. */
+/** Body of {@link authKit.admin.invite}. */
 export interface AuthKitInviteRequest {
   email: string
   firstName?: string
@@ -675,7 +675,7 @@ export interface AuthKitInviteRequest {
   redirectUrl?: string
 }
 
-/** Result of {@link authKit.invite}. The sign-in link itself only goes to their inbox. */
+/** Result of {@link authKit.admin.invite}. The sign-in link itself only goes to their inbox. */
 export interface AuthKitInviteResponse {
   ok: true
   userId: string
@@ -694,20 +694,20 @@ export interface AuthKitIdentity {
   createdAt?: string
 }
 
-/** Result of {@link authKit.setIdentity}. */
+/** Result of {@link authKit.admin.setIdentity}. */
 export interface AuthKitSetIdentityResponse {
   identity: AuthKitIdentity
   message: string
 }
 
 /**
- * Writable shape for `authKit.create` / `authKit.update` (admin). Known fields are
+ * Writable shape for `authKit.admin.create` / `authKit.admin.update` (admin). Known fields are
  * typed — importantly `security?: AuthKitSecurityConfig` for the account security
  * policy — while additional admin-console fields are still permitted. `id` and
  * `updatedAt` are server-owned and omitted.
  *
  * ```ts
- * await authKit.update(authKitId, {
+ * await authKit.admin.update(authKitId, {
  *   collectionId,
  *   security: {
  *     passwordPolicy: { minLength: 10, blockCommonPasswords: true },
@@ -720,21 +720,21 @@ export interface AuthKitSetIdentityResponse {
 export type AuthKitConfigInput =
   Partial<Omit<AuthKitConfig, 'id' | 'updatedAt' | 'identity' | 'secrets'>> & Record<string, any>
 
-/** {@link authKit.schema}: every setting, its default, what reads it, in plain words. */
+/** {@link authKit.admin.schema}: every setting, its default, what reads it, in plain words. */
 export interface AuthKitSchema {
   providers: AuthKitProvider[]
   emailKinds: AuthKitEmailKind[]
   emailFields: Array<keyof AuthKitEmailTemplate>
   textKeys: AuthKitTextKey[]
-  /** Secret names (set through {@link authKit.secretEntryLink}). */
+  /** Secret names (set through {@link authKit.admin.secretEntryLink}). */
   secrets: string[]
   /** Fields never written through create/update. */
   serverOwned: string[]
-  /** where: `screens` (the sign-in UI reads it), `server` (the API enforces it), `both`, `host` (your page reads it from {@link authKit.publicGet}). */
+  /** where: `screens` (the sign-in UI reads it), `server` (the API enforces it), `both`, `host` (your page reads it from {@link authKit.get}). */
   fields: Array<{ path: string; group: string; where: 'screens' | 'server' | 'both' | 'host'; default: unknown; description: string }>
 }
 
-/** One thing worth knowing about a sign-in's settings (from {@link authKit.settings}). */
+/** One thing worth knowing about a sign-in's settings (from {@link authKit.admin.settings}). */
 export interface AuthKitCheck {
   /** `problem`: on but will fail; `warning`: works, probably not meant; `info`: worth knowing. */
   level: 'problem' | 'warning' | 'info'
@@ -744,7 +744,7 @@ export interface AuthKitCheck {
   setting?: string
 }
 
-/** {@link authKit.settings}: what sign-in does now. */
+/** {@link authKit.admin.settings}: what sign-in does now. */
 export interface AuthKitSettingsResponse {
   authKitId: string
   ownLogins: 'own' | 'shared'
@@ -756,7 +756,7 @@ export interface AuthKitSettingsResponse {
   checks: AuthKitCheck[]
 }
 
-/** A domain in {@link authKit.redirectDomains}. */
+/** A domain in {@link authKit.admin.redirectDomains}. */
 export interface AuthKitRedirectDomain {
   domain: string
   /** The collection the domain is connected to. */
@@ -765,7 +765,7 @@ export interface AuthKitRedirectDomain {
   title: string
 }
 
-/** {@link authKit.redirectDomains}: where this sign-in may send emailed links (password reset, magic link, verification). */
+/** {@link authKit.admin.redirectDomains}: where this sign-in may send emailed links (password reset, magic link, verification). */
 export interface AuthKitRedirectDomainsResponse {
   /** Connected domains of the collections this sign-in serves: always allowed. */
   automatic: AuthKitRedirectDomain[]
@@ -780,17 +780,17 @@ export interface AuthKitRedirectDomainsResponse {
   canSuggest: boolean
 }
 
-/** Body of {@link authKit.setup}. */
+/** Body of {@link authKit.admin.setup}. */
 export interface AuthKitSetupRequest {
   /** For a new sign-in. */
   name?: string
   /** Give it its own logins (members of this site only). ONE WAY. Needed for `signUp: 'invite'`. */
   ownLogins?: boolean
-  /** A first settings patch, checked like {@link authKit.update}. No secrets. */
+  /** A first settings patch, checked like {@link authKit.admin.update}. No secrets. */
   settings?: AuthKitConfigInput
 }
 
-/** Result of {@link authKit.setup}. */
+/** Result of {@link authKit.admin.setup}. */
 export interface AuthKitSetupResponse {
   authKit: AuthKitConfig
   created: boolean
@@ -799,14 +799,14 @@ export interface AuthKitSetupResponse {
   changed: string[]
 }
 
-/** Result of {@link authKit.previewEmail}. */
+/** Result of {@link authKit.admin.previewEmail}. */
 export interface AuthKitEmailPreview {
   kind: AuthKitEmailKind
   subject: string
   html: string
 }
 
-/** Result of {@link authKit.secretEntryLink}. */
+/** Result of {@link authKit.admin.secretEntryLink}. */
 export interface AuthKitSecretLink {
   /** A SmartLinks page where the person types the secret. Works once. */
   url: string

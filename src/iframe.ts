@@ -23,6 +23,10 @@ export type {
   UploadEndMessage,
 } from './types/iframeResponder';
 
+/**
+ * For an app running inside a frame: tell the host its height, ask it to navigate or sign the person in, and
+ * send it messages.
+ */
 export namespace iframe {
 interface IframeResizeOptions {
   /** Minimum ms between height postMessages (default 100). */

@@ -147,7 +147,7 @@ export interface GetTagResponse extends Tag {}
 
 // ─── List / filter ────────────────────────────────────────────────────────────
 
-/** `tags.list` options: the filters, plus `limit` and `cursor`. */
+/** `tags.admin.list` options: the filters, plus `limit` and `cursor`. */
 export interface ListTagsRequest extends ListOptions {
   productId?: string
   variantId?: string

@@ -19,12 +19,13 @@ import type { Deleted } from "../types/common"
  *
  * @see {@link attestations} for the replacement API
  */
+/** The older per-proof attestation records. New work uses `attestations`. */
 export namespace attestation {
   /**
    * List the attestations for a proof: `{ items, nextCursor, count }`, 50 at a time unless you give a
    * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
    * was the last one.
-   * @deprecated Use `attestations.list()` with `subjectType='proof'` instead.
+   * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` instead.
    *
    * @example
    * ```typescript
@@ -44,7 +45,7 @@ export namespace attestation {
 
   /**
    * Get a single attestation by ID.
-   * @deprecated Use `attestations.list()` with `subjectType='proof'` and filter by ID instead.
+   * @deprecated Use `attestations.admin.list()` with `subjectType='proof'` and filter by ID instead.
    */
   export async function get(
     collectionId: string,
@@ -58,7 +59,7 @@ export namespace attestation {
 
   /**
    * Create a new attestation for a proof.
-   * @deprecated Use `attestations.create()` with `subjectType='proof'` instead.
+   * @deprecated Use `attestations.admin.create()` with `subjectType='proof'` instead.
    */
   export async function create(
     collectionId: string,
@@ -73,7 +74,7 @@ export namespace attestation {
   /**
    * Update an attestation.
    * @deprecated The new attestation system is append-only. Append a corrective record
-   * via `attestations.create()` with a note in `metadata` instead.
+   * via `attestations.admin.create()` with a note in `metadata` instead.
    */
   export async function update(
     collectionId: string,
@@ -89,7 +90,7 @@ export namespace attestation {
   /**
    * Delete an attestation.
    * @deprecated The new attestation system is append-only; deletions are not supported.
-   * Use `attestations.create()` to append a corrective/superseding record instead.
+   * Use `attestations.admin.create()` to append a corrective/superseding record instead.
    */
   export async function remove(
     collectionId: string,

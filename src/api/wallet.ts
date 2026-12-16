@@ -58,92 +58,98 @@ export namespace walletPasses {
     return request(`${pub(collectionId)}/mine${listQuery(options)}`)
   }
 
-  /** Which wallets are switched on (admin). */
-  export async function status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }> {
-    checkArgs("walletPasses.status({ collectionId })", arguments, false)
-    const { collectionId } = params
-    return request(`${adm(collectionId)}/status`)
-  }
-
   /**
-   * Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
-   * Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless
-   * `includeVoided` is true.
-   *
-   * @example
-   * ```typescript
-   * let page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50 })
-   * page.items // WalletPass[]
-   * while (page.nextCursor) page = await walletPasses.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
-   * ```
+   * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
+   * screens, server functions). They fail for anyone else.
    */
-  export async function list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>> {
-    checkArgs("walletPasses.list({ collectionId, … })", arguments, false)
-    const { collectionId, ...query } = params
-    return request(`${adm(collectionId)}/passes${listQuery(query)}`)
-  }
+  export namespace admin {
+    /** Which wallets are switched on (admin). */
+    export async function status(params: { collectionId: string }): Promise<{ ok: true; google: boolean; apple: boolean }> {
+      checkArgs("walletPasses.admin.status({ collectionId })", arguments, false)
+      const { collectionId } = params
+      return request(`${adm(collectionId)}/status`)
+    }
 
-  /** One pass, with its links (admin). */
-  export async function get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }> {
-    checkArgs("walletPasses.get(passId, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return request(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`)
-  }
+    /**
+     * Passes for one thing (`refType` + `refId`) or one person (`contactId`) (admin), a page at a time.
+     * Page with `limit` (50 unless you say) and `cursor`. Voided passes are left out unless
+     * `includeVoided` is true.
+     *
+     * @example
+     * ```typescript
+     * let page = await walletPasses.admin.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50 })
+     * page.items // WalletPass[]
+     * while (page.nextCursor) page = await walletPasses.admin.list({ collectionId: 'coll_123', refType: 'event', refId: eventId, limit: 50, cursor: page.nextCursor })
+     * ```
+     */
+    export async function list(params: { collectionId: string } & (ListOptions & { refType?: string; refId?: string; contactId?: string; includeVoided?: boolean })): Promise<ListResult<WalletPass>> {
+      checkArgs("walletPasses.admin.list({ collectionId, … })", arguments, false)
+      const { collectionId, ...query } = params
+      return request(`${adm(collectionId)}/passes${listQuery(query)}`)
+    }
 
-  /**
-   * The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
-   *
-   * @example
-   * ```typescript
-   * const { pass, valid } = await walletPasses.byCode(scannedValue, { collectionId: 'coll_123' })
-   * ```
-   */
-  export async function byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }> {
-    checkArgs("walletPasses.byCode(code, { collectionId })", arguments, true)
-    const { collectionId } = params
-    return request(`${adm(collectionId)}/code/${encodeURIComponent(code)}`)
-  }
+    /** One pass, with its links (admin). */
+    export async function get(passId: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass }> {
+      checkArgs("walletPasses.admin.get(passId, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return request(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`)
+    }
 
-  /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
-  export async function issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }> {
-    checkArgs("walletPasses.issue({ collectionId, … })", arguments, false)
-    const { collectionId, ...input } = params
-    return post(`${adm(collectionId)}/passes`, input)
-  }
+    /**
+     * The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass.
+     *
+     * @example
+     * ```typescript
+     * const { pass, valid } = await walletPasses.admin.byCode(scannedValue, { collectionId: 'coll_123' })
+     * ```
+     */
+    export async function byCode(code: string, params: { collectionId: string }): Promise<{ ok: true; pass: WalletPass; valid: boolean }> {
+      checkArgs("walletPasses.admin.byCode(code, { collectionId })", arguments, true)
+      const { collectionId } = params
+      return request(`${adm(collectionId)}/code/${encodeURIComponent(code)}`)
+    }
 
-  /** Change what a pass shows; both wallets follow (admin). */
-  export async function update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }> {
-    checkArgs("walletPasses.update(passId, { collectionId, … })", arguments, true)
-    const { collectionId, ...fields } = params
-    return patch(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`, fields)
-  }
+    /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
+    export async function issue(params: { collectionId: string } & IssueWalletPassRequest): Promise<{ ok: true; pass: WalletPass }> {
+      checkArgs("walletPasses.admin.issue({ collectionId, … })", arguments, false)
+      const { collectionId, ...input } = params
+      return post(`${adm(collectionId)}/passes`, input)
+    }
 
-  /** The pass no longer counts: shown as void on the phone (admin). */
-  export async function voidPass(passId: string, params: { collectionId: string; reason?: string }): Promise<{ ok: true; pass: WalletPass }> {
-    checkArgs("walletPasses.voidPass(passId, { collectionId, reason })", arguments, true)
-    const { collectionId, reason } = params
-    return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/void`, { reason })
-  }
+    /** Change what a pass shows; both wallets follow (admin). */
+    export async function update(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>): Promise<{ ok: true; pass: WalletPass }> {
+      checkArgs("walletPasses.admin.update(passId, { collectionId, … })", arguments, true)
+      const { collectionId, ...fields } = params
+      return patch(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}`, fields)
+    }
 
-  /**
-   * The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event
-   * (admin).
-   *
-   * @example
-   * ```typescript
-   * await walletPasses.messageAll({ collectionId: 'coll_123', ref: { type: 'event', id: eventId }, header: 'Doors open', body: 'Doors open at 7pm' })
-   * ```
-   */
-  export async function messageAll(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }> {
-    checkArgs("walletPasses.messageAll({ collectionId, ref, … })", arguments, false)
-    const { collectionId, ref, ...msg } = params
-    return post(`${adm(collectionId)}/message`, { ref, ...msg })
-  }
+    /** The pass no longer counts: shown as void on the phone (admin). */
+    export async function voidPass(passId: string, params: { collectionId: string; reason?: string }): Promise<{ ok: true; pass: WalletPass }> {
+      checkArgs("walletPasses.admin.voidPass(passId, { collectionId, reason })", arguments, true)
+      const { collectionId, reason } = params
+      return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/void`, { reason })
+    }
 
-  /** A lock-screen message on the pass (admin). */
-  export async function message(passId: string, params: { collectionId: string } & { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }> {
-    checkArgs("walletPasses.message(passId, { collectionId, … })", arguments, true)
-    const { collectionId, ...msg } = params
-    return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/message`, msg)
+    /**
+     * The same lock-screen message on every active pass for one thing, e.g. everyone holding a ticket for an event
+     * (admin).
+     *
+     * @example
+     * ```typescript
+     * await walletPasses.admin.messageAll({ collectionId: 'coll_123', ref: { type: 'event', id: eventId }, header: 'Doors open', body: 'Doors open at 7pm' })
+     * ```
+     */
+    export async function messageAll(params: { collectionId: string; ref: WalletPassRef } & { header?: string; body: string }): Promise<{ ok: true; passes: number; sent: number }> {
+      checkArgs("walletPasses.admin.messageAll({ collectionId, ref, … })", arguments, false)
+      const { collectionId, ref, ...msg } = params
+      return post(`${adm(collectionId)}/message`, { ref, ...msg })
+    }
+
+    /** A lock-screen message on the pass (admin). */
+    export async function message(passId: string, params: { collectionId: string } & { header?: string; body: string }): Promise<{ ok: true; sent: boolean; pass: WalletPass }> {
+      checkArgs("walletPasses.admin.message(passId, { collectionId, … })", arguments, true)
+      const { collectionId, ...msg } = params
+      return post(`${adm(collectionId)}/passes/${encodeURIComponent(passId)}/message`, msg)
+    }
   }
 }

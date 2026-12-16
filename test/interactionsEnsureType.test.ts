@@ -6,7 +6,7 @@ import { interactions } from '../src/api/interactions'
 // ensureType finds an app's interaction type by its readable key (data.interactionType) or creates
 // it — and never sends an `id`: the server mints it, and that minted id is what events must use.
 
-describe('interactions.ensureType', () => {
+describe('interactions.admin.ensureType', () => {
   const realFetch = globalThis.fetch
   let calls: { method: string; url: string; body: any }[]
   let existing: any[]
@@ -33,14 +33,14 @@ describe('interactions.ensureType', () => {
       { id: 'aaaa', appId: 'my-app', data: { interactionType: 'signup' } },
       { id: 'bbbb', appId: 'my-app', data: { interactionType: 'vote' } },
     ]
-    const t = await interactions.ensureType({ collectionId: 'c1', appId: 'my-app', key: 'vote' })
+    const t = await interactions.admin.ensureType({ collectionId: 'c1', appId: 'my-app', key: 'vote' })
     assert.equal(t.id, 'bbbb')
     assert.equal(calls.filter((c) => c.method === 'POST').length, 0)
     assert.match(calls[0].url, /\/admin\/collection\/c1\/interactions\/\?.*appId=my-app/)
   })
 
   test('creates it otherwise — key goes in data.interactionType, and no id is sent', async () => {
-    const t = await interactions.ensureType({
+    const t = await interactions.admin.ensureType({
       collectionId: 'c1',
       appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true }, display: { title: 'Vote' },
     })
@@ -52,6 +52,6 @@ describe('interactions.ensureType', () => {
   })
 
   test('appId and key are required', async () => {
-    await assert.rejects(interactions.ensureType({ collectionId: 'c1', appId: '', key: 'vote' }), /appId and key are required/)
+    await assert.rejects(interactions.admin.ensureType({ collectionId: 'c1', appId: '', key: 'vote' }), /appId and key are required/)
   })
 })

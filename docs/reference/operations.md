@@ -7,9 +7,9 @@ Operations: work orders, stock, bills of materials and made-from, for admin scre
 
 ## Functions
 
-- `operations.admin`: The operations objects for one collection (admin).
+- `operations.admin.admin`: The operations objects for one collection (admin).
   `admin(params: { collectionId: string } & { appId?: string }): OperationsAdmin`
-- `operations.describe`: What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`.
+- `operations.admin.describe`: What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...], madeFrom: [...] }`.
   `describe(params: { collectionId: string }): Promise<{ groups: Record<string, string[]> }>`
 
 ## Types
@@ -24,7 +24,9 @@ interface Bom {
     variantId: string | null;
     version: number;
     validFrom: string;
+    /** null = still in force. */
     validTo: string | null;
+    /** How many the recipe makes (1 by default; 100 for a batch recipe). */
     yields: number;
     note: string | null;
     lines: Array<{
@@ -48,8 +50,10 @@ interface BomExplosion {
     productId: string;
     variantId: string | null;
     quantity: number;
+    /** false = it has no recipe: it is its own material. */
     hasBom: boolean;
     tree: BomTreeNode[];
+    /** The leaves, summed: things with no recipe of their own. */
     materials: Array<{
         productId: string;
         variantId: string | null;
@@ -89,6 +93,7 @@ interface BomTreeNode {
 
 ```ts
 interface BomsApi {
+    /** The recipe in force now, or at a date. */
     current(params: {
         productId: string;
         variantId?: string;
@@ -108,6 +113,7 @@ interface BomsApi {
         yields: number;
         optional: boolean;
     }>>;
+    /** Everything needed to make a quantity, all the way down. */
     explode(params: {
         productId: string;
         variantId?: string;
@@ -115,6 +121,7 @@ interface BomsApi {
         at?: string;
         includeOptional?: boolean;
     }): Promise<BomExplosion>;
+    /** A new version, in force from `validFrom` (now by default). */
     set(input: {
         productId: string;
         variantId?: string;
@@ -124,6 +131,7 @@ interface BomsApi {
         validFrom?: string;
         data?: Record<string, any>;
     }): Promise<Bom>;
+    /** The product stops having a recipe from now. */
     end(params: {
         productId: string;
         variantId?: string;
@@ -148,6 +156,7 @@ interface CreateWorkOrderInput {
     parentId?: string;
     outputBatchId?: string;
     data?: Record<string, any>;
+    /** In order. */
     stages?: WorkOrderStageInput[];
 }
 ```
@@ -156,13 +165,16 @@ interface CreateWorkOrderInput {
 
 ```ts
 interface MadeFromApi {
+    /** What this was made from: in force now, at a date, or all of them. */
     of(subject: MadeFromSubject, opts?: {
         at?: string;
         includeEnded?: boolean;
     }): Promise<MadeFromEntry[]>;
+    /** Everything that used this batch or item. */
     usedIn(source: MadeFromSource, opts?: {
         includeEnded?: boolean;
     }): Promise<MadeFromEntry[]>;
+    /** The whole trace back, level by level. */
     trace(subject: MadeFromSubject, opts?: {
         depth?: number;
     }): Promise<{
@@ -180,6 +192,7 @@ interface MadeFromApi {
         workOrderId?: string;
         at?: string;
     }): Promise<MadeFromEntry[]>;
+    /** The part was taken out. */
     end(id: string, opts: {
         reason: string;
     }): Promise<MadeFromEntry>;
@@ -199,6 +212,7 @@ interface MadeFromEntry {
     workOrderId: string | null;
     at: string;
     by: string | null;
+    /** Set when the part was taken out. */
     endedAt: string | null;
     data: Record<string, any>;
 }
@@ -247,7 +261,7 @@ interface OperationStep {
 ```
 
 ### OperationsAdmin
-What `operations.admin({ collectionId })` gives an admin screen.
+What `operations.admin.admin({ collectionId })` gives an admin screen.
 
 ```ts
 interface OperationsAdmin {
@@ -263,6 +277,7 @@ interface OperationsAdmin {
 
 ```ts
 interface OperationsApi {
+    /** Several writes, all or nothing (at most 50; reads don't belong). */
     transaction(steps: OperationStep[]): Promise<{
         results: any[];
     }>;
@@ -288,6 +303,7 @@ interface StockApi {
         limit: number;
         offset: number;
     }>;
+    /** A sum, worked out now. */
     totals(params: {
         productId: string;
         variantId?: string;
@@ -305,6 +321,7 @@ interface StockApi {
         horizonDays?: number;
         includeWhere?: boolean;
     }): Promise<StockPosition>;
+    /** Everything that will run short within the horizon, soonest first. */
     short(params?: {
         horizonDays?: number;
         limit?: number;
@@ -321,42 +338,51 @@ interface StockApi {
         checked: number;
         asOf: string;
     }>;
+    /** Stock arrives. */
     receive(input: StockItem & StockMovementExtras & {
         containerId: string;
         state?: 'available' | 'held' | 'quarantine';
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Stock is made (usually with the `workOrderId` that made it). */
     produce(input: StockItem & StockMovementExtras & {
         containerId: string;
         state?: 'available' | 'held' | 'quarantine';
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Stock is used up: out of what was allocated to `allocatedTo`, else out of what is available. */
     consume(input: StockItem & StockMovementExtras & {
         containerId: string;
         allocatedTo?: StockTarget;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Between containers. */
     move(input: StockItem & StockMovementExtras & {
         from: string;
         to: string;
         state?: StockState;
         allocatedTo?: StockTarget;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Set available stock aside for something. */
     allocate(input: StockItem & StockMovementExtras & {
         containerId: string;
         to: StockTarget;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Give allocated stock back. */
     release(input: StockItem & StockMovementExtras & {
         containerId: string;
         from: StockTarget;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Take available stock out of use. */
     hold(input: StockItem & StockMovementExtras & {
         containerId: string;
         state?: 'held' | 'quarantine';
         reason: string;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Put held stock back in use. */
     unhold(input: StockItem & StockMovementExtras & {
         containerId: string;
         state?: 'held' | 'quarantine';
         reason: string;
     }, opts?: StockMovementOptions): Promise<StockMovement>;
+    /** Correct a line after a count: `by` is + or −. */
     adjust(input: Omit<StockItem, 'quantity'> & StockMovementExtras & {
         containerId: string;
         by: number;
@@ -406,10 +432,13 @@ interface StockMovement {
     productId: string;
     quantity: number;
     unit: string;
+    /** The line it came off, as it is now (`emptied: true` when it reached zero and was removed). */
     from?: (StockLine & {
         emptied?: boolean;
     }) | null;
+    /** The line it went onto, as it is now. */
     to?: StockLine | null;
+    /** True when this key was already used: nothing moved this time. */
     replayed: boolean;
 }
 ```
@@ -456,6 +485,7 @@ interface StockPosition {
         state: StockState;
         allocatedTo: StockTarget | null;
     }>;
+    /** Open purchase order lines. */
     onOrder: {
         total: number;
         lines: Array<{
@@ -466,6 +496,7 @@ interface StockPosition {
             dueAt: string | null;
         }>;
     };
+    /** Open work orders that make this product, and how many each still has to finish. */
     beingMade: {
         total: number;
         lines: Array<{
@@ -477,6 +508,7 @@ interface StockPosition {
             dueAt: string | null;
         }>;
     };
+    /** Wanted itself by customers, and as a component by work orders and by orders not yet in production. */
     needed: {
         total: number;
         lines: Array<{
@@ -490,15 +522,18 @@ interface StockPosition {
             why: 'ordered' | 'work order' | 'order, not yet in production';
         }>;
     };
+    /** Available now, then the balance after each day on which something arrives or is needed. */
     projected: Array<{
         date: string;
         balance: number;
     }>;
+    /** The worst it gets within the horizon, and the first day it goes below zero. */
     shortfall: {
         quantity: number;
         firstShortOn: string;
     } | null;
     horizonDays: number;
+    /** Lines with no date: counted in the totals, but they can't be placed in the projection. */
     undatedLines?: number;
     asOf: string;
     sources: {
@@ -549,7 +584,9 @@ interface StockWhereLine extends StockLine {
         type: string;
         fixed: boolean;
     } | null;
+    /** Names from the outermost container in: `['Warehouse A', 'Rack 3', 'Bin 12']`. */
     path: string[];
+    /** The first fixed container on that path: the place it sits in. */
     place: {
         id: string;
         name: string | null;
@@ -574,7 +611,9 @@ The shared skeleton of a "job": what is being made, how many, by when, and where
 interface WorkOrder {
     id: string;
     collectionId: string;
+    /** The app that owns its rules. */
     appId: string;
+    /** The number people use. */
     ref: string;
     kind: string | null;
     productId: string | null;
@@ -585,13 +624,19 @@ interface WorkOrder {
     priority: number;
     status: WorkOrderStatus;
     statusReason: string | null;
+    /** The order, and the line, it fulfils. */
     orderId: string | null;
     orderItemId: string | null;
+    /** The work order it was split from. */
     parentId: string | null;
+    /** The batch it makes. */
     outputBatchId: string | null;
     stages: WorkOrderStage[];
+    /** The stage in hand: the active one, else the next pending one, else null. */
     currentStage: string | null;
+    /** Past its due date and not finished or cancelled. */
     late: boolean;
+    /** Whatever else the app keeps on it. */
     data: Record<string, any>;
     createdBy: string | null;
     createdAt: string;
@@ -610,9 +655,11 @@ interface WorkOrderListParams {
     orderId?: string;
     parentId?: string;
     kind?: string;
+    /** Past due and still open, on hold or blocked. */
     late?: boolean;
     dueFrom?: string;
     dueTo?: string;
+    /** Text in the ref. */
     q?: string;
     sort?: 'due' | 'priority' | 'created' | 'ref';
     limit?: number;
@@ -624,6 +671,7 @@ interface WorkOrderListParams {
 
 ```ts
 interface WorkOrderStage {
+    /** The app's name for the stage: `'filling'`. */
     key: string;
     position: number;
     status: WorkOrderStageStatus;
@@ -665,6 +713,7 @@ type WorkOrderStatus = 'open' | 'on-hold' | 'blocked' | 'done' | 'cancelled';
 
 ```ts
 interface WorkOrdersApi {
+    /** By id or by ref. */
     get(idOrRef: string): Promise<WorkOrder | null>;
     list(params?: WorkOrderListParams): Promise<{
         items: WorkOrder[];
@@ -672,10 +721,13 @@ interface WorkOrdersApi {
         limit: number;
         offset: number;
     }>;
+    /** @throws `REF_TAKEN` (409) */
     create(input: CreateWorkOrderInput): Promise<WorkOrder>;
+    /** @throws `REASON_REQUIRED` when the quantity changes without a reason */
     update(idOrRef: string, patch: UpdateWorkOrderInput, opts?: {
         reason?: string;
     }): Promise<WorkOrder>;
+    /** Hold it, block it, finish it, cancel it, or open it again. */
     setStatus(idOrRef: string, status: WorkOrderStatus, opts?: {
         reason?: string;
     }): Promise<WorkOrder>;
@@ -684,6 +736,7 @@ interface WorkOrdersApi {
         deleted: true;
     }>;
     startStage(idOrRef: string, stage: string): Promise<WorkOrder>;
+    /** Add to (or, with a reason, take from) what a stage has done and scrapped. */
     progress(idOrRef: string, stage: string, by: {
         done?: number;
         scrapped?: number;
@@ -697,15 +750,18 @@ interface WorkOrdersApi {
     skipStage(idOrRef: string, stage: string, opts: {
         reason: string;
     }): Promise<WorkOrder>;
+    /** Take a stage back, with a reason: a `done` stage becomes `active` again (its figures and start are kept, its finish is cleared) and a `skipped` one becomes `pen */
     reopenStage(idOrRef: string, stage: string, opts: {
         reason: string;
         to?: 'active' | 'pending';
     }): Promise<WorkOrder>;
+    /** Allowed while on hold (you can reschedule something that's waiting). */
     planStage(idOrRef: string, stage: string, plan: {
         plannedStart?: string | null;
         plannedEnd?: string | null;
         data?: Record<string, any>;
     }): Promise<WorkOrder>;
+    /** Replace the list. */
     setStages(idOrRef: string, stages: WorkOrderStageInput[]): Promise<WorkOrder>;
 }
 ```

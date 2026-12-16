@@ -62,7 +62,7 @@ export interface ShortLink {
 
 export interface ShortLinkCreateInput {
   target: ShortLinkTarget
-  /** Which short domain (see `shortLinks.domains`). Default: the platform's default, prv.bz. */
+  /** Which short domain (see `shortLinks.admin.domains`). Default: the platform's default, prv.bz. */
   host?: string
   /** A code of your own: 3–64 letters, numbers, - and _. Left out: 7 random characters. */
   code?: string

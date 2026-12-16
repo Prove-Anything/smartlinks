@@ -276,7 +276,7 @@ await app.cases.admin.update(claim.id, {
 }); // admin
 
 // Admin appends to history
-await app.cases.appendHistory(claim.id, {
+await app.cases.admin.appendHistory(claim.id, {
   collectionId,
   appId,
   entry: {
@@ -289,7 +289,7 @@ await app.cases.appendHistory(claim.id, {
 });
 
 // Get case summary stats (admin)
-const summary = await app.cases.summary({
+const summary = await app.cases.admin.summary({
   collectionId,
   appId,
   period: { from: '2026-01-01', to: '2026-02-28' }
@@ -668,7 +668,7 @@ Specificity for rule records: `Σ (50 + clause.anyOf.length)` across all clauses
 Use `records.previewRule()` to see which products a rule would match before creating it:
 
 ```typescript
-const { matchingProducts, total } = await app.records.previewRule({
+const { matchingProducts, total } = await app.records.admin.previewRule({
   collectionId,
   appId,
   facetRule: {
@@ -724,7 +724,7 @@ const { items: ruleRecords } = await app.records.admin.resolveAll({
 Create-or-update a record by `ref` in a single call:
 
 ```typescript
-const { created } = await app.records.upsert({
+const { created } = await app.records.admin.upsert({
   collectionId,
   appId,
   ref: 'product:prod_abc',
@@ -741,7 +741,7 @@ Upsert or delete large sets of records efficiently:
 
 ```typescript
 // Bulk upsert up to 500 records in one transaction
-const result = await app.records.bulkUpsert({
+const result = await app.records.admin.bulkUpsert({
   collectionId,
   appId,
   records: [
@@ -752,7 +752,7 @@ const result = await app.records.bulkUpsert({
 // result: { saved: 2, failed: 0, results: [...] }
 
 // Bulk delete by explicit refs
-await app.records.bulkDelete({
+await app.records.admin.bulkDelete({
   collectionId,
   appId,
   refs: ['product:prod_abc', 'product:prod_xyz'],
@@ -760,7 +760,7 @@ await app.records.bulkDelete({
 });
 
 // Bulk delete by anchor (all records under a product)
-await app.records.bulkDelete({
+await app.records.admin.bulkDelete({
   collectionId,
   appId,
   scope: { productId: 'prod_abc' },
@@ -773,7 +773,7 @@ await app.records.bulkDelete({
 
 ```typescript
 // Single-record restore
-const restored = await app.records.restore(recordId, { collectionId, appId });
+const restored = await app.records.admin.restore(recordId, { collectionId, appId });
 
 // List including deleted records (admin only)
 const all = await app.records.admin.list({
@@ -851,7 +851,7 @@ page.nextCursor   // pass it back as `cursor` for the next page; null on the las
 
 ```typescript
 // Idiomatic ETL upsert: ref is derived from the external key, customId carries it too
-await app.records.upsert({
+await app.records.admin.upsert({
   collectionId,
   appId,
   ref: `cms:${slug}`,          // stable find-or-create key
@@ -871,7 +871,7 @@ Records also total the numbers in their `data`, grouped by top-level data keys, 
 numeric ranges. Stock per location, forecast per SKU:
 
 ```typescript
-const stock = await app.records.aggregate({
+const stock = await app.records.admin.aggregate({
   collectionId,
   appId,
   groupBy: ['data.location'],                       // up to 5: columns or 'data.<key>'
@@ -895,7 +895,7 @@ counts), use a server function: `ctx.sl.appRecords.adjust` and `ctx.sl.transacti
 `aggregate()` returns counts grouped by `record_type` in a single round-trip — no separate endpoint needed:
 
 ```typescript
-const stats = await app.records.aggregate({
+const stats = await app.records.admin.aggregate({
   collectionId,
   appId,
   groupBy: ['record_type'],
@@ -911,7 +911,7 @@ You can also combine with other filters:
 
 ```typescript
 // Counts per type for a specific product
-await app.records.aggregate({
+await app.records.admin.aggregate({
   collectionId,
   appId,
   groupBy: ['record_type'],
@@ -1310,15 +1310,15 @@ Anonymous token updates may only modify the **`data` zone**. The following are i
 
 ## Aggregations and Analytics
 
-For most questions, use the **standard query** ([standard-query.md](standard-query.md)): `app.records.query`,
-`app.cases.query` and `app.threads.query` take one body that filters, sorts, counts, groups and totals,
+For most questions, use the **standard query** ([standard-query.md](standard-query.md)): `app.records.admin.query`,
+`app.cases.admin.query` and `app.threads.admin.query` take one body that filters, sorts, counts, groups and totals,
 reaches into `data` by path, and follows a row to its `contact` and `product`. Admin only.
 
 ```typescript
 // Open cases by kind
-await app.cases.query({ collectionId, appId, where: { status: 'open' }, groupBy: ['category'], aggregates: { cases: { count: true } } })
+await app.cases.admin.query({ collectionId, appId, where: { status: 'open' }, groupBy: ['category'], aggregates: { cases: { count: true } } })
 // Unanswered questions, oldest first
-await app.threads.query({ collectionId, appId, where: { tags: { has: 'question' }, replyCount: 0 }, orderBy: [{ createdAt: 'asc' }] })
+await app.threads.admin.query({ collectionId, appId, where: { tags: { has: 'question' }, replyCount: 0 }, orderBy: [{ createdAt: 'asc' }] })
 ```
 
 The older `aggregate` calls below are still there, for time series and a public zone.
@@ -1353,7 +1353,7 @@ interface AggregateRequest {
 
 ```typescript
 // Average resolution time by category
-const metrics = await app.cases.aggregate({
+const metrics = await app.cases.admin.aggregate({
   collectionId,
   appId,
   filters: {
@@ -1382,7 +1382,7 @@ const metrics = await app.cases.aggregate({
 
 ```typescript
 // Most active discussion authors
-const authorStats = await app.threads.aggregate({
+const authorStats = await app.threads.admin.aggregate({
   collectionId,
   appId,
   groupBy: ['author_type'],
@@ -1400,7 +1400,7 @@ const authorStats = await app.threads.aggregate({
 
 ```typescript
 // Bookings by status
-const bookingStats = await app.records.aggregate({
+const bookingStats = await app.records.admin.aggregate({
   collectionId,
   appId,
   filters: {
@@ -1417,7 +1417,7 @@ Generate time-based charts:
 
 ```typescript
 // Cases created per week
-const casesTrend = await app.cases.aggregate({
+const casesTrend = await app.cases.admin.aggregate({
   collectionId,
   appId,
   timeSeriesField: 'created_at',
@@ -1445,7 +1445,7 @@ Cases have a built-in `related()` endpoint to fetch associated threads and recor
 
 ```typescript
 // Get all related content for a case
-const related = await app.cases.related(caseId, { collectionId, appId });
+const related = await app.cases.admin.related(caseId, { collectionId, appId });
 // Returns: { threads: [...], records: [...] }
 ```
 
@@ -1656,7 +1656,7 @@ const shipment = await app.records.admin.create({
 });
 
 // 5. Admin updates case with history
-await app.cases.appendHistory(claim.id, {
+await app.cases.admin.appendHistory(claim.id, {
   collectionId,
   appId,
   entry: {
@@ -1676,7 +1676,7 @@ await app.cases.admin.update(claim.id, {
 });
 
 // 7. Generate analytics
-const monthlyReport = await app.cases.summary({
+const monthlyReport = await app.cases.admin.summary({
   collectionId,
   appId,
   period: { from: '2026-02-01', to: '2026-02-28' }

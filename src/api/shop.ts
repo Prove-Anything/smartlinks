@@ -50,6 +50,10 @@ import { pickAdmin } from "../adminIf"
 const pub = (collectionId: string) => `/public/collection/${encodeURIComponent(collectionId)}/shop`
 const adm = (collectionId: string) => `/admin/collection/${encodeURIComponent(collectionId)}/shop`
 
+/**
+ * Selling: the shop's products and prices, the basket and checkout, and orders, discounts and stock for the
+ * business.
+ */
 export namespace shop {
   /**
    * What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates,
@@ -360,6 +364,7 @@ export namespace shop {
       return post<ShopPrice>(`${adm(collectionId)}/prices`, input)
     }
 
+    /** Change a price: only the fields given (admin only). */
     export async function updatePrice(priceId: string, params: { collectionId: string } & ShopPriceUpdate): Promise<ShopPrice> {
     checkArgs("shop.admin.updatePrice(priceId, { collectionId, … })", arguments, true)
     const { collectionId, ...changes } = params
@@ -383,6 +388,7 @@ export namespace shop {
       return request(`${adm(collectionId)}/discounts${listQuery(params)}`)
     }
 
+    /** One discount code by id (admin only). */
     export async function getDiscount(discountId: string, params: { collectionId: string }): Promise<ShopDiscountCode> {
       checkArgs("shop.admin.getDiscount(discountId, { collectionId })", arguments, true)
       const { collectionId } = params
@@ -488,6 +494,7 @@ export namespace shop {
       return request(`${adm(collectionId)}/orders${listQuery(params)}`)
     }
 
+    /** One shop order by id, as the business sees it (admin only). */
     export async function getOrder(orderId: string, params: { collectionId: string }): Promise<ShopAdminOrder> {
     checkArgs("shop.admin.getOrder(orderId, { collectionId })", arguments, true)
     const { collectionId } = params

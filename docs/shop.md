@@ -216,7 +216,7 @@ dates; the receipt itself still shows what was sold.
 ### The thank-you page
 
 ```typescript
-const sessionId = new URLSearchParams(locations.search).get('session_id')
+const sessionId = new URLSearchParams(locations.admin.search).get('session_id')
 let order = await shop.orderBySession(sessionId!, { collectionId })
 // Stripe's message can take a moment: 'pending-payment' means "check again in a second or two"
 if (order.status === 'pending-payment') { /* wait and ask again */ }
@@ -438,13 +438,13 @@ sold and what was taken, in one call each (admin only). Money is in minor units.
 
 ```typescript
 // Taken this month, by currency
-await orders.query({
+await orders.admin.query({
   collectionId,
   where: { source: 'shop', paidAt: { gte: '2026-12-01', lt: '2027-01-01' } },
   groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } },
 })
-// Best sellers on paid orders
-await orders.items.query({
+// The Shop's best sellers: lines of paid Shop orders (leave orderSource out to count every paid order)
+await orders.items.admin.query({
   collectionId,
   where: { orderSource: 'shop', orderStatus: { in: ['paid', 'fulfilled'] } },
   groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },

@@ -31,7 +31,7 @@ const { items: forms } = await forms.admin.list({ collectionId });
 const myForm = await forms.get(formId, { collectionId });
 
 // Create a form (admin)
-const created = await forms.create({
+const created = await forms.admin.create({
   collectionId,
   name: 'Warranty Registration',
   fields: [
@@ -43,10 +43,10 @@ const created = await forms.create({
 });
 
 // Update a form (admin)
-await forms.update(formId, { collectionId, name: 'Warranty Registration v2' });
+await forms.admin.update(formId, { collectionId, name: 'Warranty Registration v2' });
 
 // Delete a form (admin)
-await forms.remove(formId, { collectionId });
+await forms.admin.remove(formId, { collectionId });
 ```
 
 Form definitions are stored per-collection and referenced by `formId`.
@@ -106,7 +106,7 @@ onSubmit={async (values) => {
 
 ### Competition / feedback forms
 
-Same pattern — use `<SmartForm>` for capture and write to `app.records` or trigger an `interactions.appendEvent` on submit.
+Same pattern — use `<SmartForm>` for capture and write to `app.records` or trigger an `interactions.admin.appendEvent` on submit.
 
 ---
 

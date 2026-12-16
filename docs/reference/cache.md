@@ -7,10 +7,22 @@
 
 - `cache.getOrFetch`: Get cached value or fetch fresh.
   `getOrFetch<T>(key: string, fetcher: () => Promise<T>, options: CacheOptions = {}): Promise<T>`
-- `cache.peek`: Synchronously read a cached value without fetching.
+- `cache.peek`: Synchronously read a cached value without fetching. Returns `undefined` if the key was never cached, or if its TTL has expired.
   `peek<T>(key: string, storage: 'memory' | 'session' | 'local' = 'memory'): T | undefined`
 - `cache.invalidate`: Invalidate a cached key.
   `invalidate(key: string): void`
 - `cache.clear`: Clear all cached data.
   `clear(): void`
 
+## Types
+
+### CacheOptions
+
+```ts
+interface CacheOptions {
+    /** TTL in milliseconds (default: 5 minutes) */
+    ttl?: number;
+    /** Storage backend */
+    storage?: 'memory' | 'session' | 'local';
+}
+```

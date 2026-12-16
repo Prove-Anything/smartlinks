@@ -386,7 +386,7 @@ export namespace guide {
 
 // ---- what's on the screen ---------------------------------------------------------------------------
 
-type ContentHandler = (ctx: { reason?: string }) => Promise<ScreenContent | null> | ScreenContent | null
+export type ContentHandler = (ctx: { reason?: string }) => Promise<ScreenContent | null> | ScreenContent | null
 
 const REQUEST = 'smartlinks:ai-content-request'
 const REPLY = 'smartlinks:ai-content'

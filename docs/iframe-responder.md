@@ -54,9 +54,9 @@ iframe.src = src;
 
 ```typescript
 // Fetch data upfront
-const collection = await smartlinks.collection.get('acme-wines');
-const product = await smartlinks.product.get('wine-bottle-123');
-const user = await smartlinks.auth.getAccountInfo();
+const collection = await smartlinks.collections.get('acme-wines');
+const product = await smartlinks.products.get('wine-bottle-123', { collectionId: 'acme-wines' });
+const user = await smartlinks.auth.getAccount();
 
 const responder = new smartlinks.IframeResponder({
   collectionId: 'acme-wines',
@@ -175,8 +175,8 @@ const responder = new smartlinks.IframeResponder({
 ### Admin Mode with Role Detection
 
 ```typescript
-const user = await smartlinks.auth.getAccountInfo();
-const collection = await smartlinks.collection.get('acme-wines');
+const user = await smartlinks.auth.getAccount();
+const collection = await smartlinks.collections.get('acme-wines');
 
 const isAdmin = smartlinks.isAdminFromRoles(user, collection);
 
@@ -238,8 +238,8 @@ iframe.src = src;
 Check if a user has admin access:
 
 ```typescript
-const user = await smartlinks.auth.getAccountInfo();
-const collection = await smartlinks.collection.get('acme-wines');
+const user = await smartlinks.auth.getAccount();
+const collection = await smartlinks.collections.get('acme-wines');
 
 const isAdmin = smartlinks.isAdminFromRoles(user, collection);
 // or with proof
@@ -256,7 +256,7 @@ import * as smartlinks from '@proveanything/smartlinks';
 // Cache with 5-minute TTL
 const apps = await smartlinks.cache.getOrFetch(
   'apps:acme-wines',
-  () => smartlinks.collection.getApps('acme-wines'),
+  () => smartlinks.collections.getAppsConfig('acme-wines'),
   { ttl: 5 * 60 * 1000, storage: 'session' }
 );
 
@@ -330,7 +330,7 @@ class AppManager {
     
     // Determine admin status
     try {
-      const user = await smartlinks.auth.getAccountInfo();
+      const user = await smartlinks.auth.getAccount();
       const isAdmin = smartlinks.isAdminFromRoles(user, collection);
       
       // Create responder

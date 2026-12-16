@@ -31,7 +31,7 @@ export interface CommunicationEvent {
   [k: string]: any
 }
 
-/** `comms.listByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.admin.listByUser` options: who, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsQueryByUser extends ListOptions {
   userId?: string
   contactId?: string
@@ -42,7 +42,7 @@ export interface CommsQueryByUser extends ListOptions {
 export type RecipientId = string
 export interface RecipientWithOutcome { id: string; outcome: string }
 
-/** `comms.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
+/** `comms.admin.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
 export interface CommsRecipientIdsQuery extends ListOptions {
   broadcastId?: string
   journeyId?: string

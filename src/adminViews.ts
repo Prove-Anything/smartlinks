@@ -369,7 +369,7 @@ export type Destination =
   | 'settings.signIn' | 'media' | 'app'
   | (string & {})
 
-/** What a message is about (the same shape as `comms.sendTransactional`'s `about`). Ids only. */
+/** What a message is about (the same shape as `comms.admin.sendTransactional`'s `about`). Ids only. */
 export interface DestinationAbout {
   appId?: string
   type: string

@@ -7,18 +7,22 @@
 
 - `utils.buildPortalPath`: Builds a portal path/URL based on the provided parameters.
   `buildPortalPath(params: PortalPathParams): string`
-- `utils.buildGs1DigitalLink`: Builds a GS1 Digital Link for a product, with full support for the standard Application Identifiers.
+  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse), [Proof](shared-types.md#proof).
+- `utils.buildGs1DigitalLink`: Builds a GS1 Digital Link for a product, with full support for the standard Application Identifiers. Path qualifiers are emitted in the canonical GS1 order (`/01/{gtin}/22/{cpv}/10/{lot}/21/{serial}`); data attributes (expiry, production date, weights, …) become query params; `linkType` is appended for GS1 resolution.
   `buildGs1DigitalLink(params: Gs1DigitalLinkParams): string`
+  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse).
 - `utils.validateCondition`: Validates if a condition set passes based on the provided parameters.
   `validateCondition(params: ConditionParams): Promise<boolean>`
+  Uses [ConditionSet](shared-types.md#conditionset).
 - `utils.linkVersion`: The version on the visitor's link: the `v` in the address, or `null` for the default version (no `v`, or an empty one).
   `linkVersion(location?: { search?: string | null; hash?: string | null } | null): string | null`
-- `utils.withLinkVersion`: The same link for a version: sets `v` on a URL or path, or takes it off for the default version (`null`, `undefined` or `''`).
+- `utils.withLinkVersion`: The same link for a version: sets `v` on a URL or path, or takes it off for the default version (`null`, `undefined` or `''`). Everything else on the link is left as it is.
   `withLinkVersion(url: string, version: string | null | undefined): string`
-- `utils.collectionVersions`: A collection's versions, tidied: entries with a code, in order, each code once, the title falling back to the code.
+- `utils.collectionVersions`: A collection's versions, tidied: entries with a code, in order, each code once, the title falling back to the code. Empty when the collection keeps none.
   `collectionVersions(collection: { versions?: unknown } | null | undefined,): Array<{ title: string; code: string; description?: string }>`
-- `utils.versionRulePasses`: Whether a version rule passes for a version code (`null` = the default version).
+- `utils.versionRulePasses`: Whether a version rule passes for a version code (`null` = the default version). The same reading `validateCondition` uses; for hosts that check their own rules.
   `versionRulePasses(rule: { versions?: VersionCondition['versions'] | null; contains?: boolean | null }, version: string | null | undefined,): boolean`
+  Uses [VersionCondition](shared-types.md#versioncondition).
 - `utils.clearConditionCache`: Clear the condition cache
   `clearConditionCache(): void`
 - `utils.getAnonId`: Returns a stable anonymous device ID stored in `localStorage`.
@@ -35,9 +39,10 @@
   `subtractIntervals(open: TimeInterval[], busy: TimeInterval[]): TimeInterval[]`
 - `utils.freeTimes`: Bookable start times: open hours minus busy time, stepped at `step`, each long enough for `duration` (+ buffers against busy time), not sooner than `minNotice`.
   `freeTimes(opts: FreeTimesOptions): FreeTimeSlot[]`
+  Uses [FreeBusyInterval](shared-types.md#freebusyinterval).
 - `utils.pageLocale`: The language the page is showing: `<html lang>` (Portal, Hub and Studio keep it set), else the browser's, else English.
   `pageLocale(): string`
-- `utils.currencyDecimals`: Decimal places a currency uses: 2 for GBP, EUR and USD; 0 for JPY and KRW.
+- `utils.currencyDecimals`: Decimal places a currency uses: 2 for GBP, EUR and USD; 0 for JPY and KRW. Minor units follow it.
   `currencyDecimals(currency: string): number`
 - `utils.formatMinor`: Minor units → money for people, in `locale` (default: the page's language).
   `formatMinor(amount: number, currency: string, locale?: string, options?: { trimZeroCents?: boolean }): string`
@@ -54,13 +59,6 @@ interface CollectionInfo {
     id: string;
     roles?: Record<string, any>;
 }
-```
-
-### Condition
-Union of all condition types
-
-```ts
-type Condition = CountryCondition | VersionCondition | DeviceCondition | NestedCondition | UserCondition | ProductCondition | TagCondition | FacetCondition | DateCondition | GeofenceCondition | ValueCondition | ItemStatusCondition;
 ```
 
 ### ConditionDebugLogger
@@ -84,33 +82,71 @@ Parameters for condition validation
 
 ```ts
 interface ConditionParams {
+    /** The condition set to validate (if not using conditionId) */
     condition?: ConditionSet;
+    /** ID of a condition to load and validate */
     conditionId?: string;
+    /** Stack to prevent infinite recursion in nested conditions */
     conditionStack?: string[];
+    /** User information */
     user?: UserInfo;
+    /** Product information */
     product?: ProductInfo;
+    /** Proof information */
     proof?: ProofInfo;
+    /** Collection information */
     collection?: CollectionInfo;
+    /** Authenticity context for the item (proof) the URL points at, if any */
     itemContext?: ItemContext;
+    /** Statistics/tracking information */
     stats?: StatsInfo;
+    /** Load a saved condition by id (optional; by default the collection's saved conditions are read with `conditions.get`) */
     fetchCondition?: (collectionId: string, conditionId: string) => Promise<ConditionSet | null>;
+    /** Function to get user's current location (optional) */
     getLocation?: () => Promise<{
         latitude: number;
         longitude: number;
     }>;
+    /** Enable verbose condition evaluation logging for this invocation */
     debugConditions?: boolean | ConditionDebugOptions;
+    /** Any additional custom fields for value-based conditions */
     [key: string]: any;
 }
 ```
 
-### ConditionSet
-Condition set that combines multiple conditions
+### FreeTimeSlot
 
 ```ts
-interface ConditionSet {
-    id?: string;
-    type?: 'and' | 'or';
-    conditions?: Condition[];
+interface FreeTimeSlot {
+    /** ISO start of the appointment (buffers excluded). */
+    start: string;
+    end: string;
+}
+```
+
+### FreeTimesOptions
+
+```ts
+interface FreeTimesOptions {
+    /** Open hours: a standard schedule, or open intervals you've worked out yourself. */
+    hours: StandardSchedule | TimeInterval[];
+    /** Busy intervals, e.g. `resources[i].busy` from bookings.freebusy (ISO strings or ms). */
+    busy?: Array<FreeBusyInterval | TimeInterval>;
+    from: string | number | Date;
+    to: string | number | Date;
+    /** Appointment length, minutes. */
+    duration: number;
+    /** Minutes between candidate start times. */
+    step?: number;
+    /** Blocked time around each appointment, minutes (must also fit in a free gap). */
+    bufferBefore?: number;
+    bufferAfter?: number;
+    /** No start sooner than this many minutes from `now`. */
+    minNotice?: number;
+    /** "Now", for notice (default Date.now()). */
+    now?: number;
+    /** Whether buffers must also fall inside opening hours. */
+    buffersWithinHours?: boolean;
 }
 ```
 
@@ -118,36 +154,53 @@ interface ConditionSet {
 
 ```ts
 interface Gs1DigitalLinkParams {
+    /** Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-d */
     collection?: Collection | {
         shortId?: string;
         portalUrl?: string;
         shortCodeUrl?: string;
         redirectUrl?: string;
     };
+    /** Explicit base domain (e.g. `"https://acme.com"`), overriding `collection.portalUrl` and `collection.shortCodeUrl`. */
     domain?: string;
+    /** GTIN — the product's AI 01 identifier. */
     gtin?: string;
+    /** Product object — extracts `gtin` and `ownGtin` when not given explicitly. */
     product?: Product;
+    /** Override the global-owner flag; otherwise read from `product.ownGtin`. */
     ownGtin?: boolean;
+    /** A real GS1 **Consumer Product Variant** code (AI 22). */
     cpv?: string | {
         id: string;
     };
+    /** Internal variant id, emitted as AI 22 (the SmartLinks resolver reads path segment 22 as the variant). */
     variant?: string | {
         id: string;
     };
+    /** Batch / lot (AI 10). */
     lot?: string | {
         id: string;
     };
+    /** Alias of `lot` (AI 10). */
     batch?: BatchResponse | string;
+    /** Serial (AI 21) — the specific item / proof. */
     serial?: string | {
         id?: string;
         serialNumber?: string;
     };
+    /** Expiry date (AI 17). */
     expiry?: string | Date;
+    /** Any other GS1 Application Identifiers as `{ [ai]: value }` — e.g. `{ '11': prodDate, '3103': '000500' }`. */
     ais?: Record<string, string | number | Date>;
+    /** GS1 `linkType` (added as a `?linkType=` query param). */
     linkType?: string;
+    /** Additional non-GS1 query params. */
     queryParams?: Record<string, string>;
+    /** The collection version this link is for (a code from `collection.versions`): adds `?v=<code>`. */
     version?: string | null;
+    /** Override custom-domain detection (see {@link buildPortalPath}). */
     customDomain?: boolean;
+    /** Return only the path, without a domain. */
     pathOnly?: boolean;
 }
 ```
@@ -157,12 +210,17 @@ Describes a specific item the current URL points at and whether it's authentic �
 
 ```ts
 interface ItemContext {
+    /** True only for `valid` and `rescan`. */
     isAuthentic: boolean;
     status: ItemContextStatus;
     source: 'nfc' | 'serial';
+    /** Set for `invalid` / `not-found` / `error`. */
     errorMessage?: string;
+    /** True when the SDK reports this exact NFC tap was seen before. */
     isRescan?: boolean;
+    /** Full NFC payload (SUN counter, tagId, claimSetId, codeId, mirror…). */
     tag?: TagContext;
+    /** Epoch ms when the check was derived. */
     checkedAt: number;
 }
 ```
@@ -179,22 +237,33 @@ Parameters for building a portal path.
 
 ```ts
 interface PortalPathParams {
+    /** Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl (the address its short links are printed on; `portalUrl` is used w */
     collection: Collection | {
         shortId: string;
         portalUrl?: string;
         shortCodeUrl?: string;
     };
+    /** Full product object (extracts id, gtin, and ownGtin from the product) */
     product?: Product;
+    /** Just a product ID (if you don't have the full product) */
     productId?: string;
+    /** Batch object (extracts id and expiryDate) */
     batch?: BatchResponse;
+    /** Just a batch ID string (if you don't have the full batch object) */
     batchId?: string;
+    /** Variant object OR just a variant ID string */
     variant?: {
         id: string;
     } | string;
+    /** Proof object OR just a proof ID string */
     proof?: Proof | string;
+    /** Additional query parameters */
     queryParams?: Record<string, string>;
+    /** The collection version this link is for (a code from `collection.versions`): adds `?v=<code>`. */
     version?: string | null;
+    /** Return only the path without domain (default: false, returns full URL) */
     pathOnly?: boolean;
+    /** Override custom-domain detection. */
     customDomain?: boolean;
 }
 ```
@@ -206,6 +275,7 @@ Product information for condition validation
 interface ProductInfo {
     id: string;
     tags?: Record<string, any>;
+    /** Facet assignments on this product: maps each facet key to an array of assigned value slugs/keys. */
     facets?: Record<string, string[]>;
 }
 ```
@@ -232,7 +302,9 @@ type ScheduleDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 ```ts
 interface ScheduleHours {
+    /** 'HH:MM' (24h) */
     start: string;
+    /** 'HH:MM' (24h); '24:00' allowed. */
     end: string;
 }
 ```
@@ -241,9 +313,12 @@ interface ScheduleHours {
 
 ```ts
 interface ScheduleOverride {
+    /** One date (YYYY-MM-DD) … */
     date?: string;
+    /** … or an inclusive range. */
     from?: string;
     to?: string;
+    /** [] = closed */
     hours: ScheduleHours[];
 }
 ```
@@ -252,8 +327,11 @@ interface ScheduleOverride {
 
 ```ts
 interface StandardSchedule {
+    /** IANA timezone, e.g. 'Europe/London'. */
     timezone: string;
+    /** A missing day is closed. */
     weekly?: Partial<Record<ScheduleDay, ScheduleHours[]>>;
+    /** Dated exceptions; the last matching one wins over `weekly`. */
     overrides?: ScheduleOverride[];
 }
 ```
@@ -263,15 +341,22 @@ Result of resolving the tag identifiers on the entry URL, handed to sub-apps so 
 
 ```ts
 interface TagContext {
+    /** Always present when a `TagContext` is delivered at all. */
     status: TagStatus;
+    /** Identifiers, when known. */
     tagId?: string;
     claimSetId?: string;
     codeId?: string;
+    /** SUN counter values, present when validation returned them. */
     count?: number;
     previousCount?: number;
+    /** Arbitrary tag-level payload returned by validation/lookup. */
     data?: Record<string, unknown>;
+    /** How the identifiers were resolved. */
     source: 'nfc-validate' | 'nfc-lookup' | 'tag-index' | 'none';
+    /** Epoch ms at resolution time. */
     validatedAt: number;
+    /** Human-readable message for `invalid` / `error`. */
     errorMessage?: string;
 }
 ```
@@ -283,6 +368,17 @@ Outcome of validating the NFC/QR tag that brought the visitor to a SmartLinks ap
 type TagStatus = 'valid' | 'rescan' | 'invalid' | 'error';
 ```
 
+### TimeInterval
+
+```ts
+interface TimeInterval {
+    /** epoch ms (UTC) */
+    start: number;
+    /** epoch ms (UTC) */
+    end: number;
+}
+```
+
 ### UserInfo
 User information for condition validation
 
@@ -291,6 +387,7 @@ interface UserInfo {
     valid: boolean;
     uid?: string;
     location?: UserLocation;
+    /** The user groups this person is in: keys and/or ids. */
     groups?: string[];
 }
 ```

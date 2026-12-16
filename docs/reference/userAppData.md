@@ -7,9 +7,9 @@ User-specific app data storage.
 
 ## Functions
 
-- `userAppData.getConfig`: Get user's config blob for an app.
+- `userAppData.getConfig`: The signed-in person's own config for an app: one JSON object per person and app. Throws a 404 `NOT_FOUND` when they have never saved one.
   `getConfig<T = any>(appId: string): Promise<T>`
-- `userAppData.setConfig`: Set user's config blob for an app.
+- `userAppData.setConfig`: Save the signed-in person's config for an app. It REPLACES the whole object: read it first and send everything you want kept. (Unlike `appConfiguration.admin.setConfig`, which merges.)
   `setConfig<T = any>(appId: string, params: { config: any }): Promise<T>`
 - `userAppData.removeConfig`: Delete user's config blob for an app.
   `removeConfig(appId: string): Promise<Deleted>`
@@ -19,7 +19,7 @@ User-specific app data storage.
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `userAppData.get`: Get a specific user data item by ID.
   `get<T = any>(itemId: string, params: { appId: string }): Promise<T>`
-- `userAppData.set`: Create or update a user data item.
+- `userAppData.set`: Create or update a user data item. The item object must include an `id` field.
   `set<T = any>(params: { appId: string; item: any }): Promise<T>`
 - `userAppData.remove`: Delete a user data item by ID.
   `remove(itemId: string, params: { appId: string }): Promise<Deleted>`
