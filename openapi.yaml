@@ -28871,6 +28871,8 @@ components:
           type: string
         portalUrl:
           type: string
+        shortCodeUrl:
+          type: string
         versions:
           type: array
           items:

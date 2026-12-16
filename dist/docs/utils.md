@@ -12,7 +12,7 @@ import { utils } from '@proveanything/smartlinks'
 
 ## Path Builder Utility
 
-Builds full portal URLs by default. Pass in objects (collection, product, batch, etc.) and the function extracts what it needs. Uses `collection.portalUrl` as the domain, or defaults to `https://zt.smartlinks.io`.
+Builds full portal URLs by default. Pass in objects (collection, product, batch, etc.) and the function extracts what it needs. Uses `collection.portalUrl` as the domain, or defaults to `https://smartlinks.app`. A short link (a path with the collection's short code in it: `/c/{shortId}/…` or `/gc/{shortId}/…`) goes on `collection.shortCodeUrl` instead: see [Where a short link is printed](#where-a-short-link-is-printed).
 
 ### Basic Usage
 
@@ -39,19 +39,20 @@ const url2 = utils.buildPortalPath({
   collection: { shortId: 'abc123' },
   productId: 'prod1'
 })
-// Returns: https://zt.smartlinks.io/c/abc123/prod1 (default domain)
+// Returns: https://smartlinks.app/c/abc123/prod1 (default domain)
 ```
 
 ## Path Builder Function
 
 ### `buildPortalPath(params)`
 
-Builds a full portal URL based on the provided parameters. Returns full URL by default using `collection.portalUrl` or `https://zt.smartlinks.io`.
+Builds a full portal URL based on the provided parameters. Returns full URL by default using `collection.portalUrl` (`collection.shortCodeUrl` for a short link) or `https://smartlinks.app`.
 
 **Parameters:**
 
-- `collection` (required) - Collection object or `{ shortId: string, portalUrl?: string }`  
-  Extracts: `shortId` and optional `portalUrl` for base domain
+- `collection` (required) - Collection object or `{ shortId: string, portalUrl?: string, shortCodeUrl?: string }`  
+  Extracts: `shortId`, optional `portalUrl` for base domain, and optional `shortCodeUrl` for the base
+  domain of a short link (`portalUrl` is used when it is absent)
   
 - `product` (optional) - Full product object  
   Extracts: `id`, `gtin`, and `ownGtin` (ownGtin is a critical product setting - read only, never overridden)
@@ -100,6 +101,35 @@ collection prefix so the server can scope it; a master GTIN (`ownGtin`) uses bar
 On a collection's **own custom domain**, the host already identifies the collection, so the
 generator emits the clean `https://customdomain/01/{gtin}` for any product — no `/gc/` prefix.
 
+### Where a short link is printed
+
+`/c/{shortId}/…` and `/gc/{shortId}/…` only open on the address where the collection's short code
+resolves. For most collections that is the portal address. An older collection can hold its short
+code on another of the platform's shared domains (`proveanything.com`, `fanconnect.co`), and there
+the same path on `smartlinks.app` is not found, or opens another collection.
+
+The API says which address it is: every collection record carries `shortCodeUrl` (`https://host`,
+no path) next to `portalUrl`. Both builders use it for a path that has the short code in it, and
+`portalUrl` for everything else:
+
+| Path | Built on |
+|------|----------|
+| `/c/{shortId}/{productId}` (and with a proof) | `shortCodeUrl`, else `portalUrl` |
+| `/gc/{shortId}/01/{gtin}` | `shortCodeUrl`, else `portalUrl` |
+| `/01/{gtin}` (own GTIN, or a custom domain) | `portalUrl` |
+
+```typescript
+// An older collection: portalUrl = https://smartlinks.app, shortCodeUrl = https://proveanything.com
+utils.buildPortalPath({ collection, productId: 'prod1' })
+// Returns: https://proveanything.com/c/abc123/prod1
+```
+
+Pass the collection record as the API returned it and there is nothing to do. If you build a link
+by hand (a QR code, a printed label), use `collection.shortCodeUrl ?? collection.portalUrl` as the
+base for a path with the short code in it, never `portalUrl` alone. An API that does not send the
+field yet gives the same links as before. The shared domains are never treated as a custom domain,
+so a GTIN link on one of them keeps its `/gc/{shortId}` prefix.
+
 ## Examples
 
 ### Full URL (Default Behavior)
@@ -117,7 +147,7 @@ utils.buildPortalPath({
   collection: { shortId: 'abc123' },
   productId: 'prod1'
 })
-// Returns: https://zt.smartlinks.io/c/abc123/prod1
+// Returns: https://smartlinks.app/c/abc123/prod1
 
 // With proof object
 utils.buildPortalPath({
@@ -229,7 +259,8 @@ with the full range of Application Identifiers (AIs), use `buildGs1DigitalLink`.
 path qualifiers in the **canonical GS1 order** — `/01/{gtin}/22/{cpv}/10/{lot}/21/{serial}` —
 routes data attributes (expiry, production date, weights, …) to the query string, and applies
 the same custom-domain scoping (bare `/01/` on a custom domain or for a master GTIN, `/gc/{shortId}`
-otherwise).
+otherwise). A `/gc/{shortId}` link is built on `collection.shortCodeUrl` when the collection has one
+(see [Where a short link is printed](#where-a-short-link-is-printed)); an explicit `domain` still wins.
 
 **Named inputs** for the common AIs, plus a generic **`ais` map** for anything else:
 

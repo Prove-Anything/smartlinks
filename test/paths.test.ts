@@ -97,6 +97,70 @@ test('non-GTIN product path → /c/{shortId}/{productId}/{proofId}', () => {
   )
 })
 
+// Short links go on the address where the collection's short code resolves (shortCodeUrl),
+// which for an older collection is not the portal address.
+const olderCollection = { shortId: 'abc123', portalUrl: 'https://smartlinks.app', shortCodeUrl: 'https://proveanything.com' }
+
+test('/c/{shortId} path is built on shortCodeUrl when it differs from portalUrl', () => {
+  assert.equal(
+    buildPortalPath({ collection: olderCollection, productId: 'prod1', proof: 'proofX' }),
+    'https://proveanything.com/c/abc123/prod1/proofX'
+  )
+})
+
+test('/c/{shortId} path falls back to portalUrl when the collection has no shortCodeUrl', () => {
+  assert.equal(
+    buildPortalPath({ collection: custom, productId: 'prod1' }),
+    'https://acme.com/c/abc123/prod1'
+  )
+  assert.equal(
+    buildPortalPath({ collection: { ...platform, shortCodeUrl: undefined }, productId: 'prod1' }),
+    'https://smartlinks.app/c/abc123/prod1'
+  )
+})
+
+test('/c/{shortId} path with only a shortCodeUrl (no portalUrl) uses it', () => {
+  assert.equal(
+    buildPortalPath({ collection: { shortId: 'abc123', shortCodeUrl: 'https://fanconnect.co/' }, productId: 'prod1' }),
+    'https://fanconnect.co/c/abc123/prod1'
+  )
+})
+
+test('non-master GTIN: /gc/{shortId} is built on shortCodeUrl, and a shared domain keeps the prefix', () => {
+  assert.equal(
+    buildPortalPath({ collection: olderCollection, product: nonMasterProduct }),
+    'https://proveanything.com/gc/abc123/01/05012345678900'
+  )
+})
+
+test('master GTIN: bare /01/{gtin} carries no short code, so it stays on portalUrl', () => {
+  assert.equal(
+    buildPortalPath({ collection: olderCollection, product: masterProduct }),
+    'https://smartlinks.app/01/05012345678900'
+  )
+})
+
+test('custom domain: bare /01/{gtin} stays on the custom domain whatever shortCodeUrl says', () => {
+  assert.equal(
+    buildPortalPath({ collection: { ...custom, shortCodeUrl: 'https://proveanything.com' }, product: nonMasterProduct }),
+    'https://acme.com/01/05012345678900'
+  )
+})
+
+test('a path with no short code in it (query only) stays on portalUrl', () => {
+  assert.equal(
+    buildPortalPath({ collection: olderCollection, queryParams: { lang: 'fr' } }),
+    'https://smartlinks.app?lang=fr'
+  )
+})
+
+test('version rides on a shortCodeUrl link as it does on any other', () => {
+  assert.equal(
+    buildPortalPath({ collection: olderCollection, productId: 'prod1', version: 'plain' }),
+    'https://proveanything.com/c/abc123/prod1?v=plain'
+  )
+})
+
 test('pathOnly returns the path without a domain', () => {
   assert.equal(
     buildPortalPath({ collection: custom, product: nonMasterProduct, pathOnly: true }),

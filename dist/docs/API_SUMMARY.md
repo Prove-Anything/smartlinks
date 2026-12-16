@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.44  |  Generated: 2026-12-15T11:29:05.804Z
+Version: 2.2.45  |  Generated: 2026-12-16T13:57:25.341Z
 
 This is a concise summary of all available API functions and types.
 
@@ -6681,6 +6681,7 @@ interface Collection {
   primaryColor?: string
   secondaryColor?: string
   portalUrl?: string // URL for the collection's portal (if applicable)
+  shortCodeUrl?: string
   versions?: CollectionVersion[]
   allowAutoGenerateClaims?: boolean
   defaultAuthKitId: string // default auth kit for this collection, used for auth
@@ -14986,7 +14987,7 @@ interface FreeTimeSlot {
 **PortalPathParams** (interface)
 ```typescript
 interface PortalPathParams {
-  collection: Collection | { shortId: string; portalUrl?: string }
+  collection: Collection | { shortId: string; portalUrl?: string; shortCodeUrl?: string }
   product?: Product
   productId?: string
   batch?: BatchResponse
@@ -15003,7 +15004,7 @@ interface PortalPathParams {
 **Gs1DigitalLinkParams** (interface)
 ```typescript
 interface Gs1DigitalLinkParams {
-  collection?: Collection | { shortId?: string; portalUrl?: string; redirectUrl?: string }
+  collection?: Collection | { shortId?: string; portalUrl?: string; shortCodeUrl?: string; redirectUrl?: string }
   domain?: string
   gtin?: string
   product?: Product

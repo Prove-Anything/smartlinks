@@ -79,6 +79,12 @@ export interface Collection {
   secondaryColor?: string
   portalUrl?: string // URL for the collection's portal (if applicable)
   /**
+   * The address this collection's short links (`/c/{shortId}/…`, `/gc/{shortId}/…`, `/q/{shortId}/…`)
+   * resolve on: `https://host`, no path. Usually the same as `portalUrl`; an older collection can hold
+   * its short code on another shared domain. Computed by the API; use `portalUrl` when it is absent.
+   */
+  shortCodeUrl?: string
+  /**
    * Versions: more links into the same products, each with its own code. A link for one
    * carries `?v=<code>`; a link with no `v` is the default version (docs/versions.md).
    */
