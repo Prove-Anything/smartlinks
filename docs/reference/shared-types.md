@@ -773,6 +773,7 @@ interface Collection {
     primaryColor?: string;
     secondaryColor?: string;
     portalUrl?: string;
+    shortCodeUrl?: string;
     versions?: CollectionVersion[];
     allowAutoGenerateClaims?: boolean;
     defaultAuthKitId: string;

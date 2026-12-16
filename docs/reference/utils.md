@@ -121,6 +121,7 @@ interface Gs1DigitalLinkParams {
     collection?: Collection | {
         shortId?: string;
         portalUrl?: string;
+        shortCodeUrl?: string;
         redirectUrl?: string;
     };
     domain?: string;
@@ -181,6 +182,7 @@ interface PortalPathParams {
     collection: Collection | {
         shortId: string;
         portalUrl?: string;
+        shortCodeUrl?: string;
     };
     product?: Product;
     productId?: string;

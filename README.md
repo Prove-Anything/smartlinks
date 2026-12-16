@@ -223,7 +223,7 @@ The SDK includes a simple utility for building portal URLs. Pass in objects and 
 ```ts
 import { utils } from '@proveanything/smartlinks'
 
-// Pass in objects - extracts shortId, portalUrl, product ID, GTIN, etc.
+// Pass in objects - extracts shortId, portalUrl, shortCodeUrl, product ID, GTIN, etc.
 const url = utils.buildPortalPath({
   collection: myCollection,
   product: myProduct  // reads ownGtin from product

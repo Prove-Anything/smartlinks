@@ -104,6 +104,57 @@ test('product object supplies gtin + ownGtin', () => {
   )
 })
 
+// A /gc/{shortId} link carries the collection's short code, so it goes on the address where
+// that code resolves (shortCodeUrl); a bare /01/ link does not, and stays on portalUrl.
+const olderCollection = { shortId: 'abc123', portalUrl: 'https://smartlinks.app', shortCodeUrl: 'https://proveanything.com' }
+
+test('/gc/{shortId} prefix is built on shortCodeUrl when it differs from portalUrl', () => {
+  assert.equal(
+    buildGs1DigitalLink({ collection: olderCollection, gtin: GTIN, lot: 'LOT42' }),
+    'https://proveanything.com/gc/abc123/01/05012345678900/10/LOT42'
+  )
+})
+
+test('/gc/{shortId} prefix falls back to portalUrl when the collection has no shortCodeUrl', () => {
+  assert.equal(
+    buildGs1DigitalLink({ collection: { ...platform, shortCodeUrl: undefined }, gtin: GTIN }),
+    'https://smartlinks.app/gc/abc123/01/05012345678900'
+  )
+})
+
+test('the shared domains (proveanything.com, fanconnect.co) are not custom domains → /gc/ prefix', () => {
+  assert.equal(
+    buildGs1DigitalLink({ collection: { shortId: 'abc123', shortCodeUrl: 'https://fanconnect.co' }, gtin: GTIN }),
+    'https://fanconnect.co/gc/abc123/01/05012345678900'
+  )
+  assert.equal(
+    buildGs1DigitalLink({ collection: { shortId: 'abc123' }, domain: 'https://www.proveanything.com', gtin: GTIN }),
+    'https://www.proveanything.com/gc/abc123/01/05012345678900'
+  )
+  assert.equal(
+    buildGs1DigitalLink({ collection: { shortId: 'abc123', portalUrl: 'https://proveanything.com' }, gtin: GTIN }),
+    'https://proveanything.com/gc/abc123/01/05012345678900'
+  )
+})
+
+test('bare /01/ (ownGtin, or a custom domain) stays on portalUrl whatever shortCodeUrl says', () => {
+  assert.equal(
+    buildGs1DigitalLink({ collection: olderCollection, gtin: GTIN, ownGtin: true }),
+    'https://smartlinks.app/01/05012345678900'
+  )
+  assert.equal(
+    buildGs1DigitalLink({ collection: { ...custom, shortCodeUrl: 'https://proveanything.com' }, gtin: GTIN }),
+    'https://acme.com/01/05012345678900'
+  )
+})
+
+test('an explicit domain wins over shortCodeUrl', () => {
+  assert.equal(
+    buildGs1DigitalLink({ collection: olderCollection, domain: 'https://smartlinks.app', gtin: GTIN }),
+    'https://smartlinks.app/gc/abc123/01/05012345678900'
+  )
+})
+
 test('pathOnly returns the path without a domain', () => {
   assert.equal(
     buildGs1DigitalLink({ collection: custom, gtin: GTIN, serial: 'SER7', pathOnly: true }),

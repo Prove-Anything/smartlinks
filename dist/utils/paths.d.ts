@@ -7,10 +7,14 @@ import type { Proof } from '../types/proof.js';
  * Pass in objects where available - the function will extract the needed properties.
  */
 export interface PortalPathParams {
-    /** Collection object (required) - provides shortId and optional portalUrl */
+    /**
+     * Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl
+     * (the address its short links are printed on; `portalUrl` is used when it is absent)
+     */
     collection: Collection | {
         shortId: string;
         portalUrl?: string;
+        shortCodeUrl?: string;
     };
     /** Full product object (extracts id, gtin, and ownGtin from the product) */
     product?: Product;
@@ -47,6 +51,9 @@ export interface PortalPathParams {
  * Builds a portal path/URL based on the provided parameters.
  *
  * Returns a full URL by default using collection.portalUrl or the default smartlinks domain.
+ * A path that carries the collection's short code (`/c/{shortId}/…`, `/gc/{shortId}/…`) is built
+ * on collection.shortCodeUrl instead, when the collection has one: the address where that short
+ * code resolves, which for an older collection is not always the portal address.
  * Set pathOnly: true to return just the path without the domain.
  *
  * Pass in objects where available (collection, product, batch, etc.) and the function
@@ -107,13 +114,17 @@ export interface PortalPathParams {
  */
 export declare function buildPortalPath(params: PortalPathParams): string;
 export interface Gs1DigitalLinkParams {
-    /** Collection — provides the base domain (`portalUrl`), `shortId` (for `/gc` scoping) and custom-domain detection. */
+    /**
+     * Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the
+     * `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-domain detection.
+     */
     collection?: Collection | {
         shortId?: string;
         portalUrl?: string;
+        shortCodeUrl?: string;
         redirectUrl?: string;
     };
-    /** Explicit base domain (e.g. `"https://acme.com"`), overriding `collection.portalUrl`. */
+    /** Explicit base domain (e.g. `"https://acme.com"`), overriding `collection.portalUrl` and `collection.shortCodeUrl`. */
     domain?: string;
     /** GTIN — the product's AI 01 identifier. Required (or provide `product`). */
     gtin?: string;
@@ -178,7 +189,9 @@ export interface Gs1DigitalLinkParams {
  *
  * A bare `/01/{gtin}` is used when the product owns the GTIN globally (`ownGtin`) or
  * the collection is on its own custom domain; otherwise the GTIN is scoped to the
- * collection with the `/gc/{shortId}` prefix on the shared platform domain.
+ * collection with the `/gc/{shortId}` prefix on the shared platform domain. A prefixed
+ * link carries the collection's short code, so it is built on `collection.shortCodeUrl`
+ * (the address where that code resolves) when the collection has one, else on `portalUrl`.
  *
  * @example
  * ```ts

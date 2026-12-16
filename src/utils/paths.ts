@@ -10,8 +10,11 @@ import { LINK_VERSION_PARAM } from './conditions'
  * Pass in objects where available - the function will extract the needed properties.
  */
 export interface PortalPathParams {
-  /** Collection object (required) - provides shortId and optional portalUrl */
-  collection: Collection | { shortId: string; portalUrl?: string }
+  /**
+   * Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl
+   * (the address its short links are printed on; `portalUrl` is used when it is absent)
+   */
+  collection: Collection | { shortId: string; portalUrl?: string; shortCodeUrl?: string }
   /** Full product object (extracts id, gtin, and ownGtin from the product) */
   product?: Product
   /** Just a product ID (if you don't have the full product) */
@@ -46,7 +49,12 @@ export interface PortalPathParams {
 // URL on any of these is NOT a custom domain, so non-master GTINs still need the
 // `/gc/{shortId}` collection prefix. `portalUrl` is only ever set to the platform
 // default or a collection's custom domain, so exact-host matching is sufficient here.
-const PLATFORM_HOSTS = ['smartlinks.app', 'smartlinks.host', 'mysmartlinks.app', 'zt.smartlinks.io']
+// `proveanything.com` and `fanconnect.co` are the platform's other shared domains: an
+// older collection's short code can live there (see `collection.shortCodeUrl`).
+const PLATFORM_HOSTS = [
+  'smartlinks.app', 'smartlinks.host', 'mysmartlinks.app', 'zt.smartlinks.io',
+  'proveanything.com', 'fanconnect.co',
+]
 
 /** True when `baseUrl`'s host is a collection's own custom domain (not a platform host). */
 function baseIsCustomDomain(baseUrl?: string): boolean {
@@ -61,9 +69,25 @@ function baseIsCustomDomain(baseUrl?: string): boolean {
 }
 
 /**
+ * The address a collection's short-code paths (`/c/{shortId}/…`, `/gc/{shortId}/…`) are built on:
+ * `collection.shortCodeUrl`, which the API computes as the address where the collection's short
+ * code resolves. Usually the same as `portalUrl`; an older collection can hold its code on another
+ * shared domain, where the portal address would not find it. Falls back to `portalUrl` when the
+ * field is absent (an API that does not send it yet, or a hand-built `{ shortId, portalUrl }`).
+ */
+function shortCodeBaseOf(collection?: { portalUrl?: string; shortCodeUrl?: string }): string | undefined {
+  if (!collection) return undefined
+  const shortCodeUrl = 'shortCodeUrl' in collection ? collection.shortCodeUrl : undefined
+  return shortCodeUrl || ('portalUrl' in collection ? collection.portalUrl : undefined)
+}
+
+/**
  * Builds a portal path/URL based on the provided parameters.
  * 
  * Returns a full URL by default using collection.portalUrl or the default smartlinks domain.
+ * A path that carries the collection's short code (`/c/{shortId}/…`, `/gc/{shortId}/…`) is built
+ * on collection.shortCodeUrl instead, when the collection has one: the address where that short
+ * code resolves, which for an older collection is not always the portal address.
  * Set pathOnly: true to return just the path without the domain.
  * 
  * Pass in objects where available (collection, product, batch, etc.) and the function
@@ -183,9 +207,10 @@ export function buildPortalPath(params: PortalPathParams): string {
 
   // GTIN → delegate to the GS1 Digital Link generator (canonical AI ordering:
   // /01/{gtin}/22/{cpv}/10/{lot}/21/{serial}, data attributes as query params).
+  // The base address is left to that function: `shortCodeUrl` for a `/gc/{shortId}` path,
+  // `portalUrl` for a bare `/01/{gtin}`.
   if (gtin) {
     return buildGs1DigitalLink({
-      domain: baseUrl,
       collection,
       gtin,
       ownGtin,
@@ -227,8 +252,9 @@ export function buildPortalPath(params: PortalPathParams): string {
     return fullPath
   }
 
-  // Return full URL using collection.portalUrl or default domain
-  const domain = baseUrl || 'https://smartlinks.app'
+  // Return the full URL. `/c/{shortId}/…` carries the short code, so it goes on the address
+  // where that code resolves; a path without it stays on collection.portalUrl.
+  const domain = (extractedProductId ? shortCodeBaseOf(collection) : baseUrl) || 'https://smartlinks.app'
   const cleanDomain = domain.replace(/\/$/, '')
   return cleanDomain + fullPath
 }
@@ -270,9 +296,12 @@ function extractCode(v: string | { id?: string; serialNumber?: string } | undefi
 }
 
 export interface Gs1DigitalLinkParams {
-  /** Collection — provides the base domain (`portalUrl`), `shortId` (for `/gc` scoping) and custom-domain detection. */
-  collection?: Collection | { shortId?: string; portalUrl?: string; redirectUrl?: string }
-  /** Explicit base domain (e.g. `"https://acme.com"`), overriding `collection.portalUrl`. */
+  /**
+   * Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the
+   * `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-domain detection.
+   */
+  collection?: Collection | { shortId?: string; portalUrl?: string; shortCodeUrl?: string; redirectUrl?: string }
+  /** Explicit base domain (e.g. `"https://acme.com"`), overriding `collection.portalUrl` and `collection.shortCodeUrl`. */
   domain?: string
   /** GTIN — the product's AI 01 identifier. Required (or provide `product`). */
   gtin?: string
@@ -329,7 +358,9 @@ export interface Gs1DigitalLinkParams {
  *
  * A bare `/01/{gtin}` is used when the product owns the GTIN globally (`ownGtin`) or
  * the collection is on its own custom domain; otherwise the GTIN is scoped to the
- * collection with the `/gc/{shortId}` prefix on the shared platform domain.
+ * collection with the `/gc/{shortId}` prefix on the shared platform domain. A prefixed
+ * link carries the collection's short code, so it is built on `collection.shortCodeUrl`
+ * (the address where that code resolves) when the collection has one, else on `portalUrl`.
  *
  * @example
  * ```ts
@@ -368,6 +399,8 @@ export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
 
   // Base domain + custom-domain scoping (same rules as buildPortalPath).
   const shortId = collection?.shortId
+  // Custom-domain detection reads the portal address (or an explicit `domain`), never `shortCodeUrl`:
+  // that one only says where the short code lives, not whether the collection has its own domain.
   const baseUrl = params.domain ?? (collection && 'portalUrl' in collection ? collection.portalUrl : undefined)
   const redirectUrl = collection && 'redirectUrl' in collection ? (collection as { redirectUrl?: string }).redirectUrl : undefined
   const customDomain = params.customDomain ?? (!!redirectUrl || baseIsCustomDomain(baseUrl))
@@ -419,7 +452,9 @@ export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
   }
 
   // ── Compose the path ──
-  let pathname = (ownGtin || customDomain || !shortId) ? `/01/${gtin}` : `/gc/${shortId}/01/${gtin}`
+  // `/gc/{shortId}` scopes the GTIN to the collection by its short code; bare `/01/` does not use it.
+  const scoped = !(ownGtin || customDomain || !shortId)
+  let pathname = scoped ? `/gc/${shortId}/01/${gtin}` : `/01/${gtin}`
   for (const ai of GTIN_PATH_QUALIFIERS) {
     if (pathAIs[ai] != null) pathname += `/${ai}/${pathAIs[ai]}`
   }
@@ -436,6 +471,7 @@ export function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string {
   const fullPath = pathname + (queryString ? `?${queryString}` : '')
   if (pathOnly) return fullPath
 
-  const domain = baseUrl || 'https://smartlinks.app'
+  // A scoped link goes on the address where the short code resolves; an explicit `domain` still wins.
+  const domain = (scoped ? params.domain ?? shortCodeBaseOf(collection) : baseUrl) || 'https://smartlinks.app'
   return domain.replace(/\/$/, '') + fullPath
 }
