@@ -25,9 +25,12 @@ const CALLS: Array<[string, string, 'any' | 'collection']> = [
   ...['query', 'queryFields', 'aggregate'].map((m) => [`threads.${m}`, 'threads:read', 'collection'] as [string, string, 'collection']),
   ['threads.remove', 'threads:write', 'collection'],
   ...['query', 'queryFields', 'about'].map((m) => [`conversations.${m}`, 'conversations:read', 'collection'] as [string, string, 'collection']),
+  ...['mine', 'open', 'download'].map((m) => [`assets.shares.${m}`, 'assetshares:read', 'any'] as [string, string, 'any']),
+  ...['list', 'get'].map((m) => [`assets.shares.${m}`, 'assetshares:read', 'collection'] as [string, string, 'collection']),
+  ...['create', 'update', 'revoke'].map((m) => [`assets.shares.${m}`, 'assetshares:write', 'collection'] as [string, string, 'collection']),
   ['replies.get', 'replies:read', 'collection'], ['replies.list', 'replies:read', 'collection'],
 ]
-const call = (ctx: any, name: string) => { const [group, m] = name.split('.'); return ctx.sl[group][m]('x', 'y') }
+const call = (ctx: any, name: string) => name.split('.').reduce((at: any, part) => at[part], ctx.sl)('x', 'y')
 
 test('each call asks for its own permission, and collection authority where the platform does', async () => {
   for (const [name, needs, authority] of CALLS) {

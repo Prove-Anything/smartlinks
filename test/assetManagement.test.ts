@@ -51,6 +51,31 @@ describe('assets.management', () => {
     assert.deepEqual(sent[4].body, { reason: 'Pulled' })
   })
 
+  test('shares: the public calls a site uses, and the business\'s own', async () => {
+    const sh = SL.assets.shares
+    await sh.mine({ collectionId: 'c1' })
+    await sh.open('id.sig', { collectionId: 'c1' })
+    await sh.download('id.sig', { collectionId: 'c1', assetId: 'a1' })
+    await sh.admin.list({ collectionId: 'c1', state: 'active', limit: 20 })
+    await sh.admin.get('s1', { collectionId: 'c1' })
+    await sh.admin.create({ collectionId: 'c1', name: 'Partners', rule: { labels: ['portal'] }, access: 'signed_in', userGroups: ['partners'] })
+    await sh.admin.update('s1', { collectionId: 'c1', expiresAt: null })
+    await sh.admin.revoke('s1', { collectionId: 'c1' })
+    await SL.assets.management.admin.updateSettings({ collectionId: 'c1', shareInteraction: { appId: 'media-library', interactionId: 't1' } })
+    const S = '/admin/collection/c1/asset-shares'
+    assert.deepEqual(sent.map((s) => `${s.method} ${s.url}`), [
+      'GET /public/collection/c1/share',
+      'GET /public/collection/c1/share/id.sig?format=json',
+      'GET /public/collection/c1/share/id.sig/file/a1?format=json',
+      `GET ${S}?limit=20&state=active`, `GET ${S}/s1`, `POST ${S}`, `PUT ${S}/s1`, `POST ${S}/s1/revoke`,
+      'PUT /admin/collection/c1/asset-management',
+    ])
+    assert.deepEqual(sent[5].body, { name: 'Partners', rule: { labels: ['portal'] }, access: 'signed_in', userGroups: ['partners'] })
+    // expiresAt: null is sent (no end date); left out would mean unchanged
+    assert.deepEqual(sent[6].body, { expiresAt: null })
+    assert.deepEqual(sent[8].body, { shareInteraction: { appId: 'media-library', interactionId: 't1' } })
+  })
+
   test('off until a business switches it on', () => {
     assert.equal(SL.appConfiguration.resolveEnabled({}, 'assetManagement'), false)
     assert.equal(SL.appConfiguration.resolveEnabled({ enabled: { assetManagement: false } }, 'assetManagement'), false)

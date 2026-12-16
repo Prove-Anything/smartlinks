@@ -24,7 +24,7 @@ import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs, Serve
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations'
 import type { CompaniesApi } from '../types/companies'
 import type {
-  ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
+  ServerFunctionAllContacts, ServerFunctionAssetShares, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
   ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups,
 } from '../types/functionCalls'
 import { bookingsMemoryImpl, createBookingsMemory, type BookingsMemory } from './bookingsMemory'
@@ -91,6 +91,8 @@ export interface TestSlImpl {
    * platform's to decide, so a stand-in returns whatever you give it.
    */
   comms?: StandIns<ServerFunctionComms>
+  /** `ctx.sl.assets.shares` only; the other `ctx.sl.assets` calls have no stand-in. */
+  assets?: { shares?: StandIns<ServerFunctionAssetShares> }
   team?: StandIns<ServerFunctionTeam>
   cases?: StandIns<ServerFunctionCases>
   threads?: StandIns<ServerFunctionThreads>
@@ -664,6 +666,21 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
         return group === 'team' ? { ok: true, sent: 1 } : stub(`${group}.${m}`, args)
       }
     }
+  }
+
+  // Shared files: what the caller may open needs no collection authority; the business's shares do.
+  {
+    const given: any = (impl.assets && impl.assets.shares) || {}
+    const own = ['mine', 'open', 'download']
+    const shares: any = {}
+    for (const m of [...own, 'list', 'get', 'create', 'update', 'revoke']) {
+      shares[m] = async (...args: any[]) => {
+        mayUse(`assetshares:${['create', 'update', 'revoke'].includes(m) ? 'write' : 'read'}`)
+        if (!own.includes(m)) needAuthority()
+        return typeof given[m] === 'function' ? given[m](...args) : stub(`assets.shares.${m}`, args)
+      }
+    }
+    sl.assets = { ...(sl.assets || {}), shares }
   }
 
   const secretsMap = opts.secrets || {}

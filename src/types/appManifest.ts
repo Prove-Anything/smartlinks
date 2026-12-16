@@ -12,7 +12,7 @@ import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
 import type { CompaniesApi } from './companies'
 import type {
-  ServerFunctionAllContacts, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
+  ServerFunctionAllContacts, ServerFunctionAssetShares, ServerFunctionCases, ServerFunctionCompanyReads, ServerFunctionComms, ServerFunctionConversations,
   ServerFunctionReplies, ServerFunctionTeam, ServerFunctionThreads, ServerFunctionUserGroups,
 } from './functionCalls'
 import type {
@@ -900,6 +900,8 @@ export type ServerFunctionFileInput = { base64: string; contentType: string } | 
 
 /** `ctx.sl.assets` - the collection's files from server code. */
 export interface ServerFunctionAssets {
+  /** Files shared with people outside the business: `sl:assetshares:read` / `:write`, a permission of its own. */
+  shares: ServerFunctionAssetShares;
   /** Another app's private file answers `null`, as if it weren't there. */
   get(assetId: string): Promise<ServerFunctionAsset | null>;
   /** This app's own private files are listed only when `appId` is this app's id; another app's never. */
