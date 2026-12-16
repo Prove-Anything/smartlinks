@@ -20,11 +20,14 @@ export interface PortalPathParams {
     product?: Product;
     /** Just a product ID (if you don't have the full product) */
     productId?: string;
-    /** Batch object (extracts id and expiryDate) */
+    /**
+     * Batch object (extracts id and expiryDate). GTIN product: `/10/{id}` and `?17={expiry}`.
+     * No GTIN: `?batch={id}` (the expiry date is a GS1 value and is left out).
+     */
     batch?: BatchResponse;
     /** Just a batch ID string (if you don't have the full batch object) */
     batchId?: string;
-    /** Variant object OR just a variant ID string */
+    /** Variant object OR just a variant ID string. GTIN product: `/22/{id}`. No GTIN: `?variant={id}`. */
     variant?: {
         id: string;
     } | string;
@@ -65,8 +68,13 @@ export interface PortalPathParams {
  * - GTIN (own, or on a custom domain): `/01/{gtin}` — `ownGtin` is read from the product;
  *   a custom domain (see `customDomain` / `collection.redirectUrl`) also uses this bare form
  * - GTIN (not own, on the shared platform domain): `/gc/{shortId}/01/{gtin}`
- * - With batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
- * - With variant: adds `/22/{variantId}`
+ * - GTIN with batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
+ * - GTIN with variant: adds `/22/{variantId}`
+ * - No GTIN, with variant and/or batch: `/c/{shortId}/{productId}?variant={variantId}&batch={batchId}`
+ *
+ * Both forms reach the page with the same two query values: the server turns a GS1 link's
+ * `/22/{variantId}` and `/10/{batchId}` into `?variant=` and `?batch=` on the page address, and a
+ * `/c/` link's query string passes straight through. A tag scan uses the same names.
  *
  * @param params - Path parameters
  * @returns The built portal URL (default) or path (if pathOnly: true)
@@ -107,9 +115,10 @@ export interface PortalPathParams {
  * buildPortalPath({
  *   collection: { shortId: 'abc123' },
  *   productId: 'prod1',
- *   batchId: 'batch1'  // just the ID, no expiry
+ *   batchId: 'batch1',  // just the ID, no expiry
+ *   variant: 'red'
  * })
- * // Returns: https://smartlinks.app/c/abc123/prod1
+ * // Returns: https://smartlinks.app/c/abc123/prod1?variant=red&batch=batch1
  * ```
  */
 export declare function buildPortalPath(params: PortalPathParams): string;
