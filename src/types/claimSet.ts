@@ -271,6 +271,9 @@ export interface CreateClaimSetTagResponse {
 /** Who a range call acts as: a collection on its own sets, or a partner on the partner's sets. */
 export type ClaimSetScope = { collectionId: string } | { partnerId: string }
 
+/** Which claim set a `claimSets.ranges` call is about: whose it is (`collectionId` or `partnerId`) and the set. */
+export type ClaimSetRangeScope = ClaimSetScope & { claimSetId: string }
+
 export type ClaimSetTagType = 'ntag424' | 'ntag21x' | 'qr'
 /**
  * range: a contiguous block of indexes minted up front. open: grows one index per tag programmed on a phone

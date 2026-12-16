@@ -74,7 +74,7 @@ export type StepInInput =
   | { level: 'present'; challengeId: string; block: string }
 
 export interface StepIn {
-  /** Send it with a function call: `functions.call(c, name, body, { stepIn: token })`. Never a sign-in. */
+  /** Send it with a function call: `functions.call(name, { collectionId, body, stepIn: token })`. Never a sign-in. */
   token: string
   expiresAt: string
   proved: 'named' | 'tap' | 'present'

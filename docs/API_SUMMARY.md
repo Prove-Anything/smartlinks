@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.14  |  Generated: 2026-12-15T21:40:03.333Z
+Version: 3.0.0-alpha.14  |  Generated: 2026-12-16T09:18:31.178Z
 
 This is a concise summary of all available API functions and types.
 
@@ -6658,6 +6658,8 @@ interface PlaceMoveResult {
 ```typescript
 type ClaimSetScope = { collectionId: string }
 ```
+
+**ClaimSetRangeScope** = `ClaimSetScope & { claimSetId: string }`
 
 **ClaimSetTagType** = `'ntag424' | 'ntag21x' | 'qr'`
 
@@ -14132,7 +14134,6 @@ interface FunctionSiteUrlOptions {
   channel?: string
   path?: string
   query?: Record<string, string>
-  host?: string
 }
 ```
 
@@ -14461,20 +14462,15 @@ The raw events behind the reports, newest first unless `orderBy` says otherwise.
 
 **captureLocation**(options: AnalyticsGeolocationCaptureOptions = {}) → `Promise<TagAnalyticsEvent['location'] | null>`
 
-**trackCollection**(event: Partial<CollectionAnalyticsEvent>,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**trackCollection**(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 
-**trackTag**(event: Partial<TagAnalyticsEvent>,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**trackTag**(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 
-**trackPageView**(event: Partial<CollectionAnalyticsEvent>,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**trackPageView**(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 
-**trackLinkClick**(event: AnalyticsLinkClickInput,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**trackLinkClick**(event: AnalyticsLinkClickInput & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 
-**trackTagScan**(event: Partial<TagAnalyticsEvent>,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**trackTagScan**(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 
 **bindPageViews**(binding: AnalyticsPageViewBindingOptions = {}) → `() => void`
 
@@ -14482,14 +14478,12 @@ The raw events behind the reports, newest first unless `orderBy` says otherwise.
 
 ### analytics.collection
 
-**track**(event: CollectionAnalyticsEvent,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**track**(event: CollectionAnalyticsEvent & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 Fire-and-forget collection analytics event. Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
 
 ### analytics.tag
 
-**track**(event: TagAnalyticsEvent,
-      options?: AnalyticsTrackOptions) → `AnalyticsTrackResult`
+**track**(event: TagAnalyticsEvent & AnalyticsTrackOptions) → `AnalyticsTrackResult`
 Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
 
 ### app.cases
@@ -15225,7 +15219,7 @@ An account email as it would be sent now — or with draft settings (`emailTempl
 ### badges
 
 **stepIn**(params: { collectionId: string } & StepInInput) → `Promise<StepIn>`
-Step in on this device with what it read. The device must be paired here, or signed in by someone in one of the site's device user groups. ```typescript // A printed QR badge, where the site allows `named`: const s = await badges.stepIn({ collectionId, level: 'named', code: scanned }) await functions.call(collectionId, 'clockIn', {}, { stepIn: s.token }) // A signed NFC tap (the d and c from the badge's URL): const t = await badges.stepIn({ collectionId, level: 'tap', badgeId, d, c }) ```
+Step in on this device with what it read. The device must be paired here, or signed in by someone in one of the site's device user groups. ```typescript // A printed QR badge, where the site allows `named`: const s = await badges.stepIn({ collectionId, level: 'named', code: scanned }) await functions.call('clockIn', { collectionId, stepIn: s.token }) // A signed NFC tap (the d and c from the badge's URL): const t = await badges.stepIn({ collectionId, level: 'tap', badgeId, d, c }) ```
 
 **challenge**(params: { collectionId: string; chipUid: string; block: string }) → `Promise<StepInChallenge>`
 The first half of the strongest level, `present` (our native app talks to the chip): send the chip's first answer, get the command to send back to it. Then `stepIn({ collectionId, level: 'present', challengeId, block })` with the chip's second answer. Good for 60 seconds.
@@ -15518,39 +15512,38 @@ Save values on codes (collection-scoped). Answers one item per code asked for, i
 
 ### claimSets.ranges
 
-**list**(scope: ClaimSetScope, claimSetId: string, options: ListOptions = {}) → `Promise<ListResult<ClaimSetRange>>`
-The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 }) while (page.nextCursor) { page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor }) } ```
+**list**(params: ClaimSetRangeScope & ListOptions) → `Promise<ListResult<ClaimSetRange>>`
+The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50 }) while (page.nextCursor) { page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50, cursor: page.nextCursor }) } ```
 
-**create**(scope: ClaimSetScope, claimSetId: string, params: CreateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
+**create**(params: ClaimSetRangeScope & CreateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
 Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
 
-**get**(scope: ClaimSetScope, claimSetId: string, rangeId: string) → `Promise<ClaimSetRange>`
+**get**(rangeId: string, params: ClaimSetRangeScope) → `Promise<ClaimSetRange>`
 One range, with its counts refreshed.
 
-**update**(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: UpdateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
+**update**(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
 Name, notes, order details, or a stage move (sent to the printer, received).
 
-**resume**(scope: ClaimSetScope, claimSetId: string, rangeId: string) → `Promise<ClaimSetRange>`
+**resume**(rangeId: string, params: ClaimSetRangeScope) → `Promise<ClaimSetRange>`
 Finish minting a range that was interrupted.
 
-**close**(scope: ClaimSetScope, claimSetId: string, rangeId: string) → `Promise<CloseClaimSetRangeResponse>`
+**close**(rangeId: string, params: ClaimSetRangeScope) → `Promise<CloseClaimSetRangeResponse>`
 Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted).
 
-**addMember**(scope: ClaimSetScope, claimSetId: string, groupId: string, params: AddClaimSetRangeMemberRequest) → `Promise<AddClaimSetRangeMemberResponse>`
-Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
+**addMember**(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>) → `Promise<AddClaimSetRangeMemberResponse>`
+Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
 
-**removeMember**(scope: ClaimSetScope, claimSetId: string, groupId: string, code: string) → `Promise<`
+**removeMember**(code: string, params: ClaimSetRangeScope & { groupId: string }) → `Promise<`
 Take a tag out of a group. Its assignment is left as it is.
 
-**tags**(scope: ClaimSetScope, claimSetId: string, rangeId: string,
-      options: ListOptions & { keys?: boolean } = {}) → `Promise<ListResult<ClaimSetRangeTag>>`
-The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000). Returns `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `keys: true` includes each tag's key (owners and admins only). ```typescript let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 }) while (page.nextCursor) { page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor }) } ```
+**tags**(params: ClaimSetRangeScope & { rangeId: string; keys?: boolean } & ListOptions) → `Promise<ListResult<ClaimSetRangeTag>>`
+The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000). Returns `{ items, nextCursor }`: pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. `keys: true` includes each tag's key (owners and admins only). ```typescript let page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500 }) while (page.nextCursor) { page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500, cursor: page.nextCursor }) } ```
 
-**next**(scope: ClaimSetScope, claimSetId: string, rangeId: string) → `Promise<ClaimSetRangeNextTag>`
+**next**(rangeId: string, params: ClaimSetRangeScope) → `Promise<ClaimSetRangeNextTag>`
 The next tag to program on a phone (lowest index without a chip), with its URL and key.
 
-**recordTag**(scope: ClaimSetScope, claimSetId: string, rangeId: string, code: string,
-      params: { uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) → `void`
+**recordTag**(code: string,
+      params: ClaimSetRangeScope & { rangeId: string; uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) → `void`
 Record the chip a phone just programmed with this code.
 
 ### collections
@@ -15906,67 +15899,67 @@ Unpair a device (admin): its session is refused from its next request.
 **groups**(params: { collectionId: string }) → `Promise<ListResult<DppGroup>>`
 What passports can be made: product groups, their kinds, and each view's fields and required fields. A fixed set: always all of them in one answer (`nextCursor` is always null), so it takes no `limit` or `cursor`. GET /dpp/groups ```typescript const { items } = await dpp.groups({ collectionId }) items.map(g => g.productGroup) // ["BATTERIES", …] ```
 
-**read**(collectionId: string, passportId: string, opts: { version?: number } = {}) → `Promise<DppDocument>`
+**read**(passportId: string, params: { collectionId: string } & { version?: number }) → `Promise<DppDocument>`
 Read a passport as the public sees it, at its address (the EU JSON document), or an earlier version of it. No sign-in needed. GET /public/dpp/:collectionId/:passportId
 
-**register**(collectionId: string, env: DppEnvironment, passportIds: string[], opts: { wait?: boolean } = {}) → `Promise<DppRegisterResult>`
+**register**(params: { collectionId: string; env: DppEnvironment; passportIds: string[] } & { wait?: boolean }) → `Promise<DppRegisterResult>`
 Send passports to the EU registry. They're grouped by product group and sent up to 100 at a time; the registry reads each one at its address. Passports still missing required fields, withdrawn or already registered come back in `skipped`. With `wait: true` the call waits (up to ~45 s) and returns each passport's outcome; otherwise follow up with `dpp.tasks.refresh`. POST /dpp/registry/:env/register
 
 ### dpp.passports
 
-**list**(collectionId: string, q: DppPassportListQuery = {}) → `Promise<ListResult<DppPassport>>`
-The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status. GET /dpp/passports ```typescript let page = await dpp.passports.list(collectionId, { productId, status: 'active', limit: 100 }) page.items // DppPassport[] while (page.nextCursor) { page = await dpp.passports.list(collectionId, { productId, status: 'active', limit: 100, cursor: page.nextCursor }) } ```
+**list**(params: { collectionId: string } & DppPassportListQuery) → `Promise<ListResult<DppPassport>>`
+The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status. GET /dpp/passports ```typescript let page = await dpp.passports.list({ collectionId, productId, status: 'active', limit: 100 }) page.items // DppPassport[] while (page.nextCursor) { page = await dpp.passports.list({ collectionId, productId, status: 'active', limit: 100, cursor: page.nextCursor }) } ```
 
-**get**(collectionId: string, passportId: string) → `Promise<DppPassport>`
+**get**(passportId: string, params: { collectionId: string }) → `Promise<DppPassport>`
 One passport, with `check` (what it's still missing) and its `url`. GET /dpp/passports/:id
 
-**create**(collectionId: string, input: DppPassportInput & { productGroup: string }) → `Promise<DppPassport>`
+**create**(params: { collectionId: string } & (DppPassportInput & { productGroup: string }) → `void`
 Make a passport. POST /dpp/passports
 
-**update**(collectionId: string, passportId: string, input: DppPassportInput, opts: { replace?: boolean } = {}) → `Promise<DppPassportSaveResult>`
+**update**(passportId: string, params: { collectionId: string; replace?: boolean } & DppPassportInput) → `Promise<DppPassportSaveResult>`
 Change a passport. `public` / `restricted` are merged into what's there unless `replace` is true. A change to what it says makes a new version. PUT /dpp/passports/:id
 
-**upsert**(collectionId: string, input: DppPassportUpsertInput, opts: { merge?: boolean } = {}) → `Promise<DppPassportUpsertResult>`
-Publish the passport for a product, batch or item (`productId` / `batchId` / `proofId`) at a granularity: updates the one already there or makes it. The fields replace what's there (pass `merge: true` to merge). Saving the same content again changes nothing. PUT /dpp/passports/by-anchor ```typescript const { passport } = await dpp.passports.upsert(collectionId, { productId, productGroup: 'BATTERIES', productSubGroup: 'EV', granularity: 'model', public: { batteryChemistry: [...], manufacturerIdentification: {...} }, restricted: { dismantlingInformation: [...] }, }) if (!passport.check.ready) console.log('Still missing', passport.check.missing) ```
+**upsert**(params: { collectionId: string; merge?: boolean } & DppPassportUpsertInput) → `Promise<DppPassportUpsertResult>`
+Publish the passport for a product, batch or item (`productId` / `batchId` / `proofId`) at a granularity: updates the one already there or makes it. The fields replace what's there (pass `merge: true` to merge). Saving the same content again changes nothing. PUT /dpp/passports/by-anchor ```typescript const { passport } = await dpp.passports.upsert({ collectionId, productId, productGroup: 'BATTERIES', productSubGroup: 'EV', granularity: 'model', public: { batteryChemistry: [...], manufacturerIdentification: {...} }, restricted: { dismantlingInformation: [...] }, }) if (!passport.check.ready) console.log('Still missing', passport.check.missing) ```
 
-**upsertMany**(collectionId: string, items: DppPassportUpsertInput[], opts: { merge?: boolean } = {}) → `Promise<DppPassportBulkResult>`
+**upsertMany**(params: { collectionId: string; items: DppPassportUpsertInput[] } & { merge?: boolean }) → `Promise<DppPassportBulkResult>`
 `upsert` for up to 500 passports at once (e.g. one per battery); each answers on its own. POST /dpp/passports/bulk
 
-**versions**(collectionId: string, passportId: string, options: ListOptions = {}) → `Promise<ListResult<DppPassportVersion>>`
-Its versions, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). Read one with `dpp.read(collectionId, id, { version })`. GET /dpp/passports/:id/versions ```typescript let page = await dpp.passports.versions(collectionId, passportId, { limit: 20 }) const latest = page.items[0].version while (page.nextCursor) { page = await dpp.passports.versions(collectionId, passportId, { limit: 20, cursor: page.nextCursor }) } ```
+**versions**(params: { collectionId: string; passportId: string } & ListOptions) → `Promise<ListResult<DppPassportVersion>>`
+Its versions, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). Read one with `dpp.read(passportId, { collectionId, version })`. GET /dpp/passports/:id/versions ```typescript let page = await dpp.passports.versions({ collectionId, passportId, limit: 20 }) const latest = page.items[0].version while (page.nextCursor) { page = await dpp.passports.versions({ collectionId, passportId, limit: 20, cursor: page.nextCursor }) } ```
 
-**withdraw**(collectionId: string, passportId: string) → `Promise<DppPassport>`
+**withdraw**(passportId: string, params: { collectionId: string }) → `Promise<DppPassport>`
 No longer valid: stays at its address, marked invalid (the registry keeps its record). POST /dpp/passports/:id/withdraw
 
-**restore**(collectionId: string, passportId: string) → `Promise<DppPassport>`
+**restore**(passportId: string, params: { collectionId: string }) → `Promise<DppPassport>`
 Valid again. POST /dpp/passports/:id/restore
 
 ### dpp.registry
 
-**list**(collectionId: string) → `Promise<ListResult<DppRegistry>>`
-Both environments, each with `nextStep` (what's left to connect). A fixed set: always all of them in one answer (`nextCursor` is always null), so it takes no `limit` or `cursor`. GET /dpp/registry ```typescript const { items } = await dpp.registry.list(collectionId) const acc = items.find(r => r.environment === 'acc') ```
+**list**(params: { collectionId: string }) → `Promise<ListResult<DppRegistry>>`
+Both environments, each with `nextStep` (what's left to connect). A fixed set: always all of them in one answer (`nextCursor` is always null), so it takes no `limit` or `cursor`. GET /dpp/registry ```typescript const { items } = await dpp.registry.list({ collectionId }) const acc = items.find(r => r.environment === 'acc') ```
 
-**get**(collectionId: string, env: DppEnvironment) → `Promise<DppRegistry>`
+**get**(env: DppEnvironment, params: { collectionId: string }) → `Promise<DppRegistry>`
 One environment. GET /dpp/registry/:env
 
-**makeKey**(collectionId: string, env: DppEnvironment, opts: { alg?: "ES256" | "ES384" | "ES512" } = {}) → `Promise<DppRegistry>`
+**makeKey**(env: DppEnvironment, params: { collectionId: string } & ({ alg?: "ES256" | "ES384" | "ES512" }) → `void`
 Make (or replace) the key the brand's Service Account trusts. The private key stays on SmartLinks' servers; show `publicPem` (or `publicJwk`) for the brand to add to its Service Account in the registry. Replacing the key clears `kid` — the registry gives the new key its own. POST /dpp/registry/:env/key
 
-**set**(collectionId: string, env: DppEnvironment, input: SetDppRegistryInput) → `Promise<DppRegistry>`
+**set**(env: DppEnvironment, params: { collectionId: string } & SetDppRegistryInput) → `Promise<DppRegistry>`
 Save the Service Account's Client ID and key ID, and the brand's Organisation ID, from the registry. PUT /dpp/registry/:env
 
 **enrolPractice**(params: { collectionId: string }) → `Promise<DppRegistryCheckResult>`
 Connect the brand to the SmartLinks PRACTICE registry in one step — key, enrolment, Service Account and check — to try publishing and registering before the brand is verified with the EU. Never the EU: label it as practice wherever it's shown. POST /dpp/registry/practice/enrol
 
-**check**(collectionId: string, env: DppEnvironment) → `Promise<DppRegistryCheckResult>`
+**check**(env: DppEnvironment, params: { collectionId: string }) → `Promise<DppRegistryCheckResult>`
 Sign in to the registry and read its product groups — proves the connection works. POST /dpp/registry/:env/check
 
 ### dpp.tasks
 
-**list**(collectionId: string, env: DppEnvironment, options: ListOptions = {}) → `Promise<ListResult<DppTask>>`
-Requests sent to one environment, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /dpp/registry/:env/tasks ```typescript let page = await dpp.tasks.list(collectionId, 'acc', { limit: 20 }) while (page.nextCursor) { page = await dpp.tasks.list(collectionId, 'acc', { limit: 20, cursor: page.nextCursor }) } ```
+**list**(params: { collectionId: string; env: DppEnvironment } & ListOptions) → `Promise<ListResult<DppTask>>`
+Requests sent to one environment, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /dpp/registry/:env/tasks ```typescript let page = await dpp.tasks.list({ collectionId, env: 'acc', limit: 20 }) while (page.nextCursor) { page = await dpp.tasks.list({ collectionId, env: 'acc', limit: 20, cursor: page.nextCursor }) } ```
 
-**refresh**(collectionId: string, env: DppEnvironment, taskId: string) → `Promise<DppTaskRefreshResult>`
+**refresh**(taskId: string, params: { collectionId: string; env: DppEnvironment }) → `Promise<DppTaskRefreshResult>`
 Ask the registry how a request went and record it on its passports. POST /dpp/registry/:env/tasks/:taskId/refresh
 
 ### errors
@@ -16097,18 +16090,14 @@ The release channel a call targets, or undefined for "the collection's installed
 **functionPath**(surface: 'public' | 'admin', collectionId: string, name: string, opts: FunctionCallOptions = {}) → `string`
 The API path a function call goes to (exported for hosts/tests that need the exact URL).
 
-**siteUrl**(collection: { siteHost?: string | null } | string,
-    name: string,
-    opts: FunctionSiteUrlOptions & { appId?: string } = {}) → `string`
-The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`. Every HTTP method the function declares works there, with the raw body for signature checks. Pass the collection (or its siteHost). This address is for public/integration calls; signed-in calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session never goes to a tenant hostname. const col = await SL.collections.get(collectionId) const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' }) // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
+**siteUrl**(name: string,
+    params: { siteHost: string | null | undefined; appId?: string } & FunctionSiteUrlOptions) → `string`
+The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`. Every HTTP method the function declares works there, with the raw body for signature checks. Pass the collection's `siteHost` (or a custom domain of its site). This address is for public/integration calls; signed-in calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session never goes to a tenant hostname. const col = await SL.collections.get(collectionId) const hookUrl = SL.functions.siteUrl('stripeWebhook', { siteHost: col.siteHost, appId: 'my-shop' }) // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
 
-**call**(collectionId: string,
-    name: string,
-    body: Record<string, any> = {},
-    opts: FunctionCallOptions = {}) → `Promise<T>`
-Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter') // Or address another app explicitly: await SL.functions.call(collectionId, 'pressCounter', {}, { appId: 'my-counter-app' })
+**call**(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions) → `Promise<T>`
+Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter') // Or address another app explicitly: await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
 
-**list**(collectionId: string, opts: FunctionCallOptions = {}) → `Promise<FunctionListResponse>`
+**list**(params: { collectionId: string } & FunctionCallOptions) → `Promise<FunctionListResponse>`
 List the public functions available for a collection (discovery). Scoped to one app when an appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`. Always whole: it takes no `limit` or `cursor`.
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -16119,10 +16108,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `fu
 
 ### functions.admin
 
-**call**(collectionId: string,
-      name: string,
-      body: Record<string, any> = {},
-      opts: FunctionCallOptions = {}) → `Promise<T>`
+**call**(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions) → `Promise<T>`
 Call an ADMIN app server function (surface `'admin'`; requires an admin session). App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
 
 ### guide
@@ -16844,7 +16830,7 @@ A product's assets (images, documents), a page at a time. ```typescript let page
 **getBySerial**(codeId: string, params: { collectionId: string; productId: string }) → `Promise<number | null>`
 A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
-**publicLookupClaim**(claimId: string, params: { collectionId: string; productId: string }) → `Promise<unknown>`
+**publicGetByClaim**(claimId: string, params: { collectionId: string; productId: string }) → `Promise<unknown>`
 A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
 
 **publicCreateClaim**(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody) → `Promise<unknown>`
@@ -17000,16 +16986,16 @@ Reset rate limit for a user
 
 ### realtime
 
-**channel**(scope: RealtimeScope & { appId: string }, name: string) → `void`
-One of your app's declared channels (manifest `realtime.channels`). ```ts const draw = realtime.channel({ collectionId, appId }, "draw") const off = draw.subscribe("status", (m) => setStatus(m.data)) await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish ```
+**channel**(name: string, scope: RealtimeScope & { appId: string }) → `void`
+One of your app's declared channels (manifest `realtime.channels`). ```ts const draw = realtime.channel("draw", { collectionId, appId }) const off = draw.subscribe("status", (m) => setStatus(m.data)) await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish ```
 
-**onChange**(scope: RealtimeScope, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) → `void`
-Something changed: refetch it. IDs only — never data. Admins of the collection see every change; everyone else sees changes to public things (public app records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' | 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`. A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter hears it too, so check `change.id` before assuming it is yours. ```ts const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch()) ```
+**onChange**(params: { collectionId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) → `void`
+Something changed: refetch it. IDs only — never data. Admins of the collection see every change; everyone else sees changes to public things (public app records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' | 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`, all under `where`. No `where` hears every change. A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter hears it too, so check `change.id` before assuming it is yours. ```ts const off = realtime.onChange({ collectionId, where: { type: "record", appId, recordType: "entry" } }, () => refetch()) ```
 
-**onStaffChange**(scope: RealtimeScope & { appId: string }, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) → `void`
-Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records. For the people who use the app, admins or not: someone hears these when they are in one of the app's user groups (the ones its server functions are limited to, or `realtime.staff` in its manifest), and so does a collection admin. IDs only — refetch through your own API. Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` = the container, `productId`), 'record' (`id`, `recordType`). Filter as with `onChange`; an empty filter hears them all. ```ts // A production app's screens refetch when anything on the floor changes. useEffect(() => realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries()), [collectionId, appId]) ```
+**onStaffChange**(params: { collectionId: string; appId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) → `void`
+Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records. For the people who use the app, admins or not: someone hears these when they are in one of the app's user groups (the ones its server functions are limited to, or `realtime.staff` in its manifest), and so does a collection admin. IDs only — refetch through your own API. Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` = the container, `productId`), 'record' (`id`, `recordType`). Filter with `where`, as with `onChange`; no `where` hears them all. The `appId` beside `collectionId` is the app whose people are listening; an `appId` inside `where` narrows to changes that name that app. ```ts // A production app's screens refetch when anything on the floor changes. useEffect(() => realtime.onStaffChange({ collectionId, appId }, () => queryClient.invalidateQueries()), [collectionId, appId]) ```
 
-**onMine**(scope: RealtimeScope, onMessage: (msg: RealtimeMessage) → `void`
+**onMine**(params: { collectionId: string }, onMessage: (msg: RealtimeMessage) → `void`
 Messages for the signed-in person only (e.g. "scan" — a tag they just scanned on another device).
 
 ### research
@@ -17422,9 +17408,7 @@ The "translating this page" line, in the language being translated into (for a h
 **activity**() → `TranslationActivity`
 Whether a first-time translation is under way right now (see onActivity).
 
-**resolve**(collectionId: string,
-    body: TranslationLookupRequest,
-    options: TranslationResolveOptions = {}) → `Promise<ResolvedTranslationResponse>`
+**resolve**(params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions) → `Promise<ResolvedTranslationResponse>`
 Whether a first-time translation is under way right now (see onActivity).
 
 **list**(named: { collectionId: string } & TranslationListParams) → `Promise<ListResult<TranslationRecord>>`

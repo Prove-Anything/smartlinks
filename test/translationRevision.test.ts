@@ -36,7 +36,7 @@ describe('translations.resolve and the revision', () => {
   })
   afterEach(() => { globalThis.fetch = realFetch; delete (globalThis as any).localStorage })
 
-  const ask = async () => (await translations.resolve('c1', { targetLanguage: 'de', texts: ['Hello'] })).items[0].translatedText
+  const ask = async () => (await translations.resolve({ collectionId: 'c1', targetLanguage: 'de', texts: ['Hello'] })).items[0].translatedText
 
   test('unchanged revision: the saved translation is used, and the revision is asked once per page', async () => {
     assert.equal(await ask(), 'Hallo')

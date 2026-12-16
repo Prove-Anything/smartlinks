@@ -36,24 +36,24 @@ const scope = { partnerId: p.id }
 const { items: [set] } = await partners.claimSets(p.id) // or partners.createClaimSet(p.id, { name, tagType: 'ntag424', tapDomain })
 
 // 1. Mint
-const range = await claimSets.ranges.create(scope, set.id, { name: 'Tap to donate - February', quantity: 100 })
+const range = await claimSets.ranges.create({ ...scope, claimSetId: set.id, name: 'Tap to donate - February', quantity: 100 })
 
 // 2. Send to print: the CSV (carries each tag's key) and the instruction sheet
-const file = await claimSets.ranges.exportFile(scope, set.id, range.id)          // { filename, csv }
-const sheet = await claimSets.ranges.instructions(scope, set.id, range.id, 'pdf') // { filename, base64 }
-await claimSets.ranges.update(scope, set.id, range.id, { stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
+const file = await claimSets.ranges.exportFile(range.id, { ...scope, claimSetId: set.id })          // { filename, csv }
+const sheet = await claimSets.ranges.instructions(range.id, { ...scope, claimSetId: set.id, format: 'pdf' }) // { filename, base64 }
+await claimSets.ranges.update(range.id, { ...scope, claimSetId: set.id, stage: 'sent', manufacturer: 'Print Co', orderRef: 'PO-123' })
 
 // 3. Receive: the manufacturer sends back the same file with UID filled in
-const check = await claimSets.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv })
+const check = await claimSets.ranges.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv })
 // check.rows: ok / index_mismatch / bad_uid / uid_in_use / … ; nothing written yet
-await claimSets.ranges.importUids(scope, set.id, range.id, { csv: returnedCsv, commit: true })
+await claimSets.ranges.importUids(range.id, { ...scope, claimSetId: set.id, csv: returnedCsv, commit: true })
 
 // 4. Assign all of it, or from-to
-await claimSets.ranges.assign(scope, set.id, range.id, { collectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
+await claimSets.ranges.assign(range.id, { ...scope, claimSetId: set.id, toCollectionId: 'reading-fc', productId: 'scarf', start: 201, end: 250 })
 ```
 
 **Programming on a phone instead of a manufacturer** (Sidekick): `ranges.next()` gives the lowest
-tag without a chip, with its URL and key; write it, then `ranges.recordTag(scope, set.id, range.id, code, { uid })` (add `password` for a plain tag's write password).
+tag without a chip, with its URL and key; write it, then `ranges.recordTag(code, { ...scope, claimSetId: set.id, rangeId: range.id, uid })` (add `password` for a plain tag's write password).
 
 To find where a chip or code went, `partners.resolveTags(partner.id, { uid })` or `{ code }` searches every set the partner owns and returns the hits in `items`, each with its set, tag and range, never a key.
 
@@ -62,16 +62,16 @@ To find where a chip or code went, `partners.resolveTags(partner.id, { uid })` o
 A range's count is fixed when it is minted. Two phone-side jobs don't know their count in advance, so a range
 has a `kind`:
 
-- **`open`**: blank tags programmed on Sidekick one at a time. `ranges.create(scope, set.id, { kind: 'open', name })`
+- **`open`**: blank tags programmed on Sidekick one at a time. `ranges.create({ ...scope, claimSetId: set.id, kind: 'open', name })`
   reserves only a start index; each `ranges.next()` hands back a free minted code or mints one more, so
   `quantity`/`endIndex` grow as tags are written (`remaining` is null). One open range per set, and nothing can
-  be minted behind it (`409 RANGE_OPEN`) until `ranges.close(scope, set.id, range.id)` turns it into an ordinary
+  be minted behind it (`409 RANGE_OPEN`) until `ranges.close(range.id, { ...scope, claimSetId: set.id })` turns it into an ordinary
   range (an open range that minted nothing is removed instead).
 - **`group`**: tags that already exist, added by tapping, assigned by hand, and moved together later. Assigners may
-  make one: `ranges.create(scope, set.id, { kind: 'group', name, intendedCollectionId? })`. Each tap goes through
-  `ranges.addMember(scope, set.id, group.id, { code | uid, collectionId, productId? })`, which stamps the tag with
+  make one: `ranges.create({ ...scope, claimSetId: set.id, kind: 'group', name, intendedCollectionId? })`. Each tap goes through
+  `ranges.addMember({ ...scope, claimSetId: set.id, groupId: group.id, code | uid, toCollectionId, productId? })`, which stamps the tag with
   the group and assigns it with the single-tag rules; `assigned.skipped` says when a tag was left alone (claimed,
-  or in a collection you don't administer). `ranges.assign(scope, set.id, group.id, { collectionId })` moves every
+  or in a collection you don't administer). `ranges.assign(group.id, { ...scope, claimSetId: set.id, toCollectionId })` moves every
   member in one go; `ranges.removeMember` takes one out. Groups have no printer file, instructions, import or
   `next` (`400 NOT_A_RANGE`). Its tags must be codes of the group's set; a chip that is a code elsewhere is
   `409 OTHER_SET`.

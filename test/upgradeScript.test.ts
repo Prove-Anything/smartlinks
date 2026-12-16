@@ -109,7 +109,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "import { contact, claimSet } from '@proveanything/smartlinks'",
       "export const g = (c: string, id: string) => SL.proof.get(c, 'p', id)",
       'export const h = (c: string) => contacts.list(c)',
-      'export const r = (c: string, id: string) => claimSet.ranges.list(c, id)',
+      'export const r = (c: string, id: string) => claimSet.ranges.list({ collectionId: c }, id)',
       '',
     ].join('\n') })
     assert.equal(read('src/ns.ts'), [
@@ -118,7 +118,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "import { claimSets } from '@proveanything/smartlinks'",
       "export const g = (c: string, id: string) => SL.proofs.get(id, { collectionId: c, productId: 'p' })",
       'export const h = (c: string) => contacts.list({ collectionId: c })',
-      'export const r = (c: string, id: string) => claimSets.ranges.list(c, id)',
+      'export const r = (c: string, id: string) => claimSets.ranges.list({ claimSetId: id, collectionId: c })',
       '',
     ].join('\n'))
   })
@@ -460,7 +460,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await appConfiguration.admin.listData({ collectionId: c, appId: a, limit: 5 })",
       "  await assets.admin.upload({ file, scope: { type: 'collection', collectionId: c } })",
       "  await app.options.admin.list({ collectionId: c, appId: a, source: 'type:machine', limit: 200 })",
-      "  await functions.admin.call(c, 'sync', {})",
+      "  await functions.admin.call('sync', { collectionId: c, body: {} })",
       "  await appConfiguration.getConfig(opts)",
       "  await appConfiguration.getConfig(typed)",
       "}",
@@ -584,6 +584,70 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const hand = work.filter((w: any) => w.kind === 'by-hand' && w.name === 'bookings.move')
     assert.deepEqual(hand.map((w: any) => w.line), [5])
     assert.match(hand[0].note, /isn't written out as an object/)
+  })
+
+  test('arguments: a call that began with an object, a second object built elsewhere, and a listener', async () => {
+    const { work } = await run({ 'src/d.ts': [
+      "import { claimSets, realtime, functions, analytics, translations, dpp } from '@proveanything/smartlinks'",
+      'export async function f(c: string, p: string, set: string, r: string, input: any, opts: any, reload: () => void) {',
+      '  const scope = (partnerId: string) => ({ partnerId })',
+      '  await claimSets.ranges.get({ collectionId: c }, set, r)',
+      '  await claimSets.ranges.update(scope(p), set, r, input)',
+      '  await claimSets.ranges.list({ collectionId: c }, set, { limit: 10 })',
+      "  await claimSets.ranges.recordTag(scope(p), set, r, 'CODE', { uid: 'u' })",
+      '  await claimSets.ranges.assign(scope(p), set, r, { collectionId: c })',
+      "  realtime.onChange({ collectionId: c }, { type: 'cards' }, reload)",
+      '  realtime.onChange({ collectionId: c }, {}, () => reload())',
+      "  realtime.onStaffChange({ collectionId: c, appId: 'a' }, { type: 'stock' }, reload)",
+      '  realtime.onMine({ collectionId: c }, reload)',
+      "  realtime.channel({ collectionId: c, appId: 'a' }, 'draw')",
+      "  await functions.call(c, 'quote', { size: 2 }, { appId: 'a' })",
+      "  await functions.call(c, 'ping')",
+      "  await functions.admin.call(c, 'sync', input, opts)",
+      "  analytics.collection.track({ collectionId: c, eventType: 'page_view' }, { preferBeacon: false })",
+      "  analytics.collection.track({ collectionId: c, eventType: 'page_view' })",
+      "  await translations.resolve(c, { targetLanguage: 'fr', texts: ['a'] }, { useLocalCache: false })",
+      "  await dpp.passports.update(c, 'pp1', { public: {} }, { replace: true })",
+      "  await dpp.registry.get(c, 'acc')",
+      "  await dpp.tasks.list(c, 'acc', { limit: 5 })",
+      '}',
+      '',
+    ].join('\n') })
+    assert.equal(read('src/d.ts'), [
+      "import { claimSets, realtime, functions, analytics, translations, dpp } from '@proveanything/smartlinks'",
+      'export async function f(c: string, p: string, set: string, r: string, input: any, opts: any, reload: () => void) {',
+      '  const scope = (partnerId: string) => ({ partnerId })',
+      '  await claimSets.ranges.get(r, { claimSetId: set, collectionId: c })',
+      '  await claimSets.ranges.update(r, { ...scope(p), ...input, claimSetId: set })',
+      '  await claimSets.ranges.list({ claimSetId: set, limit: 10, collectionId: c })',
+      "  await claimSets.ranges.recordTag('CODE', { ...scope(p), claimSetId: set, rangeId: r, uid: 'u' })",
+      '  await claimSets.ranges.assign(scope(p), set, r, { collectionId: c })',
+      "  realtime.onChange({ collectionId: c, where: { type: 'cards' } }, reload)",
+      '  realtime.onChange({ collectionId: c }, () => reload())',
+      "  realtime.onStaffChange({ collectionId: c, appId: 'a', where: { type: 'stock' } }, reload)",
+      '  realtime.onMine({ collectionId: c }, reload)',
+      "  realtime.channel('draw', { collectionId: c, appId: 'a' })",
+      "  await functions.call('quote', { collectionId: c, body: { size: 2 }, appId: 'a' })",
+      "  await functions.call('ping', { collectionId: c })",
+      "  await functions.admin.call('sync', { ...opts, collectionId: c, body: input })",
+      "  analytics.collection.track({ preferBeacon: false, collectionId: c, eventType: 'page_view' })",
+      "  analytics.collection.track({ collectionId: c, eventType: 'page_view' })",
+      "  await translations.resolve({ collectionId: c, useLocalCache: false, targetLanguage: 'fr', texts: ['a'] })",
+      "  await dpp.passports.update('pp1', { collectionId: c, replace: true, public: {} })",
+      "  await dpp.registry.get('acc', { collectionId: c })",
+      "  await dpp.tasks.list({ collectionId: c, env: 'acc', limit: 5 })",
+      '}',
+      '',
+    ].join('\n'))
+    // The one whose object changes meaning goes to a person.
+    const hand = work.filter((w: any) => w.kind === 'by-hand')
+    assert.deepEqual(hand.map((w: any) => [w.name, w.line]), [['claimSets.ranges.assign', 8]])
+    assert.match(hand[0].note, /toCollectionId/)
+    // Run again: nothing moves twice.
+    const once = read('src/d.ts')
+    const { upgradeApp } = await load
+    upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/d.ts'), once)
   })
 
   test('names the app sets up from the SDK in its own file are followed into the files that import them (relative and `@/` paths)', async () => {

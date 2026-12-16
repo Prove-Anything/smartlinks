@@ -20,7 +20,7 @@
 - `translations.activity`: Whether a first-time translation is under way right now (see onActivity).
   `activity(): TranslationActivity`
 - `translations.resolve`
-  `resolve(collectionId: string, body: TranslationLookupRequest, options: TranslationResolveOptions = {}): Promise<ResolvedTranslationResponse>`
+  `resolve(params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions): Promise<ResolvedTranslationResponse>`
 - `translations.list`: Admin: the collection's stored translations, a page at a time.
   `list(named: { collectionId: string } & TranslationListParams): Promise<ListResult<TranslationRecord>>`
   Uses [ListResult](shared-types.md#listresult).

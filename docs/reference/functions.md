@@ -8,11 +8,11 @@
 ### functions
 
 - `functions.siteUrl`: The PUBLIC address of an app function on the collection's own site — what you give a third party as a webhook URL, or call from the collection's public pages: `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`.
-  `siteUrl(collection: { siteHost?: string | null } | string, name: string, opts: FunctionSiteUrlOptions & { appId?: string } = {}): string`
+  `siteUrl(name: string, params: { siteHost: string | null | undefined; appId?: string } & FunctionSiteUrlOptions): string`
 - `functions.call`: Call a PUBLIC app server function inline (surface `'public'`).
-  `call<T = FunctionCallResult>(collectionId: string, name: string, body: Record<string, any> = {}, opts: FunctionCallOptions = {}): Promise<T>`
+  `call<T = FunctionCallResult>(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions): Promise<T>`
 - `functions.list`: List the public functions available for a collection (discovery).
-  `list(collectionId: string, opts: FunctionCallOptions = {}): Promise<FunctionListResponse>`
+  `list(params: { collectionId: string } & FunctionCallOptions): Promise<FunctionListResponse>`
 - `functions.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `functions.adminIf(isAdmin).get(…)`.
   `adminIf(isAdmin: true): typeof admin`
   `adminIf(isAdmin: false): typeof functions`
@@ -21,5 +21,5 @@
 ### functions.admin
 
 - `functions.admin.call`: Call an ADMIN app server function (surface `'admin'`; requires an admin session).
-  `call<T = FunctionCallResult>(collectionId: string, name: string, body: Record<string, any> = {}, opts: FunctionCallOptions = {}): Promise<T>`
+  `call<T = FunctionCallResult>(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions): Promise<T>`
 

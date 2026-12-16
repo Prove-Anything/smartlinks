@@ -37,7 +37,7 @@ export namespace badges {
    * ```typescript
    * // A printed QR badge, where the site allows `named`:
    * const s = await badges.stepIn({ collectionId, level: 'named', code: scanned })
-   * await functions.call(collectionId, 'clockIn', {}, { stepIn: s.token })
+   * await functions.call('clockIn', { collectionId, stepIn: s.token })
    * // A signed NFC tap (the d and c from the badge's URL):
    * const t = await badges.stepIn({ collectionId, level: 'tap', badgeId, d, c })
    * ```

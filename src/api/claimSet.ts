@@ -2,6 +2,7 @@ import { checkArgs } from "../args"
 import { request, post, put, patch, del } from "../http";
 import {
   ClaimSetScope,
+  ClaimSetRangeScope,
   ClaimSetRange,
   CreateClaimSetRangeRequest,
   UpdateClaimSetRangeRequest,
@@ -261,6 +262,14 @@ export namespace claimSets {
   // collection's own sets, { partnerId } for a partner's sets (see partner.*). Owners and admins mint,
   // export, import and program; assigners assign. Responses are never cached (they carry keys).
   export namespace ranges {
+    /** Take the scope and the set out of a call's object; what is left is the call's own. */
+    function inSet<T extends ClaimSetRangeScope>(params: T): { at: string; rest: Omit<T, 'collectionId' | 'partnerId' | 'claimSetId'> } {
+      const { collectionId, partnerId, claimSetId, ...rest } = params as any
+      const scope = (partnerId ? { partnerId } : { collectionId }) as ClaimSetScope
+      return { at: rangesBase(scope, claimSetId), rest }
+    }
+    const one = (at: string, rangeId: string) => `${at}/${encodeURIComponent(rangeId)}`
+
     /**
      * The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns
      * `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next
@@ -268,49 +277,68 @@ export namespace claimSets {
      *
      * @example
      * ```typescript
-     * let page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50 })
+     * let page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50 })
      * while (page.nextCursor) {
-     *   page = await claimSets.ranges.list({ collectionId: 'coll_123' }, '12', { limit: 50, cursor: page.nextCursor })
+     *   page = await claimSets.ranges.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50, cursor: page.nextCursor })
      * }
      * ```
      */
-    export async function list(scope: ClaimSetScope, claimSetId: string, options: ListOptions = {}): Promise<ListResult<ClaimSetRange>> {
-      return request<ListResult<ClaimSetRange>>(`${rangesBase(scope, claimSetId)}${listQuery({ limit: options.limit, cursor: options.cursor })}`)
+    export async function list(params: ClaimSetRangeScope & ListOptions): Promise<ListResult<ClaimSetRange>> {
+      checkArgs("claimSets.ranges.list({ collectionId | partnerId, claimSetId, … })", arguments, false)
+      const { at, rest } = inSet(params)
+      return request<ListResult<ClaimSetRange>>(`${at}${listQuery({ limit: rest.limit, cursor: rest.cursor })}`)
     }
 
     /** Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each. */
-    export async function create(scope: ClaimSetScope, claimSetId: string, params: CreateClaimSetRangeRequest): Promise<ClaimSetRange> {
-      return post<ClaimSetRange>(rangesBase(scope, claimSetId), params)
+    export async function create(params: ClaimSetRangeScope & CreateClaimSetRangeRequest): Promise<ClaimSetRange> {
+      checkArgs("claimSets.ranges.create({ collectionId | partnerId, claimSetId, … })", arguments, false)
+      const { at, rest } = inSet(params)
+      return post<ClaimSetRange>(at, rest)
     }
 
     /** One range, with its counts refreshed. */
-    export async function get(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange> {
-      return request<ClaimSetRange>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}`)
+    export async function get(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange> {
+      checkArgs("claimSets.ranges.get(rangeId, { collectionId | partnerId, claimSetId })", arguments, true)
+      return request<ClaimSetRange>(one(inSet(params).at, rangeId))
     }
 
     /** Name, notes, order details, or a stage move (sent to the printer, received). */
-    export async function update(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: UpdateClaimSetRangeRequest): Promise<ClaimSetRange> {
-      return patch<ClaimSetRange>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}`, params)
+    export async function update(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest): Promise<ClaimSetRange> {
+      checkArgs("claimSets.ranges.update(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true)
+      const { at, rest } = inSet(params)
+      return patch<ClaimSetRange>(one(at, rangeId), rest)
     }
 
     /** Finish minting a range that was interrupted. */
-    export async function resume(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange> {
-      return post<ClaimSetRange>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/resume`, {})
+    export async function resume(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange> {
+      checkArgs("claimSets.ranges.resume(rangeId, { collectionId | partnerId, claimSetId })", arguments, true)
+      return post<ClaimSetRange>(`${one(inSet(params).at, rangeId)}/resume`, {})
     }
 
     /** Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted). */
-    export async function close(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<CloseClaimSetRangeResponse> {
-      return post<CloseClaimSetRangeResponse>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/close`, {})
+    export async function close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResponse> {
+      checkArgs("claimSets.ranges.close(rangeId, { collectionId | partnerId, claimSetId })", arguments, true)
+      return post<CloseClaimSetRangeResponse>(`${one(inSet(params).at, rangeId)}/close`, {})
     }
 
-    /** Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. */
-    export async function addMember(scope: ClaimSetScope, claimSetId: string, groupId: string, params: AddClaimSetRangeMemberRequest): Promise<AddClaimSetRangeMemberResponse> {
-      return post<AddClaimSetRangeMemberResponse>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(groupId)}/members`, params)
+    /**
+     * Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
+     * `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
+     */
+    export async function addMember(
+      params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>
+    ): Promise<AddClaimSetRangeMemberResponse> {
+      checkArgs("claimSets.ranges.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })", arguments, false)
+      const { at, rest } = inSet(params)
+      const { groupId, toCollectionId, ...body } = rest
+      return post<AddClaimSetRangeMemberResponse>(`${one(at, groupId)}/members`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
     }
 
     /** Take a tag out of a group. Its assignment is left as it is. */
-    export async function removeMember(scope: ClaimSetScope, claimSetId: string, groupId: string, code: string): Promise<{ range: ClaimSetRange }> {
-      return del<{ range: ClaimSetRange }>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(groupId)}/members/${encodeURIComponent(code)}`)
+    export async function removeMember(code: string, params: ClaimSetRangeScope & { groupId: string }): Promise<{ range: ClaimSetRange }> {
+      checkArgs("claimSets.ranges.removeMember(code, { collectionId | partnerId, claimSetId, groupId })", arguments, true)
+      const { at, rest } = inSet(params)
+      return del<{ range: ClaimSetRange }>(`${one(at, rest.groupId)}/members/${encodeURIComponent(code)}`)
     }
 
     /**
@@ -320,57 +348,75 @@ export namespace claimSets {
      *
      * @example
      * ```typescript
-     * let page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500 })
+     * let page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500 })
      * while (page.nextCursor) {
-     *   page = await claimSets.ranges.tags(scope, '12', rangeId, { limit: 500, cursor: page.nextCursor })
+     *   page = await claimSets.ranges.tags({ collectionId, claimSetId: '12', rangeId, limit: 500, cursor: page.nextCursor })
      * }
      * ```
      */
-    export async function tags(
-      scope: ClaimSetScope, claimSetId: string, rangeId: string,
-      options: ListOptions & { keys?: boolean } = {}
-    ): Promise<ListResult<ClaimSetRangeTag>> {
-      const qs = listQuery({ limit: options.limit, cursor: options.cursor, keys: options.keys ? '1' : undefined })
-      return request<ListResult<ClaimSetRangeTag>>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/tags${qs}`)
+    export async function tags(params: ClaimSetRangeScope & { rangeId: string; keys?: boolean } & ListOptions): Promise<ListResult<ClaimSetRangeTag>> {
+      checkArgs("claimSets.ranges.tags({ collectionId | partnerId, claimSetId, rangeId, … })", arguments, false)
+      const { at, rest } = inSet(params)
+      const qs = listQuery({ limit: rest.limit, cursor: rest.cursor, keys: rest.keys ? '1' : undefined })
+      return request<ListResult<ClaimSetRangeTag>>(`${one(at, rest.rangeId)}/tags${qs}`)
     }
 
     /** The next tag to program on a phone (lowest index without a chip), with its URL and key. */
-    export async function next(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRangeNextTag> {
-      return request<ClaimSetRangeNextTag>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/next`)
+    export async function next(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRangeNextTag> {
+      checkArgs("claimSets.ranges.next(rangeId, { collectionId | partnerId, claimSetId })", arguments, true)
+      return request<ClaimSetRangeNextTag>(`${one(inSet(params).at, rangeId)}/next`)
     }
 
     /** Record the chip a phone just programmed with this code. */
     export async function recordTag(
-      scope: ClaimSetScope, claimSetId: string, rangeId: string, code: string,
-      params: { uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */ password?: string }
+      code: string,
+      params: ClaimSetRangeScope & { rangeId: string; uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */ password?: string }
     ): Promise<{ tag: ClaimSetRangeTag; range: ClaimSetRange }> {
-      return put<{ tag: ClaimSetRangeTag; range: ClaimSetRange }>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/tags/${encodeURIComponent(code)}`, params)
+      checkArgs("claimSets.ranges.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })", arguments, true)
+      const { at, rest } = inSet(params)
+      const { rangeId, ...body } = rest
+      return put<{ tag: ClaimSetRangeTag; range: ClaimSetRange }>(`${one(at, rangeId)}/tags/${encodeURIComponent(code)}`, body)
     }
 
     /**
      * The printer file (CSV text in `csv`). Carries the tags' keys: don't keep it around. A computed set's
      * run downloads in parts: `from` / `to` are indexes inside the range, up to 200,000 tags a file.
      */
-    export async function exportFile(scope: ClaimSetScope, claimSetId: string, rangeId: string, part?: { from?: number; to?: number }): Promise<ClaimSetRangeFile> {
+    export async function exportFile(rangeId: string, params: ClaimSetRangeScope & { from?: number; to?: number }): Promise<ClaimSetRangeFile> {
+      checkArgs("claimSets.ranges.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })", arguments, true)
+      const { at, rest } = inSet(params)
       const q = new URLSearchParams({ as: 'json' })
-      if (part && part.from !== undefined) q.set('from', String(part.from))
-      if (part && part.to !== undefined) q.set('to', String(part.to))
-      return request<ClaimSetRangeFile>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/export?${q.toString()}`)
+      if (rest.from !== undefined) q.set('from', String(rest.from))
+      if (rest.to !== undefined) q.set('to', String(rest.to))
+      return request<ClaimSetRangeFile>(`${one(at, rangeId)}/export?${q.toString()}`)
     }
 
     /** The manufacturer's instruction sheet: PDF (base64) or Markdown. */
-    export async function instructions(scope: ClaimSetScope, claimSetId: string, rangeId: string, format: 'pdf' | 'md' = 'pdf'): Promise<ClaimSetRangeFile> {
-      return request<ClaimSetRangeFile>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/instructions?format=${format}&as=json`)
+    export async function instructions(rangeId: string, params: ClaimSetRangeScope & { format?: 'pdf' | 'md' }): Promise<ClaimSetRangeFile> {
+      checkArgs("claimSets.ranges.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })", arguments, true)
+      const { at, rest } = inSet(params)
+      return request<ClaimSetRangeFile>(`${one(at, rangeId)}/instructions?format=${rest.format || 'pdf'}&as=json`)
     }
 
     /** The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true). */
-    export async function importUids(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse> {
-      return post<ImportClaimSetRangeUidsResponse>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/import`, params)
+    export async function importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse> {
+      checkArgs("claimSets.ranges.importUids(rangeId, { collectionId | partnerId, claimSetId, … })", arguments, true)
+      const { at, rest } = inSet(params)
+      return post<ImportClaimSetRangeUidsResponse>(`${one(at, rangeId)}/import`, rest)
     }
 
-    /** Point the range (or from–to within it) at a collection / product / batch, or clear it. */
-    export async function assign(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: AssignClaimSetRangeRequest): Promise<AssignClaimSetRangeResponse> {
-      return post<AssignClaimSetRangeResponse>(`${rangesBase(scope, claimSetId)}/${encodeURIComponent(rangeId)}/assign`, params)
+    /**
+     * Point the range (or from–to within it) at a collection / product / batch, or clear it. `toCollectionId` is
+     * the collection the tags go to; `collectionId` (or `partnerId`) says whose set it is.
+     */
+    export async function assign(
+      rangeId: string,
+      params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeRequest, 'collectionId'>
+    ): Promise<AssignClaimSetRangeResponse> {
+      checkArgs("claimSets.ranges.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })", arguments, true)
+      const { at, rest } = inSet(params)
+      const { toCollectionId, ...body } = rest
+      return post<AssignClaimSetRangeResponse>(`${one(at, rangeId)}/assign`, toCollectionId === undefined ? body : { ...body, collectionId: toCollectionId })
     }
   }
 }

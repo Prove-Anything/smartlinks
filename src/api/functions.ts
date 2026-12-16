@@ -9,7 +9,7 @@
 // ADDRESSING. A function always belongs to an app, so the canonical route is app-scoped:
 //   /collection/:c/app/:appId/functions/:name
 // The appId comes from `opts.appId`, else the SDK's app context (initializeApi({ appId })) — so an
-// app calling its OWN function just writes `SL.functions.call(collectionId, name)`. With no appId
+// app calling its OWN function just writes `SL.functions.call(name, { collectionId })`. With no appId
 // available, the call falls back to the DEPRECATED flat path `/collection/:c/functions/:name`,
 // which the server resolves by bare name and REJECTS with 409 AMBIGUOUS_FUNCTION when more than one
 // installed app defines that name. Always prefer an appId.
@@ -25,6 +25,7 @@
 // app's channel (initializeApi({ appChannel }) / setAppChannel), or the host's `appChannel` context
 // param (Forge's preview of a Test build passes appChannel=dev). Pass `channel: null` to force the
 // installed release regardless.
+import { checkArgs } from "../args"
 import { post, request, getAppContext, getAppChannel } from "../http"
 import { readContext } from "../context"
 import type { ListResult } from "../types/list"
@@ -110,8 +111,6 @@ export interface FunctionSiteUrlOptions {
   path?: string
   /** Query parameters to append. */
   query?: Record<string, string>
-  /** Use this host instead of the collection's siteHost (e.g. its connected custom domain). */
-  host?: string
 }
 
 export namespace functions {
@@ -120,21 +119,21 @@ export namespace functions {
    * as a webhook URL, or call from the collection's public pages:
    * `https://<siteHost>/_fn/<appId>[/<channel>]/<name>[/<path>]`.
    * Every HTTP method the function declares works there, with the raw body for signature checks.
-   * Pass the collection (or its siteHost). This address is for public/integration calls; signed-in
+   * Pass the collection's `siteHost` (or a custom domain of its site). This address is for public/integration calls; signed-in
    * calls from your app keep using {@link call} / {@link admin.call}, so the user's SmartLinks session
    * never goes to a tenant hostname.
    *
    * @example
    * const col = await SL.collections.get(collectionId)
-   * const hookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' })
+   * const hookUrl = SL.functions.siteUrl('stripeWebhook', { siteHost: col.siteHost, appId: 'my-shop' })
    * // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook
    */
   export function siteUrl(
-    collection: { siteHost?: string | null } | string,
     name: string,
-    opts: FunctionSiteUrlOptions & { appId?: string } = {}
+    params: { siteHost: string | null | undefined; appId?: string } & FunctionSiteUrlOptions
   ): string {
-    const host = opts.host || (typeof collection === 'string' ? collection : collection && collection.siteHost)
+    checkArgs("functions.siteUrl(name, { siteHost, appId?, channel?, path?, query? })", arguments, true)
+    const { siteHost: host, ...opts } = params
     if (!host) throw new Error('functions.siteUrl: the collection has no siteHost (fetch it with SL.collections.get)')
     const app = opts.appId ?? getAppContext()
     if (!app) throw new Error('functions.siteUrl: appId required (pass it, or initializeApi({ appId }))')
@@ -152,14 +151,12 @@ export namespace functions {
    * // App calling its own function (appId from initializeApi({ appId })):
    * const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter')
    * // Or address another app explicitly:
-   * await SL.functions.call(collectionId, 'pressCounter', {}, { appId: 'my-counter-app' })
+   * await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
    */
-  export async function call<T = FunctionCallResult>(
-    collectionId: string,
-    name: string,
-    body: Record<string, any> = {},
-    opts: FunctionCallOptions = {}
+  export async function call<T = FunctionCallResult>(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions
   ): Promise<T> {
+    checkArgs("functions.call(name, { collectionId, body, … })", arguments, true)
+    const { collectionId, body = {}, ...opts } = params
     return post<T>(fnPath('public', collectionId, name, opts), body, opts.stepIn ? { 'X-SL-Step-In': opts.stepIn } : undefined)
   }
 
@@ -169,7 +166,9 @@ export namespace functions {
    * appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`.
    * Always whole: it takes no `limit` or `cursor`.
    */
-  export async function list(collectionId: string, opts: FunctionCallOptions = {}): Promise<FunctionListResponse> {
+  export async function list(params: { collectionId: string } & FunctionCallOptions): Promise<FunctionListResponse> {
+    checkArgs("functions.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...opts } = params
     const app = opts.appId ?? getAppContext()
     const ch = app ? resolveFunctionChannel(opts, app) : undefined
     return request<FunctionListResponse>(withPreviewPass(`${appBase('public', collectionId, opts)}/functions`, ch, app))
@@ -181,12 +180,10 @@ export namespace functions {
      * Call an ADMIN app server function (surface `'admin'`; requires an admin session).
      * App-scoped: `POST /fn/admin/collection/:c/app/:appId/functions/:name`.
      */
-    export async function call<T = FunctionCallResult>(
-      collectionId: string,
-      name: string,
-      body: Record<string, any> = {},
-      opts: FunctionCallOptions = {}
+    export async function call<T = FunctionCallResult>(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions
     ): Promise<T> {
+      checkArgs("functions.admin.call(name, { collectionId, body, … })", arguments, true)
+      const { collectionId, body = {}, ...opts } = params
       return post<T>(fnPath('admin', collectionId, name, opts), body)
     }
   }

@@ -78,7 +78,7 @@ for `named` only, ended by the next person or `idleMinutes`).
 ```ts
 // Tap: the badge's URL carries d (the encrypted block) and c (its signature)
 const s = await badges.stepIn({ collectionId, level: 'tap', badgeId, d, c })
-await functions.call(collectionId, 'clockIn', { shiftId }, { stepIn: s.token })
+await functions.call('clockIn', { collectionId, body: { shiftId }, stepIn: s.token })
 
 // Present (native app only): two round trips with the chip
 const ch = await badges.challenge({ collectionId, chipUid, block: firstAnswer })

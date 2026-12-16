@@ -264,9 +264,9 @@ From a page/UI, invoke an `http`-trigger function with the SDK — no manual fet
 
 ```ts
 // public function (runs on the caller's authority — signed-in owner, else public):
-const res = await SL.functions.call(collectionId, 'increment', { /* becomes event.body */ })
+const res = await SL.functions.call('increment', { collectionId, body: { /* becomes event.body */ } })
 // admin surface (needs an admin session):
-const res = await SL.functions.admin.call(collectionId, 'recomputeTotals', { … })
+const res = await SL.functions.admin.call('recomputeTotals', { collectionId, body: { … } })
 ```
 
 `res` is whatever your handler returns. See the `edge-function-test` example for a full page +
@@ -283,13 +283,13 @@ the SDK routes it app-scoped:
 
 ```ts
 SL.initializeApi({ baseURL, appId: 'my-counter-app' })   // usually done by the host/bootstrap
-await SL.functions.call(collectionId, 'pressCounter')     // → /collection/:c/app/my-counter-app/functions/pressCounter
+await SL.functions.call('pressCounter', { collectionId })     // → /collection/:c/app/my-counter-app/functions/pressCounter
 ```
 
 To call a *different* app's function, pass the appId explicitly:
 
 ```ts
-await SL.functions.call(collectionId, 'pressCounter', {}, { appId: 'some-other-app' })
+await SL.functions.call('pressCounter', { collectionId, body: {}, appId: 'some-other-app' })
 ```
 
 **Where it runs.** A function runs on a collection when the app is **installed** there (enabled in
@@ -306,7 +306,7 @@ self-serve Forge — get `403 FUNCTIONS_NOT_ENABLED` until they're trusted. A pl
 switch any app's functions off with `functionsTrusted: false`.
 
 **Which release.** With no channel, the server runs the release the collection has **installed** (stable for a
-public app that isn't installed) — what production wants, so app code just calls `SL.functions.call(collectionId, name)`. To run
+public app that isn't installed) — what production wants, so app code just calls `SL.functions.call(name, { collectionId })`. To run
 another release, the channel goes **in the path**: `/app/:appId/<dev|alpha|beta|stable>/functions/:name`.
 The SDK adds it for you when the host tells the app which channel it's running as — Forge's preview
 of a Test build passes `appChannel=dev` in the app's context, so the same code calls the dev build
@@ -314,8 +314,8 @@ there and the installed build in production. You can also set it yourself:
 
 ```ts
 SL.initializeApi({ baseURL, appId: 'my-counter-app', appChannel: 'dev' }) // whole app
-await SL.functions.call(collectionId, 'pressCounter', {}, { channel: 'beta' }) // one call
-await SL.functions.call(collectionId, 'pressCounter', {}, { channel: null })   // force the installed release
+await SL.functions.call('pressCounter', { collectionId, body: {}, channel: 'beta' }) // one call
+await SL.functions.call('pressCounter', { collectionId, body: {}, channel: null })   // force the installed release
 ```
 
 **Public address on the collection's own site (webhooks, integrations).** Every collection has a
@@ -327,8 +327,8 @@ https://<siteHost>/_fn/<appId>[/<channel>]/<function>[/<sub-path…>]
 ```
 
 ```ts
-const col = await SL.collection.get(collectionId)
-const webhookUrl = SL.functions.siteUrl(col, 'stripeWebhook', { appId: 'my-shop' })
+const col = await SL.collections.get(collectionId)
+const webhookUrl = SL.functions.siteUrl('stripeWebhook', { siteHost: col.siteHost, appId: 'my-shop' })
 // → https://acme.smartlinks.host/_fn/my-shop/stripeWebhook   (give this to Stripe)
 ```
 

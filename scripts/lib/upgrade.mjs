@@ -373,10 +373,13 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       if (fits === true) return
       if (fits === null) return hand('Its second argument is an object built elsewhere, so the script can\'t tell which shape it is in.')
     }
-    if (!shape.own && args.length === 1 && objectArg(args[0]) === true) return
+    // A listener keeps the function it calls as its last argument (`tail` in the table).
+    const tailCount = shape.tail ? shape.tail.length : 0
+    if (!shape.own && args.length === 1 + tailCount && objectArg(args[0]) === true) return
     // A change the script can't make safely (a field inside an object changes meaning): a person writes it.
     if (shape.mechanical === false) return hand(shape.note || 'The script can\'t move its arguments safely.')
-    if (objectArg(args[0]) === true) return hand('Its first argument is an object, which is neither shape.')
+    // SDK 2 began some calls with an object (a scope, an event): `objectFirst` in the table says so.
+    if (!shape.objectFirst && objectArg(args[0]) === true) return hand('Its first argument is an object, which is neither shape.')
     // A trailing flag that the table drops (an admin flag on a call that has one route) isn't moved either.
     const gone = new Set([dropped])
     for (const opt of idx.options.get(name) || []) {
@@ -385,19 +388,24 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
     }
     const used = args.filter((a, i) => !gone.has(i))
     if (used.length > shape.from.length) return hand(`It passes ${used.length} arguments where the function took ${shape.from.length}.`)
-    const plan = { line, own: null, named: [], inline: [], spread: null, start: args[0].getStart(sf), end: args[args.length - 1].getEnd() }
+    const plan = { line, own: null, named: [], inline: [], spread: null, spreads: [], tail: [], namedLast: !!shape.namedLast, start: args[0].getStart(sf), end: args[args.length - 1].getEnd() }
     let missingOwn = !!shape.own
     let mergeWhy = null
     shape.from.forEach((p, i) => {
       const a = used[i]
       if (!a || isUndefinedArg(a)) return
       if (p === shape.own) { plan.own = a; missingOwn = false; return }
-      // A second options object whose keys now sit flat beside the rest (`merge` in the table).
+      if (shape.tail && shape.tail.includes(p)) { plan.tail.push(a); return }
+      // A second options object whose keys now sit flat beside the rest (`merge` in the table). One built
+      // elsewhere is spread in whole where the table says its keys can't clash (`mergeSpread`).
       if (shape.merge && shape.merge.includes(p)) {
         if (ts.isObjectLiteralExpression(a)) { for (const pr of a.properties) plan.named.push({ key: pr.name && !ts.isSpreadAssignment(pr) ? pr.name.getText(sf) : null, node: pr, raw: true }) }
+        else if (shape.mergeSpread) plan.spreads.push(a)
         else mergeWhy = `Its \`${p}\` isn't written out as an object, so its keys can't be put beside the rest.`
         return
       }
+      // A filter that was passed empty says nothing: it is left out (`dropEmpty` in the table).
+      if (shape.dropEmpty && shape.dropEmpty.includes(p) && ts.isObjectLiteralExpression(a) && !a.properties.length) return
       if (p === shape.spread) {
         if (ts.isObjectLiteralExpression(a)) {
           plan.literal = a // kept as written, comments and all: the named keys go in at its start
@@ -425,7 +433,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   const finishReshapes = () => {
     reshapes.sort((a, b) => (a.end - a.start) - (b.end - b.start))
     for (const r of reshapes) {
-      const nodes = [r.own, r.spread, ...r.named.map((x) => x.node), ...r.inline].filter(Boolean)
+      const nodes = [r.own, r.spread, ...r.spreads, ...r.tail, ...r.named.map((x) => x.node), ...r.inline].filter(Boolean)
       const inside = edits.filter((e) => e.start >= r.start && e.end <= r.end)
       const textOf = (n) => {
         const a = n.getStart(sf), b = n.getEnd()
@@ -437,7 +445,12 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         return { text: t, col: (/^[ \t]*/.exec(text.slice(ls, a)) || [""])[0].length }
       }
       for (const e of inside) edits.splice(edits.indexOf(e), 1)
-      const named = r.named.map((x) => { const v = textOf(x.node); return { text: x.raw || v.text === x.key ? v.text : `${x.key}: ${v.text}`, col: v.col } })
+      const named = [
+        ...r.spreads.map((x) => { const v = textOf(x); return { text: '...' + v.text, col: v.col } }),
+        ...r.named.map((x) => { const v = textOf(x.node); return { text: x.raw || v.text === x.key ? v.text : `${x.key}: ${v.text}`, col: v.col } }),
+      ]
+      // The own id, the object, then a listener's function.
+      const written = (obj) => [r.own ? textOf(r.own).text : null, obj, ...r.tail.map((x) => textOf(x).text)].filter((x) => x != null).join(', ')
       if (r.literal) {
         // Keep the caller's object as it is written (its comments, its layout) and put the named keys first.
         const lt = textOf(r.literal).text
@@ -447,8 +460,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         if (!named.length) obj = lt
         else if (!inner.trim()) obj = `{ ${named.map((x) => x.text).join(', ')} }`
         else if (ind != null && /^[ \t]*\n/.test(inner)) obj = '{\n' + named.map((x) => ind + x.text + ',').join('\n') + inner + '}'
+        // The object's own keys first where the table says the named one reads better after (`namedLast`).
+        else if (r.namedLast && !inner.includes('\n')) obj = '{ ' + inner.trim().replace(/,$/, '') + ', ' + named.map((x) => x.text).join(', ') + ' }'
         else obj = '{ ' + named.map((x) => x.text).join(', ') + ', ' + inner.trimStart() + '}'
-        edits.push({ start: r.start, end: r.end, text: [r.own ? textOf(r.own).text : null, obj].filter((x) => x != null).join(', ') })
+        edits.push({ start: r.start, end: r.end, text: written(obj) })
         continue
       }
       const parts = r.spread ? [{ ...textOf(r.spread), text: '...' + textOf(r.spread).text }, ...named] : [...named, ...r.inline.map(textOf)]
@@ -460,7 +475,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         const rebase = (x) => x.text.split('\n').map((l, k) => k === 0 ? indent + '  ' + l : indent + '  ' + l.slice(Math.min(x.col, (/^ */.exec(l) || [''])[0].length))).join('\n')
         obj = '{\n' + parts.map(rebase).join(',\n') + ',\n' + indent + '}'
       } else obj = parts.length ? `{ ${flat} }` : '{}'
-      edits.push({ start: r.start, end: r.end, text: [r.own ? textOf(r.own).text : null, obj].filter((x) => x != null).join(', ') })
+      edits.push({ start: r.start, end: r.end, text: written(obj) })
     }
   }
 

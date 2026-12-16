@@ -57,17 +57,17 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('claim set ranges: one list for a collection and for a partner; tags page by limit and cursor', async () => {
     const ranges = answer({ items: [{ id: 'r1', name: 'February' }], nextCursor: null })
-    assert.deepEqual(await claimSets.ranges.list({ collectionId: 'c1' }, '12'), ranges)
+    assert.deepEqual(await claimSets.ranges.list({ claimSetId: '12', collectionId: 'c1' }), ranges)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges'])
-    assert.deepEqual(await claimSets.ranges.list({ partnerId: 'p1' }, '12'), ranges)
+    assert.deepEqual(await claimSets.ranges.list({ claimSetId: '12', partnerId: 'p1' }), ranges)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges'])
 
     const page = answer({ items: [{ code: 'abc', index: 1 }], nextCursor: '201' })
-    assert.deepEqual(await claimSets.ranges.tags({ partnerId: 'p1' }, '12', 'r1', { limit: 200, keys: true }), page)
+    assert.deepEqual(await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', limit: 200, keys: true, partnerId: 'p1' }), page)
     assert.deepEqual(call(), ['GET', '/admin/partner/p1/claimSet/12/ranges/r1/tags?limit=200&keys=1'])
-    await claimSets.ranges.tags({ collectionId: 'c1' }, '12', 'r1', { cursor: '201' })
+    await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', cursor: '201', collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags?cursor=201'])
-    await claimSets.ranges.tags({ collectionId: 'c1' }, '12', 'r1')
+    await claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', collectionId: 'c1' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/claimSet/12/ranges/r1/tags'])
     assert.ok(calls.every((c) => !/[?&]from=/.test(c.url)), 'the old `from` paging is never sent')
   })

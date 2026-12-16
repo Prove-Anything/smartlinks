@@ -47,8 +47,8 @@
   `listSerials(params: { collectionId: string; productId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `products.getBySerial`
   `getBySerial(codeId: string, params: { collectionId: string; productId: string }): Promise<number | null>`
-- `products.publicLookupClaim`
-  `publicLookupClaim(claimId: string, params: { collectionId: string; productId: string }): Promise<unknown>`
+- `products.publicGetByClaim`
+  `publicGetByClaim(claimId: string, params: { collectionId: string; productId: string }): Promise<unknown>`
 - `products.publicCreateClaim`
   `publicCreateClaim(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody): Promise<unknown>`
 - `products.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `products.adminIf(isAdmin).get(…)`.

@@ -14,42 +14,6 @@
    "reason": "Returns one report (the flows and a summary), not a page of records."
   },
   {
-   "rule": "no-parent-positional",
-   "name": "dpp.passports.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "dpp.passports.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "dpp.passports.upsert",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "dpp.registry.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "functions.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "no-parent-positional",
-   "name": "translations.resolve",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
    "rule": "one-object",
    "name": "adminViews.postNavigate",
    "status": "allowed",
@@ -63,60 +27,6 @@
   },
   {
    "rule": "one-object",
-   "name": "analytics.browser.trackCollection",
-   "status": "allowed",
-   "reason": "Browser-side tracking helpers, called with one event."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.browser.trackLinkClick",
-   "status": "allowed",
-   "reason": "Browser-side tracking helpers, called with one event."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.browser.trackPageView",
-   "status": "allowed",
-   "reason": "Browser-side tracking helpers, called with one event."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.browser.trackTag",
-   "status": "allowed",
-   "reason": "Browser-side tracking helpers, called with one event."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.browser.trackTagScan",
-   "status": "allowed",
-   "reason": "Browser-side tracking helpers, called with one event."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.collection.track",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "analytics.tag.track",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "dpp.passports.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "dpp.passports.upsert",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
    "name": "headless.validate",
    "status": "allowed",
    "reason": "Checks a manifest locally: no request."
@@ -124,20 +34,8 @@
   {
    "rule": "one-object",
    "name": "navigation.resolveLink",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "realtime.onChange",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-object",
-   "name": "realtime.onStaffChange",
-   "status": "to-fix",
-   "reason": "Not decided yet."
+   "status": "allowed",
+   "reason": "A helper: works out where a link goes in this browser and sends no request. The link is the thing; the second object is the page it runs in."
   },
   {
    "rule": "one-object",
@@ -146,20 +44,8 @@
    "reason": "A helper: works out a delivery charge from a rate and a parcel you already have, and sends no request."
   },
   {
-   "rule": "one-object",
-   "name": "translations.resolve",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
    "rule": "one-positional",
    "name": "adminViews.match",
-   "status": "allowed",
-   "reason": "Talks to the host frame, not the API."
-  },
-  {
-   "rule": "one-positional",
-   "name": "adminViews.onNavigate",
    "status": "allowed",
    "reason": "Talks to the host frame, not the API."
   },
@@ -255,198 +141,6 @@
   },
   {
    "rule": "one-positional",
-   "name": "claimSets.ranges.addMember",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.assign",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.close",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.create",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.exportFile",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.importUids",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.instructions",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.next",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.recordTag",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.removeMember",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.resume",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.tags",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "claimSets.ranges.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.restore",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.update",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.upsertMany",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.versions",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.passports.withdraw",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.read",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.register",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.registry.check",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.registry.get",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.registry.makeKey",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.registry.set",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.tasks.list",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "dpp.tasks.refresh",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "functions.admin.call",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "functions.call",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "functions.siteUrl",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
    "name": "http.patch",
    "status": "allowed",
    "reason": "The raw request client: a path and a body, as fetch takes them."
@@ -480,30 +174,6 @@
    "name": "memberships.describePrice",
    "status": "allowed",
    "reason": "A pure helper over a price already in hand: it sends no request, and the price and locale read naturally in order."
-  },
-  {
-   "rule": "one-positional",
-   "name": "realtime.channel",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "realtime.onChange",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "realtime.onMine",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "one-positional",
-   "name": "realtime.onStaffChange",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "one-positional",
@@ -774,12 +444,6 @@
    "name": "http.put",
    "status": "allowed",
    "reason": "The raw HTTP client: these are HTTP methods."
-  },
-  {
-   "rule": "standard-verb",
-   "name": "products.publicLookupClaim",
-   "status": "to-fix",
-   "reason": "Not decided yet."
   },
   {
    "rule": "standard-verb",

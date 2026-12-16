@@ -146,9 +146,9 @@
     {
       "kind": "renamed",
       "name": "product.publicLookupClaim",
-      "to": "products.publicLookupClaim",
+      "to": "products.publicGetByClaim",
       "mechanical": true,
-      "note": ""
+      "note": "It reads one thing by a code, like `getBySerial`."
     },
     {
       "kind": "renamed",
@@ -3148,14 +3148,14 @@
       "name": "realtime.getAdminToken",
       "to": "realtime.onMine",
       "mechanical": false,
-      "note": "The SDK gets its own tokens. Subscribe with `realtime.onMine(scope, onMessage)`."
+      "note": "The SDK gets its own tokens. Subscribe with `realtime.onMine({ collectionId }, onMessage)`."
     },
     {
       "kind": "removed",
       "name": "realtime.getPublicToken",
       "to": null,
       "mechanical": false,
-      "note": "The SDK gets its own tokens. Subscribe with `realtime.channel(scope, name)` or `realtime.onChange(scope, filter, onChange)`."
+      "note": "The SDK gets its own tokens. Subscribe with `realtime.channel(name, { collectionId, appId })` or `realtime.onChange({ collectionId, where }, onChange)`."
     },
     {
       "kind": "removed",
@@ -4101,7 +4101,7 @@
         "limit",
         "cursor"
       ],
-      "note": "ranges.list(scope, claimSetId, options?). Now paged (50 at a time): follow nextCursor.",
+      "note": "Now paged (50 at a time): follow nextCursor.",
       "firstPageOnly": true
     },
     {
@@ -6529,7 +6529,7 @@
     },
     {
       "kind": "arguments",
-      "name": "products.publicLookupClaim",
+      "name": "products.publicGetByClaim",
       "from": [
         "collectionId",
         "productId",
@@ -6537,7 +6537,7 @@
       ],
       "own": "claimId",
       "spread": null,
-      "usage": "products.publicLookupClaim(claimId, { collectionId, productId })",
+      "usage": "products.publicGetByClaim(claimId, { collectionId, productId })",
       "mechanical": true
     },
     {
@@ -15735,6 +15735,764 @@
       "name": "orders.query",
       "since": "3.0.0-alpha.14",
       "note": "`orders.query` is the standard query (`where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates`, `expand`), for the business only. Until 3.0.0-alpha.13 the name was the order search, which is `orders.search` with the same arguments; the script moves those calls and leaves a standard query alone. `orders.query` refuses a call that still passes the search's own words (`query`, `createdAt`, `updatedAt`, `includeItems`, `offset`). `orders.search` now posts to `/orders/search`, which needs the API of the same date; an app on alpha.13 keeps working until it moves up."
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.read",
+      "from": [
+        "collectionId",
+        "passportId",
+        "opts"
+      ],
+      "own": "passportId",
+      "spread": "opts",
+      "usage": "dpp.read(passportId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.register",
+      "from": [
+        "collectionId",
+        "env",
+        "passportIds",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "dpp.register({ collectionId, env, passportIds, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.list",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "dpp.registry.list({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.get",
+      "from": [
+        "collectionId",
+        "env"
+      ],
+      "own": "env",
+      "spread": null,
+      "usage": "dpp.registry.get(env, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.makeKey",
+      "from": [
+        "collectionId",
+        "env",
+        "opts"
+      ],
+      "own": "env",
+      "spread": "opts",
+      "usage": "dpp.registry.makeKey(env, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.set",
+      "from": [
+        "collectionId",
+        "env",
+        "input"
+      ],
+      "own": "env",
+      "spread": "input",
+      "usage": "dpp.registry.set(env, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.registry.check",
+      "from": [
+        "collectionId",
+        "env"
+      ],
+      "own": "env",
+      "spread": null,
+      "usage": "dpp.registry.check(env, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.list",
+      "from": [
+        "collectionId",
+        "q"
+      ],
+      "own": null,
+      "spread": "q",
+      "usage": "dpp.passports.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.get",
+      "from": [
+        "collectionId",
+        "passportId"
+      ],
+      "own": "passportId",
+      "spread": null,
+      "usage": "dpp.passports.get(passportId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.create",
+      "from": [
+        "collectionId",
+        "input"
+      ],
+      "own": null,
+      "spread": "input",
+      "usage": "dpp.passports.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.upsertMany",
+      "from": [
+        "collectionId",
+        "items",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "dpp.passports.upsertMany({ collectionId, items, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.versions",
+      "from": [
+        "collectionId",
+        "passportId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "dpp.passports.versions({ collectionId, passportId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.withdraw",
+      "from": [
+        "collectionId",
+        "passportId"
+      ],
+      "own": "passportId",
+      "spread": null,
+      "usage": "dpp.passports.withdraw(passportId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.restore",
+      "from": [
+        "collectionId",
+        "passportId"
+      ],
+      "own": "passportId",
+      "spread": null,
+      "usage": "dpp.passports.restore(passportId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.tasks.list",
+      "from": [
+        "collectionId",
+        "env",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "dpp.tasks.list({ collectionId, env, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.tasks.refresh",
+      "from": [
+        "collectionId",
+        "env",
+        "taskId"
+      ],
+      "own": "taskId",
+      "spread": null,
+      "usage": "dpp.tasks.refresh(taskId, { collectionId, env })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.update",
+      "from": [
+        "collectionId",
+        "passportId",
+        "input",
+        "opts"
+      ],
+      "own": "passportId",
+      "spread": "input",
+      "merge": [
+        "opts"
+      ],
+      "mergeSpread": true,
+      "usage": "dpp.passports.update(passportId, { collectionId, replace?, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "dpp.passports.upsert",
+      "from": [
+        "collectionId",
+        "input",
+        "opts"
+      ],
+      "own": null,
+      "spread": "input",
+      "merge": [
+        "opts"
+      ],
+      "mergeSpread": true,
+      "usage": "dpp.passports.upsert({ collectionId, merge?, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.list",
+      "from": [
+        "scope",
+        "claimSetId",
+        "options"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "options"
+      ],
+      "usage": "claimSets.ranges.list({ collectionId | partnerId, claimSetId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.create",
+      "from": [
+        "scope",
+        "claimSetId",
+        "params"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "params"
+      ],
+      "usage": "claimSets.ranges.create({ collectionId | partnerId, claimSetId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.get",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.get(rangeId, { collectionId | partnerId, claimSetId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.resume",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.resume(rangeId, { collectionId | partnerId, claimSetId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.close",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.close(rangeId, { collectionId | partnerId, claimSetId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.next",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.next(rangeId, { collectionId | partnerId, claimSetId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.update",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "params"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "params"
+      ],
+      "usage": "claimSets.ranges.update(rangeId, { collectionId | partnerId, claimSetId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.importUids",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "params"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "params"
+      ],
+      "usage": "claimSets.ranges.importUids(rangeId, { collectionId | partnerId, claimSetId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.tags",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "options"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "options"
+      ],
+      "usage": "claimSets.ranges.tags({ collectionId | partnerId, claimSetId, rangeId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.removeMember",
+      "from": [
+        "scope",
+        "claimSetId",
+        "groupId",
+        "code"
+      ],
+      "own": "code",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.removeMember(code, { collectionId | partnerId, claimSetId, groupId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.recordTag",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "code",
+        "params"
+      ],
+      "own": "code",
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "params"
+      ],
+      "usage": "claimSets.ranges.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.exportFile",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "part"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "mergeSpread": true,
+      "merge": [
+        "part"
+      ],
+      "usage": "claimSets.ranges.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.instructions",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "format"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.assign",
+      "from": [
+        "scope",
+        "claimSetId",
+        "rangeId",
+        "params"
+      ],
+      "own": "rangeId",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })",
+      "mechanical": false,
+      "note": "The object's `collectionId` (the collection the tags are assigned to) is now `toCollectionId`; `collectionId` or `partnerId` says whose claim set it is, as in every other `claimSets.ranges` call."
+    },
+    {
+      "kind": "arguments",
+      "name": "claimSets.ranges.addMember",
+      "from": [
+        "scope",
+        "claimSetId",
+        "groupId",
+        "params"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "claimSets.ranges.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })",
+      "mechanical": false,
+      "note": "The object's `collectionId` (the collection the tags are assigned to) is now `toCollectionId`; `collectionId` or `partnerId` says whose claim set it is, as in every other `claimSets.ranges` call."
+    },
+    {
+      "kind": "arguments",
+      "name": "functions.call",
+      "from": [
+        "collectionId",
+        "name",
+        "body",
+        "opts"
+      ],
+      "own": "name",
+      "spread": "opts",
+      "usage": "functions.call(name, { collectionId, body, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "functions.list",
+      "from": [
+        "collectionId",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "functions.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "functions.admin.call",
+      "from": [
+        "collectionId",
+        "name",
+        "body",
+        "opts"
+      ],
+      "own": "name",
+      "spread": "opts",
+      "usage": "functions.admin.call(name, { collectionId, body, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "functions.siteUrl",
+      "from": [
+        "collection",
+        "name",
+        "opts"
+      ],
+      "own": "name",
+      "spread": "opts",
+      "objectFirst": true,
+      "usage": "functions.siteUrl(name, { siteHost, appId?, channel?, path?, query? })",
+      "mechanical": false,
+      "note": "The collection (or host) that came first is now `siteHost` in the object: pass `collection.siteHost`, or the site's custom domain. The `host` option went: it is the same value."
+    },
+    {
+      "kind": "arguments",
+      "name": "translations.resolve",
+      "from": [
+        "collectionId",
+        "body",
+        "options"
+      ],
+      "own": null,
+      "spread": "body",
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "translations.resolve({ collectionId, targetLanguage, text | texts, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.collection.track",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.collection.track({ collectionId, eventType, …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.tag.track",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.tag.track({ collectionId, eventType, …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.browser.trackCollection",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.browser.trackCollection({ eventType, …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.browser.trackTag",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.browser.trackTag({ eventType, …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.browser.trackPageView",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.browser.trackPageView({ …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.browser.trackLinkClick",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.browser.trackLinkClick({ href, …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "analytics.browser.trackTagScan",
+      "from": [
+        "event",
+        "options"
+      ],
+      "own": null,
+      "spread": "event",
+      "objectFirst": true,
+      "merge": [
+        "options"
+      ],
+      "mergeSpread": true,
+      "usage": "analytics.browser.trackTagScan({ …, preferBeacon? })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "realtime.channel",
+      "from": [
+        "scope",
+        "name"
+      ],
+      "own": "name",
+      "spread": "scope",
+      "objectFirst": true,
+      "usage": "realtime.channel(name, { collectionId, appId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "realtime.onChange",
+      "from": [
+        "scope",
+        "filter",
+        "onChangeFn"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "as": {
+        "filter": "where"
+      },
+      "tail": [
+        "onChangeFn"
+      ],
+      "dropEmpty": [
+        "filter"
+      ],
+      "namedLast": true,
+      "usage": "realtime.onChange({ collectionId, where? }, onChange)",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "realtime.onStaffChange",
+      "from": [
+        "scope",
+        "filter",
+        "onChangeFn"
+      ],
+      "own": null,
+      "spread": "scope",
+      "objectFirst": true,
+      "as": {
+        "filter": "where"
+      },
+      "tail": [
+        "onChangeFn"
+      ],
+      "dropEmpty": [
+        "filter"
+      ],
+      "namedLast": true,
+      "usage": "realtime.onStaffChange({ collectionId, appId, where? }, onChange)",
+      "mechanical": true
+    },
+    {
+      "kind": "renamed",
+      "name": "products.publicLookupClaim",
+      "to": "products.publicGetByClaim",
+      "mechanical": true,
+      "note": "It reads one thing by a code, like `getBySerial`.",
+      "since": "3.0.0-alpha.15",
+      "alpha": true
+    },
+    {
+      "kind": "behaviour",
+      "name": "functions.call",
+      "since": "3.0.0-alpha.15",
+      "note": "What an app's server function is sent is now `body` inside the one object: `functions.call(name, { collectionId, body, appId?, channel?, stepIn? })`, and the same for `functions.admin.call`. The function's name comes first. The script moves these calls."
+    },
+    {
+      "kind": "behaviour",
+      "name": "realtime.onChange",
+      "since": "3.0.0-alpha.15",
+      "note": "A listener takes one object and then the function to call: `realtime.onChange({ collectionId, where: { type, recordType } }, onChange)`. The filter is `where`; leave it out to hear every change. In `realtime.onStaffChange` the `appId` beside `collectionId` is the app whose people are listening, and an `appId` inside `where` narrows the changes. `realtime.onMine({ collectionId }, onMessage)` is unchanged. `realtime.channel` takes the channel's name first."
     }
   ]
 }

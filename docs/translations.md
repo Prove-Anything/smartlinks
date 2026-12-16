@@ -49,7 +49,8 @@ import { initializeApi, translations } from '@proveanything/smartlinks'
 
 initializeApi({ baseURL: 'https://smartlinks.app/api/v1' })
 
-const response = await translations.resolve('collection-123', {
+const response = await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'fr',
   sourceLanguage: 'en',
   context: {
@@ -105,7 +106,8 @@ const response = await translations.lookup({
 Use this for normal strings, paragraphs, labels, and other plain text content with no markup.
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'fr',
   sourceLanguage: 'en',
   contentType: 'text/plain',
@@ -121,7 +123,8 @@ await translations.resolve('collection-123', {
 Use this when the source contains HTML tags that must survive translation unchanged. This is important for rich text descriptions, CMS content, and formatted snippets.
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'de',
   sourceLanguage: 'en',
   contentType: 'text/html',
@@ -148,7 +151,8 @@ Use `text/html` when you want the translation system to preserve tags such as:
 Use this when the content includes Liquid syntax that must be preserved exactly, including output tags, control-flow blocks, and filters.
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'es',
   sourceLanguage: 'en',
   contentType: 'text/x-liquid',
@@ -183,7 +187,8 @@ Do not mix plain text, HTML, and Liquid under the same `contentType` if you want
 `resolve(...)` is intended for browser rendering paths where repeated translations should not keep hitting the network.
 
 ```ts
-const response = await translations.resolve('collection-123', {
+const response = await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'fr',
   sourceLanguage: 'en',
   texts: [
@@ -210,33 +215,33 @@ IndexedDB does not provide native time-based expiry, so the SDK stores `expiresA
 ### Configure Local Cache TTL
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
+  localCacheTtlMs: 180 * 24 * 60 * 60_000,
   targetLanguage: 'fr',
   texts: ['Limited edition'],
-}, {
-  localCacheTtlMs: 180 * 24 * 60 * 60_000,
 })
 ```
 
 ### Force A Fresh Remote Lookup
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
+  refreshLocalCache: true,
   targetLanguage: 'fr',
   texts: ['Welcome back'],
-}, {
-  refreshLocalCache: true,
 })
 ```
 
 ### Disable The Local Cache
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
+  useLocalCache: false,
   targetLanguage: 'fr',
   texts: ['Welcome back'],
-}, {
-  useLocalCache: false,
 })
 ```
 
@@ -245,7 +250,8 @@ await translations.resolve('collection-123', {
 The same source string can require different translations depending on where it appears. Pass stable context whenever the meaning can change.
 
 ```ts
-await translations.resolve('collection-123', {
+await translations.resolve({
+  collectionId: 'collection-123',
   targetLanguage: 'fr',
   texts: ['Claim'],
   context: {

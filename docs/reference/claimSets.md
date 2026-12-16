@@ -43,43 +43,43 @@
 ### claimSets.ranges
 
 - `claimSets.ranges.list`: The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`).
-  `list(scope: ClaimSetScope, claimSetId: string, options: ListOptions = {}): Promise<ListResult<ClaimSetRange>>`
+  `list(params: ClaimSetRangeScope & ListOptions): Promise<ListResult<ClaimSetRange>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.create`: Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
-  `create(scope: ClaimSetScope, claimSetId: string, params: CreateClaimSetRangeRequest): Promise<ClaimSetRange>`
+  `create(params: ClaimSetRangeScope & CreateClaimSetRangeRequest): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.get`: One range, with its counts refreshed.
-  `get(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange>`
+  `get(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.update`: Name, notes, order details, or a stage move (sent to the printer, received).
-  `update(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: UpdateClaimSetRangeRequest): Promise<ClaimSetRange>`
+  `update(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.resume`: Finish minting a range that was interrupted.
-  `resume(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRange>`
+  `resume(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRange>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.close`: Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted).
-  `close(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<CloseClaimSetRangeResponse>`
+  `close(rangeId: string, params: ClaimSetRangeScope): Promise<CloseClaimSetRangeResponse>`
 - `claimSets.ranges.addMember`: Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given.
-  `addMember(scope: ClaimSetScope, claimSetId: string, groupId: string, params: AddClaimSetRangeMemberRequest): Promise<AddClaimSetRangeMemberResponse>`
+  `addMember(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>): Promise<AddClaimSetRangeMemberResponse>`
 - `claimSets.ranges.removeMember`: Take a tag out of a group.
-  `removeMember(scope: ClaimSetScope, claimSetId: string, groupId: string, code: string): Promise<{ range: ClaimSetRange }>`
+  `removeMember(code: string, params: ClaimSetRangeScope & { groupId: string }): Promise<{ range: ClaimSetRange }>`
   Uses [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.tags`: The range's tags in index order, a page at a time (200 unless you give a `limit`, at most 1000).
-  `tags(scope: ClaimSetScope, claimSetId: string, rangeId: string, options: ListOptions & { keys?: boolean } = {}): Promise<ListResult<ClaimSetRangeTag>>`
+  `tags(params: ClaimSetRangeScope & { rangeId: string; keys?: boolean } & ListOptions): Promise<ListResult<ClaimSetRangeTag>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [ClaimSetRangeTag](shared-types.md#claimsetrangetag).
 - `claimSets.ranges.next`: The next tag to program on a phone (lowest index without a chip), with its URL and key.
-  `next(scope: ClaimSetScope, claimSetId: string, rangeId: string): Promise<ClaimSetRangeNextTag>`
+  `next(rangeId: string, params: ClaimSetRangeScope): Promise<ClaimSetRangeNextTag>`
 - `claimSets.ranges.recordTag`: Record the chip a phone just programmed with this code.
-  `recordTag(scope: ClaimSetScope, claimSetId: string, rangeId: string, code: string, params: { uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */ password?: string }): Promise<{ tag: ClaimSetRangeTag; range: ClaimSetRange }>`
+  `recordTag(code: string, params: ClaimSetRangeScope & { rangeId: string; uid: string; data?: Record<string, unknown>; /** A plain (NTAG 21x) tag's write password, kept with the tag */ password?: string }): Promise<{ tag: ClaimSetRangeTag; range: ClaimSetRange }>`
   Uses [ClaimSetRangeTag](shared-types.md#claimsetrangetag), [ClaimSetRange](shared-types.md#claimsetrange).
 - `claimSets.ranges.exportFile`: The printer file (CSV text in `csv`).
-  `exportFile(scope: ClaimSetScope, claimSetId: string, rangeId: string, part?: { from?: number; to?: number }): Promise<ClaimSetRangeFile>`
+  `exportFile(rangeId: string, params: ClaimSetRangeScope & { from?: number; to?: number }): Promise<ClaimSetRangeFile>`
 - `claimSets.ranges.instructions`: The manufacturer's instruction sheet: PDF (base64) or Markdown.
-  `instructions(scope: ClaimSetScope, claimSetId: string, rangeId: string, format: 'pdf' | 'md' = 'pdf'): Promise<ClaimSetRangeFile>`
+  `instructions(rangeId: string, params: ClaimSetRangeScope & { format?: 'pdf' | 'md' }): Promise<ClaimSetRangeFile>`
 - `claimSets.ranges.importUids`: The manufacturer's file back: check it (commit false), then write the chip UIDs (commit true).
-  `importUids(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse>`
+  `importUids(rangeId: string, params: ClaimSetRangeScope & ImportClaimSetRangeUidsRequest): Promise<ImportClaimSetRangeUidsResponse>`
 - `claimSets.ranges.assign`: Point the range (or from–to within it) at a collection / product / batch, or clear it.
-  `assign(scope: ClaimSetScope, claimSetId: string, rangeId: string, params: AssignClaimSetRangeRequest): Promise<AssignClaimSetRangeResponse>`
+  `assign(rangeId: string, params: ClaimSetRangeScope & { toCollectionId?: string } & Omit<AssignClaimSetRangeRequest, 'collectionId'>): Promise<AssignClaimSetRangeResponse>`
 
 ## Types
 
@@ -265,6 +265,15 @@ interface ClaimSetRangeNextTag extends ClaimSetRangeTag {
     mirrorOffset?: number;
     remaining: number | null;
 }
+```
+
+### ClaimSetRangeScope
+Which claim set a `claimSets.ranges` call is about: whose it is (`collectionId` or `partnerId`) and the set.
+
+```ts
+type ClaimSetRangeScope = ClaimSetScope & {
+    claimSetId: string;
+};
 ```
 
 ### ClaimSetReport

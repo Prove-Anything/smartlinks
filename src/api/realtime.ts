@@ -1,5 +1,6 @@
 // src/api/realtime.ts
 import { post } from "../http"
+import { checkArgs, checkListenerArgs } from "../args"
 import type {
   RealtimeChangeEvent,
   RealtimeChangeFilter,
@@ -13,10 +14,10 @@ import type {
  * Two kinds:
  * - **Change events** — "this changed, here's its id": products, proofs, app records, app installs…
  *   IDs only; refetch through the normal API (which applies the normal permissions).
- *   `realtime.onChange({ collectionId }, { type: 'record', recordType: 'entry' }, () => refetch())`
+ *   `realtime.onChange({ collectionId, where: { type: 'record', recordType: 'entry' } }, () => refetch())`
  * - **App channels** — messages your app sends, on channels it DECLARES in its manifest
  *   (`realtime.channels`, with who may subscribe and who may publish):
- *   `realtime.channel({ collectionId, appId }, 'draw').subscribe('status', (m) => …)`
+ *   `realtime.channel('draw', { collectionId, appId }).subscribe('status', (m) => …)`
  *
  * One connection per page and collection, shared by everything that listens; it opens on the first
  * listener and closes after the last. No provider library, keys or channel strings in your app —
@@ -178,12 +179,13 @@ function streamFor(scope: RealtimeScope): Stream {
  * One of your app's declared channels (manifest `realtime.channels`).
  *
  * ```ts
- * const draw = realtime.channel({ collectionId, appId }, "draw")
+ * const draw = realtime.channel("draw", { collectionId, appId })
  * const off = draw.subscribe("status", (m) => setStatus(m.data))
  * await draw.publish("status", { phase: "spinning" }) // if the channel lets this viewer publish
  * ```
  */
-export function channel(scope: RealtimeScope & { appId: string }, name: string) {
+export function channel(name: string, scope: RealtimeScope & { appId: string }) {
+  checkArgs("realtime.channel(name, { collectionId, appId })", arguments, true)
   return {
     /** Listen for an event (or "*" for every event). Returns a function that stops listening. */
     subscribe(event: string, onMessage: (msg: RealtimeMessage) => void): () => void {
@@ -220,17 +222,20 @@ function matches(change: RealtimeChangeEvent, filter: RealtimeChangeFilter): boo
  *
  * Admins of the collection see every change; everyone else sees changes to public things (public app
  * records, products). Filter by `type` ('product' | 'proof' | 'asset' | 'record' | 'collection' |
- * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`.
+ * 'collection.apps' | 'settings'), `id`, `appId`, `recordType`, `productId`, `proofId`, all under `where`.
+ * No `where` hears every change.
  *
  * A change with no `id` means many things of that type changed (an import): a `{ type, id }` filter
  * hears it too, so check `change.id` before assuming it is yours.
  *
  * ```ts
- * const off = realtime.onChange({ collectionId }, { type: "record", appId, recordType: "entry" }, () => refetch())
+ * const off = realtime.onChange({ collectionId, where: { type: "record", appId, recordType: "entry" } }, () => refetch())
  * ```
  */
-export function onChange(scope: RealtimeScope, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void {
-  const s = streamFor({ collectionId: scope.collectionId })
+export function onChange(params: { collectionId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void {
+  checkListenerArgs("realtime.onChange({ collectionId, where? }, onChange)", arguments)
+  const filter = params.where || {}
+  const s = streamFor({ collectionId: params.collectionId })
   // Ask for both feeds; an admin is granted both (public changes reach the admin feed too), so the
   // public feed is ignored once the admin feed is granted — no change arrives twice.
   const handle = (fromAdminFeed: boolean) => (m: RealtimeMessage) => {
@@ -255,16 +260,19 @@ export function onChange(scope: RealtimeScope, filter: RealtimeChangeFilter, onC
  * so does a collection admin. IDs only — refetch through your own API.
  *
  * Types: 'workOrder' (`id`, `appId`), 'container' (`id`, `kind` = its container type), 'stock' (`id` =
- * the container, `productId`), 'record' (`id`, `recordType`). Filter as with `onChange`; an empty filter
- * hears them all.
+ * the container, `productId`), 'record' (`id`, `recordType`). Filter with `where`, as with `onChange`; no
+ * `where` hears them all. The `appId` beside `collectionId` is the app whose people are listening; an `appId`
+ * inside `where` narrows to changes that name that app.
  *
  * ```ts
  * // A production app's screens refetch when anything on the floor changes.
- * useEffect(() => realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries()), [collectionId, appId])
+ * useEffect(() => realtime.onStaffChange({ collectionId, appId }, () => queryClient.invalidateQueries()), [collectionId, appId])
  * ```
  */
-export function onStaffChange(scope: RealtimeScope & { appId: string }, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void {
-  return streamFor({ collectionId: scope.collectionId, appId: scope.appId }).add("feed:staff", (m: RealtimeMessage) => {
+export function onStaffChange(params: { collectionId: string; appId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void {
+  checkListenerArgs("realtime.onStaffChange({ collectionId, appId, where? }, onChange)", arguments)
+  const filter = params.where || {}
+  return streamFor({ collectionId: params.collectionId, appId: params.appId }).add("feed:staff", (m: RealtimeMessage) => {
     if (m.event !== "change" || !m.data || typeof m.data !== "object") return
     const change = m.data as RealtimeChangeEvent
     if (matches(change, filter)) onChangeFn(change)
@@ -274,6 +282,7 @@ export function onStaffChange(scope: RealtimeScope & { appId: string }, filter: 
 /**
  * Messages for the signed-in person only (e.g. "scan" — a tag they just scanned on another device).
  */
-export function onMine(scope: RealtimeScope, onMessage: (msg: RealtimeMessage) => void): () => void {
-  return streamFor({ collectionId: scope.collectionId }).add("feed:me", onMessage)
+export function onMine(params: { collectionId: string }, onMessage: (msg: RealtimeMessage) => void): () => void {
+  checkListenerArgs("realtime.onMine({ collectionId }, onMessage)", arguments)
+  return streamFor({ collectionId: params.collectionId }).add("feed:me", onMessage)
 }

@@ -8,13 +8,13 @@
 ### analytics.collection
 
 - `analytics.collection.track`: Fire-and-forget collection analytics event.
-  `track(event: CollectionAnalyticsEvent, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `track(event: CollectionAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 
 ### analytics.tag
 
 - `analytics.tag.track`: Fire-and-forget tag analytics event.
-  `track(event: TagAnalyticsEvent, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `track(event: TagAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult`
 
 ### analytics.browser
 
@@ -44,17 +44,17 @@
 - `analytics.browser.captureLocation`
   `captureLocation(options: AnalyticsGeolocationCaptureOptions = {}): Promise<TagAnalyticsEvent['location'] | null>`
 - `analytics.browser.trackCollection`
-  `trackCollection(event: Partial<CollectionAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.trackTag`
-  `trackTag(event: Partial<TagAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
 - `analytics.browser.trackPageView`
-  `trackPageView(event: Partial<CollectionAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
   Uses [CollectionAnalyticsEvent](shared-types.md#collectionanalyticsevent).
 - `analytics.browser.trackLinkClick`
-  `trackLinkClick(event: AnalyticsLinkClickInput, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `trackLinkClick(event: AnalyticsLinkClickInput & AnalyticsTrackOptions): AnalyticsTrackResult`
 - `analytics.browser.trackTagScan`
-  `trackTagScan(event: Partial<TagAnalyticsEvent>, options?: AnalyticsTrackOptions): AnalyticsTrackResult`
+  `trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult`
 - `analytics.browser.bindPageViews`
   `bindPageViews(binding: AnalyticsPageViewBindingOptions = {}): () => void`
 - `analytics.browser.bindLinkTracking`

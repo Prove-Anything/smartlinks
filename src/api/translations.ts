@@ -183,17 +183,19 @@ export namespace translations {
   }
 
   export async function resolve(
-    collectionId: string,
-    body: TranslationLookupRequest,
-    options: TranslationResolveOptions = {}
+    params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions
   ): Promise<ResolvedTranslationResponse> {
-    const normalized = normalizeLookupRequest(body)
+    checkArgs("translations.resolve({ collectionId, targetLanguage, text | texts, … })", arguments, false)
     const {
+      collectionId,
       useLocalCache = true,
       refreshLocalCache = false,
       localCacheTtlMs = getDefaultTranslationCacheTtlMs(),
       hashOptions,
-    } = options
+      ...asked
+    } = params
+    const body = asked as TranslationLookupRequest
+    const normalized = normalizeLookupRequest(body)
 
     const hashes = await Promise.all(normalized.texts.map((text) => hashTranslationText(text, hashOptions)))
     const results: ResolvedTranslationItem[] = new Array(normalized.texts.length)

@@ -11,56 +11,56 @@
   `groups(params: { collectionId: string }): Promise<ListResult<DppGroup>>`
   Uses [ListResult](shared-types.md#listresult).
 - `dpp.read`: Read a passport as the public sees it, at its address (the EU JSON document), or an earlier version of it.
-  `read(collectionId: string, passportId: string, opts: { version?: number } = {}): Promise<DppDocument>`
+  `read(passportId: string, params: { collectionId: string } & { version?: number }): Promise<DppDocument>`
 - `dpp.register`: Send passports to the EU registry.
-  `register(collectionId: string, env: DppEnvironment, passportIds: string[], opts: { wait?: boolean } = {}): Promise<DppRegisterResult>`
+  `register(params: { collectionId: string; env: DppEnvironment; passportIds: string[] } & { wait?: boolean }): Promise<DppRegisterResult>`
 
 ### dpp.registry
 
 - `dpp.registry.list`: Both environments, each with `nextStep` (what's left to connect).
-  `list(collectionId: string): Promise<ListResult<DppRegistry>>`
+  `list(params: { collectionId: string }): Promise<ListResult<DppRegistry>>`
   Uses [ListResult](shared-types.md#listresult).
 - `dpp.registry.get`: One environment.
-  `get(collectionId: string, env: DppEnvironment): Promise<DppRegistry>`
+  `get(env: DppEnvironment, params: { collectionId: string }): Promise<DppRegistry>`
 - `dpp.registry.makeKey`: Make (or replace) the key the brand's Service Account trusts.
-  `makeKey(collectionId: string, env: DppEnvironment, opts: { alg?: "ES256" | "ES384" | "ES512" } = {}): Promise<DppRegistry>`
+  `makeKey(env: DppEnvironment, params: { collectionId: string } & ({ alg?: "ES256" | "ES384" | "ES512" })): Promise<DppRegistry>`
 - `dpp.registry.set`: Save the Service Account's Client ID and key ID, and the brand's Organisation ID, from the registry.
-  `set(collectionId: string, env: DppEnvironment, input: SetDppRegistryInput): Promise<DppRegistry>`
+  `set(env: DppEnvironment, params: { collectionId: string } & SetDppRegistryInput): Promise<DppRegistry>`
 - `dpp.registry.enrolPractice`: Connect the brand to the SmartLinks PRACTICE registry in one step — key, enrolment, Service Account and check — to try publishing and registering before the brand is verified with the EU.
   `enrolPractice(params: { collectionId: string }): Promise<DppRegistryCheckResult>`
 - `dpp.registry.check`: Sign in to the registry and read its product groups — proves the connection works.
-  `check(collectionId: string, env: DppEnvironment): Promise<DppRegistryCheckResult>`
+  `check(env: DppEnvironment, params: { collectionId: string }): Promise<DppRegistryCheckResult>`
 
 ### dpp.passports
 
 - `dpp.passports.list`: The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status.
-  `list(collectionId: string, q: DppPassportListQuery = {}): Promise<ListResult<DppPassport>>`
+  `list(params: { collectionId: string } & DppPassportListQuery): Promise<ListResult<DppPassport>>`
   Uses [ListResult](shared-types.md#listresult).
 - `dpp.passports.get`: One passport, with `check` (what it's still missing) and its `url`.
-  `get(collectionId: string, passportId: string): Promise<DppPassport>`
+  `get(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
 - `dpp.passports.create`: Make a passport.
-  `create(collectionId: string, input: DppPassportInput & { productGroup: string }): Promise<DppPassport>`
+  `create(params: { collectionId: string } & (DppPassportInput & { productGroup: string })): Promise<DppPassport>`
 - `dpp.passports.update`: Change a passport.
-  `update(collectionId: string, passportId: string, input: DppPassportInput, opts: { replace?: boolean } = {}): Promise<DppPassportSaveResult>`
+  `update(passportId: string, params: { collectionId: string; replace?: boolean } & DppPassportInput): Promise<DppPassportSaveResult>`
 - `dpp.passports.upsert`: Publish the passport for a product, batch or item (`productId` / `batchId` / `proofId`) at a granularity: updates the one already there or makes it.
-  `upsert(collectionId: string, input: DppPassportUpsertInput, opts: { merge?: boolean } = {}): Promise<DppPassportUpsertResult>`
+  `upsert(params: { collectionId: string; merge?: boolean } & DppPassportUpsertInput): Promise<DppPassportUpsertResult>`
 - `dpp.passports.upsertMany`: `upsert` for up to 500 passports at once (e.g.
-  `upsertMany(collectionId: string, items: DppPassportUpsertInput[], opts: { merge?: boolean } = {}): Promise<DppPassportBulkResult>`
+  `upsertMany(params: { collectionId: string; items: DppPassportUpsertInput[] } & { merge?: boolean }): Promise<DppPassportBulkResult>`
 - `dpp.passports.versions`: Its versions, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise).
-  `versions(collectionId: string, passportId: string, options: ListOptions = {}): Promise<ListResult<DppPassportVersion>>`
+  `versions(params: { collectionId: string; passportId: string } & ListOptions): Promise<ListResult<DppPassportVersion>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `dpp.passports.withdraw`: No longer valid: stays at its address, marked invalid (the registry keeps its record).
-  `withdraw(collectionId: string, passportId: string): Promise<DppPassport>`
+  `withdraw(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
 - `dpp.passports.restore`: Valid again.
-  `restore(collectionId: string, passportId: string): Promise<DppPassport>`
+  `restore(passportId: string, params: { collectionId: string }): Promise<DppPassport>`
 
 ### dpp.tasks
 
 - `dpp.tasks.list`: Requests sent to one environment, newest first, a page at a time (`limit` and `cursor`; 50 unless you say otherwise).
-  `list(collectionId: string, env: DppEnvironment, options: ListOptions = {}): Promise<ListResult<DppTask>>`
+  `list(params: { collectionId: string; env: DppEnvironment } & ListOptions): Promise<ListResult<DppTask>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `dpp.tasks.refresh`: Ask the registry how a request went and record it on its passports.
-  `refresh(collectionId: string, env: DppEnvironment, taskId: string): Promise<DppTaskRefreshResult>`
+  `refresh(taskId: string, params: { collectionId: string; env: DppEnvironment }): Promise<DppTaskRefreshResult>`
 
 ## Types
 

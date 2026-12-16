@@ -58,8 +58,8 @@ describe('realtime', () => {
   test('channel: one connection for several listeners; messages arrive by logical name and event', async () => {
     const scope = { collectionId: 'c1', appId: 'raffle' }
     const got: any[] = []
-    const off1 = realtime.channel(scope, 'draw').subscribe('status', (m) => got.push(['a', m.data]))
-    const off2 = realtime.channel(scope, 'draw').subscribe('*', (m) => got.push(['b', m.event]))
+    const off1 = realtime.channel('draw', scope).subscribe('status', (m) => got.push(['a', m.data]))
+    const off2 = realtime.channel('draw', scope).subscribe('*', (m) => got.push(['b', m.event]))
     await wait()
     assert.equal(connects.length, 1)
     assert.deepEqual(connects[0].channels, ['draw'])
@@ -72,13 +72,13 @@ describe('realtime', () => {
   })
 
   test('publish goes through the SmartLinks API, never straight to the provider', async () => {
-    await realtime.channel({ collectionId: 'c1', appId: 'raffle' }, 'draw').publish('status', { n: 1 })
+    await realtime.channel('draw', { collectionId: 'c1', appId: 'raffle' }).publish('status', { n: 1 })
     assert.deepEqual(publishes, [{ collectionId: 'c1', appId: 'raffle', channel: 'draw', event: 'status', data: { n: 1 } }])
   })
 
   test('onChange: filters, and a non-admin hears public changes', async () => {
     const got: any[] = []
-    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'record', recordType: 'entry' }, (c) => got.push(c.id))
+    const off = realtime.onChange({ collectionId: 'c1', where: { type: 'record', recordType: 'entry' } }, (c) => got.push(c.id))
     await wait()
     assert.deepEqual(connects[connects.length - 1].feeds.sort(), ['admin', 'public'])
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'record', recordType: 'entry', id: 'r1', at: 1 })
@@ -91,8 +91,8 @@ describe('realtime', () => {
   test('onChange: following one thing by type and id also hears "many of that type changed" (no id)', async () => {
     const one: any[] = []
     const byIdOnly: any[] = []
-    const off1 = realtime.onChange({ collectionId: 'c1' }, { type: 'product', id: 'bed' }, (c) => one.push(c.id ?? 'many'))
-    const off2 = realtime.onChange({ collectionId: 'c1' }, { id: 'bed' }, (c) => byIdOnly.push(c.type))
+    const off1 = realtime.onChange({ collectionId: 'c1', where: { type: 'product', id: 'bed' } }, (c) => one.push(c.id ?? 'many'))
+    const off2 = realtime.onChange({ collectionId: 'c1', where: { id: 'bed' } }, (c) => byIdOnly.push(c.type))
     await wait()
     const emit = (c: object) => FakeEventSource.last!.emit('sl:c1:public', 'change', { ...c, at: 1 })
     emit({ type: 'product', id: 'bed' }) // its own product
@@ -109,7 +109,7 @@ describe('realtime', () => {
 
   test('onChange: a change with no id still has to match the other fields given', async () => {
     const got: any[] = []
-    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'record', appId: 'raffle', id: 'r1' }, (c) => got.push(c.appId))
+    const off = realtime.onChange({ collectionId: 'c1', where: { type: 'record', appId: 'raffle', id: 'r1' } }, (c) => got.push(c.appId))
     await wait()
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'record', appId: 'raffle', at: 1 })
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'record', appId: 'other', at: 1 })
@@ -119,7 +119,7 @@ describe('realtime', () => {
 
   test("onStaffChange: the app's staff feed, asked for with the app, filtered like any change", async () => {
     const got: any[] = []
-    const off = realtime.onStaffChange({ collectionId: 'c1', appId: 'accord' }, { type: 'workOrder' }, (c) => got.push(c.id))
+    const off = realtime.onStaffChange({ collectionId: 'c1', appId: 'accord', where: { type: 'workOrder' } }, (c) => got.push(c.id))
     await wait()
     assert.deepEqual(connects[0], { collectionId: 'c1', appId: 'accord', feeds: ['staff'], channels: [] })
     FakeEventSource.last!.emit('sl:c1:staff', 'change', { type: 'workOrder', id: 'w1', appId: 'accord', at: 1 })
@@ -132,7 +132,7 @@ describe('realtime', () => {
   test('onChange: an admin gets both feeds but hears each change once (from the admin feed)', async () => {
     grant = (body) => (body.feeds || []).map((f: string) => ({ name: `feed:${f}`, channel: `sl:c1:${f}` }))
     const got: any[] = []
-    const off = realtime.onChange({ collectionId: 'c1' }, { type: 'product' }, (c) => got.push(c.id))
+    const off = realtime.onChange({ collectionId: 'c1', where: { type: 'product' } }, (c) => got.push(c.id))
     await wait()
     FakeEventSource.last!.emit('sl:c1:admin', 'change', { type: 'product', id: 'p1', at: 1 })
     FakeEventSource.last!.emit('sl:c1:public', 'change', { type: 'product', id: 'p1', at: 1 })

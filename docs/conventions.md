@@ -73,7 +73,12 @@ await proofs.listForProduct({ collectionId, productId, limit: 50 })
   the read options (`limit`, `cursor`, `embed`) sit side by side. There is no separate body and
   options object, so there is nothing to put in the wrong one.
 - **Data whose keys you choose goes under its own name:** custom fields, a stored item or a config are
-  `data`, `item` or `config`, never spread among the call's own names.
+  `data`, `item` or `config`, never spread among the call's own names. The same goes for what an app's
+  server function is sent (`functions.call(name, { collectionId, body })`) and for a filter whose names
+  could be taken for the call's own (`where`).
+- **A listener takes the object, then the function to call:** `realtime.onChange({ collectionId, where },
+  (change) => …)`. It starts with `on`, its last argument is the function, and it returns the function
+  that stops it. Nothing else takes a function.
 - **Why:** two ids in a row are both strings, so swapping them type-checks and fails only at run time.
   Named, they can't be swapped, and the object is the shape of the request and of an AI tool's input.
   It is the convention of the most widely used API SDKs (OpenAI, Anthropic, Cloudflare).

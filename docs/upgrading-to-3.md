@@ -280,7 +280,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `product.listAssets` | `products.listAssets` | Then treat it as a list: `products.listAssets` returns ListResult<AssetResponse>. |
 | `product.lookupSN` | `products.getBySerial` | A serial number reads one record: `getBySerial`. |
 | `product.publicCreateClaim` | `products.publicCreateClaim` |  |
-| `product.publicLookupClaim` | `products.publicLookupClaim` |  |
+| `product.publicLookupClaim` | `products.publicGetByClaim` | It reads one thing by a code, like `getBySerial`. |
 | `product.refresh` | `products.refresh` |  |
 | `product.remove` | `products.remove` |  |
 | `product.update` | `products.update` |  |
@@ -682,8 +682,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ProductQueryResponse` | Use `ListResult<Product> & { meta?: ProductSearchMeta; }`. What `products.search` returns: the list is `items`. |
 | `PublicListContainersResponse` | Use `ListResult<Container>`. What `containers.publicList` returns: the list is `items`. |
 | `QueryOrdersResponse` | Use `ListResult<Order>`. What `orders.search` returns: the list is `items`. |
-| `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine(scope, onMessage)`. |
-| `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(scope, name)` or `realtime.onChange(scope, filter, onChange)`. |
+| `realtime.getAdminToken` | Use `realtime.onMine`. The SDK gets its own tokens. Subscribe with `realtime.onMine({ collectionId }, onMessage)`. |
+| `realtime.getPublicToken` | The SDK gets its own tokens. Subscribe with `realtime.channel(name, { collectionId, appId })` or `realtime.onChange({ collectionId, where }, onChange)`. |
 | `RealtimeTokenRequest` | Went with `realtime.getPublicToken`. |
 | `RecordTypesResponse` | Use `ListResult<RecordTypeInfo>`. What `integrations.listRecordTypes` returns: the list is `items`. |
 | `ReverseTagLookupResponse` | Use `ListResult<Tag>`. What `tags.byRef` returns: the list is `items`. |
@@ -717,6 +717,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `comms.queryRecipientsWithoutInteraction` | `comms.listRecipientsWithoutInteraction` | 3.0.0-alpha.13 | A filtered list. |
 | `claimSets.tagQuery` | `claimSets.getTagSummaryForProduct` | 3.0.0-alpha.13 | It returns one summary: the set's codes assigned to a product. |
 | `ProductQueryMeta` | `ProductSearchMeta` | 3.0.0-alpha.13 |  |
+| `products.publicLookupClaim` | `products.publicGetByClaim` | 3.0.0-alpha.15 | It reads one thing by a code, like `getBySerial`. |
 | `tags.resolveQuery` | `tags.resolve` (by hand) | 3.0.0-alpha.13 | The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 
 <!-- upgrade-table:names:end -->
@@ -870,7 +871,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-714 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+762 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -889,7 +890,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `products.refresh(collectionId, productId)` | `products.refresh(productId, { collectionId })` |
 | `products.listSerials(collectionId, productId, startIndex, count)` | `products.listSerials({ collectionId, productId, startIndex, count })` |
 | `products.getBySerial(collectionId, productId, codeId)` | `products.getBySerial(codeId, { collectionId, productId })` |
-| `products.publicLookupClaim(collectionId, productId, claimId)` | `products.publicLookupClaim(claimId, { collectionId, productId })` |
+| `products.publicGetByClaim(collectionId, productId, claimId)` | `products.publicGetByClaim(claimId, { collectionId, productId })` |
 | `products.publicCreateClaim(collectionId, productId, body)` | `products.publicCreateClaim({ collectionId, productId, … })` |
 | `products.admin.get(collectionId, productId)` | `products.admin.get(productId, { collectionId })` |
 | `products.admin.list(collectionId, options)` | `products.admin.list({ collectionId, … })` |
@@ -1588,6 +1589,54 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `ai.guide.teamChat(collectionId, sessionId, options)` | `ai.guide.teamChat(sessionId, { collectionId, onMessages })` |
 | `shop.feedUrl(collectionId)` | `shop.feedUrl({ collectionId })` |
 | `shop.admin.importSale(collectionId, input)` | `shop.admin.importSale({ collectionId, items, … })` |
+| `dpp.read(collectionId, passportId, opts)` | `dpp.read(passportId, { collectionId, … })` |
+| `dpp.register(collectionId, env, passportIds, opts)` | `dpp.register({ collectionId, env, passportIds, … })` |
+| `dpp.registry.list(collectionId)` | `dpp.registry.list({ collectionId })` |
+| `dpp.registry.get(collectionId, env)` | `dpp.registry.get(env, { collectionId })` |
+| `dpp.registry.makeKey(collectionId, env, opts)` | `dpp.registry.makeKey(env, { collectionId, … })` |
+| `dpp.registry.set(collectionId, env, input)` | `dpp.registry.set(env, { collectionId, … })` |
+| `dpp.registry.check(collectionId, env)` | `dpp.registry.check(env, { collectionId })` |
+| `dpp.passports.list(collectionId, q)` | `dpp.passports.list({ collectionId, … })` |
+| `dpp.passports.get(collectionId, passportId)` | `dpp.passports.get(passportId, { collectionId })` |
+| `dpp.passports.create(collectionId, input)` | `dpp.passports.create({ collectionId, … })` |
+| `dpp.passports.upsertMany(collectionId, items, opts)` | `dpp.passports.upsertMany({ collectionId, items, … })` |
+| `dpp.passports.versions(collectionId, passportId, options)` | `dpp.passports.versions({ collectionId, passportId, … })` |
+| `dpp.passports.withdraw(collectionId, passportId)` | `dpp.passports.withdraw(passportId, { collectionId })` |
+| `dpp.passports.restore(collectionId, passportId)` | `dpp.passports.restore(passportId, { collectionId })` |
+| `dpp.tasks.list(collectionId, env, options)` | `dpp.tasks.list({ collectionId, env, … })` |
+| `dpp.tasks.refresh(collectionId, env, taskId)` | `dpp.tasks.refresh(taskId, { collectionId, env })` |
+| `dpp.passports.update(collectionId, passportId, input, opts)` | `dpp.passports.update(passportId, { collectionId, replace?, … })` |
+| `dpp.passports.upsert(collectionId, input, opts)` | `dpp.passports.upsert({ collectionId, merge?, … })` |
+| `claimSets.ranges.list(scope, claimSetId, options)` | `claimSets.ranges.list({ collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.create(scope, claimSetId, params)` | `claimSets.ranges.create({ collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.get(scope, claimSetId, rangeId)` | `claimSets.ranges.get(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.resume(scope, claimSetId, rangeId)` | `claimSets.ranges.resume(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.close(scope, claimSetId, rangeId)` | `claimSets.ranges.close(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.next(scope, claimSetId, rangeId)` | `claimSets.ranges.next(rangeId, { collectionId | partnerId, claimSetId })` |
+| `claimSets.ranges.update(scope, claimSetId, rangeId, params)` | `claimSets.ranges.update(rangeId, { collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.importUids(scope, claimSetId, rangeId, params)` | `claimSets.ranges.importUids(rangeId, { collectionId | partnerId, claimSetId, … })` |
+| `claimSets.ranges.tags(scope, claimSetId, rangeId, options)` | `claimSets.ranges.tags({ collectionId | partnerId, claimSetId, rangeId, … })` |
+| `claimSets.ranges.removeMember(scope, claimSetId, groupId, code)` | `claimSets.ranges.removeMember(code, { collectionId | partnerId, claimSetId, groupId })` |
+| `claimSets.ranges.recordTag(scope, claimSetId, rangeId, code, params)` | `claimSets.ranges.recordTag(code, { collectionId | partnerId, claimSetId, rangeId, uid, … })` |
+| `claimSets.ranges.exportFile(scope, claimSetId, rangeId, part)` | `claimSets.ranges.exportFile(rangeId, { collectionId | partnerId, claimSetId, from?, to? })` |
+| `claimSets.ranges.instructions(scope, claimSetId, rangeId, format)` | `claimSets.ranges.instructions(rangeId, { collectionId | partnerId, claimSetId, format? })` |
+| `claimSets.ranges.assign(scope, claimSetId, rangeId, params)` | `claimSets.ranges.assign(rangeId, { collectionId | partnerId, claimSetId, toCollectionId?, … })` |
+| `claimSets.ranges.addMember(scope, claimSetId, groupId, params)` | `claimSets.ranges.addMember({ collectionId | partnerId, claimSetId, groupId, toCollectionId?, … })` |
+| `functions.call(collectionId, name, body, opts)` | `functions.call(name, { collectionId, body, … })` |
+| `functions.list(collectionId, opts)` | `functions.list({ collectionId, … })` |
+| `functions.admin.call(collectionId, name, body, opts)` | `functions.admin.call(name, { collectionId, body, … })` |
+| `functions.siteUrl(collection, name, opts)` | `functions.siteUrl(name, { siteHost, appId?, channel?, path?, query? })` |
+| `translations.resolve(collectionId, body, options)` | `translations.resolve({ collectionId, targetLanguage, text | texts, … })` |
+| `analytics.collection.track(event, options)` | `analytics.collection.track({ collectionId, eventType, …, preferBeacon? })` |
+| `analytics.tag.track(event, options)` | `analytics.tag.track({ collectionId, eventType, …, preferBeacon? })` |
+| `analytics.browser.trackCollection(event, options)` | `analytics.browser.trackCollection({ eventType, …, preferBeacon? })` |
+| `analytics.browser.trackTag(event, options)` | `analytics.browser.trackTag({ eventType, …, preferBeacon? })` |
+| `analytics.browser.trackPageView(event, options)` | `analytics.browser.trackPageView({ …, preferBeacon? })` |
+| `analytics.browser.trackLinkClick(event, options)` | `analytics.browser.trackLinkClick({ href, …, preferBeacon? })` |
+| `analytics.browser.trackTagScan(event, options)` | `analytics.browser.trackTagScan({ …, preferBeacon? })` |
+| `realtime.channel(scope, name)` | `realtime.channel(name, { collectionId, appId })` |
+| `realtime.onChange(scope, filter, onChangeFn)` | `realtime.onChange({ collectionId, where? }, onChange)` |
+| `realtime.onStaffChange(scope, filter, onChangeFn)` | `realtime.onStaffChange({ collectionId, appId, where? }, onChange)` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

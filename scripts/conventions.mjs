@@ -83,7 +83,9 @@ export function readFunctions(ts, entryFile = ENTRY) {
           const isObj = (t) => !!(t.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) && !checker.isArrayType?.(t)
           const members = type.isUnion() ? type.types.filter((t) => !(t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null))) : [type]
           const object = members.length > 0 && members.every(isObj) && props.size > 0
-          return { name: p.name.getText(), optional: !!(p.questionToken || p.initializer), object, props, flags }
+          // A function to call back (a listener's last argument).
+          const callback = props.size === 0 && type.getCallSignatures().length > 0
+          return { name: p.name.getText(), optional: !!(p.questionToken || p.initializer), object, props, flags, callback }
         })
         const sig = checker.getSignatureFromDeclaration(d)
         out.push({ path: full, ns: prefix, fn: name, params, returnsMany: sig ? many(checker.getReturnTypeOfSignature(sig)) : false })
@@ -136,9 +138,12 @@ export function breachesOf(fns) {
     else if (!named && standard) out.push({ rule: 'query-is-standard', name: f.path, detail: 'the standard query under another name' })
     else if (!named && /query/i.test(bare) && !(bare === 'queryFields' && paths.has(nsOf(f) + '.query'))) out.push({ rule: 'query-is-standard', name: f.path, detail: '`query` in its name' })
     // Rule B: at most one positional (first, the thing's own id); everything else in one named object.
-    const positional = f.params.filter((p) => !p.object)
-    const objects = f.params.filter((p) => p.object)
-    if (positional.length > 1 || (positional.length === 1 && f.params[0] !== positional[0])) {
+    // A listener (`onChange`, `onMine`) ends with the function to call: that one is not counted.
+    const listens = verb === 'on' && f.params.length > 0 && f.params[f.params.length - 1].callback
+    const counted = listens ? f.params.slice(0, -1) : f.params
+    const positional = counted.filter((p) => !p.object)
+    const objects = counted.filter((p) => p.object)
+    if (positional.length > 1 || (positional.length === 1 && counted[0] !== positional[0])) {
       out.push({ rule: 'one-positional', name: f.path, detail: `positional: ${positional.map((p) => p.name).join(', ')}` })
     } else if (positional.length === 1 && NO_OWN.has(verb) && ID.test(positional[0].name)) {
       out.push({ rule: 'no-parent-positional', name: f.path, detail: `${positional[0].name} on a ${verb}` })

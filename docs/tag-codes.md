@@ -52,7 +52,7 @@ its index with a signature (24 bits by default, `sigBits` 16 to 32). A run in su
 1,000,000 tags. Its printer file downloads in parts:
 
 ```ts
-await SL.claimSet.ranges.exportFile(scope, claimSetId, rangeId, { from: 1, to: 200000 })
+await SL.claimSets.ranges.exportFile(rangeId, { ...scope, claimSetId, from: 1, to: 200000 })
 ```
 
 A computed set with `bareCodes: true` answers bare codes on its tap domain: `https://{domain}/{code}`.

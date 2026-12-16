@@ -13,11 +13,11 @@ import * as ts from 'typescript'
 const importESM = new Function('u', 'return import(u)') as (u: string) => Promise<any>
 const load = importESM(pathToFileURL(path.resolve(__dirname, '../scripts/conventions.mjs')).href)
 
-const fn = (p: string, params: Array<Partial<{ name: string; object: boolean; props: string[]; flags: string[] }>> = [], returnsMany = false) => {
+const fn = (p: string, params: Array<Partial<{ name: string; object: boolean; props: string[]; flags: string[]; callback: boolean }>> = [], returnsMany = false) => {
   const parts = p.split('.')
   return {
     path: p, ns: parts.slice(0, -1).join('.'), fn: parts[parts.length - 1], returnsMany,
-    params: params.map((x) => ({ name: x.name ?? 'x', optional: false, object: !!x.object, props: new Set(x.props ?? []), flags: new Set(x.flags ?? []) })),
+    params: params.map((x) => ({ name: x.name ?? 'x', optional: false, object: !!x.object, props: new Set(x.props ?? []), flags: new Set(x.flags ?? []), callback: !!x.callback })),
   }
 }
 
@@ -87,6 +87,19 @@ describe('each rule finds what it is for', () => {
       fn('orders.search', [{ name: 'params', object: true }, { name: 'opts', object: true }]),
       fn('orders.remove', [{ name: 'orderId' }]),
     ], 'arguments'), ['no-parent-positional orders.create', 'one-object orders.search', 'one-positional orders.cancel', 'one-positional orders.update'])
+  })
+
+  test('a listener takes one object and then the function to call; only an `on…` function may', async () => {
+    const { breachesOf } = await load
+    const rulesOf = (f: any) => breachesOf([f]).filter((b: any) => b.name === f.path).map((b: any) => b.rule)
+    const obj = { name: 'params', object: true, props: ['collectionId'] }
+    const cb = { name: 'onChange', callback: true }
+    assert.deepEqual(rulesOf(fn('realtime.onChange', [obj, cb])), [])
+    assert.deepEqual(rulesOf(fn('realtime.onActivity', [cb])), [])
+    // The SDK 2 shape: a scope, a filter and the function.
+    assert.deepEqual(rulesOf(fn('realtime.onChange', [obj, { name: 'filter', object: true, props: ['type'] }, cb])), ['one-object'])
+    // A function passed to anything that is not a listener is still a positional argument.
+    assert.deepEqual(rulesOf(fn('things.watch', [obj, cb])), ['one-positional'])
   })
 
   test('an admin flag, option or suffix; an `admin` block of data is not a flag', async () => {

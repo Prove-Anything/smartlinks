@@ -423,11 +423,10 @@ export namespace analytics {
      * Fire-and-forget collection analytics event.
      * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
      */
-    export function track(
-      event: CollectionAnalyticsEvent,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
-      return queueAnalytics('/public/analytics/collection', normalizeAnalyticsEvent(event), options)
+    export function track(event: CollectionAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.collection.track({ collectionId, eventType, …, preferBeacon? })", arguments, false)
+      const { preferBeacon, ...sent } = event
+      return queueAnalytics('/public/analytics/collection', normalizeAnalyticsEvent(sent as CollectionAnalyticsEvent), { preferBeacon })
     }
   }
 
@@ -436,11 +435,10 @@ export namespace analytics {
      * Fire-and-forget tag analytics event.
      * Uses `navigator.sendBeacon()` when available, falling back to `fetch(..., { keepalive: true })`.
      */
-    export function track(
-      event: TagAnalyticsEvent,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
-      return queueAnalytics('/public/analytics/tag', normalizeAnalyticsEvent(event), options)
+    export function track(event: TagAnalyticsEvent & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.tag.track({ collectionId, eventType, …, preferBeacon? })", arguments, false)
+      const { preferBeacon, ...sent } = event
+      return queueAnalytics('/public/analytics/tag', normalizeAnalyticsEvent(sent as TagAnalyticsEvent), { preferBeacon })
     }
   }
 
@@ -527,51 +525,43 @@ export namespace analytics {
       return location
     }
 
-    export function trackCollection(
-      event: Partial<CollectionAnalyticsEvent>,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
-      return collection.track(mergeCollectionEventDefaults(event), options)
+    export function trackCollection(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.browser.trackCollection({ eventType, …, preferBeacon? })", arguments, false)
+      const { preferBeacon, ...rest } = event
+      return collection.track({ ...mergeCollectionEventDefaults(rest), preferBeacon })
     }
 
-    export function trackTag(
-      event: Partial<TagAnalyticsEvent>,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
-      return tag.track(mergeTagEventDefaults(event), options)
+    export function trackTag(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.browser.trackTag({ eventType, …, preferBeacon? })", arguments, false)
+      const { preferBeacon, ...rest } = event
+      return tag.track({ ...mergeTagEventDefaults(rest), preferBeacon })
     }
 
-    export function trackPageView(
-      event: Partial<CollectionAnalyticsEvent>,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
+    export function trackPageView(event: Partial<CollectionAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.browser.trackPageView({ …, preferBeacon? })", arguments, false)
       return trackCollection({
         eventType: 'page_view',
         ...event,
-      }, options)
+      })
     }
 
-    export function trackLinkClick(
-      event: AnalyticsLinkClickInput,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
+    export function trackLinkClick(event: AnalyticsLinkClickInput & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.browser.trackLinkClick({ href, …, preferBeacon? })", arguments, false)
       return trackCollection({
         eventType: 'click_link',
         path: event.path ?? getCurrentPath(),
         pagePath: event.pagePath ?? event.path ?? getCurrentPath(),
         isExternal: event.isExternal ?? isExternalHref(event.href),
         ...event,
-      }, options)
+      })
     }
 
-    export function trackTagScan(
-      event: Partial<TagAnalyticsEvent>,
-      options?: AnalyticsTrackOptions
-    ): AnalyticsTrackResult {
+    export function trackTagScan(event: Partial<TagAnalyticsEvent> & AnalyticsTrackOptions): AnalyticsTrackResult {
+      checkArgs("analytics.browser.trackTagScan({ …, preferBeacon? })", arguments, false)
       return trackTag({
         eventType: 'scan_tag',
         ...event,
-      }, options)
+      })
     }
 
     export function bindPageViews(binding: AnalyticsPageViewBindingOptions = {}): () => void {
@@ -592,7 +582,8 @@ export namespace analytics {
           pagePath: path,
           ...(binding.event ?? {}),
           ...(extraEvent ?? {}),
-        }, trackOptions)
+          ...(trackOptions ?? {}),
+        })
       }
 
       const originalPushState = history.pushState
@@ -652,7 +643,8 @@ export namespace analytics {
           ...(binding.event ?? {}),
           ...(customEvent ?? {}),
           isExternal: customEvent?.isExternal ?? binding.event?.isExternal ?? external,
-        }, binding.trackOptions)
+          ...(binding.trackOptions ?? {}),
+        })
       }
 
       root.addEventListener('click', handler)

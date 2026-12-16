@@ -21,8 +21,7 @@ import { realtime } from '@proveanything/smartlinks'
 
 // Refetch the raffle's entries whenever one is added, changed or removed.
 const off = realtime.onChange(
-  { collectionId },
-  { type: 'record', appId: 'quickRaffle', recordType: `entry:${raffleId}` },
+  { collectionId, where: { type: 'record', appId: 'quickRaffle', recordType: `entry:${raffleId}` } },
   () => refetchEntries(),
 )
 // …later
@@ -31,8 +30,8 @@ off()
 
 - **Types:** `product`, `proof`, `asset`, `record`, `collection`, `collection.apps` (an app was
   installed, removed or switched), `settings`.
-- **Filter fields:** `type`, `id`, `appId`, `recordType`, `productId`, `proofId`. Every field you give
-  must match.
+- **Filter fields (in `where`):** `type`, `id`, `appId`, `recordType`, `productId`, `proofId`. Every field
+  you give must match; leave `where` out to hear every change.
 - **Many at once:** a large import doesn't send thousands of product changes. After the first few it
   sends one `{ type: 'product' }` with no `id`, meaning "many products changed". A listener that follows
   one thing, `{ type: 'product', id }`, hears that too (from SDK 2.2.4), since its product may be among
@@ -50,11 +49,12 @@ floor or in a warehouse need to see them move. Those changes go to the app's **s
 
 ```ts
 // Every screen of a production app refetches when a job, a container or stock changes.
-const off = realtime.onStaffChange({ collectionId, appId }, {}, () => queryClient.invalidateQueries())
+const off = realtime.onStaffChange({ collectionId, appId }, () => queryClient.invalidateQueries())
 ```
 
 - **Types:** `workOrder` (`id`, `appId`), `container` (`id`, `kind` = its container type), `stock`
-  (`id` = the container, `productId`). Filter as with `onChange`: `{ type: 'workOrder', id }`.
+  (`id` = the container, `productId`). Filter as with `onChange`: `where: { type: 'workOrder', id }`. The `appId` beside `collectionId` is the
+  app whose people are listening; an `appId` inside `where` narrows the changes.
 - **What is sent:** a change to one of the app's work orders; a change to a container or stock made
   **by the app's own server functions**; and a change to one of the app's own records (`type: 'record'`,
   with `recordType`), except a person's private ones. Sent after the change is saved, each thing once.
@@ -66,7 +66,7 @@ const off = realtime.onStaffChange({ collectionId, appId }, {}, () => queryClien
 With React Query, invalidate on change:
 
 ```ts
-useEffect(() => realtime.onChange({ collectionId }, { type: 'record', appId }, () => {
+useEffect(() => realtime.onChange({ collectionId, where: { type: 'record', appId } }, () => {
   queryClient.invalidateQueries({ queryKey: ['records', appId] })
 }), [collectionId, appId])
 ```
@@ -99,7 +99,7 @@ useEffect(() => realtime.onChange({ collectionId }, { type: 'record', appId }, (
 **2. Subscribe and publish** from your app:
 
 ```ts
-const draw = realtime.channel({ collectionId, appId }, 'draw')
+const draw = realtime.channel('draw', { collectionId, appId })
 
 const off = draw.subscribe('status', (msg) => setStatus(msg.data))   // or '*' for every event
 await draw.publish('status', { phase: 'spinning' })                  // 403 unless the rule allows it

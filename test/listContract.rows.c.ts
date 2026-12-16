@@ -19,19 +19,19 @@ export const ROWS_C: Row[] = [
 
   // ── dpp.ts ─────────────────────────────────────────────────────────────────────────────────────
   { name: 'dpp.groups', whole: true, call: () => SL.dpp.groups({ collectionId: C }) },
-  { name: 'dpp.passports.list', call: (o) => SL.dpp.passports.list(C, { productId: 'p1', status: 'active', ...o }) },
-  { name: 'dpp.passports.versions', call: (o) => SL.dpp.passports.versions(C, 'x1', o) },
-  { name: 'dpp.registry.list', whole: true, call: () => SL.dpp.registry.list(C) },
-  { name: 'dpp.tasks.list', call: (o) => SL.dpp.tasks.list(C, 'acc', o) },
+  { name: 'dpp.passports.list', call: (o) => SL.dpp.passports.list({ collectionId: C, productId: 'p1', status: 'active', ...o }) },
+  { name: 'dpp.passports.versions', call: (o) => SL.dpp.passports.versions({ ...o, collectionId: C, passportId: 'x1' }) },
+  { name: 'dpp.registry.list', whole: true, call: () => SL.dpp.registry.list({ collectionId: C }) },
+  { name: 'dpp.tasks.list', call: (o) => SL.dpp.tasks.list({ ...o, collectionId: C, env: 'acc' }) },
 
   // ── files.ts ───────────────────────────────────────────────────────────────────────────────────
   { name: 'files.list', call: (o) => SL.files.list({ collectionId: C, origin: 'fetched', appId: 'a1', ...o }) },
 
   // ── functions.ts ─────────────────────────────────────────────────────────────
   // One route for an app's functions, one for a named release channel, one (older) for every app's.
-  { name: 'functions.list', whole: true, call: () => SL.functions.list(C, { appId: 'a1' }) },
-  { name: 'functions.list (channel)', whole: true, call: () => SL.functions.list(C, { appId: 'a1', channel: 'beta' }) },
-  { name: 'functions.list (no app)', whole: true, call: () => { const was = getAppContext(); setAppContext(undefined); return SL.functions.list(C).finally(() => setAppContext(was)) } },
+  { name: 'functions.list', whole: true, call: () => SL.functions.list({ collectionId: C, appId: 'a1' }) },
+  { name: 'functions.list (channel)', whole: true, call: () => SL.functions.list({ collectionId: C, appId: 'a1', channel: 'beta' }) },
+  { name: 'functions.list (no app)', whole: true, call: () => { const was = getAppContext(); setAppContext(undefined); return SL.functions.list({ collectionId: C }).finally(() => setAppContext(was)) } },
 
   // ── integrations.ts ────────────────────────────────────────────────────────────────────────────
   { name: 'integrations.getHealth', whole: true, call: () => SL.integrations.getHealth({ collectionId: C }) },

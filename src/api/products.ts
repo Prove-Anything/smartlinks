@@ -258,9 +258,9 @@ export namespace products {
     return request<number | null>(path)
   }
 
-  export async function publicLookupClaim(claimId: string, params: { collectionId: string; productId: string }
+  export async function publicGetByClaim(claimId: string, params: { collectionId: string; productId: string }
   ): Promise<unknown> {
-    checkArgs("products.publicLookupClaim(claimId, { collectionId, productId })", arguments, true)
+    checkArgs("products.publicGetByClaim(claimId, { collectionId, productId })", arguments, true)
     const { collectionId, productId } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/lookupClaim/${encodeURIComponent(claimId)}`
     return request<unknown>(path)

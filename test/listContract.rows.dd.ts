@@ -16,10 +16,10 @@ export const ROWS_D: Row[] = [
   { name: 'claimSets.listTags (own)', call: (o) => SL.claimSets.listTags({ ...o, claimSetId: '12' }) },
   { name: 'claimSets.listAssignedTags', call: (o) => SL.claimSets.listAssignedTags({ ...o, claimSetId: '12', collectionId: C }) },
   { name: 'claimSets.listAssignedTags (own)', call: (o) => SL.claimSets.listAssignedTags({ ...o, claimSetId: '12' }) },
-  { name: 'claimSets.ranges.list', call: (o) => SL.claimSets.ranges.list({ collectionId: C }, '12', o) },
-  { name: 'claimSets.ranges.list (partner)', call: (o) => SL.claimSets.ranges.list({ partnerId: 'p1' }, '12', o) },
-  { name: 'claimSets.ranges.tags', call: (o) => SL.claimSets.ranges.tags({ collectionId: C }, '12', 'r1', { keys: true, ...o }) },
-  { name: 'claimSets.ranges.tags (partner)', call: (o) => SL.claimSets.ranges.tags({ partnerId: 'p1' }, '12', 'r1', { keys: true, ...o }) },
+  { name: 'claimSets.ranges.list', call: (o) => SL.claimSets.ranges.list({ ...o, claimSetId: '12', collectionId: C }) },
+  { name: 'claimSets.ranges.list (partner)', call: (o) => SL.claimSets.ranges.list({ ...o, claimSetId: '12', partnerId: 'p1' }) },
+  { name: 'claimSets.ranges.tags', call: (o) => SL.claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, collectionId: C }) },
+  { name: 'claimSets.ranges.tags (partner)', call: (o) => SL.claimSets.ranges.tags({ claimSetId: '12', rangeId: 'r1', keys: true, ...o, partnerId: 'p1' }) },
 
   // ── containers.ts ──────────────────────────────────────────────────────────────────────────────
   { name: 'containers.listForItem', call: (o) => SL.containers.listForItem({ collectionId: C, itemType: 'proof', itemId: 'unit-1', productId: 'p1', ...o }) },

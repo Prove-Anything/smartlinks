@@ -6,13 +6,13 @@
 ## Functions
 
 - `realtime.channel`: One of your app's declared channels (manifest `realtime.channels`).
-  `channel(scope: RealtimeScope & { appId: string }, name: string)`
+  `channel(name: string, scope: RealtimeScope & { appId: string })`
 - `realtime.onChange`: Something changed: refetch it.
-  `onChange(scope: RealtimeScope, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
+  `onChange(params: { collectionId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
 - `realtime.onStaffChange`: Something this APP works on changed: one of its work orders, a container or stock it moved, or one of its own records.
-  `onStaffChange(scope: RealtimeScope & { appId: string }, filter: RealtimeChangeFilter, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
+  `onStaffChange(params: { collectionId: string; appId: string; where?: RealtimeChangeFilter }, onChangeFn: (change: RealtimeChangeEvent) => void): () => void`
 - `realtime.onMine`: Messages for the signed-in person only (e.g.
-  `onMine(scope: RealtimeScope, onMessage: (msg: RealtimeMessage) => void): () => void`
+  `onMine(params: { collectionId: string }, onMessage: (msg: RealtimeMessage) => void): () => void`
 
 ## Types
 

@@ -22,22 +22,23 @@ Then, once per environment (`acc` = the EU test registry, `prod` = the live one)
 import { dpp } from "@proveanything/smartlinks"
 
 // 1. SmartLinks makes the key; the brand adds the PUBLIC key to a Service Account ("Register DPPs" role).
-const reg = await dpp.registry.makeKey(collectionId, "acc")
+const reg = await dpp.registry.makeKey("acc", { collectionId })
 showToAdmin(reg.publicPem)            // also reg.publicJwk; reg.portal is the registry's address
 
 // 2. The brand pastes back three values from the registry.
-await dpp.registry.set(collectionId, "acc", {
+await dpp.registry.set("acc", {
+  collectionId,
   clientId: "…",                      // the Service Account's Client ID
   kid: "…",                           // the key ID the registry gave our key
   orgIdentifier: "…",                 // Organisation > Verification > Organisation ID, copied exactly
 })
 
 // 3. Check: signs in and reads the registry's product groups.
-const { registry } = await dpp.registry.check(collectionId, "acc")
+const { registry } = await dpp.registry.check("acc", { collectionId })
 registry.lastCheck                    // { ok: true, … } or { ok: false, message: "…plain words…" }
 ```
 
-`dpp.registry.list(collectionId)` gives both environments, each with `nextStep`
+`dpp.registry.list({ collectionId })` gives both environments, each with `nextStep`
 (`make-key` → `enter-service-account` → `enter-organisation-id` → `check` → `null` when connected). Show them as
 numbered steps.
 
@@ -50,7 +51,7 @@ practice wherever it's shown (`registry.practice` is `true`).
 
 ```ts
 const { registry } = await dpp.registry.enrolPractice({ collectionId })   // key + enrolment + Service Account + check
-await dpp.register(collectionId, "practice", passportIds, { wait: true })
+await dpp.register({ collectionId, env: "practice", passportIds, wait: true })
 // passport.registration.practice → { status: "registered", registryId: "uri_practice_…" }
 ```
 
@@ -62,7 +63,8 @@ Say what a passport is for (a product, a batch or one item) and its granularity.
 or makes it:
 
 ```ts
-const { passport, created, changed } = await dpp.passports.upsert(collectionId, {
+const { passport, created, changed } = await dpp.passports.upsert({
+  collectionId,
   productId,                          // and/or batchId, proofId (one battery = a proof)
   productGroup: "BATTERIES",
   productSubGroup: "EV",              // EV, LMT or IND
@@ -79,27 +81,27 @@ passport.version                      // goes up by one each time what it says c
 
 - **Publishing replaces**: the fields you send are the whole passport (`{ merge: true }` merges instead).
   Publishing the same content again changes nothing (`changed: false`).
-- **Many at once** (one per battery): `dpp.passports.upsertMany(collectionId, items)` — up to 500, each answering
+- **Many at once** (one per battery): `dpp.passports.upsertMany({ collectionId, items })` — up to 500, each answering
   on its own.
-- **Versions**: `dpp.passports.versions(collectionId, id)`; read an earlier one with
-  `dpp.read(collectionId, id, { version: 2 })` (also `?version=2` on its address).
+- **Versions**: `dpp.passports.versions({ collectionId, passportId })`; read an earlier one with
+  `dpp.read(passportId, { collectionId, version: 2 })` (also `?version=2` on its address).
 - **Withdraw / restore**: a withdrawn passport stays at its address, marked invalid.
 - Never put restricted fields in `public`: anyone can read the public view.
 
-`dpp.read(collectionId, passportId)` returns the public document exactly as served — use it for a public page,
+`dpp.read(passportId, { collectionId })` returns the public document exactly as served — use it for a public page,
 so restricted data never reaches the browser.
 
 ## Registering
 
 ```ts
-const { tasks, skipped } = await dpp.register(collectionId, "acc", passportIds, { wait: true })
+const { tasks, skipped } = await dpp.register({ collectionId, env: "acc", passportIds, wait: true })
 // skipped: not found, withdrawn, already registered, or missing required fields (with the list)
 // tasks[i].passports: each one's outcome — registered (with registryId) | rejected (problems) | not-sent
 ```
 
 The registry reads each passport at its address while validating it, and one bad passport rejects the whole
 request — so passports still missing required fields are never sent. Without `wait`, follow up with
-`dpp.tasks.refresh(collectionId, "acc", taskId)`; `dpp.tasks.list(collectionId, "acc")` lists past requests. Each
+`dpp.tasks.refresh(taskId, { collectionId, env: "acc" })`; `dpp.tasks.list({ collectionId, env: "acc" })` lists past requests. Each
 passport's `registration.acc` / `registration.prod` holds its status.
 
 ## Reference
@@ -107,11 +109,11 @@ passport's `registration.acc` / `registration.prod` holds its status.
 | Call | Does |
 |---|---|
 | `dpp.groups({ collectionId })` | product groups, kinds, every field and the required ones per view |
-| `dpp.read(collectionId, id, { version? })` | the public document at its address (no sign-in) |
+| `dpp.read(passportId, { collectionId, version? })` | the public document at its address (no sign-in) |
 | `dpp.registry.list / get / makeKey / set / check` | the brand's registry connection |
 | `dpp.registry.enrolPractice({ collectionId })` | connect to the SmartLinks practice registry in one step (never the EU) |
 | `dpp.passports.list / get / create / update / upsert / upsertMany / versions / withdraw / restore` | passports |
-| `dpp.register(collectionId, env, ids, { wait? })` | send to the registry |
+| `dpp.register({ collectionId, env, passportIds, wait? })` | send to the registry |
 | `dpp.tasks.list / refresh` | registry requests and their outcomes |
 
 Admin calls need a collection admin. Platform design: prove `server/docs/design/eu-dpp.md`.
