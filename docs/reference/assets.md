@@ -419,7 +419,7 @@ interface ReplaceAssetFileOptions {
 ```ts
 interface RequestUploadTokenOptions {
     collectionId: string;
-    /** App ID whose collection-scoped config provides `uploadPolicy`. */
+    /** The app whose config for this collection holds the `uploadPolicy` ({@link UploadPolicyConfig}). */
     appId: string;
     productId?: string;
     proofId?: string;
@@ -546,6 +546,8 @@ interface UploadTokenPolicy {
     reviewRequired: boolean;
     productId: string | null;
     proofId: string | null;
+    /** Present (true) when the policy makes uploads private assets. */
+    private?: true;
 }
 ```
 

@@ -90,7 +90,8 @@ Each match has `title` (the document), `heading` (its section), `url` (a link to
 Give an agent the `knowledge.admin.search` tool, and it searches before it answers and can cite the links:
 
 ```typescript
-const run = await ai.agent.admin.run('coll_123', {
+const run = await ai.agent.admin.run({
+  collectionId: 'coll_123',
   input: 'A customer asks how to descale the K200. Draft a reply with the steps.',
   toolbelt: { builtins: ['knowledge.admin.search'] },
 })

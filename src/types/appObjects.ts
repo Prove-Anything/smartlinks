@@ -449,18 +449,19 @@ export type BulkDeleteInput =
   | { scope: { productId?: string; variantId?: string; batchId?: string; proofId?: string }; recordType?: string; refs?: never }
 
 /**
- * Which resolution tier caused a record to be selected in `match()` or `resolveAll()`.
- * Precedence (highest first): rule > proof > batch > variant > product > facet > collection > universal.
+ * What kind of record was selected in `match()` or `resolveAll()`: the most specific thing it is anchored
+ * to, or `rule` where it has a facet rule.
+ *
+ * `resolveAll()` orders its answer proof, batch, variant, product, rule, collection, and within one of
+ * those by `specificity`, highest first. `match()` orders by `specificity` alone, then newest change first.
  */
 export type MatchedAt =
-  | 'rule'        // matched via facetRule evaluation (highest precedence over anchors)
+  | 'rule'        // the record has a facet rule, and the context's facets satisfy it
   | 'proof'
   | 'batch'
   | 'variant'
   | 'product'
-  | 'facet'       // legacy: record has a ref starting with "facet:" (pre-1.10 data)
-  | 'collection'  // record has ref === 'default' (explicit collection default)
-  | 'universal'   // record has no anchors, no rule, no default ref
+  | 'collection'  // the record is anchored to nothing and has no rule: it applies to the whole collection
 
 /**
  * Entry in `match()` results — the record fields plus resolution metadata.
@@ -496,8 +497,12 @@ export interface AdminMatchResult extends MatchResult {
  * Request body for the upsert endpoint.
  */
 export interface UpsertRecordInput {
-  /** Required — used as the lookup key */
-  ref: string
+  /**
+   * The lookup key: the record of this `recordType` with this `ref` is updated, or one is created.
+   * Give it unless `singletonPer` is set. With neither, nothing is looked up and a new record is made
+   * every time.
+   */
+  ref?: string
   recordType?: string
   productId?: string | null
   variantId?: string | null
@@ -512,6 +517,13 @@ export interface UpsertRecordInput {
   metadata?: Record<string, unknown> | null
   /** Facet rule (rule records only). Mutually exclusive with anchor IDs. */
   facetRule?: FacetRule | null
+  /**
+   * One record of this `recordType` per collection, product, variant, batch or proof. When set (with the
+   * id it needs: `productId` for `'product'`, `productId` + `variantId` for `'variant'`, `productId` +
+   * `batchId` for `'batch'`, `proofId` for `'proof'`), the record is found by that instead of by `ref`:
+   * the one already there is updated, or one is created.
+   */
+  singletonPer?: 'collection' | 'product' | 'variant' | 'batch' | 'proof'
 }
 
 /**
@@ -722,8 +734,7 @@ export interface ResolveAllParams {
     batchId?: string
     proofId?: string
     /**
-     * Facet assignments for the product — used for both legacy facet-ref matching
-     * and facetRule evaluation.
+     * Facet assignments for the product: what each record's `facetRule` is checked against.
      * e.g. { "brand": "samsung", "type": ["tv", "laptop"] }
      */
     facets?: Record<string, string | string[]>
@@ -731,7 +742,7 @@ export interface ResolveAllParams {
   /** Limit to a specific record type. Omit to return all types. */
   recordType?: string
   /** Only return records belonging to these tiers. */
-  tiers?: Array<'proof' | 'batch' | 'variant' | 'product' | 'rule' | 'facet' | 'collection'>
+  tiers?: Array<MatchedAt>
   /** The most to return. Default 500; at most 1000 in one answer (carry on with `cursor`). */
   limit?: number
   /** A `nextCursor` from the previous answer: carries on from where that one stopped. */

@@ -26,14 +26,17 @@ agent loop (below) only for open-ended tasks with no matching skill.
 import { ai } from '@proveanything/smartlinks'
 
 // Research a client's brand from their website — no prompt, just input.
-const { profile, sources } = await ai.skills.admin.run(collectionId, 'research.brand', {
-  url: 'https://acme.com',
+const { profile, sources } = await ai.skills.admin.run('research.brand', {
+  collectionId,
+  input: {
+    url: 'https://acme.com',
+  },
 })
 // profile → { name, description, tagline, palette:[{hex}], logoUrl, tone, keyProducts, socials }
 // sources → which signals were available (markdown, branding, schema.org)
 
 // Discover skills at runtime too (this catalog, live):
-const { items: skills } = await ai.skills.admin.list(collectionId)
+const { items: skills } = await ai.skills.admin.list({ collectionId })
 ```
 
 ## Deterministic extraction (no AI)
@@ -54,13 +57,14 @@ When no skill fits, run the agent — it's given the tool catalog and reaches fo
 as your prompt warrants:
 
 ```ts
-const result = await ai.agent.admin.run(collectionId, {
+const result = await ai.agent.admin.run({
+  collectionId,
   prompt: 'Research acme.com and draft a one-paragraph brand summary with 3 hero image ideas.',
   allowCapabilities: ['web:read', 'ai:image'], // cap blast radius to these capabilities
 })
 // result.finalText + result.toolResults (the trace of tools the AI called)
 
-const { items: tools } = await ai.agent.admin.listTools(collectionId) // what the AI could reach for
+const { items: tools } = await ai.agent.admin.listTools({ collectionId }) // what the AI could reach for
 ```
 
 `allowCapabilities` gates which tools a run may use (e.g. omit `ai:image` to forbid
@@ -81,7 +85,7 @@ the agent loop to give the AI tool access.
 
 ## Skills
 
-Named, composed capabilities an app invokes **by name** with structured input — no prompt-shaping. Call `SL.ai.skills.admin.run(collectionId, name, input)`.
+Named, composed capabilities an app invokes **by name** with structured input — no prompt-shaping. Call `SL.ai.skills.admin.run(name, { collectionId, input })`.
 
 ### `research.brand`
 
@@ -95,7 +99,7 @@ _Capabilities: web:read, ai:text_
 
 ## Tools
 
-Atomic building blocks the AI reaches for **during** an agent/skill run — you rarely call these directly. Enumerable via `SL.ai.agent.admin.listTools(collectionId)`; capability tags cap what a run may use.
+Atomic building blocks the AI reaches for **during** an agent/skill run — you rarely call these directly. Enumerable via `SL.ai.agent.admin.listTools({ collectionId })`; capability tags cap what a run may use.
 
 ### `web.fetchPage`
 

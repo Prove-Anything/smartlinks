@@ -90,7 +90,8 @@ initializeApi({
 });
 
 // Preferred: create a response
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   input: 'Summarize the key safety steps for descaling a coffee maker.'
 });
@@ -123,7 +124,8 @@ This needs a knowledge set with content in it; see [Knowledge: answers from your
 ### 3. Stream output into your UI
 
 ```typescript
-const stream = await ai.chat.responses.admin.create('my-collection', {
+const stream = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   input: 'Write a launch checklist for a new product page.',
   stream: true
 });
@@ -175,7 +177,8 @@ The Responses API is the recommended starting point for new integrations. Use it
 ### Basic Response
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   input: 'Write a friendly two-sentence welcome for a product assistant.'
 });
@@ -186,7 +189,8 @@ console.log(response.output_text);
 ### Multimessage Input
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   input: [
     {
@@ -212,7 +216,8 @@ console.log(response.output_text);
 When you pass `stream: true`, the SDK returns an `AsyncIterable` of SSE events instead of a final JSON object. You do not need to parse raw SSE frames yourself — just iterate with `for await...of`.
 
 ```typescript
-const result = await ai.chat.responses.admin.create('my-collection', {
+const result = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   input: 'Summarize the manual',
   stream: true
 });
@@ -227,7 +232,8 @@ for await (const event of result) {
 If you omit `stream: true`, the same method returns the final `ResponsesResult` object instead.
 
 ```typescript
-const stream = await ai.chat.responses.admin.create('my-collection', {
+const stream = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   input: 'Explain how to descale an espresso machine step by step.',
   stream: true
@@ -243,7 +249,8 @@ for await (const event of stream) {
 ### Tool Calling
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   input: 'What is the weather in Paris?',
   tools: [
@@ -276,7 +283,8 @@ You get one final response; no relay code.
 
 ```typescript
 // Enable the whole built-in toolset:
-const res = await ai.chat.responses.admin.create('my-collection', {
+const res = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'balanced',
   input: 'Research acme.com and summarise what they sell, with their brand colours.',
   server_tools: true
@@ -290,7 +298,8 @@ Scope it to specific tools (recommended — smaller blast radius, faster), by na
 ```typescript
 import { AI_TOOL_NAMES } from '@proveanything/smartlinks';
 
-const res = await ai.chat.responses.admin.create('my-collection', {
+const res = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   input: 'Find the current price of this product and return it as JSON.',
   server_tools: [AI_TOOL_NAMES.WEB_SEARCH, AI_TOOL_NAMES.DATA_EXTRACT],
   // or: allowCapabilities: ['web:read'],   exclude: ['image.generate'],
@@ -302,7 +311,8 @@ const res = await ai.chat.responses.admin.create('my-collection', {
 `agent.tool_call` / `agent.tool_result` events, then a final `response.completed`:
 
 ```typescript
-const stream = await ai.chat.responses.admin.create('my-collection', {
+const stream = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   input: 'Research acme.com', server_tools: true, stream: true
 });
 for await (const ev of stream) {
@@ -397,13 +407,19 @@ in `input`.
   Outlined text can't be edited or searched afterwards: keep the source PDF for changes and regenerate.
 
 ```ts
-const edited = await SL.ai.tools.admin.run(collectionId, 'pdf.edit', {
-  url: artworkUrl,
-  replaceText: [{ id: 'f1', page: 1, find: 'Best before: see lid', replace: 'Best before: see base' }],
+const edited = await SL.ai.tools.admin.run('pdf.edit', {
+  collectionId,
+  args: {
+    url: artworkUrl,
+    replaceText: [{ id: 'f1', page: 1, find: 'Best before: see lid', replace: 'Best before: see base' }],
+  },
 })
-const ready = await SL.ai.tools.admin.run(collectionId, 'pdf.printReady', {
-  url: edited.result.url, profile: 'pdfx-4', outputIntent: 'FOGRA39', bleed: { mm: 3 },
-  layers: { hide: ['Dieline'] }, cropMarks: {},
+const ready = await SL.ai.tools.admin.run('pdf.printReady', {
+  collectionId,
+  args: {
+    url: edited.result.url, profile: 'pdfx-4', outputIntent: 'FOGRA39', bleed: { mm: 3 },
+    layers: { hide: ['Dieline'] }, cropMarks: {},
+  },
 })
 if (!ready.result.report.compliant) showFindings(ready.result.report.findings)
 ```
@@ -416,15 +432,17 @@ if (!ready.result.report.compliant) showFindings(ready.result.report.findings)
   stylesheets load only from SmartLinks hosts, Google Fonts or `data:` URIs. From a server function:
   `ctx.sl.tools.run('pdf.create', …)` with the `tools:pdf.create` capability (server-functions.md).
 
-Every tool is also directly callable without the model loop via `ai.tools.admin.run(collectionId, name,
-args)` — e.g. render a page or extract fields straight from a UI, no agent round-trip:
+Every tool is also directly callable without the model loop via `ai.tools.admin.run(name, { collectionId, args })` — e.g. render a page or extract fields straight from a UI, no agent round-trip:
 
 ```ts
 // Read the ingredients panel of a sleeve exactly (deterministic OCR of a clipped region)
-const { result } = await SL.ai.tools.admin.run(collectionId, 'image.ocr', {
-  url: sleevePdfUrl, page: 1, dpi: 400,
-  clip: { x0: 0.40, y0: 0.20, x1: 0.60, y1: 0.40 },
-  languages: ['en', 'fr'],
+const { result } = await SL.ai.tools.admin.run('image.ocr', {
+  collectionId,
+  args: {
+    url: sleevePdfUrl, page: 1, dpi: 400,
+    clip: { x0: 0.40, y0: 0.20, x1: 0.60, y1: 0.40 },
+    languages: ['en', 'fr'],
+  },
 })
 // result.lines → [{ text: 'INGREDIENTS: Aqua, Glycerin, …', confidence: 0.97, bbox: {…} }]
 const toReview = result.words.filter((w) => w.confidence < 0.9)
@@ -434,7 +452,7 @@ Discover tools two ways:
 - **Design time (typed):** import `BUILTIN_AI_TOOLS`, `AI_TOOL_NAMES`, and the per-tool arg types
   (`WebSearchArgs`, `DataExtractArgs`, `PdfExtractArgs`, …) from the SDK. This is the core set —
   stable, versioned, documented here.
-- **Runtime (live):** `await ai.admin.catalog(collectionId)` returns the registry as the server sees it,
+- **Runtime (live):** `await ai.admin.catalog({ collectionId })` returns the registry as the server sees it,
   including any future app-contributed tools. The built-in set above is always present.
 
 ### Recommended Models
@@ -450,7 +468,7 @@ GPT-6 family (prices per 1M tokens, input / output, OpenAI list price):
 | Most capable | `openai/gpt-6-astra` | `'premium'` | $10 / $50 | The hardest reasoning, coding and long multi-step tool use |
 
 The previous generation stays available by id — `openai/gpt-5.6-luna` ($0.20 / $1.20),
-`openai/gpt-5.6-terra` ($2 / $12) and `openai/gpt-5.6-sol` ($4 / $20) — and `ai.models.admin.list(collectionId)` returns
+`openai/gpt-5.6-terra` ($2 / $12) and `openai/gpt-5.6-sol` ($4 / $20) — and `ai.models.admin.list({ collectionId })` returns
 the full current set. GPT-6.1 Sol is the same input price as GPT-5.6 Terra with cheaper output, so prefer
 the tiers. If OpenAI refuses a GPT-6 request for a model/option reason, SmartLinks retries it once on the
 GPT-5.6 equivalent, so a call never fails just because a GPT-6 model doesn't accept something yet.
@@ -460,7 +478,8 @@ three accept `service_tier: 'flex'` (≈50% cheaper, Batch-API rates, slower) or
 throughput) alongside the default `'standard'` tier. Pass it straight through in the request body:
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'balanced',
   input: 'Summarize this week\'s ingested documents.',
   service_tier: 'flex' // non-interactive/background work: cheaper, but can take minutes
@@ -481,7 +500,8 @@ call. Add the hosted `programmatic_tool_calling` tool, and mark each function to
 allowed to invoke with `allowed_callers: ['programmatic']`:
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'balanced',
   input: 'Compare inventory with demand for every SKU in this collection.',
   tools: [
@@ -522,7 +542,8 @@ This is upstream beta functionality (OpenAI may still be limiting it to certain 
 so treat behavior and availability as subject to change until it's GA.
 
 ```typescript
-const response = await ai.chat.responses.admin.create('my-collection', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'premium', // Sol recommended for the root agent when spawning subagents
   input: 'Research three competitor loyalty programs, then draft a comparison summary.',
   multi_agent: { enabled: true, max_concurrent_subagents: 3 }
@@ -546,7 +567,8 @@ OpenAI-compatible chat completions with streaming and tool calling support. Use 
 ### Basic Chat
 
 ```typescript
-const response = await ai.chat.completions.admin.create('my-collection', {
+const response = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'system', content: 'You are a helpful assistant.' },
@@ -569,7 +591,8 @@ Stream responses in real-time for better UX:
 - If `stream` is omitted or `false`, the method returns the normal `ChatCompletionResponse`
 
 ```typescript
-const stream = await ai.chat.completions.admin.create('my-collection', {
+const stream = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'user', content: 'Write a short poem about coding' }
@@ -612,7 +635,8 @@ const tools = [
   }
 ];
 
-const response = await ai.chat.completions.admin.create('my-collection', {
+const response = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   messages: [
     { role: 'user', content: 'What\'s the weather in Paris?' }
@@ -632,14 +656,16 @@ if (toolCall) {
 
 ```typescript
 // List all available models
-const models = await ai.models.admin.list('my-collection');
+const models = await ai.models.admin.list({ collectionId: 'my-collection' });
 
 // Or filter by provider / capability
-const openAiModels = await ai.models.admin.list('my-collection', {
+const openAiModels = await ai.models.admin.list({
+  collectionId: 'my-collection',
   provider: 'openai'
 });
 
-const visionModels = await ai.models.admin.list('my-collection', {
+const visionModels = await ai.models.admin.list({
+  collectionId: 'my-collection',
   capability: 'vision'
 });
 
@@ -651,11 +677,11 @@ models.data.forEach(model => {
 });
 
 // Get specific model info
-const model = await ai.models.admin.get('my-collection', 'google/gemini-2.5-flash');
+const model = await ai.models.admin.get('google/gemini-2.5-flash', { collectionId: 'my-collection' });
 console.log(model.capabilities); // ['text', 'vision', 'audio', 'code']
 ```
 
-Use `ai.models.admin.list(collectionId)` as the source of truth for what your collection can use at runtime. The public docs provide recommendations, but actual availability depends on the SmartLinks model catalog exposed to that collection.
+Use `ai.models.admin.list({ collectionId })` as the source of truth for what your collection can use at runtime. The public docs provide recommendations, but actual availability depends on the SmartLinks model catalog exposed to that collection.
 
 **Recommended Models:**
 
@@ -758,7 +784,8 @@ When you want the AI to write an answer from the passages, run an admin-side age
 
 ```typescript
 // On your server (initialised with an admin API key)
-const result = await ai.agent.admin.run('my-collection', {
+const result = await ai.agent.admin.run({
+  collectionId: 'my-collection',
   input: 'How do I descale the Coffee Maker Deluxe?',
   instructions: 'Answer from the knowledge base only. Cite the page for each step. If nothing is found, say so.',
   toolbelt: { builtins: ['knowledge.admin.search'] }
@@ -899,7 +926,8 @@ Generate NotebookLM-style multi-voice conversational podcasts from product docum
 ### Generate a Podcast
 
 ```typescript
-const podcast = await ai.podcast.admin.generate('my-collection', {
+const podcast = await ai.podcasts.admin.generate({
+  collectionId: 'my-collection',
   productId: 'coffee-maker-deluxe',
   duration: 5,              // Target 5 minutes
   style: 'casual',          // 'casual' | 'professional' | 'educational' | 'entertaining'
@@ -948,7 +976,8 @@ For long-running podcast generation, poll for status:
 
 ```typescript
 // Start generation
-const podcast = await ai.podcast.admin.generate('my-collection', {
+const podcast = await ai.podcasts.admin.generate({
+  collectionId: 'my-collection',
   productId: 'coffee-maker-deluxe',
   duration: 10,
   includeAudio: true
@@ -956,7 +985,7 @@ const podcast = await ai.podcast.admin.generate('my-collection', {
 
 // Poll for status
 const checkStatus = async () => {
-  const status = await ai.podcast.admin.getStatus('my-collection', podcast.podcastId);
+  const status = await ai.podcasts.admin.getStatus(podcast.podcastId, { collectionId: 'my-collection' });
   
   console.log(`Status: ${status.status} (${status.progress}%)`);
   
@@ -984,7 +1013,8 @@ const interval = setInterval(async () => {
 Generate custom audio from text:
 
 ```typescript
-const audioBlob = await ai.tts.admin.generate('my-collection', {
+const audioBlob = await ai.tts.admin.generate({
+  collectionId: 'my-collection',
   text: 'Welcome to our podcast about coffee makers!',
   voice: 'nova',
   speed: 1.0,
@@ -1051,7 +1081,8 @@ async function answerQuestion(collectionId: string, question: string) {
 
 ```typescript
 async function streamingChatbot(userMessage: string) {
-  const stream = await ai.chat.completions.admin.create('my-collection', {
+  const stream = await ai.chat.completions.admin.create({
+    collectionId: 'my-collection',
     model: 'google/gemini-2.5-flash',
     messages: [
       { role: 'system', content: 'You are a helpful assistant.' },
@@ -1085,7 +1116,7 @@ async function chatConversation() {
 
   async function say(text: string) {
     history.push({ role: 'user', content: text });
-    const response = await ai.chat.responses.admin.create(collectionId, { input: history });
+    const response = await ai.chat.responses.admin.create({ collectionId, input: history });
     history.push({ role: 'assistant', content: response.output_text });
     return response.output_text;
   }
@@ -1166,7 +1197,8 @@ import { SmartLinksAIError } from '@proveanything/smartlinks';
 
 async function robustChat() {
   try {
-    const response = await ai.chat.responses.admin.create('my-collection', {
+    const response = await ai.chat.responses.admin.create({
+      collectionId: 'my-collection',
       input: 'Help!'
     });
     return response.output_text;
@@ -1205,7 +1237,7 @@ async function chatWithRetry(
 
   while (retries < maxRetries) {
     try {
-      return await ai.chat.responses.admin.create('my-collection', request);
+      return await ai.chat.responses.admin.create({ ...request, collectionId: 'my-collection' });
     } catch (error) {
       if (error instanceof SmartLinksAIError && error.isRateLimitError()) {
         if (retries === maxRetries - 1) throw error;
@@ -1247,7 +1279,7 @@ X-RateLimit-Reset: 1707300000000
 
 ```typescript
 // Check rate limit status before making requests
-const status = await ai.rateLimit.get('my-collection', 'user-123');
+const status = await ai.rateLimit.get({ collectionId: 'my-collection', userId: 'user-123' });
 
 console.log('Used:', status.used);
 console.log('Remaining:', status.remaining);
@@ -1255,7 +1287,7 @@ console.log('Resets at:', new Date(status.resetAt));
 
 if (status.remaining > 0) {
   // Safe to make request
-  await ai.agent.run('my-collection', { input: question, userId: 'user-123' });
+  await ai.agent.run({ collectionId: 'my-collection', input: question, userId: 'user-123' });
 } else {
   // Show user when they can ask again
   console.log('Rate limit reached. Try again at:', status.resetAt);
@@ -1266,7 +1298,7 @@ if (status.remaining > 0) {
 
 ```typescript
 // Reset rate limit for a specific user
-await ai.rateLimit.admin.reset('my-collection', 'user-123');
+await ai.rateLimit.admin.reset({ collectionId: 'my-collection', userId: 'user-123' });
 console.log('Rate limit reset for user-123');
 ```
 
@@ -1278,25 +1310,28 @@ console.log('Rate limit reset for user-123');
 
 ```typescript
 // For most new workflows (recommended default)
-await ai.chat.responses.admin.create('my-collection', {
+await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'openai/gpt-5.4',
   input: 'Create a concise onboarding checklist.'
 });
 
 // For lower-cost structured or JSON-oriented work
-await ai.chat.responses.admin.create('my-collection', {
+await ai.chat.responses.admin.create({
+  collectionId: 'my-collection',
   model: 'openai/gpt-5-mini',
   input: 'Return a color palette as JSON.'
 });
 
 // For fast multimodal or cost-sensitive general use
-await ai.chat.completions.admin.create('my-collection', {
+await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   model: 'google/gemini-2.5-flash',
   messages: [...]
 });
 
 // When you need the actual available catalog for this collection
-const available = await ai.models.admin.list('my-collection');
+const available = await ai.models.admin.list({ collectionId: 'my-collection' });
 console.log(available.data.map(model => model.id));
 ```
 
@@ -1306,12 +1341,14 @@ Improve perceived performance with streaming:
 
 ```typescript
 // Non-streaming: User waits for full response
-const response = await ai.chat.completions.admin.create('my-collection', {
+const response = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   messages: [...]
 });
 
 // Streaming: User sees progress immediately
-const stream = await ai.chat.completions.admin.create('my-collection', {
+const stream = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   stream: true,
   messages: [...]
 });
@@ -1329,11 +1366,11 @@ The Responses API doesn't store a conversation for you. Keep the turns and send 
 const history: ResponseInputItem[] = [];
 
 history.push({ role: 'user', content: 'First question' });
-const first = await ai.chat.responses.admin.create('my-collection', { input: history });
+const first = await ai.chat.responses.admin.create({ collectionId: 'my-collection', input: history });
 history.push({ role: 'assistant', content: first.output_text });
 
 history.push({ role: 'user', content: 'Follow-up question' });
-const second = await ai.chat.responses.admin.create('my-collection', { input: history });
+const second = await ai.chat.responses.admin.create({ collectionId: 'my-collection', input: history });
 ```
 
 ### 4. Handle Rate Limits Gracefully
@@ -1342,7 +1379,7 @@ Show clear feedback to users:
 
 ```typescript
 try {
-  await ai.agent.run('my-collection', { input: question, userId });
+  await ai.agent.run({ collectionId: 'my-collection', input: question, userId });
 } catch (error) {
   if (error instanceof SmartLinksAIError && error.isRateLimitError()) {
     const resetTime = new Date(error.resetAt!);
@@ -1399,7 +1436,8 @@ Put details you want to filter on (such as `productId`) in a pushed document's `
 Provide clear instructions:
 
 ```typescript
-await ai.chat.completions.admin.create('my-collection', {
+await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   messages: [
     {
       role: 'system',
@@ -1419,7 +1457,8 @@ await ai.chat.completions.admin.create('my-collection', {
 Track usage for cost management:
 
 ```typescript
-const response = await ai.chat.completions.admin.create('my-collection', {
+const response = await ai.chat.completions.admin.create({
+  collectionId: 'my-collection',
   messages: [...]
 });
 
@@ -1430,7 +1469,7 @@ console.log('Completion tokens:', response.usage.completion_tokens);
 console.log('Total tokens:', response.usage.total_tokens);
 
 // Calculate estimated cost
-const model = await ai.models.admin.get('my-collection', response.model);
+const model = await ai.models.admin.get(response.model, { collectionId: 'my-collection' });
 const cost = 
   (response.usage.prompt_tokens * model.pricing.input / 1_000_000) +
   (response.usage.completion_tokens * model.pricing.output / 1_000_000);

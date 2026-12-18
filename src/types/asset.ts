@@ -323,27 +323,35 @@ export interface BulkDeleteAssetsOptions {
 // ---------------------------------------------------------------------------
 
 /**
- * Collection-scoped app config policy used by `requestUploadToken`.
- *
- * Important: this policy is read from `sites/{collectionId}/apps/{appId}`
- * (collection app config), not from global `apps/{appId}` config.
+ * The policy `requestUploadToken` goes by: the `uploadPolicy` key of the app's config for the collection,
+ * saved with `appConfiguration.setConfig({ collectionId, appId, config: { uploadPolicy: { … } } })`.
+ * It is the app's config at collection scope only: a product's config and the app's own defaults are not read.
  */
 export interface UploadPolicyConfig {
+  /** Visitors' uploads are refused (403) unless this is true. */
   enabled: boolean
+  /** Who may ask for a token. Default 'anonymous'. */
   requireLevel?: 'anonymous' | 'contact' | 'owner'
+  /** Default `['image/*']`. */
   allowedMimeTypes?: string[]
+  /** Default 5 MB. */
   maxFileSizeBytes?: number
+  /** Uploads start as `pending_review` unless this is false. */
   reviewRequired?: boolean
+  /** How long a token lasts. Default 900 (15 minutes). */
   tokenTtlSeconds?: number
+  /** Default 1. */
   maxUsesPerToken?: number
+  /**
+   * True makes every upload through this policy a private asset: its file is kept out of the public
+   * store and is opened through `assets.link` (docs/private-assets.md). The policy decides, never the uploader.
+   */
+  private?: boolean
 }
 
 export interface RequestUploadTokenOptions {
   collectionId: string
-  /**
-   * App ID whose collection-scoped config provides `uploadPolicy`.
-   * Resolved from `sites/{collectionId}/apps/{appId}`.
-   */
+  /** The app whose config for this collection holds the `uploadPolicy` ({@link UploadPolicyConfig}). */
   appId: string
   productId?: string
   proofId?: string
@@ -357,6 +365,8 @@ export interface UploadTokenPolicy {
   reviewRequired: boolean
   productId: string | null
   proofId: string | null
+  /** Present (true) when the policy makes uploads private assets. */
+  private?: true
 }
 
 export interface UploadTokenResponse {

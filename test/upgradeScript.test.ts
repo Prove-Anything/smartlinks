@@ -252,7 +252,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     const after = await run({ 'src/n.ts': [
       "import { products, ai, variants, lots, all } from '@proveanything/smartlinks'",
       'export const one = (c: string, id: string) => products.get(id, { collectionId: c })',
-      "export const gen = (c: string) => ai.chat.completions.admin.create(c, { messages: [{ role: 'user', content: 'hi' }] })",
+      "export const gen = (c: string) => ai.chat.completions.admin.create({ collectionId: c, messages: [{ role: 'user', content: 'hi' }] })",
       'export const vs = (c: string, p: string) => all((cursor) => variants.admin.list({ collectionId: c, productId: p, limit: 200, cursor }))',
       "export const ls = (c: string) => lots.admin.list({ collectionId: c, q: 'oak', limit: 20 })",
       "export const bad = (e: any) => e.errorCode === 'LOTS_LIST_FAILED'",
@@ -956,6 +956,62 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     // Run again: nothing moves twice.
     assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
     assert.equal(read('src/a.ts'), moved)
+  })
+
+  test('ai: ids in a row become one object, from SDK 2 and from an SDK 3 alpha, once', async () => {
+    const { upgradeApp, MARKER } = await load
+    const sdk2 = [
+      "import { ai } from '@proveanything/smartlinks'",
+      "export async function f(c: string, id: string, body: any) {",
+      "  await ai.sessions.create(c, { appId: 'a1' })",
+      "  await ai.public.sessions.get(c, id)",
+      "  await ai.sessions.append(c, id, [], { usage: {} })",
+      "  await ai.chat.responses.create(c, body)",
+      "  await ai.tools.run(c, 'pdf.extract', { url: 'u' })",
+      "  await ai.public.getRateLimit(c, 'u1')",
+      "  await ai.podcast.getStatus(c, id)",
+      "}",
+      "",
+    ].join('\n')
+    const alpha = [
+      "import { ai } from '@proveanything/smartlinks'",
+      "export async function f(c: string, id: string, body: any) {",
+      "  await ai.sessions.admin.create(c, { appId: 'a1' })",
+      "  await ai.sessions.get(c, id)",
+      "  await ai.sessions.admin.append(c, id, [], { usage: {} })",
+      "  await ai.chat.responses.admin.create(c, body)",
+      "  await ai.tools.admin.run(c, 'pdf.extract', { url: 'u' })",
+      "  await ai.rateLimit.get(c, 'u1')",
+      "  await ai.podcast.admin.getStatus(c, id)",
+      "}",
+      "",
+    ].join('\n')
+    const moved = [
+      "import { ai } from '@proveanything/smartlinks'",
+      "export async function f(c: string, id: string, body: any) {",
+      "  await ai.sessions.admin.create({ collectionId: c, appId: 'a1' })",
+      "  await ai.sessions.get(id, { collectionId: c })",
+      "  await ai.sessions.admin.append(id, { collectionId: c, items: [], usage: {} })",
+      "  await ai.chat.responses.admin.create({ ...body, collectionId: c })",
+      "  await ai.tools.admin.run('pdf.extract', { collectionId: c, args: { url: 'u' } })",
+      "  await ai.rateLimit.get({ collectionId: c, userId: 'u1' })",
+      "  await ai.podcasts.admin.getStatus(id, { collectionId: c })",
+      "}",
+      "",
+    ].join('\n')
+    // An SDK 2 app: the name moves and the arguments with it.
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/a.ts', sdk2)
+    upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/a.ts'), moved)
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    // An app already on 3.0.0-alpha.16 names: only the arguments move.
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/a.ts', alpha)
+    write(MARKER, JSON.stringify({ sdk: '3.0.0-alpha.16' }))
+    upgradeApp({ dir, major: '3', write: true })
+    assert.equal(read('src/a.ts'), moved)
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
   })
 
   test('.admin everywhere: the SDK loaded by the app itself (a dynamic import, a helper that hands it back) is followed', async () => {

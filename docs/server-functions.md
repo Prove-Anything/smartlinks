@@ -439,14 +439,16 @@ Include your app's functions in an agent run:
 
 ```ts
 // Agentic Responses:
-await SL.ai.chat.responses.admin.create(collectionId, {
+await SL.ai.chat.responses.admin.create({
+  collectionId,
   model: 'balanced', input: 'What is member 42's balance?',
   server_tools: true,                              // built-in tools
   app_functions: { appId: 'my-loyalty-app' },      // + this app's ai.tool functions
 })
 
 // Or the one-shot agent loop:
-await SL.ai.agent.admin.run(collectionId, {
+await SL.ai.agent.admin.run({
+  collectionId,
   input: '…', appFunctions: { appId: 'my-loyalty-app' },
 })
 ```
@@ -456,7 +458,8 @@ public agent loop — the caller runs as the signed-in consumer (`'owner'`, send
 anonymous (`'public'`):
 
 ```ts
-await ai.agent.run(collectionId, {
+await ai.agent.run({
+  collectionId,
   input: '…',
   appFunctions: { appId: 'my-app' },   // this app's public agent tools
   server_tools: ['web.search'],         // built-ins are an explicit allowlist on the public surface
@@ -473,7 +476,8 @@ Rather than juggling `server_tools` + `app_functions`, declare everything in one
 tools, one **or several** apps' functions, and (reserved, staged) front-end client tools:
 
 ```ts
-await SL.ai.chat.responses.admin.create(collectionId, {
+await SL.ai.chat.responses.admin.create({
+  collectionId,
   input: '…',
   toolbelt: {
     builtins: ['web.search', 'document.read'],      // true = all, [names] = subset, omit = none

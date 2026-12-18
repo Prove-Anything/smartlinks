@@ -99,19 +99,21 @@ export namespace collections {
    * @param settingGroup – The settings group name
    * @param admin – If true, use the admin endpoint and include the admin-only settings block
    * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-   *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
-   *   (the server answers nothing for it), so catch that where the group may be missing.
+   *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist answers
+   *   `null` (the server answers nothing for it, and so does it for a group only the business may read),
+   *   so allow for that where the group may be missing: `(await collections.getSettings(…)) ?? defaults`.
    */
-  export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T>> {
+  export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T> | null> {
     checkArgs("collections.getSettings(collectionId, { settingGroup })", arguments, true)
     const { settingGroup } = params
     return _getSettings<T>(false, collectionId, settingGroup)
   }
 
-  async function _getSettings<T = any>(admin: boolean, collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T>> {
+  async function _getSettings<T = any>(admin: boolean, collectionId: string, settingGroup: string): Promise<AdminSettingsGroup<T> | null> {
     const base = admin ? '/admin/collection' : '/public/collection'
     const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`
-    return request<AdminSettingsGroup<T>>(path)
+    // A group that does not exist is answered with no body (a 204): nothing, not an error.
+    return (await request<AdminSettingsGroup<T> | null>(path)) ?? null
   }
 
   /**
@@ -165,8 +167,8 @@ export namespace collections {
       return _get(true, collectionId)
     }
 
-    /** {@link collections.getSettings} through the admin route. */
-    export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T>> {
+    /** {@link collections.getSettings} through the admin route. `null` where the group does not exist. */
+    export async function getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T> | null> {
     checkArgs("collections.admin.getSettings(collectionId, { settingGroup })", arguments, true)
     const { settingGroup } = params
       return _getSettings<T>(true, collectionId, settingGroup)

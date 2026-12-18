@@ -295,13 +295,16 @@ export namespace products {
       return put<unknown>(path, body)
     }
 
-    /** Run the server's refresh of a product (admin only). */
+    /**
+     * Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that
+     * look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
+     */
     export async function refresh(productId: string, params: { collectionId: string }
-    ): Promise<AdminProduct> {
+    ): Promise<{ success: true }> {
       checkArgs("products.admin.refresh(productId, { collectionId })", arguments, true)
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/products/${encodeURIComponent(productId)}/refresh`
-      return request<AdminProduct>(path)
+      return request<{ success: true }>(path)
     }
 
     /** Serial codes for a product: `count` of them, starting at `startIndex` (admin only). */

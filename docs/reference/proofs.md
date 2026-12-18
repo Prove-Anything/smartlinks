@@ -178,15 +178,14 @@ type GrantScope = 'read' | 'comment' | 'contribute' | 'admin' | 'verify_owner';
 ```
 
 ### ProofClaimRequest
-Claim/mint payload.
+Claim payload.
 
 ```ts
 interface ProofClaimRequest {
-    /** Claim values written to the proof. */
+    /** Claim values written to the proof's `values`, when the claim is what creates the proof (a tag, a serial code, or `proofs.claimProduct`). */
     data?: Record<string, any>;
     /** Comms to send on claim; role `claimer`. */
     comms?: CommsTriggerMap;
-    [key: string]: any;
 }
 ```
 
@@ -200,7 +199,6 @@ interface ProofCreateRequest {
     values?: ProofValues;
     /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
     claimable?: boolean;
-    virtual?: boolean;
     /** @deprecated Legacy alias for `proof`. */
     core?: ProofWrite;
     /** @deprecated On the request body this is folded into the **values bag** (public + owner-writable) — NOT `proof.data`. */

@@ -698,6 +698,9 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `TimelineResponse` | Use `ListResult<TagScanEvent> & { orderRef: string; orderId: string; }`. What `orders.admin.listTimeline` returns: the list is `items`. |
 | `TranslationListResponse` | Use `ListResult<TranslationRecord>`. What `translations.admin.list` returns: the list is `items`. |
 | `VariantCreateRequest.id` | The server generates the variant id. Don't send one. |
+| `MatchedAt 'facet' and 'universal'` | The API never answers them: `matchedAt` is `rule`, `proof`, `batch`, `variant`, `product` or `collection`. `tiers` in `app.records.resolveAll` takes the same six, so `'facet'` goes from there too. |
+| `ProofCreateRequest.virtual` | `proofs.create` never read it, so it did nothing. Drop it. |
+| `ProofClaimRequest.[any other key]` | Use `ProofClaimRequest.data`. `proofs.claim` and `proofs.claimProduct` read `data` and `comms` only: a field passed beside them was never stored. Put what the claimer fills in under `data`: `proofs.claim(proofId, { collectionId, productId, data: { purchaseDate } })`. |
 | `claimSet.makeClaim` | The API has no such route (every call was a 404). Assign a tag with `claimSets.admin.assignClaims`, or attach one to a thing with `tagCodes.admin.attach`. |
 | `DeleteCrateResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
 | `DeleteOrderResponse` | Use `Deleted`. Every delete answers `Deleted`: `{ id, deleted: true }`. |
@@ -891,8 +894,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.sessions.append` | `ai.sessions.admin.append` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.sessions.remove` | `ai.sessions.admin.remove` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.rateLimit.reset` | `ai.rateLimit.admin.reset` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `ai.podcast.generate` | `ai.podcast.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
-| `ai.podcast.getStatus` | `ai.podcast.admin.getStatus` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.podcast.generate` | `ai.podcasts.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
+| `ai.podcast.getStatus` | `ai.podcasts.admin.getStatus` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.tts.generate` | `ai.tts.admin.generate` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.agent.run` | `ai.agent.admin.run` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
 | `ai.agent.listTools` | `ai.agent.admin.listTools` | 3.0.0-alpha.16 | It needs an admin sign-in, so it is in `.admin`. |
@@ -1293,6 +1296,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ai.public.getSession` | `ai.getSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `ai.public.clearSession` | `ai.clearSession` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
 | `ai.public.getRateLimit` | `ai.rateLimit.get` | 3.0.0-alpha.16 | The plain call is the public one; the admin one is in `.admin`. |
+| `ai.podcast.admin.generate` | `ai.podcasts.admin.generate` | 3.0.0-alpha.17 | The group is plural, as every group that holds stored things is. |
+| `ai.podcast.admin.getStatus` | `ai.podcasts.admin.getStatus` | 3.0.0-alpha.17 | The group is plural, as every group that holds stored things is. |
 | `tags.resolveQuery` | `tags.resolve` (by hand) | 3.0.0-alpha.13 | The same look-up as `tags.resolve`, sent as a GET with the ids in one comma-separated string. Use `tags.resolve({ collectionId, tagIds: [...] })`: the ids are a list. |
 
 <!-- upgrade-table:names:end -->
@@ -1446,7 +1451,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-762 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+798 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2212,6 +2217,42 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `realtime.channel(scope, name)` | `realtime.channel(name, { collectionId, appId })` |
 | `realtime.onChange(scope, filter, onChangeFn)` | `realtime.onChange({ collectionId, where? }, onChange)` |
 | `realtime.onStaffChange(scope, filter, onChangeFn)` | `realtime.onStaffChange({ collectionId, appId, where? }, onChange)` |
+| `ai.chat.responses.admin.create(collectionId, request)` | `ai.chat.responses.admin.create({ collectionId, … })` |
+| `ai.chat.completions.admin.create(collectionId, request)` | `ai.chat.completions.admin.create({ collectionId, … })` |
+| `ai.agent.admin.run(collectionId, body)` | `ai.agent.admin.run({ collectionId, … })` |
+| `ai.agent.admin.listTools(collectionId, query)` | `ai.agent.admin.listTools({ collectionId, … })` |
+| `ai.skills.admin.list(collectionId)` | `ai.skills.admin.list({ collectionId })` |
+| `ai.skills.admin.run(collectionId, name, input)` | `ai.skills.admin.run(name, { collectionId, input })` |
+| `ai.admin.catalog(collectionId)` | `ai.admin.catalog({ collectionId })` |
+| `ai.models.admin.list(collectionId, params)` | `ai.models.admin.list({ collectionId, … })` |
+| `ai.models.admin.get(collectionId, modelId)` | `ai.models.admin.get(modelId, { collectionId })` |
+| `ai.sessions.admin.stats(collectionId)` | `ai.sessions.admin.stats({ collectionId })` |
+| `ai.sessions.admin.create(collectionId, body)` | `ai.sessions.admin.create({ collectionId, … })` |
+| `ai.sessions.admin.list(collectionId, params)` | `ai.sessions.admin.list({ collectionId, … })` |
+| `ai.sessions.admin.get(collectionId, id)` | `ai.sessions.admin.get(id, { collectionId })` |
+| `ai.sessions.admin.append(collectionId, id, items, opts)` | `ai.sessions.admin.append(id, { collectionId, items, … })` |
+| `ai.sessions.admin.remove(collectionId, id)` | `ai.sessions.admin.remove(id, { collectionId })` |
+| `ai.rateLimit.admin.reset(collectionId, userId)` | `ai.rateLimit.admin.reset({ collectionId, userId })` |
+| `ai.podcasts.admin.generate(collectionId, request)` | `ai.podcasts.admin.generate({ collectionId, … })` |
+| `ai.podcasts.admin.getStatus(collectionId, podcastId)` | `ai.podcasts.admin.getStatus(podcastId, { collectionId })` |
+| `ai.tts.admin.generate(collectionId, request)` | `ai.tts.admin.generate({ collectionId, … })` |
+| `ai.agent.run(collectionId, body)` | `ai.agent.run({ collectionId, … })` |
+| `ai.getSession(collectionId, sessionId)` | `ai.getSession(sessionId, { collectionId })` |
+| `ai.clearSession(collectionId, sessionId)` | `ai.clearSession(sessionId, { collectionId })` |
+| `ai.sessions.create(collectionId, body)` | `ai.sessions.create({ collectionId, … })` |
+| `ai.sessions.list(collectionId, params)` | `ai.sessions.list({ collectionId, … })` |
+| `ai.sessions.get(collectionId, id)` | `ai.sessions.get(id, { collectionId })` |
+| `ai.sessions.append(collectionId, id, items, opts)` | `ai.sessions.append(id, { collectionId, items, … })` |
+| `ai.sessions.remove(collectionId, id)` | `ai.sessions.remove(id, { collectionId })` |
+| `ai.rateLimit.get(collectionId, userId)` | `ai.rateLimit.get({ collectionId, userId })` |
+| `ai.admin.generateImage(collectionId, params)` | `ai.admin.generateImage({ collectionId, … })` |
+| `ai.admin.searchPhotos(collectionId, params)` | `ai.admin.searchPhotos({ collectionId, … })` |
+| `ai.admin.uploadFile(collectionId, params)` | `ai.admin.uploadFile({ collectionId, … })` |
+| `ai.admin.createCache(collectionId, params)` | `ai.admin.createCache({ collectionId, … })` |
+| `ai.runWithClientTools(collectionId, opts)` | `ai.runWithClientTools({ collectionId, … })` |
+| `ai.guide.get(collectionId, surface)` | `ai.guide.get({ collectionId, surface })` |
+| `ai.guide.start(collectionId, options)` | `ai.guide.start({ collectionId, … })` |
+| `ai.tools.admin.run(collectionId, name, args)` | `ai.tools.admin.run(name, { collectionId, args })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Options that went

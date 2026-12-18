@@ -70,9 +70,8 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `products.admin.updateClaimWindow`: Change a claim window on a product (admin only).
   `updateClaimWindow(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }): Promise<unknown>`
   Uses [JsonValue](shared-types.md#jsonvalue).
-- `products.admin.refresh`: Run the server's refresh of a product (admin only).
-  `refresh(productId: string, params: { collectionId: string }): Promise<AdminProduct>`
-  Uses [Product](shared-types.md#product), [JsonValue](shared-types.md#jsonvalue).
+- `products.admin.refresh`: Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
+  `refresh(productId: string, params: { collectionId: string }): Promise<{ success: true }>`
 - `products.admin.listSerials`: Serial codes for a product: `count` of them, starting at `startIndex` (admin only).
   `listSerials(params: { collectionId: string; productId: string; startIndex?: number; count?: number }): Promise<string[]>`
 - `products.admin.getBySerial`: Look up a serial code on a product. Null when the code isn't one of the product's (admin only).

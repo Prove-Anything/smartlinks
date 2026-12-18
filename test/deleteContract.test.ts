@@ -40,9 +40,9 @@ type Row = { name: string; fn?: string; call: () => Promise<any> }
 
 // Functions that delete a thing: each returns Deleted.
 const DELETES: Row[] = [
-  { name: 'ai.sessions.admin.remove', fn: 'aiInternal.sessions.remove', call: () => SL.ai.sessions.admin.remove(C, 's1') },
-  { name: 'ai.clearSession', fn: 'aiInternal.publicClient.clearSession', call: () => SL.ai.clearSession(C, 's1') },
-  { name: 'ai.sessions.remove', fn: 'aiInternal.publicClient.sessions.remove', call: () => SL.ai.sessions.remove(C, 's1') },
+  { name: 'ai.sessions.admin.remove', fn: 'aiInternal.sessions.remove', call: () => SL.ai.sessions.admin.remove('s1', { collectionId: C }) },
+  { name: 'ai.clearSession', fn: 'aiInternal.publicClient.clearSession', call: () => SL.ai.clearSession('s1', { collectionId: C }) },
+  { name: 'ai.sessions.remove', fn: 'aiInternal.publicClient.sessions.remove', call: () => SL.ai.sessions.remove('s1', { collectionId: C }) },
   { name: 'userAppData.remove', call: () => SL.userAppData.remove('d1', { appId: 'a1' }) },
   { name: 'userAppData.removeConfig', call: () => SL.userAppData.removeConfig('a1') },
   { name: 'appConfiguration.admin.removeConfig', call: () => SL.appConfiguration.admin.removeConfig({ collectionId: C, appId: 'a1' }) },

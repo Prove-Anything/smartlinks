@@ -22,7 +22,7 @@ A collection is one business's space: its products, people and settings.
   `getByDomain(domain: string): Promise<Collection>`
   Uses [Collection](shared-types.md#collection).
 - `collections.getSettings`: Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`.
-  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T>>`
+  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<SettingsGroup<T> | null>`
 - `collections.getAppsConfig`: Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
   `getAppsConfig(collectionId: string): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
@@ -40,8 +40,8 @@ The same calls through the admin route: the business's own view and actions (Stu
 - `collections.admin.get`: {@link collections.get} through the admin route.
   `get(collectionId: string): Promise<AdminCollection>`
   Uses [Collection](shared-types.md#collection).
-- `collections.admin.getSettings`: {@link collections.getSettings} through the admin route.
-  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T>>`
+- `collections.admin.getSettings`: {@link collections.getSettings} through the admin route. `null` where the group does not exist.
+  `getSettings<T = any>(collectionId: string, params: { settingGroup: string }): Promise<AdminSettingsGroup<T> | null>`
 - `collections.admin.readiness`: What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a part it can't read: that part is left out.
   `readiness(collectionId: string): Promise<CollectionReadiness>`
 - `collections.admin.list`: The collections the signed-in user can work on (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. There is no public list of collections: read one with `collections.get`.

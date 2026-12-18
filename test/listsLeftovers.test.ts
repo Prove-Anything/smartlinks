@@ -147,11 +147,11 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
 
   test('AI: skills and the agent\'s tools are items', async () => {
     const skills = answer({ items: [{ name: 'brand.research', description: 'Look a brand up' }], nextCursor: null })
-    assert.deepEqual(await ai.skills.admin.list('c1'), skills)
+    assert.deepEqual(await ai.skills.admin.list({ collectionId: 'c1' }), skills)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/ai/skills'])
 
     const tools = answer({ items: [{ name: 'knowledge.admin.search', capabilities: ['read'] }], nextCursor: null })
-    assert.deepEqual(await ai.agent.admin.listTools('c1', { allowCapabilities: 'read', only: 'knowledge.admin.search' }), tools)
+    assert.deepEqual(await ai.agent.admin.listTools({ collectionId: 'c1', allowCapabilities: 'read', only: 'knowledge.admin.search' }), tools)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/ai/agent/tools?allowCapabilities=read&only=knowledge.admin.search'])
   })
 

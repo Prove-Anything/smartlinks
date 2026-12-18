@@ -3276,6 +3276,30 @@
       "note": "The server generates the variant id. Don't send one."
     },
     {
+      "kind": "removed",
+      "name": "MatchedAt 'facet' and 'universal'",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "note": "The API never answers them: `matchedAt` is `rule`, `proof`, `batch`, `variant`, `product` or `collection`. `tiers` in `app.records.resolveAll` takes the same six, so `'facet'` goes from there too."
+    },
+    {
+      "kind": "removed",
+      "name": "ProofCreateRequest.virtual",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "note": "`proofs.create` never read it, so it did nothing. Drop it."
+    },
+    {
+      "kind": "removed",
+      "name": "ProofClaimRequest.[any other key]",
+      "to": "ProofClaimRequest.data",
+      "mechanical": false,
+      "what": "field",
+      "note": "`proofs.claim` and `proofs.claimProduct` read `data` and `comms` only: a field passed beside them was never stored. Put what the claimer fills in under `data`: `proofs.claim(proofId, { collectionId, productId, data: { purchaseDate } })`."
+    },
+    {
       "kind": "option",
       "name": "assets.list",
       "option": "mimeTypePrefix",
@@ -16496,6 +16520,441 @@
       "mechanical": true
     },
     {
+      "kind": "arguments",
+      "name": "ai.chat.responses.admin.create",
+      "from": [
+        "collectionId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "ai.chat.responses.admin.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.chat.completions.admin.create",
+      "from": [
+        "collectionId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "ai.chat.completions.admin.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.agent.admin.run",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "ai.agent.admin.run({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.agent.admin.listTools",
+      "from": [
+        "collectionId",
+        "query"
+      ],
+      "own": null,
+      "spread": "query",
+      "usage": "ai.agent.admin.listTools({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.skills.admin.list",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.skills.admin.list({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.skills.admin.run",
+      "from": [
+        "collectionId",
+        "name",
+        "input"
+      ],
+      "own": "name",
+      "spread": null,
+      "usage": "ai.skills.admin.run(name, { collectionId, input })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.admin.catalog",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.admin.catalog({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.models.admin.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.models.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.models.admin.get",
+      "from": [
+        "collectionId",
+        "modelId"
+      ],
+      "own": "modelId",
+      "spread": null,
+      "usage": "ai.models.admin.get(modelId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.stats",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.sessions.admin.stats({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "ai.sessions.admin.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.sessions.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "ai.sessions.admin.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.append",
+      "from": [
+        "collectionId",
+        "id",
+        "items",
+        "opts"
+      ],
+      "own": "id",
+      "spread": "opts",
+      "usage": "ai.sessions.admin.append(id, { collectionId, items, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.admin.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "ai.sessions.admin.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.rateLimit.admin.reset",
+      "from": [
+        "collectionId",
+        "userId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.rateLimit.admin.reset({ collectionId, userId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.podcasts.admin.generate",
+      "from": [
+        "collectionId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "ai.podcasts.admin.generate({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.podcasts.admin.getStatus",
+      "from": [
+        "collectionId",
+        "podcastId"
+      ],
+      "own": "podcastId",
+      "spread": null,
+      "usage": "ai.podcasts.admin.getStatus(podcastId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.tts.admin.generate",
+      "from": [
+        "collectionId",
+        "request"
+      ],
+      "own": null,
+      "spread": "request",
+      "usage": "ai.tts.admin.generate({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.agent.run",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "ai.agent.run({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.getSession",
+      "from": [
+        "collectionId",
+        "sessionId"
+      ],
+      "own": "sessionId",
+      "spread": null,
+      "usage": "ai.getSession(sessionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.clearSession",
+      "from": [
+        "collectionId",
+        "sessionId"
+      ],
+      "own": "sessionId",
+      "spread": null,
+      "usage": "ai.clearSession(sessionId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.create",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "ai.sessions.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.sessions.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.get",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "ai.sessions.get(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.append",
+      "from": [
+        "collectionId",
+        "id",
+        "items",
+        "opts"
+      ],
+      "own": "id",
+      "spread": "opts",
+      "usage": "ai.sessions.append(id, { collectionId, items, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.sessions.remove",
+      "from": [
+        "collectionId",
+        "id"
+      ],
+      "own": "id",
+      "spread": null,
+      "usage": "ai.sessions.remove(id, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.rateLimit.get",
+      "from": [
+        "collectionId",
+        "userId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.rateLimit.get({ collectionId, userId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.admin.generateImage",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.admin.generateImage({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.admin.searchPhotos",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.admin.searchPhotos({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.admin.uploadFile",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.admin.uploadFile({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.admin.createCache",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "ai.admin.createCache({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.runWithClientTools",
+      "from": [
+        "collectionId",
+        "opts"
+      ],
+      "own": null,
+      "spread": "opts",
+      "usage": "ai.runWithClientTools({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.guide.get",
+      "from": [
+        "collectionId",
+        "surface"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "ai.guide.get({ collectionId, surface })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.guide.start",
+      "from": [
+        "collectionId",
+        "options"
+      ],
+      "own": null,
+      "spread": "options",
+      "usage": "ai.guide.start({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "ai.tools.admin.run",
+      "from": [
+        "collectionId",
+        "name",
+        "args"
+      ],
+      "own": "name",
+      "spread": null,
+      "usage": "ai.tools.admin.run(name, { collectionId, args })",
+      "mechanical": true
+    },
+    {
       "kind": "renamed",
       "name": "products.publicLookupClaim",
       "to": "products.getByClaim",
@@ -16515,6 +16974,26 @@
       "name": "realtime.onChange",
       "since": "3.0.0-alpha.15",
       "note": "A listener takes one object and then the function to call: `realtime.onChange({ collectionId, where: { type, recordType } }, onChange)`. The filter is `where`; leave it out to hear every change. In `realtime.onStaffChange` the `appId` beside `collectionId` is the app whose people are listening, and an `appId` inside `where` narrows the changes. `realtime.onMine({ collectionId }, onMessage)` is unchanged. `realtime.channel` takes the channel's name first."
+    },
+    {
+      "kind": "behaviour",
+      "name": "collections.getSettings",
+      "note": "A settings group that does not exist answers `null`, in a frame and outside one, and the type says so. It used to reject outside a frame (a `SyntaxError`, not an API error) and answer `null` inside one. A `.catch(() => defaults)` no longer supplies the defaults: write `(await collections.getSettings(…)) ?? defaults`."
+    },
+    {
+      "kind": "behaviour",
+      "name": "appConfiguration.admin.getConfig",
+      "note": "Where nothing has been saved it answers `{}`, as the public read does. It used to reject outside a frame (a `SyntaxError`) and answer `null` inside one. Code that took the rejection to mean \"not set up yet\" should check for an empty object instead."
+    },
+    {
+      "kind": "behaviour",
+      "name": "products.admin.refresh",
+      "note": "Typed as what it answers, `{ success: true }`, not the product. It never returned the product; read it with `products.admin.get` if you need it."
+    },
+    {
+      "kind": "behaviour",
+      "name": "Proof: userId, values, createdAt and tokenId are optional",
+      "note": "A tag or serial code that nobody has claimed reads as a proof without them (`claimable`, `virtual` and `transient` are true). It always did; the type now says so. Where the type-check stops, allow for it: `proof.values?.colour`, `if (proof.userId)`."
     },
     {
       "kind": "renamed",
@@ -18067,7 +18546,7 @@
     {
       "kind": "renamed",
       "name": "ai.podcast.generate",
-      "to": "ai.podcast.admin.generate",
+      "to": "ai.podcasts.admin.generate",
       "mechanical": true,
       "note": "It needs an admin sign-in, so it is in `.admin`.",
       "since": "3.0.0-alpha.16",
@@ -18076,7 +18555,7 @@
     {
       "kind": "renamed",
       "name": "ai.podcast.getStatus",
-      "to": "ai.podcast.admin.getStatus",
+      "to": "ai.podcasts.admin.getStatus",
       "mechanical": true,
       "note": "It needs an admin sign-in, so it is in `.admin`.",
       "since": "3.0.0-alpha.16",
@@ -21688,6 +22167,24 @@
       "to": "broadcasts.admin.send",
       "mechanical": true,
       "note": "A second name for `send`."
+    },
+    {
+      "kind": "renamed",
+      "name": "ai.podcast.admin.generate",
+      "to": "ai.podcasts.admin.generate",
+      "mechanical": true,
+      "note": "The group is plural, as every group that holds stored things is.",
+      "since": "3.0.0-alpha.17",
+      "alpha": true
+    },
+    {
+      "kind": "renamed",
+      "name": "ai.podcast.admin.getStatus",
+      "to": "ai.podcasts.admin.getStatus",
+      "mechanical": true,
+      "note": "The group is plural, as every group that holds stored things is.",
+      "since": "3.0.0-alpha.17",
+      "alpha": true
     }
   ]
 }

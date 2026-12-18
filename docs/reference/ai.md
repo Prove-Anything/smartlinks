@@ -12,7 +12,7 @@ The assistant: chat and responses, models, saved sessions, speech and usage limi
 The calls that need an admin sign-in.
 
 - `ai.chat.responses.admin.create`: Create a Responses API request (streaming or non-streaming)
-  `create(collectionId: string, request: ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
+  `create(params: { collectionId: string } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
   Uses [AiToolName](shared-types.md#aitoolname), [AiToolCapability](shared-types.md#aitoolcapability).
 
 ### ai.chat.completions.admin
@@ -20,32 +20,32 @@ The calls that need an admin sign-in.
 The calls that need an admin sign-in.
 
 - `ai.chat.completions.admin.create`: Create a chat completion (streaming or non-streaming)
-  `create(collectionId: string, request: ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
+  `create(params: { collectionId: string } & ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
 
 ### ai.models.admin
 
 The calls that need an admin sign-in.
 
 - `ai.models.admin.list`: List available AI models
-  `list(collectionId: string, params?: AIModelListParams): Promise<AIModelListResponse>`
+  `list(named: { collectionId: string } & AIModelListParams): Promise<AIModelListResponse>`
 - `ai.models.admin.get`: Get specific model information
-  `get(collectionId: string, modelId: string): Promise<AIModel>`
+  `get(modelId: string, params: { collectionId: string }): Promise<AIModel>`
 
 ### ai.sessions
 
 Saved assistant conversations.
 
 - `ai.sessions.create`: Start an assistant session for a visitor (public).
-  `create(collectionId: string, body: AiSessionCreate & { scope?: 'owner' | 'public' } = {}): Promise<AiSession>`
+  `create(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' })): Promise<AiSession>`
 - `ai.sessions.list`: List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer.
-  `list(collectionId: string, params: { appId?: string } & ListOptions = {}): Promise<ListResult<AiSession>>`
+  `list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `ai.sessions.get`: One of the visitor's own assistant sessions (public).
-  `get(collectionId: string, id: string): Promise<AiSession>`
+  `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.append`: Add items to a visitor's assistant session (public).
-  `append(collectionId: string, id: string, items: ResponseInputItem[], opts?: { usage?: Record<string, any> }): Promise<AiSession>`
+  `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
 - `ai.sessions.remove`: Archive (soft-delete) a session.
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `ai.sessions.adminIf`: The admin session calls or the public ones, by the `isAdmin` the host passed in. Only functions both have can be called through it. It makes no request.
   `sessionsAdminIf(isAdmin: true): typeof sessionsAdmin`
@@ -57,18 +57,18 @@ Saved assistant conversations.
 Every conversation, as the business sees them.
 
 - `ai.sessions.admin.stats`: Get session statistics
-  `stats(collectionId: string): Promise<SessionStatistics>`
+  `stats(params: { collectionId: string }): Promise<SessionStatistics>`
 - `ai.sessions.admin.create`: Persisted AI assistant sessions (admin scope) — durable conversation history for admin/host assistants. Create one, then either append your turns explicitly, OR pass its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior turns into the input and persists the new turn automatically (works with `server_tools`).
-  `create(collectionId: string, body: AiSessionCreate = {}): Promise<AiSession>`
+  `create(params: { collectionId: string } & AiSessionCreate): Promise<AiSession>`
 - `ai.sessions.admin.list`: List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200.
-  `list(collectionId: string, params: { appId?: string } & ListOptions = {}): Promise<ListResult<AiSession>>`
+  `list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
 - `ai.sessions.admin.get`: Get one session, including its full transcript.
-  `get(collectionId: string, id: string): Promise<AiSession>`
+  `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.admin.append`: Append Responses items (input/output/tool) to a session — the manual-persistence path.
-  `append(collectionId: string, id: string, items: ResponseInputItem[], opts?: { usage?: Record<string, any> }): Promise<AiSession>`
+  `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
 - `ai.sessions.admin.remove`: Archive (soft-delete) a session.
-  `remove(collectionId: string, id: string): Promise<Deleted>`
+  `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 
 ### ai.rateLimit
@@ -76,42 +76,42 @@ Every conversation, as the business sees them.
 The assistant's per-person usage limits: a visitor reads their own; the business can reset one.
 
 - `ai.rateLimit.get`: Check rate limit status
-  `getRateLimit(collectionId: string, userId: string): Promise<RateLimitStatus>`
+  `getRateLimit(params: { collectionId: string; userId: string }): Promise<RateLimitStatus>`
 
 ### ai.rateLimit.admin
 
 The calls that need an admin sign-in.
 
 - `ai.rateLimit.admin.reset`: Reset rate limit for a user
-  `reset(collectionId: string, userId: string): Promise<{ success: boolean; userId: string }>`
+  `reset(params: { collectionId: string; userId: string }): Promise<{ success: boolean; userId: string }>`
 
-### ai.podcast.admin
+### ai.podcasts.admin
 
 The calls that need an admin sign-in.
 
-- `ai.podcast.admin.generate`: Generate a NotebookLM-style conversational podcast from product documents
-  `generate(collectionId: string, request: GeneratePodcastRequest): Promise<GeneratePodcastResponse>`
-- `ai.podcast.admin.getStatus`: Get podcast generation status
-  `getStatus(collectionId: string, podcastId: string): Promise<PodcastStatus>`
+- `ai.podcasts.admin.generate`: Generate a NotebookLM-style conversational podcast from product documents
+  `generate(params: { collectionId: string } & GeneratePodcastRequest): Promise<GeneratePodcastResponse>`
+- `ai.podcasts.admin.getStatus`: Get podcast generation status
+  `getStatus(podcastId: string, params: { collectionId: string }): Promise<PodcastStatus>`
 
 ### ai.tts.admin
 
 The calls that need an admin sign-in.
 
 - `ai.tts.admin.generate`: Generate text-to-speech audio
-  `generate(collectionId: string, request: TTSRequest): Promise<Blob>`
+  `generate(params: { collectionId: string } & TTSRequest): Promise<Blob>`
 
 ### ai
 
 - `ai.getSession`: Get session history
-  `getSession(collectionId: string, sessionId: string): Promise<Session>`
+  `getSession(sessionId: string, params: { collectionId: string }): Promise<Session>`
 - `ai.clearSession`: Clear session history
-  `clearSession(collectionId: string, sessionId: string): Promise<Deleted>`
+  `clearSession(sessionId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `ai.defineClientTool`: Declare a client tool + its browser-side handler. The `declaration` (name/description/input) is sent to the model; the `handler` runs in the page when the model calls it — so it can touch the DOM, the user's session, local state, etc. Pair with `runWithClientTools`.
   `defineClientTool(name: string, spec: { description?: string; input?: Record<string, any> }, handler: (args: Record<string, any>) => any | Promise<any>): ClientTool`
 - `ai.runWithClientTools`: Run an agent conversation that can call CLIENT tools, resolving them in the browser automatically. Drives the suspend/resume loop: call the agent → if it suspends on a client tool (`status:'requires_action'`), run the matching handler(s), append their outputs, and resubmit — until a final answer. Built-ins + app functions ride along via `toolbelt`.
-  `runWithClientTools(collectionId: string, opts: RunWithClientToolsOptions): Promise<AgentRunResult>`
+  `runWithClientTools(params: { collectionId: string } & RunWithClientToolsOptions): Promise<AgentRunResult>`
 
 ### ai.voice
 
@@ -129,9 +129,9 @@ Voice in the browser: listen to the person and speak a reply.
 The guide: the assistant a visitor talks to on a site or app, including a hand-over to a person.
 
 - `ai.guide.get`: Is the guide on for this surface, and how does it present itself?
-  `get(collectionId: string, surface?: GuideSurface): Promise<GuideInfo>`
+  `get(params: { collectionId: string; surface?: GuideSurface }): Promise<GuideInfo>`
 - `ai.guide.start`: Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text.
-  `start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle>`
+  `start(params: { collectionId: string } & GuideStartOptions): Promise<LiveHandle>`
 - `ai.guide.teamChat`: After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't handed over). Keep the session id (handle.session()) to open it again after the page reloads.
   `teamChat(sessionId: string, options: GuideTeamChatOptions): Promise<GuideTeamChat | null>`
 
@@ -156,7 +156,7 @@ A live, spoken conversation with the assistant.
 The agent: the tool loop.
 
 - `ai.agent.run`: Public agent loop — run the orchestration-neutral tool loop on the consumer surface. Exposes an app's PUBLIC server functions (`agent.tool:true`, `visibility:'public'`) to a consumer assistant; built-in tools are opt-in by explicit `server_tools[]` allowlist only. The caller runs as the signed-in consumer ('owner', send the authKit bearer) or anonymous ('public'). POST /public/collection/:collectionId/ai/agent/run
-  `agentRun(collectionId: string, body: PublicAgentRunRequest): Promise<AgentRunResult>`
+  `agentRun(params: { collectionId: string } & PublicAgentRunRequest): Promise<AgentRunResult>`
   Uses [AiToolName](shared-types.md#aitoolname), [AiToolCapability](shared-types.md#aitoolcapability).
 - `ai.agent.adminIf`: The admin agent calls or the public ones, by the `isAdmin` the host passed in. Only functions both have can be called through it. It makes no request.
   `agentAdminIf(isAdmin: true): typeof agentAdmin`
@@ -168,9 +168,9 @@ The agent: the tool loop.
 The server-side agent, with every tool the business allows.
 
 - `ai.agent.admin.run`: Run the server-side AI agent loop once: assembles the tool set, runs the model, executes tool calls, and returns the final text + the tool trace. POST /admin/collection/:collectionId/ai/agent/run
-  `run(collectionId: string, body: AgentRunRequest): Promise<AgentRunResult>`
+  `run(params: { collectionId: string } & AgentRunRequest): Promise<AgentRunResult>`
 - `ai.agent.admin.listTools`: List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools
-  `listTools(collectionId: string, query: AgentToolsQuery = {}): Promise<ListResult<AgentToolDefinition>>`
+  `listTools(params: { collectionId: string } & AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>`
   Uses [ListResult](shared-types.md#listresult).
 
 ### ai.tools.admin
@@ -178,33 +178,33 @@ The server-side agent, with every tool the business allows.
 The calls that need an admin sign-in.
 
 - `ai.tools.admin.run`: Invoke ONE built-in server tool directly — no model in the loop. This is the "direct code" caller of the orchestration-neutral tool registry: the SAME tools the agent loop and the Responses `server_tools` path run, but called as a plain, typed, deterministic API. A front end can use it two ways: (1) call a tool straight as an API (e.g.
-  `run<K extends AiToolName>(collectionId: string, name: K, args: AiToolArgsMap[K],): Promise<ToolRunResult>`
-  `run<T = any>(collectionId: string, name: string, args?: Record<string, any>,): Promise<ToolRunResult<T>>`
+  `run<K extends AiToolName>(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }): Promise<ToolRunResult>`
+  `run<T = any>(name: string, params: { collectionId: string; args?: Record<string, any> }): Promise<ToolRunResult<T>>`
 
 ### ai.skills.admin
 
 The calls that need an admin sign-in.
 
 - `ai.skills.admin.list`: List the skills apps can invoke (name, description, input/output schema). Returns `{ items, nextCursor }`: the skills are in `items`. The list is not paged, so `nextCursor` is always `null`.
-  `list(collectionId: string): Promise<ListResult<SkillDescriptor>>`
+  `list(params: { collectionId: string }): Promise<ListResult<SkillDescriptor>>`
   Uses [ListResult](shared-types.md#listresult).
 - `ai.skills.admin.run`: Invoke a skill by name with structured input — the app-facing verb; no prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
-  `run<T = any>(collectionId: string, name: string, input: Record<string, any> = {}): Promise<T>`
+  `run<T = any>(name: string, params: { collectionId: string; input?: Record<string, any> }): Promise<T>`
 
 ### ai.admin
 
 The calls that need an admin sign-in.
 
 - `ai.admin.catalog`: The full self-describing catalog (tools + skills). GET /ai/catalog
-  `catalog(collectionId: string): Promise<CatalogResponse>`
+  `catalog(params: { collectionId: string }): Promise<CatalogResponse>`
 - `ai.admin.generateImage`: Generate an image via AI (admin)
-  `generateImage(collectionId: string, params: AIGenerateImageRequest): Promise<AIGenerateImageResponse>`
+  `generateImage(named: { collectionId: string } & AIGenerateImageRequest): Promise<AIGenerateImageResponse>`
 - `ai.admin.searchPhotos`: Search stock photos or similar via AI (admin)
-  `searchPhotos(collectionId: string, params: AISearchPhotosRequest): Promise<AISearchPhotosResponse>`
+  `searchPhotos(named: { collectionId: string } & AISearchPhotosRequest): Promise<AISearchPhotosResponse>`
 - `ai.admin.uploadFile`: Upload a file for AI usage (admin). Pass FormData for binary uploads.
-  `uploadFile(collectionId: string, params: any): Promise<AIUploadedFile>`
+  `uploadFile(named: { collectionId: string } & Record<string, any>): Promise<AIUploadedFile>`
 - `ai.admin.createCache`: Create or warm a cache for AI (admin)
-  `createCache(collectionId: string, params: any): Promise<AICacheRef>`
+  `createCache(named: { collectionId: string } & Record<string, any>): Promise<AICacheRef>`
 
 ## Types
 

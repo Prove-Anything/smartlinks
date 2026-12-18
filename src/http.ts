@@ -378,6 +378,15 @@ function forgetInFlight(cacheKey: string, promise: Promise<any>): void {
 }
 
 /**
+ * The body of a successful answer. A 204 has none, so there is nothing to parse: the answer is `null`,
+ * which is also what a host page hands an app in a frame for the same request.
+ */
+async function readAnswer<T>(response: Response): Promise<T> {
+  if (response.status === 204) return null as T
+  return (await response.json()) as T
+}
+
+/**
  * Auto-invalidate all cached GET entries whose key contains `path`.
  * Called automatically after any mutating request (POST / PUT / PATCH / DELETE).
  * Also sweeps the L2 (IndexedDB) cache when persistence is enabled.
@@ -1639,11 +1648,12 @@ export async function request<T>(path: string): Promise<T> {
           const errBody = normalizeErrorResponse(responseBody, response.status)
           throw new SmartlinksApiError(`Error ${errBody.code}: ${errBody.message}`, response.status, errBody, url)
         }
-        data = (await response.json()) as T
+        data = await readAnswer<T>(response)
       }
 
-      // Persist to L2 on success (fire-and-forget — never blocks the caller)
-      if (keep && cachePersistence !== 'none') {
+      // Persist to L2 on success (fire-and-forget — never blocks the caller). An empty answer is not kept:
+      // what was missing may be there a moment later.
+      if (keep && cachePersistence !== 'none' && data != null) {
         idbSet(cacheKey, { data, timestamp: Date.now(), persistedAt: Date.now() }).catch(() => {})
       }
       return data
@@ -1673,7 +1683,7 @@ export async function request<T>(path: string): Promise<T> {
     evictLruIfNeeded()
     httpCache.set(cacheKey, { data: null, timestamp: Date.now(), promise: fetchPromise })
     fetchPromise.then(
-      (data) => (keep ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
+      (data) => (keep && data != null ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
       () => httpCache.delete(cacheKey),
     )
   }
@@ -1975,10 +1985,10 @@ export async function requestWithOptions<T>(
         throw new SmartlinksApiError(`Error ${errBody.code}: ${errBody.message}`, response.status, errBody, url)
       }
 
-      const rwoResult = (await response.json()) as T
+      const rwoResult = await readAnswer<T>(response)
       if (!isGet) {
         invalidateCacheForPath(path)
-      } else if (keep && cachePersistence !== 'none') {
+      } else if (keep && cachePersistence !== 'none' && rwoResult != null) {
         idbSet(cacheKey, { data: rwoResult, timestamp: Date.now(), persistedAt: Date.now() }).catch(() => {})
       }
       return rwoResult
@@ -2005,7 +2015,7 @@ export async function requestWithOptions<T>(
     evictLruIfNeeded()
     httpCache.set(cacheKey, { data: null, timestamp: Date.now(), promise: fetchPromise })
     fetchPromise.then(
-      (data) => (keep ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
+      (data) => (keep && data != null ? setHttpCacheEntry(cacheKey, data) : forgetInFlight(cacheKey, fetchPromise)),
       () => httpCache.delete(cacheKey),
     )
   }

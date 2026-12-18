@@ -102,7 +102,8 @@ initializeApi({
   apiKey: process.env.SMARTLINKS_API_KEY,
 })
 
-const response = await ai.chat.responses.admin.create('collectionId', {
+const response = await ai.chat.responses.admin.create({
+  collectionId: 'collectionId',
   input: 'Write a concise onboarding checklist for a new product launch.'
 })
 
@@ -419,7 +420,8 @@ If you maintain the parent proxy, ensure its handler for `_smartlinksProxyReques
 ```ts
 import { ai } from '@proveanything/smartlinks'
 
-const reply = await ai.chat.completions.admin.create('collectionId', {
+const reply = await ai.chat.completions.admin.create({
+  collectionId: 'collectionId',
   messages: [{ role: 'user', content: 'Write a friendly product blurb for our coffee beans.' }],
 })
 console.log(reply.choices[0].message.content)

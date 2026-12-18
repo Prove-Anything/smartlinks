@@ -87,7 +87,8 @@ const pickDate = SL.ai.defineClientTool(
   async ({ min }) => ({ date: await openDatePicker({ min }) })   // runs in the browser
 )
 
-const result = await SL.ai.runWithClientTools(collectionId, {
+const result = await SL.ai.runWithClientTools({
+  collectionId,
   input: 'Book me the earliest slot next week',
   tools: [pickDate],
   toolbelt: { builtins: ['web.search'], appFunctions: [{ appId: 'booking' }] }, // mix all three kinds

@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.16  |  Generated: 2026-12-16T21:10:39.365Z
+Version: 3.0.0-alpha.16  |  Generated: 2026-12-18T09:01:14.152Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3580,7 +3580,7 @@ interface BulkDeleteResult {
 **UpsertRecordInput** (interface)
 ```typescript
 interface UpsertRecordInput {
-  ref: string
+  ref?: string
   recordType?: string
   productId?: string | null
   variantId?: string | null
@@ -3594,6 +3594,7 @@ interface UpsertRecordInput {
   data?: Record<string, unknown> | null
   metadata?: Record<string, unknown> | null
   facetRule?: FacetRule | null
+  singletonPer?: 'collection' | 'product' | 'variant' | 'batch' | 'proof'
 }
 ```
 
@@ -3678,7 +3679,7 @@ interface ResolveAllParams {
   facets?: Record<string, string | string[]>
   }
   recordType?: string
-  tiers?: Array<'proof' | 'batch' | 'variant' | 'product' | 'rule' | 'facet' | 'collection'>
+  tiers?: Array<MatchedAt>
   limit?: number
   cursor?: string
   at?: string
@@ -3970,6 +3971,7 @@ interface UploadPolicyConfig {
   reviewRequired?: boolean
   tokenTtlSeconds?: number
   maxUsesPerToken?: number
+  private?: boolean
 }
 ```
 
@@ -3992,6 +3994,7 @@ interface UploadTokenPolicy {
   reviewRequired: boolean
   productId: string | null
   proofId: string | null
+  private?: true
 }
 ```
 
@@ -11865,19 +11868,20 @@ interface ProofValues {
 ```typescript
 interface Proof {
   collectionId: string
-  createdAt: string
+  createdAt?: string
   id: string
   uid?: string | null
   productId: string
-  tokenId: string
-  userId: string
+  tokenId?: string
+  userId?: string
   batchId?: string | null
   variantId?: string | null
   lotId?: string | null
   claimable?: boolean
   virtual?: boolean
+  transient?: boolean
   data?: Record<string, JsonValue>
-  values: ProofValues
+  values?: ProofValues
 }
 ```
 
@@ -11900,7 +11904,6 @@ interface ProofCreateRequest {
   proof?: ProofWrite
   values?: ProofValues
   claimable?: boolean
-  virtual?: boolean
   core?: ProofWrite
   data?: Record<string, JsonValue>
   admin?: Record<string, JsonValue>
@@ -11921,7 +11924,6 @@ interface ProofValuesUpdateRequest {
 interface ProofClaimRequest {
   data?: Record<string, any>
   comms?: CommsTriggerMap
-  [key: string]: any
 }
 ```
 
@@ -14227,11 +14229,11 @@ Save the collection's dashboard layout (order, sizes, hidden cards) — every ad
 
 ### agent
 
-**run**(collectionId: string, body: AgentRunRequest) → `Promise<AgentRunResult>`
+**run**(params: { collectionId: string } & AgentRunRequest) → `Promise<AgentRunResult>`
 Run the server-side AI agent loop once: assembles the tool set, runs the model, executes tool calls, and returns the final text + the tool trace. POST /admin/collection/:collectionId/ai/agent/run
 
-**listTools**(collectionId: string, query: AgentToolsQuery = {}) → `Promise<ListResult<AgentToolDefinition>>`
-List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools ```typescript const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' }) ```
+**listTools**(params: { collectionId: string } & AgentToolsQuery) → `Promise<ListResult<AgentToolDefinition>>`
+List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools ```typescript const { items: tools } = await ai.agent.admin.listTools({ collectionId: 'coll_123', allowCapabilities: 'read' }) ```
 
 ### analytics.admin
 
@@ -14452,7 +14454,7 @@ Amend the `data` zone of a record using an anonymous edit token. PATCH /records/
 Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match ```ts const { items } = await app.records.admin.match({ collectionId, appId, target: { productId: 'prod_abc', facets: { tier: ['gold'] } }, strategy: 'best', recordType: 'nutrition', }); const best = items[0] // the single highest-specificity nutrition record // 50 at a time const target = { productId: 'prod_abc' } let page = await app.records.match({ collectionId, appId, target, limit: 50 }) while (page.nextCursor) { page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor }) } ```
 
 **resolveAll**(params: { collectionId: string; appId: string } & ResolveAllParams) → `Promise<ResolveAllResult>`
-Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers (proof, batch, variant, product, rule, facet, collection), deduplicated and sorted by specificity descending, each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/resolve-all ```ts const { items } = await app.records.resolveAll({ collectionId, appId, context: { productId: 'prod_abc' }, recordType: 'nutrition', }) for (const { record, matchedAt } of items) console.log(matchedAt, record.data) // 100 at a time const context = { productId: 'prod_abc' } let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 }) while (page.nextCursor) { page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor }) } ```
+Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/resolve-all ```ts const { items } = await app.records.resolveAll({ collectionId, appId, context: { productId: 'prod_abc' }, recordType: 'nutrition', }) for (const { record, matchedAt } of items) console.log(matchedAt, record.data) // 100 at a time const context = { productId: 'prod_abc' } let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 }) while (page.nextCursor) { page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor }) } ```
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof records
@@ -14496,7 +14498,7 @@ Get aggregate statistics for records POST /records/aggregate
 Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
 
 **upsert**(params: { collectionId: string; appId: string } & UpsertRecordInput) → `Promise<UpsertRecordResponse>`
-Upsert a record by ref — creates if no record with that ref exists, otherwise updates. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only)
+Upsert a record: updates the one already there, otherwise creates it. The one already there is found by `ref` (within its `recordType`), or, when `singletonPer` is given, by that: the one record of this `recordType` for the collection, product, variant, batch or proof named. The answer's `created` says which happened. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only) ```ts // One settings record per product, whatever its ref await app.records.admin.upsert({ collectionId, appId, recordType: 'care', singletonPer: 'product', productId, data: { wash: '30' }, }) ```
 
 **bulkUpsert**(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }) → `Promise<BulkUpsertResult>`
 Upsert up to 500 records in a single transaction. Each row is individually error-isolated — a failure on one row does not abort the others. POST /records/bulk-upsert (admin only)
@@ -14590,13 +14592,13 @@ Get a single keyed data item by ID within a scope. This is ideal when you alread
 The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
 
 **listWidgets**(params: { collectionId: string } & GetCollectionWidgetsOptions) → `Promise<CollectionWidgetsResponse>`
-Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests. This solves N+1 query problems by fetching manifests, JavaScript bundles, and CSS files in parallel on the server. and bundle files. It always comes back whole: there is no `limit` or `cursor`, and `nextCursor` is always `null`. ```typescript // Fetch all widget data for a collection const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId); // apps: [{ appId, manifest, widget, container, admin }, ...] //   widget / container: { js: { umd?, esm? }, css?, source?, styles? } //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise. //   admin - URL of the app's app.admin.json (setup / tunable options), or null. // Bundles don't ship React: they resolve shared libraries from the HOST's globals // (host-dependency-contract.md), so loading one is a host's job. // // Inside a host (Portal / Hub), an app showing ANOTHER app's widget should not load // bundles itself - use the host-provided EmbeddedWidget prop: //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md) // Force refresh all widgets const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true }); ```
+Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests. This solves N+1 query problems by fetching manifests, JavaScript bundles, and CSS files in parallel on the server. and bundle files. It always comes back whole: there is no `limit` or `cursor`, and `nextCursor` is always `null`. ```typescript // Fetch all widget data for a collection const { items: apps } = await appConfiguration.listWidgets({ collectionId }); // apps: [{ appId, manifest, widget, container, admin }, ...] //   widget / container: { js: { umd?, esm? }, css?, source?, styles? } //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise. //   admin - URL of the app's app.admin.json (setup / tunable options), or null. // Bundles don't ship React: they resolve shared libraries from the HOST's globals // (host-dependency-contract.md), so loading one is a host's job. // // Inside a host (Portal / Hub), an app showing ANOTHER app's widget should not load // bundles itself - use the host-provided EmbeddedWidget prop: //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md) // Force refresh all widgets const { items: fresh } = await appConfiguration.listWidgets({ collectionId, force: true }); ```
 
 **resolveFeature**(system: SystemBlock | undefined, flag: string) → `boolean`
 Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way. This is the same logic `isFeatureEnabled()` / `isFeatureEnabledSync()` use internally — call those instead in normal code. `system.features` and `accountType` are public data (no admin-only feature-check path exists), so there's no reason to fetch differently for an admin surface. This is exposed separately only for the rare case where you already have a `system` block in hand from somewhere other than `getAppConfig()` (e.g. server-rendered props) and want to resolve a flag from it directly. ```typescript const enabled = appConfiguration.resolveFeature(someSystemBlock, 'custom_domain'); ```
 
 **getAppConfig**(params: { collectionId: string } & { force?: boolean }) → `Promise<AppsConfigResponse>`
-Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated calls across a page/session are cheap; pass `force` to bypass the cache after a mutation (e.g. after `entitlements-reconcile`). For admin-only data (`systemPrivate`), use `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })` directly — this endpoint is public-only and never returns it. See docs/appConfig.md for the full contract. ```typescript const cfg = await appConfiguration.getAppConfig({ collectionId }); console.log(cfg.system?.features); ```
+Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately read the `appConfig` settings group (`collections.getSettings(collectionId, { settingGroup: 'appConfig' })`) for public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated calls across a page/session are cheap; pass `force` to bypass the cache after a mutation (e.g. after `entitlements-reconcile`). For admin-only data (`systemPrivate`), read the settings group as the business: `collections.admin.getSettings(collectionId, { settingGroup: 'appConfig' })`. It is a settings group, not an app's config, so `appConfiguration.admin.getConfig` does not hold it; and this endpoint is public-only and never returns it. See docs/appConfig.md for the full contract. ```typescript const cfg = await appConfiguration.getAppConfig({ collectionId }); console.log(cfg.system?.features); ```
 
 **isFeatureEnabled**(flag: string, params: { collectionId: string } & { force?: boolean }) → `Promise<boolean>`
 Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g. once per component) does not re-fetch on every call. This is always async because the very first call for a collection has nothing to read yet. If you need a synchronous check (e.g. inside a render function), call this once during app init to warm the cache, then use `isFeatureEnabledSync()` afterwards. ```typescript if (await appConfiguration.isFeatureEnabled('custom_domain', { collectionId })) { enableCustomDomainUI(); } ```
@@ -14616,7 +14618,7 @@ Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this
 ### appConfiguration.admin
 
 **getConfig**(opts: AppConfigOptions) → `Promise<T>`
-The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes.
+The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. Where nothing has been saved yet the answer is `{}`, as it is for the public read.
 
 **getWidgetInstance**(opts: GetWidgetInstanceOptions) → `Promise<WidgetInstance<TWidget>>`
 One widget instance from the business's view of the config. Takes what the public call takes.
@@ -14678,7 +14680,7 @@ List assets for a given scope (a collection, a product or a proof). Returns `{ i
 Get an asset by id within a scope (public)
 
 **requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResponse>`
-Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). Policy source: collection-scoped app config at `sites/{collectionId}/apps/{appId}` (`uploadPolicy` key). Global `apps/{appId}` config is not used for this endpoint. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.uploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
+Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). The policy is the `uploadPolicy` key of the app's config for this collection (`appConfiguration.setConfig({ collectionId, appId, config: { uploadPolicy } })`, see `UploadPolicyConfig`). Config saved on a product, and the app's own defaults, are not read. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.uploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
 
 **uploadWithToken**(options: PublicTokenUploadOptions) → `Promise<Asset>`
 Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
@@ -15364,14 +15366,12 @@ Record many broadcast events in one call (admin only).
 
 ### chat.completions
 
-**create**(collectionId: string,
-        request: ChatCompletionRequest) → `Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
+**create**(params: { collectionId: string } & ChatCompletionRequest) → `Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
 Create a chat completion (streaming or non-streaming)
 
 ### chat.responses
 
-**create**(collectionId: string,
-        request: ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
+**create**(params: { collectionId: string } & ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
 Create a Responses API request (streaming or non-streaming)
 
 ### claimSets.admin
@@ -15468,8 +15468,8 @@ Resolve the collection for the current Hub domain (public endpoint). The server 
 **getByDomain**(domain: string) → `Promise<Collection>`
 Resolve the collection for an explicit Hub domain (public endpoint). Unlike {@link getByHub}, the domain is passed explicitly rather than derived from request headers — use this for raw/cross-origin calls where the Hub frontend knows its own hostname (e.g. "erbauer.smartlinks.host").
 
-**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<SettingsGroup<T>>`
-Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`. holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects (the server answers nothing for it), so catch that where the group may be missing.
+**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<SettingsGroup<T> | null>`
+Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`. holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist answers `null` (the server answers nothing for it, and so does it for a group only the business may read), so allow for that where the group may be missing: `(await collections.getSettings(…)) ?? defaults`.
 
 **getAppsConfig**(collectionId: string) → `Promise<AppsConfigResponse>`
 Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
@@ -15489,8 +15489,8 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 **get**(collectionId: string) → `Promise<AdminCollection>`
 {@link collections.get} through the admin route.
 
-**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<AdminSettingsGroup<T>>`
-{@link collections.getSettings} through the admin route.
+**getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<AdminSettingsGroup<T> | null>`
+{@link collections.getSettings} through the admin route. `null` where the group does not exist.
 
 **readiness**(collectionId: string) → `Promise<CollectionReadiness>`
 What the collection's installed apps need and whether it's there (sign-in, customers, products, something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a part it can't read: that part is left out.
@@ -16052,10 +16052,10 @@ Call an ADMIN app server function (surface `'admin'`; requires an admin session)
 
 ### guide
 
-**get**(collectionId: string, surface?: GuideSurface) → `Promise<GuideInfo>`
+**get**(params: { collectionId: string; surface?: GuideSurface }) → `Promise<GuideInfo>`
 Is the guide on for this surface, and how does it present itself?
 
-**start**(collectionId: string, options: GuideStartOptions) → `Promise<LiveHandle>`
+**start**(params: { collectionId: string } & GuideStartOptions) → `Promise<LiveHandle>`
 Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text.
 
 **teamChat**(sessionId: string, options: GuideTeamChatOptions) → `Promise<GuideTeamChat | null>`
@@ -16590,10 +16590,10 @@ Re-apply what the plan grants now (after the plan's grants were changed).
 
 ### models
 
-**list**(collectionId: string, params?: AIModelListParams) → `Promise<AIModelListResponse>`
+**list**(named: { collectionId: string } & AIModelListParams) → `Promise<AIModelListResponse>`
 List available AI models
 
-**get**(collectionId: string, modelId: string) → `Promise<AIModel>`
+**get**(modelId: string, params: { collectionId: string }) → `Promise<AIModel>`
 Get specific model information
 
 ### navigation
@@ -16754,11 +16754,10 @@ Move items (by membership), chips without an item (by membership) or containers 
 
 ### podcast
 
-**generate**(collectionId: string,
-      request: GeneratePodcastRequest) → `Promise<GeneratePodcastResponse>`
+**generate**(params: { collectionId: string } & GeneratePodcastRequest) → `Promise<GeneratePodcastResponse>`
 Generate a NotebookLM-style conversational podcast from product documents
 
-**getStatus**(collectionId: string, podcastId: string) → `Promise<PodcastStatus>`
+**getStatus**(podcastId: string, params: { collectionId: string }) → `Promise<PodcastStatus>`
 Get podcast generation status
 
 ### products
@@ -16825,8 +16824,8 @@ Create a claim window on a product (admin only).
 **updateClaimWindow**(claimId: string, params: { collectionId: string; productId: string; data: Record<string, JsonValue> }) → `Promise<unknown>`
 Change a claim window on a product (admin only).
 
-**refresh**(productId: string, params: { collectionId: string }) → `Promise<AdminProduct>`
-Run the server's refresh of a product (admin only).
+**refresh**(productId: string, params: { collectionId: string }) → `Promise<`
+Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
 
 **listSerials**(params: { collectionId: string; productId: string; startIndex?: number; count?: number }) → `Promise<string[]>`
 Serial codes for a product: `count` of them, starting at `startIndex` (admin only).
@@ -16846,10 +16845,10 @@ List all Proofs for a Collection, a page at a time. GET /public/collection/:coll
 Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateRequest}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
 
 **claim**(proofId: string, params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
-Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
+Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim What the claimer fills in goes under `data`; a field beside it is not stored. A `proofs.get` of the same proof afterwards asks the server again, so it shows the new owner. ```typescript await proofs.claim(proofId, { collectionId, productId, data: { purchaseDate: '2026-02-17' } }) ```
 
 **claimProduct**(params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
-Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim ```typescript const proof = await proofs.claimProduct( { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' } ); console.log('Auto-generated ID:', proof.id); ```
+Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim ```typescript const proof = await proofs.claimProduct({ collectionId: 'beauty-brand', productId: 'moisturizer-pro', data: { purchaseDate: '2026-02-17', store: 'Target' }, // what the claimer filled in: under `data` }); console.log('Auto-generated ID:', proof.id); ```
 
 **createGrant**(params: { collectionId: string; productId: string; proofId: string } & CreateGrantOptions) → `Promise<ProofGrant>`
 Create a share grant on a proof (owner / collection admin only). The returned grant includes `token` — the opaque bearer secret, available ONLY on this response. Embed it in a share link and hand recipients {@link redeemGrant} / {@link setGrantToken}.
@@ -16918,39 +16917,33 @@ Migrate a proof to a different product within the same collection (admin only). 
 
 ### publicClient
 
-**agentRun**(collectionId: string,
-      body: PublicAgentRunRequest) → `Promise<AgentRunResult>`
+**agentRun**(params: { collectionId: string } & PublicAgentRunRequest) → `Promise<AgentRunResult>`
 Public agent loop — run the orchestration-neutral tool loop on the consumer surface. Exposes an app's PUBLIC server functions (`agent.tool:true`, `visibility:'public'`) to a consumer assistant; built-in tools are opt-in by explicit `server_tools[]` allowlist only. The caller runs as the signed-in consumer ('owner', send the authKit bearer) or anonymous ('public'). POST /public/collection/:collectionId/ai/agent/run
 
-**getSession**(collectionId: string, sessionId: string) → `Promise<Session>`
+**getSession**(sessionId: string, params: { collectionId: string }) → `Promise<Session>`
 Get session history
 
-**clearSession**(collectionId: string, sessionId: string) → `Promise<Deleted>`
+**clearSession**(sessionId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Clear session history
 
-**getRateLimit**(collectionId: string, userId: string) → `Promise<RateLimitStatus>`
+**getRateLimit**(params: { collectionId: string; userId: string }) → `Promise<RateLimitStatus>`
 Check rate limit status
 
 ### publicClient.sessions
 
-**create**(collectionId: string,
-        body: AiSessionCreate & { scope?: 'owner' | 'public' } = {}) → `Promise<AiSession>`
+**create**(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' }) → `void`
 Start an assistant session for a visitor (public).
 
-**list**(collectionId: string,
-        params: { appId?: string } & ListOptions = {}) → `Promise<ListResult<AiSession>>`
+**list**(named: { collectionId: string } & ({ appId?: string } & ListOptions) → `void`
 List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer.
 
-**get**(collectionId: string, id: string) → `Promise<AiSession>`
+**get**(id: string, params: { collectionId: string }) → `Promise<AiSession>`
 One of the visitor's own assistant sessions (public).
 
-**append**(collectionId: string,
-        id: string,
-        items: ResponseInputItem[],
-        opts?: { usage?: Record<string, any> }) → `Promise<AiSession>`
+**append**(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }) → `Promise<AiSession>`
 Add items to a visitor's assistant session (public).
 
-**remove**(collectionId: string, id: string) → `Promise<Deleted>`
+**remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
 Archive (soft-delete) a session.
 
 ### qr
@@ -16960,7 +16953,7 @@ Resolve a short code to related resource identifiers.
 
 ### rateLimit
 
-**reset**(collectionId: string, userId: string) → `Promise<`
+**reset**(params: { collectionId: string; userId: string }) → `Promise<`
 Reset rate limit for a user
 
 ### realtime
@@ -17056,25 +17049,22 @@ On its home collection: delete it — its key stops working and its access is re
 
 ### sessions
 
-**stats**(collectionId: string) → `Promise<SessionStatistics>`
+**stats**(params: { collectionId: string }) → `Promise<SessionStatistics>`
 Get session statistics
 
-**create**(collectionId: string, body: AiSessionCreate = {}) → `Promise<AiSession>`
+**create**(params: { collectionId: string } & AiSessionCreate) → `Promise<AiSession>`
 Persisted AI assistant sessions (admin scope) — durable conversation history for admin/host assistants. Create one, then either append your turns explicitly, OR pass its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior turns into the input and persists the new turn automatically (works with `server_tools`).
 
-**list**(collectionId: string, params: { appId?: string } & ListOptions = {}) → `Promise<ListResult<AiSession>>`
+**list**(named: { collectionId: string } & ({ appId?: string } & ListOptions) → `void`
 List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200.
 
-**get**(collectionId: string, id: string) → `Promise<AiSession>`
+**get**(id: string, params: { collectionId: string }) → `Promise<AiSession>`
 Get one session, including its full transcript.
 
-**append**(collectionId: string,
-      id: string,
-      items: ResponseInputItem[],
-      opts?: { usage?: Record<string, any> }) → `Promise<AiSession>`
+**append**(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }) → `Promise<AiSession>`
 Append Responses items (input/output/tool) to a session — the manual-persistence path.
 
-**remove**(collectionId: string, id: string) → `Promise<Deleted>`
+**remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
 Archive (soft-delete) a session.
 
 ### shop
@@ -17260,10 +17250,10 @@ Platform admins: any person's sign-ins on the shared SmartLinks login, newest fi
 
 ### skills
 
-**list**(collectionId: string) → `Promise<ListResult<SkillDescriptor>>`
-List the skills apps can invoke (name, description, input/output schema). Returns `{ items, nextCursor }`: the skills are in `items`. The list is not paged, so `nextCursor` is always `null`. ```typescript const { items: skills } = await ai.skills.admin.list('coll_123') ```
+**list**(params: { collectionId: string }) → `Promise<ListResult<SkillDescriptor>>`
+List the skills apps can invoke (name, description, input/output schema). Returns `{ items, nextCursor }`: the skills are in `items`. The list is not paged, so `nextCursor` is always `null`. ```typescript const { items: skills } = await ai.skills.admin.list({ collectionId: 'coll_123' }) ```
 
-**run**(collectionId: string, name: string, input: Record<string, any> = {}) → `Promise<T>`
+**run**(name: string, params: { collectionId: string; input?: Record<string, any> }) → `Promise<T>`
 Invoke a skill by name with structured input — the app-facing verb; no prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
 
 ### tagCodes.admin
@@ -17371,19 +17361,11 @@ Render template source that hasn't been saved, with the data given (admin only).
 
 ### tools
 
-**run**(collectionId: string,
-      name: K,
-      args: AiToolArgsMap[K],) → `Promise<ToolRunResult>
-    export async function run<T = any>(
-      collectionId: string,
-      name: string,
-      args?: Record<string, any>,
-    ): Promise<ToolRunResult<T>>
-    export async function run(
-      collectionId: string,
-      name: string,
-      args: Record<string, any> =`
+**run**(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }) → `Promise<ToolRunResult>
+    export async function run<T = any>(name: string, params:`
 Invoke ONE built-in server tool directly — no model in the loop. This is the "direct code" caller of the orchestration-neutral tool registry: the SAME tools the agent loop and the Responses `server_tools` path run, but called as a plain, typed, deterministic API. A front end can use it two ways: (1) call a tool straight as an API (e.g. `pdf.render` / `pdf.extract` behind a PDF UX), or (2) drive its OWN agent loop and execute each model tool-call here. Capability-gated server-side to the caller's grants (same blast-radius rules as the agent loop). POST /admin/collection/:collectionId/ai/tools/:name/run
+
+**run**(name: string, params: { collectionId: string; args?: Record<string, any> }) → `Promise<ToolRunResult>`
 
 ### translations
 
@@ -17444,8 +17426,7 @@ Admin: replace the site's translation rules. They apply to new translations from
 
 ### tts
 
-**generate**(collectionId: string,
-      request: TTSRequest) → `Promise<Blob>`
+**generate**(params: { collectionId: string } & TTSRequest) → `Promise<Blob>`
 Generate text-to-speech audio
 
 ### userAppData

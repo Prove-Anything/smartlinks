@@ -17,10 +17,11 @@ conversation starts. A page only says where the visitor is and what is on their 
 ```ts
 import * as SL from '@proveanything/smartlinks'
 
-const info = await SL.ai.guide.get(collectionId, 'portal')   // { enabled, name, modes, suggestions, handoff }
+const info = await SL.ai.guide.get({ collectionId, surface: 'portal' })   // { enabled, name, modes, suggestions, handoff }
 if (!info.enabled) return
 
-const chat = await SL.ai.guide.start(collectionId, {
+const chat = await SL.ai.guide.start({
+  collectionId,
   surface: 'portal',                    // or 'hub'
   mode: info.modes.start,               // 'voice' or 'text'
   productId, proofId,

@@ -1,7 +1,7 @@
 // The customer guide, and "what's on my screen" for AI (browser side of prove docs/design/customer-assistant.md).
 //
-//   ai.guide.get(collectionId, surface)       is the guide on here, its name, modes and opening questions
-//   ai.guide.start(collectionId, options)     a live conversation with it, by voice or by text
+//   ai.guide.get({ collectionId, surface })   is the guide on here, its name, modes and opening questions
+//   ai.guide.start({ collectionId, … })       a live conversation with it, by voice or by text
 //   ai.guide.teamChat(sessionId, { collectionId, onMessages }) after a hand-over: the visitor's chat with a person at the business
 //   ai.content.provide(handler)               an app says what its screen shows, in words
 //   ai.content.request(options)               a host asks the app on screen what it shows
@@ -10,6 +10,7 @@
 // instructions, voice and tools — is fixed by SmartLinks when the conversation starts; the page only says
 // where the visitor is and what is on their screen.
 
+import { checkArgs } from "../args"
 import { post, request } from '../http'
 import { startLive, type LiveHandle, type LiveOptions, type LiveState, type LiveToolHandler, type LiveMintReply, type LiveEvent } from '../live'
 
@@ -169,12 +170,16 @@ const base = (collectionId: string) => `/public/collection/${encodeURIComponent(
 
 export namespace guide {
   /** Is the guide on for this surface, and how does it present itself? */
-  export async function get(collectionId: string, surface?: GuideSurface): Promise<GuideInfo> {
+  export async function get(params: { collectionId: string; surface?: GuideSurface }): Promise<GuideInfo> {
+    checkArgs("ai.guide.get({ collectionId, surface })", arguments, false)
+    const { collectionId, surface } = params
     return request<GuideInfo>(`${base(collectionId)}${surface ? `?surface=${surface}` : ''}`)
   }
 
   /** Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text. */
-  export async function start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle> {
+  export async function start(params: { collectionId: string } & GuideStartOptions): Promise<LiveHandle> {
+    checkArgs("ai.guide.start({ collectionId, … })", arguments, false)
+    const { collectionId, ...options } = params
     let handoff: GuideInfo['handoff'] = null
     let live: LiveHandle | null = null
     const said = (r: unknown): GuideCardResult => {

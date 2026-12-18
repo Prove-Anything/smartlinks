@@ -603,12 +603,6 @@
   },
   {
    "rule": "same-shape",
-   "name": "UpsertRecordInput",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "same-shape",
    "name": "UserProfile",
    "status": "to-fix",
    "reason": "Not decided yet."

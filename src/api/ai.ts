@@ -1,5 +1,6 @@
 // src/api/ai.ts
 // AI endpoints: public and admin helpers
+import { checkArgs } from "../args"
 import { post, request, del, requestStream } from "../http"
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide"
 import type {
@@ -141,14 +142,13 @@ namespace aiInternal {
     export namespace responses {
       /**
        * Create a Responses API request (streaming or non-streaming)
-       * @param collectionId - Collection identifier
-       * @param request - Responses API request
+       * @param params - `collectionId` and the Responses API request, in one object
        * @returns Responses API result or async iterable for streaming events
        */
-      export async function create(
-        collectionId: string,
-        request: ResponsesRequest
+      export async function create(params: { collectionId: string } & ResponsesRequest
       ): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>> {
+    checkArgs("ai.chat.responses.admin.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...request } = params
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/v1/responses`
 
         if (request.multi_agent?.enabled && request.stream) {
@@ -166,14 +166,13 @@ namespace aiInternal {
     export namespace completions {
       /**
        * Create a chat completion (streaming or non-streaming)
-       * @param collectionId - Collection identifier
-       * @param request - Chat completion request
+       * @param params - `collectionId` and the chat completion request, in one object
        * @returns Chat completion response or async iterable for streaming
        */
-      export async function create(
-        collectionId: string,
-        request: ChatCompletionRequest
+      export async function create(params: { collectionId: string } & ChatCompletionRequest
       ): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>> {
+    checkArgs("ai.chat.completions.admin.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...request } = params
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/v1/chat/completions`
         
         if (request.stream) {
@@ -195,7 +194,9 @@ namespace aiInternal {
      * model, executes tool calls, and returns the final text + the tool trace.
      * POST /admin/collection/:collectionId/ai/agent/run
      */
-    export async function run(collectionId: string, body: AgentRunRequest): Promise<AgentRunResult> {
+    export async function run(params: { collectionId: string } & AgentRunRequest): Promise<AgentRunResult> {
+    checkArgs("ai.agent.admin.run({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/agent/run`
       return post<AgentRunResult>(path, body)
     }
@@ -208,10 +209,12 @@ namespace aiInternal {
      *
      * @example
      * ```typescript
-     * const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' })
+     * const { items: tools } = await ai.agent.admin.listTools({ collectionId: 'coll_123', allowCapabilities: 'read' })
      * ```
      */
-    export async function listTools(collectionId: string, query: AgentToolsQuery = {}): Promise<ListResult<AgentToolDefinition>> {
+    export async function listTools(params: { collectionId: string } & AgentToolsQuery): Promise<ListResult<AgentToolDefinition>> {
+    checkArgs("ai.agent.admin.listTools({ collectionId, … })", arguments, false)
+    const { collectionId, ...query } = params
       const search = new URLSearchParams()
       for (const [k, v] of Object.entries(query)) { if (v) search.set(k, String(v)) }
       const qs = search.toString()
@@ -235,21 +238,11 @@ namespace aiInternal {
      * caller's grants (same blast-radius rules as the agent loop).
      * POST /admin/collection/:collectionId/ai/tools/:name/run
      */
-    export async function run<K extends AiToolName>(
-      collectionId: string,
-      name: K,
-      args: AiToolArgsMap[K],
-    ): Promise<ToolRunResult>
-    export async function run<T = any>(
-      collectionId: string,
-      name: string,
-      args?: Record<string, any>,
-    ): Promise<ToolRunResult<T>>
-    export async function run(
-      collectionId: string,
-      name: string,
-      args: Record<string, any> = {},
-    ): Promise<ToolRunResult> {
+    export async function run<K extends AiToolName>(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }): Promise<ToolRunResult>
+    export async function run<T = any>(name: string, params: { collectionId: string; args?: Record<string, any> }): Promise<ToolRunResult<T>>
+    export async function run(name: string, params: { collectionId: string; args?: Record<string, any> }): Promise<ToolRunResult> {
+      checkArgs("ai.tools.admin.run(name, { collectionId, args })", arguments, true)
+      const { collectionId, args = {} } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tools/${encodeURIComponent(name)}/run`
       return post<ToolRunResult>(path, args)
     }
@@ -267,10 +260,12 @@ namespace aiInternal {
      *
      * @example
      * ```typescript
-     * const { items: skills } = await ai.skills.admin.list('coll_123')
+     * const { items: skills } = await ai.skills.admin.list({ collectionId: 'coll_123' })
      * ```
      */
-    export async function list(collectionId: string): Promise<ListResult<SkillDescriptor>> {
+    export async function list(params: { collectionId: string }): Promise<ListResult<SkillDescriptor>> {
+    checkArgs("ai.skills.admin.list({ collectionId })", arguments, false)
+    const { collectionId } = params
       return request<ListResult<SkillDescriptor>>(`/admin/collection/${encodeURIComponent(collectionId)}/ai/skills`)
     }
 
@@ -278,13 +273,17 @@ namespace aiInternal {
      * Invoke a skill by name with structured input — the app-facing verb; no
      * prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
      */
-    export async function run<T = any>(collectionId: string, name: string, input: Record<string, any> = {}): Promise<T> {
+    export async function run<T = any>(name: string, params: { collectionId: string; input?: Record<string, any> }): Promise<T> {
+    checkArgs("ai.skills.admin.run(name, { collectionId, input })", arguments, true)
+    const { collectionId, input = {} } = params
       return post<T>(`/admin/collection/${encodeURIComponent(collectionId)}/ai/skills/${encodeURIComponent(name)}/run`, input)
     }
   }
 
   /** The full self-describing catalog (tools + skills). GET /ai/catalog */
-  export async function catalog(collectionId: string): Promise<CatalogResponse> {
+  export async function catalog(params: { collectionId: string }): Promise<CatalogResponse> {
+    checkArgs("ai.admin.catalog({ collectionId })", arguments, false)
+    const { collectionId } = params
     return request<CatalogResponse>(`/admin/collection/${encodeURIComponent(collectionId)}/ai/catalog`)
   }
 
@@ -296,7 +295,9 @@ namespace aiInternal {
     /**
      * List available AI models
      */
-    export async function list(collectionId: string, params?: AIModelListParams): Promise<AIModelListResponse> {
+    export async function list(named: { collectionId: string } & AIModelListParams): Promise<AIModelListResponse> {
+    checkArgs("ai.models.admin.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/models${encodeQueryParams({
         provider: params?.provider,
         capability: params?.capability,
@@ -307,7 +308,9 @@ namespace aiInternal {
     /**
      * Get specific model information
      */
-    export async function get(collectionId: string, modelId: string): Promise<AIModel> {
+    export async function get(modelId: string, params: { collectionId: string }): Promise<AIModel> {
+    checkArgs("ai.models.admin.get(modelId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/models/${encodeURIComponent(modelId)}`
       return request<AIModel>(path)
     }
@@ -321,7 +324,9 @@ namespace aiInternal {
     /**
      * Get session statistics
      */
-    export async function stats(collectionId: string): Promise<SessionStatistics> {
+    export async function stats(params: { collectionId: string }): Promise<SessionStatistics> {
+    checkArgs("ai.sessions.admin.stats({ collectionId })", arguments, false)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/stats`
       return request<SessionStatistics>(path)
     }
@@ -332,36 +337,42 @@ namespace aiInternal {
      * its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior
      * turns into the input and persists the new turn automatically (works with `server_tools`).
      */
-    export async function create(collectionId: string, body: AiSessionCreate = {}): Promise<AiSession> {
+    export async function create(params: { collectionId: string } & AiSessionCreate): Promise<AiSession> {
+    checkArgs("ai.sessions.admin.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions`
       return post<AiSession>(path, body)
     }
 
     /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
-    export async function list(collectionId: string, params: { appId?: string } & ListOptions = {}): Promise<ListResult<AiSession>> {
+    export async function list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>> {
+    checkArgs("ai.sessions.admin.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`
       return request<ListResult<AiSession>>(path)
     }
 
     /** Get one session, including its full transcript. */
-    export async function get(collectionId: string, id: string): Promise<AiSession> {
+    export async function get(id: string, params: { collectionId: string }): Promise<AiSession> {
+    checkArgs("ai.sessions.admin.get(id, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
       return request<AiSession>(path)
     }
 
     /** Append Responses items (input/output/tool) to a session — the manual-persistence path. */
-    export async function append(
-      collectionId: string,
-      id: string,
-      items: ResponseInputItem[],
-      opts?: { usage?: Record<string, any> }
+    export async function append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }
     ): Promise<AiSession> {
+    checkArgs("ai.sessions.admin.append(id, { collectionId, items, … })", arguments, true)
+    const { collectionId, items, ...opts } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}/append`
       return post<AiSession>(path, { items, usage: opts?.usage })
     }
 
     /** Archive (soft-delete) a session. */
-    export async function remove(collectionId: string, id: string): Promise<Deleted> {
+    export async function remove(id: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("ai.sessions.admin.remove(id, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
       return del<Deleted>(path)
     }
@@ -392,7 +403,9 @@ namespace aiInternal {
     /**
      * Reset rate limit for a user
      */
-    export async function reset(collectionId: string, userId: string): Promise<{ success: boolean; userId: string }> {
+    export async function reset(params: { collectionId: string; userId: string }): Promise<{ success: boolean; userId: string }> {
+    checkArgs("ai.rateLimit.admin.reset({ collectionId, userId })", arguments, false)
+    const { collectionId, userId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/rate-limit/${encodeURIComponent(userId)}/reset`
       return post<{ success: boolean; userId: string }>(path, {})
     }
@@ -406,10 +419,10 @@ namespace aiInternal {
     /**
      * Generate a NotebookLM-style conversational podcast from product documents
      */
-    export async function generate(
-      collectionId: string,
-      request: GeneratePodcastRequest
+    export async function generate(params: { collectionId: string } & GeneratePodcastRequest
     ): Promise<GeneratePodcastResponse> {
+    checkArgs("ai.podcasts.admin.generate({ collectionId, … })", arguments, false)
+    const { collectionId, ...request } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generatePodcast`
       return post<GeneratePodcastResponse>(path, request)
     }
@@ -417,7 +430,9 @@ namespace aiInternal {
     /**
      * Get podcast generation status
      */
-    export async function getStatus(collectionId: string, podcastId: string): Promise<PodcastStatus> {
+    export async function getStatus(podcastId: string, params: { collectionId: string }): Promise<PodcastStatus> {
+    checkArgs("ai.podcasts.admin.getStatus(podcastId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/podcast/${encodeURIComponent(podcastId)}`
       return request<PodcastStatus>(path)
     }
@@ -431,10 +446,10 @@ namespace aiInternal {
     /**
      * Generate text-to-speech audio
      */
-    export async function generate(
-      collectionId: string,
-      request: TTSRequest
+    export async function generate(params: { collectionId: string } & TTSRequest
     ): Promise<Blob> {
+    checkArgs("ai.tts.admin.generate({ collectionId, … })", arguments, false)
+    const { collectionId, ...request } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tts`
       // Note: This would need special handling for binary response
       return post<Blob>(path, request)
@@ -453,10 +468,10 @@ namespace aiInternal {
      * signed-in consumer ('owner', send the authKit bearer) or anonymous ('public').
      * POST /public/collection/:collectionId/ai/agent/run
      */
-    export async function agentRun(
-      collectionId: string,
-      body: PublicAgentRunRequest
+    export async function agentRun(params: { collectionId: string } & PublicAgentRunRequest
     ): Promise<AgentRunResult> {
+    checkArgs("ai.agent.run({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
       const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/agent/run`
       return post<AgentRunResult>(path, body)
     }
@@ -464,7 +479,9 @@ namespace aiInternal {
     /**
      * Get session history
      */
-    export async function getSession(collectionId: string, sessionId: string): Promise<Session> {
+    export async function getSession(sessionId: string, params: { collectionId: string }): Promise<Session> {
+    checkArgs("ai.getSession(sessionId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/session/${encodeURIComponent(sessionId)}`
       return request<Session>(path)
     }
@@ -472,7 +489,9 @@ namespace aiInternal {
     /**
      * Clear session history
      */
-    export async function clearSession(collectionId: string, sessionId: string): Promise<Deleted> {
+    export async function clearSession(sessionId: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("ai.clearSession(sessionId, { collectionId })", arguments, true)
+    const { collectionId } = params
       const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/session/${encodeURIComponent(sessionId)}`
       return del<Deleted>(path)
     }
@@ -485,42 +504,44 @@ namespace aiInternal {
      */
     export namespace sessions {
       /** Start an assistant session for a visitor (public). */
-      export async function create(
-        collectionId: string,
-        body: AiSessionCreate & { scope?: 'owner' | 'public' } = {}
+      export async function create(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' })
       ): Promise<AiSession> {
+    checkArgs("ai.sessions.create({ collectionId, … })", arguments, false)
+    const { collectionId, ...body } = params
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions`
         return post<AiSession>(path, body)
       }
 
       /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
-      export async function list(
-        collectionId: string,
-        params: { appId?: string } & ListOptions = {}
+      export async function list(named: { collectionId: string } & ({ appId?: string } & ListOptions)
       ): Promise<ListResult<AiSession>> {
+    checkArgs("ai.sessions.list({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`
         return request<ListResult<AiSession>>(path)
       }
 
       /** One of the visitor's own assistant sessions (public). */
-      export async function get(collectionId: string, id: string): Promise<AiSession> {
+      export async function get(id: string, params: { collectionId: string }): Promise<AiSession> {
+    checkArgs("ai.sessions.get(id, { collectionId })", arguments, true)
+    const { collectionId } = params
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
         return request<AiSession>(path)
       }
 
       /** Add items to a visitor's assistant session (public). */
-      export async function append(
-        collectionId: string,
-        id: string,
-        items: ResponseInputItem[],
-        opts?: { usage?: Record<string, any> }
+      export async function append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }
       ): Promise<AiSession> {
+    checkArgs("ai.sessions.append(id, { collectionId, items, … })", arguments, true)
+    const { collectionId, items, ...opts } = params
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}/append`
         return post<AiSession>(path, { items, usage: opts?.usage })
       }
 
       /** Archive (soft-delete) a session. */
-      export async function remove(collectionId: string, id: string): Promise<Deleted> {
+      export async function remove(id: string, params: { collectionId: string }): Promise<Deleted> {
+    checkArgs("ai.sessions.remove(id, { collectionId })", arguments, true)
+    const { collectionId } = params
         const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`
         return del<Deleted>(path)
       }
@@ -529,7 +550,9 @@ namespace aiInternal {
     /**
      * Check rate limit status
      */
-    export async function getRateLimit(collectionId: string, userId: string): Promise<RateLimitStatus> {
+    export async function getRateLimit(params: { collectionId: string; userId: string }): Promise<RateLimitStatus> {
+    checkArgs("ai.rateLimit.get({ collectionId, userId })", arguments, false)
+    const { collectionId, userId } = params
       const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/rate-limit/${encodeURIComponent(userId)}`
       return request<RateLimitStatus>(path)
     }
@@ -610,7 +633,9 @@ namespace aiInternal {
   /**
    * Generate an image via AI (admin)
    */
-  export async function generateImage(collectionId: string, params: AIGenerateImageRequest): Promise<AIGenerateImageResponse> {
+  export async function generateImage(named: { collectionId: string } & AIGenerateImageRequest): Promise<AIGenerateImageResponse> {
+    checkArgs("ai.admin.generateImage({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generateImage`
     return post<AIGenerateImageResponse>(path, params)
   }
@@ -618,10 +643,10 @@ namespace aiInternal {
   /**
    * Search stock photos or similar via AI (admin)
    */
-  export async function searchPhotos(
-    collectionId: string,
-    params: AISearchPhotosRequest
+  export async function searchPhotos(named: { collectionId: string } & AISearchPhotosRequest
   ): Promise<AISearchPhotosResponse> {
+    checkArgs("ai.admin.searchPhotos({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/searchPhotos`
     // The API wraps the photos in an envelope — the array is on `.results`.
     return post<AISearchPhotosResponse>(path, params)
@@ -630,7 +655,9 @@ namespace aiInternal {
   /**
    * Upload a file for AI usage (admin). Pass FormData for binary uploads.
    */
-  export async function uploadFile(collectionId: string, params: any): Promise<AIUploadedFile> {
+  export async function uploadFile(named: { collectionId: string } & Record<string, any>): Promise<AIUploadedFile> {
+    checkArgs("ai.admin.uploadFile({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/uploadFile`
     return post<AIUploadedFile>(path, params)
   }
@@ -638,7 +665,9 @@ namespace aiInternal {
   /**
    * Create or warm a cache for AI (admin)
    */
-  export async function createCache(collectionId: string, params: any): Promise<AICacheRef> {
+  export async function createCache(named: { collectionId: string } & Record<string, any>): Promise<AICacheRef> {
+    checkArgs("ai.admin.createCache({ collectionId, … })", arguments, false)
+    const { collectionId, ...params } = named
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/createCache`
     return post<AICacheRef>(path, params)
   }
@@ -668,10 +697,10 @@ namespace aiInternal {
    * until a final answer. Built-ins + app functions ride along via `toolbelt`. Only declared tools run
    * (a call for an unknown tool throws), and each runs with the user's own auth.
    */
-  export async function runWithClientTools(
-    collectionId: string,
-    opts: RunWithClientToolsOptions
+  export async function runWithClientTools(params: { collectionId: string } & RunWithClientToolsOptions
   ): Promise<AgentRunResult> {
+    checkArgs("ai.runWithClientTools({ collectionId, … })", arguments, false)
+    const { collectionId, ...opts } = params
     const { tools, surface = 'admin', maxRounds = 8 } = opts
     const byName = new Map(tools.map((t) => [t.declaration.name, t]))
     const clientTools = tools.map((t) => t.declaration)
@@ -681,8 +710,8 @@ namespace aiInternal {
     for (let round = 0; round < maxRounds; round++) {
       const body: any = { input, instructions: opts.instructions, model: opts.model, maxSteps: opts.maxSteps, toolbelt }
       const res: any = surface === 'public'
-        ? await publicClient.agentRun(collectionId, body)
-        : await agent.run(collectionId, body as AgentRunRequest)
+        ? await publicClient.agentRun({ collectionId, ...body })
+        : await agent.run({ collectionId, ...(body as AgentRunRequest) })
 
       if (!res || res.status !== 'requires_action') return res as AgentRunResult
 
@@ -801,7 +830,7 @@ export const ai = {
     },
   },
   /** Turn content into a spoken, two-voice podcast, and follow the job. */
-  podcast: {
+  podcasts: {
     /** The calls that need an admin sign-in. */
     admin: {
       generate: aiInternal.podcast.generate,

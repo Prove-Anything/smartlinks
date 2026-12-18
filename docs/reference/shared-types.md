@@ -1543,18 +1543,18 @@ Represents a Proof object.
 interface Proof {
     /** Unique identifier for the collection */
     collectionId: string;
-    /** Creation timestamp */
-    createdAt: string;
+    /** Creation timestamp. */
+    createdAt?: string;
     /** Unique identifier for the proof */
     id: string;
     /** The item's global id (`itm_` + 14 characters): never changes, unique everywhere. */
     uid?: string | null;
     /** Unique identifier for the product */
     productId: string;
-    /** Unique identifier for the token */
-    tokenId: string;
-    /** The owner's user id. */
-    userId: string;
+    /** Unique identifier for the token. */
+    tokenId?: string;
+    /** The owner's login id. */
+    userId?: string;
     /** Batch (single production run of this product) this item belongs to, if any. */
     batchId?: string | null;
     /** Variant (product definition) this item belongs to, if any. */
@@ -1565,10 +1565,12 @@ interface Proof {
     claimable?: boolean;
     /** Is this proof virtual */
     virtual?: boolean;
+    /** True on a tag or serial code read before anyone has claimed it: nothing is stored for it yet. */
+    transient?: boolean;
     /** Public, business-writable spec data — readable by everyone. */
     data?: Record<string, JsonValue>;
     /** Owner + business-writable consumer data. */
-    values: ProofValues;
+    values?: ProofValues;
 }
 ```
 

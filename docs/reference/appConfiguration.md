@@ -30,7 +30,7 @@ Collection/Product-scoped app configuration.
 - `appConfiguration.resolveFeature`: Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way.
   `resolveFeature(system: SystemBlock | undefined, flag: string): boolean`
   Uses [SystemBlock](shared-types.md#systemblock).
-- `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for public reads.
+- `appConfiguration.getAppConfig`: Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings.
   `getAppConfig(params: { collectionId: string } & { force?: boolean }): Promise<AppsConfigResponse>`
   Uses [AppsConfigResponse](shared-types.md#appsconfigresponse).
 - `appConfiguration.isFeatureEnabled`: Check whether a feature flag is enabled for a collection, per `appConfig.system.features` — applying the `accountType` default (see `resolveFeature()`): enterprise accounts default every flag to on unless explicitly set to `false`. This is the standard way for subapps to gate features — it reads through the same cache as `getAppConfig`, so calling it repeatedly (e.g.
@@ -48,7 +48,7 @@ Collection/Product-scoped app configuration.
 
 The business's reads of app configuration: the admin route, which also returns the config's `admin` block (left out of the public read) and data items the public can't see.
 
-- `appConfiguration.admin.getConfig`: The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes.
+- `appConfiguration.admin.getConfig`: The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. Where nothing has been saved yet the answer is `{}`, as it is for the public read.
   `getConfig<T = any>(opts: AppConfigOptions): Promise<T>`
 - `appConfiguration.admin.getWidgetInstance`: One widget instance from the business's view of the config. Takes what the public call takes.
   `getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>`

@@ -145,7 +145,7 @@ An app's records: its own data, one document each, optionally tied to a product,
 - `app.records.match`: Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match
   `match(params: { collectionId: string; appId: string } & MatchRecordsInput): Promise<MatchResult>`
   Uses [ListResult](shared-types.md#listresult).
-- `app.records.resolveAll`: Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers (proof, batch, variant, product, rule, facet, collection), deduplicated and sorted by specificity descending, each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page:
+- `app.records.resolveAll`: Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page:
   `resolveAll(params: { collectionId: string; appId: string } & ResolveAllParams): Promise<ResolveAllResult>`
   Uses [ListResult](shared-types.md#listresult).
 - `app.records.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.records.adminIf(isAdmin).get(…)`. Always admin is `app.records.admin.get(…)`; always public is `app.records.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -183,7 +183,7 @@ The same calls through the admin route: the business's own view and actions (Stu
   `aggregate(params: { collectionId: string; appId: string } & AggregateRequest): Promise<AggregateResponse>`
 - `app.records.admin.restore`: Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
   `restore(recordId: string, params: { collectionId: string; appId: string }): Promise<AppRecord>`
-- `app.records.admin.upsert`: Upsert a record by ref — creates if no record with that ref exists, otherwise updates. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only)
+- `app.records.admin.upsert`: Upsert a record: updates the one already there, otherwise creates it. The one already there is found by `ref` (within its `recordType`), or, when `singletonPer` is given, by that: the one record of this `recordType` for the collection, product, variant, batch or proof named. The answer's `created` says which happened. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only)
   `upsert(params: { collectionId: string; appId: string } & UpsertRecordInput): Promise<UpsertRecordResponse>`
 - `app.records.admin.bulkUpsert`: Upsert up to 500 records in a single transaction. Each row is individually error-isolated — a failure on one row does not abort the others. POST /records/bulk-upsert (admin only)
   `bulkUpsert(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }): Promise<BulkUpsertResult>`
@@ -802,13 +802,11 @@ interface MatchResult extends ListResult<MatchEntry> {
 ```
 
 ### MatchedAt
-Which resolution tier caused a record to be selected in `match()` or `resolveAll()`.
+What kind of record was selected in `match()` or `resolveAll()`: the most specific thing it is anchored to, or `rule` where it has a facet rule.
 
 ```ts
-type MatchedAt = 'rule' // matched via facetRule evaluation (highest precedence over anchors)
- | 'proof' | 'batch' | 'variant' | 'product' | 'facet' // legacy: record has a ref starting with "facet:" (pre-1.10 data)
- | 'collection' // record has ref === 'default' (explicit collection default)
- | 'universal'; // record has no anchors, no rule, no default ref
+type MatchedAt = 'rule' // the record has a facet rule, and the context's facets satisfy it
+ | 'proof' | 'batch' | 'variant' | 'product' | 'collection'; // the record is anchored to nothing and has no rule: it applies to the whole collection
 
 ```
 
@@ -972,13 +970,13 @@ interface ResolveAllParams {
         variantId?: string;
         batchId?: string;
         proofId?: string;
-        /** Facet assignments for the product — used for both legacy facet-ref matching and facetRule evaluation. */
+        /** Facet assignments for the product: what each record's `facetRule` is checked against. */
         facets?: Record<string, string | string[]>;
     };
     /** Limit to a specific record type. */
     recordType?: string;
     /** Only return records belonging to these tiers. */
-    tiers?: Array<'proof' | 'batch' | 'variant' | 'product' | 'rule' | 'facet' | 'collection'>;
+    tiers?: Array<MatchedAt>;
     /** The most to return. */
     limit?: number;
     /** A `nextCursor` from the previous answer: carries on from where that one stopped. */
@@ -1094,8 +1092,8 @@ Request body for the upsert endpoint.
 
 ```ts
 interface UpsertRecordInput {
-    /** Required — used as the lookup key */
-    ref: string;
+    /** The lookup key: the record of this `recordType` with this `ref` is updated, or one is created. */
+    ref?: string;
     recordType?: string;
     productId?: string | null;
     variantId?: string | null;
@@ -1110,6 +1108,8 @@ interface UpsertRecordInput {
     metadata?: Record<string, unknown> | null;
     /** Facet rule (rule records only). */
     facetRule?: FacetRule | null;
+    /** One record of this `recordType` per collection, product, variant, batch or proof. */
+    singletonPer?: 'collection' | 'product' | 'variant' | 'batch' | 'proof';
 }
 ```
 

@@ -72,8 +72,43 @@ export function readFunctions(ts, entryFile = ENTRY) {
       if (s.flags & ts.SymbolFlags.Alias) s = checker.getAliasedSymbol(s)
       const full = prefix ? `${prefix}.${name}` : name
       if ((s.flags & ts.SymbolFlags.Function) && prefix) {
-        const d = (s.declarations || []).find((x) => ts.isFunctionDeclaration(x))
-        if (!d) continue
+        record(s, full, prefix, name)
+      } else if (objectOf(s) && !seen.has(full)) {
+        // A namespace put together as an object (`export const ai = { sessions: { create: x.create } }`).
+        seen.add(full)
+        walkObject(objectOf(s), full, depth + 1)
+      } else if ((s.flags & (ts.SymbolFlags.ValueModule | ts.SymbolFlags.NamespaceModule)) && !seen.has(full)) {
+        seen.add(full)
+        walk(s, full, depth + 1)
+      }
+    }
+  }
+  const objectOf = (s) => {
+    if (!(s.flags & ts.SymbolFlags.Variable)) return null
+    const v = (s.declarations || []).find((d) => ts.isVariableDeclaration(d) && d.initializer && ts.isObjectLiteralExpression(d.initializer) && !d.getSourceFile().isDeclarationFile)
+    return v ? v.initializer : null
+  }
+  function walkObject(obj, prefix, depth) {
+    if (depth > 8) return
+    for (const pr of obj.properties) {
+      if (!pr.name || !(ts.isPropertyAssignment(pr) || ts.isShorthandPropertyAssignment(pr))) continue
+      const name = pr.name.getText().replace(/^['"]|['"]$/g, '')
+      const full = `${prefix}.${name}`
+      const init = ts.isPropertyAssignment(pr) ? pr.initializer : pr.name
+      if (ts.isObjectLiteralExpression(init)) { walkObject(init, full, depth + 1); continue }
+      let sym = ts.isShorthandPropertyAssignment(pr) ? checker.getShorthandAssignmentValueSymbol(pr) : checker.getSymbolAtLocation(ts.isPropertyAccessExpression(init) ? init.name : init)
+      if (sym && (sym.flags & ts.SymbolFlags.Alias)) sym = checker.getAliasedSymbol(sym)
+      if (!sym) continue
+      if (sym.flags & ts.SymbolFlags.Function) record(sym, full, prefix, name)
+      else if ((sym.flags & (ts.SymbolFlags.ValueModule | ts.SymbolFlags.NamespaceModule)) && !seen.has(full)) { seen.add(full); walk(sym, full, depth + 1) }
+    }
+  }
+  function record(s, full, prefix, name) {
+      {
+        // The implementation: with overloads it is the last declaration, the one that has a body.
+        const ds = (s.declarations || []).filter((x) => ts.isFunctionDeclaration(x))
+        const d = ds.find((x) => x.body) || ds[0]
+        if (!d) return
         const params = d.parameters.map((p) => {
           const type = checker.getTypeAtLocation(p)
           const list = type.getProperties ? type.getProperties() : []
@@ -90,11 +125,7 @@ export function readFunctions(ts, entryFile = ENTRY) {
         })
         const sig = checker.getSignatureFromDeclaration(d)
         out.push({ path: full, ns: prefix, fn: name, params, returnsMany: sig ? many(checker.getReturnTypeOfSignature(sig)) : false })
-      } else if ((s.flags & (ts.SymbolFlags.ValueModule | ts.SymbolFlags.NamespaceModule)) && !seen.has(full)) {
-        seen.add(full)
-        walk(s, full, depth + 1)
       }
-    }
   }
   walk(moduleSymbol, '', 0)
   return out.sort((a, b) => (a.path < b.path ? -1 : 1))

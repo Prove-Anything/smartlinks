@@ -12,10 +12,10 @@ export const ROWS_C: Row[] = [
   { name: 'adminCards.admin.list', whole: true, call: () => SL.adminCards.admin.list({ collectionId: C }) },
 
   // ── ai.ts ──────────────────────────────────────────────────────────────────────────────────────
-  { name: 'ai.agent.admin.listTools', whole: true, call: () => SL.ai.agent.admin.listTools(C, { allowCapabilities: 'read', only: 'knowledge.admin.search' }) },
-  { name: 'ai.skills.admin.list', whole: true, call: () => SL.ai.skills.admin.list(C) },
-  { name: 'ai.sessions.admin.list', call: (o) => SL.ai.sessions.admin.list(C, { appId: 'a1', ...o }) },
-  { name: 'ai.sessions.list', call: (o) => SL.ai.sessions.list(C, { appId: 'a1', ...o }) },
+  { name: 'ai.agent.admin.listTools', whole: true, call: () => SL.ai.agent.admin.listTools({ collectionId: C, allowCapabilities: 'read', only: 'knowledge.admin.search' }) },
+  { name: 'ai.skills.admin.list', whole: true, call: () => SL.ai.skills.admin.list({ collectionId: C }) },
+  { name: 'ai.sessions.admin.list', call: (o) => SL.ai.sessions.admin.list({ collectionId: C, appId: 'a1', ...o }) },
+  { name: 'ai.sessions.list', call: (o) => SL.ai.sessions.list({ collectionId: C, appId: 'a1', ...o }) },
 
   // ── dpp.ts ─────────────────────────────────────────────────────────────────────────────────────
   { name: 'dpp.admin.groups', whole: true, call: () => SL.dpp.admin.groups({ collectionId: C }) },
