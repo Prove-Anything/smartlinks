@@ -54,12 +54,13 @@ export declare namespace collections {
      * @param settingGroup – The settings group name
      * @param admin – If true, use the admin endpoint and include the admin-only settings block
      * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
-     *   (the server answers nothing for it), so catch that where the group may be missing.
+     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist answers
+     *   `null` (the server answers nothing for it, and so does it for a group only the business may read),
+     *   so allow for that where the group may be missing: `(await collections.getSettings(…)) ?? defaults`.
      */
     function getSettings<T = any>(collectionId: string, params: {
         settingGroup: string;
-    }): Promise<SettingsGroup<T>>;
+    }): Promise<SettingsGroup<T> | null>;
     /**
      * Retrieve all configured app module definitions for a collection (public endpoint),
      * plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`,
@@ -91,10 +92,10 @@ export declare namespace collections {
     namespace admin {
         /** {@link collections.get} through the admin route. */
         function get(collectionId: string): Promise<AdminCollection>;
-        /** {@link collections.getSettings} through the admin route. */
+        /** {@link collections.getSettings} through the admin route. `null` where the group does not exist. */
         function getSettings<T = any>(collectionId: string, params: {
             settingGroup: string;
-        }): Promise<AdminSettingsGroup<T>>;
+        }): Promise<AdminSettingsGroup<T> | null>;
         /**
          * What the collection's installed apps need and whether it's there (sign-in, customers, products,
          * something to claim), in plain words, each with the screen that fixes it. Admin. Never fails on a

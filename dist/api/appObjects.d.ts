@@ -571,8 +571,8 @@ export declare namespace app {
         /**
          * Resolve every applicable record for a product context in one call.
          * Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all
-         * tiers (proof, batch, variant, product, rule, facet, collection), deduplicated and sorted by
-         * specificity descending, each as `{ record, matchedAt, specificity }`. Without a `limit` it answers
+         * tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one
+         * tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers
          * up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as
          * `cursor`.
          * POST /records/resolve-all
@@ -694,9 +694,19 @@ export declare namespace app {
                 appId: string;
             }): Promise<AppRecord>;
             /**
-             * Upsert a record by ref — creates if no record with that ref exists,
-             * otherwise updates. Scope, specificity, and ref are canonicalized on write.
+             * Upsert a record: updates the one already there, otherwise creates it. The one already there is
+             * found by `ref` (within its `recordType`), or, when `singletonPer` is given, by that: the one record
+             * of this `recordType` for the collection, product, variant, batch or proof named. The answer's
+             * `created` says which happened. Scope, specificity, and ref are canonicalized on write.
              * POST /records/upsert (admin only)
+             *
+             * @example
+             * ```ts
+             * // One settings record per product, whatever its ref
+             * await app.records.admin.upsert({
+             *   collectionId, appId, recordType: 'care', singletonPer: 'product', productId, data: { wash: '30' },
+             * })
+             * ```
              */
             function upsert(params: {
                 collectionId: string;

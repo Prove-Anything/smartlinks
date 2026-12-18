@@ -163,9 +163,14 @@ export interface GuideStartOptions {
 }
 export declare namespace guide {
     /** Is the guide on for this surface, and how does it present itself? */
-    function get(collectionId: string, surface?: GuideSurface): Promise<GuideInfo>;
+    function get(params: {
+        collectionId: string;
+        surface?: GuideSurface;
+    }): Promise<GuideInfo>;
     /** Start a live conversation with the guide. Resolves once connected; the handle pauses, stops, sends text. */
-    function start(collectionId: string, options: GuideStartOptions): Promise<LiveHandle>;
+    function start(params: {
+        collectionId: string;
+    } & GuideStartOptions): Promise<LiveHandle>;
     /**
      * After a hand-over: the visitor's chat with a person at the business (null if this conversation wasn't
      * handed over). Keep the session id (handle.session()) to open it again after the page reloads.

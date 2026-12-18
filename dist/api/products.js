@@ -279,7 +279,10 @@ export var products;
             return put(path, body);
         }
         admin.updateClaimWindow = updateClaimWindow;
-        /** Run the server's refresh of a product (admin only). */
+        /**
+         * Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that
+         * look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
+         */
         async function refresh(productId, params) {
             checkArgs("products.admin.refresh(productId, { collectionId })", arguments, true);
             const { collectionId } = params;

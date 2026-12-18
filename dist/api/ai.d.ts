@@ -8,20 +8,22 @@ declare namespace aiInternal {
         namespace responses {
             /**
              * Create a Responses API request (streaming or non-streaming)
-             * @param collectionId - Collection identifier
-             * @param request - Responses API request
+             * @param params - `collectionId` and the Responses API request, in one object
              * @returns Responses API result or async iterable for streaming events
              */
-            function create(collectionId: string, request: ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>;
+            function create(params: {
+                collectionId: string;
+            } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>;
         }
         namespace completions {
             /**
              * Create a chat completion (streaming or non-streaming)
-             * @param collectionId - Collection identifier
-             * @param request - Chat completion request
+             * @param params - `collectionId` and the chat completion request, in one object
              * @returns Chat completion response or async iterable for streaming
              */
-            function create(collectionId: string, request: ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>;
+            function create(params: {
+                collectionId: string;
+            } & ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>;
         }
     }
     namespace agent {
@@ -30,7 +32,9 @@ declare namespace aiInternal {
          * model, executes tool calls, and returns the final text + the tool trace.
          * POST /admin/collection/:collectionId/ai/agent/run
          */
-        function run(collectionId: string, body: AgentRunRequest): Promise<AgentRunResult>;
+        function run(params: {
+            collectionId: string;
+        } & AgentRunRequest): Promise<AgentRunResult>;
         /**
          * List the tools the agent can use (optionally scoped by capability / name). Returns
          * `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is
@@ -39,10 +43,12 @@ declare namespace aiInternal {
          *
          * @example
          * ```typescript
-         * const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' })
+         * const { items: tools } = await ai.agent.admin.listTools({ collectionId: 'coll_123', allowCapabilities: 'read' })
          * ```
          */
-        function listTools(collectionId: string, query?: AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>;
+        function listTools(params: {
+            collectionId: string;
+        } & AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>;
     }
     namespace tools {
         /**
@@ -55,8 +61,14 @@ declare namespace aiInternal {
          * caller's grants (same blast-radius rules as the agent loop).
          * POST /admin/collection/:collectionId/ai/tools/:name/run
          */
-        function run<K extends AiToolName>(collectionId: string, name: K, args: AiToolArgsMap[K]): Promise<ToolRunResult>;
-        function run<T = any>(collectionId: string, name: string, args?: Record<string, any>): Promise<ToolRunResult<T>>;
+        function run<K extends AiToolName>(name: K, params: {
+            collectionId: string;
+            args: AiToolArgsMap[K];
+        }): Promise<ToolRunResult>;
+        function run<T = any>(name: string, params: {
+            collectionId: string;
+            args?: Record<string, any>;
+        }): Promise<ToolRunResult<T>>;
     }
     namespace skills {
         /**
@@ -66,52 +78,76 @@ declare namespace aiInternal {
          *
          * @example
          * ```typescript
-         * const { items: skills } = await ai.skills.admin.list('coll_123')
+         * const { items: skills } = await ai.skills.admin.list({ collectionId: 'coll_123' })
          * ```
          */
-        function list(collectionId: string): Promise<ListResult<SkillDescriptor>>;
+        function list(params: {
+            collectionId: string;
+        }): Promise<ListResult<SkillDescriptor>>;
         /**
          * Invoke a skill by name with structured input — the app-facing verb; no
          * prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
          */
-        function run<T = any>(collectionId: string, name: string, input?: Record<string, any>): Promise<T>;
+        function run<T = any>(name: string, params: {
+            collectionId: string;
+            input?: Record<string, any>;
+        }): Promise<T>;
     }
     /** The full self-describing catalog (tools + skills). GET /ai/catalog */
-    function catalog(collectionId: string): Promise<CatalogResponse>;
+    function catalog(params: {
+        collectionId: string;
+    }): Promise<CatalogResponse>;
     namespace models {
         /**
          * List available AI models
          */
-        function list(collectionId: string, params?: AIModelListParams): Promise<AIModelListResponse>;
+        function list(named: {
+            collectionId: string;
+        } & AIModelListParams): Promise<AIModelListResponse>;
         /**
          * Get specific model information
          */
-        function get(collectionId: string, modelId: string): Promise<AIModel>;
+        function get(modelId: string, params: {
+            collectionId: string;
+        }): Promise<AIModel>;
     }
     namespace sessions {
         /**
          * Get session statistics
          */
-        function stats(collectionId: string): Promise<SessionStatistics>;
+        function stats(params: {
+            collectionId: string;
+        }): Promise<SessionStatistics>;
         /**
          * Persisted AI assistant sessions (admin scope) — durable conversation history for
          * admin/host assistants. Create one, then either append your turns explicitly, OR pass
          * its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior
          * turns into the input and persists the new turn automatically (works with `server_tools`).
          */
-        function create(collectionId: string, body?: AiSessionCreate): Promise<AiSession>;
+        function create(params: {
+            collectionId: string;
+        } & AiSessionCreate): Promise<AiSession>;
         /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
-        function list(collectionId: string, params?: {
+        function list(named: {
+            collectionId: string;
+        } & ({
             appId?: string;
-        } & ListOptions): Promise<ListResult<AiSession>>;
+        } & ListOptions)): Promise<ListResult<AiSession>>;
         /** Get one session, including its full transcript. */
-        function get(collectionId: string, id: string): Promise<AiSession>;
+        function get(id: string, params: {
+            collectionId: string;
+        }): Promise<AiSession>;
         /** Append Responses items (input/output/tool) to a session — the manual-persistence path. */
-        function append(collectionId: string, id: string, items: ResponseInputItem[], opts?: {
+        function append(id: string, params: {
+            collectionId: string;
+            items: ResponseInputItem[];
+        } & {
             usage?: Record<string, any>;
         }): Promise<AiSession>;
         /** Archive (soft-delete) a session. */
-        function remove(collectionId: string, id: string): Promise<Deleted>;
+        function remove(id: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
     }
     /**
      * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
@@ -126,7 +162,10 @@ declare namespace aiInternal {
         /**
          * Reset rate limit for a user
          */
-        function reset(collectionId: string, userId: string): Promise<{
+        function reset(params: {
+            collectionId: string;
+            userId: string;
+        }): Promise<{
             success: boolean;
             userId: string;
         }>;
@@ -135,17 +174,23 @@ declare namespace aiInternal {
         /**
          * Generate a NotebookLM-style conversational podcast from product documents
          */
-        function generate(collectionId: string, request: GeneratePodcastRequest): Promise<GeneratePodcastResponse>;
+        function generate(params: {
+            collectionId: string;
+        } & GeneratePodcastRequest): Promise<GeneratePodcastResponse>;
         /**
          * Get podcast generation status
          */
-        function getStatus(collectionId: string, podcastId: string): Promise<PodcastStatus>;
+        function getStatus(podcastId: string, params: {
+            collectionId: string;
+        }): Promise<PodcastStatus>;
     }
     namespace tts {
         /**
          * Generate text-to-speech audio
          */
-        function generate(collectionId: string, request: TTSRequest): Promise<Blob>;
+        function generate(params: {
+            collectionId: string;
+        } & TTSRequest): Promise<Blob>;
     }
     namespace publicClient {
         /**
@@ -155,15 +200,21 @@ declare namespace aiInternal {
          * signed-in consumer ('owner', send the authKit bearer) or anonymous ('public').
          * POST /public/collection/:collectionId/ai/agent/run
          */
-        function agentRun(collectionId: string, body: PublicAgentRunRequest): Promise<AgentRunResult>;
+        function agentRun(params: {
+            collectionId: string;
+        } & PublicAgentRunRequest): Promise<AgentRunResult>;
         /**
          * Get session history
          */
-        function getSession(collectionId: string, sessionId: string): Promise<Session>;
+        function getSession(sessionId: string, params: {
+            collectionId: string;
+        }): Promise<Session>;
         /**
          * Clear session history
          */
-        function clearSession(collectionId: string, sessionId: string): Promise<Deleted>;
+        function clearSession(sessionId: string, params: {
+            collectionId: string;
+        }): Promise<Deleted>;
         /**
          * Persisted consumer AI sessions (durable — the replacement for getSession/clearSession above).
          * `scope: 'owner'` keys the history to the signed-in consumer (send the authKit bearer, and
@@ -172,26 +223,40 @@ declare namespace aiInternal {
          */
         namespace sessions {
             /** Start an assistant session for a visitor (public). */
-            function create(collectionId: string, body?: AiSessionCreate & {
+            function create(params: {
+                collectionId: string;
+            } & (AiSessionCreate & {
                 scope?: 'owner' | 'public';
-            }): Promise<AiSession>;
+            })): Promise<AiSession>;
             /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
-            function list(collectionId: string, params?: {
+            function list(named: {
+                collectionId: string;
+            } & ({
                 appId?: string;
-            } & ListOptions): Promise<ListResult<AiSession>>;
+            } & ListOptions)): Promise<ListResult<AiSession>>;
             /** One of the visitor's own assistant sessions (public). */
-            function get(collectionId: string, id: string): Promise<AiSession>;
+            function get(id: string, params: {
+                collectionId: string;
+            }): Promise<AiSession>;
             /** Add items to a visitor's assistant session (public). */
-            function append(collectionId: string, id: string, items: ResponseInputItem[], opts?: {
+            function append(id: string, params: {
+                collectionId: string;
+                items: ResponseInputItem[];
+            } & {
                 usage?: Record<string, any>;
             }): Promise<AiSession>;
             /** Archive (soft-delete) a session. */
-            function remove(collectionId: string, id: string): Promise<Deleted>;
+            function remove(id: string, params: {
+                collectionId: string;
+            }): Promise<Deleted>;
         }
         /**
          * Check rate limit status
          */
-        function getRateLimit(collectionId: string, userId: string): Promise<RateLimitStatus>;
+        function getRateLimit(params: {
+            collectionId: string;
+            userId: string;
+        }): Promise<RateLimitStatus>;
     }
     namespace voice {
         /**
@@ -213,19 +278,27 @@ declare namespace aiInternal {
     /**
      * Generate an image via AI (admin)
      */
-    function generateImage(collectionId: string, params: AIGenerateImageRequest): Promise<AIGenerateImageResponse>;
+    function generateImage(named: {
+        collectionId: string;
+    } & AIGenerateImageRequest): Promise<AIGenerateImageResponse>;
     /**
      * Search stock photos or similar via AI (admin)
      */
-    function searchPhotos(collectionId: string, params: AISearchPhotosRequest): Promise<AISearchPhotosResponse>;
+    function searchPhotos(named: {
+        collectionId: string;
+    } & AISearchPhotosRequest): Promise<AISearchPhotosResponse>;
     /**
      * Upload a file for AI usage (admin). Pass FormData for binary uploads.
      */
-    function uploadFile(collectionId: string, params: any): Promise<AIUploadedFile>;
+    function uploadFile(named: {
+        collectionId: string;
+    } & Record<string, any>): Promise<AIUploadedFile>;
     /**
      * Create or warm a cache for AI (admin)
      */
-    function createCache(collectionId: string, params: any): Promise<AICacheRef>;
+    function createCache(named: {
+        collectionId: string;
+    } & Record<string, any>): Promise<AICacheRef>;
     /**
      * Declare a client tool + its browser-side handler. The `declaration` (name/description/input) is
      * sent to the model; the `handler` runs in the page when the model calls it — so it can touch the
@@ -242,7 +315,9 @@ declare namespace aiInternal {
      * until a final answer. Built-ins + app functions ride along via `toolbelt`. Only declared tools run
      * (a call for an unknown tool throws), and each runs with the user's own auth.
      */
-    function runWithClientTools(collectionId: string, opts: RunWithClientToolsOptions): Promise<AgentRunResult>;
+    function runWithClientTools(params: {
+        collectionId: string;
+    } & RunWithClientToolsOptions): Promise<AgentRunResult>;
 }
 declare const sessionsPublic: {
     create: typeof publicClient.sessions.create;
@@ -338,7 +413,7 @@ export declare const ai: {
         };
     };
     /** Turn content into a spoken, two-voice podcast, and follow the job. */
-    podcast: {
+    podcasts: {
         /** The calls that need an admin sign-in. */
         admin: {
             generate: typeof aiInternal.podcast.generate;

@@ -875,6 +875,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/ai/generateImage:
     post:
       tags:
@@ -955,24 +962,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: provider
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - gemini
-              - openai
-        - name: capability
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - text
-              - vision
-              - audio
-              - code
       responses:
         200:
           description: Success
@@ -1270,8 +1259,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/ResponseInputItem"
   /admin/collection/{collectionId}/ai/tools/{name}/run:
     post:
       tags:
@@ -1372,6 +1360,13 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
   /admin/collection/{collectionId}/ai/usage:
     get:
       tags:
@@ -7253,38 +7248,6 @@ paths:
             schema:
               type: object
               additionalProperties: true
-  /admin/collection/{collectionId}/products/{productId}/refresh:
-    get:
-      tags:
-        - admin
-      summary: "Run the server's refresh of a product (admin only)."
-      operationId: admin_refresh
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminProduct"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
   /admin/collection/{collectionId}/proof/findByUser/{userId}:
     get:
       tags:
@@ -11077,8 +11040,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              $ref: "#/components/schemas/ResponseInputItem"
   /public/collection/{collectionId}/app/config:
     get:
       tags:
@@ -13070,48 +13032,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/collection/{collectionId}/product/{productId}/proof/{proofId}/claim:
-    put:
-      tags:
-        - proofs
-      summary: Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
-      operationId: proofs_claim
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: proofId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Proof"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ProofClaimRequest"
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/grant/redeem:
     post:
       tags:
@@ -13196,49 +13116,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /public/collection/{collectionId}/product/{productId}/proof/{proofId}/values:
-    put:
-      tags:
-        - proofs
-      summary: proofs.updateValues
-      operationId: proofs_updateValues
-      security: []
-      parameters:
-        - name: collectionId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: productId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: proofId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Proof"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
   /public/collection/{collectionId}/products/{productId}/createClaim:
     post:
       tags:
@@ -14115,7 +13992,7 @@ paths:
     post:
       tags:
         - admin
-      summary: Upsert a record by ref — creates if no record with that ref exists, otherwise updates.
+      summary: "Upsert a record: updates the one already there, otherwise creates it."
       operationId: admin_upsert
       security: []
       responses:
@@ -20819,8 +20696,14 @@ components:
           additionalProperties: true
         facetRule:
           $ref: "#/components/schemas/FacetRule"
-      required:
-        - ref
+        singletonPer:
+          type: string
+          enum:
+            - collection
+            - product
+            - variant
+            - batch
+            - proof
     UpsertRecordResponse:
       type: object
       properties:
@@ -21103,15 +20986,7 @@ components:
         tiers:
           type: array
           items:
-            type: string
-            enum:
-              - proof
-              - batch
-              - variant
-              - product
-              - rule
-              - facet
-              - collection
+            $ref: "#/components/schemas/MatchedAt"
         limit:
           type: number
         cursor:
@@ -21295,9 +21170,7 @@ components:
         - batch
         - variant
         - product
-        - facet
         - collection
-        - universal
     AppOption:
       type: object
       properties:
@@ -21706,6 +21579,8 @@ components:
           type: number
         maxUsesPerToken:
           type: number
+        private:
+          type: boolean
       required:
         - enabled
     RequestUploadTokenOptions:
@@ -21743,6 +21618,9 @@ components:
           type: string
         proofId:
           type: string
+        private:
+          type: object
+          additionalProperties: true
       required:
         - requireLevel
         - allowedMimeTypes
@@ -35789,6 +35667,8 @@ components:
           type: boolean
         virtual:
           type: boolean
+        transient:
+          type: boolean
         data:
           type: object
           additionalProperties:
@@ -35797,12 +35677,8 @@ components:
           $ref: "#/components/schemas/ProofValues"
       required:
         - collectionId
-        - createdAt
         - id
         - productId
-        - tokenId
-        - userId
-        - values
     AdminProof:
       type: object
       properties:
@@ -35839,8 +35715,6 @@ components:
         values:
           $ref: "#/components/schemas/ProofValues"
         claimable:
-          type: boolean
-        virtual:
           type: boolean
         core:
           $ref: "#/components/schemas/ProofWrite"

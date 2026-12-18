@@ -68,6 +68,14 @@ export declare namespace proofs {
     /**
      * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
+     *
+     * What the claimer fills in goes under `data`; a field beside it is not stored. A `proofs.get` of the
+     * same proof afterwards asks the server again, so it shows the new owner.
+     *
+     * @example
+     * ```typescript
+     * await proofs.claim(proofId, { collectionId, productId, data: { purchaseDate: '2026-02-17' } })
+     * ```
      */
     function claim(proofId: string, params: {
         collectionId: string;
@@ -81,9 +89,11 @@ export declare namespace proofs {
      *
      * @example
      * ```typescript
-     * const proof = await proofs.claimProduct(
-     *   { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' }
-     * );
+     * const proof = await proofs.claimProduct({
+     *   collectionId: 'beauty-brand',
+     *   productId: 'moisturizer-pro',
+     *   data: { purchaseDate: '2026-02-17', store: 'Target' }, // what the claimer filled in: under `data`
+     * });
      * console.log('Auto-generated ID:', proof.id);
      * ```
      */

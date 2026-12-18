@@ -403,9 +403,14 @@ export var appConfiguration;
      */
     let admin;
     (function (admin) {
-        /** The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. */
+        /**
+         * The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes.
+         * Where nothing has been saved yet the answer is `{}`, as it is for the public read.
+         */
         async function getConfig(opts) {
-            return request(buildAppPath(opts, "config", true));
+            var _a;
+            // The admin route answers nothing saved with no body at all (a 204), at every scope.
+            return (_a = (await request(buildAppPath(opts, "config", true)))) !== null && _a !== void 0 ? _a : {};
         }
         admin.getConfig = getConfig;
         /** One widget instance from the business's view of the config. Takes what the public call takes. */
@@ -537,8 +542,7 @@ export var appConfiguration;
      * This solves N+1 query problems by fetching manifests, JavaScript bundles,
      * and CSS files in parallel on the server.
      *
-     * @param collectionId - The collection ID
-     * @param options - Optional settings (force: bypass cache)
+     * @param params - `collectionId`, and `force: true` to bypass the server's cache
      * @returns `{ items, nextCursor }`: one entry per app with a widget, in `items`, with its manifest
      *   and bundle files. It always comes back whole: there is no `limit` or `cursor`, and `nextCursor`
      *   is always `null`.
@@ -547,7 +551,7 @@ export var appConfiguration;
      * @example
      * ```typescript
      * // Fetch all widget data for a collection
-     * const { items: apps } = await Api.AppConfiguration.listWidgets(collectionId);
+     * const { items: apps } = await appConfiguration.listWidgets({ collectionId });
      * // apps: [{ appId, manifest, widget, container, admin }, ...]
      * //   widget / container: { js: { umd?, esm? }, css?, source?, styles? }
      * //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise.
@@ -560,7 +564,7 @@ export var appConfiguration;
      * //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md)
      *
      * // Force refresh all widgets
-     * const { items: fresh } = await Api.AppConfiguration.listWidgets(collectionId, { force: true });
+     * const { items: fresh } = await appConfiguration.listWidgets({ collectionId, force: true });
      * ```
      */
     async function listWidgets(params) {
@@ -614,14 +618,16 @@ export var appConfiguration;
      * call — installed modules (`apps`), resolved entitlements (`system.features`,
      * `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config`
      * (`collections.getAppsConfig()`), which now carries both; there's no need to
-     * separately call `appConfiguration.getConfig({ appId: 'appConfig' })` for
+     * separately read the `appConfig` settings group
+     * (`collections.getSettings(collectionId, { settingGroup: 'appConfig' })`) for
      * public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated
      * calls across a page/session are cheap; pass `force` to bypass the cache
      * after a mutation (e.g. after `entitlements-reconcile`).
      *
-     * For admin-only data (`systemPrivate`), use
-     * `appConfiguration.admin.getConfig({ collectionId, appId: 'appConfig' })`
-     * directly — this endpoint is public-only and never returns it.
+     * For admin-only data (`systemPrivate`), read the settings group as the business:
+     * `collections.admin.getSettings(collectionId, { settingGroup: 'appConfig' })`.
+     * It is a settings group, not an app's config, so `appConfiguration.admin.getConfig`
+     * does not hold it; and this endpoint is public-only and never returns it.
      *
      * See docs/appConfig.md for the full contract.
      *

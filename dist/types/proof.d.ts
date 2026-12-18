@@ -19,12 +19,16 @@ export interface ProofValues {
 }
 /**
  * Represents a Proof object.
+ *
+ * A tag or serial code that nobody has claimed yet reads as a proof too (`virtual`, `transient` and
+ * `claimable` all true): it has an `id`, `collectionId` and `productId`, and no owner, values, token or
+ * creation time until it is claimed. So those four are optional.
  */
 export interface Proof {
     /** Unique identifier for the collection */
     collectionId: string;
-    /** Creation timestamp */
-    createdAt: string;
+    /** Creation timestamp. Absent on a tag or serial code not claimed yet. */
+    createdAt?: string;
     /** Unique identifier for the proof */
     id: string;
     /**
@@ -34,14 +38,10 @@ export interface Proof {
     uid?: string | null;
     /** Unique identifier for the product */
     productId: string;
-    /** Unique identifier for the token */
-    tokenId: string;
-    /**
-     * The owner's user id. Typed as always there, but a tag or serial code nobody has claimed yet answers
-     * without it (and without `values`, `createdAt` and `tokenId`): check `claimable`, not `userId`, to see
-     * whether a proof is claimed.
-     */
-    userId: string;
+    /** Unique identifier for the token. Absent on a tag or serial code not claimed yet. */
+    tokenId?: string;
+    /** The owner's login id. Absent while nobody owns it (a tag or serial code not claimed yet). */
+    userId?: string;
     /** Batch (single production run of this product) this item belongs to, if any. */
     batchId?: string | null;
     /** Variant (product definition) this item belongs to, if any. */
@@ -52,10 +52,12 @@ export interface Proof {
     claimable?: boolean;
     /** Is this proof virtual */
     virtual?: boolean;
+    /** True on a tag or serial code read before anyone has claimed it: nothing is stored for it yet. */
+    transient?: boolean;
     /** Public, business-writable spec data — readable by everyone. */
     data?: Record<string, JsonValue>;
-    /** Owner + business-writable consumer data. See ProofValues. */
-    values: ProofValues;
+    /** Owner + business-writable consumer data. See ProofValues. Absent on a tag or serial code not claimed yet. */
+    values?: ProofValues;
 }
 /** An item as the business sees it (`proofs.admin.*`): the public item, plus its business-only data. */
 export interface AdminProof extends Proof {
@@ -101,14 +103,13 @@ export interface ProofWrite {
 export interface ProofCreateRequest {
     /**
      * The proof to create, by zone (mirrors the proof document). This is the clear,
-     * recommended shape — `create(collectionId, productId, { proof: {...} })`.
+     * recommended shape — `proofs.create({ collectionId, productId, proof: {...} })`.
      */
     proof?: ProofWrite;
     /** Owner + business-writable consumer data (→ `proof.values`). Same as `proof.values`. */
     values?: ProofValues;
     /** Canonical root `claimable` flag (also accepted as `proof.claimable`). */
     claimable?: boolean;
-    virtual?: boolean;
     /** @deprecated Legacy alias for `proof`. Use `proof`. */
     core?: ProofWrite;
     /**
@@ -163,18 +164,22 @@ export interface ProofValuesUpdateRequest {
     personal?: Record<string, JsonValue>;
 }
 /**
- * Claim/mint payload. Remains open (server-side rules vary), but two keys are
- * recognised across the claim endpoints:
+ * Claim payload. The claim endpoints read two keys and nothing else:
  * - `data`  — claim values written to the proof
  * - `comms` — comms to send once the proof is committed to the ledger. Role:
  *   `claimer` (the claiming user). See {@link CommsTrigger}.
+ *
+ * A field passed beside them is not stored, so the type does not take one: put it in `data`.
  */
 export interface ProofClaimRequest {
-    /** Claim values written to the proof. */
+    /**
+     * Claim values written to the proof's `values`, when the claim is what creates the proof (a tag, a
+     * serial code, or `proofs.claimProduct`). Claiming a proof that is stored already (one the business
+     * made `claimable`) only changes its owner: `data` is not written then.
+     */
     data?: Record<string, any>;
     /** Comms to send on claim; role `claimer`. Fired only after the ledger write. */
     comms?: CommsTriggerMap;
-    [key: string]: any;
 }
 /**
  * `'public'` (default, omitted) reads/writes `proof.values[key]`.

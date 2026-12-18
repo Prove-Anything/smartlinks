@@ -196,10 +196,15 @@ export declare namespace products {
             productId: string;
             data: Record<string, JsonValue>;
         }): Promise<unknown>;
-        /** Run the server's refresh of a product (admin only). */
+        /**
+         * Does nothing now (admin only). It used to re-read who owns the product's items from a blockchain, and that
+         * look-up is switched off, so the route only answers `{ success: true }`. It never returned the product.
+         */
         function refresh(productId: string, params: {
             collectionId: string;
-        }): Promise<AdminProduct>;
+        }): Promise<{
+            success: true;
+        }>;
         /** Serial codes for a product: `count` of them, starting at `startIndex` (admin only). */
         function listSerials(params: {
             collectionId: string;

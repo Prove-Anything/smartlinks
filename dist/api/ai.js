@@ -1,5 +1,17 @@
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 // src/api/ai.ts
 // AI endpoints: public and admin helpers
+import { checkArgs } from "../args.js";
 import { post, request, del, requestStream } from "../http.js";
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
 import { listQuery } from "../list.js";
@@ -26,12 +38,13 @@ var aiInternal;
         (function (responses) {
             /**
              * Create a Responses API request (streaming or non-streaming)
-             * @param collectionId - Collection identifier
-             * @param request - Responses API request
+             * @param params - `collectionId` and the Responses API request, in one object
              * @returns Responses API result or async iterable for streaming events
              */
-            async function create(collectionId, request) {
+            async function create(params) {
                 var _a;
+                checkArgs("ai.chat.responses.admin.create({ collectionId, … })", arguments, false);
+                const { collectionId } = params, request = __rest(params, ["collectionId"]);
                 const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/v1/responses`;
                 if (((_a = request.multi_agent) === null || _a === void 0 ? void 0 : _a.enabled) && request.stream) {
                     throw new Error('Streaming is not supported when multi_agent.enabled is true');
@@ -47,11 +60,12 @@ var aiInternal;
         (function (completions) {
             /**
              * Create a chat completion (streaming or non-streaming)
-             * @param collectionId - Collection identifier
-             * @param request - Chat completion request
+             * @param params - `collectionId` and the chat completion request, in one object
              * @returns Chat completion response or async iterable for streaming
              */
-            async function create(collectionId, request) {
+            async function create(params) {
+                checkArgs("ai.chat.completions.admin.create({ collectionId, … })", arguments, false);
+                const { collectionId } = params, request = __rest(params, ["collectionId"]);
                 const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/v1/chat/completions`;
                 if (request.stream) {
                     return requestStream(path, { method: 'POST', body: request });
@@ -71,7 +85,9 @@ var aiInternal;
          * model, executes tool calls, and returns the final text + the tool trace.
          * POST /admin/collection/:collectionId/ai/agent/run
          */
-        async function run(collectionId, body) {
+        async function run(params) {
+            checkArgs("ai.agent.admin.run({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/agent/run`;
             return post(path, body);
         }
@@ -84,10 +100,12 @@ var aiInternal;
          *
          * @example
          * ```typescript
-         * const { items: tools } = await ai.agent.admin.listTools('coll_123', { allowCapabilities: 'read' })
+         * const { items: tools } = await ai.agent.admin.listTools({ collectionId: 'coll_123', allowCapabilities: 'read' })
          * ```
          */
-        async function listTools(collectionId, query = {}) {
+        async function listTools(params) {
+            checkArgs("ai.agent.admin.listTools({ collectionId, … })", arguments, false);
+            const { collectionId } = params, query = __rest(params, ["collectionId"]);
             const search = new URLSearchParams();
             for (const [k, v] of Object.entries(query)) {
                 if (v)
@@ -104,7 +122,9 @@ var aiInternal;
     // ============================================================================
     let tools;
     (function (tools) {
-        async function run(collectionId, name, args = {}) {
+        async function run(name, params) {
+            checkArgs("ai.tools.admin.run(name, { collectionId, args })", arguments, true);
+            const { collectionId, args = {} } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tools/${encodeURIComponent(name)}/run`;
             return post(path, args);
         }
@@ -122,10 +142,12 @@ var aiInternal;
          *
          * @example
          * ```typescript
-         * const { items: skills } = await ai.skills.admin.list('coll_123')
+         * const { items: skills } = await ai.skills.admin.list({ collectionId: 'coll_123' })
          * ```
          */
-        async function list(collectionId) {
+        async function list(params) {
+            checkArgs("ai.skills.admin.list({ collectionId })", arguments, false);
+            const { collectionId } = params;
             return request(`/admin/collection/${encodeURIComponent(collectionId)}/ai/skills`);
         }
         skills.list = list;
@@ -133,13 +155,17 @@ var aiInternal;
          * Invoke a skill by name with structured input — the app-facing verb; no
          * prompt-shaping. POST /admin/collection/:collectionId/ai/skills/:name/run
          */
-        async function run(collectionId, name, input = {}) {
+        async function run(name, params) {
+            checkArgs("ai.skills.admin.run(name, { collectionId, input })", arguments, true);
+            const { collectionId, input = {} } = params;
             return post(`/admin/collection/${encodeURIComponent(collectionId)}/ai/skills/${encodeURIComponent(name)}/run`, input);
         }
         skills.run = run;
     })(skills = aiInternal.skills || (aiInternal.skills = {}));
     /** The full self-describing catalog (tools + skills). GET /ai/catalog */
-    async function catalog(collectionId) {
+    async function catalog(params) {
+        checkArgs("ai.admin.catalog({ collectionId })", arguments, false);
+        const { collectionId } = params;
         return request(`/admin/collection/${encodeURIComponent(collectionId)}/ai/catalog`);
     }
     aiInternal.catalog = catalog;
@@ -151,7 +177,9 @@ var aiInternal;
         /**
          * List available AI models
          */
-        async function list(collectionId, params) {
+        async function list(named) {
+            checkArgs("ai.models.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/models${encodeQueryParams({
                 provider: params === null || params === void 0 ? void 0 : params.provider,
                 capability: params === null || params === void 0 ? void 0 : params.capability,
@@ -162,7 +190,9 @@ var aiInternal;
         /**
          * Get specific model information
          */
-        async function get(collectionId, modelId) {
+        async function get(modelId, params) {
+            checkArgs("ai.models.admin.get(modelId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/models/${encodeURIComponent(modelId)}`;
             return request(path);
         }
@@ -176,7 +206,9 @@ var aiInternal;
         /**
          * Get session statistics
          */
-        async function stats(collectionId) {
+        async function stats(params) {
+            checkArgs("ai.sessions.admin.stats({ collectionId })", arguments, false);
+            const { collectionId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/stats`;
             return request(path);
         }
@@ -187,31 +219,41 @@ var aiInternal;
          * its `id` as `session_id` to `ai.chat.responses.admin.create` and the server threads prior
          * turns into the input and persists the new turn automatically (works with `server_tools`).
          */
-        async function create(collectionId, body = {}) {
+        async function create(params) {
+            checkArgs("ai.sessions.admin.create({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions`;
             return post(path, body);
         }
         sessions.create = create;
         /** List sessions, most-recently-active first (optionally filtered by app): 50 a page, at most 200. */
-        async function list(collectionId, params = {}) {
+        async function list(named) {
+            checkArgs("ai.sessions.admin.list({ collectionId, … })", arguments, false);
+            const { collectionId } = named, params = __rest(named, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`;
             return request(path);
         }
         sessions.list = list;
         /** Get one session, including its full transcript. */
-        async function get(collectionId, id) {
+        async function get(id, params) {
+            checkArgs("ai.sessions.admin.get(id, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
             return request(path);
         }
         sessions.get = get;
         /** Append Responses items (input/output/tool) to a session — the manual-persistence path. */
-        async function append(collectionId, id, items, opts) {
+        async function append(id, params) {
+            checkArgs("ai.sessions.admin.append(id, { collectionId, items, … })", arguments, true);
+            const { collectionId, items } = params, opts = __rest(params, ["collectionId", "items"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}/append`;
             return post(path, { items, usage: opts === null || opts === void 0 ? void 0 : opts.usage });
         }
         sessions.append = append;
         /** Archive (soft-delete) a session. */
-        async function remove(collectionId, id) {
+        async function remove(id, params) {
+            checkArgs("ai.sessions.admin.remove(id, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
             return del(path);
         }
@@ -239,7 +281,9 @@ var aiInternal;
         /**
          * Reset rate limit for a user
          */
-        async function reset(collectionId, userId) {
+        async function reset(params) {
+            checkArgs("ai.rateLimit.admin.reset({ collectionId, userId })", arguments, false);
+            const { collectionId, userId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/rate-limit/${encodeURIComponent(userId)}/reset`;
             return post(path, {});
         }
@@ -253,7 +297,9 @@ var aiInternal;
         /**
          * Generate a NotebookLM-style conversational podcast from product documents
          */
-        async function generate(collectionId, request) {
+        async function generate(params) {
+            checkArgs("ai.podcasts.admin.generate({ collectionId, … })", arguments, false);
+            const { collectionId } = params, request = __rest(params, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generatePodcast`;
             return post(path, request);
         }
@@ -261,7 +307,9 @@ var aiInternal;
         /**
          * Get podcast generation status
          */
-        async function getStatus(collectionId, podcastId) {
+        async function getStatus(podcastId, params) {
+            checkArgs("ai.podcasts.admin.getStatus(podcastId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/podcast/${encodeURIComponent(podcastId)}`;
             return request(path);
         }
@@ -275,7 +323,9 @@ var aiInternal;
         /**
          * Generate text-to-speech audio
          */
-        async function generate(collectionId, request) {
+        async function generate(params) {
+            checkArgs("ai.tts.admin.generate({ collectionId, … })", arguments, false);
+            const { collectionId } = params, request = __rest(params, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/tts`;
             // Note: This would need special handling for binary response
             return post(path, request);
@@ -294,7 +344,9 @@ var aiInternal;
          * signed-in consumer ('owner', send the authKit bearer) or anonymous ('public').
          * POST /public/collection/:collectionId/ai/agent/run
          */
-        async function agentRun(collectionId, body) {
+        async function agentRun(params) {
+            checkArgs("ai.agent.run({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
             const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/agent/run`;
             return post(path, body);
         }
@@ -302,7 +354,9 @@ var aiInternal;
         /**
          * Get session history
          */
-        async function getSession(collectionId, sessionId) {
+        async function getSession(sessionId, params) {
+            checkArgs("ai.getSession(sessionId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/session/${encodeURIComponent(sessionId)}`;
             return request(path);
         }
@@ -310,7 +364,9 @@ var aiInternal;
         /**
          * Clear session history
          */
-        async function clearSession(collectionId, sessionId) {
+        async function clearSession(sessionId, params) {
+            checkArgs("ai.clearSession(sessionId, { collectionId })", arguments, true);
+            const { collectionId } = params;
             const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/session/${encodeURIComponent(sessionId)}`;
             return del(path);
         }
@@ -324,31 +380,41 @@ var aiInternal;
         let sessions;
         (function (sessions) {
             /** Start an assistant session for a visitor (public). */
-            async function create(collectionId, body = {}) {
+            async function create(params) {
+                checkArgs("ai.sessions.create({ collectionId, … })", arguments, false);
+                const { collectionId } = params, body = __rest(params, ["collectionId"]);
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions`;
                 return post(path, body);
             }
             sessions.create = create;
             /** List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer. */
-            async function list(collectionId, params = {}) {
+            async function list(named) {
+                checkArgs("ai.sessions.list({ collectionId, … })", arguments, false);
+                const { collectionId } = named, params = __rest(named, ["collectionId"]);
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions${listQuery({ appId: params.appId, limit: params.limit, cursor: params.cursor })}`;
                 return request(path);
             }
             sessions.list = list;
             /** One of the visitor's own assistant sessions (public). */
-            async function get(collectionId, id) {
+            async function get(id, params) {
+                checkArgs("ai.sessions.get(id, { collectionId })", arguments, true);
+                const { collectionId } = params;
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
                 return request(path);
             }
             sessions.get = get;
             /** Add items to a visitor's assistant session (public). */
-            async function append(collectionId, id, items, opts) {
+            async function append(id, params) {
+                checkArgs("ai.sessions.append(id, { collectionId, items, … })", arguments, true);
+                const { collectionId, items } = params, opts = __rest(params, ["collectionId", "items"]);
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}/append`;
                 return post(path, { items, usage: opts === null || opts === void 0 ? void 0 : opts.usage });
             }
             sessions.append = append;
             /** Archive (soft-delete) a session. */
-            async function remove(collectionId, id) {
+            async function remove(id, params) {
+                checkArgs("ai.sessions.remove(id, { collectionId })", arguments, true);
+                const { collectionId } = params;
                 const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/sessions/${encodeURIComponent(id)}`;
                 return del(path);
             }
@@ -357,7 +423,9 @@ var aiInternal;
         /**
          * Check rate limit status
          */
-        async function getRateLimit(collectionId, userId) {
+        async function getRateLimit(params) {
+            checkArgs("ai.rateLimit.get({ collectionId, userId })", arguments, false);
+            const { collectionId, userId } = params;
             const path = `/public/collection/${encodeURIComponent(collectionId)}/ai/rate-limit/${encodeURIComponent(userId)}`;
             return request(path);
         }
@@ -433,7 +501,9 @@ var aiInternal;
     /**
      * Generate an image via AI (admin)
      */
-    async function generateImage(collectionId, params) {
+    async function generateImage(named) {
+        checkArgs("ai.admin.generateImage({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/generateImage`;
         return post(path, params);
     }
@@ -441,7 +511,9 @@ var aiInternal;
     /**
      * Search stock photos or similar via AI (admin)
      */
-    async function searchPhotos(collectionId, params) {
+    async function searchPhotos(named) {
+        checkArgs("ai.admin.searchPhotos({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/searchPhotos`;
         // The API wraps the photos in an envelope — the array is on `.results`.
         return post(path, params);
@@ -450,7 +522,9 @@ var aiInternal;
     /**
      * Upload a file for AI usage (admin). Pass FormData for binary uploads.
      */
-    async function uploadFile(collectionId, params) {
+    async function uploadFile(named) {
+        checkArgs("ai.admin.uploadFile({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/uploadFile`;
         return post(path, params);
     }
@@ -458,7 +532,9 @@ var aiInternal;
     /**
      * Create or warm a cache for AI (admin)
      */
-    async function createCache(collectionId, params) {
+    async function createCache(named) {
+        checkArgs("ai.admin.createCache({ collectionId, … })", arguments, false);
+        const { collectionId } = named, params = __rest(named, ["collectionId"]);
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/createCache`;
         return post(path, params);
     }
@@ -483,7 +559,9 @@ var aiInternal;
      * until a final answer. Built-ins + app functions ride along via `toolbelt`. Only declared tools run
      * (a call for an unknown tool throws), and each runs with the user's own auth.
      */
-    async function runWithClientTools(collectionId, opts) {
+    async function runWithClientTools(params) {
+        checkArgs("ai.runWithClientTools({ collectionId, … })", arguments, false);
+        const { collectionId } = params, opts = __rest(params, ["collectionId"]);
         const { tools, surface = 'admin', maxRounds = 8 } = opts;
         const byName = new Map(tools.map((t) => [t.declaration.name, t]));
         const clientTools = tools.map((t) => t.declaration);
@@ -492,8 +570,8 @@ var aiInternal;
         for (let round = 0; round < maxRounds; round++) {
             const body = { input, instructions: opts.instructions, model: opts.model, maxSteps: opts.maxSteps, toolbelt };
             const res = surface === 'public'
-                ? await publicClient.agentRun(collectionId, body)
-                : await agent.run(collectionId, body);
+                ? await publicClient.agentRun(Object.assign({ collectionId }, body))
+                : await agent.run(Object.assign({ collectionId }, body));
             if (!res || res.status !== 'requires_action')
                 return res;
             const outputs = [];
@@ -597,7 +675,7 @@ export const ai = {
         },
     },
     /** Turn content into a spoken, two-voice podcast, and follow the job. */
-    podcast: {
+    podcasts: {
         /** The calls that need an admin sign-in. */
         admin: {
             generate: aiInternal.podcast.generate,

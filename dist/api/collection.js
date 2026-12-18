@@ -88,8 +88,9 @@ export var collections;
      * @param settingGroup – The settings group name
      * @param admin – If true, use the admin endpoint and include the admin-only settings block
      * @returns Promise resolving to the settings object, with the group's name as `id`. Say what the group
-     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist rejects
-     *   (the server answers nothing for it), so catch that where the group may be missing.
+     *   holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist answers
+     *   `null` (the server answers nothing for it, and so does it for a group only the business may read),
+     *   so allow for that where the group may be missing: `(await collections.getSettings(…)) ?? defaults`.
      */
     async function getSettings(collectionId, params) {
         checkArgs("collections.getSettings(collectionId, { settingGroup })", arguments, true);
@@ -98,9 +99,11 @@ export var collections;
     }
     collections.getSettings = getSettings;
     async function _getSettings(admin, collectionId, settingGroup) {
+        var _a;
         const base = admin ? '/admin/collection' : '/public/collection';
         const path = `${base}/${encodeURIComponent(collectionId)}/settings/${encodeURIComponent(settingGroup)}`;
-        return request(path);
+        // A group that does not exist is answered with no body (a 204): nothing, not an error.
+        return (_a = (await request(path))) !== null && _a !== void 0 ? _a : null;
     }
     /**
      * Retrieve all configured app module definitions for a collection (public endpoint),
@@ -151,7 +154,7 @@ export var collections;
             return _get(true, collectionId);
         }
         admin.get = get;
-        /** {@link collections.getSettings} through the admin route. */
+        /** {@link collections.getSettings} through the admin route. `null` where the group does not exist. */
         async function getSettings(collectionId, params) {
             checkArgs("collections.admin.getSettings(collectionId, { settingGroup })", arguments, true);
             const { settingGroup } = params;

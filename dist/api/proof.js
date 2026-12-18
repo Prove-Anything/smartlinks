@@ -11,7 +11,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 // src/api/proof.ts
 import { checkArgs } from "../args.js";
-import { request, post, put, del } from "../http.js";
+import { request, post, put, del, invalidateCache } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
 /**
@@ -86,19 +86,39 @@ export var proofs;
     async function updateValues(proofId, params) {
         checkArgs("proofs.updateValues(proofId, { collectionId, productId, values })", arguments, true);
         const { collectionId, productId, values } = params;
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/values`;
-        return put(path, values);
+        const proofPath = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`;
+        const updated = await put(`${proofPath}/values`, values);
+        forgetProofRead(proofPath);
+        return updated;
     }
     proofs.updateValues = updateValues;
     /**
+     * A write to an address under the proof's own (`…/proof/:id/claim`, `…/values`) changes the proof, but
+     * the kept answer of `proofs.get` sits at the proof's address, which such a write does not clear by
+     * itself. Drop it, so the next read asks again.
+     */
+    function forgetProofRead(proofPath) {
+        invalidateCache(proofPath, { exact: true });
+    }
+    /**
      * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
      * PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim
+     *
+     * What the claimer fills in goes under `data`; a field beside it is not stored. A `proofs.get` of the
+     * same proof afterwards asks the server again, so it shows the new owner.
+     *
+     * @example
+     * ```typescript
+     * await proofs.claim(proofId, { collectionId, productId, data: { purchaseDate: '2026-02-17' } })
+     * ```
      */
     async function claim(proofId, params) {
         checkArgs("proofs.claim(proofId, { collectionId, productId, … })", arguments, true);
-        const { collectionId, productId } = params, values = __rest(params, ["collectionId", "productId"]);
-        const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}/claim`;
-        return put(path, values);
+        const { collectionId, productId } = params, body = __rest(params, ["collectionId", "productId"]);
+        const proofPath = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/${encodeURIComponent(proofId)}`;
+        const claimed = await put(`${proofPath}/claim`, body);
+        forgetProofRead(proofPath);
+        return claimed;
     }
     proofs.claim = claim;
     /**
@@ -109,17 +129,19 @@ export var proofs;
      *
      * @example
      * ```typescript
-     * const proof = await proofs.claimProduct(
-     *   { collectionId: 'beauty-brand', productId: 'moisturizer-pro', purchaseDate: '2026-02-17', store: 'Target' }
-     * );
+     * const proof = await proofs.claimProduct({
+     *   collectionId: 'beauty-brand',
+     *   productId: 'moisturizer-pro',
+     *   data: { purchaseDate: '2026-02-17', store: 'Target' }, // what the claimer filled in: under `data`
+     * });
      * console.log('Auto-generated ID:', proof.id);
      * ```
      */
     async function claimProduct(params) {
         checkArgs("proofs.claimProduct({ collectionId, productId, … })", arguments, false);
-        const { collectionId, productId } = params, values = __rest(params, ["collectionId", "productId"]);
+        const { collectionId, productId } = params, body = __rest(params, ["collectionId", "productId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/product/${encodeURIComponent(productId)}/proof/claim`;
-        return put(path, values || {});
+        return put(path, body);
     }
     proofs.claimProduct = claimProduct;
     // ---------------------------------------------------------------------------
