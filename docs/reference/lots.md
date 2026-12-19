@@ -11,11 +11,13 @@ Lots — collection-scoped production groupings that span one or more products.
 
 - `lots.list`: List lots from a public context (summary rows), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
   `list(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
 - `lots.get`: One lot by id, as a visitor sees it (public).
   `get(lotId: string, params: { collectionId: string }): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.getByNumber`: One lot by its lot number, as a visitor sees it (public).
   `getByNumber(lotNumber: string, params: { collectionId: string }): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.listProducts`: A lot's member products (summaries) from a public context, a page at a time.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -30,15 +32,19 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 
 - `lots.admin.create`: Create a lot (resolves its selector into members).
   `create(params: { collectionId: string } & LotCreateInput): Promise<Lot>`
+  Uses [LotSelector](shared-types.md#lotselector), [LotPayload](shared-types.md#lotpayload), [LotStatus](shared-types.md#lotstatus), [Lot](shared-types.md#lot).
 - `lots.admin.list`: List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
   `list(named: { collectionId: string } & ListLotsParams): Promise<ListResult<Lot>>`
-  Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+  Uses [ListOptions](shared-types.md#listoptions), [LotStatus](shared-types.md#lotstatus), [ListResult](shared-types.md#listresult), [Lot](shared-types.md#lot).
 - `lots.admin.get`: Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one.
   `get(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.admin.getByNumber`: Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
   `getByNumber(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.admin.update`: Update a lot. Re-resolves members if the selector changed (response then carries `diff`).
   `update(lotId: string, params: { collectionId: string } & LotUpdateInput): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.admin.remove`: Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
   `remove(lotId: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
@@ -46,8 +52,10 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   `archive(lotId: string, params: { collectionId: string }): Promise<{ success: boolean }>`
 - `lots.admin.restore`: Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number.
   `restore(lotId: string, params: { collectionId: string }): Promise<Lot>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.admin.resolve`: Re-resolve members from the current selector; returns the lot + a member diff.
   `resolve(params: { collectionId: string; lotId: string }): Promise<ResolveLotResponse>`
+  Uses [Lot](shared-types.md#lot).
 - `lots.admin.listProducts`: A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
   `listProducts(params: { collectionId: string; lotId: string } & ListOptions): Promise<ListResult<LotProductSummary>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
@@ -66,35 +74,6 @@ interface ListLotsParams extends ListOptions {
     productId?: string;
     /** Admin only: include soft-deleted lots (default false). */
     includeDeleted?: boolean;
-}
-```
-
-### Lot
-
-```ts
-interface Lot {
-    id: string;
-    collectionId: string;
-    /** Human / GS1 AI(10) identifier, ≤20 chars, unique per collection (case-insensitive). */
-    lotNumber: string;
-    name?: string | null;
-    description?: string | null;
-    status: LotStatus;
-    selector: LotSelector;
-    /** Omitted on list summaries. */
-    payload?: LotPayload;
-    /** Optional lot-level redirect/destination; wins over the product's destination on a lot hit. */
-    destination?: Record<string, any> | null;
-    productCount: number;
-    /** Materialised member product ids. */
-    productIds?: string[];
-    resolvedAt?: string | null;
-    createdBy?: string | null;
-    updatedBy?: string | null;
-    createdAt: string;
-    updatedAt: string;
-    /** Soft-delete timestamp (recoverable). */
-    deletedAt?: string | null;
 }
 ```
 
@@ -124,19 +103,6 @@ interface LotMemberDiff {
 }
 ```
 
-### LotPayload
-Shared lot data (single source of truth — not copied to batches).
-
-```ts
-interface LotPayload {
-    manufacturedAt?: string | null;
-    expiresAt?: string | null;
-    location?: string | null;
-    custom?: Record<string, any>;
-    [key: string]: any;
-}
-```
-
 ### LotProductSummary
 
 ```ts
@@ -145,30 +111,6 @@ interface LotProductSummary {
     name?: string;
     gtin?: string | null;
 }
-```
-
-### LotSelector
-How a lot's member products are resolved.
-
-```ts
-type LotSelector = {
-    mode: 'facets';
-    rules: Array<{
-        key: string;
-        values: string[];
-    }>;
-} // AND across rules, OR within a rule
- | {
-    mode: 'products';
-    productIds: string[];
-}; // explicit list
-
-```
-
-### LotStatus
-
-```ts
-type LotStatus = 'open' | 'closed' | 'recalled' | 'archived';
 ```
 
 ### LotUpdateInput

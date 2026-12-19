@@ -7,7 +7,7 @@
 
 - `utils.buildPortalPath`: Builds a portal path/URL based on the provided parameters.
   `buildPortalPath(params: PortalPathParams): string`
-  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse), [Proof](shared-types.md#proof).
+  Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse), [Lot](shared-types.md#lot), [Proof](shared-types.md#proof).
 - `utils.buildGs1DigitalLink`: Builds a GS1 Digital Link for a product, with full support for the standard Application Identifiers. Path qualifiers are emitted in the canonical GS1 order (`/01/{gtin}/22/{cpv}/10/{lot}/21/{serial}`); data attributes (expiry, production date, weights, …) become query params; `linkType` is appended for GS1 resolution.
   `buildGs1DigitalLink(params: Gs1DigitalLinkParams): string`
   Uses [Collection](shared-types.md#collection), [Product](shared-types.md#product), [BatchResponse](shared-types.md#batchresponse).
@@ -247,14 +247,16 @@ interface PortalPathParams {
     product?: Product;
     /** Just a product ID (if you don't have the full product) */
     productId?: string;
-    /** Batch object (extracts id and expiryDate) */
+    /** Batch object (extracts id and expiryDate). */
     batch?: BatchResponse;
     /** Just a batch ID string (if you don't have the full batch object) */
     batchId?: string;
-    /** Variant object OR just a variant ID string */
+    /** Variant object OR just a variant ID string. */
     variant?: {
         id: string;
     } | string;
+    /** The lot this link is for: a Lot object (its `lotNumber` is used) OR just the lot number. */
+    lot?: Pick<Lot, 'lotNumber'> | string;
     /** Proof object OR just a proof ID string */
     proof?: Proof | string;
     /** Additional query parameters */

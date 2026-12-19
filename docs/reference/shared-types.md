@@ -1412,6 +1412,72 @@ interface ListResult<T> {
 }
 ```
 
+### Lot
+
+```ts
+interface Lot {
+    id: string;
+    collectionId: string;
+    /** Human / GS1 AI(10) identifier, ≤20 chars, unique per collection (case-insensitive). */
+    lotNumber: string;
+    name?: string | null;
+    description?: string | null;
+    status: LotStatus;
+    selector: LotSelector;
+    /** Omitted on list summaries. */
+    payload?: LotPayload;
+    /** Optional lot-level redirect/destination; wins over the product's destination on a lot hit. */
+    destination?: Record<string, any> | null;
+    productCount: number;
+    /** Materialised member product ids. */
+    productIds?: string[];
+    resolvedAt?: string | null;
+    createdBy?: string | null;
+    updatedBy?: string | null;
+    createdAt: string;
+    updatedAt: string;
+    /** Soft-delete timestamp (recoverable). */
+    deletedAt?: string | null;
+}
+```
+
+### LotPayload
+Shared lot data (single source of truth — not copied to batches).
+
+```ts
+interface LotPayload {
+    manufacturedAt?: string | null;
+    expiresAt?: string | null;
+    location?: string | null;
+    custom?: Record<string, any>;
+    [key: string]: any;
+}
+```
+
+### LotSelector
+How a lot's member products are resolved.
+
+```ts
+type LotSelector = {
+    mode: 'facets';
+    rules: Array<{
+        key: string;
+        values: string[];
+    }>;
+} // AND across rules, OR within a rule
+ | {
+    mode: 'products';
+    productIds: string[];
+}; // explicit list
+
+```
+
+### LotStatus
+
+```ts
+type LotStatus = 'open' | 'closed' | 'recalled' | 'archived';
+```
+
 ### MeterEntry
 
 ```ts

@@ -63,7 +63,7 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
   Use this if you don't have the full product object
   
 - `batch` (optional) - Batch object  
-  Extracts: `id` and `expiryDate`
+  Extracts: `id` and `expiryDate` (the expiry date is used on a GTIN link only)
   
 - `batchId` (optional) - Just a batch ID string  
   Use this if you don't have the full batch object (no expiry date)
@@ -71,6 +71,17 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
 - `variant` (optional) - Variant object OR just a variant ID string  
   - If object: extracts `id`
   - If string: uses as variant ID
+
+  A variant and a batch go on the link whether or not the product has a GTIN: in the GS1 path when
+  it has one, as `?variant=` and `?batch=` when it has not
+  (see [A variant or batch on the link](#a-variant-or-batch-on-the-link))
+
+- `lot` (optional) - Lot object OR just its lot number  
+  - If object: extracts `lotNumber`
+  - If string: uses as the lot number
+
+  No GTIN: `?lot={lotNumber}`. GTIN: the lot number in `/10/` (AI 10). A batch wins: given both, the
+  link carries the batch and leaves the lot out (see [A lot on the link](#a-lot-on-the-link))
   
 - `proof` (optional) - Proof object OR just a proof ID string  
   - If object: extracts `id`  
@@ -95,13 +106,52 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
 - GTIN (own, or on a custom domain): `/01/{gtin}` — when `product.ownGtin` is set, **or** the
   collection is on its own custom domain (bare `/01/` resolves via the host)
 - GTIN (not own, on the shared platform domain): `/gc/{shortId}/01/{gtin}`
-- With batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
-- With variant: adds `/22/{variantId}`
+- GTIN with batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
+- GTIN with variant: adds `/22/{variantId}`
+- No GTIN, with variant and/or batch: `/c/{shortId}/{productId}?variant={variantId}&batch={batchId}`
+- Lot: GTIN `/10/{lotNumber}`; no GTIN `/c/{shortId}/{productId}?lot={lotNumber}`
 
 **Custom domain behaviour:** On `smartlinks.app`, a non-master GTIN needs the `/gc/{shortId}`
 collection prefix so the server can scope it; a master GTIN (`ownGtin`) uses bare `/01/`.
 On a collection's **own custom domain**, the host already identifies the collection, so the
 generator emits the clean `https://customdomain/01/{gtin}` for any product — no `/gc/` prefix.
+
+### A variant or batch on the link
+
+A link for one variant or one batch of a product carries it in either form, and the page it opens
+gets it under the same two names:
+
+| Product | Link | Page address gets |
+|---|---|---|
+| Has a GTIN | `/01/{gtin}/22/{variantId}/10/{batchId}` | `?variant={variantId}&batch={batchId}` |
+| No GTIN | `/c/{shortId}/{productId}?variant={variantId}&batch={batchId}` | the same, passed straight through |
+
+The server's GS1 resolver turns the `/22/` and `/10/` path parts into `?variant=` and `?batch=` when
+it sends the visitor on to the page; the `/c/` route keeps its query string as it is. A tag scan puts
+the tag's variant and batch on the page address under the same names. So a public page reads
+`variant` and `batch` from its context (`SL.readContext(props)`) and never needs to know which kind
+of link brought the visitor.
+
+A batch's expiry date (`?17=`) is a GS1 value and goes on a GTIN link only. If you pass your own
+`queryParams.variant` or `queryParams.batch`, yours is kept and no second copy is added.
+
+### A lot on the link
+
+A lot is a production grouping across several products, named by its lot number (see
+[lots.md](lots.md)). A code printed for a lot carries the number:
+
+| Product | Link | Page address gets |
+|---|---|---|
+| Has a GTIN | `/01/{gtin}/10/{lotNumber}` | `?batch={lotNumber}&lot={lotNumber}` |
+| No GTIN | `/c/{shortId}/{productId}?lot={lotNumber}` | `?lot={lotNumber}` |
+
+Either way the server checks that the product is one of the lot's products (and the collection has
+lots switched on). On a match it follows the lot's own destination when it has one, and adds
+`?recall=1` for a recalled lot. A GS1 `/10/` value can be a batch or a lot, so the server tries the
+product's batches first; a `/c/` link says it is a lot. On a collection's own domain the short
+`/d/{productId}?lot={lotNumber}` form works the same way.
+
+Pass a batch or a lot, not both: given both, the batch is used and the lot is left out.
 
 ### Where a short link is printed
 
@@ -217,6 +267,14 @@ utils.buildPortalPath({
   batchId: 'batch456'  // just string, no expiry date
 })
 // Returns: https://portal.smartlinks.io/01/1234567890123/10/batch456
+
+// A product with no GTIN: the batch rides as a query value
+utils.buildPortalPath({
+  collection: myCollection,
+  product: productWithNoGtin,
+  batch: myBatch
+})
+// Returns: https://portal.smartlinks.io/c/abc123/prod1?batch=batch456
 ```
 
 ### With Variant
@@ -237,6 +295,14 @@ utils.buildPortalPath({
   variant: 'var1'
 })
 // Returns: https://portal.smartlinks.io/01/1234567890123/22/var1
+
+// A product with no GTIN: the variant rides as a query value
+utils.buildPortalPath({
+  collection: myCollection,
+  product: productWithNoGtin,
+  variant: 'var1'
+})
+// Returns: https://portal.smartlinks.io/c/abc123/prod1?variant=var1
 ```
 
 ### With Query Parameters
