@@ -126,9 +126,15 @@ gets it under the same two names:
 
 The server's GS1 resolver turns the `/22/` and `/10/` path parts into `?variant=` and `?batch=` when
 it sends the visitor on to the page; the `/c/` route keeps its query string as it is. A tag scan puts
-the tag's variant and batch on the page address under the same names. So a public page reads
-`variant` and `batch` from its context (`SL.readContext(props)`) and never needs to know which kind
-of link brought the visitor.
+the tag's variant and batch on the page address under the same names. So a public page never needs
+to know which kind of link brought the visitor.
+
+The Portal hands them to every app shown on that product, the product's home app included, and to the
+widgets those apps embed: as the `variantId` and `batchId` props, or under those names on a framed
+app's own address. They stay on the address while the visitor moves between apps on the same product.
+Read them with `SL.readContext(props)`: `ctx.variantId` and `ctx.batchId` come from the props, else
+from `variantId` / `batchId` or the link's own `variant` / `batch` on the address. What a batch or
+variant changes is up to each app (a passport shows the batch's own declarations, for example).
 
 A batch's expiry date (`?17=`) is a GS1 value and goes on a GTIN link only. If you pass your own
 `queryParams.variant` or `queryParams.batch`, yours is kept and no second copy is added.

@@ -42113,6 +42113,10 @@ components:
           type: string
         proofId:
           type: string
+        variantId:
+          type: string
+        batchId:
+          type: string
         user:
           type: object
           additionalProperties: true

@@ -4,6 +4,14 @@ export interface SmartLinksContext {
     productId?: string;
     proofId?: string;
     /**
+     * Which variant of the product the visitor's link was for. Filled from the container's `variantId`
+     * prop, else `variantId` or the link's own `variant` on the address (docs/utils.md, "A variant or
+     * batch on the link").
+     */
+    variantId?: string;
+    /** Which batch of the product the visitor's link was for: the `batchId` prop, else `batchId` / `batch` on the address. */
+    batchId?: string;
+    /**
      * The release channel the host is running this build as (e.g. 'dev' in Forge's preview of a Test
      * build). SL.functions uses it to call that channel's server functions. Absent in production.
      */

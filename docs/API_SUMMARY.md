@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.47  |  Generated: 2026-12-19T10:56:48.111Z
+Version: 2.2.48  |  Generated: 2026-12-19T10:58:34.210Z
 
 This is a concise summary of all available API functions and types.
 
@@ -14544,6 +14544,8 @@ interface SmartLinksWidgetProps {
   appId: string
   productId?: string
   proofId?: string
+  variantId?: string
+  batchId?: string
   user?: {
   id?: string
   email?: string

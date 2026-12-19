@@ -44,6 +44,12 @@ export interface SmartLinksWidgetProps {
     productId?: string;
     /** Proof (scan/instance) context */
     proofId?: string;
+    /**
+     * Which variant / batch of the product the visitor's link was for (`?variant=` / `?batch=` on the
+     * page). The host passes them to every app on the product and to the widgets it embeds.
+     */
+    variantId?: string;
+    batchId?: string;
     /** Authenticated user info, if the viewer is logged in */
     user?: {
         id?: string;
