@@ -44,7 +44,7 @@ export declare namespace products {
      *
      * @param collectionId - Identifier of the parent collection
      * @param body - `q` (search text), `orderBy`, `createdAt` / `updatedAt` (date ranges), `expand: ['facets']`
-     *   and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging
+     *   and the other filters in `filter`, plus `limit` (default 50) and `cursor` for paging
      * @param admin - When `true`, targets the `/admin` endpoint (requires an
      *   authenticated admin context). Defaults to `false`, which targets the
      *   `/public` endpoint — consistent with `get`, `list`, and `listAssets`.
@@ -67,7 +67,7 @@ export declare namespace products {
      *   collectionId,
      *   orderBy: [{ createdAt: 'desc' }],
      *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
-     *   query: { status: ['active'] },
+     *   filter: { status: ['active'] },
      *   expand: ['facets'],
      * })
      *
@@ -153,7 +153,7 @@ export declare namespace products {
          * POST /admin/collection/:collectionId/products/query
          *
          * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
-         * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
+         * (`q`, `filter`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
          *
          * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
          * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.

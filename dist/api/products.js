@@ -9,12 +9,12 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import { checkArgs, checkNotSearch } from "../args.js";
+import { checkArgs, checkNotSearch, searchBody } from "../args.js";
 import { del, post, put, request } from "../http.js";
 import { listQuery } from "../list.js";
 import { pickAdmin } from "../adminIf.js";
 /** The search's own words: none of them is part of the standard query, so one in `products.admin.query` is a call that means the search. */
-const SEARCH_WORDS = ['q', 'query', 'includeDeleted', 'createdAt', 'updatedAt', 'page', 'sort'];
+const SEARCH_WORDS = ['q', 'query', 'filter', 'includeDeleted', 'createdAt', 'updatedAt', 'page', 'sort'];
 /** The products in a collection: read them (public), and create, change, search and query them (admin). */
 export var products;
 (function (products) {
@@ -72,7 +72,7 @@ export var products;
      *
      * @param collectionId - Identifier of the parent collection
      * @param body - `q` (search text), `orderBy`, `createdAt` / `updatedAt` (date ranges), `expand: ['facets']`
-     *   and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging
+     *   and the other filters in `filter`, plus `limit` (default 50) and `cursor` for paging
      * @param admin - When `true`, targets the `/admin` endpoint (requires an
      *   authenticated admin context). Defaults to `false`, which targets the
      *   `/public` endpoint — consistent with `get`, `list`, and `listAssets`.
@@ -95,7 +95,7 @@ export var products;
      *   collectionId,
      *   orderBy: [{ createdAt: 'desc' }],
      *   createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' },
-     *   query: { status: ['active'] },
+     *   filter: { status: ['active'] },
      *   expand: ['facets'],
      * })
      *
@@ -112,7 +112,7 @@ export var products;
     async function _search(admin, collectionId, body) {
         const base = admin ? '/admin' : '/public';
         const path = `${base}/collection/${encodeURIComponent(collectionId)}/products/search`;
-        return post(path, body);
+        return post(path, searchBody(`products.${admin ? 'admin.' : ''}search({ collectionId, q?, filter?, … })`, body));
     }
     /**
      * A product's assets (images, documents), a page at a time.
@@ -220,7 +220,7 @@ export var products;
          * POST /admin/collection/:collectionId/products/query
          *
          * Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words
-         * (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
+         * (`q`, `filter`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent.
          *
          * Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt,
          * facets. Facets are filtered by key: the facet by its key or name, the value by its key or name.

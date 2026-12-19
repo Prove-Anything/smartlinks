@@ -50,7 +50,7 @@ export type ProductFacetMap = Record<string, string[]>;
  *   orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
  *   createdAt: { gte: '2026-11-01T00:00:00Z' },
  *   expand: ['facets'],
- *   query: { status: ['active'] },
+ *   filter: { status: ['active'] },
  *   limit: 20,
  * })
  * ```
@@ -67,7 +67,7 @@ export interface ProductSearchRequest extends ListOptions {
     /** Related things to bring along: `'facets'` gives each product's facets as full values. */
     expand?: Array<'facets'>;
     /** The other filters. */
-    query?: {
+    filter?: {
         status?: string[];
         productIds?: string[];
         sku?: string;

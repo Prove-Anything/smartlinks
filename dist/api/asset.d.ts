@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, GetAssetOptions, RemoveAssetOptions, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, AssetPlace, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
 /**
  * Files: images, video and documents attached to a collection, product or proof. Upload them and read or list
@@ -22,7 +22,7 @@ export declare namespace assets {
      * @example
      * ```typescript
      * // A customer's photo on their own proof, kept private (docs/private-assets.md)
-     * const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true })
+     * const photo = await assets.upload({ collectionId, productId, proofId, file, appId, private: true })
      * show(photo.link!.url)                                 // works for about an hour
      * await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link
      * ```
@@ -42,14 +42,14 @@ export declare namespace assets {
      * // Upload AI-generated image
      * const asset = await assets.uploadFromUrl({
      *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
-     *   scope: { type: 'collection', collectionId: 'my-collection' },
+     *   collectionId: 'my-collection',
      *   metadata: { name: 'AI Generated Image', app: 'gallery' }
      * });
      *
      * // Upload stock photo
      * const asset = await assets.uploadFromUrl({
      *   url: 'https://images.unsplash.com/photo-...',
-     *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
+     *   collectionId: 'my-collection', productId: 'wine-bottle',
      *   folder: 'images',
      *   metadata: { name: 'Product Photo' }
      * });
@@ -148,9 +148,9 @@ export declare namespace assets {
      */
     function list(options: ListAssetsOptions): Promise<ListResult<Asset>>;
     /**
-     * Get an asset by id within a scope (public)
+     * One asset of a collection, a product or a proof (public).
      */
-    function get(options: GetAssetOptions): Promise<Asset>;
+    function get(assetId: string, params: AssetPlace): Promise<Asset>;
     /**
      * Request a single-use upload token for a public (unauthenticated) upload.
      * The token encodes the upload policy (allowed types, max size, review requirement).
@@ -236,12 +236,12 @@ export declare namespace assets {
         /**
          * Update asset metadata (admin). Use `replaceFile` to swap the file.
          */
-        function update(options: UpdateAssetOptions): Promise<AdminAsset>;
+        function update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset>;
         /**
          * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
          * Recoverable via `assets.admin.restore` until purge runs.
          */
-        function remove(options: DeleteAssetOptions): Promise<Deleted>;
+        function remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted>;
         /**
          * Approve a public upload that is waiting for review: it shows in public lists from now on, and its
          * asset address works again. A decision can be changed later. An asset that was never under review
@@ -271,14 +271,14 @@ export declare namespace assets {
             collectionId: string;
         }): Promise<AdminAsset>;
         /**
-         * Remove an asset by id within a scope (admin)
+         * Remove an asset from where it belongs: a collection, a product or a proof (admin).
          */
-        function removeScoped(options: RemoveAssetOptions): Promise<Deleted>;
+        function removeScoped(assetId: string, params: AssetPlace): Promise<Deleted>;
         /**
          * Replace the file of an existing asset. The previous file URL is snapshotted
          * into `versions[]` on the asset.
          */
-        function replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset>;
+        function replaceFile(assetId: string, options: ReplaceAssetFileOptions): Promise<AdminAsset>;
         /**
          * Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically;
          * this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.

@@ -143,23 +143,18 @@ export interface AdminAsset extends Asset {
     /** Asset management: the business's own fields, by key (see `AssetManagementSettings.fields`). */
     fields?: Record<string, string | number | null>;
 }
-export interface UploadAssetOptions {
+/**
+ * Where an asset belongs: the collection itself, one of its products (`productId`), or one proof of a
+ * product (`productId` and `proofId`).
+ */
+export interface AssetPlace {
+    collectionId: string;
+    productId?: string;
+    proofId?: string;
+}
+export interface UploadAssetOptions extends AssetPlace {
     /** The file to upload (from input[type="file"] or drag-drop) */
     file: File;
-    /** Where to attach the asset */
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     /** Optional: Custom filename (defaults to file.name) */
     name?: string;
     /** Optional: Custom metadata to store with the asset */
@@ -186,23 +181,9 @@ export interface UploadAssetOptions {
  * Options for uploading an asset from a URL.
  * The server will fetch the file from the URL and store it in your CDN.
  */
-export interface UploadFromUrlOptions {
+export interface UploadFromUrlOptions extends AssetPlace {
     /** The URL of the file to fetch and upload */
     url: string;
-    /** Where to attach the asset */
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     /** Optional: Storage folder ('images', 'videos', 'documents') */
     folder?: 'images' | 'videos' | 'documents';
     /** Optional: Custom metadata to store with the asset */
@@ -211,54 +192,9 @@ export interface UploadFromUrlOptions {
     appId?: string;
 }
 /** `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
-export interface ListAssetsOptions extends ListOptions {
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
+export interface ListAssetsOptions extends ListOptions, AssetPlace {
     /** Filter by app ID */
     appId?: string;
-}
-export interface GetAssetOptions {
-    assetId: string;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
-}
-export interface RemoveAssetOptions {
-    assetId: string;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
 }
 /**
  * Where an asset stands. A public upload to an app that needs review starts `pending_review` and stays out of
@@ -291,7 +227,6 @@ export interface AdminListAssetsOptions extends ListOptions {
 }
 export interface UpdateAssetOptions {
     collectionId: string;
-    assetId: string;
     name?: string;
     appId?: string;
     labels?: string[];
@@ -301,13 +236,11 @@ export interface UpdateAssetOptions {
 }
 export interface ReplaceAssetFileOptions {
     collectionId: string;
-    assetId: string;
     file: File;
     onProgress?: (percent: number) => void;
 }
 export interface DeleteAssetOptions {
     collectionId: string;
-    assetId: string;
     /** Days before the file is purged from CDN (default 30) */
     graceDays?: number;
 }
@@ -380,21 +313,8 @@ export interface PublicTokenUploadOptions {
  * but the transfer is chunked directly to storage and can be paused/resumed,
  * including after a page reload or app restart.
  */
-export interface CreateResumableUploadOptions {
+export interface CreateResumableUploadOptions extends AssetPlace {
     file: File;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     name?: string;
     metadata?: Record<string, any>;
     appId?: string;

@@ -9,9 +9,10 @@ export type Geofence = {
     type: 'polygon';
     coordinates: Array<[lat: number, lon: number]>;
 } | Record<string, unknown>;
-export type LocationPayload = Omit<Location, 'locationId' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
+export type LocationPayload = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
 export interface Location {
-    locationId: string;
+    /** The location's own id. */
+    id: string;
     collectionId: string | null;
     scope: 'global' | 'collection';
     name: string;

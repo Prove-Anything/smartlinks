@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.17  |  Generated: 2026-12-18T09:25:50.576Z
+Version: 3.0.0-alpha.18  |  Generated: 2026-12-19T11:04:54.236Z
 
 This is a concise summary of all available API functions and types.
 
@@ -2796,7 +2796,7 @@ interface ServerFunctionCaller {
 **CallerContact** (interface)
 ```typescript
 interface CallerContact {
-  contactId: string;
+  id: string;
   email: string | null;
   phone: string | null;
   firstName: string | null;
@@ -3867,56 +3867,12 @@ interface Asset {
 }
 ```
 
-**UploadAssetOptions** (interface)
+**AssetPlace** (interface)
 ```typescript
-interface UploadAssetOptions {
-  file: File
-  scope:
-  | { type: 'collection'; collectionId: string }
-  | { type: 'product'; collectionId: string; productId: string }
-  | { type: 'proof'; collectionId: string; productId: string; proofId: string }
-  name?: string
-  metadata?: Record<string, any>
-  onProgress?: (percent: number) => void
-  appId?: string
-  signal?: AbortSignal
-  private?: boolean
-}
-```
-
-**UploadFromUrlOptions** (interface)
-```typescript
-interface UploadFromUrlOptions {
-  url: string
-  scope:
-  | { type: 'collection'; collectionId: string }
-  | { type: 'product'; collectionId: string; productId: string }
-  | { type: 'proof'; collectionId: string; productId: string; proofId: string }
-  folder?: 'images' | 'videos' | 'documents'
-  metadata?: Record<string, any>
-  appId?: string
-}
-```
-
-**GetAssetOptions** (interface)
-```typescript
-interface GetAssetOptions {
-  assetId: string
-  scope:
-  | { type: 'collection'; collectionId: string }
-  | { type: 'product'; collectionId: string; productId: string }
-  | { type: 'proof'; collectionId: string; productId: string; proofId: string }
-}
-```
-
-**RemoveAssetOptions** (interface)
-```typescript
-interface RemoveAssetOptions {
-  assetId: string
-  scope:
-  | { type: 'collection'; collectionId: string }
-  | { type: 'product'; collectionId: string; productId: string }
-  | { type: 'proof'; collectionId: string; productId: string; proofId: string }
+interface AssetPlace {
+  collectionId: string
+  productId?: string
+  proofId?: string
 }
 ```
 
@@ -3924,7 +3880,6 @@ interface RemoveAssetOptions {
 ```typescript
 interface UpdateAssetOptions {
   collectionId: string
-  assetId: string
   name?: string
   appId?: string
   labels?: string[]
@@ -3937,7 +3892,6 @@ interface UpdateAssetOptions {
 ```typescript
 interface ReplaceAssetFileOptions {
   collectionId: string
-  assetId: string
   file: File
   onProgress?: (percent: number) => void
 }
@@ -3947,7 +3901,6 @@ interface ReplaceAssetFileOptions {
 ```typescript
 interface DeleteAssetOptions {
   collectionId: string
-  assetId: string
   graceDays?: number
 }
 ```
@@ -4016,23 +3969,6 @@ interface PublicTokenUploadOptions {
   name?: string
   metadata?: Record<string, any>
   onProgress?: (percent: number) => void
-}
-```
-
-**CreateResumableUploadOptions** (interface)
-```typescript
-interface CreateResumableUploadOptions {
-  file: File
-  scope:
-  | { type: 'collection'; collectionId: string }
-  | { type: 'product'; collectionId: string; productId: string }
-  | { type: 'proof'; collectionId: string; productId: string; proofId: string }
-  name?: string
-  metadata?: Record<string, any>
-  appId?: string
-  token?: string
-  replaceAssetId?: string
-  private?: boolean
 }
 ```
 
@@ -7655,7 +7591,7 @@ interface ProofTypeDefinition {
 **Contact** (interface)
 ```typescript
 interface Contact {
-  contactId: string
+  id: string
   orgId: string
   userId: string | null
   firstName: string | null
@@ -7749,7 +7685,7 @@ interface UserSearchResponse {
 **ContactPublic** (interface)
 ```typescript
 interface ContactPublic {
-  contactId: string
+  id: string
   firstName?: string | null
   lastName?: string | null
   displayName?: string | null
@@ -8558,7 +8494,7 @@ interface FacetCountsRequest {
   q?: string
   createdAt?: DateRange
   updatedAt?: DateRange
-  query?: ProductSearchRequest["query"] & {
+  filter?: ProductSearchRequest["filter"] & {
   facetEquals?: Record<string, JsonValue | JsonValue[]>
   }
 }
@@ -10202,7 +10138,7 @@ interface DateRange {
 **Location** (interface)
 ```typescript
 interface Location {
-  locationId: string
+  id: string
   collectionId: string | null
   scope: 'global' | 'collection'
   name: string
@@ -14161,6 +14097,7 @@ interface PortalPathParams {
   batch?: BatchResponse
   batchId?: string
   variant?: { id: string } | string
+  lot?: Pick<Lot, 'lotNumber'> | string
   proof?: Proof | string
   queryParams?: Record<string, string>
   version?: string | null
@@ -14647,10 +14584,10 @@ Delete a keyed data item by ID within a scope. Requires admin authentication. ``
 ### assets
 
 **upload**(options: UploadAssetOptions) → `Promise<Asset>`
-Upload an asset file ```typescript // A customer's photo on their own proof, kept private (docs/private-assets.md) const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true }) show(photo.link!.url)                                 // works for about an hour await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link ```
+Upload an asset file ```typescript // A customer's photo on their own proof, kept private (docs/private-assets.md) const photo = await assets.upload({ collectionId, productId, proofId, file, appId, private: true }) show(photo.link!.url)                                 // works for about an hour await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link ```
 
 **uploadFromUrl**(options: UploadFromUrlOptions) → `Promise<Asset>`
-Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', scope: { type: 'collection', collectionId: 'my-collection' }, metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' }, folder: 'images', metadata: { name: 'Product Photo' } }); ```
+Upload an asset from a URL The server will fetch the file from the provided URL and store it permanently in your CDN. This solves CORS issues and ensures files are permanently stored. ```typescript // Upload AI-generated image const asset = await assets.uploadFromUrl({ url: 'https://oaidalleapiprodscus.blob.core.windows.net/...', collectionId: 'my-collection', metadata: { name: 'AI Generated Image', app: 'gallery' } }); // Upload stock photo const asset = await assets.uploadFromUrl({ url: 'https://images.unsplash.com/photo-...', collectionId: 'my-collection', productId: 'wine-bottle', folder: 'images', metadata: { name: 'Product Photo' } }); ```
 
 **link**(assetId: string, params: AssetLinkOptions) → `Promise<AssetLink>`
 A fresh link to a private asset's files: `{ url, thumbnail?, poster?, expiresAt }` (docs/private-assets.md). Given to the proof's owner or an editor, the person who uploaded it, a business admin, or anyone who may read a record on the same proof that points at it (a share grant set with `setGrantToken` is sent along). Anyone else, and any id that isn't a private asset of the collection, gets a 404, so nobody can find out which files exist. Most apps never call this: records bring their links with them (`{ $asset }` references). Call it when a link shown on a page has passed its `expiresAt`, or an image stops loading. ```typescript if (assetLinkExpired(memory.data.photo)) { const fresh = await assets.link(memory.data.photo.$asset, { collectionId }) img.src = fresh.url } ```
@@ -14676,8 +14613,8 @@ A proof's assets (public), optionally only one app's. Returns `{ items, nextCurs
 **list**(options: ListAssetsOptions) → `Promise<ListResult<Asset>>`
 List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const let page = await assets.list({ scope, appId: 'gallery', limit: 100 }) while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor }) ```
 
-**get**(options: GetAssetOptions) → `Promise<Asset>`
-Get an asset by id within a scope (public)
+**get**(assetId: string, params: AssetPlace) → `Promise<Asset>`
+One asset of a collection, a product or a proof (public).
 
 **requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResponse>`
 Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). The policy is the `uploadPolicy` key of the app's config for this collection (`appConfiguration.setConfig({ collectionId, appId, config: { uploadPolicy } })`, see `UploadPolicyConfig`). Config saved on a product, and the app's own defaults, are not read. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.uploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
@@ -14714,10 +14651,10 @@ List assets for a collection with full filtering options (admin). Returns `{ ite
 **get**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Get a single asset by ID (admin).
 
-**update**(options: UpdateAssetOptions) → `Promise<AdminAsset>`
+**update**(assetId: string, params: UpdateAssetOptions) → `Promise<AdminAsset>`
 Update asset metadata (admin). Use `replaceFile` to swap the file.
 
-**remove**(options: DeleteAssetOptions) → `Promise<Deleted>`
+**remove**(assetId: string, options: DeleteAssetOptions) → `Promise<Deleted>`
 Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
 
 **approve**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
@@ -14732,10 +14669,10 @@ A link to any of the business's assets (docs/private-assets.md). For a private a
 **restore**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Restore a soft-deleted asset (clears `deletedAt`).
 
-**removeScoped**(options: RemoveAssetOptions) → `Promise<Deleted>`
-Remove an asset by id within a scope (admin)
+**removeScoped**(assetId: string, params: AssetPlace) → `Promise<Deleted>`
+Remove an asset from where it belongs: a collection, a product or a proof (admin).
 
-**replaceFile**(options: ReplaceAssetFileOptions) → `Promise<AdminAsset>`
+**replaceFile**(assetId: string, options: ReplaceAssetFileOptions) → `Promise<AdminAsset>`
 Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
 
 **ensureAssetUrl**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
@@ -15366,13 +15303,21 @@ Record many broadcast events in one call (admin only).
 
 ### chat.completions
 
-**create**(params: { collectionId: string } & ChatCompletionRequest) → `Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
-Create a chat completion (streaming or non-streaming)
+**create**(params: { collectionId: string } & ChatCompletionRequest & { stream: true }) → `Promise<AsyncIterable<ChatCompletionChunk>>
+      export async function create(params:`
+Create a chat completion. `stream` is true.
+
+**create**(params: { collectionId: string } & ChatCompletionRequest) → `Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>
+      export async function create(params:`
 
 ### chat.responses
 
-**create**(params: { collectionId: string } & ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
-Create a Responses API request (streaming or non-streaming)
+**create**(params: { collectionId: string } & ResponsesRequest & { stream: true }) → `Promise<AsyncIterable<ResponsesStreamEvent>>
+      export async function create(params:`
+Create a Responses API request. iterable of events when `stream` is true.
+
+**create**(params: { collectionId: string } & ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>
+      export async function create(params:`
 
 ### claimSets.admin
 
@@ -15710,7 +15655,7 @@ Find the contact with this email (or, failing that, this phone), or create one f
 Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike `remove`, this can't be undone.
 
 **listDuplicates**(named: { collectionId: string } & ListOptions) → `Promise<ContactDuplicatesResponse>`
-Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contacts.admin.listDuplicates({ collectionId }) for (const pair of pairs) { await contacts.admin.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId }) } ```
+Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contacts.admin.listDuplicates({ collectionId }) for (const pair of pairs) { await contacts.admin.merge(pair.keep.id, { collectionId, fromContactId: pair.merge.id }) } ```
 
 **merge**(keepContactId: string, params: { collectionId: string; fromContactId: string }) → `Promise<ContactMergeResponse>`
 Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge The kept contact gains the other's sign-in, emails and phones, and anything it had no value for; its own values win. Everything recorded against the other contact moves to the kept one. Consent is never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and marked with `customFields.mergedInto`. Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
@@ -15956,7 +15901,7 @@ Change a value of a facet (admin only).
 Delete a value of a facet (admin only).
 
 **counts**(params: { collectionId: string } & FacetCountsRequest) → `Promise<FacetCountsResponse>`
-Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets, meta } = await facets.admin.counts({ collectionId: 'coll_123', facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, query: { facetEquals: { brand: 'acme' } }, }) ```
+Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets, meta } = await facets.admin.counts({ collectionId: 'coll_123', facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, filter: { facetEquals: { brand: 'acme' } }, }) ```
 
 **namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResponse>`
 The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.admin.namespaces({ collectionId: 'coll_123' }) // items: string[] ```
@@ -16650,7 +16595,7 @@ Add to (or take from) how much of a line has been shipped or received. Atomic, s
 Take lines off an order (admin only).
 
 **search**(params: { collectionId: string } & OrderSearchRequest) → `Promise<ListResult<Order>>`
-Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.admin.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.admin.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.admin.search({ collectionId: 'coll_123', query: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.admin.search({ collectionId: 'coll_123', query: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.admin.search({ collectionId: 'coll_123', query: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
+Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `filter`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.admin.search({ collectionId: 'coll_123', filter: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.admin.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.admin.search({ collectionId: 'coll_123', filter: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.admin.search({ collectionId: 'coll_123', filter: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.admin.search({ collectionId: 'coll_123', filter: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
 The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.admin.search`. POST /admin/collection/:collectionId/orders/query Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency, itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt, createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order to its `contact`. Its lines are `orders.items.admin.query`. ```typescript // What the shop took this month, and from how many orders await orders.admin.query({ collectionId, where: { source: 'shop', paidAt: { gte: '2026-12-01' } }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } }, }) // The ten latest paid orders, with who bought await orders.admin.query({ collectionId, where: { status: { in: ['paid', 'fulfilled'] } }, orderBy: [{ paidAt: 'desc' }], limit: 10, select: ['orderRef', 'total', 'currency', 'paidAt'], expand: { contact: ['firstName', 'email'] }, }) ```
@@ -16769,7 +16714,7 @@ One product, as a visitor sees it (public). The business's own view, with the fi
 The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
 **search**(params: { collectionId: string } & ProductSearchRequest) → `Promise<ListResult<Product> &`
-Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search and the other filters in `query`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public search (default) const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same search with the cursor if (nextCursor) { await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.search({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, query: { status: ['active'] }, expand: ['facets'], }) // As the business await products.admin.search({ collectionId, q: 'cabernet' }) ```
+Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search and the other filters in `filter`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public search (default) const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same search with the cursor if (nextCursor) { await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.search({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, filter: { status: ['active'] }, expand: ['facets'], }) // As the business await products.admin.search({ collectionId, q: 'cabernet' }) ```
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A product's assets (images, documents), a page at a time. ```typescript let page = await products.listAssets({ collectionId, productId, limit: 50 }) while (page.nextCursor) { page = await products.listAssets({ collectionId, productId, limit: 50, cursor: page.nextCursor }) } ```
@@ -16810,7 +16755,7 @@ Change a product (admin only).
 Delete a product (admin only).
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md). For free text and the product filters visitors use, see `products.search`. POST /admin/collection/:collectionId/products/query Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words (`q`, `query`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent. Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.admin.query({ collectionId, where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
+The standard query on products (admin only): `where`, `orderBy`, `select`, `count`, `groupBy`, `aggregates` and `expand`, the same as on every resource that has `query` (docs/standard-query.md). For free text and the product filters visitors use, see `products.search`. POST /admin/collection/:collectionId/products/query Until 3.0.0-alpha.13 this name was the search. A call that still passes the search's own words (`q`, `filter`, `includeDeleted`, `createdAt`, `updatedAt`) throws before anything is sent. Fields: id, name, description, sku, gtin, schemaType, status, sortOrder, createdAt, updatedAt, facets. Facets are filtered by key: the facet by its key or name, the value by its key or name. ```typescript await products.admin.query({ collectionId, where: { facets: { brand: 'Breville', category: { in: ['Toasters', 'Kettles'] } }, status: 'active' }, select: ['id', 'name', 'sku'], count: true, }) ```
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a products standard query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/products/query
@@ -16932,7 +16877,7 @@ Check rate limit status
 ### publicClient.sessions
 
 **create**(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' }) → `void`
-Start an assistant session for a visitor (public).
+Start a saved assistant conversation for a visitor. `scope: 'public'` (the default) needs no sign-in: whoever holds the id can read and add to it. `scope: 'owner'` ties it to the signed-in person, and only they can read, add to or remove it.
 
 **list**(named: { collectionId: string } & ({ appId?: string } & ListOptions) → `void`
 List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer.
@@ -16944,7 +16889,7 @@ One of the visitor's own assistant sessions (public).
 Add items to a visitor's assistant session (public).
 
 **remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
-Archive (soft-delete) a session.
+Archive one of the visitor's own sessions. An `owner` session needs that person's sign-in; a `public` one needs only its id. An archived session no longer appears in `list` and `get` answers not found.
 
 ### qr
 
@@ -17065,7 +17010,7 @@ Get one session, including its full transcript.
 Append Responses items (input/output/tool) to a session — the manual-persistence path.
 
 **remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
-Archive (soft-delete) a session.
+Admin. Archive a session. It no longer appears in `list`, and `get` answers not found.
 
 ### shop
 

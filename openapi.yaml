@@ -249,32 +249,7 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-    put:
-      tags:
-        - admin
-      summary: Update asset metadata (admin).
-      operationId: admin_update
-      security:
-        - bearerAuth: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminAsset"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateAssetOptions"
+  /admin/collection/asset/{assetId}:
     delete:
       tags:
         - admin
@@ -283,6 +258,11 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
         - name: graceDays
           in: query
           required: false
@@ -301,33 +281,6 @@ paths:
           description: Unauthorized
         404:
           description: Not found
-  /admin/collection/asset/replace:
-    post:
-      tags:
-        - admin
-      summary: Replace the file of an existing asset.
-      operationId: admin_replaceFile
-      security:
-        - bearerAuth: []
-      responses:
-        200:
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminAsset"
-        400:
-          description: Bad request
-        401:
-          description: Unauthorized
-        404:
-          description: Not found
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReplaceAssetFileOptions"
   /admin/collection/asset/{assetId}/approve:
     post:
       tags:
@@ -396,6 +349,39 @@ paths:
             schema:
               type: object
               additionalProperties: true
+  /admin/collection/asset/{assetId}/replace:
+    post:
+      tags:
+        - admin
+      summary: Replace the file of an existing asset.
+      operationId: admin_replaceFile
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplaceAssetFileOptions"
   /admin/collection/product/batch/{batchId}:
     get:
       tags:
@@ -1194,7 +1180,7 @@ paths:
     delete:
       tags:
         - sessions
-      summary: Archive (soft-delete) a session.
+      summary: Admin.
       operationId: sessions_remove
       security:
         - bearerAuth: []
@@ -1398,7 +1384,7 @@ paths:
     post:
       tags:
         - completions
-      summary: Create a chat completion (streaming or non-streaming)
+      summary: completions.create
       operationId: completions_create
       security:
         - bearerAuth: []
@@ -1431,7 +1417,7 @@ paths:
     post:
       tags:
         - responses
-      summary: Create a Responses API request (streaming or non-streaming)
+      summary: responses.create
       operationId: responses_create
       security:
         - bearerAuth: []
@@ -1492,6 +1478,43 @@ paths:
           description: Unauthorized
         404:
           description: Not found
+    put:
+      tags:
+        - admin
+      summary: Update asset metadata (admin).
+      operationId: admin_update
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAsset"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssetOptions"
   /admin/collection/{collectionId}/asset/{assetId}/asset-url:
     post:
       tags:
@@ -10915,7 +10938,7 @@ paths:
     post:
       tags:
         - sessions
-      summary: Start an assistant session for a visitor (public).
+      summary: Start a saved assistant conversation for a visitor.
       operationId: sessions_create
       security: []
       parameters:
@@ -10977,7 +11000,7 @@ paths:
     delete:
       tags:
         - sessions
-      summary: Archive (soft-delete) a session.
+      summary: "Archive one of the visitor's own sessions."
       operationId: sessions_remove
       security: []
       parameters:
@@ -19113,7 +19136,7 @@ components:
     CallerContact:
       type: object
       properties:
-        contactId:
+        id:
           type: string
         email:
           type: string
@@ -19133,7 +19156,7 @@ components:
           type: object
           additionalProperties: true
       required:
-        - contactId
+        - id
         - email
         - phone
         - firstName
@@ -21393,6 +21416,17 @@ components:
         - uploaderContactId
         - uploadTokenId
         - uploaderIp
+    AssetPlace:
+      type: object
+      properties:
+        collectionId:
+          type: string
+        productId:
+          type: string
+        proofId:
+          type: string
+      required:
+        - collectionId
     UploadAssetOptions:
       type: object
       properties:
@@ -21434,20 +21468,6 @@ components:
       properties:
         appId:
           type: string
-    GetAssetOptions:
-      type: object
-      properties:
-        assetId:
-          type: string
-      required:
-        - assetId
-    RemoveAssetOptions:
-      type: object
-      properties:
-        assetId:
-          type: string
-      required:
-        - assetId
     AdminListAssetsOptions:
       type: object
       properties:
@@ -21498,8 +21518,6 @@ components:
       properties:
         collectionId:
           type: string
-        assetId:
-          type: string
         name:
           type: string
         appId:
@@ -21515,33 +21533,26 @@ components:
           type: string
       required:
         - collectionId
-        - assetId
     ReplaceAssetFileOptions:
       type: object
       properties:
         collectionId:
-          type: string
-        assetId:
           type: string
         file:
           type: string
           format: binary
       required:
         - collectionId
-        - assetId
         - file
     DeleteAssetOptions:
       type: object
       properties:
         collectionId:
           type: string
-        assetId:
-          type: string
         graceDays:
           type: number
       required:
         - collectionId
-        - assetId
     BulkDeleteAssetsOptions:
       type: object
       properties:
@@ -27430,7 +27441,7 @@ components:
     Contact:
       type: object
       properties:
-        contactId:
+        id:
           type: string
         orgId:
           type: string
@@ -27486,7 +27497,7 @@ components:
         erasedAt:
           type: string
       required:
-        - contactId
+        - id
         - orgId
         - userId
         - firstName
@@ -27662,7 +27673,7 @@ components:
     ContactPublic:
       type: object
       properties:
-        contactId:
+        id:
           type: string
         firstName:
           type: string
@@ -27688,7 +27699,7 @@ components:
         customFields:
           $ref: "#/components/schemas/ContactCustomFields"
       required:
-        - contactId
+        - id
     PublicGetMyContactResponse:
       type: object
       properties:
@@ -29136,7 +29147,7 @@ components:
           $ref: "#/components/schemas/DateRange"
         updatedAt:
           $ref: "#/components/schemas/DateRange"
-        query:
+        filter:
           $ref: "#/components/schemas/ProductSearchRequest"
         facetEquals:
           type: object
@@ -32316,7 +32327,7 @@ components:
     Location:
       type: object
       properties:
-        locationId:
+        id:
           type: string
         collectionId:
           type: string
@@ -32354,7 +32365,7 @@ components:
         updatedAt:
           type: string
       required:
-        - locationId
+        - id
         - collectionId
         - scope
         - name
@@ -34430,7 +34441,7 @@ components:
             type: string
             enum:
               - items
-        query:
+        filter:
           type: object
           additionalProperties: true
         status:
@@ -35324,7 +35335,7 @@ components:
             type: string
             enum:
               - facets
-        query:
+        filter:
           type: object
           additionalProperties: true
         status:

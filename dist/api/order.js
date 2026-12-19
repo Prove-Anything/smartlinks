@@ -10,7 +10,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 // src/api/order.ts
-import { checkArgs, checkNotSearch } from "../args.js";
+import { checkArgs, checkNotSearch, searchBody } from "../args.js";
 import { request, post, put, del, requestWithOptions } from "../http.js";
 import { listQuery } from "../list.js";
 /**
@@ -22,16 +22,16 @@ import { listQuery } from "../list.js";
 // The order search's own words. None is part of the standard query, so `orders.admin.query` refuses a call that
 // passes one: it is a search written before 3.0.0-alpha.14, when `orders.admin.query` did not exist under that
 // meaning (it was the search until alpha.13).
-const SEARCH_WORDS = ['query', 'createdAt', 'updatedAt', 'includeItems', 'offset'];
+const SEARCH_WORDS = ['query', 'filter', 'createdAt', 'updatedAt', 'includeItems', 'offset'];
 /** Orders: what was bought, by whom, and the tags or items handed over for each line. */
 export var orders;
 (function (orders) {
     function validateOrderQuery(data) {
-        const query = data.query;
+        const query = data.filter;
         if (!query)
             return;
         if ((query.batchId || query.variantId) && !query.productId) {
-            throw new Error('query.productId is required when using query.batchId or query.variantId');
+            throw new Error('filter.productId is required when using filter.batchId or filter.variantId');
         }
     }
     /** Order lines: what is on the orders. */
@@ -350,8 +350,8 @@ export var orders;
          * More powerful than the basic list() function.
          *
          * @param collectionId - Identifier of the parent collection
-         * @param data - The filters (`query`), plus `orderBy`, the date ranges `createdAt` / `updatedAt`,
-         *   `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it.
+         * @param data - The filters (`filter`), plus `orderBy`, the date ranges `createdAt` / `updatedAt`,
+         *   `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `filter`, not inside it.
          * @returns Promise resolving to `{ items, nextCursor }`: the matching orders, and the cursor for the next page (null on the last)
          * @throws ErrorResponse if the request fails
          *
@@ -360,7 +360,7 @@ export var orders;
          * // Find pending orders created in January 2026, newest first
          * const result = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: { status: 'pending' },
+         *   filter: { status: 'pending' },
          *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
          *   orderBy: [{ createdAt: 'desc' }],
          *   limit: 50
@@ -382,7 +382,7 @@ export var orders;
          * // Find orders with specific metadata and item count, with their items
          * const highPriority = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     metadata: { priority: 'high' },
          *     minItemCount: 10,
          *     maxItemCount: 100
@@ -393,7 +393,7 @@ export var orders;
          * // Find orders containing a specific product batch
          * const batchOrders = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     productId: 'prod_789',
          *     batchId: 'BATCH-2024-001'
          *   },
@@ -403,7 +403,7 @@ export var orders;
          * // Find an order containing one of several specific items
          * const matched = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     items: [
          *       { itemType: 'tag', itemId: 'TAG001' },
          *       { itemType: 'serial', itemId: 'SN12345' }
@@ -416,9 +416,10 @@ export var orders;
         async function search(params) {
             checkArgs("orders.admin.search({ collectionId, … })", arguments, false);
             const { collectionId } = params, data = __rest(params, ["collectionId"]);
+            const body = searchBody("orders.admin.search({ collectionId, filter?, … })", data);
             validateOrderQuery(data);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/orders/search`;
-            return post(path, data);
+            return post(path, body);
         }
         admin.search = search;
         /**

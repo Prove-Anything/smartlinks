@@ -167,7 +167,7 @@ export declare namespace facets {
          *   facetKeys: ['brand', 'material'],
          *   q: 'oak',
          *   createdAt: { gte: '2026-11-01T00:00:00Z' },
-         *   query: { facetEquals: { brand: 'acme' } },
+         *   filter: { facetEquals: { brand: 'acme' } },
          * })
          * ```
          */

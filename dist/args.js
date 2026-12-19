@@ -2,6 +2,17 @@
 // the call is about; everything else is named, in one object. A call still made the SDK 2 way (ids in a row)
 // is a mistake no type-check sees where the app's types are loose, so each function checks its own
 // arguments and says so at once, before anything is sent.
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 /** A function was called the SDK 2 way: ids in a row where SDK 3 names them. `smartlinks-upgrade` moves these calls. */
 export class SdkArgumentsError extends Error {
     constructor(fn, usage) {
@@ -32,6 +43,19 @@ export function checkListenerArgs(usage, args) {
     const ok = args.length === 2 && isObject(args[0]) && typeof args[1] === 'function';
     if (!ok)
         throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage);
+}
+/**
+ * A search's own filters are written `filter` (`products.search({ collectionId, q, filter: { status } })`) and
+ * sent to the API as `query`, its word for them. A call that still says `query` was written before
+ * 3.0.0-alpha.18: refused, so its filters are never silently dropped.
+ */
+export function searchBody(usage, body) {
+    if (body.query !== undefined) {
+        const fn = usage.slice(0, usage.indexOf('('));
+        throw new SdkRenamedCallError(fn, fn + ' before 3.0.0-alpha.18', `The filters are \`filter\` now, not \`query\`: ${usage}. \`query\` is only the standard query's name.`);
+    }
+    const { filter } = body, rest = __rest(body, ["filter"]);
+    return (filter === undefined ? rest : Object.assign(Object.assign({}, rest), { query: filter }));
 }
 /** A call was written for the function that used to have this name. */
 export class SdkRenamedCallError extends Error {

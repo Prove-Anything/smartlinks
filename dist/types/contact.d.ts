@@ -1,7 +1,8 @@
 import type { ListResult, ListOptions, DateRange } from "./list.js";
 export type ContactCustomFields = Record<string, any>;
 export interface Contact {
-    contactId: string;
+    /** The contact's own id. Other records name it `contactId`. */
+    id: string;
     orgId: string;
     /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;
@@ -36,7 +37,7 @@ export type ContactResponse = Contact;
  * What you send to create a contact. Every field is optional: send the ones you have (normally an email
  * or a phone, and a name) and leave the rest out.
  */
-export type ContactCreateRequest = Partial<Omit<Contact, "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
+export type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
 /** What you send to change a contact: only the fields to change. */
 export type ContactUpdateRequest = Partial<ContactCreateRequest>;
 /**
@@ -134,7 +135,8 @@ export interface UserSearchResponse {
     existsAsContact: boolean;
 }
 export interface ContactPublic {
-    contactId: string;
+    /** The contact's own id. */
+    id: string;
     firstName?: string | null;
     lastName?: string | null;
     displayName?: string | null;

@@ -1055,7 +1055,8 @@ export interface ServerFunctionCaller {
 }
 /** The signed-in caller's own contact, as a server function sees it (`ctx.sl.contacts.forCaller()`). */
 export interface CallerContact {
-    contactId: string;
+    /** The contact's own id. Other records name it `contactId`. */
+    id: string;
     email: string | null;
     phone: string | null;
     firstName: string | null;

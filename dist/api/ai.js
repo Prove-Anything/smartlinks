@@ -36,11 +36,6 @@ var aiInternal;
     (function (chat) {
         let responses;
         (function (responses) {
-            /**
-             * Create a Responses API request (streaming or non-streaming)
-             * @param params - `collectionId` and the Responses API request, in one object
-             * @returns Responses API result or async iterable for streaming events
-             */
             async function create(params) {
                 var _a;
                 checkArgs("ai.chat.responses.admin.create({ collectionId, … })", arguments, false);
@@ -58,11 +53,6 @@ var aiInternal;
         })(responses = chat.responses || (chat.responses = {}));
         let completions;
         (function (completions) {
-            /**
-             * Create a chat completion (streaming or non-streaming)
-             * @param params - `collectionId` and the chat completion request, in one object
-             * @returns Chat completion response or async iterable for streaming
-             */
             async function create(params) {
                 checkArgs("ai.chat.completions.admin.create({ collectionId, … })", arguments, false);
                 const { collectionId } = params, request = __rest(params, ["collectionId"]);
@@ -250,7 +240,7 @@ var aiInternal;
             return post(path, { items, usage: opts === null || opts === void 0 ? void 0 : opts.usage });
         }
         sessions.append = append;
-        /** Archive (soft-delete) a session. */
+        /** Admin. Archive a session. It no longer appears in `list`, and `get` answers not found. */
         async function remove(id, params) {
             checkArgs("ai.sessions.admin.remove(id, { collectionId })", arguments, true);
             const { collectionId } = params;
@@ -379,7 +369,11 @@ var aiInternal;
          */
         let sessions;
         (function (sessions) {
-            /** Start an assistant session for a visitor (public). */
+            /**
+             * Start a saved assistant conversation for a visitor. `scope: 'public'` (the default) needs no sign-in:
+             * whoever holds the id can read and add to it. `scope: 'owner'` ties it to the signed-in person, and
+             * only they can read, add to or remove it.
+             */
             async function create(params) {
                 checkArgs("ai.sessions.create({ collectionId, … })", arguments, false);
                 const { collectionId } = params, body = __rest(params, ["collectionId"]);
@@ -411,7 +405,10 @@ var aiInternal;
                 return post(path, { items, usage: opts === null || opts === void 0 ? void 0 : opts.usage });
             }
             sessions.append = append;
-            /** Archive (soft-delete) a session. */
+            /**
+             * Archive one of the visitor's own sessions. An `owner` session needs that person's sign-in; a `public`
+             * one needs only its id. An archived session no longer appears in `list` and `get` answers not found.
+             */
             async function remove(id, params) {
                 checkArgs("ai.sessions.remove(id, { collectionId })", arguments, true);
                 const { collectionId } = params;

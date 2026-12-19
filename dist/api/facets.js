@@ -9,7 +9,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import { checkArgs } from "../args.js";
+import { checkArgs, searchBody } from "../args.js";
 import { pickAdmin } from "../adminIf.js";
 import { del, post, put, request } from "../http.js";
 import { listQuery } from "../list.js";
@@ -104,7 +104,7 @@ export var facets;
         checkArgs("facets.counts({ collectionId, … })", arguments, false);
         const { collectionId } = params, body = __rest(params, ["collectionId"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`;
-        return post(path, body);
+        return post(path, searchBody("facets.counts({ collectionId, facetKeys?, q?, filter?, … })", body));
     }
     facets.counts = counts;
     /**
@@ -251,7 +251,7 @@ export var facets;
          *   facetKeys: ['brand', 'material'],
          *   q: 'oak',
          *   createdAt: { gte: '2026-11-01T00:00:00Z' },
-         *   query: { facetEquals: { brand: 'acme' } },
+         *   filter: { facetEquals: { brand: 'acme' } },
          * })
          * ```
          */
@@ -259,7 +259,7 @@ export var facets;
             checkArgs("facets.admin.counts({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`;
-            return post(path, body);
+            return post(path, searchBody("facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })", body));
         }
         admin.counts = counts;
         /**

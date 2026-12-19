@@ -36,6 +36,19 @@ function shortCodeBaseOf(collection) {
     return shortCodeUrl || ('portalUrl' in collection ? collection.portalUrl : undefined);
 }
 /**
+ * The query values a page address carries for a product's variant and batch. A GS1 link has them in
+ * its path (`/22/{variant}`, `/10/{batch}`) and the resolver puts them on the page address under
+ * these names; a link with no GTIN has no such path, so {@link buildPortalPath} adds them itself.
+ */
+const PRODUCT_VARIANT_PARAM = 'variant';
+const PRODUCT_BATCH_PARAM = 'batch';
+/**
+ * The query value a page address carries for a lot: the GS1 resolver adds `?lot={lotNumber}` when a link's
+ * `/10/` value is a lot this product is in, and the `/c/` route acts on the same name (the lot's own
+ * destination, `?recall=1` for a recalled lot).
+ */
+const PRODUCT_LOT_PARAM = 'lot';
+/**
  * Builds a portal path/URL based on the provided parameters.
  *
  * Returns a full URL by default using collection.portalUrl or the default smartlinks domain.
@@ -53,8 +66,16 @@ function shortCodeBaseOf(collection) {
  * - GTIN (own, or on a custom domain): `/01/{gtin}` — `ownGtin` is read from the product;
  *   a custom domain (see `customDomain` / `collection.redirectUrl`) also uses this bare form
  * - GTIN (not own, on the shared platform domain): `/gc/{shortId}/01/{gtin}`
- * - With batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
- * - With variant: adds `/22/{variantId}`
+ * - GTIN with batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
+ * - GTIN with variant: adds `/22/{variantId}`
+ * - No GTIN, with variant and/or batch: `/c/{shortId}/{productId}?variant={variantId}&batch={batchId}`
+ * - Lot: GTIN `/10/{lotNumber}`; no GTIN `/c/{shortId}/{productId}?lot={lotNumber}` (a batch wins over a lot)
+ *
+ * Both forms reach the page with the same query values: the server turns a GS1 link's
+ * `/22/{variantId}` and `/10/{batchId}` into `?variant=` and `?batch=` on the page address, and a
+ * `/c/` link's query string passes straight through. A tag scan uses the same names. A lot is
+ * `?lot={lotNumber}` on the page address either way, with `?recall=1` added for a recalled lot, and
+ * the lot's own destination is followed when it has one.
  *
  * @param params - Path parameters
  * @returns The built portal URL (default) or path (if pathOnly: true)
@@ -95,14 +116,23 @@ function shortCodeBaseOf(collection) {
  * buildPortalPath({
  *   collection: { shortId: 'abc123' },
  *   productId: 'prod1',
- *   batchId: 'batch1'  // just the ID, no expiry
+ *   batchId: 'batch1',  // just the ID, no expiry
+ *   variant: 'red'
  * })
- * // Returns: https://smartlinks.app/c/abc123/prod1
+ * // Returns: https://smartlinks.app/c/abc123/prod1?variant=red&batch=batch1
+ *
+ * // A lot (no GTIN)
+ * buildPortalPath({
+ *   collection: { shortId: 'abc123' },
+ *   productId: 'prod1',
+ *   lot: myLot  // or just its lot number, 'LOT-2026-09'
+ * })
+ * // Returns: https://smartlinks.app/c/abc123/prod1?lot=LOT-2026-09
  * ```
  */
 export function buildPortalPath(params) {
     var _a, _b, _c;
-    const { collection, product, productId, batch, batchId, variant, proof, queryParams = {}, version, pathOnly = false } = params;
+    const { collection, product, productId, batch, batchId, variant, lot, proof, queryParams = {}, version, pathOnly = false } = params;
     // Extract values from collection
     const shortId = collection.shortId;
     const baseUrl = 'portalUrl' in collection ? collection.portalUrl : undefined;
@@ -141,6 +171,10 @@ export function buildPortalPath(params) {
         // Just batch ID string - no expiry date
         extractedBatchId = batchId;
     }
+    // Extract the lot number. A batch wins: a GS1 link has one AI 10 for both, and the server tries the
+    // product's batches before its lots.
+    const lotRaw = typeof lot === 'string' ? lot : lot === null || lot === void 0 ? void 0 : lot.lotNumber;
+    const lotNumber = !extractedBatchId && lotRaw && String(lotRaw).trim() ? String(lotRaw).trim() : undefined;
     // Extract variant ID
     const variantId = variant
         ? typeof variant === 'string'
@@ -164,7 +198,7 @@ export function buildPortalPath(params) {
             ownGtin,
             customDomain,
             variant: variantId,
-            lot: extractedBatchId,
+            lot: extractedBatchId !== null && extractedBatchId !== void 0 ? extractedBatchId : lotNumber,
             expiry: expiryDate,
             queryParams,
             version,
@@ -180,6 +214,17 @@ export function buildPortalPath(params) {
         if (proofId) {
             pathname += `/${proofId}`;
         }
+        // No GTIN, so no GS1 path to carry the variant and batch: they ride as query values, under the
+        // names the page gets from a GS1 link (the resolver turns /22/ and /10/ into ?variant= and
+        // ?batch=) and from a tag scan. The /c/ route passes the query string through untouched.
+        // A caller's own `queryParams` value of the same name is left to stand.
+        if (variantId && !(PRODUCT_VARIANT_PARAM in queryParams))
+            searchParams.set(PRODUCT_VARIANT_PARAM, variantId);
+        if (extractedBatchId && !(PRODUCT_BATCH_PARAM in queryParams))
+            searchParams.set(PRODUCT_BATCH_PARAM, extractedBatchId);
+        // A lot: the /c/ route matches the number to a lot this product is in, as the GS1 resolver does for /10/.
+        if (lotNumber && !(PRODUCT_LOT_PARAM in queryParams))
+            searchParams.set(PRODUCT_LOT_PARAM, lotNumber);
     }
     // Add any additional query params
     for (const [key, value] of Object.entries(queryParams)) {

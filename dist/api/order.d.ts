@@ -267,8 +267,8 @@ export declare namespace orders {
          * More powerful than the basic list() function.
          *
          * @param collectionId - Identifier of the parent collection
-         * @param data - The filters (`query`), plus `orderBy`, the date ranges `createdAt` / `updatedAt`,
-         *   `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `query`, not inside it.
+         * @param data - The filters (`filter`), plus `orderBy`, the date ranges `createdAt` / `updatedAt`,
+         *   `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `filter`, not inside it.
          * @returns Promise resolving to `{ items, nextCursor }`: the matching orders, and the cursor for the next page (null on the last)
          * @throws ErrorResponse if the request fails
          *
@@ -277,7 +277,7 @@ export declare namespace orders {
          * // Find pending orders created in January 2026, newest first
          * const result = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: { status: 'pending' },
+         *   filter: { status: 'pending' },
          *   createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' },
          *   orderBy: [{ createdAt: 'desc' }],
          *   limit: 50
@@ -299,7 +299,7 @@ export declare namespace orders {
          * // Find orders with specific metadata and item count, with their items
          * const highPriority = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     metadata: { priority: 'high' },
          *     minItemCount: 10,
          *     maxItemCount: 100
@@ -310,7 +310,7 @@ export declare namespace orders {
          * // Find orders containing a specific product batch
          * const batchOrders = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     productId: 'prod_789',
          *     batchId: 'BATCH-2024-001'
          *   },
@@ -320,7 +320,7 @@ export declare namespace orders {
          * // Find an order containing one of several specific items
          * const matched = await orders.admin.search({
          *   collectionId: 'coll_123',
-         *   query: {
+         *   filter: {
          *     items: [
          *       { itemType: 'tag', itemId: 'TAG001' },
          *       { itemType: 'serial', itemId: 'SN12345' }

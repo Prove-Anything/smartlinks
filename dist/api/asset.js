@@ -9,7 +9,7 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-import { checkArgs } from "../args.js";
+import { checkArgs, SdkArgumentsError } from "../args.js";
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http.js";
 import { SmartlinksApiError } from "../types/error.js";
 import { listQuery } from "../list.js";
@@ -43,6 +43,20 @@ export var assets;
         }
     }
     assets.AssetUploadError = AssetUploadError;
+    // Where the asset belongs, from the call's own fields. A nested `scope` is how these calls were written
+    // before 3.0.0-alpha.18: refused, so a call that was not moved fails before anything is sent.
+    function placeOf(usage, place) {
+        if (!place || typeof place !== 'object' || place.scope !== undefined || typeof place.collectionId !== 'string') {
+            throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage);
+        }
+        const { collectionId, productId, proofId } = place;
+        if (proofId != null) {
+            if (productId == null)
+                throw new Error(`${usage.slice(0, usage.indexOf('('))}: proofId needs productId as well`);
+            return { type: 'proof', collectionId, productId, proofId };
+        }
+        return productId != null ? { type: 'product', collectionId, productId } : { type: 'collection', collectionId };
+    }
     function buildScopeBase(scope, isAdmin = false) {
         const prefix = isAdmin ? '/admin' : '/public';
         if (scope.type === 'collection') {
@@ -62,7 +76,7 @@ export var assets;
      * @example
      * ```typescript
      * // A customer's photo on their own proof, kept private (docs/private-assets.md)
-     * const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true })
+     * const photo = await assets.upload({ collectionId, productId, proofId, file, appId, private: true })
      * show(photo.link!.url)                                 // works for about an hour
      * await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link
      * ```
@@ -72,7 +86,7 @@ export var assets;
     }
     assets.upload = upload;
     async function uploadVia(options, isAdmin) {
-        const base = buildScopeBase(options.scope, isAdmin);
+        const base = buildScopeBase(placeOf(`assets.${isAdmin ? 'admin.' : ''}upload({ collectionId, productId?, proofId?, file, … })`, options), isAdmin);
         let path = `${base}/asset`;
         if (options.appId) {
             const qp = new URLSearchParams({ appId: options.appId });
@@ -118,7 +132,7 @@ export var assets;
                             const code = mapStatusToUploadErrorCode(status, errBody === null || errBody === void 0 ? void 0 : errBody.code);
                             reject(new AssetUploadError((errBody === null || errBody === void 0 ? void 0 : errBody.message) || `Upload failed (${status})`, code, errBody));
                         }
-                        catch (_b) {
+                        catch (_a) {
                             const code = mapStatusToUploadErrorCode(status);
                             reject(new AssetUploadError(`Asset upload failed with status ${status}`, code));
                         }
@@ -170,14 +184,14 @@ export var assets;
      * // Upload AI-generated image
      * const asset = await assets.uploadFromUrl({
      *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
-     *   scope: { type: 'collection', collectionId: 'my-collection' },
+     *   collectionId: 'my-collection',
      *   metadata: { name: 'AI Generated Image', app: 'gallery' }
      * });
      *
      * // Upload stock photo
      * const asset = await assets.uploadFromUrl({
      *   url: 'https://images.unsplash.com/photo-...',
-     *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
+     *   collectionId: 'my-collection', productId: 'wine-bottle',
      *   folder: 'images',
      *   metadata: { name: 'Product Photo' }
      * });
@@ -188,7 +202,7 @@ export var assets;
     }
     assets.uploadFromUrl = uploadFromUrl;
     async function uploadFromUrlVia(options, isAdmin) {
-        const base = buildScopeBase(options.scope, isAdmin);
+        const base = buildScopeBase(placeOf(`assets.${isAdmin ? 'admin.' : ''}uploadFromUrl({ collectionId, productId?, proofId?, url, … })`, options), isAdmin);
         let path = `${base}/asset`;
         if (options.appId) {
             const qp = new URLSearchParams({ appId: options.appId });
@@ -343,17 +357,19 @@ export var assets;
      * ```
      */
     async function list(options) {
-        const base = buildScopeBase(options.scope);
+        checkArgs("assets.list({ collectionId, productId?, proofId?, … })", arguments, false);
+        const base = buildScopeBase(placeOf("assets.list({ collectionId, productId?, proofId?, … })", options));
         const path = `${base}/asset${listQuery({ appId: options.appId, limit: options.limit, cursor: options.cursor })}`;
         return request(path);
     }
     assets.list = list;
     /**
-     * Get an asset by id within a scope (public)
+     * One asset of a collection, a product or a proof (public).
      */
-    async function get(options) {
-        const base = buildScopeBase(options.scope);
-        const path = `${base}/asset/${encodeURIComponent(options.assetId)}`;
+    async function get(assetId, params) {
+        checkArgs("assets.get(assetId, { collectionId, productId?, proofId? })", arguments, true);
+        const base = buildScopeBase(placeOf("assets.get(assetId, { collectionId, productId?, proofId? })", params));
+        const path = `${base}/asset/${encodeURIComponent(assetId)}`;
         return request(path);
     }
     assets.get = get;
@@ -422,7 +438,7 @@ export var assets;
                         try {
                             resolve(JSON.parse(xhr.responseText));
                         }
-                        catch (_b) {
+                        catch (_a) {
                             reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN'));
                         }
                     }
@@ -431,7 +447,7 @@ export var assets;
                             const e = JSON.parse(xhr.responseText);
                             reject(new AssetUploadError((e === null || e === void 0 ? void 0 : e.message) || `Upload failed (${xhr.status})`, mapStatusToUploadErrorCode(xhr.status, e === null || e === void 0 ? void 0 : e.code), e));
                         }
-                        catch (_d) {
+                        catch (_b) {
                             reject(new AssetUploadError(`Upload failed with status ${xhr.status}`, mapStatusToUploadErrorCode(xhr.status)));
                         }
                     }
@@ -450,7 +466,7 @@ export var assets;
             try {
                 errBody = await response.json();
             }
-            catch ( /* ignore */_b) { /* ignore */ }
+            catch ( /* ignore */_a) { /* ignore */ }
             throw new AssetUploadError((errBody === null || errBody === void 0 ? void 0 : errBody.message) || `Public upload failed (${response.status})`, mapStatusToUploadErrorCode(response.status, errBody === null || errBody === void 0 ? void 0 : errBody.code), errBody);
         }
         return response.json();
@@ -585,7 +601,8 @@ export var assets;
     }
     assets.createResumableUpload = createResumableUpload;
     async function createResumableUploadVia(options, admin) {
-        const { file, scope, name, appId, token } = options;
+        const { file, name, appId, token } = options;
+        const scope = placeOf(`assets.${admin ? 'admin.' : ''}createResumableUpload({ collectionId, productId?, proofId?, file, … })`, options);
         const base = resumableBasePath({ admin, token, collectionId: scope.collectionId });
         const startBody = {
             filename: name || file.name,
@@ -619,7 +636,7 @@ export var assets;
         try {
             st = JSON.parse(handleId);
         }
-        catch (_b) {
+        catch (_a) {
             throw new AssetUploadError('Invalid resumable upload handle', 'UNKNOWN');
         }
         if (!st.u || !st.s || !st.f)
@@ -699,9 +716,10 @@ export var assets;
         /**
          * Update asset metadata (admin). Use `replaceFile` to swap the file.
          */
-        async function update(options) {
-            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
-            const { collectionId: _c, assetId: _a } = options, body = __rest(options, ["collectionId", "assetId"]);
+        async function update(assetId, params) {
+            checkArgs("assets.admin.update(assetId, { collectionId, … })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`;
             return put(path, body);
         }
         admin.update = update;
@@ -709,12 +727,13 @@ export var assets;
          * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
          * Recoverable via `assets.admin.restore` until purge runs.
          */
-        async function remove(options) {
+        async function remove(assetId, options) {
+            checkArgs("assets.admin.remove(assetId, { collectionId, graceDays? })", arguments, true);
             const params = new URLSearchParams();
             if (typeof options.graceDays === 'number')
                 params.set('graceDays', String(options.graceDays));
             const qs = params.toString();
-            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`;
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(assetId)}${qs ? `?${qs}` : ''}`;
             return del(path);
         }
         admin.remove = remove;
@@ -762,10 +781,12 @@ export var assets;
         }
         admin.restore = restore;
         /**
-         * Remove an asset by id within a scope (admin)
+         * Remove an asset from where it belongs: a collection, a product or a proof (admin).
          */
-        async function removeScoped(options) {
-            const scope = options.scope;
+        async function removeScoped(assetId, params) {
+            checkArgs("assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })", arguments, true);
+            const scope = placeOf("assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })", params);
+            const options = { assetId };
             let path;
             if (scope.type === 'collection') {
                 path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/asset/${encodeURIComponent(options.assetId)}`;
@@ -783,8 +804,9 @@ export var assets;
          * Replace the file of an existing asset. The previous file URL is snapshotted
          * into `versions[]` on the asset.
          */
-        async function replaceFile(options) {
-            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}/replace`;
+        async function replaceFile(assetId, options) {
+            checkArgs("assets.admin.replaceFile(assetId, { collectionId, file, onProgress? })", arguments, true);
+            const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(assetId)}/replace`;
             const formData = new FormData();
             formData.append('file', options.file);
             if (options.onProgress && typeof window !== 'undefined' && !isProxyEnabled()) {
@@ -805,7 +827,7 @@ export var assets;
                             try {
                                 resolve(JSON.parse(xhr.responseText));
                             }
-                            catch (_b) {
+                            catch (_a) {
                                 reject(new AssetUploadError('Failed to parse server response', 'UNKNOWN'));
                             }
                         }
@@ -814,7 +836,7 @@ export var assets;
                                 const e = JSON.parse(xhr.responseText);
                                 reject(new AssetUploadError((e === null || e === void 0 ? void 0 : e.message) || `Replace failed (${xhr.status})`, mapStatusToUploadErrorCode(xhr.status, e === null || e === void 0 ? void 0 : e.code), e));
                             }
-                            catch (_d) {
+                            catch (_b) {
                                 reject(new AssetUploadError(`Replace failed with status ${xhr.status}`, mapStatusToUploadErrorCode(xhr.status)));
                             }
                         }

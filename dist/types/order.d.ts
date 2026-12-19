@@ -198,7 +198,7 @@ export interface GetOrderItemsParams extends ListOptions {
 }
 /**
  * Request for advanced order querying. `limit` (default 100) and `cursor` page the results.
- * Sorting (`orderBy`), the date ranges (`createdAt`, `updatedAt`) and `expand` sit beside `query`,
+ * Sorting (`orderBy`), the date ranges (`createdAt`, `updatedAt`) and `expand` sit beside `filter`,
  * not inside it.
  */
 export interface OrderSearchRequest extends ListOptions {
@@ -213,7 +213,8 @@ export interface OrderSearchRequest extends ListOptions {
     updatedAt?: DateRange;
     /** Bring each order's items along: `['items']` (left out by default). */
     expand?: Array<'items'>;
-    query?: {
+    /** The other filters. */
+    filter?: {
         status?: string;
         orderRef?: string;
         customerId?: string;

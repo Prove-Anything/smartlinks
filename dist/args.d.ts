@@ -15,6 +15,16 @@ export declare function checkArgs(usage: string, args: ArrayLike<unknown>, ownId
  * `realtime.onChange({ collectionId, where }, onChange)`. A call with the filter as its own argument is SDK 2's.
  */
 export declare function checkListenerArgs(usage: string, args: ArrayLike<unknown>): void;
+/**
+ * A search's own filters are written `filter` (`products.search({ collectionId, q, filter: { status } })`) and
+ * sent to the API as `query`, its word for them. A call that still says `query` was written before
+ * 3.0.0-alpha.18: refused, so its filters are never silently dropped.
+ */
+export declare function searchBody<T extends {
+    filter?: unknown;
+}>(usage: string, body: T): Omit<T, 'filter'> & {
+    query?: T['filter'];
+};
 /** A call was written for the function that used to have this name. */
 export declare class SdkRenamedCallError extends Error {
     readonly fn: string;
