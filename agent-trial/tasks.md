@@ -76,3 +76,20 @@ Record a page-view event for this product in the business's analytics.
 
 **task20** `toFrench(collectionId: string, texts: string[]): Promise<string[]>`
 Translate the texts into French using the business's translations, in the same order.
+
+## Added for 3.0.0-alpha.17: the assistant, and who may call what
+
+One extra task for each group (A gets task21, B task22, C task23, D task24).
+
+**task21** `askAssistant(collectionId: string, question: string): Promise<string>`
+Admin, on a server. Send one question to a model and return the text of its answer. No streaming.
+
+**task22** two functions:
+- `mySessions(collectionId: string): Promise<string[]>`: a signed-in visitor. The ids of their own saved assistant conversations (the first page is enough).
+- `forgetSession(collectionId: string, sessionId: string): Promise<void>`: the same visitor deletes one of them.
+
+**task23** `renameIfAllowed(collectionId: string, productId: string, name: string, isAdmin: boolean): Promise<'saved' | 'not-allowed'>`
+One screen is used by visitors and admins, and it has a rename button. Rename the product. When the person is not an admin, return `'not-allowed'` and send nothing to the API.
+
+**task24** `podcastReady(collectionId: string, podcastId: string): Promise<boolean>`
+Admin. A podcast is being generated. Say whether it has finished successfully.

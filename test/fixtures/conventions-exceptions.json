@@ -87,6 +87,12 @@
   },
   {
    "rule": "one-positional",
+   "name": "ai.defineClientTool",
+   "status": "allowed",
+   "reason": "A helper that builds a tool in the page and sends no request: a name, what it takes, and the function to run, as tool definitions are written."
+  },
+  {
+   "rule": "one-positional",
    "name": "appConfiguration.resolveEnabled",
    "status": "allowed",
    "reason": "A pure helper over a config already in hand: it sends no request, and the two values read naturally in order."
@@ -234,6 +240,126 @@
    "name": "utils.zonedToUtc",
    "status": "allowed",
    "reason": "A local helper that makes no request."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "broadcasts.admin.append",
+   "status": "allowed",
+   "reason": "Records one event under a broadcast: the call is about the new event, and the broadcast is its parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "claimSets.ranges.admin.tags",
+   "status": "allowed",
+   "reason": "Lists the tags in a range: a list of its children, so the range is named like any other parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "dpp.passports.admin.versions",
+   "status": "allowed",
+   "reason": "Lists a passport's versions: a list of its children, so the passport is named like any other parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.admin.aggregate",
+   "status": "allowed",
+   "reason": "Reads figures over an interaction's events: the interaction is a filter, not the thing read."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.admin.aggregateByOutcome",
+   "status": "allowed",
+   "reason": "Reads figures over an interaction's events: the interaction is a filter, not the thing read."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.admin.appendEvent",
+   "status": "allowed",
+   "reason": "Records one event under an interaction: the call is about the new event, and the interaction is its parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.admin.countsByOutcome",
+   "status": "allowed",
+   "reason": "Reads figures over an interaction's events: the interaction is a filter, not the thing read."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.admin.updateEvent",
+   "status": "allowed",
+   "reason": "Changes events under an interaction: the interaction is their parent, named like any other."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "interactions.submitPublicEvent",
+   "status": "allowed",
+   "reason": "Records a visitor's event under an interaction: the interaction is its parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "partners.admin.tagAttempts",
+   "status": "allowed",
+   "reason": "Lists a partner's tag attempts: a list of its children, so the partner is named like any other parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "userGroups.admin.history",
+   "status": "allowed",
+   "reason": "Lists a group's history: a list of its children, so the group is named like any other parent."
+  },
+  {
+   "rule": "own-id-first",
+   "name": "userGroups.admin.members",
+   "status": "allowed",
+   "reason": "Lists a group's members: a list of its children, so the group is named like any other parent."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai",
+   "status": "allowed",
+   "reason": "The assistant as a whole: a product area, not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.agent",
+   "status": "allowed",
+   "reason": "One agent (the tool loop) that is run, not a set of stored agents."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.chat",
+   "status": "allowed",
+   "reason": "Talking to a model: an activity, not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.content",
+   "status": "allowed",
+   "reason": "What is on screen, handed between an app and its host: not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.guide",
+   "status": "allowed",
+   "reason": "The one guide a site has, not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.live",
+   "status": "allowed",
+   "reason": "A live spoken conversation: an activity, not a set of stored things."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.rateLimit",
+   "status": "allowed",
+   "reason": "One usage limit per person, read or reset: not a set."
+  },
+  {
+   "rule": "plural-namespace",
+   "name": "ai.voice",
+   "status": "allowed",
+   "reason": "Speech in the browser: an activity, not a set of stored things."
   },
   {
    "rule": "plural-namespace",
@@ -456,60 +582,6 @@
    "name": "translations.lookup",
    "status": "allowed",
    "reason": "Internal, for tests only (marked @internal): not part of the public surface."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai",
-   "status": "allowed",
-   "reason": "The assistant as a whole: a product area, not a set of stored things."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.agent",
-   "status": "allowed",
-   "reason": "One agent (the tool loop) that is run, not a set of stored agents."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.chat",
-   "status": "allowed",
-   "reason": "Talking to a model: an activity, not a set of stored things."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.content",
-   "status": "allowed",
-   "reason": "What is on screen, handed between an app and its host: not a set of stored things."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.guide",
-   "status": "allowed",
-   "reason": "The one guide a site has, not a set of stored things."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.live",
-   "status": "allowed",
-   "reason": "A live spoken conversation: an activity, not a set of stored things."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.rateLimit",
-   "status": "allowed",
-   "reason": "One usage limit per person, read or reset: not a set."
-  },
-  {
-   "rule": "plural-namespace",
-   "name": "ai.voice",
-   "status": "allowed",
-   "reason": "Speech in the browser: an activity, not a set of stored things."
-  },
-  {
-   "rule": "one-positional",
-   "name": "ai.defineClientTool",
-   "status": "allowed",
-   "reason": "A helper that builds a tool in the page and sends no request: a name, what it takes, and the function to run, as tool definitions are written."
   }
  ]
 }

@@ -10,11 +10,12 @@ export type Geofence =
 // Fields in Location are optional where appropriate, so payload stays consistent.
 export type LocationPayload = Omit<
   Location,
-  'locationId' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'
+  'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'
 >
 
 export interface Location {
-  locationId: string
+  /** The location's own id. */
+  id: string
   collectionId: string | null
   scope: 'global' | 'collection'
   name: string

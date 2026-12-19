@@ -99,7 +99,8 @@ interface FacetCountsRequest {
     createdAt?: DateRange;
     /** Count only products last updated in this range. */
     updatedAt?: DateRange;
-    query?: ProductSearchRequest["query"] & {
+    /** The other filters: the product search's, and facet values to match. */
+    filter?: ProductSearchRequest["filter"] & {
         facetEquals?: Record<string, JsonValue | JsonValue[]>;
     };
 }

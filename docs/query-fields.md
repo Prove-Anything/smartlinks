@@ -62,7 +62,8 @@ At most 200 rows or 500 groups a page. Offers `count`, `groupBy` and `aggregates
 
 | Field | Type | filter | sort | group | total | What it is |
 |---|---|---|---|---|---|---|
-| `contactId` | string | yes | yes |  |  | The contact's id. |
+| `id` | string | yes | yes |  |  | The contact's id. A record's contactId. |
+| `contactId` | string | yes | yes |  |  | The same as id, kept for SDK 2. |
 | `userId` | string | yes |  |  | yes | Their login id (empty when they have never signed in). Matches a proof's userId. |
 | `firstName` | string | yes |  |  |  |  |
 | `lastName` | string | yes |  |  |  |  |

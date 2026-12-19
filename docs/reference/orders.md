@@ -399,7 +399,8 @@ interface OrderSearchRequest extends ListOptions {
     updatedAt?: DateRange;
     /** Bring each order's items along: `['items']` (left out by default). */
     expand?: Array<'items'>;
-    query?: {
+    /** The other filters. */
+    filter?: {
         status?: string;
         orderRef?: string;
         customerId?: string;

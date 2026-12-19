@@ -79,7 +79,7 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
 What you send to create a contact.
 
 ```ts
-type ContactCreateRequest = Partial<Omit<Contact, "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
+type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
 ```
 
 ### ContactDuplicatePair
@@ -162,7 +162,8 @@ type ContactPatch = Partial<Pick<Contact, "firstName" | "lastName" | "displayNam
 
 ```ts
 interface ContactPublic {
-    contactId: string;
+    /** The contact's own id. */
+    id: string;
     firstName?: string | null;
     lastName?: string | null;
     displayName?: string | null;

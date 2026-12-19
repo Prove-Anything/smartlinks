@@ -57,9 +57,9 @@ describe('lists page with limit + cursor and return { items, nextCursor }', () =
     await contacts.admin.search({ collectionId: 'c1', tags: 'vip, trade', createdAt: { gte: '2026-11-01T00:00:00Z' } })
     assert.equal(path(), `${C}/contacts/search?createdAt%5Bgte%5D=2026-11-01T00%3A00%3A00Z&tags=vip&tags=trade`)
 
-    reply = { items: [{ keep: { contactId: 'k' }, merge: { contactId: 'm' }, matchedOn: 'email' }], nextCursor: null, scanned: 12 }
+    reply = { items: [{ keep: { id: 'k' }, merge: { id: 'm' }, matchedOn: 'email' }], nextCursor: null, scanned: 12 }
     const dupes = await contacts.admin.listDuplicates({ collectionId: 'c1', limit: 50 })
-    assert.equal(dupes.items[0].keep.contactId, 'k')
+    assert.equal(dupes.items[0].keep.id, 'k')
     assert.equal(dupes.scanned, 12)
     assert.equal(path(), `${C}/contacts/duplicates?limit=50`)
   })

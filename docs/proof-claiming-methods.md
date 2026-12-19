@@ -252,8 +252,8 @@ More about the stand-in for an unclaimed code:
 
 - It has `id`, `collectionId`, `productId`, `claimable: true` and `virtual: true`. A tag's stand-in also has
   `claimSetId`, `code` and `tagData`. A serial code's has `serialNumber`.
-- It has no `userId`, no `values` and no `createdAt`. The `Proof` type lists those as always present, so
-  check `claimable` before you read them.
+- It has no `userId`, no `values` and no `createdAt`. The `Proof` type marks all three optional for this
+  reason. To ask "has somebody claimed this?", test `claimable`, not `userId`.
 - Nothing is stored for a code until it is claimed, so codes nobody has used do not appear in `proofs.list`
   or `proofs.admin.query`. One exception: an unclaimed serial item that has been put in a place gets a stored
   row. It is still `claimable: true` with no `userId`, and it is claimed the same way.

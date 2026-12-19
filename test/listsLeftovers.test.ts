@@ -106,7 +106,7 @@ describe('lists: claim sets, partners, assets, secrets, AuthKit, knowledge, AI s
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/asset'], '`offset` is gone: the cursor carries the place')
 
     answer({ items: [{ id: 'as1' }], nextCursor: null })
-    await assets.list({ scope: { type: 'collection', collectionId: 'c1' }, appId: 'gallery', mimeTypePrefix: 'image/' } as any)
+    await assets.list({ collectionId: 'c1', appId: 'gallery', mimeTypePrefix: 'image/' } as any)
     assert.deepEqual(call(), ['GET', '/public/collection/c1/asset?appId=gallery'], '`mimeTypePrefix` was never read by any route')
   })
 

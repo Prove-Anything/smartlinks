@@ -39,8 +39,8 @@ Files: images, video and documents attached to a collection, product or proof.
 - `assets.list`: List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one.
   `list(options: ListAssetsOptions): Promise<ListResult<Asset>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult), [Asset](shared-types.md#asset).
-- `assets.get`: Get an asset by id within a scope (public)
-  `get(options: GetAssetOptions): Promise<Asset>`
+- `assets.get`: One asset of a collection, a product or a proof (public).
+  `get(assetId: string, params: AssetPlace): Promise<Asset>`
   Uses [Asset](shared-types.md#asset).
 - `assets.requestUploadToken`: Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement).
   `requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResponse>`
@@ -78,10 +78,10 @@ The business's own asset calls: every asset, any scope, with the admin route's e
   `get(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.update`: Update asset metadata (admin). Use `replaceFile` to swap the file.
-  `update(options: UpdateAssetOptions): Promise<AdminAsset>`
+  `update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.remove`: Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
-  `remove(options: DeleteAssetOptions): Promise<Deleted>`
+  `remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `assets.admin.approve`: Approve a public upload that is waiting for review: it shows in public lists from now on, and its asset address works again. A decision can be changed later. An asset that was never under review answers 422 `NOT_UNDER_REVIEW`. Find what is waiting with `assets.admin.list({ collectionId, status: 'pending_review' })`.
   `approve(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
@@ -95,11 +95,11 @@ The business's own asset calls: every asset, any scope, with the admin route's e
 - `assets.admin.restore`: Restore a soft-deleted asset (clears `deletedAt`).
   `restore(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
-- `assets.admin.removeScoped`: Remove an asset by id within a scope (admin)
-  `removeScoped(options: RemoveAssetOptions): Promise<Deleted>`
+- `assets.admin.removeScoped`: Remove an asset from where it belongs: a collection, a product or a proof (admin).
+  `removeScoped(assetId: string, params: AssetPlace): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `assets.admin.replaceFile`: Replace the file of an existing asset. The previous file URL is snapshotted into `versions[]` on the asset.
-  `replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset>`
+  `replaceFile(assetId: string, options: ReplaceAssetFileOptions): Promise<AdminAsset>`
   Uses [AdminAsset](shared-types.md#adminasset).
 - `assets.admin.ensureAssetUrl`: Give an existing asset its own address (`assetUrl`). New and replaced assets get one automatically; this is for assets made before asset addresses existed. Safe to call again. → the asset, with `assetUrl`.
   `ensureAssetUrl(assetId: string, params: { collectionId: string }): Promise<AdminAsset>`
@@ -258,6 +258,17 @@ interface AssetManagementState {
 }
 ```
 
+### AssetPlace
+Where an asset belongs: the collection itself, one of its products (`productId`), or one proof of a product (`productId` and `proofId`).
+
+```ts
+interface AssetPlace {
+    collectionId: string;
+    productId?: string;
+    proofId?: string;
+}
+```
+
 ### AssetRightsInput
 
 ```ts
@@ -286,21 +297,8 @@ interface BulkDeleteAssetsOptions {
 Options for opening a resumable upload.
 
 ```ts
-interface CreateResumableUploadOptions {
+interface CreateResumableUploadOptions extends AssetPlace {
     file: File;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     name?: string;
     metadata?: Record<string, any>;
     appId?: string;
@@ -318,30 +316,8 @@ interface CreateResumableUploadOptions {
 ```ts
 interface DeleteAssetOptions {
     collectionId: string;
-    assetId: string;
     /** Days before the file is purged from CDN (default 30) */
     graceDays?: number;
-}
-```
-
-### GetAssetOptions
-
-```ts
-interface GetAssetOptions {
-    assetId: string;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
 }
 ```
 
@@ -349,20 +325,7 @@ interface GetAssetOptions {
 `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`).
 
 ```ts
-interface ListAssetsOptions extends ListOptions {
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
+interface ListAssetsOptions extends ListOptions, AssetPlace {
     /** Filter by app ID */
     appId?: string;
 }
@@ -382,33 +345,11 @@ interface PublicTokenUploadOptions {
 }
 ```
 
-### RemoveAssetOptions
-
-```ts
-interface RemoveAssetOptions {
-    assetId: string;
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
-}
-```
-
 ### ReplaceAssetFileOptions
 
 ```ts
 interface ReplaceAssetFileOptions {
     collectionId: string;
-    assetId: string;
     file: File;
     onProgress?: (percent: number) => void;
 }
@@ -460,7 +401,6 @@ interface ResumableUploadHandle {
 ```ts
 interface UpdateAssetOptions {
     collectionId: string;
-    assetId: string;
     name?: string;
     appId?: string;
     labels?: string[];
@@ -473,23 +413,9 @@ interface UpdateAssetOptions {
 ### UploadAssetOptions
 
 ```ts
-interface UploadAssetOptions {
+interface UploadAssetOptions extends AssetPlace {
     /** The file to upload (from input[type="file"] or drag-drop) */
     file: File;
-    /** Where to attach the asset */
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     /** Optional: Custom filename (defaults to file.name) */
     name?: string;
     /** Optional: Custom metadata to store with the asset */
@@ -509,23 +435,9 @@ interface UploadAssetOptions {
 Options for uploading an asset from a URL.
 
 ```ts
-interface UploadFromUrlOptions {
+interface UploadFromUrlOptions extends AssetPlace {
     /** The URL of the file to fetch and upload */
     url: string;
-    /** Where to attach the asset */
-    scope: {
-        type: 'collection';
-        collectionId: string;
-    } | {
-        type: 'product';
-        collectionId: string;
-        productId: string;
-    } | {
-        type: 'proof';
-        collectionId: string;
-        productId: string;
-        proofId: string;
-    };
     /** Optional: Storage folder ('images', 'videos', 'documents') */
     folder?: 'images' | 'videos' | 'documents';
     /** Optional: Custom metadata to store with the asset */

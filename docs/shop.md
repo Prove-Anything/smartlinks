@@ -330,7 +330,7 @@ await shop.admin.connectStatus({ collectionId })       // { connected, chargesEn
 // Put things on sale
 await shop.admin.setPrice({ collectionId, productId: 'soap', amount: 1200, trackStock: true })
 // A download sells files uploaded for it: the shop's own private files, never a picture on the product
-const file = await assets.admin.upload({ scope: { type: 'collection', collectionId }, appId: 'shop', private: true, file: pdf })
+const file = await assets.admin.upload({ collectionId, appId: 'shop', private: true, file: pdf })
 await shop.admin.setPrice({
   collectionId,
   productId: 'soap-book', amount: 800, delivery: 'digital',

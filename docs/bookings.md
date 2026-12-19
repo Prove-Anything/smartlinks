@@ -276,7 +276,7 @@ export async function book(ctx, req) {
   const b = await ctx.sl.bookings.create({
     resourceType: 'record', resourceId: req.body.staffId,
     startsAt: req.body.startsAt, endsAt: req.body.endsAt, bufferAfter: 10,
-    contactId: me?.contactId, status: 'confirmed', idempotencyKey: req.body.requestId,
+    contactId: me?.id, status: 'confirmed', idempotencyKey: req.body.requestId,
   })
   return Response.json({ id: b.id, startsAt: b.startsAt })
 }

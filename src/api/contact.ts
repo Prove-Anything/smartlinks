@@ -266,7 +266,7 @@ export namespace contacts {
      * ```typescript
      * const { items: pairs } = await contacts.admin.listDuplicates({ collectionId })
      * for (const pair of pairs) {
-     *   await contacts.admin.merge(pair.keep.contactId, { collectionId, fromContactId: pair.merge.contactId })
+     *   await contacts.admin.merge(pair.keep.id, { collectionId, fromContactId: pair.merge.id })
      * }
      * ```
      */

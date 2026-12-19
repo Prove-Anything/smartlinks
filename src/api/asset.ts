@@ -1,4 +1,4 @@
-import { checkArgs } from "../args"
+import { checkArgs, SdkArgumentsError } from "../args"
 import { request, post, put, del, getApiHeaders, getBaseURL, isProxyEnabled, proxyUploadFormData } from "../http"
 import { SmartlinksApiError } from "../types/error"
 import type { ListResult, ListOptions } from "../types/list"
@@ -9,8 +9,7 @@ import {
   UploadAssetOptions,
   UploadFromUrlOptions,
   ListAssetsOptions,
-  GetAssetOptions,
-  RemoveAssetOptions,
+  AssetPlace,
   AdminListAssetsOptions,
   UpdateAssetOptions,
   ReplaceAssetFileOptions,
@@ -68,8 +67,27 @@ export namespace assets {
     }
   }
 
+  type Scope =
+    | { type: 'collection'; collectionId: string }
+    | { type: 'product'; collectionId: string; productId: string }
+    | { type: 'proof'; collectionId: string; productId: string; proofId: string }
+
+  // Where the asset belongs, from the call's own fields. A nested `scope` is how these calls were written
+  // before 3.0.0-alpha.18: refused, so a call that was not moved fails before anything is sent.
+  function placeOf(usage: string, place: AssetPlace): Scope {
+    if (!place || typeof place !== 'object' || (place as { scope?: unknown }).scope !== undefined || typeof place.collectionId !== 'string') {
+      throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage)
+    }
+    const { collectionId, productId, proofId } = place
+    if (proofId != null) {
+      if (productId == null) throw new Error(`${usage.slice(0, usage.indexOf('('))}: proofId needs productId as well`)
+      return { type: 'proof', collectionId, productId, proofId }
+    }
+    return productId != null ? { type: 'product', collectionId, productId } : { type: 'collection', collectionId }
+  }
+
   function buildScopeBase(
-    scope: UploadAssetOptions['scope'] | ListAssetsOptions['scope'],
+    scope: Scope,
     isAdmin: boolean = false
   ): string {
     const prefix = isAdmin ? '/admin' : '/public'
@@ -91,7 +109,7 @@ export namespace assets {
    * @example
    * ```typescript
    * // A customer's photo on their own proof, kept private (docs/private-assets.md)
-   * const photo = await assets.upload({ scope: { type: 'proof', collectionId, productId, proofId }, file, appId, private: true })
+   * const photo = await assets.upload({ collectionId, productId, proofId, file, appId, private: true })
    * show(photo.link!.url)                                 // works for about an hour
    * await app.records.create(…, { data: { photo: assetRef(photo) } })   // store { $asset: id }, never the link
    * ```
@@ -101,7 +119,7 @@ export namespace assets {
   }
 
   async function uploadVia(options: UploadAssetOptions, isAdmin: boolean): Promise<AdminAsset> {
-    const base = buildScopeBase(options.scope, isAdmin)
+    const base = buildScopeBase(placeOf(`assets.${isAdmin ? 'admin.' : ''}upload({ collectionId, productId?, proofId?, file, … })`, options), isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
       const qp = new URLSearchParams({ appId: options.appId })
@@ -196,14 +214,14 @@ export namespace assets {
    * // Upload AI-generated image
    * const asset = await assets.uploadFromUrl({
    *   url: 'https://oaidalleapiprodscus.blob.core.windows.net/...',
-   *   scope: { type: 'collection', collectionId: 'my-collection' },
+   *   collectionId: 'my-collection',
    *   metadata: { name: 'AI Generated Image', app: 'gallery' }
    * });
    * 
    * // Upload stock photo
    * const asset = await assets.uploadFromUrl({
    *   url: 'https://images.unsplash.com/photo-...',
-   *   scope: { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' },
+   *   collectionId: 'my-collection', productId: 'wine-bottle',
    *   folder: 'images',
    *   metadata: { name: 'Product Photo' }
    * });
@@ -214,7 +232,7 @@ export namespace assets {
   }
 
   async function uploadFromUrlVia(options: UploadFromUrlOptions, isAdmin: boolean): Promise<AdminAsset> {
-    const base = buildScopeBase(options.scope, isAdmin)
+    const base = buildScopeBase(placeOf(`assets.${isAdmin ? 'admin.' : ''}uploadFromUrl({ collectionId, productId?, proofId?, url, … })`, options), isAdmin)
     let path = `${base}/asset`
     if (options.appId) {
       const qp = new URLSearchParams({ appId: options.appId })
@@ -375,17 +393,19 @@ export namespace assets {
    * ```
    */
   export async function list(options: ListAssetsOptions): Promise<ListResult<Asset>> {
-    const base = buildScopeBase(options.scope)
+    checkArgs("assets.list({ collectionId, productId?, proofId?, … })", arguments, false)
+    const base = buildScopeBase(placeOf("assets.list({ collectionId, productId?, proofId?, … })", options))
     const path = `${base}/asset${listQuery({ appId: options.appId, limit: options.limit, cursor: options.cursor })}`
     return request<ListResult<Asset>>(path)
   }
 
   /**
-   * Get an asset by id within a scope (public)
+   * One asset of a collection, a product or a proof (public).
    */
-  export async function get(options: GetAssetOptions): Promise<Asset> {
-    const base = buildScopeBase(options.scope)
-    const path = `${base}/asset/${encodeURIComponent(options.assetId)}`
+  export async function get(assetId: string, params: AssetPlace): Promise<Asset> {
+    checkArgs("assets.get(assetId, { collectionId, productId?, proofId? })", arguments, true)
+    const base = buildScopeBase(placeOf("assets.get(assetId, { collectionId, productId?, proofId? })", params))
+    const path = `${base}/asset/${encodeURIComponent(assetId)}`
     return request<Asset>(path)
   }
 
@@ -602,7 +622,8 @@ export namespace assets {
   }
 
   async function createResumableUploadVia(options: CreateResumableUploadOptions, admin: boolean): Promise<ResumableUploadHandle> {
-    const { file, scope, name, appId, token } = options
+    const { file, name, appId, token } = options
+    const scope = placeOf(`assets.${admin ? 'admin.' : ''}createResumableUpload({ collectionId, productId?, proofId?, file, … })`, options)
     const base = resumableBasePath({ admin, token, collectionId: scope.collectionId })
 
     const startBody: Record<string, any> = {
@@ -711,9 +732,10 @@ export namespace assets {
     /**
      * Update asset metadata (admin). Use `replaceFile` to swap the file.
      */
-    export async function update(options: UpdateAssetOptions): Promise<AdminAsset> {
-      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
-      const { collectionId: _c, assetId: _a, ...body } = options
+    export async function update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset> {
+      checkArgs("assets.admin.update(assetId, { collectionId, … })", arguments, true)
+      const { collectionId, ...body } = params
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/asset/${encodeURIComponent(assetId)}`
       return put<AdminAsset>(path, body)
     }
 
@@ -721,11 +743,12 @@ export namespace assets {
      * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
      * Recoverable via `assets.admin.restore` until purge runs.
      */
-    export async function remove(options: DeleteAssetOptions): Promise<Deleted> {
+    export async function remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted> {
+      checkArgs("assets.admin.remove(assetId, { collectionId, graceDays? })", arguments, true)
       const params = new URLSearchParams()
       if (typeof options.graceDays === 'number') params.set('graceDays', String(options.graceDays))
       const qs = params.toString()
-      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}${qs ? `?${qs}` : ''}`
+      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(assetId)}${qs ? `?${qs}` : ''}`
       return del<Deleted>(path)
     }
 
@@ -773,10 +796,12 @@ export namespace assets {
     }
 
     /**
-     * Remove an asset by id within a scope (admin)
+     * Remove an asset from where it belongs: a collection, a product or a proof (admin).
      */
-    export async function removeScoped(options: RemoveAssetOptions): Promise<Deleted> {
-      const scope = options.scope
+    export async function removeScoped(assetId: string, params: AssetPlace): Promise<Deleted> {
+      checkArgs("assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })", arguments, true)
+      const scope = placeOf("assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })", params)
+      const options = { assetId }
       let path: string
       if (scope.type === 'collection') {
         path = `/admin/collection/${encodeURIComponent(scope.collectionId)}/asset/${encodeURIComponent(options.assetId)}`
@@ -792,8 +817,9 @@ export namespace assets {
      * Replace the file of an existing asset. The previous file URL is snapshotted
      * into `versions[]` on the asset.
      */
-    export async function replaceFile(options: ReplaceAssetFileOptions): Promise<AdminAsset> {
-      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(options.assetId)}/replace`
+    export async function replaceFile(assetId: string, options: ReplaceAssetFileOptions): Promise<AdminAsset> {
+      checkArgs("assets.admin.replaceFile(assetId, { collectionId, file, onProgress? })", arguments, true)
+      const path = `/admin/collection/${encodeURIComponent(options.collectionId)}/asset/${encodeURIComponent(assetId)}/replace`
       const formData = new FormData()
       formData.append('file', options.file)
 

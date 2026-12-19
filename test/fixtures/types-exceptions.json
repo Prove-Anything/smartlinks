@@ -567,12 +567,6 @@
   },
   {
    "rule": "same-shape",
-   "name": "RemoveAssetOptions",
-   "status": "to-fix",
-   "reason": "Not decided yet."
-  },
-  {
-   "rule": "same-shape",
    "name": "ResolveAllContext",
    "status": "to-fix",
    "reason": "Not decided yet."

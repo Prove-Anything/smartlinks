@@ -46,9 +46,9 @@ export const ROWS_A: Row[] = [
 
   // ── asset.ts ───────────────────────────────────────────────────────────────────────────────────
   // asset.list: one route per scope.
-  { name: 'assets.list', call: (o) => SL.assets.list({ scope: { type: 'collection', collectionId: C }, appId: A, ...o }) },
-  { name: 'assets.list (product)', call: (o) => SL.assets.list({ scope: { type: 'product', collectionId: C, productId: 'p1' }, appId: A, ...o }) },
-  { name: 'assets.list (proof)', call: (o) => SL.assets.list({ scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' }, appId: A, ...o }) },
+  { name: 'assets.list', call: (o) => SL.assets.list({ collectionId: C, appId: A, ...o }) },
+  { name: 'assets.list (product)', call: (o) => SL.assets.list({ collectionId: C, productId: 'p1', appId: A, ...o }) },
+  { name: 'assets.list (proof)', call: (o) => SL.assets.list({ collectionId: C, productId: 'p1', proofId: 'pr1', appId: A, ...o }) },
   { name: 'assets.admin.list', call: (o) => SL.assets.admin.list({ collectionId: C, assetType: 'Image', include: ['temporary', 'derived'], ...o }), opts: { orderBy: [{ name: 'asc' }] } },
   { name: 'assets.listForCollection', call: (o) => SL.assets.listForCollection({ ...o, collectionId: C }) },
   { name: 'assets.listForProduct', call: (o) => SL.assets.listForProduct({ ...o, collectionId: C, productId: 'p1' }) },

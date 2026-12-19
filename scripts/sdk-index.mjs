@@ -126,7 +126,7 @@ export function buildPages(surface) {
 
   let index = header('SmartLinks SDK reference') +
     `The whole SDK, one line per namespace. Open a namespace's page for its functions and the types they use; ` +
-    `types used by several namespaces are on [shared-types.md](shared-types.md), set-up calls on [_setup.md](_setup.md), ` +
+    `types used by several namespaces are on [shared-types.md](shared-types.md), set-up calls and the list helpers \`each\` and \`all\` on [_setup.md](_setup.md), ` +
     `the errors a call throws on [_errors.md](_errors.md). ` +
     `How every call is shaped (names, verbs, arguments, admin and public): [conventions.md](../conventions.md). ` +
     `Guides by task: [guides.md](../guides.md).\n\n` +

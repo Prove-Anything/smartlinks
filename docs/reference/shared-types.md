@@ -1242,7 +1242,8 @@ interface ConnectorPreset {
 
 ```ts
 interface Contact {
-    contactId: string;
+    /** The contact's own id. */
+    id: string;
     orgId: string;
     /** The person's sign-in, when they have one; null for a contact who has never signed in. */
     userId: string | null;
@@ -1525,7 +1526,7 @@ interface ProductSearchRequest extends ListOptions {
     /** Related things to bring along: `'facets'` gives each product's facets as full values. */
     expand?: Array<'facets'>;
     /** The other filters. */
-    query?: {
+    filter?: {
         status?: string[];
         productIds?: string[];
         sku?: string;

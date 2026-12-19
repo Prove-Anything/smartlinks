@@ -107,7 +107,7 @@ describe('lists: app objects, assets, attestations, analytics events, app data, 
     assert.equal(path(), '/public/collection/c1/product/p1/asset')
     assert.equal((await assets.listForProof({ collectionId: 'c1', productId: 'p1', proofId: 'pr1', appId: 'gallery' })).nextCursor, null)
     assert.equal(path(), '/public/collection/c1/product/p1/proof/pr1/asset?appId=gallery')
-    const listed = await assets.list({ scope: { type: 'product', collectionId: 'c1', productId: 'p1' }, appId: 'gallery' })
+    const listed = await assets.list({ collectionId: 'c1', productId: 'p1', appId: 'gallery' })
     assert.equal(path(), '/public/collection/c1/product/p1/asset?appId=gallery')
     assert.deepEqual(listed, answer)
   })

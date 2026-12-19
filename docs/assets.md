@@ -158,24 +158,22 @@ route:
 ```typescript
 // The business adds an image to a product
 const image = await assets.admin.upload({
-  file,                                                       // a File from an input or a drop
-  scope: { type: 'product', collectionId: 'my-collection', productId: 'kettle' },
+  file,                                 // a File from an input or a drop
+  collectionId: 'my-collection',
+  productId: 'kettle',                  // leave out for the collection itself; add proofId for one proof
   name: 'Kettle, front view',
   metadata: { altText: 'A steel kettle' },
-  onProgress: (pct) => setProgress(pct),                      // 0 to 100
+  onProgress: (pct) => setProgress(pct), // 0 to 100
 })
 
 // An owner adds a photo to their own proof
-const photo = await assets.upload({
-  file,
-  scope: { type: 'proof', collectionId: 'my-collection', productId: 'kettle', proofId },
-  appId: 'photo-memory',
-})
+const photo = await assets.upload({ file, collectionId: 'my-collection', productId: 'kettle', proofId, appId: 'photo-memory' })
 
 // Bring in a file from another address (admin)
 const doc = await assets.admin.uploadFromUrl({
   url: 'https://example.com/manual.pdf',
-  scope: { type: 'product', collectionId: 'my-collection', productId: 'kettle' },
+  collectionId: 'my-collection',
+  productId: 'kettle',
   folder: 'documents',
 })
 ```
@@ -188,11 +186,11 @@ private ([private-assets.md](private-assets.md)).
 
 ### When an upload fails
 
-`upload`, `replaceFile` and `publicUploadWithToken` throw `assets.AssetUploadError`. Read its `code`:
+`assets.admin.upload`, `assets.admin.replaceFile` and `assets.uploadWithToken` throw `assets.AssetUploadError`. Read its `code`:
 
 ```typescript
 try {
-  await assets.admin.upload({ file, scope: { type: 'collection', collectionId: 'my-collection' } })
+  await assets.admin.upload({ file, collectionId: 'my-collection' })
 } catch (error) {
   if (error instanceof assets.AssetUploadError) {
     // 'UNAUTHORIZED' (401 or 403) | 'FILE_TOO_LARGE' (413) | 'INVALID_TYPE' (415)
@@ -292,8 +290,8 @@ These need an admin of the collection to be signed in. Routes are under `/admin/
 | `assets.admin.bulkDelete(options)` | `POST /asset/bulk-delete` |
 | `assets.admin.ensureAssetUrl(assetId, { collectionId })` | `POST /asset/:assetId/asset-url` |
 
-`assets.admin.replaceFile`, `assets.admin.bulkDelete` and `assets.admin.ensureAssetUrl` have no public twin, so they sit on
-`assets` itself. They are still admin calls.
+`assets.admin.replaceFile`, `assets.admin.bulkDelete` and `assets.admin.ensureAssetUrl` have no public twin. Like every admin
+call they sit under `assets.admin`.
 
 ### List assets
 
@@ -367,9 +365,8 @@ try {
 This changes the record only. To swap the file, use `assets.admin.replaceFile`.
 
 ```typescript
-await assets.admin.update({
+await assets.admin.update('abc123', {
   collectionId: 'my-collection',
-  assetId: 'abc123',
   name: 'New display name',
   labels: ['hero', 'featured'],
   metadata: { altText: 'A product photo' },
@@ -385,12 +382,7 @@ stay the same, and `assetUrl` serves the new file straight away. `url` becomes t
 [Asset addresses](#asset-addresses-asseturl-vs-url).
 
 ```typescript
-await assets.admin.replaceFile({
-  collectionId: 'my-collection',
-  assetId: 'abc123',
-  file: newFile,
-  onProgress: (pct) => console.log(pct),
-})
+await assets.admin.replaceFile('abc123', { collectionId: 'my-collection', file: newFile, onProgress: (pct) => console.log(pct) })
 ```
 
 For a large file, use a resumable upload with `replaceAssetId` (below). A private asset can't be replaced
@@ -399,7 +391,7 @@ For a large file, use a resumable upload with `replaceAssetId` (below). A privat
 ### Delete (can be undone)
 
 ```typescript
-await assets.admin.remove({ collectionId: 'my-collection', assetId: 'abc123', graceDays: 7 })
+await assets.admin.remove('abc123', { collectionId: 'my-collection', graceDays: 7 })
 // { id: 'abc123', deleted: true }
 ```
 
@@ -438,7 +430,7 @@ For a page a visitor sees, use the public lists. Each answers `{ items, nextCurs
 | The collection's own files | `assets.listForCollection({ collectionId })` |
 | A product's files | `assets.listForProduct({ collectionId, productId })` |
 | A proof's files | `assets.listForProof({ collectionId, productId, proofId, appId? })` |
-| Any of those, for one app only, or with the scope in a variable | `assets.list({ scope, appId? })` |
+| Any of those, for one app only, or with the place in a variable | `assets.list({ collectionId, productId?, proofId?, appId? })` |
 | The business's library, with filters and sorting | `assets.admin.list(options)` (admin) |
 
 What the public lists show:
@@ -457,17 +449,14 @@ list: the files the business uploaded to the product itself. Files on the produc
 | Call | Use it when |
 |---|---|
 | `assets.listForProduct({ collectionId, productId })` | The usual choice in a page that shows a product's files |
-| `assets.list({ scope: { type: 'product', collectionId, productId }, appId })` | You want one app's files only (`appId`), or the same code lists a collection, product or proof |
+| `assets.list({ collectionId, productId, appId })` | You want one app's files only (`appId`), or the same code lists a collection, product or proof |
 | `products.listAssets({ collectionId, productId })` | Never needed: it is the same list. It is there for code that already works with `products` |
 
 ```typescript
 const { items } = await assets.listForProduct({ collectionId: 'my-collection', productId: 'kettle' })
 
 // Only the files one app put there
-const gallery = await assets.list({
-  scope: { type: 'product', collectionId: 'my-collection', productId: 'kettle' },
-  appId: 'gallery',
-})
+const gallery = await assets.list({ collectionId: 'my-collection', productId: 'kettle', appId: 'gallery' })
 ```
 
 On an admin screen there are two lists, and they differ:
@@ -492,11 +481,7 @@ chunks. It can be paused and resumed, and it can carry on after a page reload or
 
 ```typescript
 // 1. Open a resumable upload (here: the business uploads a product video).
-const handle = await assets.admin.createResumableUpload({
-  file,                                   // a File from an input or a drop
-  scope: { type: 'product', collectionId: 'my-collection', productId: 'kettle' },
-  appId: 'product-video',
-})
+const handle = await assets.admin.createResumableUpload({ file, collectionId: 'my-collection', productId: 'kettle', appId: 'product-video' })
 
 // 2. Keep handle.id so the upload survives a reload.
 localStorage.setItem('pendingUpload', handle.id)
@@ -510,14 +495,16 @@ localStorage.removeItem('pendingUpload')
 ```
 
 With an upload token, pass it as `token`. The file goes to the token's app, and to the product and proof the
-token was asked for (the `scope` you pass is used only where the token names none). The token's size and type
+token was asked for (the `productId` and `proofId` you pass are used only where the token names none). The token's size and type
 limits are checked when the upload completes:
 
 ```typescript
 const handle = await assets.createResumableUpload({
   file,
-  scope: { type: 'proof', collectionId: 'my-collection', productId: 'kettle', proofId },
-  token: tokenId,                         // from assets.requestUploadToken
+  collectionId: 'my-collection',
+  productId: 'kettle',
+  proofId,
+  token: tokenId,                       // from assets.requestUploadToken
 })
 ```
 

@@ -304,7 +304,7 @@ await SL.interactions.admin.appendEvent({
   appId: 'my-app',
   interactionId: 'product-registration',
   outcome: 'activated',
-  contactId: contact.contactId,
+  contactId: contact.id,
   productId: product.id,
   metadata: { serialNumber: 'SN-12345' },
 });

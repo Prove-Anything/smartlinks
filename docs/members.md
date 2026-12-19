@@ -133,7 +133,7 @@ export async function memberNews(ctx, event) {
   const until = me.customFields.memberUntil
   if (until && String(until) < new Date().toISOString().slice(0, 10)) return { ok: false, reason: "expired" }
   const news = await ctx.sl.appRecords.query({ recordType: "member-news" })
-  return { ok: true, level, news } // never return me.contactId or staff-only fields
+  return { ok: true, level, news } // never return me.id or staff-only fields
 }
 ```
 

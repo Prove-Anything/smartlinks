@@ -76,6 +76,13 @@ await proofs.admin.listForProduct({ collectionId, productId, limit: 50 })
   `data`, `item` or `config`, never spread among the call's own names. The same goes for what an app's
   server function is sent (`functions.call(name, { collectionId, body })`) and for a filter whose names
   could be taken for the call's own (`where`).
+- **The own id is never a key, and parents are never nested:** `assets.admin.update(assetId, { collectionId, name })`,
+  not `update({ assetId, … })`; `assets.upload({ collectionId, productId, file })`, not `scope: { type, collectionId,
+  productId }`. Where a thing belongs is said by which parent ids are there. A call that reads or adds the
+  children of a thing names that thing like any other parent (`userGroups.admin.members({ collectionId,
+  userGroupId })`).
+- **A search's own filters are `filter`:** `products.search({ collectionId, q, filter: { status } })`. `query` is
+  only ever the standard query.
 - **A listener takes the object, then the function to call:** `realtime.onChange({ collectionId, where },
   (change) => …)`. It starts with `on`, its last argument is the function, and it returns the function
   that stops it. Nothing else takes a function.

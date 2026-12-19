@@ -238,7 +238,7 @@ await products.admin.remove('productId', { collectionId: 'collectionId' })
 
 ### Assets
 
-Upload, list, get, and remove assets within a scope (collection/product/proof).
+Upload, list, get and remove assets of a collection, a product (`productId`) or a proof (`productId` and `proofId`).
 
 #### Upload (new)
 
@@ -246,12 +246,13 @@ Upload, list, get, and remove assets within a scope (collection/product/proof).
 import { assets } from '@proveanything/smartlinks'
 
 const uploaded = await assets.upload({
-  file, // File from an <input type="file">
-  scope: { type: 'proof', collectionId, productId, proofId },
+  file,
+  collectionId,
+  productId,
+  proofId,
   name: 'hero.png',
   metadata: { description: 'Uploaded via SDK' },
   onProgress: (p) => console.log(`Upload: ${p}%`),
-  // appId: 'microapp-123' // optional
 })
 console.log('Uploaded asset:', uploaded)
 ```
@@ -260,38 +261,27 @@ console.log('Uploaded asset:', uploaded)
 
 ```ts
 // A collection's assets
-const { items } = await assets.list({
-  scope: { type: 'collection', collectionId },
-})
+const { items } = await assets.list({ collectionId })
 const images = items.filter((a) => a.mimeType?.startsWith('image/'))
 
 // Product assets, only those an app added
-const { items: appAssets } = await assets.list({
-  scope: { type: 'product', collectionId, productId },
-  appId: 'microapp-123',
-})
+const { items: appAssets } = await assets.list({ collectionId, productId, appId: 'microapp-123' })
 
 // Admin: every asset in the collection, a page at a time, with a total
 const page = await assets.admin.list({ collectionId, assetType: 'Image', limit: 50 })
 console.log(page.items.length, 'of', page.count, 'next:', page.nextCursor)
 ```
 
-#### Get (scoped)
+#### Get
 
 ```ts
-const a = await assets.get({
-  assetId,
-  scope: { type: 'proof', collectionId, productId, proofId },
-})
+const a = await assets.get(assetId, { collectionId, productId, proofId })
 ```
 
-#### Remove (scoped, admin)
+#### Remove (admin)
 
 ```ts
-await assets.admin.removeScoped({
-  assetId,
-  scope: { type: 'product', collectionId, productId },
-})
+await assets.admin.removeScoped(assetId, { collectionId, productId })
 ```
 
 #### Asset response example

@@ -1,4 +1,4 @@
-import { checkArgs } from "../args"
+import { checkArgs, searchBody } from "../args"
 import { pickAdmin } from "../adminIf"
 import { del, post, put, request } from "../http"
 import type {
@@ -120,7 +120,7 @@ export namespace facets {
     checkArgs("facets.counts({ collectionId, … })", arguments, false)
     const { collectionId, ...body } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/facets/query`
-    return post<FacetCountsResponse>(path, body)
+    return post<FacetCountsResponse>(path, searchBody("facets.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
   }
 
   /**
@@ -277,7 +277,7 @@ export namespace facets {
      *   facetKeys: ['brand', 'material'],
      *   q: 'oak',
      *   createdAt: { gte: '2026-11-01T00:00:00Z' },
-     *   query: { facetEquals: { brand: 'acme' } },
+     *   filter: { facetEquals: { brand: 'acme' } },
      * })
      * ```
      */
@@ -286,7 +286,7 @@ export namespace facets {
       checkArgs("facets.admin.counts({ collectionId, … })", arguments, false)
       const { collectionId, ...body } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/facets/query`
-      return post<FacetCountsResponse>(path, body)
+      return post<FacetCountsResponse>(path, searchBody("facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })", body))
     }
 
     /**

@@ -69,6 +69,19 @@ function args() {
   return out
 }
 
+function objects() {
+  const out = ['| Function | Change | SDK 3 | Since |', '|---|---|---|---|']
+  for (const c of rows('object')) {
+    const what = [
+      ...Object.entries(c.keys || {}).map(([a, b]) => code(a) + ' is ' + code(b)),
+      c.lift ? code(c.lift) + ' comes first' : '',
+      c.flatten ? code(c.flatten) + ' is written flat' + ((c.drop || []).length ? ' (no ' + c.drop.map(code).join(', ') + ')' : '') : '',
+    ].filter(Boolean).join('; ')
+    out.push(`| ${code(c.name)} | ${what} | ${code(c.usage)} | ${cell(c.since)} |`)
+  }
+  return out
+}
+
 function options() {
   const out = ['| Function | Option | Why, and what to do |', '|---|---|---|']
   for (const c of rows('option')) out.push(`| ${code(c.name)} | ${code(c.option)} | ${cell(c.note)} |`)
@@ -112,6 +125,7 @@ let after = before
 after = fill(after, 'names', names())
 after = fill(after, 'admin', admin())
 after = fill(after, 'arguments', args())
+after = fill(after, 'objects', objects())
 after = fill(after, 'options', options())
 after = fill(after, 'lists', lists())
 after = fill(after, 'deletes', deletes())

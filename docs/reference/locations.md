@@ -50,7 +50,8 @@ type Geofence = {
 
 ```ts
 interface Location {
-    locationId: string;
+    /** The location's own id. */
+    id: string;
     collectionId: string | null;
     scope: 'global' | 'collection';
     name: string;
@@ -72,7 +73,7 @@ interface Location {
 ### LocationPayload
 
 ```ts
-type LocationPayload = Omit<Location, 'locationId' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
+type LocationPayload = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
 ```
 
 ### LocationSearchQuery

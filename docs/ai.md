@@ -14,6 +14,7 @@ Build AI-powered SmartLinks experiences with a practical SDK guide for responses
 - [Responses API](#responses-api)
 - [Chat Completions](#chat-completions)
 - [Knowledge: answers from your own content](#knowledge-answers-from-your-own-content)
+- [Saved conversations (sessions)](#saved-conversations-sessions)
 - [Voice Integration](#voice-integration)
 - [Podcast Generation](#podcast-generation)
 - [Types & API reference](#types--api-reference)
@@ -801,6 +802,37 @@ The same `toolbelt` works with `ai.chat.responses.admin.create`.
 ### Conversations
 
 Knowledge search answers one question at a time; it doesn't keep a conversation. If you need follow-up questions ("how often should I do that?"), keep the history yourself and send it with each `ai.chat.responses.admin.create` call (see [Multimessage Input](#multimessage-input)), searching the knowledge base on your server for each new question.
+
+---
+
+## Saved conversations (sessions)
+
+A session is a conversation the API keeps, so a person can come back to it. There are two sides, and they
+do not share sessions.
+
+| Who | Calls | Needs |
+|---|---|---|
+| A visitor or signed-in customer | `ai.sessions.create`, `list`, `get`, `append`, `remove` | Nothing for a `public` session; the person's sign-in for an `owner` one |
+| The business | `ai.sessions.admin.create`, `list`, `get`, `append`, `remove`, `stats` | An admin sign-in |
+
+```ts
+import { ai } from '@proveanything/smartlinks'
+
+// A signed-in customer: their own saved conversations
+const session = await ai.sessions.create({ collectionId, scope: 'owner', title: 'Sizing help' })
+const { items } = await ai.sessions.list({ collectionId })          // 50 a page, at most 200
+const full = await ai.sessions.get(session.id, { collectionId })    // with its transcript
+await ai.sessions.remove(session.id, { collectionId })              // answers { id, deleted: true }
+```
+
+- **`scope: 'public'` is the default.** It needs no sign-in, and whoever holds the id can read and add to
+  the session, so treat the id as a secret.
+- **`scope: 'owner'` ties the session to the signed-in person.** Only they can read, add to or remove it,
+  and `ai.sessions.list` answers only these.
+- **`remove` archives.** The session leaves `list`, and `get` then answers not found.
+- **On the admin side the server can keep the transcript for you:** pass the session's id as `session_id`
+  to `ai.chat.responses.admin.create` and each turn is read from and saved to the session. Use `append`
+  only when you keep the transcript yourself.
 
 ---
 

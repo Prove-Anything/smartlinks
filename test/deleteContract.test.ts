@@ -54,8 +54,8 @@ const DELETES: Row[] = [
   { name: 'app.cases.admin.remove', call: () => SL.app.cases.admin.remove('x1', { collectionId: C, appId: 'a1' }) },
   { name: 'app.threads.admin.remove', call: () => SL.app.threads.admin.remove('x1', { collectionId: C, appId: 'a1' }) },
   { name: 'app.records.admin.remove', call: () => SL.app.records.admin.remove('x1', { collectionId: C, appId: 'a1' }) },
-  { name: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped({ assetId: 'as1', scope: { type: 'collection', collectionId: C } }) },
-  { name: 'assets.admin.remove', call: () => SL.assets.admin.remove({ collectionId: C, assetId: 'as1' }) },
+  { name: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped('as1', { collectionId: C }) },
+  { name: 'assets.admin.remove', call: () => SL.assets.admin.remove('as1', { collectionId: C }) },
   { name: 'attestation.remove', call: () => SL.attestation.remove(C, 'p1', 'pr1', 'at1') },
   { name: 'authKit.removeAccount', call: () => SL.authKit.removeAccount('kit1', { password: 'pw', confirmText: 'DELETE' }) },
   { name: 'authKit.removeMfaFactor', call: () => SL.authKit.removeMfaFactor('kit1', { factor: 'totp' as any, password: 'pw' }) },
@@ -124,8 +124,8 @@ const NOT_DELETES: (Row & { kind: 'parent' | 'other' })[] = [
 // Ways of calling a delete function that the API has no route for: the call is a 404. Known, and
 // written down so that it is seen; a row here fails once the API gains the route (move it up then).
 const NO_ROUTE: Row[] = [
-  { name: 'assets.admin.removeScoped (a product\'s asset)', fn: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped({ assetId: 'as1', scope: { type: 'product', collectionId: C, productId: 'p1' } }) },
-  { name: 'assets.admin.removeScoped (an item\'s asset)', fn: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped({ assetId: 'as1', scope: { type: 'proof', collectionId: C, productId: 'p1', proofId: 'pr1' } }) },
+  { name: 'assets.admin.removeScoped (a product\'s asset)', fn: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped('as1', { collectionId: C, productId: 'p1' }) },
+  { name: 'assets.admin.removeScoped (an item\'s asset)', fn: 'assets.admin.removeScoped', call: () => SL.assets.admin.removeScoped('as1', { collectionId: C, productId: 'p1', proofId: 'pr1' }) },
   { name: 'appConfiguration.admin.removeConfig (a batch)', fn: 'appConfiguration.admin.removeConfig', call: () => SL.appConfiguration.admin.removeConfig({ collectionId: C, productId: 'p1', batchId: 'b1', appId: 'a1' }) },
   { name: 'appConfiguration.admin.removeConfig (a variant)', fn: 'appConfiguration.admin.removeConfig', call: () => SL.appConfiguration.admin.removeConfig({ collectionId: C, productId: 'p1', variantId: 'v1', appId: 'a1' }) },
 ]

@@ -22185,6 +22185,250 @@
       "note": "The group is plural, as every group that holds stored things is.",
       "since": "3.0.0-alpha.17",
       "alpha": true
+    },
+    {
+      "kind": "object",
+      "name": "products.search",
+      "keys": {
+        "query": "filter"
+      },
+      "usage": "products.search({ collectionId, q?, filter?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The search's own filters are `filter`. `query` is only the standard query's name."
+    },
+    {
+      "kind": "object",
+      "name": "products.admin.search",
+      "keys": {
+        "query": "filter"
+      },
+      "usage": "products.admin.search({ collectionId, q?, filter?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "As `products.search`."
+    },
+    {
+      "kind": "object",
+      "name": "orders.admin.search",
+      "keys": {
+        "query": "filter"
+      },
+      "usage": "orders.admin.search({ collectionId, filter?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The search's own filters are `filter`."
+    },
+    {
+      "kind": "object",
+      "name": "facets.counts",
+      "keys": {
+        "query": "filter"
+      },
+      "usage": "facets.counts({ collectionId, facetKeys?, q?, filter?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The filters are `filter`, as in `products.search`."
+    },
+    {
+      "kind": "object",
+      "name": "facets.admin.counts",
+      "keys": {
+        "query": "filter"
+      },
+      "usage": "facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "As `facets.counts`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.upload",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.upload({ collectionId, productId?, proofId?, file, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.upload",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.admin.upload({ collectionId, productId?, proofId?, file, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.uploadFromUrl",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.uploadFromUrl({ collectionId, productId?, proofId?, url, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.uploadFromUrl",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.admin.uploadFromUrl({ collectionId, productId?, proofId?, url, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.createResumableUpload",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.createResumableUpload({ collectionId, productId?, proofId?, file, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.createResumableUpload",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.admin.createResumableUpload({ collectionId, productId?, proofId?, file, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the asset belongs is written flat: `collectionId`, and `productId` or `productId` and `proofId` for a product or a proof. There is no `scope` and no `type`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.list",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.list({ collectionId, productId?, proofId?, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "Where the assets belong is written flat, with no `scope`."
+    },
+    {
+      "kind": "object",
+      "name": "assets.get",
+      "lift": "assetId",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.get(assetId, { collectionId, productId?, proofId? })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The asset's id comes first; where it belongs is written flat."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.removeScoped",
+      "lift": "assetId",
+      "flatten": "scope",
+      "drop": [
+        "type"
+      ],
+      "usage": "assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The asset's id comes first; where it belongs is written flat."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.update",
+      "lift": "assetId",
+      "usage": "assets.admin.update(assetId, { collectionId, … })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The asset's id comes first, as in every other call on one thing."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.remove",
+      "lift": "assetId",
+      "usage": "assets.admin.remove(assetId, { collectionId, graceDays? })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The asset's id comes first."
+    },
+    {
+      "kind": "object",
+      "name": "assets.admin.replaceFile",
+      "lift": "assetId",
+      "usage": "assets.admin.replaceFile(assetId, { collectionId, file, onProgress? })",
+      "mechanical": true,
+      "since": "3.0.0-alpha.18",
+      "note": "The asset's id comes first."
+    },
+    {
+      "kind": "removed",
+      "name": "GetAssetOptions",
+      "to": "AssetPlace",
+      "mechanical": false,
+      "what": "type",
+      "note": "`assets.get(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`."
+    },
+    {
+      "kind": "removed",
+      "name": "RemoveAssetOptions",
+      "to": "AssetPlace",
+      "mechanical": false,
+      "what": "type",
+      "note": "`assets.admin.removeScoped(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`."
+    },
+    {
+      "kind": "removed",
+      "name": "Contact.contactId",
+      "to": "Contact.id",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.18",
+      "note": "A contact's own id is `id`, as on every other record. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. Records that point at a contact still call it `contactId`."
+    },
+    {
+      "kind": "removed",
+      "name": "ContactPublic.contactId",
+      "to": "ContactPublic.id",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.18",
+      "note": "The signed-in person's own contact (`contacts.getMine`, `contacts.updateMine`) names its id `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check."
+    },
+    {
+      "kind": "removed",
+      "name": "CallerContact.contactId",
+      "to": "CallerContact.id",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.18",
+      "note": "A server function's `ctx.sl.contacts.forCaller()` answers the contact's id as `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check."
+    },
+    {
+      "kind": "removed",
+      "name": "Location.locationId",
+      "to": "Location.id",
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.18",
+      "note": "A location's own id is `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check."
     }
   ]
 }

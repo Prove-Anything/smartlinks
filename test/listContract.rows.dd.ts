@@ -38,8 +38,8 @@ export const ROWS_D: Row[] = [
   { name: 'facets.list', whole: true, call: () => SL.facets.list({ collectionId: C, namespace: 'catalog' }) },
   { name: 'facets.listValues', call: (o) => SL.facets.listValues({ ...o, collectionId: C, facetKey: 'brand' }) },
   { name: 'facets.namespaces', whole: true, call: () => SL.facets.namespaces({ collectionId: C }) },
-  { name: 'facets.counts', whole: true, call: () => SL.facets.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
-  { name: 'facets.admin.counts', whole: true, call: () => SL.facets.admin.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, query: { status: ['active'] } }) },
+  { name: 'facets.counts', whole: true, call: () => SL.facets.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, filter: { status: ['active'] } }) },
+  { name: 'facets.admin.counts', whole: true, call: () => SL.facets.admin.counts({ collectionId: C, facetKeys: ['brand'], q: 'jo', ...RANGES, filter: { status: ['active'] } }) },
 
   // ── lots.ts ────────────────────────────────────────────────────────────────────────────────────
   { name: 'lots.admin.list', call: (o) => SL.lots.admin.list({ collectionId: C, status: 'open', productId: 'p1', includeDeleted: true, ...o }), opts: { q: 'jo' } },
@@ -57,12 +57,12 @@ export const ROWS_D: Row[] = [
   { name: 'products.listAssets', call: (o) => SL.products.listAssets({ ...o, collectionId: C, productId: 'p1' }) },
   {
     name: 'products.admin.search',
-    call: (o) => SL.products.admin.search({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
+    call: (o) => SL.products.admin.search({ collectionId: C, filter: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
   {
     name: 'products.search',
-    call: (o) => SL.products.search({ collectionId: C, query: { status: ['active'], sku: 'S1' }, ...o }),
+    call: (o) => SL.products.search({ collectionId: C, filter: { status: ['active'], sku: 'S1' }, ...o }),
     opts: { q: 'jo', orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }], ...RANGES, expand: ['facets'] },
   },
 

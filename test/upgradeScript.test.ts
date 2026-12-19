@@ -417,7 +417,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       '  await bookings.admin.list({ collectionId: c, appId: a })',
       '  await app.records.admin.remove(id, { collectionId: c, appId: a })',
       '  await assets.admin.list({ collectionId: c })',
-      '  await assets.admin.remove({ collectionId: c, assetId: id })',
+      '  await assets.admin.remove(id, { collectionId: c })',
       '  await SL.app.cases.admin.create({ collectionId: c, appId: a })',
       '}',
       '',
@@ -458,7 +458,7 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
       "  await appConfiguration.getConfig({ collectionId: c, appId: a })",
       "  await appConfiguration.admin.setConfig({ collectionId: c, appId: a, config: {} })",
       "  await appConfiguration.admin.listData({ collectionId: c, appId: a, limit: 5 })",
-      "  await assets.admin.upload({ file, scope: { type: 'collection', collectionId: c } })",
+      '  await assets.admin.upload({ file, collectionId: c })',
       "  await app.options.admin.list({ collectionId: c, appId: a, source: 'type:machine', limit: 200 })",
       "  await functions.admin.call('sync', { collectionId: c, body: {} })",
       "  await appConfiguration.getConfig(opts)",
@@ -754,11 +754,11 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
   const QUERY_APP_MOVED = [
     "import { products, orders, interactions, facets, comms, claimSets } from '@proveanything/smartlinks'",
     'export async function f(c: string) {',
-    "  await products.search({ collectionId: c, query: { search: 'oak' } })",
-    "  await products.admin.search({ collectionId: c, query: { search: 'oak' } })",
+    "  await products.search({ collectionId: c, filter: { search: 'oak' } })",
+    "  await products.admin.search({ collectionId: c, filter: { search: 'oak' } })",
     "  await products.admin.query({ collectionId: c, where: { status: 'active' }, count: true })",
     '  await products.admin.queryFields({ collectionId: c })',
-    "  await orders.admin.search({ collectionId: c, query: { status: 'paid' } })",
+    "  await orders.admin.search({ collectionId: c, filter: { status: 'paid' } })",
     "  await interactions.admin.listEvents({ collectionId: c, interactionId: 'vote' })",
     "  await facets.admin.counts({ collectionId: c, facetKeys: ['brand'] })",
     "  await facets.counts({ collectionId: c, facetKeys: ['brand'] })",
@@ -1064,5 +1064,131 @@ describe('smartlinks-upgrade: moving an app to SDK 3', () => {
     assert.equal(compareVersions('3.0.0', '3.0.0-alpha.13'), 1)
     assert.equal(compareVersions('2.2.43', '3.0.0-alpha.1'), -1)
     assert.equal(compareVersions('3.1.0', '3.0.9'), 1)
+  })
+})
+
+describe('smartlinks-upgrade: a call whose one object changed', () => {
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-upgrade-obj-')) })
+  after(() => { fs.rmSync(dir, { recursive: true, force: true }) })
+
+  test('search: `query` becomes `filter`, from SDK 2 and from an SDK 3 alpha, once', async () => {
+    const { upgradeApp } = await load
+    await run({ 'src/a.ts': [
+      "import { products, order } from '@proveanything/smartlinks'",
+      'export async function f(c: string) {',
+      "  await products.query(c, { query: { status: ['active'] }, limit: 5 })",
+      "  await order.query(c, { query: { status: 'paid' } })",
+      '}',
+      '',
+    ].join('\n') })
+    const want = [
+      "import { products, orders } from '@proveanything/smartlinks'",
+      'export async function f(c: string) {',
+      "  await products.search({ collectionId: c, filter: { status: ['active'] }, limit: 5 })",
+      "  await orders.admin.search({ collectionId: c, filter: { status: 'paid' } })",
+      '}',
+      '',
+    ].join('\n')
+    assert.equal(read('src/a.ts'), want)
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.equal(read('src/a.ts'), want)
+
+    // An app already on an SDK 3 alpha: only the key moves.
+    fs.rmSync(dir, { recursive: true, force: true })
+    write('src/a.ts', [
+      "import { products, facets } from '@proveanything/smartlinks'",
+      'export async function f(c: string, query: { status: string[] }) {',
+      "  await products.search({ collectionId: c, q: 'gin', query })",
+      "  await facets.counts({ collectionId: c, facetKeys: ['brand'], query: { facetEquals: { brand: 'acme' } } })",
+      "  await products.admin.query({ collectionId: c, where: { status: 'active' } })",
+      '}',
+      '',
+    ].join('\n'))
+    const alpha = [
+      "import { products, facets } from '@proveanything/smartlinks'",
+      'export async function f(c: string, query: { status: string[] }) {',
+      "  await products.search({ collectionId: c, q: 'gin', filter: query })",
+      "  await facets.counts({ collectionId: c, facetKeys: ['brand'], filter: { facetEquals: { brand: 'acme' } } })",
+      "  await products.admin.query({ collectionId: c, where: { status: 'active' } })",
+      '}',
+      '',
+    ].join('\n')
+    upgradeApp({ dir, major: '3', write: true, from: '3.0.0-alpha.17' })
+    assert.equal(read('src/a.ts'), alpha)
+    assert.equal(upgradeApp({ dir, major: '3', write: true }).files.length, 0)
+    assert.equal(read('src/a.ts'), alpha)
+  })
+
+  test('search: filters built elsewhere go to a person, and ones that hold no `query` are left alone', async () => {
+    const { work } = await run({ 'src/b.ts': [
+      "import { products } from '@proveanything/smartlinks'",
+      'export async function f(c: string, loose: any) {',
+      "  const old = { q: 'gin', query: { status: ['active'] } }",
+      "  const fine = { q: 'gin', limit: 5 }",
+      '  await products.search({ collectionId: c, ...old })',
+      '  await products.search({ collectionId: c, ...fine })',
+      '  await products.search(loose)',
+      '}',
+      '',
+    ].join('\n') })
+    const mine = work.filter((w) => w.kind === 'by-hand' && w.name === 'products.search')
+    assert.deepEqual(mine.map((w) => w.line), [5, 7])
+    assert.match(mine[0].note, /holds `query`/)
+    assert.match(mine[1].note, /can't see whether it holds `query`/)
+  })
+
+  test('assets: the id comes first and the scope is written flat, once', async () => {
+    const { upgradeApp } = await load
+    await run({ 'src/c.ts': [
+      "import { asset, assets } from '@proveanything/smartlinks'",
+      "type Scope = { type: 'collection'; collectionId: string } | { type: 'product'; collectionId: string; productId: string }",
+      'export async function f(collectionId: string, productId: string, assetId: string, file: File, scope: Scope, patch: { name?: string }) {',
+      "  await asset.upload({ file, scope: { type: 'product', collectionId, productId }, name: 'a.png', admin: true })",
+      '  await assets.admin.upload({ file, scope })',
+      "  await assets.list({ scope: { type: 'collection', collectionId }, limit: 20 })",
+      "  await assets.get({ assetId, scope: { type: 'collection', collectionId } })",
+      '  await assets.admin.update({ collectionId, assetId, ...patch })',
+      '  await assets.admin.remove({ collectionId, assetId: assetId })',
+      '  await assets.admin.removeScoped({ assetId, scope })',
+      '  await assets.admin.replaceFile({ collectionId, assetId, file })',
+      '  await assets.admin.update(assetId, { collectionId, name: "x" })',
+      '}',
+      '',
+    ].join('\n') })
+    const want = [
+      "import { assets } from '@proveanything/smartlinks'",
+      "type Scope = { type: 'collection'; collectionId: string } | { type: 'product'; collectionId: string; productId: string }",
+      'export async function f(collectionId: string, productId: string, assetId: string, file: File, scope: Scope, patch: { name?: string }) {',
+      "  await assets.admin.upload({ file, collectionId, productId, name: 'a.png' })",
+      '  await assets.admin.upload({ ...scope, file })',
+      '  await assets.list({ collectionId, limit: 20 })',
+      '  await assets.get(assetId, { collectionId })',
+      '  await assets.admin.update(assetId, { collectionId, ...patch })',
+      '  await assets.admin.remove(assetId, { collectionId })',
+      '  await assets.admin.removeScoped(assetId, { ...scope })',
+      '  await assets.admin.replaceFile(assetId, { collectionId, file })',
+      '  await assets.admin.update(assetId, { collectionId, name: "x" })',
+      '}',
+      '',
+    ].join('\n')
+    assert.equal(read('src/c.ts'), want)
+    const again = upgradeApp({ dir, major: '3', write: true })
+    assert.equal(again.files.length, 0)
+    assert.equal(read('src/c.ts'), want)
+  })
+
+  test('assets: an object built elsewhere, or an id spread in, goes to a person', async () => {
+    const { work } = await run({ 'src/d.ts': [
+      "import { assets } from '@proveanything/smartlinks'",
+      'export async function f(collectionId: string, file: File, opts: { assetId: string; collectionId: string }) {',
+      "  const up = { file, scope: { type: 'collection' as const, collectionId } }",
+      '  await assets.upload(up)',
+      '  await assets.admin.update({ ...opts, name: "x" })',
+      '  await assets.upload({ collectionId, file })',
+      '}',
+      '',
+    ].join('\n') })
+    const mine = work.filter((w) => w.kind === 'by-hand')
+    assert.deepEqual(mine.map((w) => [w.name, w.line]), [['assets.upload', 4], ['assets.admin.update', 5]])
   })
 })

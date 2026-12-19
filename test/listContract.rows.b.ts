@@ -68,7 +68,7 @@ export const ROWS_B: Row[] = [
   { name: 'orders.admin.list', call: (o) => SL.orders.admin.list({ collectionId: C, status: 'pending', direction: 'purchase', ...o }), opts: { expand: ['items'] } },
   {
     name: 'orders.admin.search',
-    call: (o) => SL.orders.admin.search({ collectionId: C, query: { status: 'pending' }, ...o }),
+    call: (o) => SL.orders.admin.search({ collectionId: C, filter: { status: 'pending' }, ...o }),
     opts: { orderBy: [{ status: 'asc' }, { createdAt: 'desc' }], createdAt: { gte: DAY, lte: END }, updatedAt: { gte: DAY, lte: END }, expand: ['items'] },
   },
 

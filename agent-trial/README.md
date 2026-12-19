@@ -1,7 +1,7 @@
 # The agent trial
 
 Can an AI agent that has never seen this SDK write working code from its docs alone? This folder holds
-the test: 20 everyday tasks, the rules the agents work under, and a script that scores a run. Run it
+the test: 24 everyday tasks, the rules the agents work under, and a script that scores a run. Run it
 before a release that changes names, arguments or docs, and again before the 3.0 freeze.
 
 It is not part of `npm test` and is not published with the package.
@@ -52,3 +52,4 @@ use. Keep the old tasks when adding new ones, so runs can be compared.
 | Run | SDK | Score | What it found |
 |---|---|---|---|
 | [2026-12-16-alpha.15](runs/2026-12-16-alpha.15/RESULT.md) | 3.0.0-alpha.15 | 20 of 20 | The calls were all right; the notes found seven gaps in the docs and one naming question |
+| [2026-12-18-alpha.17](runs/2026-12-18-alpha.17/RESULT.md) | 3.0.0-alpha.17 | 24 of 24 | Every admin call was written under `.admin` first time; the notes found five type questions and nine stale or missing doc lines |

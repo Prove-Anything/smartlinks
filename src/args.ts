@@ -34,6 +34,20 @@ export function checkListenerArgs(usage: string, args: ArrayLike<unknown>): void
   if (!ok) throw new SdkArgumentsError(usage.slice(0, usage.indexOf('(')), usage)
 }
 
+/**
+ * A search's own filters are written `filter` (`products.search({ collectionId, q, filter: { status } })`) and
+ * sent to the API as `query`, its word for them. A call that still says `query` was written before
+ * 3.0.0-alpha.18: refused, so its filters are never silently dropped.
+ */
+export function searchBody<T extends { filter?: unknown }>(usage: string, body: T): Omit<T, 'filter'> & { query?: T['filter'] } {
+  if ((body as { query?: unknown }).query !== undefined) {
+    const fn = usage.slice(0, usage.indexOf('('))
+    throw new SdkRenamedCallError(fn, fn + ' before 3.0.0-alpha.18', `The filters are \`filter\` now, not \`query\`: ${usage}. \`query\` is only the standard query's name.`)
+  }
+  const { filter, ...rest } = body
+  return (filter === undefined ? rest : { ...rest, query: filter }) as Omit<T, 'filter'> & { query?: T['filter'] }
+}
+
 /** A call was written for the function that used to have this name. */
 export class SdkRenamedCallError extends Error {
   readonly code = 'SDK_RENAMED_CALL'

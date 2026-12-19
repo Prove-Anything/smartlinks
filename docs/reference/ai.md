@@ -11,7 +11,9 @@ The assistant: chat and responses, models, saved sessions, speech and usage limi
 
 The calls that need an admin sign-in.
 
-- `ai.chat.responses.admin.create`: Create a Responses API request (streaming or non-streaming)
+- `ai.chat.responses.admin.create`: Create a Responses API request.
+  `create(params: { collectionId: string } & ResponsesRequest & { stream: true }): Promise<AsyncIterable<ResponsesStreamEvent>>`
+  `create(params: { collectionId: string } & ResponsesRequest & { stream?: false }): Promise<ResponsesResult>`
   `create(params: { collectionId: string } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>`
   Uses [AiToolName](shared-types.md#aitoolname), [AiToolCapability](shared-types.md#aitoolcapability).
 
@@ -19,7 +21,9 @@ The calls that need an admin sign-in.
 
 The calls that need an admin sign-in.
 
-- `ai.chat.completions.admin.create`: Create a chat completion (streaming or non-streaming)
+- `ai.chat.completions.admin.create`: Create a chat completion.
+  `create(params: { collectionId: string } & ChatCompletionRequest & { stream: true }): Promise<AsyncIterable<ChatCompletionChunk>>`
+  `create(params: { collectionId: string } & ChatCompletionRequest & { stream?: false }): Promise<ChatCompletionResponse>`
   `create(params: { collectionId: string } & ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>`
 
 ### ai.models.admin
@@ -35,7 +39,7 @@ The calls that need an admin sign-in.
 
 Saved assistant conversations.
 
-- `ai.sessions.create`: Start an assistant session for a visitor (public).
+- `ai.sessions.create`: Start a saved assistant conversation for a visitor. `scope: 'public'` (the default) needs no sign-in: whoever holds the id can read and add to it. `scope: 'owner'` ties it to the signed-in person, and only they can read, add to or remove it.
   `create(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' })): Promise<AiSession>`
 - `ai.sessions.list`: List the signed-in consumer's own ('owner') sessions (50 a page, at most 200) — requires an authKit bearer.
   `list(named: { collectionId: string } & ({ appId?: string } & ListOptions)): Promise<ListResult<AiSession>>`
@@ -44,7 +48,7 @@ Saved assistant conversations.
   `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.append`: Add items to a visitor's assistant session (public).
   `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
-- `ai.sessions.remove`: Archive (soft-delete) a session.
+- `ai.sessions.remove`: Archive one of the visitor's own sessions. An `owner` session needs that person's sign-in; a `public` one needs only its id. An archived session no longer appears in `list` and `get` answers not found.
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 - `ai.sessions.adminIf`: The admin session calls or the public ones, by the `isAdmin` the host passed in. Only functions both have can be called through it. It makes no request.
@@ -67,7 +71,7 @@ Every conversation, as the business sees them.
   `get(id: string, params: { collectionId: string }): Promise<AiSession>`
 - `ai.sessions.admin.append`: Append Responses items (input/output/tool) to a session — the manual-persistence path.
   `append(id: string, params: { collectionId: string; items: ResponseInputItem[] } & { usage?: Record<string, any> }): Promise<AiSession>`
-- `ai.sessions.admin.remove`: Archive (soft-delete) a session.
+- `ai.sessions.admin.remove`: Admin. Archive a session. It no longer appears in `list`, and `get` answers not found.
   `remove(id: string, params: { collectionId: string }): Promise<Deleted>`
   Uses [Deleted](shared-types.md#deleted).
 

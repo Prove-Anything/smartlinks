@@ -710,6 +710,12 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `SignInHistoryPage` | Use `ListResult<SignInEntry>`. Every list answers `{ items, nextCursor }` as `ListResult`. |
 | `LookupTagsQueryRequest` | Use `LookupTagsRequest`. `tagIds` is a list, not a comma-separated string. |
 | `ConversationPanelPayload` | Use `AdminCardPayload`. One name per thing: a panel function returns an `AdminCardPayload`. |
+| `GetAssetOptions` | Use `AssetPlace`. `assets.get(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`. |
+| `RemoveAssetOptions` | Use `AssetPlace`. `assets.admin.removeScoped(assetId, place)` takes the id first; `AssetPlace` is `{ collectionId, productId?, proofId? }`. |
+| `Contact.contactId` | Use `Contact.id`. A contact's own id is `id`, as on every other record. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. Records that point at a contact still call it `contactId`. |
+| `ContactPublic.contactId` | Use `ContactPublic.id`. The signed-in person's own contact (`contacts.getMine`, `contacts.updateMine`) names its id `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
+| `CallerContact.contactId` | Use `CallerContact.id`. A server function's `ctx.sl.contacts.forCaller()` answers the contact's id as `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
+| `Location.locationId` | Use `Location.id`. A location's own id is `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 
@@ -2254,6 +2260,38 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `ai.guide.start(collectionId, options)` | `ai.guide.start({ collectionId, … })` |
 | `ai.tools.admin.run(collectionId, name, args)` | `ai.tools.admin.run(name, { collectionId, args })` |
 <!-- upgrade-table:arguments:end -->
+
+## Calls whose one object changed
+
+These calls took one object in SDK 2 and still do, but what goes in it changed: a key has a new name, the
+thing's own id now comes first, or a nested `scope` is written flat.
+
+- **What moves:** `smartlinks-upgrade --write` rewrites each call whose object is written out at the call.
+- **What a person checks:** a call whose object is built somewhere else. The script lists each one.
+- **What can't slip through:** SDK 3 refuses the old shape when the call runs, before anything is sent, so a
+  filter is never silently dropped and an upload never lands in the wrong place.
+
+<!-- upgrade-table:objects:start -->
+| Function | Change | SDK 3 | Since |
+|---|---|---|---|
+| `products.search` | `query` is `filter` | `products.search({ collectionId, q?, filter?, … })` | 3.0.0-alpha.18 |
+| `products.admin.search` | `query` is `filter` | `products.admin.search({ collectionId, q?, filter?, … })` | 3.0.0-alpha.18 |
+| `orders.admin.search` | `query` is `filter` | `orders.admin.search({ collectionId, filter?, … })` | 3.0.0-alpha.18 |
+| `facets.counts` | `query` is `filter` | `facets.counts({ collectionId, facetKeys?, q?, filter?, … })` | 3.0.0-alpha.18 |
+| `facets.admin.counts` | `query` is `filter` | `facets.admin.counts({ collectionId, facetKeys?, q?, filter?, … })` | 3.0.0-alpha.18 |
+| `assets.upload` | `scope` is written flat (no `type`) | `assets.upload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
+| `assets.admin.upload` | `scope` is written flat (no `type`) | `assets.admin.upload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
+| `assets.uploadFromUrl` | `scope` is written flat (no `type`) | `assets.uploadFromUrl({ collectionId, productId?, proofId?, url, … })` | 3.0.0-alpha.18 |
+| `assets.admin.uploadFromUrl` | `scope` is written flat (no `type`) | `assets.admin.uploadFromUrl({ collectionId, productId?, proofId?, url, … })` | 3.0.0-alpha.18 |
+| `assets.createResumableUpload` | `scope` is written flat (no `type`) | `assets.createResumableUpload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
+| `assets.admin.createResumableUpload` | `scope` is written flat (no `type`) | `assets.admin.createResumableUpload({ collectionId, productId?, proofId?, file, … })` | 3.0.0-alpha.18 |
+| `assets.list` | `scope` is written flat (no `type`) | `assets.list({ collectionId, productId?, proofId?, … })` | 3.0.0-alpha.18 |
+| `assets.get` | `assetId` comes first; `scope` is written flat (no `type`) | `assets.get(assetId, { collectionId, productId?, proofId? })` | 3.0.0-alpha.18 |
+| `assets.admin.removeScoped` | `assetId` comes first; `scope` is written flat (no `type`) | `assets.admin.removeScoped(assetId, { collectionId, productId?, proofId? })` | 3.0.0-alpha.18 |
+| `assets.admin.update` | `assetId` comes first | `assets.admin.update(assetId, { collectionId, … })` | 3.0.0-alpha.18 |
+| `assets.admin.remove` | `assetId` comes first | `assets.admin.remove(assetId, { collectionId, graceDays? })` | 3.0.0-alpha.18 |
+| `assets.admin.replaceFile` | `assetId` comes first | `assets.admin.replaceFile(assetId, { collectionId, file, onProgress? })` | 3.0.0-alpha.18 |
+<!-- upgrade-table:objects:end -->
 
 ## Options that went
 

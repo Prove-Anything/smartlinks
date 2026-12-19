@@ -36,6 +36,8 @@ export const RULES = {
   'no-parent-positional': { family: 'arguments', says: 'A call about no one stored thing (list, create, query, search, resolve, upsert) takes no positional id: `collectionId` and the other parents are named.' },
   'collection-is-a-parent': { family: 'arguments', says: 'Outside `collections`, `collectionId` is never positional: there the collection is where the thing lives, not the thing, so it is named like the other parents.' },
   'one-object': { family: 'arguments', says: 'One object for everything named: parent ids, the fields to write and the read options together, not a body and an options object.' },
+  'own-id-first': { family: 'arguments', says: 'The id of the thing the call is about comes first, on its own, never as a key of the object (`assets.get(assetId, { collectionId })`).' },
+  'flat-object': { family: 'arguments', says: 'The parents\' ids sit flat in the one object (`collectionId`, `productId`), never inside a nested one (`scope: { collectionId }`).' },
   'admin-switch': { family: 'admin', says: 'A namespace whose `.admin` shares functions with its public ones has `adminIf(isAdmin)`, and no other namespace has it.' },
   'no-admin-flag': { family: 'admin', says: 'No `admin` flag, option or name suffix: a call that needs an admin is in `<namespace>.admin`.' },
   'no-public-name': { family: 'admin', says: 'No `public…` function and no `public` namespace: the plain call is the one anyone may make, and `.admin` holds the rest.' },
@@ -121,7 +123,10 @@ export function readFunctions(ts, entryFile = ENTRY) {
           const object = members.length > 0 && members.every(isObj) && props.size > 0
           // A function to call back (a listener's last argument).
           const callback = props.size === 0 && type.getCallSignatures().length > 0
-          return { name: p.name.getText(), optional: !!(p.questionToken || p.initializer), object, props, flags, callback }
+          // Keys that hold a nested object of nothing but ids (a `scope`): the parents are meant to sit flat. A whole
+          // thing handed over (a product, an event) is data, and is not counted.
+          const nested = new Set(list.filter((x) => { const t = checker.getTypeOfSymbolAtLocation(x, p); const ms = t.isUnion() ? t.types : [t]; return ms.some((m) => isObj(m) && m.getProperty && m.getProperty('collectionId') && m.getProperties().every((q) => q.getName() === 'type' || ID.test(q.getName()))) }).map((x) => x.getName()))
+          return { name: p.name.getText(), optional: !!(p.questionToken || p.initializer), object, props, flags, nested, callback }
         })
         const sig = checker.getSignatureFromDeclaration(d)
         out.push({ path: full, ns: prefix, fn: name, params, returnsMany: sig ? many(checker.getReturnTypeOfSignature(sig)) : false })
@@ -136,6 +141,9 @@ const STANDARD_QUERY = ['where', 'groupBy', 'aggregates']
 
 const lastWord = (name) => (name.match(/[A-Z]?[a-z0-9]+$/) || [name])[0].toLowerCase()
 const verbOf = (fn) => { const f = fn.replace(/^public(?=[A-Z])/, ''); return ((f[0] || '').toLowerCase() + f.slice(1)).match(/^[a-z]+/)?.[0] ?? '' }
+
+/** The name a namespace's own thing's id has as a key: `assets.admin` → `assetId`, `app.records` → `recordId`. */
+const ownIdOf = (ns) => { const seg = ns.split('.').filter((x) => x !== 'admin').pop() || ''; if (!seg.endsWith('s')) return null; return (seg.endsWith('ies') ? seg.slice(0, -3) + 'y' : seg.slice(0, -1)) + 'Id' }
 
 /** What breaks a rule: [{ rule, name, detail }], `name` a function (`ns.fn`) or a namespace (`ns`). */
 export function breachesOf(fns) {
@@ -184,6 +192,10 @@ export function breachesOf(fns) {
     } else if (positional.length === 1 && positional[0].name === 'collectionId' && !f.path.startsWith('collections.')) {
       out.push({ rule: 'collection-is-a-parent', name: f.path, detail: '`collectionId` first, outside `collections`' })
     }
+    // The thing's own id is never a key: `assets.admin.update({ assetId, … })` reads as rule B and is not.
+    const thing = ownIdOf(nsOf(f))
+    if (!positional.length && !NO_OWN.has(verb) && thing && objects.some((p) => p.props.has(thing))) out.push({ rule: 'own-id-first', name: f.path, detail: `\`${thing}\` is a key of the object` })
+    for (const p of objects) for (const k of p.nested || []) out.push({ rule: 'flat-object', name: f.path, detail: `\`${k}\` holds \`collectionId\`` })
     if (objects.length > 1) out.push({ rule: 'one-object', name: f.path, detail: `${objects.map((p) => p.name).join(' + ')}` })
     const flag = f.params.find((p) => p.name === 'admin' || p.name === 'isAdmin' || (p.object && p.flags && p.flags.has('admin')))
     if (flag) out.push({ rule: 'no-admin-flag', name: f.path, detail: flag.name === 'admin' || flag.name === 'isAdmin' ? `\`${flag.name}\` argument` : `\`admin\` in ${flag.name}` })

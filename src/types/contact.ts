@@ -4,7 +4,8 @@ export type ContactCustomFields = Record<string, any>
 
 // Unified Contact domain model
 export interface Contact {
-  contactId: string
+  /** The contact's own id. Other records name it `contactId`. */
+  id: string
   orgId: string
 
   /** The person's sign-in, when they have one; null for a contact who has never signed in. */
@@ -54,7 +55,7 @@ export type ContactResponse = Contact
  */
 export type ContactCreateRequest = Partial<Omit<
   Contact,
-  "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
+  "id" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
 >>
 /** What you send to change a contact: only the fields to change. */
 export type ContactUpdateRequest = Partial<ContactCreateRequest>
@@ -193,7 +194,8 @@ export interface UserSearchResponse {
 
 // Public visibility shape for "my contact" endpoints
 export interface ContactPublic {
-  contactId: string
+  /** The contact's own id. */
+  id: string
   firstName?: string | null
   lastName?: string | null
   displayName?: string | null

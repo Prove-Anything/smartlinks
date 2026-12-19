@@ -141,10 +141,14 @@ namespace aiInternal {
   export namespace chat {
     export namespace responses {
       /**
-       * Create a Responses API request (streaming or non-streaming)
+       * Create a Responses API request.
        * @param params - `collectionId` and the Responses API request, in one object
-       * @returns Responses API result or async iterable for streaming events
+       * @returns The whole answer (read `output_text`) when `stream` is false or left out; an async
+       *   iterable of events when `stream` is true.
        */
+      export async function create(params: { collectionId: string } & ResponsesRequest & { stream: true }): Promise<AsyncIterable<ResponsesStreamEvent>>
+      export async function create(params: { collectionId: string } & ResponsesRequest & { stream?: false }): Promise<ResponsesResult>
+      export async function create(params: { collectionId: string } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>
       export async function create(params: { collectionId: string } & ResponsesRequest
       ): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>> {
     checkArgs("ai.chat.responses.admin.create({ collectionId, … })", arguments, false)
@@ -165,10 +169,14 @@ namespace aiInternal {
 
     export namespace completions {
       /**
-       * Create a chat completion (streaming or non-streaming)
+       * Create a chat completion.
        * @param params - `collectionId` and the chat completion request, in one object
-       * @returns Chat completion response or async iterable for streaming
+       * @returns The whole answer when `stream` is false or left out; an async iterable of chunks when
+       *   `stream` is true.
        */
+      export async function create(params: { collectionId: string } & ChatCompletionRequest & { stream: true }): Promise<AsyncIterable<ChatCompletionChunk>>
+      export async function create(params: { collectionId: string } & ChatCompletionRequest & { stream?: false }): Promise<ChatCompletionResponse>
+      export async function create(params: { collectionId: string } & ChatCompletionRequest): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>>
       export async function create(params: { collectionId: string } & ChatCompletionRequest
       ): Promise<ChatCompletionResponse | AsyncIterable<ChatCompletionChunk>> {
     checkArgs("ai.chat.completions.admin.create({ collectionId, … })", arguments, false)
@@ -369,7 +377,7 @@ namespace aiInternal {
       return post<AiSession>(path, { items, usage: opts?.usage })
     }
 
-    /** Archive (soft-delete) a session. */
+    /** Admin. Archive a session. It no longer appears in `list`, and `get` answers not found. */
     export async function remove(id: string, params: { collectionId: string }): Promise<Deleted> {
     checkArgs("ai.sessions.admin.remove(id, { collectionId })", arguments, true)
     const { collectionId } = params
@@ -503,7 +511,11 @@ namespace aiInternal {
      * session where possession of the id is the capability.
      */
     export namespace sessions {
-      /** Start an assistant session for a visitor (public). */
+      /**
+       * Start a saved assistant conversation for a visitor. `scope: 'public'` (the default) needs no sign-in:
+       * whoever holds the id can read and add to it. `scope: 'owner'` ties it to the signed-in person, and
+       * only they can read, add to or remove it.
+       */
       export async function create(params: { collectionId: string } & (AiSessionCreate & { scope?: 'owner' | 'public' })
       ): Promise<AiSession> {
     checkArgs("ai.sessions.create({ collectionId, … })", arguments, false)
@@ -538,7 +550,10 @@ namespace aiInternal {
         return post<AiSession>(path, { items, usage: opts?.usage })
       }
 
-      /** Archive (soft-delete) a session. */
+      /**
+       * Archive one of the visitor's own sessions. An `owner` session needs that person's sign-in; a `public`
+       * one needs only its id. An archived session no longer appears in `list` and `get` answers not found.
+       */
       export async function remove(id: string, params: { collectionId: string }): Promise<Deleted> {
     checkArgs("ai.sessions.remove(id, { collectionId })", arguments, true)
     const { collectionId } = params

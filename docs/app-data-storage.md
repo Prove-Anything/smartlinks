@@ -17,7 +17,7 @@ import { userAppData, appConfiguration } from '@proveanything/smartlinks'
 
 | Need | Use | Why |
 |------|-----|-----|
-| One settings document per collection, product, variant or batch | `appConfiguration.getConfig` / `setConfig` | App set-up and switches |
+| One settings document per collection, product, variant or batch | `appConfiguration.getConfig` / `appConfiguration.admin.setConfig` | App set-up and switches |
 | One settings document per person | `userAppData.getConfig` / `setConfig` | Preferences that follow the person across collections |
 | Lists the admin keeps (machines, desks, hold reasons) | Declared set-up types and value lists | Studio edits them, pickers read them fast, saves are checked: [admin-lists-and-pickers.md](admin-lists-and-pickers.md) |
 | Real objects with filtering, visibility, ownership or a lifecycle | `app.records` | The default for an app's own objects: [app-objects.md](app-objects.md) |
@@ -26,7 +26,7 @@ import { userAppData, appConfiguration } from '@proveanything/smartlinks'
 
 ### Rule of thumb
 
-- **It is config:** `appConfiguration.getConfig` / `setConfig`.
+- **It is config:** `appConfiguration.getConfig` / `appConfiguration.admin.setConfig`.
 - **It is a list the admin keeps:** a declared set-up type or a value list.
 - **It is a real object in your app:** `app.records`. Work to resolve is `app.cases`; a conversation is `app.threads`.
 - **Not keyed data items.** `appConfiguration.listData` / `getDataItem` / `setDataItem` / `removeDataItem` still work, but they are being retired: don't use them in new apps, and `smartlinks-doctor` warns when it finds them. See [Keyed data items](#keyed-data-items-being-retired).
@@ -218,7 +218,7 @@ const adminView = await appConfiguration.admin.getConfig({
 
 - **`appConfiguration.admin.getConfig` is the business's read:** the whole config, `admin` block included. It needs an admin sign-in.
 - **`.admin` chooses the route, not the privacy.** A field at the top level of the config is public however it was saved.
-- **There is no `appConfiguration.admin.setConfig`.** Saving and deleting are only ever the business's, so `setConfig` and `removeConfig` sit at the plain level.
+- **Saving and deleting are only ever the business's,** so they exist only as `appConfiguration.admin.setConfig` and `appConfiguration.admin.removeConfig`. There is no plain `setConfig`.
 
 Collection settings groups follow the same pattern: `collections.getSettings(collectionId, { settingGroup })` leaves out the `admin` block, `collections.admin.getSettings(collectionId, { settingGroup })` includes it.
 
@@ -227,16 +227,14 @@ Collection settings groups follow the same pattern: `collections.getSettings(col
 Three things an admin screen has to get right:
 
 1. **Read with `appConfiguration.admin.getConfig`.** The public `getConfig` has no `admin` block, so a form filled from it shows those fields empty. Saving the form then writes the empty values over the stored ones.
-2. **When nothing was ever saved, the admin read has nothing to answer.** The server sends an empty answer (204, no body) and the SDK, which expects JSON, throws. Ask the public read first: it answers `{}`.
-3. **Leaving a key out does not delete it,** because `setConfig` merges. This matters most for maps the admin edits, such as a set of widgets keyed by id: to remove one entry, use `removeConfig` and save the whole config again.
+2. **When nothing was ever saved, both reads answer `{}`.** No error is thrown, so no try/catch is needed for a new collection.
+3. **Leaving a key out does not delete it,** because `admin.setConfig` merges. This matters most for maps the admin edits, such as a set of widgets keyed by id: to remove one entry, use `admin.removeConfig` and save the whole config again.
 
 ```ts
 const scope = { appId: 'warranty-portal', collectionId: 'my-collection' }
 
 async function loadForAdmin() {
-  const visible = await appConfiguration.getConfig(scope)
-  if (Object.keys(visible).length === 0) return {}      // nothing saved yet
-  return appConfiguration.admin.getConfig(scope)         // the whole config, admin block included
+  return appConfiguration.admin.getConfig(scope)         // the whole config, admin block included; {} when nothing is saved
 }
 
 async function saveFromAdmin(changes: Record<string, unknown>) {
@@ -273,7 +271,7 @@ DELETE /admin/collection/:collectionId/app/:appId           delete
 |---|---|
 | Lists the admin keeps | Declared set-up types and value lists: [admin-lists-and-pickers.md](admin-lists-and-pickers.md) |
 | FAQs, content blocks, menus, anything visitors browse | `app.records`: [app-objects.md](app-objects.md), and [app-records-pattern.md](app-records-pattern.md) for per-product content |
-| Settings | `appConfiguration.getConfig` / `setConfig` |
+| Settings | `appConfiguration.getConfig` / `appConfiguration.admin.setConfig` |
 
 For an existing app that still calls them:
 
@@ -337,8 +335,9 @@ The signatures are the ones in the generated reference: [userAppData](reference/
 | Function | Signature | Does |
 |----------|-----------|------|
 | `getConfig` | `getConfig<T = any>(opts: AppConfigOptions): Promise<Public<T>>` | Reads the config at a scope, without `admin` and `owner` |
-| `setConfig` | `setConfig<T = any>(opts: AppConfigOptions): Promise<T>` | Merges `opts.config` into the config at a scope |
-| `removeConfig` | `removeConfig(opts: AppConfigOptions): Promise<Deleted>` | Deletes the config at a scope |
+| `admin.getConfig` | `admin.getConfig<T = any>(opts: AppConfigOptions): Promise<T>` | Admin. Reads the whole config at a scope; `{}` when nothing is saved |
+| `admin.setConfig` | `admin.setConfig<T = any>(opts: AppConfigOptions): Promise<T>` | Admin. Merges `opts.config` into the config at a scope |
+| `admin.removeConfig` | `admin.removeConfig(opts: AppConfigOptions): Promise<Deleted>` | Admin. Deletes the config at a scope |
 | `listData` | `listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>` | Lists the keyed data items at a scope (being retired) |
 | `getDataItem` | `getDataItem<T = any>(opts: AppConfigOptions): Promise<Public<T>>` | Reads the item `opts.itemId` (being retired) |
 | `setDataItem` | `setDataItem<T = any>(opts: AppConfigOptions): Promise<T>` | Creates or changes the item in `opts.data` (being retired) |

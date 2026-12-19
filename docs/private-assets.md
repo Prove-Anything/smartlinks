@@ -25,14 +25,13 @@ Three rules:
 ## Upload privately
 
 Pass `private: true` to `assets.upload` or `assets.createResumableUpload`. A customer's private asset belongs to a
-proof: upload it with a `proof` scope. (A private file the business uploads for an app is one of
+proof: upload it to the proof (`collectionId`, `productId` and `proofId`). (A private file the business uploads for an app is one of
 [that app's own files](#an-apps-own-files).)
 
 ```typescript
 import { app, assets, assetRef } from '@proveanything/smartlinks'
 
-const scope = { type: 'proof', collectionId, productId, proofId } as const
-const handle = await assets.createResumableUpload({ file, scope, appId, private: true })
+const handle = await assets.createResumableUpload({ collectionId, productId, proofId, file, appId, private: true })
 const photo = await handle.start({ onProgress: setPct })
 
 photo.access      // 'private'
@@ -115,10 +114,8 @@ Some files belong to an app, not to anyone's proof: what the Shop sells as downl
 staff should see. The business uploads them with `appId` on a collection scope:
 
 ```typescript
-const handle = await assets.admin.createResumableUpload({
-  file, scope: { type: 'collection', collectionId }, appId: 'shop', private: true,
-})
-const ebook = await handle.start()        // or assets.admin.upload({ file, scope, appId, private: true })
+const handle = await assets.admin.createResumableUpload({ file, collectionId, appId: 'shop', private: true })
+const ebook = await handle.start()        // or assets.admin.upload({ file, collectionId, appId, private: true })
 
 await shop.admin.setPrice({
   collectionId, productId, amount: 800, delivery: 'digital',

@@ -144,7 +144,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
   })
 
   test('location search and nfc tag lookup return items', async () => {
-    const places = answer({ items: [{ locationId: 'l1', name: 'Islay' }], nextCursor: null })
+    const places = answer({ items: [{ id: 'l1', name: 'Islay' }], nextCursor: null })
     assert.deepEqual(await locations.admin.search({ collectionId: 'c1', q: 'islay', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'desc' }] }), places)
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/location/search?q=islay&countryCode=GB&limit=10&orderBy=countryName%3Adesc'])
 
@@ -200,7 +200,7 @@ describe('lists: integrations, interactions, jobs, journeys, knowledge, location
     await orders.admin.listItems({ collectionId: 'c1', orderId: 'o1', limit: 100, cursor: 'next-2' })
     assert.deepEqual(call(), ['GET', '/admin/collection/c1/orders/o1/items?limit=100&cursor=next-2'])
 
-    assert.deepEqual(await orders.admin.search({ collectionId: 'c1', query: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
+    assert.deepEqual(await orders.admin.search({ collectionId: 'c1', filter: { status: 'pending' }, limit: 50, cursor: 'next-1' }), page)
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/orders/search'])
     assert.deepEqual(last().body, { query: { status: 'pending' }, limit: 50, cursor: 'next-1' })
 

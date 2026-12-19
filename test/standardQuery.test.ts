@@ -63,7 +63,7 @@ describe('the standard query', () => {
 
   test("the product search has its own address and its own body", async () => {
     await products.admin.search({ collectionId: 'c1', q: 'gin' })
-    await products.search({ collectionId: 'c1', q: 'gin', query: { status: ['active'] } })
+    await products.search({ collectionId: 'c1', q: 'gin', filter: { status: ['active'] } })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'POST /api/v1/admin/collection/c1/products/search',
       'POST /api/v1/public/collection/c1/products/search',
@@ -87,7 +87,7 @@ describe('the standard query', () => {
   })
 
   test('the order search has its own address, and orders.admin.query refuses a call written for it', async () => {
-    await orders.admin.search({ collectionId: 'c1', query: { status: 'paid' }, expand: ['items'] })
+    await orders.admin.search({ collectionId: 'c1', filter: { status: 'paid' }, expand: ['items'] })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), ['POST /api/v1/admin/collection/c1/orders/search'])
     assert.deepEqual(calls[0].body, { query: { status: 'paid' }, expand: ['items'] })
     calls.length = 0

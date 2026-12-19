@@ -46,7 +46,7 @@ describe('private assets', () => {
   test('upload: private: true is sent as the form field `private`, and the answer carries its link', async () => {
     reply = privateAnswer
     const file = new File(['abc'], 'beach.jpg', { type: 'image/jpeg' })
-    const a = await assets.upload({ scope, file, appId: 'photo-memory', private: true })
+    const a = await assets.upload({ ...scope, file, appId: 'photo-memory', private: true })
     assert.equal(last().method, 'POST')
     assert.equal(path(), '/public/collection/c1/product/p1/proof/pr1/asset?appId=photo-memory')
     assert.equal((last().body as FormData).get('private'), 'true')
@@ -54,10 +54,10 @@ describe('private assets', () => {
     assert.equal(a.url, null)
     assert.equal(a.link!.expiresAt, '2026-12-13T15:00:00.000Z')
 
-    await assets.upload({ scope, file })
+    await assets.upload({ ...scope, file })
     assert.equal((last().body as FormData).get('private'), null, 'not asked: the field is left out')
 
-    await assets.admin.upload({ scope: { type: 'collection', collectionId: 'c1' }, file, private: true })
+    await assets.admin.upload({ collectionId: 'c1', file, private: true })
     assert.equal(path(), '/admin/collection/c1/asset')
     assert.equal((last().body as FormData).get('private'), 'true')
   })
@@ -65,7 +65,7 @@ describe('private assets', () => {
   test('resumable upload: private: true is in the start body; the finished answer is the private asset', async () => {
     const file = new File(['x'.repeat(10)], 'clip.mp4', { type: 'video/mp4' })
     reply = { uploadId: 'u1', sessionUrl: 'https://storage.test/session', expiresAt: '2026-12-20T00:00:00Z' }
-    const handle = await assets.createResumableUpload({ scope, file, appId: 'photo-memory', private: true })
+    const handle = await assets.createResumableUpload({ ...scope, file, appId: 'photo-memory', private: true })
     assert.equal(path(), '/public/collection/c1/asset/resumable')
     assert.deepEqual(last().body, { filename: 'clip.mp4', mime: 'video/mp4', appId: 'photo-memory', productId: 'p1', proofId: 'pr1', private: true })
 
@@ -75,7 +75,7 @@ describe('private assets', () => {
     assert.equal(done.access, 'private')
 
     reply = { uploadId: 'u2', sessionUrl: 'https://storage.test/session', expiresAt: '2026-12-20T00:00:00Z' }
-    await assets.admin.createResumableUpload({ scope, file })
+    await assets.admin.createResumableUpload({ ...scope, file })
     assert.equal(path(), '/admin/collection/c1/asset/resumable')
     assert.equal('private' in last().body, false, 'not asked: not sent')
   })

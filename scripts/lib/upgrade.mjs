@@ -109,12 +109,14 @@ function indexTable(table, applied = null) {
   const fields = [] // entries about a field of a type: only a person or a type-check finds these
   const admin = new Map() // name → entry: an admin flag that went; `true` is now the function's twin in `.admin`
   const args = new Map() // name → entry: ids in a row became (ownId?, { named… }) (docs/conventions.md)
+  const objects = new Map() // name → entry: the call's one object changed (a key renamed, an id now first, a scope laid flat)
   for (const c of table.changes) {
     // Made by an earlier run already (see readMarker).
     if (c.since && applied && compareVersions(applied, c.since) >= 0) continue
     if (c.kind === 'renamed' && c.mechanical && c.unless) unless.set(c.name, c.unless)
     if (c.kind === 'admin') admin.set(c.name, c)
     else if (c.kind === 'arguments') args.set(c.name, c)
+    else if (c.kind === 'object') objects.set(c.name, c)
     else if (c.kind === 'renamed' && c.mechanical) { if (renames.has(c.name) && !c.what) renamesNext.set(c.name, c.to); else renames.set(c.name, c.to) }
     else if (c.kind === 'renamed' || c.kind === 'removed') {
       if (c.what === 'field') fields.push(c)
@@ -126,7 +128,7 @@ function indexTable(table, applied = null) {
   const hold = new Map()
   for (const h of table.hold || []) for (const n of h.names || []) hold.set(n, h)
   const adminIf = new Set((table.adminIf && table.adminIf.namespaces) || []) // namespaces with adminIf(isAdmin)
-  return { renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
+  return { renames, renamesNext, unless, removed, lists, options, deletes, fields, hold, admin, args, objects, adminIf, behaviour: table.changes.filter((c) => c.kind === 'behaviour') }
 }
 
 // ── one file ─────────────────────────────────────────────────────────────────────────────────────
@@ -444,6 +446,82 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
   }
 
   /**
+   * A call whose one object changed (`kind: 'object'` in the table), in SDK 2 and in the SDK 3 alphas alike:
+   *   keys     a key that has a new name               products.search({ query })        → ({ filter })
+   *   lift     the thing's own id, which now comes first  assets.admin.update({ assetId, … }) → (assetId, { … })
+   *   flatten  a nested object laid flat (minus `drop`)  assets.upload({ scope: { type, collectionId } }) → ({ collectionId })
+   * A call already written the new way holds none of the old keys, so a second run changes nothing. An object
+   * built somewhere else is a person's to change, and the SDK refuses the old shape when the call runs.
+   */
+  const keyOf = (pr) => (ts.isSpreadAssignment(pr) || !pr.name || ts.isComputedPropertyName(pr.name)) ? null : pr.name.getText(sf).replace(/^['"]|['"]$/g, '')
+  const reobject = (call, node, name, shape, adm) => {
+    const args = [...call.arguments].filter((a) => a.kind !== ts.SyntaxKind.TrueKeyword && a.kind !== ts.SyntaxKind.FalseKeyword)
+    const line = lineOf(node)
+    const hand = (why) => { if (!markedAt(line)) push('by-hand', node, name, { to: shape.usage, note: `${why} Write it as \`${shape.usage}\`.` }) }
+    if (!args.length || args.some((a) => ts.isSpreadElement(a))) return
+    const old = [...Object.keys(shape.keys || {}), shape.lift, shape.flatten].filter(Boolean)
+    // What an object built elsewhere holds, as far as its type says: true, false, or null for "can't tell".
+    const holdsOld = (expr) => {
+      const t = checker.getTypeAtLocation(expr)
+      if (!t || (t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return null
+      const props = t.getProperties().map((x) => x.getName())
+      if (!props.length) return null
+      return old.some((k) => props.includes(k))
+    }
+    const elsewhere = (expr) => {
+      const h = holdsOld(expr)
+      if (h === false) return
+      hand(h ? `Its object is built elsewhere and holds ${old.filter((k) => checker.getTypeAtLocation(expr).getProperties().some((x) => x.getName() === k)).map((k) => '`' + k + '`').join(', ')}.` : `Its object is built elsewhere, so the script can't see whether it holds ${old.map((k) => '`' + k + '`').join(' or ')}.`)
+    }
+    // The id already comes first: the new shape.
+    if (shape.lift && args.length >= 2 && objectArg(args[0]) !== true) return
+    const a = bare(args[args.length - 1])
+    if (!ts.isObjectLiteralExpression(a)) { if (objectArg(a) !== false) elsewhere(a); return }
+    const props = [...a.properties]
+    const find = (k) => (k ? props.find((pr) => keyOf(pr) === k) : null)
+    const liftP = find(shape.lift), flatP = find(shape.flatten)
+    const plain = (pr) => ts.isPropertyAssignment(pr) || ts.isShorthandPropertyAssignment(pr)
+    if ((liftP && !plain(liftP)) || (flatP && !plain(flatP))) return hand('Its object is written in a way the script can\'t move.')
+    // A key that only changed name: an edit in place, carried along if the call's arguments move as well.
+    for (const pr of props) {
+      const to = shape.keys && shape.keys[keyOf(pr)]
+      if (!to || !plain(pr)) continue
+      if (ts.isShorthandPropertyAssignment(pr)) edits.push({ start: pr.getStart(sf), end: pr.getEnd(), text: `${to}: ${pr.name.getText(sf)}` })
+      else edits.push({ start: pr.name.getStart(sf), end: pr.name.getEnd(), text: to })
+    }
+    const spreadIn = props.filter((pr) => ts.isSpreadAssignment(pr))
+    if (shape.lift && !liftP) {
+      // No id written out: it is in something spread in, or missing.
+      return hand(spreadIn.length ? `Its \`${shape.lift}\` comes from an object spread in, so the script can't move it first.` : `It doesn't pass \`${shape.lift}\`.`)
+    }
+    if (!liftP && !flatP) { for (const sp of spreadIn) elsewhere(sp.expression); return }
+    // The object is rewritten where it stands, so a cast after it (`{ … } as any`) stays. One in brackets can't take an id before it.
+    for (let w = args[args.length - 1]; w !== a; w = w.expression) if (ts.isParenthesizedExpression(w)) return hand('Its object is in brackets, so the script can\'t move it.')
+    const plan = { line, own: null, named: [], inline: [], spread: null, spreads: [], tail: [], namedLast: false, start: a.getStart(sf), end: a.getEnd() }
+    for (const pr of props) {
+      if (pr === liftP) { plan.own = ts.isShorthandPropertyAssignment(pr) ? pr.name : pr.initializer; continue }
+      if (pr === flatP) {
+        const v = ts.isShorthandPropertyAssignment(pr) ? pr.name : bare(pr.initializer)
+        if (ts.isObjectLiteralExpression(v)) plan.inline.push(...v.properties.filter((p) => !(shape.drop || []).includes(keyOf(p))))
+        else plan.spreads.push(v)
+        continue
+      }
+      // An `admin` the admin step took out of these options doesn't come along.
+      if (adm && adm.property && keyOf(pr) === adm.property && ts.isPropertyAssignment(pr)
+        && (pr.initializer.kind === ts.SyntaxKind.TrueKeyword || pr.initializer.kind === ts.SyntaxKind.FalseKeyword || isUndefinedArg(pr.initializer))) continue
+      plan.inline.push(pr)
+    }
+    // A note at the end of a key's line (`file, // from the input`) goes with the key, as a block comment so it
+    // reads the same on one line or several.
+    plan.comments = new Map()
+    for (const pr of plan.inline) {
+      const rest = /^[ \t]*,?[ \t]*\/\/[ \t]*([^\n]*?)[ \t]*\r?(?:\n|$)/.exec(text.slice(pr.getEnd(), pr.getEnd() + 400))
+      if (rest && rest[1] && !rest[1].includes('*/')) plan.comments.set(pr, '/* ' + rest[1] + ' */')
+    }
+    reshapes.push(plan)
+  }
+
+  /**
    * Write each moved call. Done last, so an edit inside an argument (a renamed call passed as an id) is
    * carried into the new text, and an edit the move makes unneeded (a dropped flag) is dropped with it.
    * Inner calls first, so a moved call inside another's argument is carried the same way.
@@ -464,7 +542,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
       }
       for (const e of inside) edits.splice(edits.indexOf(e), 1)
       const named = [
-        ...r.spreads.map((x) => { const v = textOf(x); return { text: '...' + v.text, col: v.col } }),
+        ...r.spreads.map((x) => { const v = textOf(x); const plain = ts.isIdentifier(x) || ts.isPropertyAccessExpression(x) || ts.isCallExpression(x) || ts.isParenthesizedExpression(x); return { text: '...' + (plain ? v.text : '(' + v.text + ')'), col: v.col } }),
         ...r.named.map((x) => { const v = textOf(x.node); return { text: x.raw || v.text === x.key ? v.text : `${x.key}: ${v.text}`, col: v.col } }),
       ]
       // The own id, the object, then a listener's function.
@@ -484,7 +562,7 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         edits.push({ start: r.start, end: r.end, text: written(obj) })
         continue
       }
-      const parts = r.spread ? [{ ...textOf(r.spread), text: '...' + textOf(r.spread).text }, ...named] : [...named, ...r.inline.map(textOf)]
+      const parts = r.spread ? [{ ...textOf(r.spread), text: '...' + textOf(r.spread).text }, ...named] : [...named, ...r.inline.map((x) => { const v = textOf(x); const note = r.comments && r.comments.get(x); return note ? { ...v, text: v.text + ' ' + note } : v })]
       const flat = parts.map((x) => x.text).join(', ')
       let obj
       if (flat.includes('\n') || flat.length > 90) {
@@ -785,6 +863,10 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
         const adminLeft = work.slice(workBefore).filter((w) => w.kind === 'by-hand').pop()
         if (shape && adminLeft) adminLeft.note += ` Its arguments move too: write it as \`${shape.usage}\`.`
         else if (shape) reshape(call, node, name, shape, dropped, adm)
+        // The call's one object changed: a key renamed, an id that now comes first, a nested scope laid flat.
+        const objectShape = call && idx.objects.get(name)
+        if (objectShape && adminLeft) adminLeft.note += ` Its object changes too: write it as \`${objectShape.usage}\`.`
+        else if (objectShape) reobject(call, node, name, objectShape, adm)
 
         const key = name + '@' + node.getStart(sf)
         if (!seen.has(key)) {
@@ -982,11 +1064,14 @@ function analyseFile(ts, checker, sf, idx, rel, local = null) {
 
 function applyEdits(text, edits) {
   const sorted = [...edits].sort((a, b) => b.start - a.start || b.end - a.end)
+  // New lines follow the file's own line ending, so a Windows file stays all CRLF.
+  const crlf = text.includes('\r\n')
+  const own = (t) => (crlf ? t.replace(/\r?\n/g, '\r\n') : t)
   let out = text
   let last = Infinity
   for (const e of sorted) {
     if (e.end > last) continue // overlapping: keep the later one in the file, skip this
-    out = out.slice(0, e.start) + e.text + out.slice(e.end)
+    out = out.slice(0, e.start) + own(e.text) + out.slice(e.end)
     last = e.start
   }
   return out
