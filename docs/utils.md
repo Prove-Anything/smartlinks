@@ -73,6 +73,13 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
   A variant and a batch go on the link whether or not the product has a GTIN: in the GS1 path when
   it has one, as `?variant=` and `?batch=` when it has not
   (see [A variant or batch on the link](#a-variant-or-batch-on-the-link))
+
+- `lot` (optional) - Lot object OR just its lot number  
+  - If object: extracts `lotNumber`
+  - If string: uses as the lot number
+
+  No GTIN: `?lot={lotNumber}`. GTIN: the lot number in `/10/` (AI 10). A batch wins: given both, the
+  link carries the batch and leaves the lot out (see [A lot on the link](#a-lot-on-the-link))
   
 - `proof` (optional) - Proof object OR just a proof ID string  
   - If object: extracts `id`  
@@ -100,6 +107,7 @@ Builds a full portal URL based on the provided parameters. Returns full URL by d
 - GTIN with batch: adds `/10/{batchId}` and optionally `?17={expiryDate}`
 - GTIN with variant: adds `/22/{variantId}`
 - No GTIN, with variant and/or batch: `/c/{shortId}/{productId}?variant={variantId}&batch={batchId}`
+- Lot: GTIN `/10/{lotNumber}`; no GTIN `/c/{shortId}/{productId}?lot={lotNumber}`
 
 **Custom domain behaviour:** On `smartlinks.app`, a non-master GTIN needs the `/gc/{shortId}`
 collection prefix so the server can scope it; a master GTIN (`ownGtin`) uses bare `/01/`.
@@ -124,6 +132,24 @@ of link brought the visitor.
 
 A batch's expiry date (`?17=`) is a GS1 value and goes on a GTIN link only. If you pass your own
 `queryParams.variant` or `queryParams.batch`, yours is kept and no second copy is added.
+
+### A lot on the link
+
+A lot is a production grouping across several products, named by its lot number (see
+[lots.md](lots.md)). A code printed for a lot carries the number:
+
+| Product | Link | Page address gets |
+|---|---|---|
+| Has a GTIN | `/01/{gtin}/10/{lotNumber}` | `?batch={lotNumber}&lot={lotNumber}` |
+| No GTIN | `/c/{shortId}/{productId}?lot={lotNumber}` | `?lot={lotNumber}` |
+
+Either way the server checks that the product is one of the lot's products (and the collection has
+lots switched on). On a match it follows the lot's own destination when it has one, and adds
+`?recall=1` for a recalled lot. A GS1 `/10/` value can be a batch or a lot, so the server tries the
+product's batches first; a `/c/` link says it is a lot. On a collection's own domain the short
+`/d/{productId}?lot={lotNumber}` form works the same way.
+
+Pass a batch or a lot, not both: given both, the batch is used and the lot is left out.
 
 ### Where a short link is printed
 

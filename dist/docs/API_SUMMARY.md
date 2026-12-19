@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.46  |  Generated: 2026-12-16T19:12:53.530Z
+Version: 2.2.47  |  Generated: 2026-12-19T10:56:48.111Z
 
 This is a concise summary of all available API functions and types.
 
@@ -14993,6 +14993,7 @@ interface PortalPathParams {
   batch?: BatchResponse
   batchId?: string
   variant?: { id: string } | string
+  lot?: Pick<Lot, 'lotNumber'> | string
   proof?: Proof | string
   queryParams?: Record<string, string>
   version?: string | null

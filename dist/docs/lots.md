@@ -107,5 +107,14 @@ a recall notice (a `&recall=1` context param is added).
 The server returns a typed shape ({@link LotResolutionResult}); the front end renders it — clients
 should not implement their own fallback.
 
+## A lot code for a product with no GTIN
+
+A product with no GTIN has no GS1 Digital Link, so its lot code names the lot on the short link
+instead: `/c/{shortId}/{productId}?lot={lotNumber}` (`utils.buildPortalPath({ …, lot })`), or
+`/d/{productId}?lot={lotNumber}` on a collection's own domain. The link says it is a lot, so there
+is no batch step; the rest is the same as step 2 above, under the same `lots` flag: the product
+must be a member, the lot's `destination` wins, and the page address gets `lot={lotNumber}` and,
+for a recalled lot, `recall=1`. See [utils.md](utils.md#a-lot-on-the-link).
+
 See also [proof-product-data-scoping.md](proof-product-data-scoping.md) and the GS1 link
 generator in [utils.md](utils.md) (`buildGs1DigitalLink`).

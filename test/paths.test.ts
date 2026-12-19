@@ -167,6 +167,58 @@ test('GTIN product: variant and batch stay in the GS1 path, never doubled as que
   )
 })
 
+// A lot (a production grouping across several products) has no GS1 path to ride on either when the
+// product has no GTIN: it goes as ?lot={lotNumber}, the name the GS1 resolver gives the page on a lot
+// hit, and the /c/ route acts on it the same way (lot destination, ?recall=1). With a GTIN it is AI 10.
+
+test('no GTIN + lot → /c/{shortId}/{productId}?lot={lotNumber}, from a lot or a bare number', () => {
+  assert.equal(
+    buildPortalPath({ collection: platform, product: plainProduct, lot: { lotNumber: 'LOT-2026-09' } }),
+    'https://smartlinks.app/c/abc123/prod1?lot=LOT-2026-09'
+  )
+  assert.equal(
+    buildPortalPath({ collection: platform, productId: 'prod1', lot: 'LOT 26/A', pathOnly: true }),
+    '/c/abc123/prod1?lot=LOT+26%2FA'
+  )
+})
+
+test('no GTIN + lot + variant + proof, with other query values and the version', () => {
+  assert.equal(
+    buildPortalPath({
+      collection: platform, productId: 'prod1', proof: 'proofX', variant: 'red', lot: 'L1',
+      queryParams: { utm_source: 'label' }, version: 'plain', pathOnly: true,
+    }),
+    '/c/abc123/prod1/proofX?variant=red&lot=L1&utm_source=label&v=plain'
+  )
+})
+
+test('a batch wins over a lot, on either form', () => {
+  assert.equal(
+    buildPortalPath({ collection: platform, productId: 'prod1', batchId: 'B1', lot: 'L1', pathOnly: true }),
+    '/c/abc123/prod1?batch=B1'
+  )
+  assert.equal(
+    buildPortalPath({ collection: custom, product: nonMasterProduct, batchId: 'B1', lot: 'L1' }),
+    'https://acme.com/01/05012345678900/10/B1'
+  )
+})
+
+test('GTIN product + lot → the lot number in /10/ (AI 10), never doubled as a query value', () => {
+  assert.equal(
+    buildPortalPath({ collection: custom, product: nonMasterProduct, variant: 'red', lot: { lotNumber: 'L1' } }),
+    'https://acme.com/01/05012345678900/22/red/10/L1'
+  )
+})
+
+test("no GTIN: a caller's own queryParams.lot stands; a blank lot number adds nothing", () => {
+  assert.equal(
+    buildPortalPath({ collection: platform, productId: 'prod1', lot: 'L1', queryParams: { lot: 'L2' }, pathOnly: true }),
+    '/c/abc123/prod1?lot=L2'
+  )
+  assert.equal(buildPortalPath({ collection: platform, productId: 'prod1', lot: '  ', pathOnly: true }), '/c/abc123/prod1')
+  assert.equal(buildPortalPath({ collection: platform, lot: 'L1', pathOnly: true }), '')
+})
+
 test('no GTIN + variant on a collection with a short-code address → built on shortCodeUrl', () => {
   assert.equal(
     buildPortalPath({
