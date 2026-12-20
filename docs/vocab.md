@@ -86,7 +86,7 @@ from your `functions.definitions`:
 | Key | Meaning |
 |---|---|
 | `version` | The GS1 Web Vocabulary release you wrote against. Defaults to the newest the platform holds. |
-| `toVocab` | Your records → a fragment of the product document (properties for the product node, plus any linked nodes). |
+| `toVocab` | Your records → a fragment of the product document (properties for the product node, plus any linked nodes). It gets `records` (every matched record per type, most specific first, each with `matchedAt`), `product`, `scope` and `lang`. |
 | `fromVocab` | A product document → the records to write. Called by imports. |
 | `owns` | Terms your app is the source of truth for. The product document takes these only from you, and imports treat them as yours. |
 
