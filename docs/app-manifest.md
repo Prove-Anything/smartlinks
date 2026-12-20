@@ -537,6 +537,15 @@ lists it and draws its connect form and settings, and the integration engine cal
 functions (`testConnection`, `describeTarget`, `sample`, `fetch`, `shape`, `serialize`, `send`). It adapts the provider's format; core does each customer's mapping. The full
 contract is in the **[Connectors guide](connectors.md)**.
 
+#### `vocab`
+
+How the app's data reads in **GS1 Web Vocabulary**, so the platform can build one product document
+(served as JSON-LD, to AI agents and to integrations) and fill the app from imports. Most apps only
+annotate `data.types` fields with their term and add `data.codeLists`; the top-level `vocab` block
+pins the vocabulary version, names `toVocab` / `fromVocab` server functions when annotations aren't
+enough, and lists the terms the app `owns`. Checked at publish. The full contract is in the
+**[vocab guide](vocab.md)**.
+
 #### `assistant`
 
 What the **Studio assistant** (the admin's own agent) knows about this app: skills and knowledge files

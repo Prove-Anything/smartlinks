@@ -125,4 +125,5 @@ Every guide, one line each, grouped by task. Each says what it covers and which 
 - [server-functions](server-functions.md): Server functions: an app's own code on the server, with `ctx.sl`. Reference: [functions](reference/functions.md), [jobs](reference/jobs.md), [secrets](reference/secrets.md).
 - [integrations](integrations.md): Integrations: connections, flows and their secrets. Reference: [integrations](reference/integrations.md).
 - [connectors](connectors.md): Integration connectors: signing in to other systems, and what each connector does. Reference: [integrations](reference/integrations.md).
+- [vocab](vocab.md): Your app's data in GS1 Web Vocabulary: field annotations, code lists and toVocab / fromVocab, checked at publish.
 

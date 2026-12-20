@@ -632,6 +632,10 @@
           "namespaces": [
             "integrations"
           ]
+        },
+        {
+          "file": "vocab.md",
+          "summary": "Your app's data in GS1 Web Vocabulary: field annotations, code lists and toVocab / fromVocab, checked at publish."
         }
       ]
     }
