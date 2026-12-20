@@ -66,8 +66,8 @@ The business's side: plans, prices and members (collection admins).
   `get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.grant`: Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
   `grant(params: { collectionId: string } & SubscriptionGrantInput): Promise<PlanSubscription>`
-- `memberships.admin.cancel`: Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
-  `cancel(subscriptionId: string, params: { collectionId: string } & { atPeriodEnd?: boolean }): Promise<PlanSubscription>`
+- `memberships.admin.cancel`: Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
+  `cancel(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.resume`: Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only).
   `resume(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.change`: Move a membership to another plan's price (admin only).

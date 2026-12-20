@@ -77,8 +77,10 @@ describe('memberships', () => {
     answer({ ok: true })
     await memberships.admin.grant({ collectionId: 'c1', planId: 'p1', contactId: 'ct1', note: 'Founder' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions', { planId: 'p1', contactId: 'ct1', note: 'Founder' }])
-    await memberships.admin.cancel('s1', { collectionId: 'c1', atPeriodEnd: false })
-    assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/cancel', { atPeriodEnd: false }])
+    await memberships.admin.cancel('s1', { collectionId: 'c1' })
+    assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/cancel', {}])
+    // atPeriodEnd is gone: refused before anything is sent, never silently turned into an end-of-period cancel.
+    await assert.rejects(() => memberships.admin.cancel('s1', { collectionId: 'c1', atPeriodEnd: false } as never), /memberships\.admin\.end/)
     await memberships.admin.end('s1', { collectionId: 'c1' })
     assert.deepEqual(call(), ['POST', '/admin/collection/c1/memberships/subscriptions/s1/end', {}])
     await memberships.admin.reapply('s1', { collectionId: 'c1' })

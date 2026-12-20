@@ -200,11 +200,12 @@ await orders.admin.query({
   aggregates: { taken: { sum: 'total' }, orders: { count: true } },
 })
 
-// The best sellers across every paid order: a line knows its order's status, so "paid only" needs no
+// The best sellers across every paid order. Paid means status paid, fulfilled or partly-refunded (a
+// fully refunded order is not). A line knows its order's status, so "paid only" needs no
 // second call. Add orderSource: 'shop' for the Shop's sales alone.
 await orders.items.admin.query({
   collectionId,
-  where: { orderStatus: { in: ['paid', 'fulfilled'] } },
+  where: { orderStatus: { in: ['paid', 'fulfilled', 'partly-refunded'] } },
   groupBy: ['productId'],
   aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
 })

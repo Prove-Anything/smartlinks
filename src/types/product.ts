@@ -67,9 +67,9 @@ export type ProductFacetMap = Record<string, string[]>
  * ```
  */
 export interface ProductSearchRequest extends ListOptions {
-  /** Search text. */
+  /** Text to find in the product's id, name, SKU or GTIN, ignoring case: a product matches when one of them contains it. It does not rank: results come in the collection's own product order (`sortOrder`, then `name`) unless you give `orderBy`. */
   q?: string
-  /** What to sort by, most important first. */
+  /** What to sort by, most important first. Replaces the default order (`sortOrder`, then `name`). */
   orderBy?: OrderBy<
     'id' | 'name' | 'status' | 'category' | 'type' | 'schemaType' | 'sku' | 'gtin' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'groupKey'
   >

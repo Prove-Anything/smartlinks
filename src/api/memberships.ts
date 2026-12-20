@@ -3,7 +3,7 @@
 // to join or manage); the Memberships app and Studio use `memberships.admin`. Prices and "paid" are never
 // taken from the browser: Stripe's webhook makes the membership, and the platform applies what it grants
 // (the member's `level` and user groups).
-import { checkArgs } from "../args"
+import { checkArgs, SdkRenamedCallError } from "../args"
 import { request, post, put, patch, del } from '../http'
 import { describeRecurring } from '../utils/money'
 import type {
@@ -267,11 +267,17 @@ export namespace memberships {
       return post<PlanSubscription>(`${adm(collectionId)}/subscriptions`, input)
     }
 
-    /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
-    export async function cancel(subscriptionId: string, params: { collectionId: string } & { atPeriodEnd?: boolean }): Promise<PlanSubscription> {
-    checkArgs("memberships.admin.cancel(subscriptionId, { collectionId, … })", arguments, true)
-    const { collectionId, ...opts } = params
-      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts)
+    /**
+     * Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a
+     * one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
+     */
+    export async function cancel(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription> {
+    checkArgs("memberships.admin.cancel(subscriptionId, { collectionId })", arguments, true)
+    if ((params as { atPeriodEnd?: unknown }).atPeriodEnd !== undefined) {
+      throw new SdkRenamedCallError('memberships.admin.cancel', 'memberships.admin.cancel before 3.0.0-alpha.19', '`atPeriodEnd` is gone: `cancel` always ends at the period end, and `memberships.admin.end(subscriptionId, { collectionId })` ends now.')
+    }
+    const { collectionId } = params
+      return post<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {})
     }
 
     /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */

@@ -15148,6 +15148,14 @@
     },
     {
       "kind": "option",
+      "name": "memberships.admin.cancel",
+      "option": "atPeriodEnd",
+      "mechanical": false,
+      "since": "3.0.0-alpha.19",
+      "note": "`cancel` always ends at the end of the paid period. `atPeriodEnd: true` was the default: drop it. For `atPeriodEnd: false` call `memberships.admin.end(subscriptionId, { collectionId })`, which ends it now. A call that still passes `atPeriodEnd` is refused."
+    },
+    {
+      "kind": "option",
       "name": "shop.products",
       "option": "sort",
       "mechanical": false,

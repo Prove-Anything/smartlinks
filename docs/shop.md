@@ -446,7 +446,7 @@ await orders.admin.query({
 // The Shop's best sellers: lines of paid Shop orders (leave orderSource out to count every paid order)
 await orders.items.admin.query({
   collectionId,
-  where: { orderSource: 'shop', orderStatus: { in: ['paid', 'fulfilled'] } },
+  where: { orderSource: 'shop', orderStatus: { in: ['paid', 'fulfilled', 'partly-refunded'] } },
   groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
 })
 ```

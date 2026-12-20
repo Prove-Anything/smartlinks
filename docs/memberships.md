@@ -148,7 +148,7 @@ A members-only screen can instead be gated by the plan's user group (`userGroups
 | Call | Capability |
 |---|---|
 | `plans()`, `list(params)`, `get(id)`, `mine()`, `memberOf({ contactId \| userId }?)` | `sl:memberships:read` |
-| `grant({ planId, contactId?, userId?, endsAt?, note? })`, `end(id)`, `cancel(id, { atPeriodEnd })`, `reapply({ contactId \| userId })` | `sl:memberships:write` |
+| `grant({ planId, contactId?, userId?, endsAt?, note? })`, `end(id)` (now), `cancel(id)` (at the period end), `reapply({ contactId \| userId })` | `sl:memberships:write` |
 
 Joining with a payment is always the member's own Stripe checkout (`memberships.start` in the
 browser), never a server function.

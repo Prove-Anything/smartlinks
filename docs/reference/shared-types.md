@@ -1581,7 +1581,7 @@ Body for products.search(): search, sorting, date ranges and filters, with `limi
 
 ```ts
 interface ProductSearchRequest extends ListOptions {
-    /** Search text. */
+    /** Text to find in the product's id, name, SKU or GTIN, ignoring case: a product matches when one of them contains it. */
     q?: string;
     /** What to sort by, most important first. */
     orderBy?: OrderBy<'id' | 'name' | 'status' | 'category' | 'type' | 'schemaType' | 'sku' | 'gtin' | 'createdAt' | 'updatedAt' | 'sortOrder' | 'groupKey'>;
