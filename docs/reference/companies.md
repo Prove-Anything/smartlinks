@@ -139,6 +139,7 @@ interface CompanyMergeResult {
     moved: {
         domains: number;
         people: number;
+        facts: number;
     };
     /** The kept company as it now is. */
     company: Company;

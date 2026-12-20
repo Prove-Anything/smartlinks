@@ -20,12 +20,14 @@ import type {
   PlanSubscription,
   SubscriptionListOptions,
   SubscriptionGrantInput,
+  SubscriptionUpdate,
   PlanGrants,
   RenewalOffer,
   SubscriptionRenewInput,
   SubscriptionExtendInput,
 } from '../types/memberships'
 import type { ListResult, ListOptions } from '../types/list'
+import type { StandardQuery, QueryResult, QueryDescription } from '../types/query'
 import { listQuery } from '../list'
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
@@ -253,6 +255,43 @@ export namespace memberships {
       return request(`${adm(collectionId)}/subscriptions${listQuery(params)}`)
     }
 
+    /**
+     * The standard query on subscriptions: filter, sort, page, count and total in one call
+     * (docs/standard-query.md).
+     * POST /admin/collection/:collectionId/memberships/subscriptions/query
+     *
+     * Fields: id, contactId, companyId, userId, planId, priceId, source (`"stripe"` or `"manual"`),
+     * status (trialing, active, past_due, unpaid, cancelling, ended), currentPeriodStart,
+     * currentPeriodEnd, endsAt, endedAt, cancelReason, cancelledBy, createdAt, updatedAt. Follows a
+     * subscription to its `contact` and its `company`.
+     *
+     * ```typescript
+     * // Members by plan
+     * await memberships.admin.query({
+     *   collectionId,
+     *   where: { status: { in: ['trialing', 'active', 'past_due', 'cancelling'] } },
+     *   groupBy: ['planId'], aggregates: { members: { count: true } },
+     * })
+     * // The memberships one company holds
+     * await memberships.admin.query({ collectionId, where: { companyId }, expand: { contact: ['firstName', 'lastName'] } })
+     * ```
+     */
+    export async function query(params: { collectionId: string } & StandardQuery): Promise<QueryResult> {
+      checkArgs("memberships.admin.query({ collectionId, … })", arguments, false)
+      const { collectionId, ...body } = params
+      return post<QueryResult>(`${adm(collectionId)}/subscriptions/query`, body)
+    }
+
+    /**
+     * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/memberships/subscriptions/query
+     */
+    export async function queryFields(params: { collectionId: string }): Promise<QueryDescription> {
+      checkArgs("memberships.admin.queryFields({ collectionId })", arguments, false)
+      const { collectionId } = params
+      return request<QueryDescription>(`${adm(collectionId)}/subscriptions/query`)
+    }
+
     /** One membership by its subscription id (admin only). */
     export async function get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription> {
     checkArgs("memberships.admin.get(subscriptionId, { collectionId })", arguments, true)
@@ -265,6 +304,17 @@ export namespace memberships {
     checkArgs("memberships.admin.grant({ collectionId, … })", arguments, false)
     const { collectionId, ...input } = params
       return post<PlanSubscription>(`${adm(collectionId)}/subscriptions`, input)
+    }
+
+    /**
+     * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+     * off. Nothing else about a subscription changes here: its plan, dates and status have their own calls.
+     * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+     */
+    export async function update(subscriptionId: string, params: { collectionId: string } & SubscriptionUpdate): Promise<PlanSubscription> {
+      checkArgs("memberships.admin.update(subscriptionId, { collectionId, companyId })", arguments, true)
+      const { collectionId, ...body } = params
+      return patch<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`, body)
     }
 
     /**

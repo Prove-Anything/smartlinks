@@ -4,6 +4,7 @@ import { initializeApi, configureSdkCache } from '../src/http'
 import { proofs } from '../src/api/proof'
 import { contacts } from '../src/api/contact'
 import { companies } from '../src/api/companies'
+import { memberships } from '../src/api/memberships'
 import { products } from '../src/api/products'
 import { app } from '../src/api/appObjects'
 import { orders } from '../src/api/order'
@@ -42,6 +43,7 @@ describe('the standard query', () => {
     await orders.items.admin.query({ ...body, collectionId: 'c 1' })
     await conversations.admin.query({ ...body, collectionId: 'c 1' })
     await companies.admin.query({ ...body, collectionId: 'c 1' })
+    await memberships.admin.query({ ...body, collectionId: 'c 1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'POST /api/v1/admin/collection/c%201/proof/query',
       'POST /api/v1/admin/collection/c%201/contacts/query',
@@ -54,6 +56,7 @@ describe('the standard query', () => {
       'POST /api/v1/admin/collection/c%201/orders/items/query',
       'POST /api/v1/admin/collection/c%201/conversations/query',
       'POST /api/v1/admin/collection/c%201/companies/query',
+      'POST /api/v1/admin/collection/c%201/memberships/subscriptions/query',
     ])
     for (const c of calls) assert.deepEqual(c.body, body)
   })
@@ -118,6 +121,7 @@ describe('the standard query', () => {
     await orders.items.admin.queryFields({ collectionId: 'c1' })
     await conversations.admin.queryFields({ collectionId: 'c1' })
     await companies.admin.queryFields({ collectionId: 'c1' })
+    await memberships.admin.queryFields({ collectionId: 'c1' })
     assert.deepEqual(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`), [
       'GET /api/v1/admin/collection/c1/proof/query',
       'GET /api/v1/admin/collection/c1/contacts/query',
@@ -130,6 +134,7 @@ describe('the standard query', () => {
       'GET /api/v1/admin/collection/c1/orders/items/query',
       'GET /api/v1/admin/collection/c1/conversations/query',
       'GET /api/v1/admin/collection/c1/companies/query',
+      'GET /api/v1/admin/collection/c1/memberships/subscriptions/query',
     ])
   })
 })

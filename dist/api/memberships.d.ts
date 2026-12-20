@@ -1,5 +1,6 @@
-import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, PlanGrants, RenewalOffer, SubscriptionRenewInput, SubscriptionExtendInput } from '../types/memberships.js';
+import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListOptions, SubscriptionGrantInput, SubscriptionUpdate, PlanGrants, RenewalOffer, SubscriptionRenewInput, SubscriptionExtendInput } from '../types/memberships.js';
 import type { ListResult, ListOptions } from '../types/list.js';
+import type { StandardQuery, QueryResult, QueryDescription } from '../types/query.js';
 import type { Deleted } from "../types/common.js";
 /** Paid memberships: the plans a business offers, joining and leaving one, and the staff side. */
 export declare namespace memberships {
@@ -175,6 +176,37 @@ export declare namespace memberships {
         function list(named: {
             collectionId: string;
         } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>;
+        /**
+         * The standard query on subscriptions: filter, sort, page, count and total in one call
+         * (docs/standard-query.md).
+         * POST /admin/collection/:collectionId/memberships/subscriptions/query
+         *
+         * Fields: id, contactId, companyId, userId, planId, priceId, source (`"stripe"` or `"manual"`),
+         * status (trialing, active, past_due, unpaid, cancelling, ended), currentPeriodStart,
+         * currentPeriodEnd, endsAt, endedAt, cancelReason, cancelledBy, createdAt, updatedAt. Follows a
+         * subscription to its `contact` and its `company`.
+         *
+         * ```typescript
+         * // Members by plan
+         * await memberships.admin.query({
+         *   collectionId,
+         *   where: { status: { in: ['trialing', 'active', 'past_due', 'cancelling'] } },
+         *   groupBy: ['planId'], aggregates: { members: { count: true } },
+         * })
+         * // The memberships one company holds
+         * await memberships.admin.query({ collectionId, where: { companyId }, expand: { contact: ['firstName', 'lastName'] } })
+         * ```
+         */
+        function query(params: {
+            collectionId: string;
+        } & StandardQuery): Promise<QueryResult>;
+        /**
+         * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/memberships/subscriptions/query
+         */
+        function queryFields(params: {
+            collectionId: string;
+        }): Promise<QueryDescription>;
         /** One membership by its subscription id (admin only). */
         function get(subscriptionId: string, params: {
             collectionId: string;
@@ -183,6 +215,14 @@ export declare namespace memberships {
         function grant(params: {
             collectionId: string;
         } & SubscriptionGrantInput): Promise<PlanSubscription>;
+        /**
+         * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+         * off. Nothing else about a subscription changes here: its plan, dates and status have their own calls.
+         * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+         */
+        function update(subscriptionId: string, params: {
+            collectionId: string;
+        } & SubscriptionUpdate): Promise<PlanSubscription>;
         /**
          * Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a
          * one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.

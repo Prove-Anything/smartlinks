@@ -107,6 +107,79 @@ await contacts.query({ collectionId, where: { companyId: acme.id }, select: ['co
 await contacts.query({ collectionId, groupBy: ['companyName'], aggregates: { people: { count: true } } })
 ```
 
+## What a company has done
+
+An order, a conversation, a case, a thread, a booking, a subscription and an app record each carry a
+`companyId`: the company it is for. That is how "everything for Acme" is one question per kind of
+thing, whoever at Acme it was with.
+
+| It is | Read | Filter the list | Query |
+|---|---|---|---|
+| An order | `order.companyId` | `orders.admin.list({ companyId })` | `orders.admin.query` |
+| A conversation | in the query | | `conversations.admin.query` |
+| A case | `case.companyId` | `app.cases.admin.list({ companyId })` | `app.cases.admin.query` |
+| A thread | `thread.companyId` | `app.threads.admin.list({ companyId })` | `app.threads.admin.query` |
+| A booking | `booking.companyId` | `bookings.admin.list({ companyId })` | `bookings.admin.query` |
+| A subscription | `subscription.companyId` | `memberships.admin.list({ companyId })` | `memberships.admin.query` |
+| An app record | `record.companyId` | `app.records.admin.list({ companyId })` | `app.records.admin.query` |
+
+Each query has a `companyId` field to filter, group and count on, and a `company` link:
+
+```typescript
+// What Acme has ordered, newest first
+await orders.admin.query({ collectionId, where: { companyId: acme.id }, orderBy: [{ createdAt: 'desc' }] })
+// Open cases by company, with each company's name
+await app.cases.admin.query({
+  collectionId, appId,
+  where: { status: 'open', companyId: { isNull: false } },
+  groupBy: ['companyId'], aggregates: { cases: { count: true } },
+})
+await app.cases.admin.query({ collectionId, appId, where: { status: 'open' }, expand: { company: ['name'] } })
+```
+
+### How it gets there
+
+You rarely set it. The platform stamps it when the thing is written:
+
+1. A staff call that names a company uses it: `companyId` on create.
+2. Otherwise it is the contact's primary company at that moment.
+3. It then stays. Jane's order for Acme is still Acme's after she moves to Bolt.
+4. When a contact with no company gets their first one, what they did before is stamped with it. A
+   second company, or one they come back to, changes nothing already written.
+
+Only staff name a company: a visitor's case, booking or record gets their own contact's company, and
+a `companyId` they send is ignored. The public never sees `companyId` on a read.
+
+Staff change it on the one thing with its update call, and `null` takes it off:
+
+```typescript
+await orders.admin.update(orderId, { collectionId, companyId: bolt.id })
+await app.cases.admin.update(caseId, { collectionId, appId, companyId: null })
+await memberships.admin.update(subscriptionId, { collectionId, companyId: acme.id })   // a company's membership
+```
+
+A company that isn't one of yours, or has been deleted, is refused with a 400 `COMPANY_NOT_FOUND`.
+
+An order made with `orders.admin.create` has no contact to take a company from, so name it there. A Shop
+order takes the buyer's.
+
+### Your own CRM
+
+A deal, a lead or a quote is your app's own record with a `companyId`. Nothing more is needed for a
+pipeline that knows its companies:
+
+```typescript
+await app.records.admin.create({ collectionId, appId, recordType: 'deal', contactId, companyId, data: { stage: 'proposal', value: 12000 } })
+// The board: deals by stage, and what each stage is worth
+await app.records.admin.query({
+  collectionId, appId,
+  where: { recordType: 'deal' },
+  groupBy: ['data.stage'], aggregates: { deals: { count: true }, value: { sum: 'data.value' } },
+})
+// One company's deals
+await app.records.admin.list({ collectionId, appId, recordType: 'deal', companyId })
+```
+
 ## Making companies from the contacts you have
 
 Contacts gathered before companies existed carry a typed company name at most. Suggestions group the
@@ -134,12 +207,13 @@ suggestion with `company` set is a domain that already belongs to a company; acc
 
 ```typescript
 await companies.admin.merge(keepCompanyId, { collectionId, fromCompanyId })
-// { companyId, mergedFrom, moved: { domains, people }, company }
+// { companyId, mergedFrom, moved: { domains, people, facts }, company }
 ```
 
 The kept company's values win and its empty fields are filled. Domains, tags and external ids are
-joined, and everyone at the other company moves across; someone at both keeps one link. The other
-company is deleted, and its `customFields.mergedInto` says where it went
+joined, and everyone at the other company moves across; someone at both keeps one link. Its orders,
+conversations, cases, threads, bookings, subscriptions and app records move too (`moved.facts`). The
+other company is deleted, and its `customFields.mergedInto` says where it went
 (`companies.admin.get(id, { collectionId, includeDeleted: true })`).
 
 A merge is refused with a 409 `EXTERNAL_ID_CONFLICT` when the two carry different ids for the same
@@ -173,6 +247,7 @@ both gates and calls the stand-ins you give under `sl: { companies: { … } }`.
 | `FREE_MAIL_DOMAIN` | 400 | A public mail provider can't belong to a company |
 | `DOMAIN_TAKEN` | 409 | Another company has the domain (`details.companyId`) |
 | `CONTACT_REQUIRED` | 400 | No `contactId` given |
+| `COMPANY_NOT_FOUND` | 400 | The `companyId` named on an order, a case, a booking and the rest is not one of your companies |
 | `CONTACT_NOT_FOUND` | 404 | No such contact |
 | `PRIMARY_REQUIRED` | 400 | Make another of their companies primary instead |
 | `SAME_COMPANY` | 400 | A company can't be merged into itself |

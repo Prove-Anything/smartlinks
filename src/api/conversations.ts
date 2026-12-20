@@ -22,11 +22,12 @@ export namespace conversations {
      * total in one call (docs/standard-query.md).
      * POST /admin/collection/:collectionId/conversations/query
      *
-     * Fields: id, contactId, subject, status (open, snoozed, closed, spam), assignedTo, inboxId,
+     * Fields: id, contactId, companyId, subject, status (open, snoozed, closed, spam), assignedTo, inboxId,
      * aboutAppId, aboutType, aboutId, lastMessageAt, lastDirection (`"in"` when the person wrote last),
      * lastChannel, lastSnippet, messageCount, unreadCount, inboundCount, snoozedUntil, createdBy,
      * createdAt, updatedAt, closedAt, and `data` by path (`"data.address"`: who wrote, while they are
-     * not a contact yet). Follows a conversation to its `contact`.
+     * not a contact yet). Follows a conversation to its `contact` and its `company`. Filter by
+     * `companyId` for everything said with one company, whoever there said it.
      *
      * ```typescript
      * // What is waiting for a reply, longest first

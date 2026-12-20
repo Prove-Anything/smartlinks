@@ -157,8 +157,8 @@ export namespace cases {
    * Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in
    * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
    * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`.
-   * `includeDeleted`, `contactId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the
-   * public list refuses a parameter it does not read.
+   * `includeDeleted`, `contactId`, `companyId` and `assignedTo` are for admin calls
+   * (`app.cases.admin.list`) only: the public list refuses a parameter it does not read.
    *
    * @example
    * ```typescript
@@ -258,8 +258,8 @@ export namespace cases {
      * POST /admin/collection/:collectionId/app/:appId/cases/query
      *
      * Fields: id, ref, customId, status, priority, category, assignedTo, visibility, productId, proofId,
-     * contactId, createdAt, updatedAt, closedAt, and the documents data, owner and admin, reached by
-     * path: `"data.reason"`. Follows a case to its `contact` and its `product`.
+     * contactId, companyId, createdAt, updatedAt, closedAt, and the documents data, owner and admin,
+     * reached by path: `"data.reason"`. Follows a case to its `contact`, its `company` and its `product`.
      *
      * ```typescript
      * // The open cases, by kind
@@ -404,8 +404,8 @@ export namespace threads {
    * Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in
    * all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`.
    * Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`.
-   * `includeDeleted` and `contactId` are for admin calls (`app.threads.admin.list`) only: the public list
-   * refuses a parameter it does not read.
+   * `includeDeleted`, `contactId` and `companyId` are for admin calls (`app.threads.admin.list`) only:
+   * the public list refuses a parameter it does not read.
    *
    * @example
    * ```typescript
@@ -541,10 +541,10 @@ export namespace threads {
      * POST /admin/collection/:collectionId/app/:appId/threads/query
      *
      * Fields: id, slug, title, status, authorId, authorType, visibility, productId, proofId, contactId,
-     * parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by path, the
-     * `replies` (only when selected), and the documents data, owner and admin, reached by path.
-     * `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact`
-     * and its `product`.
+     * companyId, parentType, parentId, tags, replyCount, lastReplyAt, createdAt, updatedAt, `body` by
+     * path, the `replies` (only when selected), and the documents data, owner and admin, reached by path.
+     * `tags` is a list: match it with `has`, `hasAny` or `hasAll`. Follows a thread to its `contact`,
+     * its `company` and its `product`.
      *
      * ```typescript
      * // Questions nobody has answered yet, oldest first
@@ -661,8 +661,8 @@ export namespace records {
    *
    * Public/owner callers only receive records with `status: "active"`.
    * Admin callers can query all statuses (for example `draft`/`archived`).
-   * `qFields`, `dataFilter`, `contactId` and `includeDeleted` are for admin calls (`app.records.admin.list`)
-   * only: the public list refuses a parameter it does not read.
+   * `qFields`, `dataFilter`, `contactId`, `companyId` and `includeDeleted` are for admin calls
+   * (`app.records.admin.list`) only: the public list refuses a parameter it does not read.
    *
    * @example
    * ```typescript
@@ -917,8 +917,10 @@ export namespace records {
      * POST /admin/collection/:collectionId/app/:appId/records/query
      *
      * Fields: id, recordType, ref, status, visibility, customId, productId, variantId, batchId, proofId,
-     * contactId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt, and the
-     * documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`.
+     * contactId, companyId, authorId, parentType, parentId, createdAt, updatedAt, startsAt, expiresAt,
+     * and the documents data, owner and admin, reached by path: `"data.status"`, `"data.line.name"`.
+     * Follows a record to its `contact`, its `company` and its `product`. A CRM's deals are records
+     * with a `companyId`: `where: { recordType: 'deal', companyId }` (docs/companies.md).
      *
      * ```typescript
      * // How many work orders by status, and how many units on each

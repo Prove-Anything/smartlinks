@@ -24,6 +24,11 @@ export interface Booking {
     visibility: BookingVisibility;
     /** Admin / owner callers only. */
     contactId?: string;
+    /**
+     * The company it was booked for, when it was booked on a company's behalf: a company's id. It stays
+     * the same when the booking moves to another person. Admin / owner callers only.
+     */
+    companyId?: string | null;
     status: BookingStatus;
     /** The customer-visible time (buffers excluded). */
     startsAt: string;
@@ -131,6 +136,8 @@ export interface CreateBookingInput {
     idempotencyKey?: string;
     /** Admin only — public bookings use the signed-in caller's contact. */
     contactId?: string;
+    /** Admin only: the company it is booked for. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     timezone?: string;
     visibility?: BookingVisibility;
     ref?: string;
@@ -156,6 +163,8 @@ export interface UpdateBookingInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /** The company it is booked for: a company's id, or `null` for none. */
+    companyId?: string | null;
     sourceSystem?: string;
     customId?: string;
     flags?: string[];
@@ -181,6 +190,8 @@ export interface MoveBookingInput {
 export interface BookingListQueryParams {
     status?: string;
     contactId?: string;
+    /** Only those booked for this company (a company's id). */
+    companyId?: string;
     slotId?: string;
     resourceType?: string;
     resourceId?: string;

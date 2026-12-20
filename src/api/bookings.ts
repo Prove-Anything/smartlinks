@@ -90,14 +90,14 @@ export namespace bookings {
 
   /**
    * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
-   * {@link list}, except `contactId`. GET /bookings/mine
+   * {@link list}, except `contactId` and `companyId`. GET /bookings/mine
    *
    * @example
    * ```typescript
    * const { items, nextCursor, count } = await bookings.mine({ collectionId, appId, from: new Date(), orderBy: [{ startsAt: 'asc' }], limit: 20 })
    * ```
    */
-  export async function mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>> {
+  export async function mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>): Promise<ListResult<Booking>> {
     checkArgs("bookings.mine({ collectionId, appId, … })", arguments, false)
     const { collectionId, appId, ...params } = named
     return request<ListResult<Booking>>(`${basePath(collectionId, appId, false)}/mine${listQuery(params)}`)
@@ -446,10 +446,10 @@ export namespace bookings {
      * bookings with their allocations, use `bookings.admin.list`.
      * POST /admin/collection/:collectionId/app/:appId/bookings/query
      *
-     * Fields: id, status, contactId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
+     * Fields: id, status, contactId, companyId, startsAt, endsAt, timezone, quantity, flags, cancelReason,
      * seriesId, ref, customId, visibility, productId, proofId, parentType, parentId, holdExpiresAt,
      * cancelledAt, createdAt, updatedAt, and the documents data, owner and admin, reached by path:
-     * `"data.room"`. Follows a booking to its `contact` and its `product`.
+     * `"data.room"`. Follows a booking to its `contact`, its `company` and its `product`.
      *
      * ```typescript
      * // How many places are booked next week, by day's status

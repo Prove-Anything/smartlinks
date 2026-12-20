@@ -461,11 +461,12 @@ export namespace orders {
      * holding a given tag, proof or serial), see `orders.admin.search`.
      * POST /admin/collection/:collectionId/orders/query
      *
-     * Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency,
+     * Fields: id, orderRef, status, direction, source, contactId, companyId, customerId, partyId, currency,
      * itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt,
      * createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units
-     * (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order
-     * to its `contact`. Its lines are `orders.items.admin.query`.
+     * (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. `companyId` is
+     * the company the order is for, as it was when the order was made (the supplier, on a purchase
+     * order). Follows an order to its `contact` and its `company`. Its lines are `orders.items.admin.query`.
      *
      * ```typescript
      * // What the shop took this month, and from how many orders

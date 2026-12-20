@@ -158,7 +158,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             const contactId = input.contactId || null;
             const visible = claimAll(bookingId, claims, contactId, status !== 'waitlisted');
             const b = {
-                id: bookingId, status, contactId, visibility: input.visibility || 'owner',
+                id: bookingId, status, contactId, companyId: input.companyId || null, visibility: input.visibility || 'owner',
                 startsAt: input.startsAt ? iso(ms(input.startsAt)) : visible.startsAt, endsAt: input.endsAt ? iso(ms(input.endsAt)) : visible.endsAt,
                 timezone: input.timezone || null, quantity: input.quantity == null ? 1 : Number(input.quantity),
                 holdExpiresAt: status === 'held' ? iso(now() + ((_a = input.holdMinutes) !== null && _a !== void 0 ? _a : 15) * 60000) : null,
@@ -182,6 +182,8 @@ export function bookingsMemoryImpl(mem, caller = {}) {
             }
             if (params.contactId)
                 all = all.filter((b) => b.contactId === params.contactId);
+            if (params.companyId)
+                all = all.filter((b) => b.companyId === params.companyId);
             if (params.slotId)
                 all = all.filter((b) => mem.allocations.some((a) => a.bookingId === b.id && a.slotId === params.slotId));
             if (params.from)
@@ -198,7 +200,7 @@ export function bookingsMemoryImpl(mem, caller = {}) {
         },
         async update(bookingId, fields = {}) {
             const b = find(bookingId);
-            for (const k of ['data', 'owner', 'admin', 'visibility', 'ref', 'timezone', 'productId', 'contactId', 'customId', 'flags'])
+            for (const k of ['data', 'owner', 'admin', 'visibility', 'ref', 'timezone', 'productId', 'contactId', 'companyId', 'customId', 'flags'])
                 if (fields[k] !== undefined)
                     b[k] = fields[k];
             b.updatedAt = iso(now());

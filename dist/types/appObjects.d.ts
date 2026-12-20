@@ -131,6 +131,11 @@ export interface AppObject {
     proofId?: string | null;
     /** Its owner and the business only. */
     contactId?: string | null;
+    /**
+     * The company it is for, when there is one: a company's id. It is the company at the time it was
+     * written, and stays so when the person changes jobs. Its owner and the business only.
+     */
+    companyId?: string | null;
     createdAt: string;
     updatedAt: string;
     deletedAt: string | null;
@@ -173,6 +178,11 @@ export interface CreateCaseInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /**
+     * The company it is for: a company's id (docs/companies.md). Staff only. Left out, it is the contact's
+     * primary company at this moment.
+     */
+    companyId?: string;
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>;
@@ -189,6 +199,8 @@ export interface UpdateCaseInput {
     category?: string;
     assignedTo?: string;
     ref?: string;
+    /** The company it is for: a company's id, or `null` for none. Staff only. */
+    companyId?: string | null;
 }
 /**
  * Input for appending to case history
@@ -230,6 +242,8 @@ export interface CaseListQueryParams extends ListQueryParams {
     ref?: string;
     proofId?: string;
     contactId?: string;
+    /** Only those for this company (a company's id). Staff only. */
+    companyId?: string;
     assignedTo?: string;
     /** Closed on or after `gte`, on or before `lte`. */
     closedAt?: DateRange;
@@ -280,6 +294,11 @@ export interface CreateThreadInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /**
+     * The company it is for: a company's id (docs/companies.md). Staff only. Left out, it is the contact's
+     * primary company at this moment.
+     */
+    companyId?: string;
     parentType?: string;
     parentId?: string;
     body?: Record<string, unknown>;
@@ -307,6 +326,8 @@ export interface UpdateThreadInput {
     slug?: string;
     status?: string;
     visibility?: Visibility;
+    /** The company it is for: a company's id, or `null` for none. Staff only. */
+    companyId?: string | null;
 }
 /**
  * Input for adding a reply to a thread
@@ -334,6 +355,8 @@ export interface ThreadListQueryParams extends ListQueryParams {
     productId?: string;
     tag?: string;
     contactId?: string;
+    /** Only those for this company (a company's id). Staff only. */
+    companyId?: string;
     /** Sort keys, most important first: `[{ lastReplyAt: 'desc' }]`. */
     orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'lastReplyAt' | 'replyCount' | 'status'>;
 }
@@ -600,6 +623,11 @@ export interface CreateRecordInput {
     batchId?: string | null;
     proofId?: string | null;
     contactId?: string;
+    /**
+     * The company it is for: a company's id (docs/companies.md). Staff only. Left out, it is the contact's
+     * primary company at this moment.
+     */
+    companyId?: string;
     authorId?: string;
     authorType?: string;
     parentType?: string;
@@ -643,6 +671,8 @@ export interface UpdateRecordInput {
     scopeId?: string | null;
     customId?: string | null;
     sourceSystem?: string | null;
+    /** The company it is for: a company's id, or `null` for none. Staff only. */
+    companyId?: string | null;
     metadata?: Record<string, unknown>;
     /** Set/clear facet rule. Send null to remove. */
     facetRule?: FacetRule | null;
@@ -699,6 +729,8 @@ export interface RecordListQueryParams extends ListQueryParams {
      */
     at?: string;
     contactId?: string;
+    /** Only those for this company (a company's id). Staff only. */
+    companyId?: string;
     /** Include soft-deleted records (non-null deletedAt). Admin only. Default false. */
     includeDeleted?: boolean;
 }

@@ -166,6 +166,8 @@ export interface PlanSubscription {
     id: string;
     collectionId: string;
     contactId: string | null;
+    /** The company that holds it, for a company membership: a company's id (docs/companies.md). */
+    companyId: string | null;
     userId: string | null;
     planId: string;
     priceId: string | null;
@@ -250,6 +252,8 @@ export interface SubscriptionListOptions extends ListOptions {
     live?: boolean;
     planId?: string;
     contactId?: string;
+    /** Only those a company holds (a company's id). */
+    companyId?: string;
     userId?: string;
     /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
     endsAfter?: string;
@@ -265,16 +269,24 @@ export interface SubscriptionListParams {
     live?: boolean;
     planId?: string;
     contactId?: string;
+    companyId?: string;
     userId?: string;
     endsAfter?: string;
     endsBefore?: string;
     limit?: number;
     offset?: number;
 }
+/** `memberships.admin.update`: the one thing staff change on a subscription here is the company that holds it. */
+export interface SubscriptionUpdate {
+    /** A company's id, or `null` for none. */
+    companyId: string | null;
+}
 /** Staff give someone a plan, no payment. */
 export interface SubscriptionGrantInput {
     planId: string;
     contactId?: string;
+    /** The company that holds it. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     userId?: string;
     /** ISO date; never ends if left out. */
     endsAt?: string;

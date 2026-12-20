@@ -75,6 +75,11 @@ export interface Order {
     status: string;
     direction: OrderDirection;
     partyId?: string | null;
+    /**
+     * The company the order is for: the buyer's on a sales order, the supplier on a purchase order. A
+     * company's id (docs/companies.md). It is the company at the time of the order.
+     */
+    companyId?: string | null;
     dueAt?: string | null;
     itemCount: number;
     metadata: {
@@ -112,6 +117,7 @@ export interface CreateOrderRequest {
     items: Array<OrderItemInput | OrderQuantityLineInput>;
     direction?: OrderDirection;
     partyId?: string;
+    companyId?: string;
     dueAt?: string;
     orderRef?: string;
     customerId?: string;
@@ -141,6 +147,7 @@ export interface GetOrderResponse extends Order {
 export interface UpdateOrderRequest {
     direction?: OrderDirection;
     partyId?: string | null;
+    companyId?: string | null;
     dueAt?: string | null;
     orderRef?: string;
     customerId?: string;
@@ -162,6 +169,7 @@ export interface ListOrdersRequest extends ListOptions {
     customerId?: string;
     direction?: OrderDirection;
     partyId?: string;
+    companyId?: string;
     /** Bring each order's items along: `['items']` (left out by default). */
     expand?: Array<'items'>;
 }
@@ -218,6 +226,8 @@ export interface OrderSearchRequest extends ListOptions {
         status?: string;
         orderRef?: string;
         customerId?: string;
+        /** Only this company's orders (a company's id). */
+        companyId?: string;
         minItemCount?: number;
         maxItemCount?: number;
         productId?: string;

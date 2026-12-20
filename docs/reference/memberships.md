@@ -62,10 +62,18 @@ The business's side: plans, prices and members (collection admins).
 - `memberships.admin.list`: Subscriptions (who is on which plan), newest first, with each one's plan, a page at a time. `count` is how many match in all.
   `list(named: { collectionId: string } & SubscriptionListOptions): Promise<ListResult<PlanSubscription>>`
   Uses [ListOptions](shared-types.md#listoptions), [ListResult](shared-types.md#listresult).
+- `memberships.admin.query`: The standard query on subscriptions: filter, sort, page, count and total in one call (docs/standard-query.md). POST /admin/collection/:collectionId/memberships/subscriptions/query
+  `query(params: { collectionId: string } & StandardQuery): Promise<QueryResult>`
+  Uses [StandardQuery](shared-types.md#standardquery), [QueryResult](shared-types.md#queryresult).
+- `memberships.admin.queryFields`: What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/memberships/subscriptions/query
+  `queryFields(params: { collectionId: string }): Promise<QueryDescription>`
+  Uses [QueryDescription](shared-types.md#querydescription).
 - `memberships.admin.get`: One membership by its subscription id (admin only).
   `get(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.grant`: Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
   `grant(params: { collectionId: string } & SubscriptionGrantInput): Promise<PlanSubscription>`
+- `memberships.admin.update`: Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it off. Nothing else about a subscription changes here: its plan, dates and status have their own calls. PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+  `update(subscriptionId: string, params: { collectionId: string } & SubscriptionUpdate): Promise<PlanSubscription>`
 - `memberships.admin.cancel`: Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
   `cancel(subscriptionId: string, params: { collectionId: string }): Promise<PlanSubscription>`
 - `memberships.admin.resume`: Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only).
@@ -279,6 +287,8 @@ interface PlanSubscription {
     id: string;
     collectionId: string;
     contactId: string | null;
+    /** The company that holds it, for a company membership: a company's id (docs/companies.md). */
+    companyId: string | null;
     userId: string | null;
     planId: string;
     priceId: string | null;
@@ -384,6 +394,8 @@ Staff give someone a plan, no payment.
 interface SubscriptionGrantInput {
     planId: string;
     contactId?: string;
+    /** The company that holds it. */
+    companyId?: string;
     userId?: string;
     /** ISO date; never ends if left out. */
     endsAt?: string;
@@ -401,6 +413,8 @@ interface SubscriptionListOptions extends ListOptions {
     live?: boolean;
     planId?: string;
     contactId?: string;
+    /** Only those a company holds (a company's id). */
+    companyId?: string;
     userId?: string;
     /** Ending on or after / on or before (ISO): "ending in the next 30 days". */
     endsAfter?: string;
@@ -452,4 +466,14 @@ interface SubscriptionStartResult {
 
 ```ts
 type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' | 'cancelling' | 'ended';
+```
+
+### SubscriptionUpdate
+`memberships.admin.update`: the one thing staff change on a subscription here is the company that holds it.
+
+```ts
+interface SubscriptionUpdate {
+    /** A company's id, or `null` for none. */
+    companyId: string | null;
+}
 ```

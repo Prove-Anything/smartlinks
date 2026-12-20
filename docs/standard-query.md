@@ -17,6 +17,8 @@ that takes it. Learn it once.
 | Orders | `orders.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/query` |
 | Order lines | `orders.items.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/orders/items/query` |
 | Conversations | `conversations.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/conversations/query` |
+| Companies | `companies.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/companies/query` |
+| Subscriptions | `memberships.admin.query({ collectionId, ...body })` | `POST /admin/collection/:id/memberships/subscriptions/query` |
 
 All are admin calls and read-only. `query` is this body wherever you see it, and nothing else is
 called `query`. For free text and the product filters visitors use, there is `products.search`

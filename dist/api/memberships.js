@@ -243,6 +243,43 @@ export var memberships;
             return request(`${adm(collectionId)}/subscriptions${listQuery(params)}`);
         }
         admin.list = list;
+        /**
+         * The standard query on subscriptions: filter, sort, page, count and total in one call
+         * (docs/standard-query.md).
+         * POST /admin/collection/:collectionId/memberships/subscriptions/query
+         *
+         * Fields: id, contactId, companyId, userId, planId, priceId, source (`"stripe"` or `"manual"`),
+         * status (trialing, active, past_due, unpaid, cancelling, ended), currentPeriodStart,
+         * currentPeriodEnd, endsAt, endedAt, cancelReason, cancelledBy, createdAt, updatedAt. Follows a
+         * subscription to its `contact` and its `company`.
+         *
+         * ```typescript
+         * // Members by plan
+         * await memberships.admin.query({
+         *   collectionId,
+         *   where: { status: { in: ['trialing', 'active', 'past_due', 'cancelling'] } },
+         *   groupBy: ['planId'], aggregates: { members: { count: true } },
+         * })
+         * // The memberships one company holds
+         * await memberships.admin.query({ collectionId, where: { companyId }, expand: { contact: ['firstName', 'lastName'] } })
+         * ```
+         */
+        async function query(params) {
+            checkArgs("memberships.admin.query({ collectionId, … })", arguments, false);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return post(`${adm(collectionId)}/subscriptions/query`, body);
+        }
+        admin.query = query;
+        /**
+         * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/memberships/subscriptions/query
+         */
+        async function queryFields(params) {
+            checkArgs("memberships.admin.queryFields({ collectionId })", arguments, false);
+            const { collectionId } = params;
+            return request(`${adm(collectionId)}/subscriptions/query`);
+        }
+        admin.queryFields = queryFields;
         /** One membership by its subscription id (admin only). */
         async function get(subscriptionId, params) {
             checkArgs("memberships.admin.get(subscriptionId, { collectionId })", arguments, true);
@@ -257,6 +294,17 @@ export var memberships;
             return post(`${adm(collectionId)}/subscriptions`, input);
         }
         admin.grant = grant;
+        /**
+         * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+         * off. Nothing else about a subscription changes here: its plan, dates and status have their own calls.
+         * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+         */
+        async function update(subscriptionId, params) {
+            checkArgs("memberships.admin.update(subscriptionId, { collectionId, companyId })", arguments, true);
+            const { collectionId } = params, body = __rest(params, ["collectionId"]);
+            return patch(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`, body);
+        }
+        admin.update = update;
         /**
          * Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a
          * one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.

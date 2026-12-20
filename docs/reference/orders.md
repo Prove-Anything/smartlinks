@@ -144,6 +144,7 @@ interface CreateOrderRequest {
     items: Array<OrderItemInput | OrderQuantityLineInput>;
     direction?: OrderDirection; // Optional: 'sales' (default) or 'purchase'
     partyId?: string; // Optional: The supplier, on a purchase order
+    companyId?: string; // Optional: The company it is for (a company's id)
     dueAt?: string; // Optional: When it is wanted or expected
     orderRef?: string; // Optional: Your own order reference/ID
     customerId?: string; // Optional: Your customer ID
@@ -205,6 +206,7 @@ interface ListOrdersRequest extends ListOptions {
     customerId?: string; // Optional: Filter by customer ID
     direction?: OrderDirection; // Optional: Only sales, or only purchase, orders
     partyId?: string; // Optional: Filter by supplier
+    companyId?: string; // Optional: Only this company's orders (a company's id)
     /** Bring each order's items along: `['items']` (left out by default). */
     expand?: Array<'items'>;
 }
@@ -239,6 +241,8 @@ interface Order {
     status: string; // e.g., "pending", "processing", "shipped", "completed"
     direction: OrderDirection; // 'sales' (someone wants it from us) or 'purchase' (we want it from a supplier)
     partyId?: string | null; // The supplier, on a purchase order
+    /** The company the order is for: the buyer's on a sales order, the supplier on a purchase order. */
+    companyId?: string | null;
     dueAt?: string | null; // When it is wanted or expected
     itemCount: number; // Cached count of items (maintained automatically)
     metadata: {
@@ -404,6 +408,8 @@ interface OrderSearchRequest extends ListOptions {
         status?: string;
         orderRef?: string;
         customerId?: string;
+        /** Only this company's orders (a company's id). */
+        companyId?: string;
         minItemCount?: number;
         maxItemCount?: number;
         productId?: string;
@@ -560,6 +566,7 @@ Request to update an existing order.
 interface UpdateOrderRequest {
     direction?: OrderDirection; // Optional: 'sales' or 'purchase'
     partyId?: string | null; // Optional: The supplier
+    companyId?: string | null; // Optional: The company it is for (a company's id), or null for none
     dueAt?: string | null; // Optional: When it is wanted or expected
     orderRef?: string; // Optional: Update order reference
     customerId?: string; // Optional: Update customer ID

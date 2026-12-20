@@ -11,8 +11,8 @@ Bookings: what can be booked and when it is free, making and changing a booking,
 
 - `bookings.create`: Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice.
   `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking>`
-- `bookings.mine`: The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list }, except `contactId`. GET /bookings/mine
-  `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId'>): Promise<ListResult<Booking>>`
+- `bookings.mine`: The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list }, except `contactId` and `companyId`. GET /bookings/mine
+  `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>): Promise<ListResult<Booking>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
 - `bookings.get`: Get one booking. Public: the signed-in booker, or a guest passing `{ editToken }`. GET /bookings/:bookingId
   `get(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions): Promise<Booking>`
@@ -168,6 +168,8 @@ interface Booking {
     visibility: BookingVisibility;
     /** Admin / owner callers only. */
     contactId?: string;
+    /** The company it was booked for, when it was booked on a company's behalf: a company's id. */
+    companyId?: string | null;
     status: BookingStatus;
     /** The customer-visible time (buffers excluded). */
     startsAt: string;
@@ -310,6 +312,8 @@ The filters and paging of `ctx.sl.bookings.query` / `mine` in a server function 
 interface BookingListQueryParams {
     status?: string;
     contactId?: string;
+    /** Only those booked for this company (a company's id). */
+    companyId?: string;
     slotId?: string;
     resourceType?: string;
     resourceId?: string;
@@ -513,6 +517,8 @@ interface CreateBookingInput {
     idempotencyKey?: string;
     /** Admin only — public bookings use the signed-in caller's contact. */
     contactId?: string;
+    /** Admin only: the company it is booked for. */
+    companyId?: string;
     timezone?: string;
     visibility?: BookingVisibility;
     ref?: string;
@@ -693,6 +699,8 @@ interface UpdateBookingInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /** The company it is booked for: a company's id, or `null` for none. */
+    companyId?: string | null;
     sourceSystem?: string;
     customId?: string;
     flags?: string[];

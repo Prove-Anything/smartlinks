@@ -20244,6 +20244,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         createdAt:
           type: string
         updatedAt:
@@ -20323,6 +20325,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         data:
           type: object
           additionalProperties: true
@@ -20353,6 +20357,8 @@ components:
         assignedTo:
           type: string
         ref:
+          type: string
+        companyId:
           type: string
     AppendHistoryInput:
       type: object
@@ -20412,6 +20418,8 @@ components:
         proofId:
           type: string
         contactId:
+          type: string
+        companyId:
           type: string
         assignedTo:
           type: string
@@ -20508,6 +20516,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         parentType:
           type: string
         parentId:
@@ -20557,6 +20567,8 @@ components:
           type: string
         visibility:
           $ref: "#/components/schemas/Visibility"
+        companyId:
+          type: string
     ReplyInput:
       type: object
       properties:
@@ -20586,6 +20598,8 @@ components:
         tag:
           type: string
         contactId:
+          type: string
+        companyId:
           type: string
         orderBy:
           type: string
@@ -20883,6 +20897,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         authorId:
           type: string
         authorType:
@@ -20959,6 +20975,8 @@ components:
           type: string
         sourceSystem:
           type: string
+        companyId:
+          type: string
         metadata:
           type: object
           additionalProperties: true
@@ -21016,6 +21034,8 @@ components:
         at:
           type: string
         contactId:
+          type: string
+        companyId:
           type: string
         includeDeleted:
           type: boolean
@@ -24206,6 +24226,8 @@ components:
           $ref: "#/components/schemas/BookingVisibility"
         contactId:
           type: string
+        companyId:
+          type: string
         status:
           $ref: "#/components/schemas/BookingStatus"
         startsAt:
@@ -24395,6 +24417,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         timezone:
           type: string
         visibility:
@@ -24448,6 +24472,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         sourceSystem:
           type: string
         customId:
@@ -24488,6 +24514,8 @@ components:
         status:
           type: string
         contactId:
+          type: string
+        companyId:
           type: string
         slotId:
           type: string
@@ -33405,6 +33433,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         userId:
           type: string
         planId:
@@ -33450,6 +33480,7 @@ components:
         - id
         - collectionId
         - contactId
+        - companyId
         - userId
         - planId
         - priceId
@@ -33560,6 +33591,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         userId:
           type: string
         endsAfter:
@@ -33577,6 +33610,8 @@ components:
           type: string
         contactId:
           type: string
+        companyId:
+          type: string
         userId:
           type: string
         endsAfter:
@@ -33587,12 +33622,21 @@ components:
           type: number
         offset:
           type: number
+    SubscriptionUpdate:
+      type: object
+      properties:
+        companyId:
+          type: string
+      required:
+        - companyId
     SubscriptionGrantInput:
       type: object
       properties:
         planId:
           type: string
         contactId:
+          type: string
+        companyId:
           type: string
         userId:
           type: string
@@ -34555,6 +34599,8 @@ components:
           $ref: "#/components/schemas/OrderDirection"
         partyId:
           type: string
+        companyId:
+          type: string
         dueAt:
           type: string
         itemCount:
@@ -34617,6 +34663,8 @@ components:
           $ref: "#/components/schemas/OrderDirection"
         partyId:
           type: string
+        companyId:
+          type: string
         dueAt:
           type: string
         orderRef:
@@ -34648,6 +34696,8 @@ components:
           $ref: "#/components/schemas/OrderDirection"
         partyId:
           type: string
+        companyId:
+          type: string
         dueAt:
           type: string
         orderRef:
@@ -34674,6 +34724,8 @@ components:
         direction:
           $ref: "#/components/schemas/OrderDirection"
         partyId:
+          type: string
+        companyId:
           type: string
         expand:
           type: array
@@ -34750,6 +34802,8 @@ components:
         orderRef:
           type: string
         customerId:
+          type: string
+        companyId:
           type: string
         minItemCount:
           type: number

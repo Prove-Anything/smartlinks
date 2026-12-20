@@ -358,6 +358,8 @@ interface AppObject {
     proofId?: string | null;
     /** Its owner and the business only. */
     contactId?: string | null;
+    /** The company it is for, when there is one: a company's id. */
+    companyId?: string | null;
     createdAt: string; // ISO 8601
     updatedAt: string;
     deletedAt: string | null; // admin callers only
@@ -590,6 +592,8 @@ interface CaseListQueryParams extends ListQueryParams {
     ref?: string;
     proofId?: string;
     contactId?: string; // admin only
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     assignedTo?: string; // admin only
     /** Closed on or after `gte`, on or before `lte`. */
     closedAt?: DateRange;
@@ -639,6 +643,8 @@ interface CreateCaseInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /** The company it is for: a company's id (docs/companies.md). */
+    companyId?: string;
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>; // admin only
@@ -659,6 +665,8 @@ interface CreateRecordInput {
     batchId?: string | null;
     proofId?: string | null;
     contactId?: string;
+    /** The company it is for: a company's id (docs/companies.md). */
+    companyId?: string;
     authorId?: string;
     authorType?: string;
     parentType?: string;
@@ -704,6 +712,8 @@ interface CreateThreadInput {
     productId?: string;
     proofId?: string;
     contactId?: string;
+    /** The company it is for: a company's id (docs/companies.md). */
+    companyId?: string;
     parentType?: string;
     parentId?: string;
     body?: Record<string, unknown>;
@@ -882,6 +892,8 @@ interface RecordListQueryParams extends ListQueryParams {
     /** Evaluate scheduling relative to this ISO 8601 timestamp. */
     at?: string;
     contactId?: string; // admin only
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     /** Include soft-deleted records (non-null deletedAt). */
     includeDeleted?: boolean;
 }
@@ -1021,6 +1033,8 @@ interface ThreadListQueryParams extends ListQueryParams {
     productId?: string;
     tag?: string; // JSONB array contains
     contactId?: string; // admin only
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     /** Sort keys, most important first: `[{ lastReplyAt: 'desc' }]`. */
     orderBy?: OrderBy<'createdAt' | 'updatedAt' | 'lastReplyAt' | 'replyCount' | 'status'>;
 }
@@ -1039,6 +1053,8 @@ interface UpdateCaseInput {
     category?: string;
     assignedTo?: string;
     ref?: string;
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
 }
 ```
 
@@ -1064,6 +1080,8 @@ interface UpdateRecordInput {
     scopeId?: string | null;
     customId?: string | null;
     sourceSystem?: string | null;
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
     metadata?: Record<string, unknown>;
     /** Set/clear facet rule. */
     facetRule?: FacetRule | null;
@@ -1084,6 +1102,8 @@ interface UpdateThreadInput {
     slug?: string;
     status?: string;
     visibility?: Visibility;
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
 }
 ```
 

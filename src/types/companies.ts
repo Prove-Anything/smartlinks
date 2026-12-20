@@ -166,8 +166,11 @@ export interface CompanyMergeResult {
   companyId: string
   /** The company that was folded into it, now deleted. */
   mergedFrom: string
-  /** How much moved across to the kept company. */
-  moved: { domains: number; people: number }
+  /**
+   * How much moved across to the kept company. `facts`: the orders, conversations, cases, threads,
+   * bookings, subscriptions and app records that pointed at the other one.
+   */
+  moved: { domains: number; people: number; facts: number }
   /** The kept company as it now is. */
   company: Company
 }
