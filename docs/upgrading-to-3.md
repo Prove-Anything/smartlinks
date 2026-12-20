@@ -270,6 +270,8 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 |---|---|---|
 | `ContactSchema` | `ContactSchemaResponse` |  |
 | `MobileAdminBundleManifest` | `AdminMobileBundleManifest` |  |
+| `CompanyPage` | `ListResult` | The same shape: `{ items, nextCursor, count? }`. |
+| `CompanyPageOptions` | `ListOptions` | The same `limit` and `cursor`. |
 | `MobileAdminComponentManifest` | `AdminMobileComponentManifest` |  |
 | `product.clone` | `products.admin.clone` |  |
 | `product.create` | `products.admin.create` |  |
@@ -450,6 +452,7 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `contact.findDuplicates` | `contacts.admin.listDuplicates` | Reads many: `list…`. |
 | `contact.get` | `contacts.admin.get` |  |
 | `contact.getUser` | `contacts.admin.getUser` |  |
+| `contact.listCompanies` | `contacts.admin.listCompanies` |  |
 | `contact.linkLogin` | `contacts.admin.linkLogin` |  |
 | `contact.list` | `contacts.admin.list` |  |
 | `contact.lookup` | `contacts.admin.resolve` | Turning a code into what it names is `resolve`. |
@@ -1457,7 +1460,7 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
   `SdkArgumentsError` (`code: 'SDK_ARGUMENTS'`), naming the call and its SDK 3 form, before anything is sent.
 
 <!-- upgrade-table:arguments:start -->
-798 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
+816 functions so far. `smartlinks-upgrade --write` moves each call; a call already written the SDK 3 way is left as it is.
 
 | SDK 2 | SDK 3 |
 |---|---|
@@ -2259,6 +2262,24 @@ await app.records.list({ collectionId, appId, recordType: 'tip', limit: 20 })
 | `ai.guide.get(collectionId, surface)` | `ai.guide.get({ collectionId, surface })` |
 | `ai.guide.start(collectionId, options)` | `ai.guide.start({ collectionId, … })` |
 | `ai.tools.admin.run(collectionId, name, args)` | `ai.tools.admin.run(name, { collectionId, args })` |
+| `companies.admin.query(collectionId, body)` | `companies.admin.query({ collectionId, … })` |
+| `companies.admin.queryFields(collectionId)` | `companies.admin.queryFields({ collectionId })` |
+| `companies.admin.list(collectionId, params)` | `companies.admin.list({ collectionId, … })` |
+| `companies.admin.get(collectionId, companyId, params)` | `companies.admin.get(companyId, { collectionId, … })` |
+| `companies.admin.create(collectionId, data)` | `companies.admin.create({ collectionId, … })` |
+| `companies.admin.update(collectionId, companyId, data)` | `companies.admin.update(companyId, { collectionId, … })` |
+| `companies.admin.remove(collectionId, companyId)` | `companies.admin.remove(companyId, { collectionId })` |
+| `companies.admin.merge(collectionId, keepCompanyId, fromCompanyId)` | `companies.admin.merge(keepCompanyId, { collectionId, fromCompanyId })` |
+| `companies.contacts.admin.list(collectionId, companyId, params)` | `companies.contacts.admin.list({ collectionId, companyId, … })` |
+| `companies.contacts.admin.add(collectionId, companyId, data)` | `companies.contacts.admin.add(contactId, { collectionId, companyId, … })` |
+| `companies.contacts.admin.update(collectionId, companyId, contactId, data)` | `companies.contacts.admin.update(contactId, { collectionId, companyId, … })` |
+| `companies.contacts.admin.remove(collectionId, companyId, contactId)` | `companies.contacts.admin.remove(contactId, { collectionId, companyId })` |
+| `companies.suggestions.admin.list(collectionId, params)` | `companies.suggestions.admin.list({ collectionId, … })` |
+| `companies.suggestions.admin.accept(collectionId, items)` | `companies.suggestions.admin.accept({ collectionId, items })` |
+| `contacts.admin.listCompanies(collectionId, contactId, params)` | `contacts.admin.listCompanies({ collectionId, contactId, … })` |
+| `memberships.admin.query(collectionId, body)` | `memberships.admin.query({ collectionId, … })` |
+| `memberships.admin.queryFields(collectionId)` | `memberships.admin.queryFields({ collectionId })` |
+| `memberships.admin.update(collectionId, subscriptionId, body)` | `memberships.admin.update(subscriptionId, { collectionId, … })` |
 <!-- upgrade-table:arguments:end -->
 
 ## Calls whose one object changed

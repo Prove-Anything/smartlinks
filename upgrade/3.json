@@ -89,6 +89,22 @@
     },
     {
       "kind": "renamed",
+      "name": "CompanyPage",
+      "to": "ListResult",
+      "mechanical": true,
+      "what": "type",
+      "note": "The same shape: `{ items, nextCursor, count? }`."
+    },
+    {
+      "kind": "renamed",
+      "name": "CompanyPageOptions",
+      "to": "ListOptions",
+      "mechanical": true,
+      "what": "type",
+      "note": "The same `limit` and `cursor`."
+    },
+    {
+      "kind": "renamed",
       "name": "MobileAdminComponentManifest",
       "to": "AdminMobileComponentManifest",
       "mechanical": true,
@@ -1347,6 +1363,13 @@
       "kind": "renamed",
       "name": "contact.getUser",
       "to": "contacts.admin.getUser",
+      "mechanical": true,
+      "note": ""
+    },
+    {
+      "kind": "renamed",
+      "name": "contact.listCompanies",
+      "to": "contacts.admin.listCompanies",
       "mechanical": true,
       "note": ""
     },
@@ -16960,6 +16983,231 @@
       "own": "name",
       "spread": null,
       "usage": "ai.tools.admin.run(name, { collectionId, args })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.query",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "companies.admin.query({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.queryFields",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "companies.admin.queryFields({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "companies.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.get",
+      "from": [
+        "collectionId",
+        "companyId",
+        "params"
+      ],
+      "own": "companyId",
+      "spread": "params",
+      "usage": "companies.admin.get(companyId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.create",
+      "from": [
+        "collectionId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "companies.admin.create({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.update",
+      "from": [
+        "collectionId",
+        "companyId",
+        "data"
+      ],
+      "own": "companyId",
+      "spread": "data",
+      "usage": "companies.admin.update(companyId, { collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.remove",
+      "from": [
+        "collectionId",
+        "companyId"
+      ],
+      "own": "companyId",
+      "spread": null,
+      "usage": "companies.admin.remove(companyId, { collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.admin.merge",
+      "from": [
+        "collectionId",
+        "keepCompanyId",
+        "fromCompanyId"
+      ],
+      "own": "keepCompanyId",
+      "spread": null,
+      "usage": "companies.admin.merge(keepCompanyId, { collectionId, fromCompanyId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.contacts.admin.list",
+      "from": [
+        "collectionId",
+        "companyId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "companies.contacts.admin.list({ collectionId, companyId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.contacts.admin.add",
+      "from": [
+        "collectionId",
+        "companyId",
+        "data"
+      ],
+      "own": null,
+      "spread": "data",
+      "usage": "companies.contacts.admin.add(contactId, { collectionId, companyId, … })",
+      "mechanical": false,
+      "note": "The person's `contactId` moves out of the object to the front: `add(collectionId, companyId, { contactId, role })` becomes `add(contactId, { collectionId, companyId, role })`."
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.contacts.admin.update",
+      "from": [
+        "collectionId",
+        "companyId",
+        "contactId",
+        "data"
+      ],
+      "own": "contactId",
+      "spread": "data",
+      "usage": "companies.contacts.admin.update(contactId, { collectionId, companyId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.contacts.admin.remove",
+      "from": [
+        "collectionId",
+        "companyId",
+        "contactId"
+      ],
+      "own": "contactId",
+      "spread": null,
+      "usage": "companies.contacts.admin.remove(contactId, { collectionId, companyId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.suggestions.admin.list",
+      "from": [
+        "collectionId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "companies.suggestions.admin.list({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "companies.suggestions.admin.accept",
+      "from": [
+        "collectionId",
+        "items"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "companies.suggestions.admin.accept({ collectionId, items })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "contacts.admin.listCompanies",
+      "from": [
+        "collectionId",
+        "contactId",
+        "params"
+      ],
+      "own": null,
+      "spread": "params",
+      "usage": "contacts.admin.listCompanies({ collectionId, contactId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.query",
+      "from": [
+        "collectionId",
+        "body"
+      ],
+      "own": null,
+      "spread": "body",
+      "usage": "memberships.admin.query({ collectionId, … })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.queryFields",
+      "from": [
+        "collectionId"
+      ],
+      "own": null,
+      "spread": null,
+      "usage": "memberships.admin.queryFields({ collectionId })",
+      "mechanical": true
+    },
+    {
+      "kind": "arguments",
+      "name": "memberships.admin.update",
+      "from": [
+        "collectionId",
+        "subscriptionId",
+        "body"
+      ],
+      "own": "subscriptionId",
+      "spread": "body",
+      "usage": "memberships.admin.update(subscriptionId, { collectionId, … })",
       "mechanical": true
     },
     {
