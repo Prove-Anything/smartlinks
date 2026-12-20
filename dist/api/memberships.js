@@ -14,7 +14,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 // to join or manage); the Memberships app and Studio use `memberships.admin`. Prices and "paid" are never
 // taken from the browser: Stripe's webhook makes the membership, and the platform applies what it grants
 // (the member's `level` and user groups).
-import { checkArgs } from "../args.js";
+import { checkArgs, SdkRenamedCallError } from "../args.js";
 import { request, post, put, patch, del } from '../http.js';
 import { describeRecurring } from '../utils/money.js';
 import { listQuery } from '../list.js';
@@ -257,11 +257,17 @@ export var memberships;
             return post(`${adm(collectionId)}/subscriptions`, input);
         }
         admin.grant = grant;
-        /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
+        /**
+         * Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a
+         * one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
+         */
         async function cancel(subscriptionId, params) {
-            checkArgs("memberships.admin.cancel(subscriptionId, { collectionId, … })", arguments, true);
-            const { collectionId } = params, opts = __rest(params, ["collectionId"]);
-            return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, opts);
+            checkArgs("memberships.admin.cancel(subscriptionId, { collectionId })", arguments, true);
+            if (params.atPeriodEnd !== undefined) {
+                throw new SdkRenamedCallError('memberships.admin.cancel', 'memberships.admin.cancel before 3.0.0-alpha.19', '`atPeriodEnd` is gone: `cancel` always ends at the period end, and `memberships.admin.end(subscriptionId, { collectionId })` ends now.');
+            }
+            const { collectionId } = params;
+            return post(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {});
         }
         admin.cancel = cancel;
         /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */

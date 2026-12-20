@@ -58,7 +58,7 @@ export var orders;
              * // The best sellers: units and money by product, on paid orders only
              * await orders.items.admin.query({
              *   collectionId,
-             *   where: { orderStatus: { in: ['paid', 'fulfilled'] } },
+             *   where: { orderStatus: { in: ['paid', 'fulfilled', 'partly-refunded'] } },
              *   groupBy: ['productId'],
              *   aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } },
              * })
@@ -445,7 +445,7 @@ export var orders;
          * // The ten latest paid orders, with who bought
          * await orders.admin.query({
          *   collectionId,
-         *   where: { status: { in: ['paid', 'fulfilled'] } },
+         *   where: { status: { in: ['paid', 'fulfilled', 'partly-refunded'] } },
          *   orderBy: [{ paidAt: 'desc' }], limit: 10,
          *   select: ['orderRef', 'total', 'currency', 'paidAt'],
          *   expand: { contact: ['firstName', 'email'] },

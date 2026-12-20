@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.18  |  Generated: 2026-12-19T11:04:54.236Z
+Version: 3.0.0-alpha.19  |  Generated: 2026-12-20T09:48:06.201Z
 
 This is a concise summary of all available API functions and types.
 
@@ -13654,6 +13654,8 @@ interface SmartLinksWidgetProps {
   appId: string
   productId?: string
   proofId?: string
+  variantId?: string
+  batchId?: string
   user?: {
   id?: string
   email?: string
@@ -16515,8 +16517,8 @@ One membership by its subscription id (admin only).
 **grant**(params: { collectionId: string } & SubscriptionGrantInput) → `Promise<PlanSubscription>`
 Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.
 
-**cancel**(subscriptionId: string, params: { collectionId: string } & { atPeriodEnd?: boolean }) → `Promise<PlanSubscription>`
-Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`.
+**cancel**(subscriptionId: string, params: { collectionId: string }) → `Promise<PlanSubscription>`
+Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
 
 **resume**(subscriptionId: string, params: { collectionId: string }) → `Promise<PlanSubscription>`
 Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only).
@@ -16598,7 +16600,7 @@ Take lines off an order (admin only).
 Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `filter`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.admin.search({ collectionId: 'coll_123', filter: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.admin.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.admin.search({ collectionId: 'coll_123', filter: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.admin.search({ collectionId: 'coll_123', filter: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.admin.search({ collectionId: 'coll_123', filter: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.admin.search`. POST /admin/collection/:collectionId/orders/query Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency, itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt, createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order to its `contact`. Its lines are `orders.items.admin.query`. ```typescript // What the shop took this month, and from how many orders await orders.admin.query({ collectionId, where: { source: 'shop', paidAt: { gte: '2026-12-01' } }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } }, }) // The ten latest paid orders, with who bought await orders.admin.query({ collectionId, where: { status: { in: ['paid', 'fulfilled'] } }, orderBy: [{ paidAt: 'desc' }], limit: 10, select: ['orderRef', 'total', 'currency', 'paidAt'], expand: { contact: ['firstName', 'email'] }, }) ```
+The standard query on orders (admin only): filter, sort, page, count and total in one call, the same as on every resource that has `query` (docs/standard-query.md). For the order search (an order holding a given tag, proof or serial), see `orders.admin.search`. POST /admin/collection/:collectionId/orders/query Fields: id, orderRef, status, direction, source, contactId, customerId, partyId, currency, itemCount, subtotal, shipping, tax, discount, total, refunded, discountCodeId, paidAt, dueAt, createdAt, updatedAt, and `metadata` by path (`"metadata.channel"`). Money is in minor units (1299 is 12.99). A Shop order has source `"shop"`; it is `pending` until paid. Follows an order to its `contact`. Its lines are `orders.items.admin.query`. ```typescript // What the shop took this month, and from how many orders await orders.admin.query({ collectionId, where: { source: 'shop', paidAt: { gte: '2026-12-01' } }, groupBy: ['currency'], aggregates: { taken: { sum: 'total' }, orders: { count: true } }, }) // The ten latest paid orders, with who bought await orders.admin.query({ collectionId, where: { status: { in: ['paid', 'fulfilled', 'partly-refunded'] } }, orderBy: [{ paidAt: 'desc' }], limit: 10, select: ['orderRef', 'total', 'currency', 'paidAt'], expand: { contact: ['firstName', 'email'] }, }) ```
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What an orders query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/query
@@ -16624,7 +16626,7 @@ Get collection-wide analytics summary across all orders. Returns daily scan coun
 ### orders.items.admin
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on order lines (admin only): what sold, how many and for how much, across every order of the collection in one call (docs/standard-query.md). To read one order's lines, use `orders.admin.listItems`. POST /admin/collection/:collectionId/orders/items/query Fields: id, orderId, itemType, itemId, productId, variantId, batchId, quantity, unit, quantityDone, quantityRefunded, unitAmount, lineTotal, discount, delivery, dueAt, createdAt, `metadata` by path, and its order's orderStatus, orderSource, orderDirection, orderPaidAt and orderContactId. Money is in minor units. Follows a line to its `order` and its `product`. ```typescript // The best sellers: units and money by product, on paid orders only await orders.items.admin.query({ collectionId, where: { orderStatus: { in: ['paid', 'fulfilled'] } }, groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } }, }) ```
+The standard query on order lines (admin only): what sold, how many and for how much, across every order of the collection in one call (docs/standard-query.md). To read one order's lines, use `orders.admin.listItems`. POST /admin/collection/:collectionId/orders/items/query Fields: id, orderId, itemType, itemId, productId, variantId, batchId, quantity, unit, quantityDone, quantityRefunded, unitAmount, lineTotal, discount, delivery, dueAt, createdAt, `metadata` by path, and its order's orderStatus, orderSource, orderDirection, orderPaidAt and orderContactId. Money is in minor units. Follows a line to its `order` and its `product`. ```typescript // The best sellers: units and money by product, on paid orders only await orders.items.admin.query({ collectionId, where: { orderStatus: { in: ['paid', 'fulfilled', 'partly-refunded'] } }, groupBy: ['productId'], aggregates: { units: { sum: 'quantity' }, money: { sum: 'lineTotal' } }, }) ```
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What an order lines query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/items/query

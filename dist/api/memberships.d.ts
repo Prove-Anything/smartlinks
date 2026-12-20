@@ -183,11 +183,12 @@ export declare namespace memberships {
         function grant(params: {
             collectionId: string;
         } & SubscriptionGrantInput): Promise<PlanSubscription>;
-        /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */
+        /**
+         * Cancel at the end of the paid period: access stays until then, and `resume` undoes it. A staff grant or a
+         * one-off plan has no period to run out, so it ends now. To end a paid membership now, use `end`.
+         */
         function cancel(subscriptionId: string, params: {
             collectionId: string;
-        } & {
-            atPeriodEnd?: boolean;
         }): Promise<PlanSubscription>;
         /** Undo a cancellation that hasn't taken effect yet, so the membership carries on (admin only). */
         function resume(subscriptionId: string, params: {

@@ -63,5 +63,11 @@ export function readContext(overrides) {
     catch (_a) {
         /* non-browser / bad URL — return what we have */
     }
+    // A link for one variant or batch reaches the page as ?variant= / ?batch=; the host hands them to an
+    // app as variantId / batchId. Either way the app reads ctx.variantId and ctx.batchId.
+    if (out.variantId == null && out.variant)
+        out.variantId = out.variant;
+    if (out.batchId == null && out.batch)
+        out.batchId = out.batch;
     return out;
 }
