@@ -56,6 +56,11 @@ export interface OrderSummary {
  * Represents an order containing multiple items.
  */
 export interface Order {
+    /**
+     * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+     * company named or else the contact's primary company at that moment; it does not follow the person later.
+     */
+    companyId?: string | null;
     id: string;
     orgId: string;
     collectionId: string;
@@ -78,6 +83,8 @@ export interface Order {
  * Request to create a new order with items.
  */
 export interface CreateOrderRequest {
+    /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     items: Array<OrderItemInput | OrderQuantityLineInput>;
     direction?: OrderDirection;
     partyId?: string;
@@ -108,6 +115,8 @@ export interface GetOrderResponse extends Order {
  * Items are managed separately via add/remove endpoints.
  */
 export interface UpdateOrderRequest {
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
     direction?: OrderDirection;
     partyId?: string | null;
     dueAt?: string | null;
@@ -131,6 +140,8 @@ export interface DeleteOrderResponse {
  * Request parameters for listing orders.
  */
 export interface ListOrdersRequest {
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     limit?: number;
     offset?: number;
     status?: string;

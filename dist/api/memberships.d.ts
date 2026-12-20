@@ -1,4 +1,5 @@
-import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListParams, SubscriptionGrantInput, SubscriptionPage, PlanGrants } from '../types/memberships.js';
+import type { StandardQuery, QueryResult, QueryDescription } from '../types/query.js';
+import type { PublicPlan, MySubscription, SubscriptionStartInput, SubscriptionStartResult, PlanWithPrices, Plan, PlanInput, PlanUpdate, PlanPrice, PlanPriceInput, PlanSubscription, SubscriptionListParams, SubscriptionGrantInput, SubscriptionUpdate, SubscriptionPage, PlanGrants } from '../types/memberships.js';
 export declare namespace memberships {
     /** Plans open to new members, each with its prices (monthly, yearly, one-off). */
     function plans(collectionId: string): Promise<PublicPlan[]>;
@@ -78,6 +79,27 @@ export declare namespace memberships {
         /** Subscriptions (who is on which plan), newest first, with each one's plan. */
         function list(collectionId: string, params?: SubscriptionListParams): Promise<SubscriptionPage<PlanSubscription>>;
         function get(collectionId: string, subscriptionId: string): Promise<PlanSubscription>;
+        /**
+         * The standard query on subscriptions: filter, sort, page, count and total in one call, with links to
+         * the plan, the contact and the company that holds it.
+         * POST /admin/collection/:collectionId/memberships/subscriptions/query
+         *
+         * ```typescript
+         * await memberships.admin.query(collectionId, { where: { companyId: { eq: companyId }, status: { in: [active, trialing] } }, count: true })
+         * ```
+         */
+        function query(collectionId: string, body: StandardQuery): Promise<QueryResult>;
+        /**
+         * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/memberships/subscriptions/query
+         */
+        function queryFields(collectionId: string): Promise<QueryDescription>;
+        /**
+         * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+         * off. Nothing else about a subscription changes here.
+         * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+         */
+        function update(collectionId: string, subscriptionId: string, body: SubscriptionUpdate): Promise<PlanSubscription>;
         /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */
         function grant(collectionId: string, input: SubscriptionGrantInput): Promise<PlanSubscription>;
         /** Cancel at the end of the paid period (default), or now with `atPeriodEnd: false`. */

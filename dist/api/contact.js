@@ -265,4 +265,14 @@ export var contact;
         return request(path);
     }
     contact.getUser = getUser;
+    /**
+     * The companies one person is at, their primary one first. People who have left a company are left out
+     * unless you pass `includeEnded: true`. For the people at a company, see `companies.contacts.admin.list`.
+     * GET /admin/collection/:collectionId/contacts/:contactId/companies
+     */
+    async function listCompanies(collectionId, contactId, params) {
+        const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/companies${(params === null || params === void 0 ? void 0 : params.includeEnded) ? "?includeEnded=true" : ""}`;
+        return request(path);
+    }
+    contact.listCompanies = listCompanies;
 })(contact || (contact = {}));

@@ -126,6 +126,8 @@ export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' |
 export type SubscriptionSource = 'stripe' | 'manual'
 
 export interface PlanSubscription {
+  /** The company that holds it, for a company membership: a company's id (docs/companies.md), or null. */
+  companyId?: string | null
   id: string
   collectionId: string
   contactId: string | null
@@ -178,6 +180,8 @@ export interface SubscriptionStartResult {
 }
 
 export interface SubscriptionListParams {
+  /** Only those for this company (a company's id). */
+  companyId?: string
   status?: SubscriptionStatus
   /** Only live ones (trialing, active, past_due, cancelling). */
   live?: boolean
@@ -190,6 +194,8 @@ export interface SubscriptionListParams {
 
 /** Staff give someone a plan, no payment. */
 export interface SubscriptionGrantInput {
+  /** The company that holds it. Left out, it is the contact's primary company at this moment. */
+  companyId?: string
   planId: string
   contactId?: string
   userId?: string
@@ -210,4 +216,10 @@ export interface MembershipStatus {
   member: boolean
   level: string | null
   subscriptions: PlanSubscription[]
+}
+
+/** `memberships.admin.update`: the one thing staff change on a subscription here is the company that holds it. */
+export interface SubscriptionUpdate {
+  /** A company's id, or `null` for none. */
+  companyId: string | null
 }

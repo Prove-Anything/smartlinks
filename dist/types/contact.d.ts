@@ -6,7 +6,10 @@ export interface Contact {
     firstName: string | null;
     lastName: string | null;
     displayName: string | null;
+    /** Their primary company's name when they are linked to one (see `companyId`); otherwise the name they typed. */
     company: string | null;
+    /** Their primary company (`companies.admin.get`), or null. Read only: link them with `companies.contacts.admin.add`. */
+    companyId?: string | null;
     email: string | null;
     phone: string | null;
     emails?: string[];
@@ -27,7 +30,7 @@ export interface Contact {
     erasedAt: string | null;
 }
 export type ContactResponse = Contact;
-export type ContactCreateRequest = Omit<Contact, "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">;
+export type ContactCreateRequest = Omit<Contact, "contactId" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">;
 export type ContactUpdateRequest = Partial<ContactCreateRequest>;
 export interface ContactListResponse {
     items: Contact[];

@@ -152,6 +152,8 @@ export var order;
             queryParams.append('orderRef', params.orderRef);
         if (params === null || params === void 0 ? void 0 : params.customerId)
             queryParams.append('customerId', params.customerId);
+        if (params === null || params === void 0 ? void 0 : params.companyId)
+            queryParams.append('companyId', params.companyId);
         if (params === null || params === void 0 ? void 0 : params.includeItems)
             queryParams.append('includeItems', 'true');
         const query = queryParams.toString();

@@ -70,6 +70,8 @@ tags:
     description: Collection (tenant) configuration and resources.
   - name: comms
     description: Communications preferences, consent and delivery.
+  - name: admin
+    description: admin API
   - name: conditions
     description: conditions API
   - name: config
@@ -6522,6 +6524,11 @@ paths:
           required: true
           schema:
             type: string
+        - name: companyId
+          in: query
+          required: false
+          schema:
+            type: string
         - name: limit
           in: query
           required: false
@@ -11343,6 +11350,89 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BookingCheckoutInput"
+  /contacts:
+    post:
+      tags:
+        - admin
+      summary: Put a contact at a company.
+      operationId: admin_add
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyContact"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyContactInput"
+  /contacts/{contactId}:
+    patch:
+      tags:
+        - admin
+      summary: "Change a person's link to a company: their `role`, whether it is their primary company, or `ended: true` when they have left (the link is kept, and another of their companies becomes primary)."
+      operationId: admin_update
+      security: []
+      parameters:
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyContact"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyContactUpdate"
+    delete:
+      tags:
+        - admin
+      summary: Take a link away altogether, because it was a mistake.
+      operationId: admin_remove
+      security: []
+      parameters:
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyDeleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
   /freebusy:
     get:
       tags:
@@ -11357,6 +11447,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FreeBusyResponse"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /merge:
+    post:
+      tags:
+        - admin
+      summary: "Fold company `fromCompanyId` INTO company `keepCompanyId`: the kept company's values win, domains, tags and ids are joined, everyone at the other company moves across, and so do its orders, bookings and records (`moved.facts`)."
+      operationId: admin_merge
+      security: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyMergeResult"
         400:
           description: Bad request
         401:
@@ -16352,6 +16462,11 @@ paths:
           required: true
           schema:
             type: string
+        - name: companyId
+          in: query
+          required: false
+          schema:
+            type: string
         - name: category
           in: query
           required: false
@@ -16722,6 +16837,11 @@ paths:
         - name: appId
           in: path
           required: true
+          schema:
+            type: string
+        - name: companyId
+          in: query
+          required: false
           schema:
             type: string
         - name: status
@@ -17416,6 +17536,11 @@ paths:
         - name: appId
           in: path
           required: true
+          schema:
+            type: string
+        - name: companyId
+          in: query
+          required: false
           schema:
             type: string
         - name: slug
@@ -22001,6 +22126,9 @@ components:
         messages:
           type: object
           additionalProperties: true
+        companies:
+          type: object
+          additionalProperties: true
         memberships:
           type: object
           additionalProperties: true
@@ -22031,6 +22159,7 @@ components:
         - contacts
         - interactions
         - messages
+        - companies
         - memberships
         - tools
         - assets
@@ -23223,6 +23352,8 @@ components:
     AppCase:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         orgId:
@@ -23290,6 +23421,8 @@ components:
     CreateCaseInput:
       type: object
       properties:
+        companyId:
+          type: string
         visibility:
           $ref: "#/components/schemas/Visibility"
         ref:
@@ -23320,6 +23453,8 @@ components:
     UpdateCaseInput:
       type: object
       properties:
+        companyId:
+          type: string
         data:
           type: object
           additionalProperties: true
@@ -23388,6 +23523,8 @@ components:
     CaseListQueryParams:
       type: object
       properties:
+        companyId:
+          type: string
         category:
           type: string
         priority:
@@ -23416,6 +23553,8 @@ components:
     AppThread:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         orgId:
@@ -23506,6 +23645,8 @@ components:
     CreateThreadInput:
       type: object
       properties:
+        companyId:
+          type: string
         visibility:
           $ref: "#/components/schemas/Visibility"
         slug:
@@ -23549,6 +23690,8 @@ components:
     UpdateThreadInput:
       type: object
       properties:
+        companyId:
+          type: string
         body:
           type: object
           additionalProperties: true
@@ -23583,6 +23726,8 @@ components:
     ThreadListQueryParams:
       type: object
       properties:
+        companyId:
+          type: string
         slug:
           type: string
         authorId:
@@ -23793,6 +23938,8 @@ components:
     AppRecord:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         orgId:
@@ -23903,6 +24050,8 @@ components:
     CreateRecordInput:
       type: object
       properties:
+        companyId:
+          type: string
         recordType:
           type: string
         visibility:
@@ -23960,6 +24109,8 @@ components:
     UpdateRecordInput:
       type: object
       properties:
+        companyId:
+          type: string
         data:
           type: object
           additionalProperties: true
@@ -24005,6 +24156,8 @@ components:
     RecordListQueryParams:
       type: object
       properties:
+        companyId:
+          type: string
         status:
           type: string
         recordType:
@@ -26839,6 +26992,8 @@ components:
     Booking:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         collectionId:
@@ -26997,6 +27152,8 @@ components:
     CreateBookingInput:
       type: object
       properties:
+        companyId:
+          type: string
         slotId:
           type: string
         quantity:
@@ -27067,6 +27224,8 @@ components:
     UpdateBookingInput:
       type: object
       properties:
+        companyId:
+          type: string
         data:
           type: object
           additionalProperties: true
@@ -27125,6 +27284,8 @@ components:
     BookingListQueryParams:
       type: object
       properties:
+        companyId:
+          type: string
         status:
           type: string
         contactId:
@@ -29733,6 +29894,291 @@ components:
       anyOf:
         - $ref: "#/components/schemas/TransactionalSendResponse"
         - $ref: "#/components/schemas/TransactionalSendError"
+    CompanyPageOptions:
+      type: object
+      properties:
+        limit:
+          type: number
+        cursor:
+          type: string
+    CompanyPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        nextCursor:
+          type: string
+        count:
+          type: number
+      required:
+        - items
+        - nextCursor
+    CompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        assignedTo:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        externalIds:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        customFields:
+          type: object
+          additionalProperties: true
+        notes:
+          type: string
+      required:
+        - name
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        assignedTo:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        externalIds:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        customFields:
+          type: object
+          additionalProperties: true
+        notes:
+          type: string
+        people:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        deletedAt:
+          type: string
+      required:
+        - id
+        - name
+        - domains
+        - assignedTo
+        - tags
+        - externalIds
+        - customFields
+        - notes
+        - createdAt
+        - updatedAt
+        - deletedAt
+    CompanySaved:
+      type: object
+      properties:
+        linked:
+          type: number
+      required:
+        - linked
+    CompanyListOptions:
+      type: object
+      properties:
+        q:
+          type: string
+        tag:
+          type: string
+        assignedTo:
+          type: string
+        domain:
+          type: string
+    CompanyContact:
+      type: object
+      properties:
+        companyId:
+          type: string
+        contactId:
+          type: string
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+        source:
+          $ref: "#/components/schemas/CompanyLinkSource"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        endedAt:
+          type: string
+      required:
+        - companyId
+        - contactId
+        - role
+        - isPrimary
+        - canSeeCompany
+        - source
+        - createdAt
+        - updatedAt
+        - endedAt
+    CompanyPerson:
+      type: object
+      properties:
+        contact:
+          type: object
+          additionalProperties: true
+        contactId:
+          type: string
+        name:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      required:
+        - contactId
+        - name
+        - firstName
+        - lastName
+        - displayName
+        - email
+        - phone
+    ContactCompany:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/Company"
+    CompanyContactInput:
+      type: object
+      properties:
+        contactId:
+          type: string
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+      required:
+        - contactId
+    CompanyContactUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+        ended:
+          type: boolean
+    CompanySuggestion:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: object
+          additionalProperties: true
+        domain:
+          type: string
+        name:
+          type: string
+        people:
+          type: number
+        sample:
+          type: array
+          items:
+            type: string
+        company:
+          $ref: "#/components/schemas/Company"
+      required:
+        - key
+        - kind
+        - name
+        - people
+        - sample
+    CompanySuggestionChoice:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        companyId:
+          type: string
+      required:
+        - key
+    CompanySuggestionOutcome:
+      type: object
+      properties:
+        key:
+          type: string
+        companyId:
+          type: string
+        name:
+          type: string
+        created:
+          type: boolean
+        linked:
+          type: number
+        error:
+          type: object
+          additionalProperties: true
+      required:
+        - key
+    CompanyMergeResult:
+      type: object
+      properties:
+        companyId:
+          type: string
+        mergedFrom:
+          type: string
+        moved:
+          type: object
+          additionalProperties: true
+        company:
+          $ref: "#/components/schemas/Company"
+      required:
+        - companyId
+        - mergedFrom
+        - moved
+        - company
+    CompaniesApi:
+      type: object
+      properties:
+        contacts:
+          type: object
+          additionalProperties: true
+      required:
+        - contacts
+    CompanyLinkSource:
+      type: object
+      additionalProperties: true
     FieldOption:
       type: object
       properties:
@@ -29885,6 +30331,8 @@ components:
         displayName:
           type: string
         company:
+          type: string
+        companyId:
           type: string
         email:
           type: string
@@ -35763,6 +36211,8 @@ components:
     PlanSubscription:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         collectionId:
@@ -35889,6 +36339,8 @@ components:
     SubscriptionListParams:
       type: object
       properties:
+        companyId:
+          type: string
         status:
           $ref: "#/components/schemas/SubscriptionStatus"
         live:
@@ -35906,6 +36358,8 @@ components:
     SubscriptionGrantInput:
       type: object
       properties:
+        companyId:
+          type: string
         planId:
           type: string
         contactId:
@@ -35952,6 +36406,13 @@ components:
         - member
         - level
         - subscriptions
+    SubscriptionUpdate:
+      type: object
+      properties:
+        companyId:
+          type: string
+      required:
+        - companyId
     PlanTerm:
       type: string
       enum:
@@ -36845,6 +37306,8 @@ components:
     Order:
       type: object
       properties:
+        companyId:
+          type: string
         id:
           type: string
         orgId:
@@ -36893,6 +37356,8 @@ components:
     CreateOrderRequest:
       type: object
       properties:
+        companyId:
+          type: string
         items:
           type: array
           items:
@@ -36930,6 +37395,8 @@ components:
     UpdateOrderRequest:
       type: object
       properties:
+        companyId:
+          type: string
         direction:
           $ref: "#/components/schemas/OrderDirection"
         partyId:
@@ -36958,6 +37425,8 @@ components:
     ListOrdersRequest:
       type: object
       properties:
+        companyId:
+          type: string
         limit:
           type: number
         offset:
@@ -42415,6 +42884,14 @@ components:
           additionalProperties: true
       required:
         - valid
+    CompanyDeleted:
+      type: object
+      properties:
+        id:
+          type: object
+          additionalProperties: true
+      required:
+        - id
     SavedCondition:
       type: object
       properties:

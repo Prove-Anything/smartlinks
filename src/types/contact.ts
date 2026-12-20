@@ -11,7 +11,10 @@ export interface Contact {
   firstName: string | null
   lastName: string | null
   displayName: string | null
+  /** Their primary company's name when they are linked to one (see `companyId`); otherwise the name they typed. */
   company: string | null
+  /** Their primary company (`companies.admin.get`), or null. Read only: link them with `companies.contacts.admin.add`. */
+  companyId?: string | null
 
   // simple primary fields (what most users want)
   email: string | null
@@ -47,7 +50,7 @@ export type ContactResponse = Contact
 // Input types derived from the unified model
 export type ContactCreateRequest = Omit<
   Contact,
-  "contactId" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
+  "contactId" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
 >
 export type ContactUpdateRequest = Partial<ContactCreateRequest>
 

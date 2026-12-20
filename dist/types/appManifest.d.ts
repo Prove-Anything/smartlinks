@@ -739,6 +739,12 @@ export interface ServerFunctionSl {
         send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult>;
     };
     /**
+     * Companies (`sl:companies:read` / `sl:companies:write`, and collection authority): the business's
+     * customers that aren't one person. Find one by name, tag or email domain, read who is at it, make one,
+     * and put people at it. A function can't delete or merge companies. docs/companies.md.
+     */
+    companies: import('./companies.js').CompaniesApi;
+    /**
      * Memberships (`sl:memberships:read` / `sl:memberships:write`): plans, and who holds which. Check a
      * members-only page with `memberOf()` (the caller, or `{ contactId | userId }`). Write: grant a plan by hand
      * (free, honorary, paid another way), end or cancel one. Joining with a payment is always the member's own

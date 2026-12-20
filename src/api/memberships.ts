@@ -5,6 +5,7 @@
 // (the member's `level` and user groups).
 import { request, post, put, patch, del } from '../http'
 import { describeRecurring } from '../utils/money'
+import type { StandardQuery, QueryResult, QueryDescription } from '../types/query'
 import type {
   PublicPlan,
   MySubscription,
@@ -19,6 +20,7 @@ import type {
   PlanSubscription,
   SubscriptionListParams,
   SubscriptionGrantInput,
+  SubscriptionUpdate,
   SubscriptionPage,
   PlanGrants,
 } from '../types/memberships'
@@ -152,6 +154,36 @@ export namespace memberships {
 
     export async function get(collectionId: string, subscriptionId: string): Promise<PlanSubscription> {
       return request<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`)
+    }
+
+    /**
+     * The standard query on subscriptions: filter, sort, page, count and total in one call, with links to
+     * the plan, the contact and the company that holds it.
+     * POST /admin/collection/:collectionId/memberships/subscriptions/query
+     *
+     * ```typescript
+     * await memberships.admin.query(collectionId, { where: { companyId: { eq: companyId }, status: { in: [active, trialing] } }, count: true })
+     * ```
+     */
+    export async function query(collectionId: string, body: StandardQuery): Promise<QueryResult> {
+      return post<QueryResult>(`${adm(collectionId)}/subscriptions/query`, body)
+    }
+
+    /**
+     * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+     * GET /admin/collection/:collectionId/memberships/subscriptions/query
+     */
+    export async function queryFields(collectionId: string): Promise<QueryDescription> {
+      return request<QueryDescription>(`${adm(collectionId)}/subscriptions/query`)
+    }
+
+    /**
+     * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+     * off. Nothing else about a subscription changes here.
+     * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+     */
+    export async function update(collectionId: string, subscriptionId: string, body: SubscriptionUpdate): Promise<PlanSubscription> {
+      return patch<PlanSubscription>(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`, body)
     }
 
     /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */

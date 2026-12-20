@@ -1,5 +1,6 @@
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactListResponse, ContactSearchParams, ContactSearchResponse, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
+import type { ContactCompany } from "../types/companies.js";
 export declare namespace contact {
     /**
      * The standard query on contacts (admin only): filter, sort, page, count and total in one call.
@@ -133,4 +134,15 @@ export declare namespace contact {
      */
     function linkLogin(collectionId: string, userId: string): Promise<ContactLinkLoginResponse>;
     function getUser(collectionId: string, userId: string): Promise<UserSearchResponse>;
+    /**
+     * The companies one person is at, their primary one first. People who have left a company are left out
+     * unless you pass `includeEnded: true`. For the people at a company, see `companies.contacts.admin.list`.
+     * GET /admin/collection/:collectionId/contacts/:contactId/companies
+     */
+    function listCompanies(collectionId: string, contactId: string, params?: {
+        includeEnded?: boolean;
+    }): Promise<{
+        items: ContactCompany[];
+        nextCursor: null;
+    }>;
 }

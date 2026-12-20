@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 2.2.48  |  Generated: 2026-12-19T10:58:34.210Z
+Version: 2.2.49  |  Generated: 2026-12-20T11:19:58.092Z
 
 This is a concise summary of all available API functions and types.
 
@@ -145,6 +145,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **attestation** - Functions for attestation operations
 - **attestations** - Functions for attestations operations
 - **bookings** - Functions for bookings operations
+- **companies** - Functions for companies operations
 - **conditions** - Functions for conditions operations
 - **config** - Functions for config operations
 - **containers** - Functions for containers operations
@@ -2901,6 +2902,7 @@ interface ServerFunctionSl {
   };
   interactions: { record(event: ServerFunctionInteractionEvent): Promise<{ eventId: string }> };
   messages: { send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> };
+  companies: import('./companies').CompaniesApi;
   memberships: {
   plans(): Promise<Array<import('./memberships').Plan & { prices: import('./memberships').PlanPrice[] }>>;
   list(params?: import('./memberships').SubscriptionListParams): Promise<import('./memberships').SubscriptionPage<import('./memberships').PlanSubscription>>;
@@ -3590,6 +3592,7 @@ interface ListQueryParams {
 **AppCase** (interface)
 ```typescript
 interface AppCase {
+  companyId?: string | null
   id: string
   orgId: string
   collectionId: string
@@ -3616,6 +3619,7 @@ interface AppCase {
 **CreateCaseInput** (interface)
 ```typescript
 interface CreateCaseInput {
+  companyId?: string
   visibility?: Visibility // default 'owner'
   ref?: string
   status?: string // default 'open'
@@ -3634,6 +3638,7 @@ interface CreateCaseInput {
 **UpdateCaseInput** (interface)
 ```typescript
 interface UpdateCaseInput {
+  companyId?: string | null
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
   admin?: Record<string, unknown>
@@ -3686,6 +3691,7 @@ interface ReplyEntry {
 **AppThread** (interface)
 ```typescript
 interface AppThread {
+  companyId?: string | null
   id: string
   orgId: string
   collectionId: string
@@ -3718,6 +3724,7 @@ interface AppThread {
 **CreateThreadInput** (interface)
 ```typescript
 interface CreateThreadInput {
+  companyId?: string
   visibility?: Visibility // default 'owner'
   slug?: string
   title?: string
@@ -3741,6 +3748,7 @@ interface CreateThreadInput {
 **UpdateThreadInput** (interface)
 ```typescript
 interface UpdateThreadInput {
+  companyId?: string | null
   body?: Record<string, unknown>
   tags?: string[]
   data?: Record<string, unknown>
@@ -3873,6 +3881,7 @@ interface MatchRecordsInput {
 **AppRecord** (interface)
 ```typescript
 interface AppRecord {
+  companyId?: string | null
   id: string
   orgId: string
   collectionId: string
@@ -3913,6 +3922,7 @@ interface AppRecord {
 **CreateRecordInput** (interface)
 ```typescript
 interface CreateRecordInput {
+  companyId?: string
   recordType?: string
   visibility?: Visibility
   ref?: string
@@ -3944,6 +3954,7 @@ interface CreateRecordInput {
 **UpdateRecordInput** (interface)
 ```typescript
 interface UpdateRecordInput {
+  companyId?: string | null
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
   admin?: Record<string, unknown>
@@ -5610,6 +5621,7 @@ interface BookingAllocation {
 **Booking** (interface)
 ```typescript
 interface Booking {
+  companyId?: string | null
   id: string
   collectionId: string
   appId: string
@@ -5677,6 +5689,7 @@ interface BookingSlot {
 **CreateBookingInput** (interface)
 ```typescript
 interface CreateBookingInput {
+  companyId?: string
   slotId?: string
   quantity?: number
   resourceType?: string
@@ -5710,6 +5723,7 @@ interface CreateBookingInput {
 **UpdateBookingInput** (interface)
 ```typescript
 interface UpdateBookingInput {
+  companyId?: string | null
   data?: Record<string, any>
   owner?: Record<string, any>
   admin?: Record<string, any>
@@ -5743,6 +5757,7 @@ interface MoveBookingInput {
 **BookingListQueryParams** (interface)
 ```typescript
 interface BookingListQueryParams {
+  companyId?: string
   status?: string
   contactId?: string
   slotId?: string
@@ -7650,6 +7665,155 @@ export interface TransactionalSendError {
 
 export type TransactionalSendResult =`
 
+### companies
+
+**CompanyPageOptions** (interface)
+```typescript
+interface CompanyPageOptions {
+  limit?: number
+  cursor?: string
+}
+```
+
+**CompanyPage<T>** (interface)
+```typescript
+interface CompanyPage<T> {
+  items: T[]
+  nextCursor: string | null
+  count?: number
+}
+```
+
+**CompanyInput** (interface)
+```typescript
+interface CompanyInput {
+  name: string
+  domains?: string[]
+  assignedTo?: string | null
+  tags?: string[]
+  externalIds?: Record<string, string | number>
+  customFields?: Record<string, any>
+  notes?: string | null
+}
+```
+
+**Company** (interface)
+```typescript
+interface Company {
+  id: string
+  name: string
+  domains: string[]
+  assignedTo: string | null
+  tags: string[]
+  externalIds: Record<string, string | number>
+  customFields: Record<string, any>
+  notes: string | null
+  people?: number
+  createdAt: string
+  updatedAt: string
+  deletedAt: string | null
+}
+```
+
+**CompanyContact** (interface)
+```typescript
+interface CompanyContact {
+  companyId: string
+  contactId: string
+  role: string | null
+  isPrimary: boolean
+  canSeeCompany: boolean
+  source: CompanyLinkSource
+  createdAt: string
+  updatedAt: string
+  endedAt: string | null
+}
+```
+
+**CompanyContactInput** (interface)
+```typescript
+interface CompanyContactInput {
+  contactId: string
+  role?: string | null
+  isPrimary?: boolean
+  canSeeCompany?: boolean
+}
+```
+
+**CompanyContactUpdate** (interface)
+```typescript
+interface CompanyContactUpdate {
+  role?: string | null
+  isPrimary?: boolean
+  canSeeCompany?: boolean
+  ended?: boolean
+}
+```
+
+**CompanySuggestion** (interface)
+```typescript
+interface CompanySuggestion {
+  key: string
+  kind: "domain" | "name"
+  domain?: string
+  name: string
+  people: number
+  sample: string[]
+  company?: Pick<Company, "id" | "name">
+}
+```
+
+**CompanySuggestionChoice** (interface)
+```typescript
+interface CompanySuggestionChoice {
+  key: string
+  name?: string
+  companyId?: string
+}
+```
+
+**CompanySuggestionOutcome** (interface)
+```typescript
+interface CompanySuggestionOutcome {
+  key: string | null
+  companyId?: string
+  name?: string
+  created?: boolean
+  linked?: number
+  error?: { code: string; message: string; details?: Record<string, any> }
+}
+```
+
+**CompanyMergeResult** (interface)
+```typescript
+interface CompanyMergeResult {
+  companyId: string
+  mergedFrom: string
+  moved: { domains: number; people: number; facts: number }
+  company: Company
+}
+```
+
+**CompaniesApi** (interface)
+```typescript
+interface CompaniesApi {
+  list(params?: Omit<CompanyListOptions, "orderBy">): Promise<{ items: Company[]; nextCursor: string | null }>
+  get(companyId: string): Promise<Company | null>
+  byDomain(domain: string): Promise<Company | null>
+  forContact(contactId: string, opts?: { includeEnded?: boolean }): Promise<{ items: ContactCompany[]; nextCursor: null }>
+  create(input: CompanyInput): Promise<CompanySaved>
+  update(companyId: string, patch: Partial<CompanyInput>): Promise<CompanySaved | null>
+  contacts: {
+  list(companyId: string, params?: { limit?: number; cursor?: string; includeEnded?: boolean }): Promise<{ items: CompanyPerson[]; nextCursor: string | null } | null>
+  add(companyId: string, input: CompanyContactInput): Promise<CompanyContact>
+  update(companyId: string, contactId: string, patch: CompanyContactUpdate): Promise<CompanyContact | null>
+  remove(companyId: string, contactId: string): Promise<boolean>
+  }
+}
+```
+
+**CompanyLinkSource** = `"staff" | "domain" | "suggestion" | (string & {})`
+
 ### config
 
 **FieldOption** (interface)
@@ -7724,6 +7888,7 @@ interface Contact {
   lastName: string | null
   displayName: string | null
   company: string | null
+  companyId?: string | null
   email: string | null
   phone: string | null
   emails?: string[]
@@ -11053,6 +11218,7 @@ interface PublicPlan {
 **PlanSubscription** (interface)
 ```typescript
 interface PlanSubscription {
+  companyId?: string | null
   id: string
   collectionId: string
   contactId: string | null
@@ -11112,6 +11278,7 @@ interface SubscriptionStartResult {
 **SubscriptionListParams** (interface)
 ```typescript
 interface SubscriptionListParams {
+  companyId?: string
   status?: SubscriptionStatus
   live?: boolean
   planId?: string
@@ -11125,6 +11292,7 @@ interface SubscriptionListParams {
 **SubscriptionGrantInput** (interface)
 ```typescript
 interface SubscriptionGrantInput {
+  companyId?: string
   planId: string
   contactId?: string
   userId?: string
@@ -11149,6 +11317,13 @@ interface MembershipStatus {
   member: boolean
   level: string | null
   subscriptions: PlanSubscription[]
+}
+```
+
+**SubscriptionUpdate** (interface)
+```typescript
+interface SubscriptionUpdate {
+  companyId: string | null
 }
 ```
 
@@ -11677,6 +11852,7 @@ interface OrderSummary {
 **Order** (interface)
 ```typescript
 interface Order {
+  companyId?: string | null
   id: string                        // UUID
   orgId: string                     // Organization ID
   collectionId: string              // Collection ID
@@ -11700,6 +11876,7 @@ interface Order {
 **CreateOrderRequest** (interface)
 ```typescript
 interface CreateOrderRequest {
+  companyId?: string
   items: Array<OrderItemInput | OrderQuantityLineInput>
   direction?: OrderDirection              // Optional: 'sales' (default) or 'purchase'
   partyId?: string                        // Optional: The supplier, on a purchase order
@@ -11721,6 +11898,7 @@ interface GetOrderParams {
 **UpdateOrderRequest** (interface)
 ```typescript
 interface UpdateOrderRequest {
+  companyId?: string | null
   direction?: OrderDirection        // Optional: 'sales' or 'purchase'
   partyId?: string | null           // Optional: The supplier
   dueAt?: string | null             // Optional: When it is wanted or expected
@@ -11741,6 +11919,7 @@ interface DeleteOrderResponse {
 **ListOrdersRequest** (interface)
 ```typescript
 interface ListOrdersRequest {
+  companyId?: string
   limit?: number                    // Optional: Max results (default: 100)
   offset?: number                   // Optional: Pagination offset (default: 0)
   status?: string                   // Optional: Filter by status
@@ -14782,6 +14961,15 @@ type VerifyTokenResponse = {
 }
 ```
 
+### companies (api)
+
+**CompanyDeleted** (interface)
+```typescript
+interface CompanyDeleted {
+  id: string; deleted: true
+}
+```
+
 ### conditions (api)
 
 **SaveConditionRequest** = `Omit<SavedCondition, "id" | "deleted">`
@@ -16357,6 +16545,54 @@ Logging: Append a single communication event. POST /admin/collection/:collection
     body: LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }) → `void`
 Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
 
+### companies.admin
+
+**query**(collectionId: string, body: StandardQuery) → `Promise<QueryResult>`
+The standard query on companies: filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/companies/query Fields: id, name, domains, assignedTo, tags, people, createdAt, updatedAt, and your own under `customFields.<name>` and `externalIds.<system>`. Deleted companies are never returned. ```typescript await companies.admin.query(collectionId, { where: { tags: { hasAny: ['trade'] }, people: { gte: 5 } }, orderBy: [{ name: 'asc' }], count: true }) ```
+
+**queryFields**(collectionId: string) → `Promise<QueryDescription>`
+What a companies query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/companies/query
+
+**list**(collectionId: string, params?: CompanyListOptions) → `Promise<CompanyPage<Company>>`
+The collection's companies, newest first, a page at a time. Narrow it with `q` (part of the name or a domain), `tag`, `assignedTo` or `domain` (the company that owns an email domain: none or one). GET /admin/collection/:collectionId/companies ```typescript let page = await companies.admin.list(collectionId, { q: 'acme', limit: 50 }) while (page.nextCursor) page = await companies.admin.list(collectionId, { q: 'acme', limit: 50, cursor: page.nextCursor }) // Whose address is this? const [owner] = (await companies.admin.list(collectionId, { domain: 'jo@acme.com' })).items ```
+
+**get**(collectionId: string, companyId: string, params?: { includeDeleted?: boolean }) → `Promise<Company>`
+One company. Rejects with a 404 `NOT_FOUND` when there is none; pass `includeDeleted: true` to read one that was deleted or merged (its `customFields.mergedInto` says where it went). GET /admin/collection/:collectionId/companies/:companyId
+
+**create**(collectionId: string, data: CompanyInput) → `Promise<CompanySaved>`
+Make a company. Give it `domains` and the contacts with an address there, and no company yet, are linked to it straight away: `linked` says how many. POST /admin/collection/:collectionId/companies Refused with `NAME_REQUIRED`, `BAD_DOMAIN`, `FREE_MAIL_DOMAIN` (gmail.com can't belong to a company) or, with a 409, `DOMAIN_TAKEN` (`details.companyId` is the company that has it). ```typescript const acme = await companies.admin.create(collectionId, { name: 'Acme Ltd', domains: ['acme.com'], tags: ['trade'] }) acme.linked // 3: the contacts already known at acme.com ```
+
+**update**(collectionId: string, companyId: string, data: Partial<CompanyInput>) → `Promise<CompanySaved>`
+Change the fields given, and only those. `domains` replaces the whole list; a domain that is new links the contacts at it, and one taken away leaves the people who were already linked. `customFields` are merged with the ones it has: pass a field as `null` to take it off. PATCH /admin/collection/:collectionId/companies/:companyId
+
+**remove**(collectionId: string, companyId: string) → `Promise<CompanyDeleted>`
+Delete a company. It gives up its domains and its people's links end; they stay as contacts. To join two records of the same company, use `companies.admin.merge`. DELETE /admin/collection/:collectionId/companies/:companyId
+
+**merge**(collectionId: string, keepCompanyId: string, fromCompanyId: string) → `Promise<CompanyMergeResult>`
+Fold company `fromCompanyId` INTO company `keepCompanyId`: the kept company's values win, domains, tags and ids are joined, everyone at the other company moves across, and so do its orders, bookings and records (`moved.facts`). The other company is deleted. POST /admin/collection/:collectionId/companies/:keepCompanyId/merge Refused with a 409 `EXTERNAL_ID_CONFLICT` when the two carry different ids for the same outside system (`details.key`). Also `SAME_COMPANY`, `KEEP_DELETED`, `NOT_FOUND`.
+
+### companies.contacts.admin
+
+**list**(collectionId: string, companyId: string, params?: CompanyPageOptions & { includeEnded?: boolean }) → `Promise<CompanyPage<CompanyPerson>>`
+The people at a company, newest link first, a page at a time. People who have left are left out unless you pass `includeEnded: true`. For a person's companies, see `contact.listCompanies`. GET /admin/collection/:collectionId/companies/:companyId/contacts
+
+**add**(collectionId: string, companyId: string, data: CompanyContactInput) → `Promise<CompanyContact>`
+Put a contact at a company. Their first company becomes their primary one; pass `isPrimary: true` to make this one primary instead. Adding someone who is already there changes that link. POST /admin/collection/:collectionId/companies/:companyId/contacts ```typescript await companies.contacts.admin.add(collectionId, companyId, { contactId, role: 'Buyer' }) ```
+
+**update**(collectionId: string, companyId: string, contactId: string, data: CompanyContactUpdate) → `Promise<CompanyContact>`
+Change a person's link to a company: their `role`, whether it is their primary company, or `ended: true` when they have left (the link is kept, and another of their companies becomes primary). PATCH /admin/collection/:collectionId/companies/:companyId/contacts/:contactId
+
+**remove**(collectionId: string, companyId: string, contactId: string) → `Promise<CompanyDeleted>`
+Take a link away altogether, because it was a mistake. For someone who has left, keep the history with `update(…, { ended: true })`. DELETE /admin/collection/:collectionId/companies/:companyId/contacts/:contactId
+
+### companies.suggestions.admin
+
+**list**(collectionId: string, params?: CompanyPageOptions & { minPeople?: number }) → `Promise<CompanyPage<CompanySuggestion>>`
+Groups of contacts with no company that look like one, biggest first: by work email domain, then by the company name they typed. A group needs `minPeople` contacts (2 unless you say). GET /admin/collection/:collectionId/companies/suggestions
+
+**accept**(collectionId: string, items: CompanySuggestionChoice[]) → `Promise<`
+Make the companies someone ticked, up to 100 at a time. Each item is a suggestion's `key`, with a `name` to call the company something else or a `companyId` to put the group in one that exists. Each stands alone: one that can't be done comes back with `error`, and the rest go ahead. POST /admin/collection/:collectionId/companies/suggestions/accept
+
 ### conditions
 
 **list**(collectionId: string, admin = false) → `Promise<SavedCondition[]>`
@@ -16475,6 +16711,11 @@ Admin: the contact that carries a sign-in, attaching the sign-in first to the co
 **getUser**(collectionId: string,
     userId: string,) → `Promise<UserSearchResponse>`
 Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contact.linkLogin(collectionId, userId)).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contact.create(collectionId, { userId, source: 'my-service' })).contactId } ```
+
+**listCompanies**(collectionId: string,
+    contactId: string,
+    params?: { includeEnded?: boolean },) → `Promise<`
+The companies one person is at, their primary one first. People who have left a company are left out unless you pass `includeEnded: true`. For the people at a company, see `companies.contacts.admin.list`. GET /admin/collection/:collectionId/contacts/:contactId/companies
 
 ### containers
 
@@ -17316,6 +17557,15 @@ Subscriptions (who is on which plan), newest first, with each one's plan.
 
 **get**(collectionId: string, subscriptionId: string) → `Promise<PlanSubscription>`
 Subscriptions (who is on which plan), newest first, with each one's plan.
+
+**query**(collectionId: string, body: StandardQuery) → `Promise<QueryResult>`
+The standard query on subscriptions: filter, sort, page, count and total in one call, with links to the plan, the contact and the company that holds it. POST /admin/collection/:collectionId/memberships/subscriptions/query ```typescript await memberships.admin.query(collectionId, { where: { companyId: { eq: companyId }, status: { in: [active, trialing] } }, count: true }) ```
+
+**queryFields**(collectionId: string) → `Promise<QueryDescription>`
+What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/memberships/subscriptions/query
+
+**update**(collectionId: string, subscriptionId: string, body: SubscriptionUpdate) → `Promise<PlanSubscription>`
+Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it off. Nothing else about a subscription changes here. PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
 
 **grant**(collectionId: string, input: SubscriptionGrantInput) → `Promise<PlanSubscription>`
 Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once.

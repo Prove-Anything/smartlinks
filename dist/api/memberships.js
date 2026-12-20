@@ -138,6 +138,36 @@ export var memberships;
             return request(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`);
         }
         admin.get = get;
+        /**
+         * The standard query on subscriptions: filter, sort, page, count and total in one call, with links to
+         * the plan, the contact and the company that holds it.
+         * POST /admin/collection/:collectionId/memberships/subscriptions/query
+         *
+         * ```typescript
+         * await memberships.admin.query(collectionId, { where: { companyId: { eq: companyId }, status: { in: [active, trialing] } }, count: true })
+         * ```
+         */
+        async function query(collectionId, body) {
+            return post(`${adm(collectionId)}/subscriptions/query`, body);
+        }
+        admin.query = query;
+        /**
+         * What a subscriptions query can use: its fields, what each can filter, sort, group or total, and its links.
+         * GET /admin/collection/:collectionId/memberships/subscriptions/query
+         */
+        async function queryFields(collectionId) {
+            return request(`${adm(collectionId)}/subscriptions/query`);
+        }
+        admin.queryFields = queryFields;
+        /**
+         * Say which company holds a subscription (docs/companies.md): `companyId` names one, `null` takes it
+         * off. Nothing else about a subscription changes here.
+         * PATCH /admin/collection/:collectionId/memberships/subscriptions/:subscriptionId
+         */
+        async function update(collectionId, subscriptionId, body) {
+            return patch(`${adm(collectionId)}/subscriptions/${encodeURIComponent(subscriptionId)}`, body);
+        }
+        admin.update = update;
         /** Give someone a plan without payment (free, honorary, paid in cash). Its grants apply at once. */
         async function grant(collectionId, input) {
             return post(`${adm(collectionId)}/subscriptions`, input);

@@ -2,6 +2,7 @@ import { request, post, del, patch } from "../http"
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactListResponse, ContactSearchParams, ContactSearchResponse, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPublic, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
+import type { ContactCompany } from "../types/companies"
 
 export namespace contact {
   /**
@@ -304,5 +305,19 @@ export namespace contact {
   ): Promise<UserSearchResponse> {
     const path = `/admin/collection/${encodeURIComponent(collectionId)}/owner/${encodeURIComponent(userId)}`
     return request<UserSearchResponse>(path)
+  }
+
+  /**
+   * The companies one person is at, their primary one first. People who have left a company are left out
+   * unless you pass `includeEnded: true`. For the people at a company, see `companies.contacts.admin.list`.
+   * GET /admin/collection/:collectionId/contacts/:contactId/companies
+   */
+  export async function listCompanies(
+    collectionId: string,
+    contactId: string,
+    params?: { includeEnded?: boolean },
+  ): Promise<{ items: ContactCompany[]; nextCursor: null }> {
+    const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/companies${params?.includeEnded ? "?includeEnded=true" : ""}`
+    return request<{ items: ContactCompany[]; nextCursor: null }>(path)
   }
 }

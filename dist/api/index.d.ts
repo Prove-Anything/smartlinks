@@ -49,6 +49,7 @@ export { bookings } from "./bookings.js";
 export { shop } from "./shop.js";
 export { payments } from "./payments.js";
 export { memberships } from "./memberships.js";
+export { companies } from "./companies.js";
 export { attestations } from "./attestations.js";
 export { containers } from "./containers.js";
 export { lots } from "./lots.js";

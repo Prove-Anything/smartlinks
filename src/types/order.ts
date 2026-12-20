@@ -62,6 +62,11 @@ export interface OrderSummary {
  * Represents an order containing multiple items.
  */
 export interface Order {
+  /**
+   * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+   * company named or else the contact's primary company at that moment; it does not follow the person later.
+   */
+  companyId?: string | null
   id: string                        // UUID
   orgId: string                     // Organization ID
   collectionId: string              // Collection ID
@@ -85,6 +90,8 @@ export interface Order {
  * Request to create a new order with items.
  */
 export interface CreateOrderRequest {
+  /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+  companyId?: string
   items: Array<OrderItemInput | OrderQuantityLineInput>
   direction?: OrderDirection              // Optional: 'sales' (default) or 'purchase'
   partyId?: string                        // Optional: The supplier, on a purchase order
@@ -117,6 +124,8 @@ export interface GetOrderResponse extends Order {}
  * Items are managed separately via add/remove endpoints.
  */
 export interface UpdateOrderRequest {
+  /** The company it is for: a company's id, or `null` for none. */
+  companyId?: string | null
   direction?: OrderDirection        // Optional: 'sales' or 'purchase'
   partyId?: string | null           // Optional: The supplier
   dueAt?: string | null             // Optional: When it is wanted or expected
@@ -142,6 +151,8 @@ export interface DeleteOrderResponse {
  * Request parameters for listing orders.
  */
 export interface ListOrdersRequest {
+  /** Only those for this company (a company's id). */
+  companyId?: string
   limit?: number                    // Optional: Max results (default: 100)
   offset?: number                   // Optional: Pagination offset (default: 0)
   status?: string                   // Optional: Filter by status

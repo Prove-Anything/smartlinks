@@ -32,6 +32,11 @@ export interface BookingAllocation {
 }
 
 export interface Booking {
+  /**
+   * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+   * company named or else the contact's primary company at that moment; it does not follow the person later.
+   */
+  companyId?: string | null
   id: string
   collectionId: string
   appId: string
@@ -119,6 +124,8 @@ export type BookingClaimInput =
     }
 
 export interface CreateBookingInput {
+  /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+  companyId?: string
   /** Seats on one slot … */
   slotId?: string
   quantity?: number
@@ -158,6 +165,8 @@ export interface CreateBookingInput {
 }
 
 export interface UpdateBookingInput {
+  /** The company it is for: a company's id, or `null` for none. */
+  companyId?: string | null
   data?: Record<string, any>
   owner?: Record<string, any>
   admin?: Record<string, any>
@@ -185,6 +194,8 @@ export interface MoveBookingInput {
 }
 
 export interface BookingListQueryParams {
+  /** Only those for this company (a company's id). */
+  companyId?: string
   status?: string
   contactId?: string
   slotId?: string

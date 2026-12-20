@@ -117,6 +117,11 @@ export interface ListQueryParams {
  * App Case object
  */
 export interface AppCase {
+    /**
+     * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+     * company named or else the contact's primary company at that moment; it does not follow the person later.
+     */
+    companyId?: string | null;
     id: string;
     orgId: string;
     collectionId: string;
@@ -142,6 +147,8 @@ export interface AppCase {
  * Input for creating a new case
  */
 export interface CreateCaseInput {
+    /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     visibility?: Visibility;
     ref?: string;
     status?: string;
@@ -159,6 +166,8 @@ export interface CreateCaseInput {
  * Input for updating a case
  */
 export interface UpdateCaseInput {
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>;
@@ -203,6 +212,8 @@ export interface CaseSummaryResponse {
  * Query parameters for listing cases
  */
 export interface CaseListQueryParams extends ListQueryParams {
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     category?: string;
     priority?: string;
     ref?: string;
@@ -224,6 +235,11 @@ export interface ReplyEntry {
  * App Thread object
  */
 export interface AppThread {
+    /**
+     * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+     * company named or else the contact's primary company at that moment; it does not follow the person later.
+     */
+    companyId?: string | null;
     id: string;
     orgId: string;
     collectionId: string;
@@ -255,6 +271,8 @@ export interface AppThread {
  * Input for creating a new thread
  */
 export interface CreateThreadInput {
+    /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     visibility?: Visibility;
     slug?: string;
     title?: string;
@@ -282,6 +300,8 @@ export interface CreateThreadInput {
  * Input for updating a thread
  */
 export interface UpdateThreadInput {
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
     body?: Record<string, unknown>;
     tags?: string[];
     data?: Record<string, unknown>;
@@ -304,6 +324,8 @@ export interface ReplyInput {
  * Query parameters for listing threads
  */
 export interface ThreadListQueryParams extends ListQueryParams {
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     slug?: string;
     authorId?: string;
     /** Disambiguates the parent entity kind (e.g. "memory", "case", "proof"). */
@@ -514,6 +536,11 @@ export interface MatchRecordsInput {
  * App Record object
  */
 export interface AppRecord {
+    /**
+     * The company it is for (a company's id, docs/companies.md), or null. Set when it is written, to the
+     * company named or else the contact's primary company at that moment; it does not follow the person later.
+     */
+    companyId?: string | null;
     id: string;
     orgId: string;
     collectionId: string;
@@ -565,6 +592,8 @@ export interface AppRecord {
  * Input for creating a new record
  */
 export interface CreateRecordInput {
+    /** The company it is for (a company's id). Admin only. Left out, it is the contact's primary company at this moment. */
+    companyId?: string;
     recordType?: string;
     visibility?: Visibility;
     ref?: string;
@@ -600,6 +629,8 @@ export interface CreateRecordInput {
  * Input for updating a record
  */
 export interface UpdateRecordInput {
+    /** The company it is for: a company's id, or `null` for none. */
+    companyId?: string | null;
     data?: Record<string, unknown>;
     owner?: Record<string, unknown>;
     admin?: Record<string, unknown>;
@@ -625,6 +656,8 @@ export interface UpdateRecordInput {
  * Query parameters for listing records
  */
 export interface RecordListQueryParams extends ListQueryParams {
+    /** Only those for this company (a company's id). */
+    companyId?: string;
     /**
      * Admin: any status or `in:a,b,c` filter is allowed.
      * Public/owner: results are restricted to active records.

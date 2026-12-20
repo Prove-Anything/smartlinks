@@ -207,6 +207,7 @@ export namespace order {
     if (params?.status) queryParams.append('status', params.status)
     if (params?.orderRef) queryParams.append('orderRef', params.orderRef)
     if (params?.customerId) queryParams.append('customerId', params.customerId)
+    if (params?.companyId) queryParams.append('companyId', params.companyId)
     if (params?.includeItems) queryParams.append('includeItems', 'true')
     
     const query = queryParams.toString()
