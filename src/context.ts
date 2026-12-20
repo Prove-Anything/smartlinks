@@ -12,6 +12,14 @@ export interface SmartLinksContext {
   productId?: string;
   proofId?: string;
   /**
+   * Which variant of the product the visitor's link was for. Filled from the container's `variantId`
+   * prop, else `variantId` or the link's own `variant` on the address (docs/utils.md, "A variant or
+   * batch on the link").
+   */
+  variantId?: string;
+  /** Which batch of the product the visitor's link was for: the `batchId` prop, else `batchId` / `batch` on the address. */
+  batchId?: string;
+  /**
    * The release channel the host is running this build as (e.g. 'dev' in Forge's preview of a Test
    * build). SL.functions uses it to call that channel's server functions. Absent in production.
    */
@@ -86,6 +94,11 @@ export function readContext(overrides?: Record<string, string | undefined>): Sma
   } catch {
     /* non-browser / bad URL — return what we have */
   }
+
+  // A link for one variant or batch reaches the page as ?variant= / ?batch=; the host hands them to an
+  // app as variantId / batchId. Either way the app reads ctx.variantId and ctx.batchId.
+  if (out.variantId == null && out.variant) out.variantId = out.variant;
+  if (out.batchId == null && out.batch) out.batchId = out.batch;
 
   return out as SmartLinksContext;
 }

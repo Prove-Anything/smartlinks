@@ -217,6 +217,8 @@ All standard widget props apply:
 | `SL`              | SmartLinks SDK | ✅       | Pre-initialized SDK instance            |
 | `productId`       | string         | ❌       | Product context                         |
 | `proofId`         | string         | ❌       | Proof context                           |
+| `variantId`       | string         | ❌       | The variant the visitor's link was for (`?variant=` on the page) — see [utils.md](utils.md#a-variant-or-batch-on-the-link) |
+| `batchId`         | string         | ❌       | The batch the visitor's link was for (`?batch=` on the page): show that batch's data where you have it |
 | `user`            | object         | ❌       | Current user info                       |
 | `itemContext`     | `ItemContext`  | ❌       | Authenticity context for the specific item (proof) the URL points at; `undefined` for collection/product-only URLs — see [item-context.md](item-context.md) |
 | `tag`             | `TagContext`   | ❌       | **Deprecated** — use `itemContext.tag` instead. Kept for one release. |

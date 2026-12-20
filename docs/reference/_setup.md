@@ -274,6 +274,10 @@ interface SmartLinksContext {
     appId?: string;
     productId?: string;
     proofId?: string;
+    /** Which variant of the product the visitor's link was for. */
+    variantId?: string;
+    /** Which batch of the product the visitor's link was for: the `batchId` prop, else `batchId` / `batch` on the address. */
+    batchId?: string;
     /** The release channel the host is running this build as (e.g. 'dev' in Forge's preview of a Test build). */
     appChannel?: string;
     /** Limits `appChannel` to one app (where several apps share a page, e.g. a portal preview). */

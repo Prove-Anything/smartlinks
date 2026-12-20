@@ -97,6 +97,9 @@ interface SmartLinksWidgetProps {
   // Optional context
   productId?: string;
   proofId?: string;
+  // The variant / batch the visitor's link was for (?variant= / ?batch= on the page)
+  variantId?: string;
+  batchId?: string;
   
   // User info (if logged in)
   user?: {
@@ -139,6 +142,7 @@ interface SmartLinksWidgetProps {
 | `appId` | `string` | This app's identifier (required) |
 | `productId` | `string?` | Optional product context |
 | `proofId` | `string?` | Optional proof context |
+| `variantId`, `batchId` | `string?` | The variant / batch the visitor's link was for. The host passes them to the app on the product and to every widget it embeds — see [utils.md](utils.md#a-variant-or-batch-on-the-link) |
 | `user` | `object?` | Current user info if authenticated |
 | `SL` | `typeof SL` | Pre-initialized SmartLinks SDK |
 | `onNavigate` | `function?` | Callback to navigate within parent app (accepts `NavigationRequest` or legacy string) |

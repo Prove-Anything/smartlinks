@@ -57,3 +57,30 @@ after(() => {
   setUrl(null)
 })
 })
+
+describe('variant and batch on the link', () => {
+  beforeEach(() => {
+    ;(globalThis as any).window = undefined
+    delete (globalThis as any).__SMARTLINKS_SITE__
+  })
+  after(() => { ;(globalThis as any).window = undefined })
+
+  test("the link's ?variant= and ?batch= read as variantId and batchId", () => {
+    ;(globalThis as any).window = { location: new URL('https://smartlinks.app/p/col/prod?variant=red&batch=L42') }
+    const ctx = readContext({ collectionId: 'col', productId: 'prod' })
+    assert.equal(ctx.variantId, 'red')
+    assert.equal(ctx.batchId, 'L42')
+    assert.equal(ctx.batch, 'L42') // the raw name stays readable
+  })
+
+  test("the host's props win over the address", () => {
+    ;(globalThis as any).window = { location: new URL('https://smartlinks.app/p/col/prod?batch=L42') }
+    assert.equal(readContext({ batchId: 'B7' }).batchId, 'B7')
+  })
+
+  test('a framed app gets them as variantId / batchId on its hash address', () => {
+    ;(globalThis as any).window = { location: new URL('https://app.example/#/?collectionId=col&batchId=L42') }
+    assert.equal(readContext().batchId, 'L42')
+    assert.equal(readContext().variantId, undefined)
+  })
+})
