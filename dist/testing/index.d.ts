@@ -1,5 +1,6 @@
 import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs } from '../types/appManifest.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations.js';
+import type { CompaniesApi } from '../types/companies.js';
 import { type BookingsMemory } from './bookingsMemory.js';
 export declare class CapabilityError extends Error {
     capability: string;
@@ -89,6 +90,14 @@ export interface TestSlImpl {
     boms?: Partial<BomsApi>;
     madeFrom?: Partial<MadeFromApi>;
     operations?: Partial<OperationsApi>;
+    /**
+     * Companies and the people at them (docs/companies.md). No in-memory engine: give the methods your
+     * function calls, and any other call returns a stub echo. Both production gates are enforced: the
+     * capability (`sl:companies:read` / `:write`) and collection authority.
+     */
+    companies?: Partial<Omit<CompaniesApi, 'contacts'>> & {
+        contacts?: Partial<CompaniesApi['contacts']>;
+    };
 }
 export interface TestCaller {
     userId?: string | null;

@@ -22,6 +22,7 @@
 
 import type { AppFunctionDef, ServerFunctionContext, ServerFunctionInputs } from '../types/appManifest'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from '../types/operations'
+import type { CompaniesApi } from '../types/companies'
 import { bookingsMemoryImpl, createBookingsMemory, type BookingsMemory } from './bookingsMemory'
 
 export class CapabilityError extends Error {
@@ -108,6 +109,12 @@ export interface TestSlImpl {
   boms?: Partial<BomsApi>
   madeFrom?: Partial<MadeFromApi>
   operations?: Partial<OperationsApi>
+  /**
+   * Companies and the people at them (docs/companies.md). No in-memory engine: give the methods your
+   * function calls, and any other call returns a stub echo. Both production gates are enforced: the
+   * capability (`sl:companies:read` / `:write`) and collection authority.
+   */
+  companies?: Partial<Omit<CompaniesApi, 'contacts'>> & { contacts?: Partial<CompaniesApi['contacts']> }
 }
 
 export interface TestCaller {
@@ -526,6 +533,22 @@ export function createFunctionTestContext(opts: CreateFunctionTestContextOptions
       }
     }
   }
+  // Companies: capability + collection authority, as in production. No delete or merge from a function.
+  {
+    const given: any = impl.companies || {}
+    const co = (path: string, op: 'read' | 'write', fn: any) => async (...args: any[]) => {
+      if (!allowsSl(parsed, 'companies', op)) throw new CapabilityError(`sl:companies:${op}`)
+      needAuthority()
+      return typeof fn === 'function' ? fn(...args) : stub(`companies.${path}`, args)
+    }
+    sl.companies = { contacts: {} }
+    for (const m of ['list', 'get', 'byDomain', 'forContact']) sl.companies[m] = co(m, 'read', given[m])
+    for (const m of ['create', 'update']) sl.companies[m] = co(m, 'write', given[m])
+    const people: any = given.contacts || {}
+    sl.companies.contacts.list = co('contacts.list', 'read', people.list)
+    for (const m of ['add', 'update', 'remove']) sl.companies.contacts[m] = co(`contacts.${m}`, 'write', people[m])
+  }
+
   sl.operations = {
     // Each step must be a write this function may make; with no impl, the steps run one by one through
     // the methods above (so your stand-ins are called), without the all-or-nothing the platform gives.

@@ -1126,6 +1126,57 @@ interface CommsState {
 }
 ```
 
+### Company
+A company: a business, school, club or public body the business deals with.
+
+```ts
+interface Company {
+    id: string;
+    name: string;
+    /** Their email domains, in the order they were added. */
+    domains: string[];
+    assignedTo: string | null;
+    tags: string[];
+    externalIds: Record<string, string | number>;
+    /** A company folded into another by `companies.admin.merge` carries `mergedInto` here. */
+    customFields: Record<string, any>;
+    notes: string | null;
+    /** How many contacts are at the company today. */
+    people?: number;
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: string | null;
+}
+```
+
+### CompanyContact
+One person at one company.
+
+```ts
+interface CompanyContact {
+    companyId: string;
+    contactId: string;
+    /** What they do there, in your words ("Buyer", "Accounts"). */
+    role: string | null;
+    /** Their primary company: the one their contact shows as `companyId`. */
+    isPrimary: boolean;
+    /** May see the company's own orders and records on a trade site, not only their own. */
+    canSeeCompany: boolean;
+    source: CompanyLinkSource;
+    createdAt: string;
+    updatedAt: string;
+    /** When they left. */
+    endedAt: string | null;
+}
+```
+
+### CompanyLinkSource
+How a link between a person and a company came about: "staff" (someone added them), "domain" (their email is at one of the company's domains), "suggestion" (an accepted suggestion), or `app:<appId>` (an app's server func
+
+```ts
+type CompanyLinkSource = "staff" | "domain" | "suggestion" | (string & {});
+```
+
 ### Condition
 Union of all condition types
 
@@ -1251,7 +1302,10 @@ interface Contact {
     lastName: string | null;
     /** The name to show. */
     displayName: string | null;
+    /** Their primary company's name when they are linked to one (see `companyId`); otherwise the name they typed. */
     company: string | null;
+    /** Their primary company's id (`companies.admin.get`), or null when they are not linked to one. */
+    companyId?: string | null;
     /** Their main email address, lower-cased. */
     email: string | null;
     /** Their main phone number. */

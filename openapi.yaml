@@ -3369,7 +3369,7 @@ paths:
     post:
       tags:
         - admin
-      summary: "The standard query on contacts (admin only): filter, sort, page, count and total in one call."
+      summary: admin.query
       operationId: admin_query
       security:
         - bearerAuth: []
@@ -3558,6 +3558,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Deleted"
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Not found
+  /admin/collection/{collectionId}/contacts/{contactId}/companies:
+    get:
+      tags:
+        - admin
+      summary: The companies a person is at, their primary one first (admin only).
+      operationId: admin_listCompanies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
         400:
           description: Bad request
         401:
@@ -18954,6 +18987,8 @@ components:
           $ref: "#/components/schemas/MadeFromApi"
         operations:
           $ref: "#/components/schemas/OperationsApi"
+        companies:
+          $ref: "#/components/schemas/CompaniesApi"
         bookings:
           $ref: "#/components/schemas/ServerFunctionBookings"
         appRecords:
@@ -18999,6 +19034,7 @@ components:
         - boms
         - madeFrom
         - operations
+        - companies
         - bookings
         - appRecords
         - appOptions
@@ -27302,6 +27338,269 @@ components:
       anyOf:
         - $ref: "#/components/schemas/TransactionalSendResponse"
         - $ref: "#/components/schemas/TransactionalSendError"
+    CompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        assignedTo:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        externalIds:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        customFields:
+          type: object
+          additionalProperties: true
+        notes:
+          type: string
+      required:
+        - name
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        assignedTo:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        externalIds:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: true
+        customFields:
+          type: object
+          additionalProperties: true
+        notes:
+          type: string
+        people:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        deletedAt:
+          type: string
+      required:
+        - id
+        - name
+        - domains
+        - assignedTo
+        - tags
+        - externalIds
+        - customFields
+        - notes
+        - createdAt
+        - updatedAt
+        - deletedAt
+    CompanySaved:
+      type: object
+      properties:
+        linked:
+          type: number
+      required:
+        - linked
+    CompanyListOptions:
+      type: object
+      properties:
+        q:
+          type: string
+        tag:
+          type: string
+        assignedTo:
+          type: string
+        domain:
+          type: string
+    CompanyContact:
+      type: object
+      properties:
+        companyId:
+          type: string
+        contactId:
+          type: string
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+        source:
+          $ref: "#/components/schemas/CompanyLinkSource"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        endedAt:
+          type: string
+      required:
+        - companyId
+        - contactId
+        - role
+        - isPrimary
+        - canSeeCompany
+        - source
+        - createdAt
+        - updatedAt
+        - endedAt
+    CompanyPerson:
+      type: object
+      properties:
+        contact:
+          type: object
+          additionalProperties: true
+        contactId:
+          type: string
+        name:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      required:
+        - contactId
+        - name
+        - firstName
+        - lastName
+        - displayName
+        - email
+        - phone
+    ContactCompany:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/Company"
+    CompanyContactInput:
+      type: object
+      properties:
+        contactId:
+          type: string
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+      required:
+        - contactId
+    CompanyContactUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+        isPrimary:
+          type: boolean
+        canSeeCompany:
+          type: boolean
+        ended:
+          type: boolean
+    CompanySuggestion:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: object
+          additionalProperties: true
+        domain:
+          type: string
+        name:
+          type: string
+        people:
+          type: number
+        sample:
+          type: array
+          items:
+            type: string
+        company:
+          $ref: "#/components/schemas/Company"
+      required:
+        - key
+        - kind
+        - name
+        - people
+        - sample
+    CompanySuggestionChoice:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        companyId:
+          type: string
+      required:
+        - key
+    CompanySuggestionOutcome:
+      type: object
+      properties:
+        key:
+          type: string
+        companyId:
+          type: string
+        name:
+          type: string
+        created:
+          type: boolean
+        linked:
+          type: number
+        error:
+          type: object
+          additionalProperties: true
+      required:
+        - key
+    CompanyMergeResult:
+      type: object
+      properties:
+        companyId:
+          type: string
+        mergedFrom:
+          type: string
+        moved:
+          type: object
+          additionalProperties: true
+        company:
+          $ref: "#/components/schemas/Company"
+      required:
+        - companyId
+        - mergedFrom
+        - moved
+        - company
+    CompaniesApi:
+      type: object
+      properties:
+        contacts:
+          type: object
+          additionalProperties: true
+      required:
+        - contacts
+    CompanyLinkSource:
+      type: object
+      additionalProperties: true
     FieldOption:
       type: object
       properties:
@@ -27454,6 +27753,8 @@ components:
         displayName:
           type: string
         company:
+          type: string
+        companyId:
           type: string
         email:
           type: string

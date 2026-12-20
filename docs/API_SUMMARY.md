@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.19  |  Generated: 2026-12-20T09:48:06.201Z
+Version: 3.0.0-alpha.19  |  Generated: 2026-12-20T09:58:49.235Z
 
 This is a concise summary of all available API functions and types.
 
@@ -143,6 +143,7 @@ The Smartlinks SDK is organized into the following namespaces:
 - **attestations** - Functions for attestations operations
 - **badges** - Functions for badges operations
 - **bookings** - Functions for bookings operations
+- **companies** - Functions for companies operations
 - **conditions** - Functions for conditions operations
 - **config** - Functions for config operations
 - **containers** - Functions for containers operations
@@ -2671,6 +2672,7 @@ interface ServerFunctionSl {
   boms: BomsApi;
   madeFrom: MadeFromApi;
   operations: OperationsApi;
+  companies: CompaniesApi;
   bookings: ServerFunctionBookings;
   appRecords: {
   claim(fields: Record<string, any>): Promise<AppRecordClaimResult>;
@@ -7524,6 +7526,138 @@ export interface TransactionalSendError {
 
 export type TransactionalSendResult =`
 
+### companies
+
+**CompanyInput** (interface)
+```typescript
+interface CompanyInput {
+  name: string
+  domains?: string[]
+  assignedTo?: string | null
+  tags?: string[]
+  externalIds?: Record<string, string | number>
+  customFields?: Record<string, any>
+  notes?: string | null
+}
+```
+
+**Company** (interface)
+```typescript
+interface Company {
+  id: string
+  name: string
+  domains: string[]
+  assignedTo: string | null
+  tags: string[]
+  externalIds: Record<string, string | number>
+  customFields: Record<string, any>
+  notes: string | null
+  people?: number
+  createdAt: string
+  updatedAt: string
+  deletedAt: string | null
+}
+```
+
+**CompanyContact** (interface)
+```typescript
+interface CompanyContact {
+  companyId: string
+  contactId: string
+  role: string | null
+  isPrimary: boolean
+  canSeeCompany: boolean
+  source: CompanyLinkSource
+  createdAt: string
+  updatedAt: string
+  endedAt: string | null
+}
+```
+
+**CompanyContactInput** (interface)
+```typescript
+interface CompanyContactInput {
+  contactId: string
+  role?: string | null
+  isPrimary?: boolean
+  canSeeCompany?: boolean
+}
+```
+
+**CompanyContactUpdate** (interface)
+```typescript
+interface CompanyContactUpdate {
+  role?: string | null
+  isPrimary?: boolean
+  canSeeCompany?: boolean
+  ended?: boolean
+}
+```
+
+**CompanySuggestion** (interface)
+```typescript
+interface CompanySuggestion {
+  key: string
+  kind: "domain" | "name"
+  domain?: string
+  name: string
+  people: number
+  sample: string[]
+  company?: Pick<Company, "id" | "name">
+}
+```
+
+**CompanySuggestionChoice** (interface)
+```typescript
+interface CompanySuggestionChoice {
+  key: string
+  name?: string
+  companyId?: string
+}
+```
+
+**CompanySuggestionOutcome** (interface)
+```typescript
+interface CompanySuggestionOutcome {
+  key: string | null
+  companyId?: string
+  name?: string
+  created?: boolean
+  linked?: number
+  error?: { code: string; message: string; details?: Record<string, any> }
+}
+```
+
+**CompanyMergeResult** (interface)
+```typescript
+interface CompanyMergeResult {
+  companyId: string
+  mergedFrom: string
+  moved: { domains: number; people: number }
+  company: Company
+}
+```
+
+**CompaniesApi** (interface)
+```typescript
+interface CompaniesApi {
+  list(params?: Omit<CompanyListOptions, "orderBy">): Promise<{ items: Company[]; nextCursor: string | null }>
+  get(companyId: string): Promise<Company | null>
+  byDomain(domain: string): Promise<Company | null>
+  forContact(contactId: string, opts?: { includeEnded?: boolean }): Promise<{ items: ContactCompany[]; nextCursor: null }>
+  create(input: CompanyInput): Promise<CompanySaved>
+  update(companyId: string, patch: Partial<CompanyInput>): Promise<CompanySaved | null>
+  contacts: {
+  list(companyId: string, params?: { limit?: number; cursor?: string; includeEnded?: boolean }): Promise<{ items: CompanyPerson[]; nextCursor: string | null } | null>
+  add(companyId: string, input: CompanyContactInput): Promise<CompanyContact>
+  update(companyId: string, contactId: string, patch: CompanyContactUpdate): Promise<CompanyContact | null>
+  remove(companyId: string, contactId: string): Promise<boolean>
+  }
+}
+```
+
+**CompanyLinkSource** = `"staff" | "domain" | "suggestion" | (string & {})`
+
 ### config
 
 **FieldOption** (interface)
@@ -7598,6 +7732,7 @@ interface Contact {
   lastName: string | null
   displayName: string | null
   company: string | null
+  companyId?: string | null
   email: string | null
   phone: string | null
   emails?: string[]
@@ -15557,6 +15692,54 @@ Logging: Append a single communication event. POST /admin/collection/:collection
 **logBulkCommunicationEvents**(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }) → `void`
 Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
 
+### companies.admin
+
+**query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
+The standard query on companies: filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/companies/query Fields: id, name, domains, assignedTo, tags, people, createdAt, updatedAt, and your own under `customFields.<name>` and `externalIds.<system>`. Deleted companies are never returned. `companies.admin.queryFields` gives the full list. ```typescript await companies.admin.query({ collectionId, where: { tags: { hasAny: ['trade'] }, people: { gte: 5 } }, orderBy: [{ name: 'asc' }], count: true }) await companies.admin.query({ collectionId, groupBy: ['assignedTo'], aggregates: { companies: { count: true } } }) ```
+
+**queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
+What a companies query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/companies/query
+
+**list**(named: { collectionId: string } & CompanyListOptions) → `Promise<ListResult<Company>>`
+The collection's companies, newest first, a page at a time. Narrow it with `q` (part of the name or a domain), `tag`, `assignedTo` or `domain` (the company that owns an email domain: none or one). For anything more, use `companies.admin.query`. GET /admin/collection/:collectionId/companies ```typescript let page = await companies.admin.list({ collectionId, q: 'acme', limit: 50 }) page.items // Company[] while (page.nextCursor) page = await companies.admin.list({ collectionId, q: 'acme', limit: 50, cursor: page.nextCursor }) // Whose address is this? const [owner] = (await companies.admin.list({ collectionId, domain: 'jo@acme.com' })).items ```
+
+**get**(companyId: string, named: { collectionId: string; includeDeleted?: boolean }) → `Promise<Company>`
+One company. Rejects with a 404 `NOT_FOUND` when there is none; pass `includeDeleted: true` to read one that was deleted or merged (its `customFields.mergedInto` says where it went). GET /admin/collection/:collectionId/companies/:companyId
+
+**create**(params: { collectionId: string } & CompanyInput) → `Promise<CompanySaved>`
+Make a company. Give it `domains` and the contacts with an address there, and no company yet, are linked to it straight away: `linked` says how many. POST /admin/collection/:collectionId/companies Refused with `NAME_REQUIRED`, `BAD_DOMAIN`, `FREE_MAIL_DOMAIN` (gmail.com can't belong to a company) or, with a 409, `DOMAIN_TAKEN` (`details.companyId` is the company that has it). ```typescript const acme = await companies.admin.create({ collectionId, name: 'Acme Ltd', domains: ['acme.com'], tags: ['trade'] }) acme.linked // 3: the contacts already known at acme.com ```
+
+**update**(companyId: string, params: { collectionId: string } & Partial<CompanyInput>) → `Promise<CompanySaved>`
+Change the fields given, and only those. `domains` replaces the whole list; a domain that is new links the contacts at it, and one taken away leaves the people who were already linked. `customFields` are merged with the ones it has: pass a field as `null` to take it off. PATCH /admin/collection/:collectionId/companies/:companyId
+
+**remove**(companyId: string, params: { collectionId: string }) → `Promise<Deleted>`
+Delete a company. It gives up its domains and its people's links end; they stay as contacts, and whichever other company each is at becomes their primary one. To join two records of the same company, use `companies.admin.merge`. DELETE /admin/collection/:collectionId/companies/:companyId
+
+**merge**(keepCompanyId: string, params: { collectionId: string; fromCompanyId: string }) → `Promise<CompanyMergeResult>`
+Fold company `fromCompanyId` INTO company `keepCompanyId`. POST /admin/collection/:collectionId/companies/:keepCompanyId/merge The kept company's values win and its empty fields are filled; domains, tags and external ids are joined; everyone at the other company moves across (someone at both keeps one link). The other company is deleted and marked with `customFields.mergedInto`. Refused with a 409 `EXTERNAL_ID_CONFLICT` when the two carry different ids for the same outside system (`details.key`): correct one first. Also `SAME_COMPANY`, `KEEP_DELETED`, `NOT_FOUND`.
+
+### companies.contacts.admin
+
+**list**(named: { collectionId: string; companyId: string; includeEnded?: boolean } & ListOptions) → `Promise<ListResult<CompanyPerson>>`
+The people at a company, newest link first, a page at a time. People who have left are left out unless you pass `includeEnded: true`. GET /admin/collection/:collectionId/companies/:companyId/contacts For a person's companies, see `contacts.admin.listCompanies`.
+
+**add**(contactId: string, params: { collectionId: string; companyId: string } & Omit<CompanyContactInput, 'contactId'>) → `Promise<CompanyContact>`
+Put a contact at a company. Their first company becomes their primary one; pass `isPrimary: true` to make this one primary instead. Adding someone who is already there changes that link. POST /admin/collection/:collectionId/companies/:companyId/contacts ```typescript await companies.contacts.admin.add(contactId, { collectionId, companyId, role: 'Buyer' }) ```
+
+**update**(contactId: string, params: { collectionId: string; companyId: string } & CompanyContactUpdate) → `Promise<CompanyContact>`
+Change a person's link to a company: their `role`, whether it is their primary company, or `ended: true` when they have left (the link is kept, and another of their companies becomes primary). PATCH /admin/collection/:collectionId/companies/:companyId/contacts/:contactId Refused with `PRIMARY_REQUIRED` for `isPrimary: false`: make another of their companies primary instead, and this one stops being it.
+
+**remove**(contactId: string, params: { collectionId: string; companyId: string }) → `Promise<Deleted>`
+Take a link away altogether, because it was a mistake. For someone who has left, keep the history: `companies.contacts.admin.update(contactId, { collectionId, companyId, ended: true })`. DELETE /admin/collection/:collectionId/companies/:companyId/contacts/:contactId
+
+### companies.suggestions.admin
+
+**list**(named: { collectionId: string; minPeople?: number } & ListOptions) → `Promise<ListResult<CompanySuggestion>>`
+Groups of contacts with no company that look like one, biggest first: by work email domain, then by the company name they typed. A group needs `minPeople` contacts (2 unless you say). GET /admin/collection/:collectionId/companies/suggestions
+
+**accept**(params: { collectionId: string; items: CompanySuggestionChoice[] }) → `Promise<`
+Make the companies someone ticked, up to 100 at a time. Each item is a suggestion's `key`, with a `name` to call the company something else or a `companyId` to put the group in one that exists. Each stands alone: one that can't be done comes back with `error`, and the rest go ahead. POST /admin/collection/:collectionId/companies/suggestions/accept ```typescript const { items } = await companies.suggestions.admin.list({ collectionId }) const done = await companies.suggestions.admin.accept({ collectionId, items: items.map((s) => ({ key: s.key })) }) done.items.filter((d) => d.error) // the ones that could not be made, each with why ```
+
 ### conditions
 
 **list**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<SavedCondition>>`
@@ -15619,7 +15802,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 ### contacts.admin
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
-The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. ```typescript await contacts.admin.query({ collectionId, where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['contactId', 'firstName', 'email'], count: true, }) await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } }) ```
+The standard query on contacts (admin only): filter, sort, page, count and total in one call. POST /admin/collection/:collectionId/contacts/query Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source, locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased contacts are never returned. `company` is the name they typed; the company they are linked to is `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']` brings the company itself. ```typescript await contacts.admin.query({ collectionId, where: { tags: { hasAny: ['vip', 'trade'] }, createdAt: { gte: '2026-01-01' } }, select: ['contactId', 'firstName', 'email'], count: true, }) await contacts.admin.query({ collectionId, groupBy: ['company'], aggregates: { people: { count: true } } }) ```
 
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
@@ -15667,6 +15850,9 @@ Admin: the contact that carries a sign-in, attaching the sign-in first to the co
 
 **getUser**(userId: string, params: { collectionId: string }) → `Promise<UserSearchResponse>`
 The user account behind a user id, as far as the business may see it (admin only).
+
+**listCompanies**(named: { collectionId: string; contactId: string; includeEnded?: boolean }) → `Promise<ListResult<ContactCompany>>`
+The companies a person is at, their primary one first (admin only). All of them come in one page: `nextCursor` is always null. People's past companies are left out unless you pass `includeEnded: true`. The primary one is also on the contact itself, as `companyId`. GET /admin/collection/:collectionId/contacts/:contactId/companies For the people at a company, see `companies.contacts.admin.list`.
 
 ### containers
 

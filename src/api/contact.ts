@@ -1,6 +1,7 @@
 import { checkArgs } from "../args"
 import { pickAdmin } from "../adminIf"
 import { request, post, del, patch } from "../http"
+import type { ContactCompany } from "../types/companies"
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPublic, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types"
 
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query"
@@ -91,7 +92,9 @@ export namespace contacts {
      *
      * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
      * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
-     * contacts are never returned.
+     * contacts are never returned. `company` is the name they typed; the company they are linked to is
+     * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
+     * brings the company itself.
      *
      * ```typescript
      * await contacts.admin.query({
@@ -335,6 +338,22 @@ export namespace contacts {
       const { collectionId } = params
       const path = `/admin/collection/${encodeURIComponent(collectionId)}/owner/${encodeURIComponent(userId)}`
       return request<UserSearchResponse>(path)
+    }
+
+    /**
+     * The companies a person is at, their primary one first (admin only). All of them come in one page:
+     * `nextCursor` is always null. People's past companies are left out unless you pass
+     * `includeEnded: true`. The primary one is also on the contact itself, as `companyId`.
+     * GET /admin/collection/:collectionId/contacts/:contactId/companies
+     *
+     * For the people at a company, see `companies.contacts.admin.list`.
+     */
+    export async function listCompanies(named: { collectionId: string; contactId: string; includeEnded?: boolean }
+    ): Promise<ListResult<ContactCompany>> {
+      checkArgs("contacts.admin.listCompanies({ collectionId, contactId, … })", arguments, false)
+      const { collectionId, contactId, includeEnded } = named
+      const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/companies${includeEnded ? "?includeEnded=true" : ""}`
+      return request<ListResult<ContactCompany>>(path)
     }
   }
 

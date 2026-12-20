@@ -7,6 +7,7 @@ import type { AppManifestConversations } from './conversationExtensions'
 import type { PaginatedResponse } from './appObjects'
 import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms'
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations'
+import type { CompaniesApi } from './companies'
 import type {
   Booking, BookingSlot, BookingAllocation, CreateBookingInput, BookingCheckoutInput, BookingCheckoutResult, UpdateBookingInput, MoveBookingInput,
   BookingListQueryParams, CreateSlotInput, UpdateSlotInput, SlotListQueryParams, CreateBlockInput,
@@ -638,6 +639,12 @@ export interface ServerFunctionSl {
   madeFrom: MadeFromApi;
   /** Several work order, stock, bill of materials and made-from writes, all or nothing. */
   operations: OperationsApi;
+  /**
+   * Companies: the customer that isn't one person, and the people at each (`sl:companies:read` /
+   * `:write`). The business's shared customer list, so it needs `authority: 'collection'`. A function
+   * can't delete or merge them. See docs/companies.md.
+   */
+  companies: CompaniesApi;
   /** THIS app's bookings, slots and blocks (`sl:bookings:read` / `sl:bookings:write`). */
   bookings: ServerFunctionBookings;
   /**

@@ -457,6 +457,13 @@
           ]
         },
         {
+          "file": "companies.md",
+          "summary": "Companies: customers that aren't one person, and the people at each.",
+          "namespaces": [
+            "companies"
+          ]
+        },
+        {
           "file": "members.md",
           "summary": "Members: signed-in people with a level.",
           "namespaces": [

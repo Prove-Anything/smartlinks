@@ -72,14 +72,26 @@ The calls that need an admin sign-in: the business's own view and actions (Studi
   Uses [Contact](shared-types.md#contact).
 - `contacts.admin.getUser`: The user account behind a user id, as far as the business may see it (admin only).
   `getUser(userId: string, params: { collectionId: string }): Promise<UserSearchResponse>`
+- `contacts.admin.listCompanies`: The companies a person is at, their primary one first (admin only). All of them come in one page: `nextCursor` is always null. People's past companies are left out unless you pass `includeEnded: true`. The primary one is also on the contact itself, as `companyId`. GET /admin/collection/:collectionId/contacts/:contactId/companies
+  `listCompanies(named: { collectionId: string; contactId: string; includeEnded?: boolean }): Promise<ListResult<ContactCompany>>`
+  Uses [ListResult](shared-types.md#listresult), [CompanyContact](shared-types.md#companycontact), [Company](shared-types.md#company).
 
 ## Types
+
+### ContactCompany
+One of a person's companies, with the company's name (`contacts.admin.listCompanies`).
+
+```ts
+interface ContactCompany extends CompanyContact {
+    company?: Pick<Company, "id" | "name">;
+}
+```
 
 ### ContactCreateRequest
 What you send to create a contact.
 
 ```ts
-type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
+type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
 ```
 
 ### ContactDuplicatePair

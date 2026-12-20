@@ -1,3 +1,4 @@
+import type { ContactCompany } from "../types/companies.js";
 import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
@@ -61,7 +62,9 @@ export declare namespace contacts {
          *
          * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
          * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
-         * contacts are never returned.
+         * contacts are never returned. `company` is the name they typed; the company they are linked to is
+         * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
+         * brings the company itself.
          *
          * ```typescript
          * await contacts.admin.query({
@@ -230,6 +233,19 @@ export declare namespace contacts {
         function getUser(userId: string, params: {
             collectionId: string;
         }): Promise<UserSearchResponse>;
+        /**
+         * The companies a person is at, their primary one first (admin only). All of them come in one page:
+         * `nextCursor` is always null. People's past companies are left out unless you pass
+         * `includeEnded: true`. The primary one is also on the contact itself, as `companyId`.
+         * GET /admin/collection/:collectionId/contacts/:contactId/companies
+         *
+         * For the people at a company, see `companies.contacts.admin.list`.
+         */
+        function listCompanies(named: {
+            collectionId: string;
+            contactId: string;
+            includeEnded?: boolean;
+        }): Promise<ListResult<ContactCompany>>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

@@ -957,6 +957,12 @@
   },
   {
    "rule": "unused",
+   "name": "CompaniesApi",
+   "status": "allowed",
+   "reason": "The shape of ctx.sl.companies in an app's server function (ServerFunctionSl): a contract for function authors, not a function answer."
+  },
+  {
+   "rule": "unused",
    "name": "ContactMergeErrorCode",
    "status": "to-fix",
    "reason": "Not decided yet."

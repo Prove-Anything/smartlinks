@@ -22,6 +22,7 @@ export { ai } from "./ai.js";
 export { comms } from "./comms.js";
 export { nfc } from "./nfc.js";
 export { contacts } from "./contact.js";
+export { companies } from "./companies.js";
 export { broadcasts } from "./broadcasts.js";
 export { jobs } from "./jobs.js";
 export { segments } from "./segments.js";

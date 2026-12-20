@@ -15,7 +15,10 @@ export interface Contact {
   lastName: string | null
   /** The name to show. With only one name string for a person, put it here. */
   displayName: string | null
+  /** Their primary company's name when they are linked to one (see `companyId`); otherwise the name they typed. */
   company: string | null
+  /** Their primary company's id (`companies.admin.get`), or null when they are not linked to one. Read only: link people with `companies.contacts.admin.add`. */
+  companyId?: string | null
 
   /** Their main email address, lower-cased. All of them are in `emails`. */
   email: string | null
@@ -55,7 +58,7 @@ export type ContactResponse = Contact
  */
 export type ContactCreateRequest = Partial<Omit<
   Contact,
-  "id" | "orgId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
+  "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt"
 >>
 /** What you send to change a contact: only the fields to change. */
 export type ContactUpdateRequest = Partial<ContactCreateRequest>

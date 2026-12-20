@@ -93,7 +93,9 @@ export var contacts;
          *
          * Fields: contactId, userId, firstName, lastName, displayName, company, email, phone, tags, source,
          * locale, createdAt, updatedAt. Email and phone are the contact's main one. Deleted and erased
-         * contacts are never returned.
+         * contacts are never returned. `company` is the name they typed; the company they are linked to is
+         * `companyId` and `companyName`, which come when you name them in `select`, and `expand: ['company']`
+         * brings the company itself.
          *
          * ```typescript
          * await contacts.admin.query({
@@ -328,6 +330,21 @@ export var contacts;
             return request(path);
         }
         admin.getUser = getUser;
+        /**
+         * The companies a person is at, their primary one first (admin only). All of them come in one page:
+         * `nextCursor` is always null. People's past companies are left out unless you pass
+         * `includeEnded: true`. The primary one is also on the contact itself, as `companyId`.
+         * GET /admin/collection/:collectionId/contacts/:contactId/companies
+         *
+         * For the people at a company, see `companies.contacts.admin.list`.
+         */
+        async function listCompanies(named) {
+            checkArgs("contacts.admin.listCompanies({ collectionId, contactId, … })", arguments, false);
+            const { collectionId, contactId, includeEnded } = named;
+            const path = `/admin/collection/${encodeURIComponent(collectionId)}/contacts/${encodeURIComponent(contactId)}/companies${includeEnded ? "?includeEnded=true" : ""}`;
+            return request(path);
+        }
+        admin.listCompanies = listCompanies;
     })(admin = contacts.admin || (contacts.admin = {}));
     function adminIf(isAdmin) {
         return pickAdmin('contacts', isAdmin, admin, contacts);

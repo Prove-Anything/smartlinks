@@ -32,6 +32,8 @@
   {"path":"/admin/collection/:collectionId/claimSet/:claimSetId/ranges/:rangeId/members/:code","kind":"parent","why":"Takes a tag out of a group: answers the group."},
   {"path":"/admin/collection/:collectionId/comm.suppressions/:contactId/email","kind":"other","why":"Lifts a block on emailing a contact (turns email back on): nothing is deleted."},
   {"path":"/admin/collection/:collectionId/condition/:conditionId","kind":"delete","id":"conditionId","was":"record"},
+  {"path":"/admin/collection/:collectionId/companies/:companyId","kind":"delete","id":"companyId"},
+  {"path":"/admin/collection/:collectionId/companies/:companyId/contacts/:contactId","kind":"delete","id":"contactId"},
   {"path":"/admin/collection/:collectionId/contacts/:contactId","kind":"delete","id":"contactId","was":"nothing"},
   {"path":"/admin/collection/:collectionId/containers/:containerId","kind":"delete","id":"containerId","was":"success"},
   {"path":"/admin/collection/:collectionId/containers/:containerId/items","kind":"other","why":"Takes items out of a container: the items themselves are not deleted, and no one id is named."},
