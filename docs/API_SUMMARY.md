@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.20  |  Generated: 2026-12-20T10:56:28.739Z
+Version: 3.0.0-alpha.21  |  Generated: 2026-12-21T12:03:03.820Z
 
 This is a concise summary of all available API functions and types.
 
@@ -3381,6 +3381,7 @@ interface AppObject {
   proofId?: string | null
   contactId?: string | null
   companyId?: string | null
+  userId?: string | null
   createdAt: string // ISO 8601
   updatedAt: string
   deletedAt: string | null // admin callers only
@@ -3465,6 +3466,7 @@ interface ReplyEntry {
   at: string // ISO 8601, auto-set
   authorId?: string
   authorType?: string
+  userId?: string | null
   [key: string]: unknown
 }
 ```
@@ -3745,6 +3747,30 @@ interface RelatedResponse {
 }
 ```
 
+**RateLimitWindow** (interface)
+```typescript
+interface RateLimitWindow {
+  max: number
+  windowSeconds: number
+}
+```
+
+**PublicCreateRateLimit** (interface)
+```typescript
+interface PublicCreateRateLimit {
+  perAddress?: RateLimitWindow | false
+  perEmail?: RateLimitWindow | false
+  perApp?: RateLimitWindow
+}
+```
+
+**BotCheckOptions** (interface)
+```typescript
+interface BotCheckOptions {
+  botCheckToken?: string
+}
+```
+
 **PublicCreatePolicy** (interface)
 ```typescript
 interface PublicCreatePolicy {
@@ -3766,6 +3792,8 @@ interface PublicCreateObjectRule {
 ```typescript
 interface PublicCreateBranch {
   allow: boolean
+  rateLimit?: PublicCreateRateLimit
+  botCheck?: boolean
   enforce?: {
   visibility?: 'public' | 'owner' | 'admin'
   status?:     string
@@ -5417,6 +5445,7 @@ interface Booking {
   visibility: BookingVisibility
   contactId?: string
   companyId?: string | null
+  userId?: string | null
   status: BookingStatus
   startsAt: string
   endsAt: string
@@ -7805,6 +7834,16 @@ interface ContactLinkLoginResponse {
 }
 ```
 
+**ContactsSettings** (interface)
+```typescript
+interface ContactsSettings {
+  publicVisibleFields?: string[]
+  publicEditableFields?: string[]
+  publicCreate?: { rateLimit?: PublicCreateRateLimit; botCheck?: boolean }
+  [key: string]: unknown
+}
+```
+
 **PublicContactUpsertResponse** (interface)
 ```typescript
 interface PublicContactUpsertResponse {
@@ -9872,6 +9911,7 @@ interface SubmitInteractionError {
 interface InteractionEffect {
   type: EffectType
   config?: EffectConfig
+  requires?: 'confirmed'
 }
 ```
 
@@ -14457,7 +14497,7 @@ Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when availabl
 
 Workflow-oriented app objects for issues, requests, claims, and tasks that move through statuses and often need assignment or history.
 
-**create**(params: { collectionId: string; appId: string } & CreateCaseInput) → `Promise<AppCase>`
+**create**(params: { collectionId: string; appId: string } & CreateCaseInput & BotCheckOptions) → `Promise<AppCase>`
 Create a new case POST /cases
 
 **list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AppCase>>`
@@ -14533,7 +14573,7 @@ Save a value list's values, in order (admins). Codes never change and are never 
 
 General-purpose structured app objects. Use these when a simple scoped data item grows into something queryable, lifecycle-aware, or access-controlled.
 
-**create**(params: { collectionId: string; appId: string } & CreateRecordInput) → `Promise<CreateRecordResponse>`
+**create**(params: { collectionId: string; appId: string } & CreateRecordInput & BotCheckOptions) → `Promise<CreateRecordResponse>`
 Create a new record POST /records When called on the public endpoint (not `app.records.admin.create`) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string. Store it immediately — it is never returned again.
 
 **list**(named: { collectionId: string; appId: string } & RecordListQueryParams) → `Promise<ListResult<AppRecord>>`
@@ -14611,7 +14651,7 @@ Preview which products in the collection match a given facetRule. Admin only. Us
 
 Conversation-oriented app objects for comments, discussions, Q&A, and reply-driven experiences.
 
-**create**(params: { collectionId: string; appId: string } & CreateThreadInput) → `Promise<AppThread>`
+**create**(params: { collectionId: string; appId: string } & CreateThreadInput & BotCheckOptions) → `Promise<AppThread>`
 Create a new thread POST /threads
 
 **list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AppThread>>`
@@ -14623,7 +14663,7 @@ Get a single thread by ID GET /threads/:threadId
 **update**(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput) → `Promise<AppThread>`
 Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
 
-**reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput) → `Promise<AppThread>`
+**reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput & BotCheckOptions) → `Promise<AppThread>`
 Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, updates lastReplyAt
 
 **removeReply**(replyId: string, params: { collectionId: string; appId: string; threadId: string }) → `Promise<AppThread>`
@@ -15293,7 +15333,7 @@ Get all tags/codes assigned to a specific batch. Shows which claim set codes hav
 
 ### bookings
 
-**create**(params: { collectionId: string; appId: string } & CreateBookingInput) → `Promise<Booking>`
+**create**(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions) → `Promise<Booking>`
 Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
 
 **mine**(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>) → `Promise<ListResult<Booking>>`
@@ -15308,7 +15348,7 @@ held / pending / waitlisted → confirmed (idempotent). A held booking whose hol
 **cancel**(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number }) → `void`
 Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner'). Paid bookings are refunded: the booker's cancel follows the app's `bookingPayments.ownerCancelRefund` (full by default); staff choose with `refund`: 'full' (default) | 'none' | an amount in minor units. POST /bookings/:bookingId/cancel
 
-**checkout**(params: { collectionId: string; appId: string } & BookingCheckoutInput) → `Promise<BookingCheckoutResult>`
+**checkout**(params: { collectionId: string; appId: string } & BookingCheckoutInput & BotCheckOptions) → `Promise<BookingCheckoutResult>`
 Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide: - pay now (the rules book as held / confirmed): the booking is held while the person pays on Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it. - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it sends the booker a pay link. - free (no prices): booked the normal way, `checkoutUrl: null`. Name prices by id (`lines` for ticket types on a slot, `priceId` for an appointment's service); the server sets every amount. POST /bookings/checkout
 
 **bySession**(sessionId: string, params: { collectionId: string; appId: string }) → `Promise<Booking &`

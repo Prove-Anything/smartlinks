@@ -1,4 +1,5 @@
 import type { ListResult, ListOptions, DateRange } from "./list.js";
+import type { BotCheckOptions, PublicCreateRateLimit } from "./appObjects.js";
 export type ContactCustomFields = Record<string, any>;
 export interface Contact {
     /** The contact's own id. Other records name it `contactId`. */
@@ -119,9 +120,36 @@ export interface ContactSearchParams extends ListOptions {
     customFieldKey?: string;
     customFieldValue?: string;
 }
-export type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "userId" | "firstName" | "lastName" | "displayName" | "company" | "tags" | "source" | "notes" | "avatarUrl" | "locale" | "timezone" | "externalIds">> & {
+/**
+ * The collection's `contacts` settings group: `collections.getSettings<ContactsSettings>(collectionId,
+ * { settingGroup: 'contacts' })`. The field lists replace what's stored: read them, add to them, and write
+ * back the whole list.
+ */
+export interface ContactsSettings {
+    /** Paths a member sees on their own contact (`contacts.getMine`), such as `customFields.level`. */
+    publicVisibleFields?: string[];
+    /** Paths a member or a public form may write (`contacts.updateMine`, `contacts.upsert`). */
+    publicEditableFields?: string[];
+    /**
+     * The contact step's guards (`contacts.upsert`). Limited by default to 100 per address in 10 minutes and
+     * 10 per email in an hour; set your own here. `botCheck: true` asks for a bot check
+     * (`botCheckToken` on `contacts.upsert`).
+     */
+    publicCreate?: {
+        rateLimit?: PublicCreateRateLimit;
+        botCheck?: boolean;
+    };
+    [key: string]: unknown;
+}
+/**
+ * The contact step (public): what a visitor typed. The contact it makes or finds is for filing only and
+ * gives no authority; a user id comes only from a sign-in, so there is none to send. It only fills fields
+ * the contact doesn't have yet. `customFields` keys count only where the contacts settings let the public
+ * edit them. Limited by address and email; a bot check when the contacts settings ask for one.
+ */
+export type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
     customFields?: ContactCustomFields;
-};
+} & BotCheckOptions;
 export interface PublicContactUpsertResponse {
     ok: boolean;
     contactId: string;

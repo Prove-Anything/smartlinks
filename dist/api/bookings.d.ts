@@ -1,6 +1,7 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { Booking, AdminBooking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
 import type { ListResult } from '../types/list.js';
+import type { BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 /** Bookings: what can be booked and when it is free, making and changing a booking, and the staff side. */
 export declare namespace bookings {
@@ -17,7 +18,7 @@ export declare namespace bookings {
     function create(params: {
         collectionId: string;
         appId: string;
-    } & CreateBookingInput): Promise<Booking>;
+    } & CreateBookingInput & BotCheckOptions): Promise<Booking>;
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
      * {@link list}, except `contactId` and `companyId`. GET /bookings/mine
@@ -84,7 +85,7 @@ export declare namespace bookings {
     function checkout(params: {
         collectionId: string;
         appId: string;
-    } & BookingCheckoutInput): Promise<BookingCheckoutResult>;
+    } & BookingCheckoutInput & BotCheckOptions): Promise<BookingCheckoutResult>;
     /**
      * The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address).
      * `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and

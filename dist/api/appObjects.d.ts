@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse } from '../types/appObjects.js';
+import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse, BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export declare namespace app {
@@ -74,7 +74,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateCaseInput): Promise<AppCase>;
+        } & CreateCaseInput & BotCheckOptions): Promise<AppCase>;
         /**
          * List cases with optional query parameters
          * GET /cases
@@ -246,7 +246,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateThreadInput): Promise<AppThread>;
+        } & CreateThreadInput & BotCheckOptions): Promise<AppThread>;
         /**
          * List threads with optional query parameters
          * GET /threads
@@ -303,7 +303,7 @@ export declare namespace app {
         function reply(threadId: string, params: {
             collectionId: string;
             appId: string;
-        } & ReplyInput): Promise<AppThread>;
+        } & ReplyInput & BotCheckOptions): Promise<AppThread>;
         /**
          * Delete a single reply from a thread by its reply id (moderation).
          * DELETE /threads/:threadId/reply/:replyId
@@ -424,7 +424,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateRecordInput): Promise<CreateRecordResponse>;
+        } & CreateRecordInput & BotCheckOptions): Promise<CreateRecordResponse>;
         /**
          * List records with optional query parameters
          * GET /records

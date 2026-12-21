@@ -20246,6 +20246,8 @@ components:
           type: string
         companyId:
           type: string
+        userId:
+          type: string
         createdAt:
           type: string
         updatedAt:
@@ -20445,6 +20447,8 @@ components:
         authorId:
           type: string
         authorType:
+          type: string
+        userId:
           type: string
       required:
         - at
@@ -21179,6 +21183,32 @@ components:
       required:
         - threads
         - records
+    RateLimitWindow:
+      type: object
+      properties:
+        max:
+          type: number
+        windowSeconds:
+          type: number
+      required:
+        - max
+        - windowSeconds
+    PublicCreateRateLimit:
+      type: object
+      properties:
+        perAddress:
+          type: object
+          additionalProperties: true
+        perEmail:
+          type: object
+          additionalProperties: true
+        perApp:
+          $ref: "#/components/schemas/RateLimitWindow"
+    BotCheckOptions:
+      type: object
+      properties:
+        botCheckToken:
+          type: string
     PublicCreatePolicy:
       type: object
       properties:
@@ -21199,6 +21229,10 @@ components:
       type: object
       properties:
         allow:
+          type: boolean
+        rateLimit:
+          $ref: "#/components/schemas/PublicCreateRateLimit"
+        botCheck:
           type: boolean
         enforce:
           type: object
@@ -24227,6 +24261,8 @@ components:
         contactId:
           type: string
         companyId:
+          type: string
+        userId:
           type: string
         status:
           $ref: "#/components/schemas/BookingStatus"
@@ -27960,6 +27996,20 @@ components:
           type: string
       required:
         - collectionId
+    ContactsSettings:
+      type: object
+      properties:
+        publicVisibleFields:
+          type: array
+          items:
+            type: string
+        publicEditableFields:
+          type: array
+          items:
+            type: string
+        publicCreate:
+          type: object
+          additionalProperties: true
     PublicContactUpsertResponse:
       type: object
       properties:
@@ -31862,6 +31912,10 @@ components:
           $ref: "#/components/schemas/EffectType"
         config:
           $ref: "#/components/schemas/EffectConfig"
+        requires:
+          type: string
+          enum:
+            - confirmed
       required:
         - type
     LoyaltyEffectConfig:

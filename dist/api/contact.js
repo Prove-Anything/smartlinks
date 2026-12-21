@@ -23,9 +23,9 @@ export var contacts;
     /** Create or find the visitor's own contact from what they typed (public). */
     async function upsert(params) {
         checkArgs("contacts.upsert({ collectionId, … })", arguments, false);
-        const { collectionId } = params, data = __rest(params, ["collectionId"]);
+        const { collectionId, botCheckToken } = params, data = __rest(params, ["collectionId", "botCheckToken"]);
         const path = `/public/collection/${encodeURIComponent(collectionId)}/contact`;
-        return post(path, data);
+        return post(path, data, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined);
     }
     contacts.upsert = upsert;
     // Public: Get "my" contact (requires auth bearer token)

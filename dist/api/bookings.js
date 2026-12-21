@@ -59,12 +59,12 @@ export var bookings;
      */
     async function create(params) {
         checkArgs("bookings.create({ collectionId, appId, … })", arguments, false);
-        const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-        return _create(false, collectionId, appId, input);
+        const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+        return _create(false, collectionId, appId, input, botCheckToken);
     }
     bookings.create = create;
-    async function _create(admin, collectionId, appId, input) {
-        return post(basePath(collectionId, appId, admin), input);
+    async function _create(admin, collectionId, appId, input, botCheckToken) {
+        return post(basePath(collectionId, appId, admin), input, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined);
     }
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
@@ -151,8 +151,8 @@ export var bookings;
      */
     async function checkout(params) {
         checkArgs("bookings.checkout({ collectionId, appId, … })", arguments, false);
-        const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-        return post(`${basePath(collectionId, appId, false)}/checkout`, input);
+        const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+        return post(`${basePath(collectionId, appId, false)}/checkout`, input, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined);
     }
     bookings.checkout = checkout;
     /**

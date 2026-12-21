@@ -15,6 +15,10 @@ import { request, post, patch, del, put } from '../http.js';
 import { listQuery } from '../list.js';
 import { pickAdmin } from "../adminIf.js";
 // ==================== APP NAMESPACE ====================
+/** The bot-check answer goes in a header, never in what is stored. */
+function botCheckHeaders(token) {
+    return token ? { 'X-Bot-Check': token } : undefined;
+}
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export var app;
 (function (app) {
@@ -96,13 +100,13 @@ export var app;
          */
         async function create(params) {
             checkArgs("app.cases.create({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return _create(false, collectionId, appId, input);
+            const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+            return _create(false, collectionId, appId, input, botCheckToken);
         }
         cases.create = create;
-        async function _create(admin, collectionId, appId, input) {
+        async function _create(admin, collectionId, appId, input, botCheckToken) {
             const path = basePath(collectionId, appId, admin);
-            return post(path, input);
+            return post(path, input, botCheckHeaders(botCheckToken));
         }
         /**
          * List cases with optional query parameters
@@ -325,13 +329,13 @@ export var app;
          */
         async function create(params) {
             checkArgs("app.threads.create({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return _create(false, collectionId, appId, input);
+            const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+            return _create(false, collectionId, appId, input, botCheckToken);
         }
         threads.create = create;
-        async function _create(admin, collectionId, appId, input) {
+        async function _create(admin, collectionId, appId, input, botCheckToken) {
             const path = basePath(collectionId, appId, admin);
-            return post(path, input);
+            return post(path, input, botCheckHeaders(botCheckToken));
         }
         /**
          * List threads with optional query parameters
@@ -406,13 +410,13 @@ export var app;
          */
         async function reply(threadId, params) {
             checkArgs("app.threads.reply(threadId, { collectionId, appId, … })", arguments, true);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return _reply(false, collectionId, appId, threadId, input);
+            const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+            return _reply(false, collectionId, appId, threadId, input, botCheckToken);
         }
         threads.reply = reply;
-        async function _reply(admin, collectionId, appId, threadId, input) {
+        async function _reply(admin, collectionId, appId, threadId, input, botCheckToken) {
             const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply`;
-            return post(path, input);
+            return post(path, input, botCheckHeaders(botCheckToken));
         }
         /**
          * Delete a single reply from a thread by its reply id (moderation).
@@ -561,13 +565,13 @@ export var app;
          */
         async function create(params) {
             checkArgs("app.records.create({ collectionId, appId, … })", arguments, false);
-            const { collectionId, appId } = params, input = __rest(params, ["collectionId", "appId"]);
-            return _create(false, collectionId, appId, input);
+            const { collectionId, appId, botCheckToken } = params, input = __rest(params, ["collectionId", "appId", "botCheckToken"]);
+            return _create(false, collectionId, appId, input, botCheckToken);
         }
         records_1.create = create;
-        async function _create(admin, collectionId, appId, input) {
+        async function _create(admin, collectionId, appId, input, botCheckToken) {
             const path = basePath(collectionId, appId, admin);
-            return post(path, input);
+            return post(path, input, botCheckHeaders(botCheckToken));
         }
         /**
          * List records with optional query parameters
