@@ -34,7 +34,8 @@ The business's reads of value lists: every value, retired ones included.
 An app's cases: things to be worked through to a close, such as a repair or a support request.
 
 - `app.cases.create`: Create a new case POST /cases
-  `create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AppCase>`
+  `create(params: { collectionId: string; appId: string } & CreateCaseInput & BotCheckOptions): Promise<AppCase>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.cases.list`: List cases with optional query parameters GET /cases
   `list(named: { collectionId: string; appId: string } & CaseListQueryParams): Promise<ListResult<AppCase>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
@@ -83,7 +84,8 @@ The same calls through the admin route: the business's own view and actions (Stu
 An app's threads: conversations made of replies, such as comments or Q&A.
 
 - `app.threads.create`: Create a new thread POST /threads
-  `create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AppThread>`
+  `create(params: { collectionId: string; appId: string } & CreateThreadInput & BotCheckOptions): Promise<AppThread>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.threads.list`: List threads with optional query parameters GET /threads
   `list(named: { collectionId: string; appId: string } & ThreadListQueryParams): Promise<ListResult<AppThread>>`
   Uses [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
@@ -92,7 +94,8 @@ An app's threads: conversations made of replies, such as comments or Q&A.
 - `app.threads.update`: Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
   `update(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput): Promise<AppThread>`
 - `app.threads.reply`: Add a reply to a thread POST /threads/:threadId/reply Atomically appends to replies array, increments replyCount, updates lastReplyAt
-  `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AppThread>`
+  `reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput & BotCheckOptions): Promise<AppThread>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.threads.removeReply`: Delete a single reply from a thread by its reply id (moderation). DELETE /threads/:threadId/reply/:replyId Authorised for the reply's author, the proof owner, or a collection admin.
   `removeReply(replyId: string, params: { collectionId: string; appId: string; threadId: string }): Promise<AppThread>`
 - `app.threads.adminIf`: The admin functions or the public ones, by the `isAdmin` the host passed in: `app.threads.adminIf(isAdmin).get(…)`. Always admin is `app.threads.admin.get(…)`; always public is `app.threads.get(…)`. Only functions both have can be called through it. It makes no request.
@@ -132,7 +135,8 @@ The same calls through the admin route: the business's own view and actions (Stu
 An app's records: its own data, one document each, optionally tied to a product, proof or other thing.
 
 - `app.records.create`: Create a new record POST /records
-  `create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse>`
+  `create(params: { collectionId: string; appId: string } & CreateRecordInput & BotCheckOptions): Promise<CreateRecordResponse>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `app.records.list`: List records with optional query parameters GET /records
   `list(named: { collectionId: string; appId: string } & RecordListQueryParams): Promise<ListResult<AppRecord>>`
   Uses [DateRange](shared-types.md#daterange), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
@@ -360,6 +364,8 @@ interface AppObject {
     contactId?: string | null;
     /** The company it is for, when there is one: a company's id. */
     companyId?: string | null;
+    /** Who made it, signed in: the user id of the person whose sign-in made it. */
+    userId?: string | null;
     createdAt: string; // ISO 8601
     updatedAt: string;
     deletedAt: string | null; // admin callers only
@@ -453,6 +459,7 @@ interface AppRecord extends AppObject {
     /** Flat anchor ID, promoted from scope.batchId in SDK 1.12. */
     batchId: string | null;
     authorId: string | null;
+    /** `'user'` when it was made signed in, `'guest'` when not; the business may write its own. */
     authorType: string;
     parentType: string | null;
     parentId: string | null;
@@ -478,7 +485,8 @@ interface AppThread extends AppObject {
     status: string; // 'open' | 'closed' | custom
     /** The author's contact id: the business only. */
     authorId?: string | null;
-    authorType: string; // default 'user'
+    /** `'user'` when it was made signed in, `'guest'` when not; the business may write its own. */
+    authorType: string;
     parentType: string | null;
     parentId: string | null;
     replyCount: number;
@@ -931,7 +939,10 @@ interface ReplyEntry {
     at: string; // ISO 8601, auto-set
     /** The author's contact id: the business only. */
     authorId?: string;
+    /** `'user'` when it was written signed in, `'guest'` when not; the business may write its own. */
     authorType?: string;
+    /** The signed-in user who wrote it, or `null` (see {@link AppObject.userId}). */
+    userId?: string | null;
     [key: string]: unknown;
 }
 ```

@@ -22685,6 +22685,60 @@
       "what": "field",
       "since": "3.0.0-alpha.18",
       "note": "A location's own id is `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.userId",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "A user id comes only from a sign-in, never from what a page sends (public identity). The API never read it here."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.tags",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.source",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.notes",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.avatarUrl",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "The contact step takes only what a visitor typed. The API never read it here: a signed-in member can set it with `contacts.updateMine` where the contacts settings allow."
+    },
+    {
+      "kind": "removed",
+      "name": "PublicContactUpsertRequest.externalIds",
+      "to": null,
+      "mechanical": false,
+      "what": "field",
+      "since": "3.0.0-alpha.21",
+      "note": "The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`."
     }
   ]
 }

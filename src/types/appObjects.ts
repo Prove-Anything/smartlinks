@@ -130,6 +130,12 @@ export interface AppObject {
    * written, and stays so when the person changes jobs. Its owner and the business only.
    */
   companyId?: string | null
+  /**
+   * Who made it, signed in: the user id of the person whose sign-in made it. Set only by the server, from
+   * the sign-in, never from the request. `null` when it was filed without a sign-in (a contact id the app
+   * named, or a guest): unconfirmed. Trust is "is `userId` set?". Its owner and the business only.
+   */
+  userId?: string | null
   createdAt: string // ISO 8601
   updatedAt: string
   deletedAt: string | null // admin callers only
@@ -261,7 +267,10 @@ export interface ReplyEntry {
   at: string // ISO 8601, auto-set
   /** The author's contact id: the business only. */
   authorId?: string
+  /** `'user'` when it was written signed in, `'guest'` when not; the business may write its own. */
   authorType?: string
+  /** The signed-in user who wrote it, or `null` (see {@link AppObject.userId}). Never in a public answer. */
+  userId?: string | null
   [key: string]: unknown
 }
 
@@ -274,7 +283,8 @@ export interface AppThread extends AppObject {
   status: string // 'open' | 'closed' | custom
   /** The author's contact id: the business only. */
   authorId?: string | null
-  authorType: string // default 'user'
+  /** `'user'` when it was made signed in, `'guest'` when not; the business may write its own. */
+  authorType: string
   parentType: string | null
   parentId: string | null
   replyCount: number
@@ -599,6 +609,7 @@ export interface AppRecord extends AppObject {
   /** Flat anchor ID, promoted from scope.batchId in SDK 1.12. */
   batchId: string | null
   authorId: string | null
+  /** `'user'` when it was made signed in, `'guest'` when not; the business may write its own. */
   authorType: string
   parentType: string | null
   parentId: string | null
@@ -859,6 +870,34 @@ export interface RelatedResponse {
 
 // --- Public Create Policy ---
 
+/** One limit: at most `max` calls in `windowSeconds`. */
+export interface RateLimitWindow {
+  max: number
+  windowSeconds: number
+}
+
+/**
+ * Limits on public calls made without a sign-in. `false` turns a limit off.
+ * `perEmail` applies to the contact step only (`contacts.upsert`).
+ */
+export interface PublicCreateRateLimit {
+  /** Per caller's address. An address can be a whole venue's Wi-Fi, so be generous. */
+  perAddress?: RateLimitWindow | false
+  /** Per typed email or phone: the contact step only. */
+  perEmail?: RateLimitWindow | false
+  /** Every no-sign-in call of this kind for the app, together. */
+  perApp?: RateLimitWindow
+}
+
+/**
+ * The bot-check answer for a public create made without a sign-in, when the app's `publicCreate` branch
+ * (or, for the contact step, the contacts settings) has `botCheck` on. It is sent as a header, never stored.
+ */
+export interface BotCheckOptions {
+  /** The Cloudflare Turnstile widget's answer. */
+  botCheckToken?: string
+}
+
 /**
  * Top-level public-create policy stored under the `publicCreate` key of an
  * app config document.  Controls which caller types may create objects on
@@ -907,6 +946,20 @@ export interface PublicCreateObjectRule {
 export interface PublicCreateBranch {
   /** Whether creation is permitted for this caller class */
   allow: boolean
+
+  /**
+   * Limits on creating without a sign-in (`anonymous` branch). Off unless set. Over a limit the call fails
+   * with 429 `RATE_LIMITED` and a `Retry-After`. Signed-in callers are never limited here.
+   */
+  rateLimit?: PublicCreateRateLimit
+
+  /**
+   * Ask for a bot check (Cloudflare Turnstile) before creating without a sign-in. The page shows the
+   * widget and passes its answer as `botCheckToken` on the create call. Without it: 403
+   * `BOT_CHECK_REQUIRED`; a wrong one: 403 `BOT_CHECK_FAILED`; checking unavailable: 503
+   * `BOT_CHECK_UNAVAILABLE` (never waved through).
+   */
+  botCheck?: boolean
 
   /**
    * Field values merged **over** the caller's request body before writing.

@@ -41,12 +41,18 @@ import type {
   PreviewRuleResult,
   AggregateRequest,
   AggregateResponse,
-  RelatedResponse
+  RelatedResponse,
+  BotCheckOptions,
 } from '../types/appObjects'
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
 
 // ==================== APP NAMESPACE ====================
+
+/** The bot-check answer goes in a header, never in what is stored. */
+function botCheckHeaders(token?: string): Record<string, string> | undefined {
+  return token ? { 'X-Bot-Check': token } : undefined
+}
 
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export namespace app {
@@ -139,15 +145,15 @@ export namespace cases {
    * Create a new case
    * POST /cases
    */
-  export async function create(params: { collectionId: string; appId: string } & CreateCaseInput): Promise<AppCase> {
+  export async function create(params: { collectionId: string; appId: string } & CreateCaseInput & BotCheckOptions): Promise<AppCase> {
     checkArgs("app.cases.create({ collectionId, appId, … })", arguments, false)
-    const { collectionId, appId, ...input } = params
-    return _create(false, collectionId, appId, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return _create(false, collectionId, appId, input, botCheckToken)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateCaseInput): Promise<AdminAppCase> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateCaseInput, botCheckToken?: string): Promise<AdminAppCase> {
     const path = basePath(collectionId, appId, admin)
-    return post<AdminAppCase>(path, input)
+    return post<AdminAppCase>(path, input, botCheckHeaders(botCheckToken))
   }
 
   /**
@@ -386,15 +392,15 @@ export namespace threads {
    * Create a new thread
    * POST /threads
    */
-  export async function create(params: { collectionId: string; appId: string } & CreateThreadInput): Promise<AppThread> {
+  export async function create(params: { collectionId: string; appId: string } & CreateThreadInput & BotCheckOptions): Promise<AppThread> {
     checkArgs("app.threads.create({ collectionId, appId, … })", arguments, false)
-    const { collectionId, appId, ...input } = params
-    return _create(false, collectionId, appId, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return _create(false, collectionId, appId, input, botCheckToken)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput): Promise<AdminAppThread> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateThreadInput, botCheckToken?: string): Promise<AdminAppThread> {
     const path = basePath(collectionId, appId, admin)
-    return post<AdminAppThread>(path, input)
+    return post<AdminAppThread>(path, input, botCheckHeaders(botCheckToken))
   }
 
   /**
@@ -471,15 +477,15 @@ export namespace threads {
    * POST /threads/:threadId/reply
    * Atomically appends to replies array, increments replyCount, updates lastReplyAt
    */
-  export async function reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput): Promise<AppThread> {
+  export async function reply(threadId: string, params: { collectionId: string; appId: string } & ReplyInput & BotCheckOptions): Promise<AppThread> {
     checkArgs("app.threads.reply(threadId, { collectionId, appId, … })", arguments, true)
-    const { collectionId, appId, ...input } = params
-    return _reply(false, collectionId, appId, threadId, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return _reply(false, collectionId, appId, threadId, input, botCheckToken)
   }
 
-  async function _reply(admin: boolean, collectionId: string, appId: string, threadId: string, input: ReplyInput): Promise<AdminAppThread> {
+  async function _reply(admin: boolean, collectionId: string, appId: string, threadId: string, input: ReplyInput, botCheckToken?: string): Promise<AdminAppThread> {
     const path = `${basePath(collectionId, appId, admin)}/${encodeURIComponent(threadId)}/reply`
-    return post<AdminAppThread>(path, input)
+    return post<AdminAppThread>(path, input, botCheckHeaders(botCheckToken))
   }
 
   /**
@@ -639,15 +645,15 @@ export namespace records {
    *
    * @see {@link updateWithToken} — use the edit token for a follow-up amendment
    */
-  export async function create(params: { collectionId: string; appId: string } & CreateRecordInput): Promise<CreateRecordResponse> {
+  export async function create(params: { collectionId: string; appId: string } & CreateRecordInput & BotCheckOptions): Promise<CreateRecordResponse> {
     checkArgs("app.records.create({ collectionId, appId, … })", arguments, false)
-    const { collectionId, appId, ...input } = params
-    return _create(false, collectionId, appId, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return _create(false, collectionId, appId, input, botCheckToken)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateRecordInput): Promise<AdminAppRecord> {
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateRecordInput, botCheckToken?: string): Promise<AdminAppRecord> {
     const path = basePath(collectionId, appId, admin)
-    return post<AdminAppRecord>(path, input)
+    return post<AdminAppRecord>(path, input, botCheckHeaders(botCheckToken))
   }
 
   /**

@@ -211,6 +211,8 @@ interface InteractionDisplay {
 interface InteractionEffect {
     type: EffectType;
     config?: EffectConfig;
+    /** `'confirmed'`: run only for an event a signed-in person made (it has a `userId`). */
+    requires?: 'confirmed';
 }
 ```
 

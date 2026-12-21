@@ -1062,8 +1062,74 @@ interface PublicCreateBranch {
     editToken:      boolean
     windowMinutes?: number  // omit for no expiry
   }
+
+  /** Limits without a sign-in. Off unless set. See "Limits and the bot check" below. */
+  rateLimit?: {
+    perAddress?: { max: number; windowSeconds: number } | false
+    perApp?:     { max: number; windowSeconds: number }
+  }
+
+  /** Ask for a bot check (Cloudflare Turnstile) without a sign-in. */
+  botCheck?: boolean
 }
 ```
+
+#### Signed in or not: `userId`
+
+Every record, thread, reply, case and booking keeps two things about the person:
+
+- **`contactId`** is filing: who it is about. Without a sign-in an app may name one (a contact it made
+  from a typed email with `contacts.upsert`). It gives no authority.
+- **`userId`** is proof: the person whose sign-in made it. The server sets it from the sign-in, never from
+  what a page sends. `null` means it was filed without a sign-in: unconfirmed, whoever typed the email.
+
+So "did this person really do it?" is `userId != null`. Use it before anything that rewards or answers to
+a person: prizes, votes, "my" lists you need to trust. `authorType` says the same for the author: `'user'`
+when made signed in, `'guest'` when not.
+
+`userId` is in owner and business answers (`.admin` reads), never in a public answer, nor on the replies
+in one.
+
+#### Limits and the bot check
+
+Without a sign-in, a branch can ask for limits and a bot check. Neither is on unless the branch sets it;
+signed-in callers are never limited here.
+
+```json
+{
+  "publicCreate": {
+    "records": {
+      "anonymous": {
+        "allow": true,
+        "rateLimit": { "perAddress": { "max": 20, "windowSeconds": 600 } },
+        "botCheck": true
+      }
+    }
+  }
+}
+```
+
+With `botCheck`, show the Cloudflare Turnstile widget on the page and pass its answer as
+`botCheckToken`. The SDK sends it as a header, so it is never stored:
+
+```ts
+await app.records.create({ collectionId, appId, data: { entry }, botCheckToken })
+```
+
+`botCheckToken` works on `app.records.create`, `app.threads.create`, `app.threads.reply`,
+`app.cases.create`, `bookings.create`, `bookings.checkout` and `contacts.upsert`.
+
+| Status | Code | Meaning |
+|---|---|---|
+| 429 | `RATE_LIMITED` | Over a limit. Wait for `Retry-After`, then try again. |
+| 403 | `BOT_CHECK_REQUIRED` | The branch asks for a bot check and no answer was sent. |
+| 403 | `BOT_CHECK_FAILED` | The answer didn't pass: show the widget again. |
+| 503 | `BOT_CHECK_UNAVAILABLE` | Checking isn't possible right now. It is never waved through: try again shortly. |
+| 403 | `SUBMISSION_REFUSED` | The business blocked that contact (tagged `submissions_blocked`). |
+
+The contact step (`contacts.upsert`) is limited by default: 100 per address in 10 minutes and 10 per email
+in an hour. Change that, or turn on its bot check, in the collection's `contacts` settings group
+(`ContactsSettings.publicCreate`).
 
 #### Visibility enforcement guard-rails
 

@@ -360,6 +360,19 @@ await SL.interactions.admin.ensureType({
 });
 ```
 
+#### Only for a signed-in person: `requires: 'confirmed'`
+
+A public submit can carry a contact id without a sign-in (a typed email). That event is kept, but it is
+unconfirmed: anyone could have typed that email. An effect that sends to the person or rewards them
+should run only when they really made it:
+
+```typescript
+{ type: 'transactional', requires: 'confirmed', config: { templateId: 'tmpl_prize', channel: 'email' } }
+```
+
+With `requires: 'confirmed'` the effect runs only for an event that has a `userId` (made signed in).
+Without it, effects run for every event, as before.
+
 ### Token Interpolation
 
 All effect `config` values support `{{token}}` interpolation resolved from the event context at runtime. Nested paths using dot notation are supported (e.g. `{{metadata.amount}}`).

@@ -301,6 +301,12 @@ export type EffectType =
 export interface InteractionEffect {
   type: EffectType
   config?: EffectConfig
+  /**
+   * `'confirmed'`: run only for an event a signed-in person made (it has a `userId`). Use it for anything
+   * that sends to the person or rewards them, so a typed email can't trigger it for someone else.
+   * Default: runs for every event.
+   */
+  requires?: 'confirmed'
 }
 
 export type EffectConfig =

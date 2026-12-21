@@ -969,6 +969,12 @@
   },
   {
    "rule": "unused",
+   "name": "ContactsSettings",
+   "status": "allowed",
+   "reason": "The collection's contacts settings group: read and written with collections.getSettings<ContactsSettings>(…, { settingGroup: 'contacts' }); no SDK function takes it by name."
+  },
+  {
+   "rule": "unused",
    "name": "ContactUpsertDetails",
    "status": "allowed",
    "reason": "Apps write their app.manifest.json with these: a contract for app authors, not a function answer."
@@ -1449,6 +1455,12 @@
   },
   {
    "rule": "unused",
+   "name": "PublicCreateRateLimit",
+   "status": "allowed",
+   "reason": "Part of an app config document (publicCreate branch) and the contacts settings group: written as config, no SDK function takes it."
+  },
+  {
+   "rule": "unused",
    "name": "PushSubscriptionJSON",
    "status": "to-fix",
    "reason": "Not decided yet."
@@ -1470,6 +1482,12 @@
    "name": "QrScanRequestOptions",
    "status": "allowed",
    "reason": "The mobile admin host contract: hosts and containers implement it; no SDK function takes it."
+  },
+  {
+   "rule": "unused",
+   "name": "RateLimitWindow",
+   "status": "allowed",
+   "reason": "One limit inside PublicCreateRateLimit: config only, no SDK function takes it."
   },
   {
    "rule": "unused",

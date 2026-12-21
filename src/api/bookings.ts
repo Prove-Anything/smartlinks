@@ -38,6 +38,7 @@ import type {
   BookingRefundResult,
 } from '../types/bookings'
 import type { ListResult } from '../types/list'
+import type { BotCheckOptions } from '../types/appObjects'
 import { listQuery } from '../list'
 import type { Deleted } from "../types/common"
 import { pickAdmin } from "../adminIf"
@@ -78,14 +79,14 @@ export namespace bookings {
    *
    * POST /bookings
    */
-  export async function create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking> {
+  export async function create(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions): Promise<Booking> {
     checkArgs("bookings.create({ collectionId, appId, … })", arguments, false)
-    const { collectionId, appId, ...input } = params
-    return _create(false, collectionId, appId, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return _create(false, collectionId, appId, input, botCheckToken)
   }
 
-  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput): Promise<AdminBooking> {
-    return post<AdminBooking>(basePath(collectionId, appId, admin), input)
+  async function _create(admin: boolean, collectionId: string, appId: string, input: CreateBookingInput, botCheckToken?: string): Promise<AdminBooking> {
+    return post<AdminBooking>(basePath(collectionId, appId, admin), input, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
   }
 
   /**
@@ -173,10 +174,10 @@ export namespace bookings {
    * server sets every amount.
    * POST /bookings/checkout
    */
-  export async function checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput): Promise<BookingCheckoutResult> {
+  export async function checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput & BotCheckOptions): Promise<BookingCheckoutResult> {
     checkArgs("bookings.checkout({ collectionId, appId, … })", arguments, false)
-    const { collectionId, appId, ...input } = params
-    return post<BookingCheckoutResult>(`${basePath(collectionId, appId, false)}/checkout`, input)
+    const { collectionId, appId, botCheckToken, ...input } = params
+    return post<BookingCheckoutResult>(`${basePath(collectionId, appId, false)}/checkout`, input, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
   }
 
   /**

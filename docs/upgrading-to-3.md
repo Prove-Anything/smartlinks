@@ -719,6 +719,12 @@ Arguments and answers are unchanged, and `smartlinks-upgrade` renames every call
 | `ContactPublic.contactId` | Use `ContactPublic.id`. The signed-in person's own contact (`contacts.getMine`, `contacts.updateMine`) names its id `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
 | `CallerContact.contactId` | Use `CallerContact.id`. A server function's `ctx.sl.contacts.forCaller()` answers the contact's id as `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
 | `Location.locationId` | Use `Location.id`. A location's own id is `id`. The API sends it as `id` beside the old name, so code that reads it without types keeps working; typed code finds every read at its next type-check. |
+| `PublicContactUpsertRequest.userId` | A user id comes only from a sign-in, never from what a page sends (public identity). The API never read it here. |
+| `PublicContactUpsertRequest.tags` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `PublicContactUpsertRequest.source` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `PublicContactUpsertRequest.notes` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
+| `PublicContactUpsertRequest.avatarUrl` | The contact step takes only what a visitor typed. The API never read it here: a signed-in member can set it with `contacts.updateMine` where the contacts settings allow. |
+| `PublicContactUpsertRequest.externalIds` | The contact step takes only what a visitor typed. The API never read it here: set it as the business with `contacts.admin.update`. |
 
 **Changed again during the SDK 3 alphas** (only an app already on an alpha has these names; `smartlinks-upgrade` makes each change once, going by the version it recorded in `.smartlinks-upgrade.json`):
 

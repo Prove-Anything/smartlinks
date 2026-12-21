@@ -11,7 +11,7 @@ The people a business knows: its customers and leads.
 
 - `contacts.upsert`: Create or find the visitor's own contact from what they typed (public).
   `upsert(params: { collectionId: string } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>`
-  Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields).
+  Uses [Contact](shared-types.md#contact), [ContactCustomFields](shared-types.md#contactcustomfields), [BotCheckOptions](shared-types.md#botcheckoptions).
 - `contacts.getMine`: The signed-in person's own contact (public).
   `getMine(params: { collectionId: string }): Promise<PublicGetMyContactResponse>`
 - `contacts.updateMine`: Change the signed-in person's own contact: only the fields given (public).
@@ -303,11 +303,12 @@ type ContactUpdateRequest = Partial<ContactCreateRequest>;
 ```
 
 ### PublicContactUpsertRequest
+The contact step (public): what a visitor typed.
 
 ```ts
-type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "userId" | "firstName" | "lastName" | "displayName" | "company" | "tags" | "source" | "notes" | "avatarUrl" | "locale" | "timezone" | "externalIds">> & {
+type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
     customFields?: ContactCustomFields;
-};
+} & BotCheckOptions;
 ```
 
 ### PublicContactUpsertResponse

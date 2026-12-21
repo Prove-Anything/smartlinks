@@ -43,6 +43,11 @@ export interface Booking {
    * the same when the booking moves to another person. Admin / owner callers only.
    */
   companyId?: string | null
+  /**
+   * Who booked it, signed in: their user id, set only from the sign-in. `null` for a guest's booking or one
+   * the business made for someone: unconfirmed. Admin / owner callers only.
+   */
+  userId?: string | null
   status: BookingStatus
   /** The customer-visible time (buffers excluded). */
   startsAt: string

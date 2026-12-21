@@ -10,7 +10,8 @@ Bookings: what can be booked and when it is free, making and changing a booking,
 ### bookings
 
 - `bookings.create`: Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice.
-  `create(params: { collectionId: string; appId: string } & CreateBookingInput): Promise<Booking>`
+  `create(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions): Promise<Booking>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `bookings.mine`: The signed-in caller's own bookings (public), a page at a time. Takes the same options as {@link list }, except `contactId` and `companyId`. GET /bookings/mine
   `mine(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>): Promise<ListResult<Booking>>`
   Uses [ListOptions](shared-types.md#listoptions), [OrderBy](shared-types.md#orderby), [ListResult](shared-types.md#listresult).
@@ -21,7 +22,8 @@ Bookings: what can be booked and when it is free, making and changing a booking,
 - `bookings.cancel`: Cancel and give the places back (idempotent). Public: per `ownerActions.bookings.cancel` and its cutoff. `reason` is admin-only (public cancels record 'owner').
   `cancel(bookingId: string, params: { collectionId: string; appId: string } & (BookingAccessOptions & { reason?: string; refund?: 'full' | 'none' | number })): Promise<Booking>`
 - `bookings.checkout`: Book and pay. The same rules as `create` (public), then the app's `bookingPayments` decide: - pay now (the rules book as held / confirmed): the booking is held while the person pays on Stripe's page → go to `checkoutUrl`; Stripe's webhook confirms it. - a request (the rules book as pending): priced, nothing paid, `checkoutUrl: null`; staff approving it sends the booker a pay link. - free (no prices):
-  `checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput): Promise<BookingCheckoutResult>`
+  `checkout(params: { collectionId: string; appId: string } & BookingCheckoutInput & BotCheckOptions): Promise<BookingCheckoutResult>`
+  Uses [BotCheckOptions](shared-types.md#botcheckoptions).
 - `bookings.bySession`: The thank-you page: the booking a Checkout Session paid for (`session_id` in the success address). `confirming: true` while Stripe's webhook is still on its way: show "confirming your payment…" and read again in a moment. GET /bookings/by-session/:sessionId
   `bySession(sessionId: string, params: { collectionId: string; appId: string }): Promise<Booking & { confirming: boolean }>`
 - `bookings.pay`: An approved request's pay link, for an app with its own pay page (the link in the email goes straight to Stripe). `token` is the `t` of `payment.link`. → `{ checkoutUrl }`, or `{ done: 'paid' | 'closed', url }`. POST /bookings/:bookingId/pay
@@ -170,6 +172,8 @@ interface Booking {
     contactId?: string;
     /** The company it was booked for, when it was booked on a company's behalf: a company's id. */
     companyId?: string | null;
+    /** Who booked it, signed in: their user id, set only from the sign-in. */
+    userId?: string | null;
     status: BookingStatus;
     /** The customer-visible time (buffers excluded). */
     startsAt: string;

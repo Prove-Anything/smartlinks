@@ -20,9 +20,9 @@ export namespace contacts {
   export async function upsert(params: { collectionId: string } & PublicContactUpsertRequest
   ): Promise<PublicContactUpsertResponse> {
     checkArgs("contacts.upsert({ collectionId, … })", arguments, false)
-    const { collectionId, ...data } = params
+    const { collectionId, botCheckToken, ...data } = params
     const path = `/public/collection/${encodeURIComponent(collectionId)}/contact`
-    return post<PublicContactUpsertResponse>(path, data)
+    return post<PublicContactUpsertResponse>(path, data, botCheckToken ? { 'X-Bot-Check': botCheckToken } : undefined)
   }
 
   // Public: Get "my" contact (requires auth bearer token)

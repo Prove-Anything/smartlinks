@@ -840,6 +840,16 @@ interface BatchResponse {
 }
 ```
 
+### BotCheckOptions
+The bot-check answer for a public create made without a sign-in, when the app's `publicCreate` branch (or, for the contact step, the contacts settings) has `botCheck` on.
+
+```ts
+interface BotCheckOptions {
+    /** The Cloudflare Turnstile widget's answer. */
+    botCheckToken?: string;
+}
+```
+
 ### BroadcastChannel
 Broadcast channels.
 
