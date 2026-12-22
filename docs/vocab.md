@@ -93,6 +93,25 @@ from your `functions.definitions`:
 Both functions are pure and deterministic: no network calls and no AI. An app can mix the two, with
 annotations for most types and a function for one; a function wins where both apply.
 
+## Who made it: companies and their roles
+
+A record type can say which [company](companies.md) plays which part for a product. Mark it with
+`"vocab": { "subject": "gs1:Product", "party": true }` and store records with a `companyId` and the role:
+
+```jsonc
+{ "recordType": "productDataParty", "companyId": "…", "productId": "…", "data": { "role": "gs1:manufacturer" } }
+```
+
+- **Roles:** `gs1:brandOwner`, `gs1:manufacturer`, `gs1:manufacturingPlant`, `gs1:customerSupportCentre`.
+  Any other role is yours to keep and show; GS1 has no product term for it.
+- **Levels:** scoped like any record. The most specific level that names anyone for a role wins it.
+- **What is stated** is built by the platform: the company's name, its GLN (`externalIds.gln`), its
+  `externalIds` `lei`, `duns`, `eori`, `vat`, `eoid` and `ukcrn`, and the GS1 organisation terms in its
+  `customFields.gs1` (`gs1:address`, `gs1:contactPoint` …). Nothing else about the company is shown.
+  Only public records count.
+- **`data.details`** holds the same GS1 terms for a plant or support centre that isn't a company of its own.
+- **Imports** find the company by GLN, then by name, or make it; what you already keep on it is not changed.
+
 ## What is checked at publish
 
 The release endpoint checks the declarations against the GS1 Web Vocabulary release you name, beside
