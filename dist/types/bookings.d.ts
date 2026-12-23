@@ -1,4 +1,4 @@
-import type { ListResult, ListOptions, OrderBy } from './list.js';
+import type { ListOptions, OrderBy } from './list.js';
 export type BookingStatus = 'held' | 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show' | 'waitlisted';
 export type BookingVisibility = 'public' | 'owner' | 'admin';
 /** A claim on a resource's time: seats on a slot (`capacity`) or exclusive time (`exclusive`). */
@@ -372,12 +372,6 @@ export interface MessageBookersResult {
 export interface BookingAccessOptions {
     editToken?: string;
 }
-/** What `bookings.admin.list` / `bookings.mine` return: a page of bookings, `nextCursor`, and `count` (how many in all). */
-export type BookingList = ListResult<Booking>;
-/** What `bookings.slots.list` returns. */
-export type SlotList = ListResult<BookingSlot>;
-/** What `bookings.blocks.admin.list` returns. */
-export type BlockList = ListResult<BookingAllocation>;
 /** Error codes a booking call can fail with (HTTP 409 unless noted). */
 export type BookingErrorCode = 'SLOT_FULL' | 'SLOT_CLOSED' | 'RESOURCE_TAKEN' | 'PER_CONTACT_LIMIT' | 'QUANTITY_LIMIT' | 'HOLD_EXPIRED' | 'INVALID_STATE' | 'SLOT_OVERBOOKED' | 'SLOT_HAS_BOOKINGS' | 'TOO_SOON' | 'TOO_FAR_AHEAD' | 'IN_THE_PAST' | 'DURATION_NOT_ALLOWED' | 'OUTSIDE_SCHEDULE' | 'NO_SCHEDULE' | 'SCHEDULE_INVALID' | 'CUTOFF_PASSED' | 'FORBIDDEN' | 'NOT_FOUND' | 'BAD_REQUEST' | 'PAYMENT_REQUIRED' | 'PAYMENTS_NOT_READY' | 'PRICE_MISMATCH' | 'NOT_PAID' | 'PRICE_NOT_FOUND' | 'PAYMENT_REFUSED' | 'PAYMENTS_NOT_CONFIGURED';
 export interface ScheduleHours {

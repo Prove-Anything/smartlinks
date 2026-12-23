@@ -4,10 +4,6 @@ import type { ListResult, ListOptions, OrderBy, DateRange } from './list.js';
  */
 export type Visibility = 'public' | 'owner' | 'admin';
 /**
- * Caller role types
- */
-export type CallerRole = 'admin' | 'owner' | 'public';
-/**
  * The older list shape (`data` + `pagination`). `app.cases.list`, `app.threads.list` and
  * `app.records.list` no longer return it: from SDK 3 they return {@link ListResult}
  * (`{ items, nextCursor, count }`). Kept for server functions (`ctx.sl` bookings), which still answer this way.

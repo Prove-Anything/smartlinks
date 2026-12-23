@@ -253,12 +253,14 @@ var aiInternal;
      * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
      * over an optional date window (YYYY-MM-DD). Usage only — requests, tokens, images; no cost figures.
      */
-    async function usage(collectionId, params) {
-        const groupBy = Array.isArray(params === null || params === void 0 ? void 0 : params.groupBy) ? params.groupBy.join(',') : params === null || params === void 0 ? void 0 : params.groupBy;
+    async function usage(params) {
+        checkArgs("ai.admin.usage({ collectionId, … })", arguments, false);
+        const { collectionId, from, to } = params;
+        const groupBy = Array.isArray(params.groupBy) ? params.groupBy.join(',') : params.groupBy;
         const path = `/admin/collection/${encodeURIComponent(collectionId)}/ai/usage${encodeQueryParams({
             groupBy,
-            from: params === null || params === void 0 ? void 0 : params.from,
-            to: params === null || params === void 0 ? void 0 : params.to,
+            from,
+            to,
         })}`;
         return request(path);
     }
@@ -742,6 +744,7 @@ export const ai = {
     /** The calls that need an admin sign-in. */
     admin: {
         catalog: aiInternal.catalog,
+        usage: aiInternal.usage,
         generateImage: aiInternal.generateImage,
         searchPhotos: aiInternal.searchPhotos,
         uploadFile: aiInternal.uploadFile,

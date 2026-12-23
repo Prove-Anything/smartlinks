@@ -1,14 +1,3 @@
-/**
- * Represents an App Configuration object.
- */
-export interface AppConfigurationResult {
-    /** Unique identifier for the app configuration */
-    id: string;
-    /** Name of the app configuration */
-    name: string;
-    /** Key-value pairs representing configuration settings */
-    settings?: Record<string, any>;
-}
 /** Options for resolving a configured widget instance from app config. */
 export interface WidgetInstanceGetOptions {
     appId: string;

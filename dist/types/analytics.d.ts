@@ -18,8 +18,6 @@ export type AnalyticsSource = 'events' | 'tag';
 export type AnalyticsEventType = string;
 export type AnalyticsGranularity = 'hour' | 'day' | 'week' | 'month';
 export type AnalyticsMetric = 'count' | 'uniqueSessions' | 'uniqueVisitors';
-export type AnalyticsSortOrder = 'asc' | 'desc';
-export type AnalyticsDeviceType = 'mobile' | 'tablet' | 'desktop' | 'unknown';
 export type AnalyticsStorageMode = 'local' | 'session' | false;
 export type AnalyticsSessionId = number;
 export interface AnalyticsStandardEventFields {

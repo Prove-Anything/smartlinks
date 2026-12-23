@@ -1,8 +1,8 @@
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
-import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, AgentRunInput, AgentRunResult, AgentToolsOptions, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunInput, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionInput, VoiceSessionResult, EphemeralTokenInput, EphemeralTokenResult, TranscriptionResult, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateContentInput, AiGenerateContentCandidate, AiGenerateContentResult, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef } from "../types/ai.js";
+import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, AgentRunInput, AgentRunResult, AgentToolsOptions, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunInput, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, AiUsageOptions, AgentStreamEvent, AiToolResultMap, AiToolFailure, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef } from "../types/ai.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionInput, VoiceSessionResult, EphemeralTokenInput, EphemeralTokenResult, TranscriptionResult, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateContentInput, AiGenerateContentCandidate, AiGenerateContentResult, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef, };
+export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef, };
 declare namespace aiInternal {
     namespace chat {
         namespace responses {
@@ -16,7 +16,7 @@ declare namespace aiInternal {
                 collectionId: string;
             } & ResponsesRequest & {
                 stream: true;
-            }): Promise<AsyncIterable<ResponsesStreamEvent>>;
+            }): Promise<AsyncIterable<AgentStreamEvent>>;
             function create(params: {
                 collectionId: string;
             } & ResponsesRequest & {
@@ -24,7 +24,7 @@ declare namespace aiInternal {
             }): Promise<ResponsesResult>;
             function create(params: {
                 collectionId: string;
-            } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>;
+            } & ResponsesRequest): Promise<ResponsesResult | AsyncIterable<AgentStreamEvent>>;
         }
         namespace completions {
             /**
@@ -86,7 +86,7 @@ declare namespace aiInternal {
         function run<K extends AiToolName>(name: K, params: {
             collectionId: string;
             args: AiToolArgsMap[K];
-        }): Promise<ToolRunResult>;
+        }): Promise<ToolRunResult<AiToolResultMap[K] | AiToolFailure>>;
         function run<T = any>(name: string, params: {
             collectionId: string;
             args?: Record<string, any>;
@@ -175,11 +175,9 @@ declare namespace aiInternal {
      * AI usage for a collection (daily totals), grouped by any of model/appId/feature/mode/surface/provider/day
      * over an optional date window (YYYY-MM-DD). Usage only — requests, tokens, images; no cost figures.
      */
-    function usage(collectionId: string, params?: {
-        groupBy?: string | string[];
-        from?: string;
-        to?: string;
-    }): Promise<AiUsageReport>;
+    function usage(params: {
+        collectionId: string;
+    } & AiUsageOptions): Promise<AiUsageReport>;
     namespace rateLimit {
         /**
          * Reset rate limit for a user
@@ -512,6 +510,7 @@ export declare const ai: {
     /** The calls that need an admin sign-in. */
     admin: {
         catalog: typeof aiInternal.catalog;
+        usage: typeof aiInternal.usage;
         generateImage: typeof aiInternal.generateImage;
         searchPhotos: typeof aiInternal.searchPhotos;
         uploadFile: typeof aiInternal.uploadFile;

@@ -18,20 +18,6 @@ export interface AdditionalGtin {
     owner?: boolean | null;
 }
 /**
- * Full facet value definition — returned by the Facets API.
- * Not embedded in product responses; use ProductFacetMap for product-level assignments.
- */
-export interface ProductFacetValue {
-    id?: string;
-    key: string;
-    slug?: string;
-    name: string;
-    shortName?: string;
-    description?: string;
-    color?: string;
-    icon?: string;
-}
-/**
  * Slim facet assignments on a product: maps each facet key to an array of assigned
  * value slugs/keys. Full value metadata lives in the Facets API.
  *
@@ -158,9 +144,6 @@ export interface ProductSearchMeta {
     queryMode?: 'canonical' | 'compatibility';
     unsupportedFilters?: string[];
     supportedSortFields?: string[];
-}
-export interface ProductClaimLookupInput extends ProductKey {
-    claimId: string;
 }
 export interface ProductClaimInput extends ProductKey {
     claimId: string;

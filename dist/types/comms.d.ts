@@ -1,15 +1,6 @@
 import type { IdField } from './common.js';
 import type { BroadcastChannel } from './broadcasts.js';
 import type { ListResult, ListOptions } from './list.js';
-/**
- * Target subject for notifications (product, collection, etc.)
- */
-export interface NotificationSubjectTarget {
-    /** Type of target entity */
-    type: 'product' | 'collection' | 'user' | 'batch' | 'proof';
-    /** ID of the target entity */
-    id: string;
-}
 export interface CommunicationEvent {
     orgId: string;
     broadcastId?: string;
@@ -100,13 +91,6 @@ export interface AppendResult {
 export interface AppendBulkResult {
     success: true;
     count: number;
-}
-export interface PushSubscriptionJSON {
-    endpoint: string;
-    keys?: {
-        p256dh?: string;
-        auth?: string;
-    };
 }
 export interface PushVapidResult {
     publicKey: string;

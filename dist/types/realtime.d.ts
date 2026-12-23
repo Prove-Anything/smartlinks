@@ -1,18 +1,3 @@
-/**
- * Channel patterns for real-time communications:
- *
- * With appId: collection:{collectionId}:app:{appId}:*
- * Examples:
- *   - collection:abc:app:xyz:chat:room-1
- *   - collection:abc:app:xyz:notifications:alerts
- *   - collection:abc:app:xyz:users:online
- *
- * Without appId: collection:{collectionId}:*
- * Examples:
- *   - collection:abc:events:updates
- *   - collection:abc:users:active
- */
-export type RealtimeChannelPattern = string;
 /** Where a realtime listener lives: the collection, and (for app channels) the app. */
 export interface RealtimeScope {
     collectionId: string;

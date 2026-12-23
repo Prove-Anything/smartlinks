@@ -1367,6 +1367,24 @@ paths:
           required: true
           schema:
             type: string
+        - name: groupBy
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         200:
           description: Success
@@ -15785,6 +15803,18 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ResponseInputItem"
+    AiUsageOptions:
+      type: object
+      properties:
+        groupBy:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        from:
+          type: string
+        to:
+          type: string
     AiUsageReport:
       type: object
       properties:
@@ -15828,75 +15858,6 @@ components:
         - totalTokens
         - requests
         - images
-    VoiceSessionInput:
-      type: object
-      properties:
-        productId:
-          type: string
-        userId:
-          type: string
-        collectionId:
-          type: string
-        settings:
-          type: object
-          additionalProperties: true
-        voice:
-          type: string
-        language:
-          type: string
-        model:
-          type: string
-      required:
-        - productId
-        - userId
-        - collectionId
-    VoiceSessionResult:
-      type: object
-      properties:
-        token:
-          type: string
-        systemInstruction:
-          type: string
-        expiresAt:
-          type: string
-        productName:
-          type: string
-      required:
-        - token
-        - systemInstruction
-        - expiresAt
-        - productName
-    EphemeralTokenInput:
-      type: object
-      properties:
-        settings:
-          type: object
-          additionalProperties: true
-        ttl:
-          type: number
-        voice:
-          type: string
-        language:
-          type: string
-        model:
-          type: string
-    EphemeralTokenResult:
-      type: object
-      properties:
-        token:
-          type: string
-        expiresAt:
-          type: string
-      required:
-        - token
-        - expiresAt
-    TranscriptionResult:
-      type: object
-      properties:
-        text:
-          type: string
-      required:
-        - text
     TtsInput:
       type: object
       properties:
@@ -16040,22 +16001,6 @@ components:
         - podcastId
         - status
         - progress
-    AiGenerateContentInput:
-      type: object
-      properties:
-        contents:
-          type: object
-          additionalProperties: true
-        responseMimeType:
-          type: string
-        systemInstruction:
-          type: string
-        provider:
-          type: string
-        model:
-          type: string
-      required:
-        - contents
     AiGenerateImageInput:
       type: object
       properties:
@@ -16147,36 +16092,6 @@ components:
       required:
         - provider
         - images
-    AiGenerateContentCandidate:
-      type: object
-      properties:
-        content:
-          type: object
-          additionalProperties: true
-        finishReason:
-          type: string
-    AiGenerateContentResult:
-      type: object
-      properties:
-        provider:
-          type: string
-        model:
-          type: string
-        candidates:
-          type: array
-          items:
-            $ref: "#/components/schemas/AiGenerateContentCandidate"
-        usageMetadata:
-          type: object
-          additionalProperties: true
-        promptTokenCount:
-          type: number
-        candidatesTokenCount:
-          type: number
-        totalTokenCount:
-          type: number
-        responseTime:
-          type: number
     AiUploadedFile:
       type: object
       properties:
@@ -17365,6 +17280,99 @@ components:
         - before
         - stats
         - note
+    AiToolFailure:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+      required:
+        - error
+    AiToolResultMap:
+      type: object
+      properties:
+        web.fetchPage:
+          $ref: "#/components/schemas/WebFetchPageResult"
+        web.extractSchema: {}
+        web.screenshot: {}
+        web.search:
+          $ref: "#/components/schemas/WebSearchResult"
+        brand.assets: {}
+        document.read:
+          $ref: "#/components/schemas/DocumentReadResult"
+        data.extract:
+          $ref: "#/components/schemas/DataExtractResult"
+        image.describe:
+          $ref: "#/components/schemas/ImageDescribeResult"
+        image.generate:
+          $ref: "#/components/schemas/HostedAssetResult"
+        image.fromReference:
+          $ref: "#/components/schemas/HostedAssetResult"
+        image.searchStock: {}
+        image.transform:
+          $ref: "#/components/schemas/HostedAssetResult"
+        image.ocr:
+          anyOf:
+            - $ref: "#/components/schemas/ImageOcrResult"
+            - $ref: "#/components/schemas/PdfRenderTooLarge"
+        pdf.create:
+          $ref: "#/components/schemas/PdfCreateResult"
+        pdf.fill:
+          $ref: "#/components/schemas/HostedAssetResult"
+        pdf.merge:
+          $ref: "#/components/schemas/HostedAssetResult"
+        pdf.inspect:
+          $ref: "#/components/schemas/PdfInspectResult"
+        pdf.render:
+          anyOf:
+            - $ref: "#/components/schemas/PdfRenderResult"
+            - $ref: "#/components/schemas/PdfRenderTooLarge"
+        pdf.extract:
+          $ref: "#/components/schemas/PdfExtractResult"
+        pdf.decodeBarcodes:
+          $ref: "#/components/schemas/PdfDecodeBarcodesResult"
+        pdf.inspectGraphics:
+          $ref: "#/components/schemas/PdfInspectGraphicsResult"
+        pdf.edit:
+          $ref: "#/components/schemas/PdfEditResult"
+        pdf.preflight:
+          $ref: "#/components/schemas/PdfPreflightResult"
+        pdf.printReady:
+          $ref: "#/components/schemas/PdfPrintReadyResult"
+        http.request:
+          $ref: "#/components/schemas/HttpRequestResult"
+        translate:
+          $ref: "#/components/schemas/TranslateResult"
+        knowledge.admin.search: {}
+      required:
+        - web.fetchPage
+        - web.extractSchema
+        - web.screenshot
+        - web.search
+        - brand.assets
+        - document.read
+        - data.extract
+        - image.describe
+        - image.generate
+        - image.fromReference
+        - image.searchStock
+        - image.transform
+        - image.ocr
+        - pdf.create
+        - pdf.fill
+        - pdf.merge
+        - pdf.inspect
+        - pdf.render
+        - pdf.extract
+        - pdf.decodeBarcodes
+        - pdf.inspectGraphics
+        - pdf.edit
+        - pdf.preflight
+        - pdf.printReady
+        - http.request
+        - translate
+        - knowledge.admin.search
     ResponsesAgentTrace:
       type: object
       properties:
@@ -18116,18 +18124,6 @@ components:
         - count
         - uniqueSessions
         - uniqueVisitors
-    AnalyticsSortOrder:
-      type: string
-      enum:
-        - asc
-        - desc
-    AnalyticsDeviceType:
-      type: string
-      enum:
-        - mobile
-        - tablet
-        - desktop
-        - unknown
     AnalyticsStorageMode:
       type: string
       enum:
@@ -18175,19 +18171,6 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/AnalyticsQrCodeRow"
-    AppConfigurationResult:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        settings:
-          type: object
-          additionalProperties: true
-      required:
-        - id
-        - name
     WidgetInstanceGetOptions:
       type: object
       properties:
@@ -19764,6 +19747,8 @@ components:
           type: array
           items:
             type: string
+        enriches:
+          type: boolean
         connection:
           type: object
           additionalProperties: true
@@ -21235,12 +21220,6 @@ components:
         - public
         - owner
         - admin
-    CallerRole:
-      type: string
-      enum:
-        - admin
-        - owner
-        - public
     BulkDeleteInput:
       type: object
       additionalProperties: true
@@ -25044,12 +25023,6 @@ components:
       additionalProperties: true
     SlotUpdateInput:
       $ref: "#/components/schemas/SlotInput"
-    BookingList:
-      $ref: "#/components/schemas/ListResult"
-    SlotList:
-      $ref: "#/components/schemas/ListResult"
-    BlockList:
-      $ref: "#/components/schemas/ListResult"
     BookingErrorCode:
       type: string
       enum:
@@ -26653,22 +26626,6 @@ components:
     Public:
       type: object
       additionalProperties: true
-    NotificationSubjectTarget:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-            - product
-            - collection
-            - user
-            - batch
-            - proof
-        id:
-          type: string
-      required:
-        - type
-        - id
     CommunicationEvent:
       type: object
       properties:
@@ -26828,20 +26785,6 @@ components:
           additionalProperties: true
       required:
         - success
-    PushSubscriptionJSON:
-      type: object
-      properties:
-        endpoint:
-          type: string
-        keys:
-          type: object
-          additionalProperties: true
-        p256dh:
-          type: string
-        auth:
-          type: string
-      required:
-        - endpoint
     PushVapidResult:
       type: object
       properties:
@@ -35579,28 +35522,6 @@ components:
           type: boolean
       required:
         - gtin
-    ProductFacetValue:
-      type: object
-      properties:
-        id:
-          type: string
-        key:
-          type: string
-        slug:
-          type: string
-        name:
-          type: string
-        shortName:
-          type: string
-        description:
-          type: string
-        color:
-          type: string
-        icon:
-          type: string
-      required:
-        - key
-        - name
     ProductSearchOptions:
       type: object
       properties:
@@ -35809,13 +35730,6 @@ components:
           type: array
           items:
             type: string
-    ProductClaimLookupInput:
-      type: object
-      properties:
-        claimId:
-          type: string
-      required:
-        - claimId
     ProductClaimInput:
       type: object
       properties:
@@ -36500,8 +36414,6 @@ components:
           additionalProperties: true
       required:
         - name
-    RealtimeChannelPattern:
-      type: string
     ResearchFetchInput:
       type: object
       properties:

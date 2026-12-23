@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.22  |  Generated: 2026-12-23T08:41:54.718Z
+Version: 3.0.0-alpha.23  |  Generated: 2026-12-23T11:20:47.330Z
 
 This is a concise summary of all available API functions and types.
 
@@ -822,6 +822,15 @@ interface AiSessionCreate {
 }
 ```
 
+**AiUsageOptions** (interface)
+```typescript
+interface AiUsageOptions {
+  groupBy?: string | string[]
+  from?: string
+  to?: string
+}
+```
+
 **AiUsageReport** (interface)
 ```typescript
 interface AiUsageReport {
@@ -842,57 +851,6 @@ interface AiUsageTotals {
   totalTokens: number
   requests: number
   images: number
-}
-```
-
-**VoiceSessionInput** (interface)
-```typescript
-interface VoiceSessionInput {
-  productId: string
-  userId: string
-  collectionId: string
-  settings?: {
-  voice?: string
-  language?: string
-  model?: string
-  }
-}
-```
-
-**VoiceSessionResult** (interface)
-```typescript
-interface VoiceSessionResult {
-  token: string
-  systemInstruction: string
-  expiresAt: string
-  productName: string
-}
-```
-
-**EphemeralTokenInput** (interface)
-```typescript
-interface EphemeralTokenInput {
-  settings?: {
-  ttl?: number
-  voice?: string
-  language?: string
-  model?: string
-  }
-}
-```
-
-**EphemeralTokenResult** (interface)
-```typescript
-interface EphemeralTokenResult {
-  token: string
-  expiresAt: string
-}
-```
-
-**TranscriptionResult** (interface)
-```typescript
-interface TranscriptionResult {
-  text: string
 }
 ```
 
@@ -968,18 +926,6 @@ interface PodcastStatus {
 }
 ```
 
-**AiGenerateContentInput** (interface)
-```typescript
-interface AiGenerateContentInput {
-  contents: string | any
-  responseMimeType?: string
-  systemInstruction?: string
-  provider?: string
-  model?: string
-  [key: string]: any
-}
-```
-
 **AiGenerateImageInput** (interface)
 ```typescript
 interface AiGenerateImageInput {
@@ -1043,32 +989,6 @@ interface AiGenerateImageResult {
   provider: string
   model?: string
   images: AiGeneratedImage[]
-  [key: string]: any
-}
-```
-
-**AiGenerateContentCandidate** (interface)
-```typescript
-interface AiGenerateContentCandidate {
-  content?: { parts?: Array<{ text?: string; [k: string]: any }>; role?: string; [k: string]: any }
-  finishReason?: string
-  [key: string]: any
-}
-```
-
-**AiGenerateContentResult** (interface)
-```typescript
-interface AiGenerateContentResult {
-  provider?: string
-  model?: string
-  candidates?: AiGenerateContentCandidate[]
-  usageMetadata?: {
-  promptTokenCount?: number
-  candidatesTokenCount?: number
-  totalTokenCount?: number
-  [k: string]: any
-  }
-  responseTime?: number
   [key: string]: any
 }
 ```
@@ -1804,6 +1724,47 @@ interface PdfPrintReadyResult {
 }
 ```
 
+**AiToolFailure** (interface)
+```typescript
+interface AiToolFailure {
+  error: string
+  code?: string
+}
+```
+
+**AiToolResultMap** (interface)
+```typescript
+interface AiToolResultMap {
+  'web.fetchPage': WebFetchPageResult
+  'web.extractSchema': any
+  'web.screenshot': any
+  'web.search': WebSearchResult
+  'brand.assets': any
+  'document.read': DocumentReadResult
+  'data.extract': DataExtractResult
+  'image.describe': ImageDescribeResult
+  'image.generate': HostedAssetResult & Record<string, any>
+  'image.fromReference': HostedAssetResult & Record<string, any>
+  'image.searchStock': any
+  'image.transform': HostedAssetResult
+  'image.ocr': ImageOcrResult | PdfRenderTooLarge
+  'pdf.create': PdfCreateResult
+  'pdf.fill': HostedAssetResult
+  'pdf.merge': HostedAssetResult
+  'pdf.inspect': PdfInspectResult
+  'pdf.render': PdfRenderResult | PdfRenderTooLarge
+  'pdf.extract': PdfExtractResult
+  'pdf.decodeBarcodes': PdfDecodeBarcodesResult
+  'pdf.inspectGraphics': PdfInspectGraphicsResult
+  'pdf.edit': PdfEditResult
+  'pdf.preflight': PdfPreflightResult
+  'pdf.printReady': PdfPrintReadyResult
+  'http.request': HttpRequestResult
+  'translate': TranslateResult
+  'knowledge.admin.search': any
+}
+```
+
 **ResponsesAgentTrace** (interface)
 ```typescript
 interface ResponsesAgentTrace {
@@ -2152,10 +2113,6 @@ interface AnalyticsTagsResult {
 
 **AnalyticsMetric** = `'count' | 'uniqueSessions' | 'uniqueVisitors'`
 
-**AnalyticsSortOrder** = `'asc' | 'desc'`
-
-**AnalyticsDeviceType** = `'mobile' | 'tablet' | 'desktop' | 'unknown'`
-
 **AnalyticsStorageMode** = `'local' | 'session' | false`
 
 **AnalyticsSessionId** = `number`
@@ -2167,15 +2124,6 @@ interface AnalyticsTagsResult {
 **AnalyticsQrCodesResult** = `AnalyticsQrCodeRow[]`
 
 ### appConfiguration
-
-**AppConfigurationResult** (interface)
-```typescript
-interface AppConfigurationResult {
-  id: string
-  name: string
-  settings?: Record<string, any>
-}
-```
 
 **WidgetInstanceGetOptions** (interface)
 ```typescript
@@ -3121,6 +3069,7 @@ interface AppConnectorDeclaration {
   title?: string
   directions: Array<'inbound' | 'outbound'>
   entities: string[]
+  enriches?: boolean
   connection?: { fields: ConnectorConnectionField[]; auth?: ConnectorAuth }
   settings?: Record<string, unknown>
   presets?: ConnectorPreset[]
@@ -3784,8 +3733,6 @@ interface PublicCreateBranch {
 ```
 
 **Visibility** = `'public' | 'owner' | 'admin'`
-
-**CallerRole** = `'admin' | 'owner' | 'public'`
 
 **BulkDeleteInput** = ``
 
@@ -5820,12 +5767,6 @@ interface BookingPayLinkResult {
 type BookingResourceRef = { type: string; id: string }
 ```
 
-**BookingList** = `ListResult<Booking>`
-
-**SlotList** = `ListResult<BookingSlot>`
-
-**BlockList** = `ListResult<BookingAllocation>`
-
 **BookingErrorCode** = ``
 
 **ScheduleDay** = `'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'`
@@ -6651,14 +6592,6 @@ interface Deleted {
 
 ### comms
 
-**NotificationSubjectTarget** (interface)
-```typescript
-interface NotificationSubjectTarget {
-  type: 'product' | 'collection' | 'user' | 'batch' | 'proof'
-  id: string
-}
-```
-
 **CommunicationEvent** (interface)
 ```typescript
 interface CommunicationEvent {
@@ -6751,17 +6684,6 @@ interface AppendResult {
 ```typescript
 interface AppendBulkResult {
   success: true; count: number
-}
-```
-
-**PushSubscriptionJSON** (interface)
-```typescript
-interface PushSubscriptionJSON {
-  endpoint: string
-  keys?: {
-  p256dh?: string
-  auth?: string
-  }
 }
 ```
 
@@ -7060,16 +6982,6 @@ import type { IdField } from './common'
 import type { BroadcastChannel } from './broadcasts'
 import type { ListResult, ListOptions } from './list'
 
-/**
- * Target subject for notifications (product, collection, etc.)
- */
-export interface NotificationSubjectTarget {
-  /** Type of target entity */
-  type: 'product' | 'collection' | 'user' | 'batch' | 'proof'
-  /** ID of the target entity */
-  id: string
-}
-
 
 // Analytics & logging (communication events)
 
@@ -7160,16 +7072,6 @@ export interface LogBulkCommunicationEventsInput {
 
 export interface AppendResult { success: true }
 export interface AppendBulkResult { success: true; count: number }
-
-// Web Push (public client registration)
-
-export interface PushSubscriptionJSON {
-  endpoint: string
-  keys?: {
-    p256dh?: string
-    auth?: string
-  }
-}
 
 export interface PushVapidResult { publicKey: string }
 export interface PushSubscribeResult { ok: true; id: string }
@@ -11767,20 +11669,6 @@ interface AdditionalGtin {
 }
 ```
 
-**ProductFacetValue** (interface)
-```typescript
-interface ProductFacetValue {
-  id?: string
-  key: string
-  slug?: string
-  name: string
-  shortName?: string
-  description?: string
-  color?: string
-  icon?: string
-}
-```
-
 **ProductInput** (interface)
 ```typescript
 interface ProductInput {
@@ -12199,8 +12087,6 @@ interface RealtimeChannelDeclaration {
   publish?: "public" | "signedIn" | "admin" | "server"
 }
 ```
-
-**RealtimeChannelPattern** = `string`
 
 ### research
 
@@ -15366,11 +15252,11 @@ Create a chat completion. `stream` is true.
 
 ### chat.responses
 
-**create**(params: { collectionId: string } & ResponsesRequest & { stream: true }) → `Promise<AsyncIterable<ResponsesStreamEvent>>
+**create**(params: { collectionId: string } & ResponsesRequest & { stream: true }) → `Promise<AsyncIterable<AgentStreamEvent>>
       export async function create(params:`
 Create a Responses API request. iterable of events when `stream` is true.
 
-**create**(params: { collectionId: string } & ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<ResponsesStreamEvent>>
+**create**(params: { collectionId: string } & ResponsesRequest) → `Promise<ResponsesResult | AsyncIterable<AgentStreamEvent>>
       export async function create(params:`
 
 ### claimSets.admin
@@ -17420,7 +17306,7 @@ Render template source that hasn't been saved, with the data given (admin only).
 
 ### tools
 
-**run**(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }) → `Promise<ToolRunResult>
+**run**(name: K, params: { collectionId: string; args: AiToolArgsMap[K] }) → `Promise<ToolRunResult<AiToolResultMap[K] | AiToolFailure>>
     export async function run<T = any>(name: string, params:`
 Invoke ONE built-in server tool directly — no model in the loop. This is the "direct code" caller of the orchestration-neutral tool registry: the SAME tools the agent loop and the Responses `server_tools` path run, but called as a plain, typed, deterministic API. A front end can use it two ways: (1) call a tool straight as an API (e.g. `pdf.render` / `pdf.extract` behind a PDF UX), or (2) drive its OWN agent loop and execute each model tool-call here. Capability-gated server-side to the caller's grants (same blast-radius rules as the agent loop). POST /admin/collection/:collectionId/ai/tools/:name/run
 
