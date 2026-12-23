@@ -23,7 +23,7 @@ export var variants;
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @returns Promise resolving to a VariantResponse object
+     * @returns Promise resolving to a Variant object
      * @throws ErrorResponse if the request fails
      */
     async function get(variantId, params) {
@@ -45,7 +45,7 @@ export var variants;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param variantId - Identifier of the variant
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         async function get(variantId, params) {
@@ -62,7 +62,7 @@ export var variants;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param options - Paging: `limit` and `cursor`
-         * @returns Promise resolving to `{ items: VariantResponse[], nextCursor, count }`
+         * @returns Promise resolving to `{ items: AdminVariant[], nextCursor, count }`
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -84,7 +84,7 @@ export var variants;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param data - Variant creation data
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         async function create(params) {
@@ -100,7 +100,7 @@ export var variants;
          * @param productId - Identifier of the parent product
          * @param variantId - Identifier of the variant
          * @param data - Variant update data
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         async function update(variantId, params) {

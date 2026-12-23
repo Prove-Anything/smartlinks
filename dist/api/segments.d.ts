@@ -1,4 +1,4 @@
-import type { SegmentRecord, ListSegmentsQuery, SegmentCalculateResult, SegmentRecipientsResponse } from "../types/segments.js";
+import type { SegmentRecord, SegmentListOptions, SegmentCalculateResult, RecipientsResult } from "../types/segments.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Saved rules that pick out contacts (everyone who bought in the last month, say), and who matches now. */
@@ -25,7 +25,7 @@ export declare namespace segments {
          */
         function list(params: {
             collectionId: string;
-        } & ListSegmentsQuery): Promise<ListResult<SegmentRecord>>;
+        } & SegmentListOptions): Promise<ListResult<SegmentRecord>>;
         /** One segment by id (admin only). */
         function get(id: string, params: {
             collectionId: string;
@@ -48,7 +48,7 @@ export declare namespace segments {
          * @example
          * ```typescript
          * const page = await segments.admin.recipients({ collectionId: 'coll_123', id: 'seg_1', limit: 100 })
-         * page.items      // Recipient[]
+         * page.items      // Contact[]
          * page.count      // total in the segment
          * page.nextCursor // pass back as `cursor` for the next page; null on the last
          * ```
@@ -56,6 +56,6 @@ export declare namespace segments {
         function recipients(params: {
             collectionId: string;
             id: string;
-        } & ListOptions): Promise<SegmentRecipientsResponse>;
+        } & ListOptions): Promise<RecipientsResult>;
     }
 }

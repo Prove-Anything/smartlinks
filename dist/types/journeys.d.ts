@@ -31,19 +31,19 @@ export interface JourneyRecord {
     updatedAt: string;
 }
 /** Options for journeys.admin.list(): `limit` and `cursor` page the list. */
-export interface ListJourneysQuery extends ListOptions {
+export interface JourneyListOptions extends ListOptions {
     appId?: string;
     active?: boolean;
     journeyType?: 'event_triggered' | 'scheduled';
 }
-export interface CreateJourneyBody {
+export interface JourneyInput {
     appId?: string;
     name: string;
     active?: boolean;
     journeyType: 'event_triggered' | 'scheduled';
     data?: Record<string, unknown>;
 }
-export interface UpdateJourneyBody {
+export interface JourneyUpdateInput {
     appId?: string;
     name?: string;
     active?: boolean;

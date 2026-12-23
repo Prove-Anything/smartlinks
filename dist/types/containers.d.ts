@@ -26,7 +26,6 @@ export type ContainerItemType = 'tag' | 'proof';
 export interface Container {
     /** UUID primary key */
     id: string;
-    orgId: string;
     collectionId: string;
     /**
      * Domain label describing what kind of container this is.
@@ -56,8 +55,13 @@ export interface Container {
     createdAt: string;
     /** ISO 8601 */
     updatedAt: string;
-    /** ISO 8601 soft-delete timestamp; present only for deleted containers */
+}
+/** What the business gets: the container with its organisation and, when deleted, when. */
+export interface AdminContainer extends Container {
+    orgId: string;
     deletedAt?: string;
+    children?: AdminContainer[];
+    items?: AdminContainerItem[];
 }
 /**
  * A membership record linking a single item to a container.
@@ -68,7 +72,6 @@ export interface Container {
  */
 export interface ContainerItem {
     id: string;
-    orgId: string;
     containerId: string;
     collectionId?: string;
     itemType: ContainerItemType;
@@ -87,8 +90,12 @@ export interface ContainerItem {
     /** Arbitrary extra metadata */
     metadata?: Record<string, any>;
 }
+/** What the business gets: the item with its organisation. */
+export interface AdminContainerItem extends ContainerItem {
+    orgId: string;
+}
 /** Request body for `POST /containers` — creates a new container. */
-export interface CreateContainerInput {
+export interface ContainerInput {
     /** Required — domain label for this container */
     containerType: string;
     /** Human-readable reference / barcode */
@@ -107,7 +114,7 @@ export interface CreateContainerInput {
  * Request body for `PATCH /containers/:id`.
  * Only provided fields are updated; all are optional.
  */
-export interface UpdateContainerInput {
+export interface ContainerUpdateInput {
     containerType?: string;
     ref?: string;
     name?: string;
@@ -139,18 +146,18 @@ export interface RemoveContainerItemsInput {
  * What listForItem answers: the item's current membership rows in `items` (each has `containerId`) and
  * those containers. All of them in one answer: `nextCursor` is always null.
  */
-export interface FindContainersForItemResponse extends ListResult<ContainerItem> {
-    containers: Container[];
+export interface FindContainersForItemResult extends ListResult<AdminContainerItem> {
+    containers: AdminContainer[];
 }
-export interface AddContainerItemsResponse {
-    items: ContainerItem[];
+export interface AddContainerItemsResult {
+    items: AdminContainerItem[];
 }
-export interface RemoveContainerItemsResponse {
+export interface RemoveContainerItemsResult {
     success: true;
     removedCount: number;
 }
 /** `containers.admin.list` / `containers.list` options: the filters, plus `limit` (default 100) and `cursor`. */
-export interface ListContainersParams extends ListOptions {
+export interface ContainerListOptions extends ListOptions {
     /** Filter by container type label */
     containerType?: string;
     /** Filter by status */
@@ -163,8 +170,8 @@ export interface ListContainersParams extends ListOptions {
     topLevel?: boolean;
 }
 /** What `containers.list` takes: the public list is always the active containers, so it has no `status` or `ref`. */
-export type PublicListContainersParams = Omit<ListContainersParams, 'status' | 'ref'>;
-export interface GetContainerParams {
+export type PublicListContainersOptions = Omit<ContainerListOptions, 'status' | 'ref'>;
+export interface ContainerGetOptions {
     /** When `true`, recursively embed child containers up to `treeDepth` levels */
     tree?: boolean;
     /** Max nesting depth for the tree; default unlimited */
@@ -176,12 +183,12 @@ export interface GetContainerParams {
  * `containers.admin.listItems` options. `limit` (default 200) and `cursor` page the membership log
  * (`history: true`); the current contents come back whole.
  */
-export interface ListContainerItemsParams extends ListOptions {
+export interface ContainerItemListOptions extends ListOptions {
     /** When `true`, include removed items (full membership log); default `false` */
     history?: boolean;
 }
 /** `containers.admin.listForItem` options: the item to look for, plus `limit` (default 50) and `cursor`. */
-export interface FindContainersForItemParams extends ListOptions {
+export interface FindContainersForItemOptions extends ListOptions {
     /** Required */
     itemType: ContainerItemType;
     /** Required: a tag's id, or an item's proof id (or its uid, `itm_…`) */

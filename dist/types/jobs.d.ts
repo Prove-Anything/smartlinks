@@ -15,13 +15,13 @@ export interface Job {
     status: JobStatus;
 }
 /** Options for jobs.admin.list(): `limit` and `cursor` page the list. */
-export interface ListJobsQuery extends ListOptions {
+export interface JobListOptions extends ListOptions {
     state?: JobStatus;
     task?: string;
     from?: string;
     to?: string;
 }
-export interface EnqueueAsyncJobRequest {
+export interface EnqueueAsyncJobInput {
     task: string;
     payload?: Record<string, any>;
     runAt?: string | Date;
@@ -29,7 +29,7 @@ export interface EnqueueAsyncJobRequest {
     key?: string;
     queueName?: string;
 }
-export interface EnqueueAsyncJobResponse {
+export interface EnqueueAsyncJobResult {
     id: number;
     task: string;
     runAt?: string;

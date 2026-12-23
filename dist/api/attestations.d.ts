@@ -1,4 +1,4 @@
-import type { Attestation, CreateAttestationInput, ListAttestationsParams, ListAttestationsResponse, AttestationSummaryParams, AttestationSummaryResponse, PublicAttestationSummaryResponse, AttestationLatestParams, AttestationLatestResponse, PublicAttestationLatestResponse, AttestationVerifyParams, ChainVerifyResult, AttestationTreeSummaryParams, AttestationTreeSummaryResponse, PublicAttestationTreeSummaryResponse, AttestationTreeLatestParams, AttestationTreeLatestResponse, PublicAttestationTreeLatestResponse, PublicListAttestationsResponse, OwnerAttestationInput, CreateOwnerAttestationResponse, ModerateAttestationInput, ModerateAttestationResponse } from "../types/attestations.js";
+import type { Attestation, AttestationInput, AttestationListOptions, AttestationListResult, AttestationSummaryOptions, AttestationSummaryResult, PublicAttestationSummaryResult, AttestationLatestOptions, AttestationLatestResult, PublicAttestationLatestResult, AttestationVerifyOptions, ChainVerifyResult, AttestationTreeSummaryOptions, AttestationTreeSummaryResult, PublicAttestationTreeSummaryResult, AttestationTreeLatestOptions, AttestationTreeLatestResult, PublicAttestationTreeLatestResult, PublicListAttestationsResult, OwnerAttestationInput, OwnerAttestationCreateResult, ModerateAttestationInput, ModerateAttestationResult } from "../types/attestations.js";
 /**
  * Postgres-backed Attestations API (v2).
  *
@@ -50,7 +50,7 @@ export declare namespace attestations {
      */
     function list(named: {
         collectionId: string;
-    } & ListAttestationsParams): Promise<PublicListAttestationsResponse>;
+    } & AttestationListOptions): Promise<PublicListAttestationsResult>;
     /**
      * Create a public attestation — the counterpart to the admin {@link create}.
      * Authorised two ways, same call (the server decides from the request):
@@ -86,7 +86,7 @@ export declare namespace attestations {
      */
     function create(params: {
         collectionId: string;
-    } & OwnerAttestationInput): Promise<CreateOwnerAttestationResponse>;
+    } & OwnerAttestationInput): Promise<OwnerAttestationCreateResult>;
     /**
      * Moderate a contributed attestation (proof OWNER by identity, or collection
      * admin). `'approve'` releases it to its declared visibility; `'reject'` keeps
@@ -100,7 +100,7 @@ export declare namespace attestations {
      */
     function moderate(attestationId: string, params: {
         collectionId: string;
-    } & ModerateAttestationInput): Promise<ModerateAttestationResponse>;
+    } & ModerateAttestationInput): Promise<ModerateAttestationResult>;
     /**
      * Time-series summary (public).
      *
@@ -113,7 +113,7 @@ export declare namespace attestations {
      */
     function summary(named: {
         collectionId: string;
-    } & AttestationSummaryParams): Promise<PublicAttestationSummaryResponse>;
+    } & AttestationSummaryOptions): Promise<PublicAttestationSummaryResult>;
     /**
      * Latest snapshot per `attestationType` (public).
      *
@@ -125,7 +125,7 @@ export declare namespace attestations {
      */
     function latest(named: {
         collectionId: string;
-    } & AttestationLatestParams): Promise<PublicAttestationLatestResponse>;
+    } & AttestationLatestOptions): Promise<PublicAttestationLatestResult>;
     /**
      * Tree time-series summary (public).
      *
@@ -138,7 +138,7 @@ export declare namespace attestations {
      */
     function treeSummary(named: {
         collectionId: string;
-    } & AttestationTreeSummaryParams): Promise<PublicAttestationTreeSummaryResponse>;
+    } & AttestationTreeSummaryOptions): Promise<PublicAttestationTreeSummaryResult>;
     /**
      * Tree latest snapshot (public).
      *
@@ -148,7 +148,7 @@ export declare namespace attestations {
      */
     function treeLatest(named: {
         collectionId: string;
-    } & AttestationTreeLatestParams): Promise<PublicAttestationTreeLatestResponse>;
+    } & AttestationTreeLatestOptions): Promise<PublicAttestationTreeLatestResult>;
     /**
      * List attestations for a specific container (public shortcut).
      *
@@ -174,7 +174,7 @@ export declare namespace attestations {
     function containerList(named: {
         collectionId: string;
         containerId: string;
-    } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResponse>;
+    } & (Omit<AttestationListOptions, 'subjectType' | 'subjectId'>)): Promise<PublicListAttestationsResult>;
     /**
      * Time-series summary for a specific container (public shortcut).
      *
@@ -184,7 +184,7 @@ export declare namespace attestations {
      */
     function containerSummary(containerId: string, named: {
         collectionId: string;
-    } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResponse>;
+    } & (Omit<AttestationSummaryOptions, 'subjectType' | 'subjectId'>)): Promise<PublicAttestationSummaryResult>;
     /**
      * Latest snapshot for a specific container (public shortcut).
      *
@@ -193,7 +193,7 @@ export declare namespace attestations {
      */
     function containerLatest(containerId: string, params: {
         collectionId: string;
-    }): Promise<PublicAttestationLatestResponse>;
+    }): Promise<PublicAttestationLatestResult>;
     /**
      * Tree time-series summary rooted at a specific container (public shortcut).
      *
@@ -203,7 +203,7 @@ export declare namespace attestations {
      */
     function containerTreeSummary(containerId: string, named: {
         collectionId: string;
-    } & Omit<AttestationTreeSummaryParams, 'subjectId'>): Promise<PublicAttestationTreeSummaryResponse>;
+    } & Omit<AttestationTreeSummaryOptions, 'subjectId'>): Promise<PublicAttestationTreeSummaryResult>;
     /**
      * Tree latest snapshot rooted at a specific container (public shortcut).
      *
@@ -213,7 +213,7 @@ export declare namespace attestations {
      */
     function containerTreeLatest(containerId: string, named: {
         collectionId: string;
-    } & Pick<AttestationTreeLatestParams, 'includeItems'>): Promise<PublicAttestationTreeLatestResponse>;
+    } & Pick<AttestationTreeLatestOptions, 'includeItems'>): Promise<PublicAttestationTreeLatestResult>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -244,11 +244,11 @@ export declare namespace attestations {
          */
         function create(params: {
             collectionId: string;
-        } & CreateAttestationInput): Promise<Attestation>;
+        } & AttestationInput): Promise<Attestation>;
         /**
          * Batch-create attestations (admin).
          *
-         * Sends an array of `CreateAttestationInput` objects in a single request.
+         * Sends an array of `AttestationInput` objects in a single request.
          * The server processes them atomically and returns the created records.
          *
          * @param collectionId - Collection context
@@ -268,7 +268,7 @@ export declare namespace attestations {
          */
         function createBatch(params: {
             collectionId: string;
-            items: CreateAttestationInput[];
+            items: AttestationInput[];
         }): Promise<Attestation[]>;
         /**
          * List attestations for a subject (admin).
@@ -297,7 +297,7 @@ export declare namespace attestations {
          */
         function list(named: {
             collectionId: string;
-        } & ListAttestationsParams): Promise<ListAttestationsResponse>;
+        } & AttestationListOptions): Promise<AttestationListResult>;
         /**
          * Time-series summary of attestations (admin).
          *
@@ -324,7 +324,7 @@ export declare namespace attestations {
          */
         function summary(named: {
             collectionId: string;
-        } & AttestationSummaryParams): Promise<AttestationSummaryResponse>;
+        } & AttestationSummaryOptions): Promise<AttestationSummaryResult>;
         /**
          * Latest snapshot — one record per `attestationType` (admin).
          *
@@ -348,7 +348,7 @@ export declare namespace attestations {
          */
         function latest(named: {
             collectionId: string;
-        } & AttestationLatestParams): Promise<AttestationLatestResponse>;
+        } & AttestationLatestOptions): Promise<AttestationLatestResult>;
         /**
          * Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin).
          *
@@ -375,7 +375,7 @@ export declare namespace attestations {
          */
         function verify(named: {
             collectionId: string;
-        } & AttestationVerifyParams): Promise<ChainVerifyResult>;
+        } & AttestationVerifyOptions): Promise<ChainVerifyResult>;
         /**
          * Tree time-series summary — aggregates across an entire container subtree (admin).
          *
@@ -403,7 +403,7 @@ export declare namespace attestations {
          */
         function treeSummary(named: {
             collectionId: string;
-        } & AttestationTreeSummaryParams): Promise<AttestationTreeSummaryResponse>;
+        } & AttestationTreeSummaryOptions): Promise<AttestationTreeSummaryResult>;
         /**
          * Tree latest snapshot — most-recent record per type across a container subtree (admin).
          *
@@ -416,7 +416,7 @@ export declare namespace attestations {
          */
         function treeLatest(named: {
             collectionId: string;
-        } & AttestationTreeLatestParams): Promise<AttestationTreeLatestResponse>;
+        } & AttestationTreeLatestOptions): Promise<AttestationTreeLatestResult>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

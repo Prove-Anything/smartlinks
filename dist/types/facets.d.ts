@@ -1,4 +1,4 @@
-import type { JsonValue, ProductSearchRequest } from "./product.js";
+import type { JsonValue, ProductSearchOptions } from "./product.js";
 import type { ListResult, ListOptions, DateRange } from "./list.js";
 export interface FacetDefinition {
     id?: string;
@@ -72,12 +72,12 @@ export interface FacetValueWriteInput {
     enabled?: boolean;
 }
 /** What `facets.admin.list` / `facets.list` return: every facet in `items` (`nextCursor` is always null). */
-export type FacetListResponse = ListResult<FacetDefinition>;
+export type FacetListResult = ListResult<FacetDefinition>;
 /** What `facets.admin.listValues` / `facets.listValues` return: the facet, and all its values in `items`. */
-export interface FacetValueListResponse extends ListResult<FacetValue> {
+export interface FacetValueListResult extends ListResult<FacetValue> {
     facet: FacetDefinition;
 }
-export interface FacetValueResponse {
+export interface FacetValueResult {
     facet: FacetDefinition;
     item: FacetValue;
 }
@@ -86,7 +86,7 @@ export interface FacetValueResponse {
  * them over (`q`, `createdAt`, `updatedAt` and the filters in `query`, as in `products.search`). The answer
  * is always complete, so there is no `limit` or `cursor`.
  */
-export interface FacetCountsRequest {
+export interface FacetCountsInput {
     facetKeys?: string[];
     includeEmpty?: boolean;
     includeDeleted?: boolean;
@@ -98,7 +98,7 @@ export interface FacetCountsRequest {
     /** Count only products last updated in this range. */
     updatedAt?: DateRange;
     /** The other filters: the product search's, and facet values to match. */
-    filter?: ProductSearchRequest["filter"] & {
+    filter?: ProductSearchOptions["filter"] & {
         facetEquals?: Record<string, JsonValue | JsonValue[]>;
     };
 }
@@ -112,7 +112,7 @@ export interface FacetBucket {
  * What `facets.admin.counts` / `facets.counts` return: each facet with its values in `items`
  * (`nextCursor` is always null), and the counts in `buckets`.
  */
-export interface FacetCountsResponse extends ListResult<{
+export interface FacetCountsResult extends ListResult<{
     facet: FacetDefinition;
     values: FacetValue[];
 }> {
@@ -122,26 +122,25 @@ export interface FacetCountsResponse extends ListResult<{
         matchedProducts?: number;
     };
 }
-export interface FacetListParams {
+export interface FacetListOptions {
     includeDeleted?: boolean;
     kind?: "system" | "custom";
     reserved?: boolean;
     namespace?: string;
 }
-export interface PublicFacetListParams {
+export interface PublicFacetListOptions {
     namespace?: string;
 }
 /** What `facets.admin.namespaces` / `facets.namespaces` return: the namespace names in `items` (`nextCursor` is always null). */
-export type FacetNamespaceListResponse = ListResult<string>;
-export interface FacetGetParams {
+export type FacetNamespaceListResult = ListResult<string>;
+export interface FacetGetOptions {
     includeValues?: boolean;
     includeDeleted?: boolean;
 }
 /** `facets.admin.listValues` options: `includeDeleted`, plus `limit` (default 50) and `cursor`. */
-export interface FacetValueListParams extends ListOptions {
+export interface FacetValueListOptions extends ListOptions {
     includeDeleted?: boolean;
 }
-export interface FacetValueGetParams {
+export interface FacetValueGetOptions {
     includeDeleted?: boolean;
 }
-export type FacetValueDefinition = FacetValue;

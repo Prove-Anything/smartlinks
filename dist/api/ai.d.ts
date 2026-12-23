@@ -1,8 +1,8 @@
 import { guide as guideApi, content as contentApi, startLive } from "./aiGuide.js";
-import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AIModel, AIModelListParams, AIModelListResponse, AgentRunRequest, AgentRunResult, AgentToolsQuery, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunRequest, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResponse, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionRequest, VoiceSessionResponse, EphemeralTokenRequest, EphemeralTokenResponse, TranscriptionResponse, TTSRequest, GeneratePodcastRequest, PodcastScript, GeneratePodcastResponse, PodcastStatus, AIGenerateContentRequest, AIGenerateContentCandidate, AIGenerateContentResponse, AIGenerateImageRequest, AIGenerateImageResponse, AIGeneratedImage, AISearchPhotosRequest, AISearchPhotosPhoto, AISearchPhotosResponse, AIUploadedFile, AICacheRef } from "../types/ai.js";
+import type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, AgentRunInput, AgentRunResult, AgentToolsOptions, AgentToolDefinition, ToolRunResult, AiToolName, AiToolArgsMap, PublicAgentRunInput, ClientTool, RunWithClientToolsOptions, SkillDescriptor, CatalogResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionInput, VoiceSessionResult, EphemeralTokenInput, EphemeralTokenResult, TranscriptionResult, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateContentInput, AiGenerateContentCandidate, AiGenerateContentResult, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef } from "../types/ai.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
-export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AIModel, AIModelListParams, AIModelListResponse, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionRequest, VoiceSessionResponse, EphemeralTokenRequest, EphemeralTokenResponse, TranscriptionResponse, TTSRequest, GeneratePodcastRequest, PodcastScript, GeneratePodcastResponse, PodcastStatus, AIGenerateContentRequest, AIGenerateContentCandidate, AIGenerateContentResponse, AIGenerateImageRequest, AIGenerateImageResponse, AIGeneratedImage, AISearchPhotosRequest, AISearchPhotosPhoto, AISearchPhotosResponse, AIUploadedFile, AICacheRef, };
+export type { ContentPart, FunctionCall, ToolCall, ChatMessage, ToolDefinition, ResponseTool, ResponseInputItem, ResponsesRequest, ResponsesResult, ResponsesStreamEvent, ChatCompletionRequest, ChatCompletionChoice, ChatCompletionResponse, ChatCompletionChunk, AiModel, AiModelListOptions, AiModelListResult, Session, RateLimitStatus, SessionStatistics, AiSession, AiSessionCreate, AiUsageReport, VoiceSessionInput, VoiceSessionResult, EphemeralTokenInput, EphemeralTokenResult, TranscriptionResult, TtsInput, GeneratePodcastInput, PodcastScript, GeneratePodcastResult, PodcastStatus, AiGenerateContentInput, AiGenerateContentCandidate, AiGenerateContentResult, AiGenerateImageInput, AiGenerateImageResult, AiGeneratedImage, AiSearchPhotosInput, AiSearchPhotosPhoto, AiSearchPhotosResult, AiUploadedFile, AiCacheRef, };
 declare namespace aiInternal {
     namespace chat {
         namespace responses {
@@ -56,7 +56,7 @@ declare namespace aiInternal {
          */
         function run(params: {
             collectionId: string;
-        } & AgentRunRequest): Promise<AgentRunResult>;
+        } & AgentRunInput): Promise<AgentRunResult>;
         /**
          * List the tools the agent can use (optionally scoped by capability / name). Returns
          * `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is
@@ -70,7 +70,7 @@ declare namespace aiInternal {
          */
         function listTools(params: {
             collectionId: string;
-        } & AgentToolsQuery): Promise<ListResult<AgentToolDefinition>>;
+        } & AgentToolsOptions): Promise<ListResult<AgentToolDefinition>>;
     }
     namespace tools {
         /**
@@ -118,20 +118,20 @@ declare namespace aiInternal {
     /** The full self-describing catalog (tools + skills). GET /ai/catalog */
     function catalog(params: {
         collectionId: string;
-    }): Promise<CatalogResponse>;
+    }): Promise<CatalogResult>;
     namespace models {
         /**
          * List available AI models
          */
         function list(named: {
             collectionId: string;
-        } & AIModelListParams): Promise<AIModelListResponse>;
+        } & AiModelListOptions): Promise<AiModelListResult>;
         /**
          * Get specific model information
          */
         function get(modelId: string, params: {
             collectionId: string;
-        }): Promise<AIModel>;
+        }): Promise<AiModel>;
     }
     namespace sessions {
         /**
@@ -198,7 +198,7 @@ declare namespace aiInternal {
          */
         function generate(params: {
             collectionId: string;
-        } & GeneratePodcastRequest): Promise<GeneratePodcastResponse>;
+        } & GeneratePodcastInput): Promise<GeneratePodcastResult>;
         /**
          * Get podcast generation status
          */
@@ -212,7 +212,7 @@ declare namespace aiInternal {
          */
         function generate(params: {
             collectionId: string;
-        } & TTSRequest): Promise<Blob>;
+        } & TtsInput): Promise<Blob>;
     }
     namespace publicClient {
         /**
@@ -224,7 +224,7 @@ declare namespace aiInternal {
          */
         function agentRun(params: {
             collectionId: string;
-        } & PublicAgentRunRequest): Promise<AgentRunResult>;
+        } & PublicAgentRunInput): Promise<AgentRunResult>;
         /**
          * Get session history
          */
@@ -309,25 +309,25 @@ declare namespace aiInternal {
      */
     function generateImage(named: {
         collectionId: string;
-    } & AIGenerateImageRequest): Promise<AIGenerateImageResponse>;
+    } & AiGenerateImageInput): Promise<AiGenerateImageResult>;
     /**
      * Search stock photos or similar via AI (admin)
      */
     function searchPhotos(named: {
         collectionId: string;
-    } & AISearchPhotosRequest): Promise<AISearchPhotosResponse>;
+    } & AiSearchPhotosInput): Promise<AiSearchPhotosResult>;
     /**
      * Upload a file for AI usage (admin). Pass FormData for binary uploads.
      */
     function uploadFile(named: {
         collectionId: string;
-    } & Record<string, any>): Promise<AIUploadedFile>;
+    } & Record<string, any>): Promise<AiUploadedFile>;
     /**
      * Create or warm a cache for AI (admin)
      */
     function createCache(named: {
         collectionId: string;
-    } & Record<string, any>): Promise<AICacheRef>;
+    } & Record<string, any>): Promise<AiCacheRef>;
     /**
      * Declare a client tool + its browser-side handler. The `declaration` (name/description/input) is
      * sent to the model; the `handler` runs in the page when the model calls it — so it can touch the

@@ -1,4 +1,4 @@
-import type { Device, DeviceCreateInput, DeviceCreated, DevicePairingCode, DevicePaired, DeviceListOptions } from "../types/badges.js";
+import type { Device, DeviceInput, DeviceCreated, DevicePairingCode, DevicePaired, DeviceListOptions } from "../types/badges.js";
 import type { ListResult } from "../types/list.js";
 /**
  * Shared devices paired to the business (a tablet on the floor, a till), where people step in with
@@ -38,7 +38,7 @@ export declare namespace devices {
          */
         function create(params: {
             collectionId: string;
-        } & DeviceCreateInput): Promise<DeviceCreated>;
+        } & DeviceInput): Promise<DeviceCreated>;
         /** A new pairing code for a device (admin): a replaced tablet. Its old session ends. */
         function renewCode(deviceId: string, params: {
             collectionId: string;

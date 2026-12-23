@@ -22,15 +22,15 @@ export interface TranslationLookupRequestBase {
     context?: TranslationContext;
     returnMeta?: boolean;
 }
-export interface TranslationLookupSingleRequest extends TranslationLookupRequestBase {
+export interface TranslationLookupSingleInput extends TranslationLookupRequestBase {
     text: string;
     texts?: never;
 }
-export interface TranslationLookupBatchRequest extends TranslationLookupRequestBase {
+export interface TranslationLookupBatchInput extends TranslationLookupRequestBase {
     text?: never;
     texts: string[];
 }
-export type TranslationLookupRequest = TranslationLookupSingleRequest | TranslationLookupBatchRequest;
+export type TranslationLookupInput = TranslationLookupSingleInput | TranslationLookupBatchInput;
 export interface TranslationLookupItem {
     /** The text's position in the `texts` that were sent. */
     index: number;
@@ -47,7 +47,7 @@ export interface TranslationLookupItem {
     updatedAt?: string;
 }
 /** One item per text sent, in `items`. Always whole, so `nextCursor` is always `null`. */
-export interface TranslationLookupResponse extends ListResult<TranslationLookupItem> {
+export interface TranslationLookupResult extends ListResult<TranslationLookupItem> {
     targetLanguage: string;
     sourceLanguage?: string;
     mode?: TranslationLookupMode;
@@ -56,7 +56,7 @@ export interface ResolvedTranslationItem extends TranslationLookupItem {
     cacheSource?: 'local' | 'remote';
     expiresAt?: number;
 }
-export interface ResolvedTranslationResponse {
+export interface ResolvedTranslationResult {
     targetLanguage: string;
     sourceLanguage?: string;
     mode?: TranslationLookupMode;
@@ -92,7 +92,7 @@ export interface TranslationRecord {
     updatedAt: string;
 }
 /** `translations.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface TranslationListParams extends ListOptions {
+export interface TranslationListOptions extends ListOptions {
     targetLanguage?: string;
     sourceLanguage?: string;
     contentType?: string;
@@ -102,7 +102,7 @@ export interface TranslationListParams extends ListOptions {
     /** Only translations that don't use the site's required wording (see TranslationRules). */
     termIssues?: boolean;
 }
-export interface TranslationUpdateRequest {
+export interface TranslationUpdateInput {
     translatedText?: string;
     isOverride?: boolean;
     quality?: TranslationQuality;

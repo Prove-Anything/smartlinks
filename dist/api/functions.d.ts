@@ -7,7 +7,7 @@ export interface FunctionListEntry {
     trigger?: string;
 }
 /** What `functions.list` returns: the functions are in `items`. A fixed set, so `nextCursor` is always `null`. */
-export type FunctionListResponse = ListResult<FunctionListEntry>;
+export type FunctionListResult = ListResult<FunctionListEntry>;
 /**
  * Options for a function call.
  * - `appId` scopes resolution to one app (recommended; falls back to the SDK app context).
@@ -84,7 +84,7 @@ export declare namespace functions {
      */
     function list(params: {
         collectionId: string;
-    } & FunctionCallOptions): Promise<FunctionListResponse>;
+    } & FunctionCallOptions): Promise<FunctionListResult>;
     /** The business's server functions: surface `'admin'`, called with an admin session. */
     namespace admin {
         /**

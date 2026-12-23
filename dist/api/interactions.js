@@ -162,7 +162,7 @@ export var interactions;
             checkArgs("interactions.admin.appendEvent({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             if (!body.userId && !body.contactId) {
-                throw new Error("AppendInteractionBody must include one of userId or contactId");
+                throw new Error("InteractionEventBase must include one of userId or contactId");
             }
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/append`;
             return post(path, body);
@@ -173,7 +173,7 @@ export var interactions;
             checkArgs("interactions.admin.updateEvent({ collectionId, … })", arguments, false);
             const { collectionId } = params, body = __rest(params, ["collectionId"]);
             if (!body.userId && !body.contactId) {
-                throw new Error("AppendInteractionBody must include one of userId or contactId");
+                throw new Error("InteractionEventBase must include one of userId or contactId");
             }
             const path = `/admin/collection/${encodeURIComponent(collectionId)}/interactions/events/update`;
             return post(path, body);

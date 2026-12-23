@@ -26,14 +26,14 @@ export interface KnowledgeSet {
     sourceCount?: number;
     passageCount?: number;
 }
-export interface SaveKnowledgeSetRequest {
+export interface SaveKnowledgeSetInput {
     key: string;
     name: string;
     description?: string | null;
     /** Default `staff`. */
     visibility?: KnowledgeVisibility;
 }
-export interface UpdateKnowledgeSetRequest {
+export interface KnowledgeSetUpdateInput {
     name?: string;
     description?: string | null;
     visibility?: KnowledgeVisibility;
@@ -55,7 +55,7 @@ export interface KnowledgeSource {
     createdAt: string;
     updatedAt: string;
 }
-export interface AddKnowledgeSourceRequest {
+export interface AddKnowledgeSourceInput {
     kind: KnowledgeSourceKind;
     config?: {
         url?: string;
@@ -64,7 +64,7 @@ export interface AddKnowledgeSourceRequest {
     name?: string;
     refreshHours?: number | null;
 }
-export interface UpdateKnowledgeSourceRequest {
+export interface KnowledgeSourceUpdateInput {
     config?: {
         url?: string;
         [key: string]: any;
@@ -84,7 +84,7 @@ export interface KnowledgeDocument {
     meta?: Record<string, any>;
 }
 /** What `knowledge.admin.search` and `knowledge.search` take. */
-export interface KnowledgeSearchRequest extends ListOptions {
+export interface KnowledgeSearchOptions extends ListOptions {
     /** What to look for, in words. */
     q: string;
     /** Only these sets (ids or keys). Default: every set the caller may read. */

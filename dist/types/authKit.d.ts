@@ -7,29 +7,20 @@ export interface AuthKitUser {
     emailVerified?: boolean;
     accountData?: Record<string, any>;
 }
-export interface UserProfile {
-    uid: string;
-    email?: string;
-    displayName?: string | null;
-    phoneNumber?: string | null;
-    photoURL?: string | null;
-    emailVerified?: boolean;
-    accountData?: Record<string, any>;
-}
 export interface ProfileUpdateData {
     displayName?: string;
     photoURL?: string;
     accountData?: Record<string, any>;
 }
-export interface UpdateProfileResponse extends UserProfile {
+export interface ProfileUpdateResult extends AuthKitUser {
     token: string;
 }
-export interface SuccessResponse {
+export interface SuccessResult {
     success: boolean;
     message?: string;
     token?: string;
 }
-export interface AuthLoginResponse {
+export interface AuthLoginResult {
     token?: string;
     user: AuthKitUser;
     accountData?: Record<string, any>;
@@ -65,7 +56,7 @@ export interface AuthLoginResponse {
  * Response from {@link authKit.refreshToken}. The `refreshToken` is **rotated** on every
  * call — persist the new value and discard the old one before refreshing again.
  */
-export interface RefreshResponse {
+export interface RefreshResult {
     /** New short-lived access token (a `SL.` bearer JWT). */
     token: string;
     /** Rotated refresh token — replace the stored value with this. */
@@ -78,7 +69,7 @@ export interface RefreshResponse {
     accountData?: Record<string, any>;
 }
 /** Response from {@link authKit.logout}. Idempotent — always `{ success: true }`. */
-export interface LogoutResponse {
+export interface LogoutResult {
     success: true;
 }
 /**
@@ -186,7 +177,7 @@ export interface MfaRequiredDetails {
     };
 }
 /** Response from {@link authKit.mfaChallengeSend}. */
-export interface MfaChallengeSendResponse {
+export interface MfaChallengeSendResult {
     success: true;
     factor: MfaFactor;
     /** Masked, e.g. `"j***@x.com"` or `"+1******1234"`. */
@@ -199,7 +190,7 @@ export interface MfaChallengeSendResponse {
  * Same shape as a normal login response, plus trusted-device fields when the caller sent
  * `trustDevice: true`.
  */
-export interface MfaFinalizeResponse extends AuthLoginResponse {
+export interface MfaFinalizeResult extends AuthLoginResult {
     /**
      * Present only when the challenge was completed with `trustDevice: true`. Persist it
      * alongside the refresh token (same secure storage) and send it as `trustedDeviceToken`
@@ -212,13 +203,13 @@ export interface MfaFinalizeResponse extends AuthLoginResponse {
     trustedDeviceExpiresAt?: string;
 }
 /** Response from {@link authKit.enrollEmailMfa} / {@link authKit.enrollSmsMfa}. */
-export interface MfaEnrollSendResponse {
+export interface MfaEnrollSendResult {
     mfaSessionToken: string;
     destination: string;
     expiresAt: string;
 }
 /** Response from {@link authKit.enrollTotpMfa}: show `otpauthUri` as a QR code, and `secret` for typing in. */
-export interface MfaTotpEnrollResponse {
+export interface MfaTotpEnrollResult {
     mfaSessionToken: string;
     /** Base32, for people who type it into their app instead of scanning. Returned only here. */
     secret: string;
@@ -230,12 +221,12 @@ export interface MfaTotpEnrollResponse {
     expiresAt: string;
 }
 /** Response from {@link authKit.confirmEmailMfa} / {@link authKit.confirmSmsMfa} / {@link authKit.confirmTotpMfa}. */
-export interface MfaEnrolledResponse {
+export interface MfaEnrolledResult {
     enrolled: true;
     factor: MfaFactor;
 }
 /** Response from {@link authKit.getMfaFactors}. */
-export interface MfaFactorsResponse {
+export interface MfaFactorsResult {
     enrolledFactors: {
         email?: {
             enrolledAt: string;
@@ -277,25 +268,19 @@ export interface TrustedDevice {
  * - `RECOVERY_CODE_INVALID` (401) — wrong or already-used recovery code.
  */
 export type MfaErrorCode = 'MFA_REQUIRED' | 'INVALID_MFA_CODE' | 'MFA_TOO_MANY_ATTEMPTS' | 'MFA_FACTOR_NOT_ENROLLED' | 'MFA_SESSION_EXPIRED' | 'MFA_SESSION_INVALID' | 'RECOVERY_CODE_INVALID';
-export interface MagicLinkSendResponse {
+export interface AuthKitActionResult {
     success: boolean;
     message: string;
 }
-export interface MagicLinkVerifyResponse extends AuthLoginResponse {
-}
-export interface PhoneSendCodeResponse {
+export interface PhoneSendCodeResult {
     verificationId: string;
     message: string;
 }
-export interface PhoneVerifyResponse {
+export interface PhoneVerifyResult {
     token: string;
     user: AuthKitUser;
 }
-export interface PasswordResetRequestResponse {
-    success: boolean;
-    message: string;
-}
-export interface VerifyResetTokenResponse {
+export interface VerifyResetTokenResult {
     valid: boolean;
     email?: string;
     expiresAt?: number;
@@ -310,11 +295,11 @@ export interface VerifyResetTokenResponse {
  * For **invite acceptance under `verify-auto-login`** (the default), the server also
  * completes email verification and returns a full session — `token`, `user`, and
  * `accountData` — so the user can be logged straight in, mirroring
- * {@link EmailVerifyTokenResponse}. The native-only fields are populated when the request
+ * {@link EmailVerifyTokenResult}. The native-only fields are populated when the request
  * opted in via `initializeApi({ platform: 'native' })` (the `X-Client-Platform: native`
  * header). Every session field is therefore optional.
  */
-export interface PasswordResetCompleteResponse {
+export interface PasswordResetCompleteResult {
     success: boolean;
     message: string;
     /** Session token (a `SL.` bearer JWT). Present only on invite auto-login. Adopt it and skip the login screen. */
@@ -332,11 +317,7 @@ export interface PasswordResetCompleteResponse {
     /** Access-token expiry, in **ms since epoch**. Native only. */
     expiresAt?: number;
 }
-export interface EmailVerificationActionResponse {
-    success: boolean;
-    message: string;
-}
-export interface EmailVerifyTokenResponse {
+export interface EmailVerifyTokenResult {
     success: boolean;
     message: string;
     token?: string;
@@ -370,31 +351,31 @@ export interface WhatsAppContactData {
     customFields?: Record<string, unknown>;
     externalIds?: Record<string, unknown>;
 }
-export interface SendWhatsAppRequest {
+export interface SendWhatsAppInput {
     redirectUrl?: string;
     prefillMessage?: string;
     reply?: WhatsAppReplyOptions;
     contactData?: WhatsAppContactData;
 }
-export interface SendWhatsAppResponse {
+export interface SendWhatsAppResult {
     waLink: string;
     code: string;
     token: string;
     sessionKey?: string;
     expiresAt: string;
 }
-export interface ExchangeWhatsAppSessionResponse {
+export interface ExchangeWhatsAppSessionResult {
     success: boolean;
     token: string;
     user: AuthKitUser;
     accountData?: Record<string, any>;
 }
-export interface VerifyWhatsAppResponse {
+export interface VerifyWhatsAppResult {
     success: boolean;
     verified: boolean;
     redirectUrl?: string | null;
 }
-export interface WhatsAppStatusResponse {
+export interface WhatsAppStatusResult {
     ok: boolean;
     status: VerifyStatus;
     verified: boolean;
@@ -402,21 +383,21 @@ export interface WhatsAppStatusResponse {
     phoneNumber?: string | null;
     updatedAt?: unknown;
 }
-export interface SendSmsVerifyRequest {
+export interface SendSmsVerifyInput {
     phoneNumber: string;
     redirectUrl: string;
     ctaText?: string;
 }
-export interface SendSmsVerifyResponse {
+export interface SendSmsVerifyResult {
     success: boolean;
     expiresAt: string;
 }
-export interface VerifySmsResponse {
+export interface VerifySmsResult {
     verified: boolean;
     redirectUrl?: string | null;
     phoneNumber?: string | null;
 }
-export interface UpsertContactRequest {
+export interface ContactUpsertInput {
     collectionId?: string;
     phone?: string;
     email?: string;
@@ -428,7 +409,7 @@ export interface UpsertContactRequest {
     customFields?: Record<string, unknown>;
     externalIds?: Record<string, unknown>;
 }
-export interface UpsertContactResponse {
+export interface ContactUpsertResult {
     ok: boolean;
     collectionId: string;
     contactId: string;
@@ -611,7 +592,7 @@ export interface AuthKitConfig {
     microsoftClientId?: string;
 }
 /** Body of {@link authKit.admin.invite}. */
-export interface AuthKitInviteRequest {
+export interface AuthKitInviteInput {
     email: string;
     firstName?: string;
     lastName?: string;
@@ -622,7 +603,7 @@ export interface AuthKitInviteRequest {
     redirectUrl?: string;
 }
 /** Result of {@link authKit.admin.invite}. The sign-in link itself only goes to their inbox. */
-export interface AuthKitInviteResponse {
+export interface AuthKitInviteResult {
     ok: true;
     userId: string;
     contactId: string;
@@ -639,7 +620,7 @@ export interface AuthKitIdentity {
     createdAt?: string;
 }
 /** Result of {@link authKit.admin.setIdentity}. */
-export interface AuthKitSetIdentityResponse {
+export interface AuthKitSetIdentityResult {
     identity: AuthKitIdentity;
     message: string;
 }
@@ -690,7 +671,7 @@ export interface AuthKitCheck {
     setting?: string;
 }
 /** {@link authKit.admin.settings}: what sign-in does now. */
-export interface AuthKitSettingsResponse {
+export interface AuthKitSettingsResult {
     authKitId: string;
     ownLogins: 'own' | 'shared';
     /** As stored (no secret values). */
@@ -714,7 +695,7 @@ export interface AuthKitRedirectDomain {
     title: string;
 }
 /** {@link authKit.admin.redirectDomains}: where this sign-in may send emailed links (password reset, magic link, verification). */
-export interface AuthKitRedirectDomainsResponse {
+export interface AuthKitRedirectDomainsResult {
     /** Connected domains of the collections this sign-in serves: always allowed. */
     automatic: AuthKitRedirectDomain[];
     /** The extra domains in its settings (`allowedRedirectDomains`). */
@@ -728,7 +709,7 @@ export interface AuthKitRedirectDomainsResponse {
     canSuggest: boolean;
 }
 /** Body of {@link authKit.admin.setup}. */
-export interface AuthKitSetupRequest {
+export interface AuthKitSetupInput {
     /** For a new sign-in. */
     name?: string;
     /** Give it its own logins (members of this site only). ONE WAY. Needed for `signUp: 'invite'`. */
@@ -737,7 +718,7 @@ export interface AuthKitSetupRequest {
     settings?: AuthKitConfigInput;
 }
 /** Result of {@link authKit.admin.setup}. */
-export interface AuthKitSetupResponse {
+export interface AuthKitSetupResult {
     authKit: AuthKitConfig;
     created: boolean;
     ownLogins: 'own' | 'shared';

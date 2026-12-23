@@ -1,6 +1,6 @@
 # Smartlinks API Summary
 
-Version: 3.0.0-alpha.21  |  Generated: 2026-12-21T12:03:03.820Z
+Version: 3.0.0-alpha.22  |  Generated: 2026-12-23T08:41:54.718Z
 
 This is a concise summary of all available API functions and types.
 
@@ -355,9 +355,9 @@ interface AddressWebsite {
 }
 ```
 
-**AddressResponse** (interface)
+**AddressResult** (interface)
 ```typescript
-interface AddressResponse {
+interface AddressResult {
   name: string | null
   host: string
   defaultHost: string | null
@@ -716,9 +716,9 @@ interface ChatCompletionChunk {
 }
 ```
 
-**AIModel** (interface)
+**AiModel** (interface)
 ```typescript
-interface AIModel {
+interface AiModel {
   id: string
   provider: 'gemini' | 'openai'
   modelId: string
@@ -736,19 +736,19 @@ interface AIModel {
 }
 ```
 
-**AIModelListParams** (interface)
+**AiModelListOptions** (interface)
 ```typescript
-interface AIModelListParams {
+interface AiModelListOptions {
   provider?: 'gemini' | 'openai'
   capability?: 'text' | 'vision' | 'audio' | 'code'
 }
 ```
 
-**AIModelListResponse** (interface)
+**AiModelListResult** (interface)
 ```typescript
-interface AIModelListResponse {
+interface AiModelListResult {
   object: 'list'
-  data: AIModel[]
+  data: AiModel[]
 }
 ```
 
@@ -845,9 +845,9 @@ interface AiUsageTotals {
 }
 ```
 
-**VoiceSessionRequest** (interface)
+**VoiceSessionInput** (interface)
 ```typescript
-interface VoiceSessionRequest {
+interface VoiceSessionInput {
   productId: string
   userId: string
   collectionId: string
@@ -859,9 +859,9 @@ interface VoiceSessionRequest {
 }
 ```
 
-**VoiceSessionResponse** (interface)
+**VoiceSessionResult** (interface)
 ```typescript
-interface VoiceSessionResponse {
+interface VoiceSessionResult {
   token: string
   systemInstruction: string
   expiresAt: string
@@ -869,9 +869,9 @@ interface VoiceSessionResponse {
 }
 ```
 
-**EphemeralTokenRequest** (interface)
+**EphemeralTokenInput** (interface)
 ```typescript
-interface EphemeralTokenRequest {
+interface EphemeralTokenInput {
   settings?: {
   ttl?: number
   voice?: string
@@ -881,24 +881,24 @@ interface EphemeralTokenRequest {
 }
 ```
 
-**EphemeralTokenResponse** (interface)
+**EphemeralTokenResult** (interface)
 ```typescript
-interface EphemeralTokenResponse {
+interface EphemeralTokenResult {
   token: string
   expiresAt: string
 }
 ```
 
-**TranscriptionResponse** (interface)
+**TranscriptionResult** (interface)
 ```typescript
-interface TranscriptionResponse {
+interface TranscriptionResult {
   text: string
 }
 ```
 
-**TTSRequest** (interface)
+**TtsInput** (interface)
 ```typescript
-interface TTSRequest {
+interface TtsInput {
   text: string
   voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'
   speed?: number
@@ -906,9 +906,9 @@ interface TTSRequest {
 }
 ```
 
-**GeneratePodcastRequest** (interface)
+**GeneratePodcastInput** (interface)
 ```typescript
-interface GeneratePodcastRequest {
+interface GeneratePodcastInput {
   productId: string
   documentText?: string
   duration?: number
@@ -937,9 +937,9 @@ interface PodcastScript {
 }
 ```
 
-**GeneratePodcastResponse** (interface)
+**GeneratePodcastResult** (interface)
 ```typescript
-interface GeneratePodcastResponse {
+interface GeneratePodcastResult {
   success: boolean
   podcastId: string
   script: PodcastScript
@@ -964,13 +964,13 @@ interface PodcastStatus {
   progress: number
   estimatedTimeRemaining?: number
   error?: string
-  result?: GeneratePodcastResponse
+  result?: GeneratePodcastResult
 }
 ```
 
-**AIGenerateContentRequest** (interface)
+**AiGenerateContentInput** (interface)
 ```typescript
-interface AIGenerateContentRequest {
+interface AiGenerateContentInput {
   contents: string | any
   responseMimeType?: string
   systemInstruction?: string
@@ -980,9 +980,9 @@ interface AIGenerateContentRequest {
 }
 ```
 
-**AIGenerateImageRequest** (interface)
+**AiGenerateImageInput** (interface)
 ```typescript
-interface AIGenerateImageRequest {
+interface AiGenerateImageInput {
   prompt: string
   provider?: string
   model?: string
@@ -991,9 +991,9 @@ interface AIGenerateImageRequest {
 }
 ```
 
-**AISearchPhotosRequest** (interface)
+**AiSearchPhotosInput** (interface)
 ```typescript
-interface AISearchPhotosRequest {
+interface AiSearchPhotosInput {
   query: string
   per_page?: number
   orientation?: 'landscape' | 'portrait' | 'squarish'
@@ -1001,9 +1001,9 @@ interface AISearchPhotosRequest {
 }
 ```
 
-**AISearchPhotosPhoto** (interface)
+**AiSearchPhotosPhoto** (interface)
 ```typescript
-interface AISearchPhotosPhoto {
+interface AiSearchPhotosPhoto {
   id?: string
   url: string
   thumb?: string
@@ -1016,20 +1016,20 @@ interface AISearchPhotosPhoto {
 }
 ```
 
-**AISearchPhotosResponse** (interface)
+**AiSearchPhotosResult** (interface)
 ```typescript
-interface AISearchPhotosResponse {
+interface AiSearchPhotosResult {
   provider: string
-  results: AISearchPhotosPhoto[]
+  results: AiSearchPhotosPhoto[]
   total?: number
   total_pages?: number
   [key: string]: any
 }
 ```
 
-**AIGeneratedImage** (interface)
+**AiGeneratedImage** (interface)
 ```typescript
-interface AIGeneratedImage {
+interface AiGeneratedImage {
   url: string | null
   b64_json: string | null
   revised_prompt?: string
@@ -1037,31 +1037,31 @@ interface AIGeneratedImage {
 }
 ```
 
-**AIGenerateImageResponse** (interface)
+**AiGenerateImageResult** (interface)
 ```typescript
-interface AIGenerateImageResponse {
+interface AiGenerateImageResult {
   provider: string
   model?: string
-  images: AIGeneratedImage[]
+  images: AiGeneratedImage[]
   [key: string]: any
 }
 ```
 
-**AIGenerateContentCandidate** (interface)
+**AiGenerateContentCandidate** (interface)
 ```typescript
-interface AIGenerateContentCandidate {
+interface AiGenerateContentCandidate {
   content?: { parts?: Array<{ text?: string; [k: string]: any }>; role?: string; [k: string]: any }
   finishReason?: string
   [key: string]: any
 }
 ```
 
-**AIGenerateContentResponse** (interface)
+**AiGenerateContentResult** (interface)
 ```typescript
-interface AIGenerateContentResponse {
+interface AiGenerateContentResult {
   provider?: string
   model?: string
-  candidates?: AIGenerateContentCandidate[]
+  candidates?: AiGenerateContentCandidate[]
   usageMetadata?: {
   promptTokenCount?: number
   candidatesTokenCount?: number
@@ -1073,9 +1073,9 @@ interface AIGenerateContentResponse {
 }
 ```
 
-**AIUploadedFile** (interface)
+**AiUploadedFile** (interface)
 ```typescript
-interface AIUploadedFile {
+interface AiUploadedFile {
   name?: string
   uri?: string
   url?: string
@@ -1086,9 +1086,9 @@ interface AIUploadedFile {
 }
 ```
 
-**AICacheRef** (interface)
+**AiCacheRef** (interface)
 ```typescript
-interface AICacheRef {
+interface AiCacheRef {
   name?: string
   model?: string
   expireTime?: string
@@ -1096,9 +1096,9 @@ interface AICacheRef {
 }
 ```
 
-**AgentRunRequest** (interface)
+**AgentRunInput** (interface)
 ```typescript
-interface AgentRunRequest {
+interface AgentRunInput {
   input?: string
   prompt?: string
   instructions?: string
@@ -1183,9 +1183,9 @@ interface RunWithClientToolsOptions {
 }
 ```
 
-**PublicAgentRunRequest** (interface)
+**PublicAgentRunInput** (interface)
 ```typescript
-interface PublicAgentRunRequest {
+interface PublicAgentRunInput {
   input?: string
   prompt?: string
   instructions?: string
@@ -1240,9 +1240,9 @@ interface AgentToolDefinition {
 }
 ```
 
-**AgentToolsQuery** (interface)
+**AgentToolsOptions** (interface)
 ```typescript
-interface AgentToolsQuery {
+interface AgentToolsOptions {
   allowCapabilities?: string
   only?: string
   exclude?: string
@@ -1260,9 +1260,9 @@ interface SkillDescriptor {
 }
 ```
 
-**CatalogResponse** (interface)
+**CatalogResult** (interface)
 ```typescript
-interface CatalogResponse {
+interface CatalogResult {
   tools: AgentToolDefinition[]
   skills: SkillDescriptor[]
 }
@@ -1849,17 +1849,6 @@ interface AgentResponseCompletedEvent {
 
 ### analytics
 
-**AnalyticsLocation** (interface)
-```typescript
-interface AnalyticsLocation {
-  country?: string
-  latitude?: number
-  longitude?: number
-  area?: number
-  [key: string]: any
-}
-```
-
 **AnalyticsStandardEventFields** (interface)
 ```typescript
 interface AnalyticsStandardEventFields {
@@ -1910,7 +1899,7 @@ interface AnalyticsBrowserConfig {
   defaultTagEvent?: Partial<TagAnalyticsEvent>
   getCollectionDefaults?: () => Partial<CollectionAnalyticsEvent> | undefined
   getTagDefaults?: () => Partial<TagAnalyticsEvent> | undefined
-  getLocation?: () => AnalyticsLocation | null | undefined
+  getLocation?: () => GeoLocation | null | undefined
 }
 ```
 
@@ -1954,9 +1943,9 @@ interface AnalyticsTrackResult {
 }
 ```
 
-**AnalyticsFilterRequest** (interface)
+**AnalyticsFilterOptions** (interface)
 ```typescript
-interface AnalyticsFilterRequest {
+interface AnalyticsFilterOptions {
   source?: AnalyticsSource
   from?: string
   to?: string
@@ -2019,9 +2008,9 @@ interface AnalyticsSummaryData {
 }
 ```
 
-**AnalyticsSummaryResponse** (interface)
+**AnalyticsSummaryResult** (interface)
 ```typescript
-interface AnalyticsSummaryResponse {
+interface AnalyticsSummaryResult {
   source: AnalyticsSource
   summary: AnalyticsSummaryData
 }
@@ -2039,9 +2028,9 @@ interface AnalyticsTimeseriesRow {
 }
 ```
 
-**AnalyticsTimeseriesResponse** (interface)
+**AnalyticsTimeseriesResult** (interface)
 ```typescript
-interface AnalyticsTimeseriesResponse {
+interface AnalyticsTimeseriesResult {
   source: AnalyticsSource
   granularity: AnalyticsGranularity
   metric: AnalyticsMetric
@@ -2061,9 +2050,9 @@ interface AnalyticsBreakdownRow {
 }
 ```
 
-**AnalyticsBreakdownResponse** (interface)
+**AnalyticsBreakdownResult** (interface)
 ```typescript
-interface AnalyticsBreakdownResponse {
+interface AnalyticsBreakdownResult {
   source: AnalyticsSource
   dimension: string
   metric: AnalyticsMetric
@@ -2071,9 +2060,9 @@ interface AnalyticsBreakdownResponse {
 }
 ```
 
-**LegacyAnalyticsRequest** (interface)
+**LegacyAnalyticsInput** (interface)
 ```typescript
-interface LegacyAnalyticsRequest {
+interface LegacyAnalyticsInput {
   collection?: string
   collectionId?: string
   productId?: string
@@ -2101,9 +2090,9 @@ interface AnalyticsDashboardCharts {
 }
 ```
 
-**AnalyticsDashboardResponse** (interface)
+**AnalyticsDashboardResult** (interface)
 ```typescript
-interface AnalyticsDashboardResponse {
+interface AnalyticsDashboardResult {
   metrics: AnalyticsDashboardMetrics
   charts: AnalyticsDashboardCharts
   locationData: any[]
@@ -2118,9 +2107,9 @@ interface AnalyticsProductsRow {
 }
 ```
 
-**AnalyticsProductsResponse** (interface)
+**AnalyticsProductsResult** (interface)
 ```typescript
-interface AnalyticsProductsResponse {
+interface AnalyticsProductsResult {
   products: string[]
   rows: AnalyticsProductsRow[]
 }
@@ -2148,9 +2137,9 @@ interface AnalyticsTagRow {
 }
 ```
 
-**AnalyticsTagsResponse** (interface)
+**AnalyticsTagsResult** (interface)
 ```typescript
-interface AnalyticsTagsResponse {
+interface AnalyticsTagsResult {
   tags: AnalyticsTagRow[]
 }
 ```
@@ -2175,22 +2164,22 @@ interface AnalyticsTagsResponse {
 
 **TagAnalyticsDimension** = ``
 
-**AnalyticsQrCodesResponse** = `AnalyticsQrCodeRow[]`
+**AnalyticsQrCodesResult** = `AnalyticsQrCodeRow[]`
 
 ### appConfiguration
 
-**AppConfigurationResponse** (interface)
+**AppConfigurationResult** (interface)
 ```typescript
-interface AppConfigurationResponse {
+interface AppConfigurationResult {
   id: string
   name: string
   settings?: Record<string, any>
 }
 ```
 
-**GetWidgetInstanceOptions** (interface)
+**WidgetInstanceGetOptions** (interface)
 ```typescript
-interface GetWidgetInstanceOptions {
+interface WidgetInstanceGetOptions {
   appId: string
   collectionId?: string
   productId?: string
@@ -2368,7 +2357,7 @@ interface DeepLinkEntry {
   title: string;
   path?: string;
   params?: Record<string, string>;
-  accepts?: PublicViewParams;
+  accepts?: PublicViewOptions;
   widget?: true;
 }
 ```
@@ -2587,11 +2576,11 @@ interface ServerFunctionInteractionEvent {
 **ServerFunctionBookings** (interface)
 ```typescript
 interface ServerFunctionBookings {
-  create(input: CreateBookingInput): Promise<Booking & { replayed: boolean }>;
+  create(input: BookingInput): Promise<Booking & { replayed: boolean }>;
   get(bookingId: string): Promise<Booking | null>;
-  query(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
-  mine(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
-  update(bookingId: string, fields: UpdateBookingInput): Promise<Booking>;
+  query(params?: BookingListFilters): Promise<PaginatedResult<Booking>>;
+  mine(params?: BookingListFilters): Promise<PaginatedResult<Booking>>;
+  update(bookingId: string, fields: BookingUpdateInput): Promise<Booking>;
   confirm(bookingId: string, opts?: { payment?: 'waive' }): Promise<Booking>;
   cancel(bookingId: string, opts?: { reason?: string; refund?: 'full' | 'none' | number }): Promise<Booking>;
   checkout(input: BookingCheckoutInput): Promise<Omit<BookingCheckoutResult, 'editToken'> & { replayed?: boolean }>;
@@ -2601,23 +2590,23 @@ interface ServerFunctionBookings {
   extendHold(bookingId: string, holdMinutes: number): Promise<Booking>;
   complete(bookingId: string): Promise<Booking>;
   noShow(bookingId: string): Promise<Booking>;
-  freebusy(q: FreeBusyQuery): Promise<FreeBusyResponse>;
+  freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
   demand(q: { from: string; to: string; bucket?: '15m' | '1h' | 'day'; apps?: string[]; timezone?: string }): Promise<{
   from: string; to: string; bucket: '15m' | '1h' | 'day'; timezone: string;
   rows: Array<{ appId: string; bucketStart: string; slots: number; capacity: number; booked: number; open: number }>;
   }>;
   message(input: MessageBookersInput): Promise<MessageBookersResult>;
   slots: {
-  create(input: CreateSlotInput): Promise<BookingSlot>;
-  createMany(inputs: CreateSlotInput[], opts?: { seriesId?: string }): Promise<BookingSlot[]>;
+  create(input: SlotInput): Promise<BookingSlot>;
+  createMany(inputs: SlotInput[], opts?: { seriesId?: string }): Promise<BookingSlot[]>;
   get(slotId: string): Promise<BookingSlot | null>;
-  query(params?: SlotListQueryParams): Promise<PaginatedResponse<BookingSlot>>;
-  update(slotId: string, fields: UpdateSlotInput): Promise<BookingSlot>;
+  query(params?: SlotListFilters): Promise<PaginatedResult<BookingSlot>>;
+  update(slotId: string, fields: SlotUpdateInput): Promise<BookingSlot>;
   delete(slotId: string): Promise<{ success: boolean }>;
   };
   blocks: {
-  create(input: CreateBlockInput): Promise<BookingAllocation>;
-  query(params?: BlockListQueryParams): Promise<PaginatedResponse<BookingAllocation>>;
+  create(input: BlockInput): Promise<BookingAllocation>;
+  query(params?: BlockListFilters): Promise<PaginatedResult<BookingAllocation>>;
   delete(blockId: string): Promise<{ success: boolean }>;
   };
 }
@@ -2636,9 +2625,9 @@ interface AppHistoryEvent {
 }
 ```
 
-**AppHistoryQuery** (interface)
+**AppHistoryOptions** (interface)
 ```typescript
-interface AppHistoryQuery {
+interface AppHistoryOptions {
   types?: string | string[];
   entityId?: string;
   data?: Record<string, string | number | boolean | Array<string | number | boolean>>;
@@ -2658,7 +2647,7 @@ interface ServerFunctionMessage {
   channel?: 'preferred' | 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet';
   props?: Record<string, unknown>;
   include?: Record<string, unknown>;
-  about?: MessageAbout;
+  about?: AboutTarget;
   ref?: string;
   attach?: EmailAttachmentSpec[];
 }
@@ -2677,12 +2666,12 @@ interface ServerFunctionSl {
   appRecords: {
   claim(fields: Record<string, any>): Promise<AppRecordClaimResult>;
   adjust(recordId: string, by: Record<string, number>, opts?: { atLeast?: Record<string, number>; atMost?: Record<string, number> }): Promise<any>;
-  aggregate(params?: import('./appObjects').AggregateRequest): Promise<import('./appObjects').AggregateResponse & Record<string, unknown>>;
+  aggregate(params?: import('./appObjects').AggregateInput): Promise<import('./appObjects').AggregateResult & Record<string, unknown>>;
   all(recordType: string): Promise<any[]>;
   [method: string]: any;
   };
   appOptions: {
-  get(source: string, opts?: { q?: string; version?: string }): Promise<import('./appOptions').AppOptionsResponse>;
+  get(source: string, opts?: { q?: string; version?: string }): Promise<import('./appOptions').AppOptionsResult>;
   };
   userGroups: {
   members(keys?: string[]): Promise<Array<{ userId: string; name: string | null; email: string | null; userGroups: string[] }>>;
@@ -2690,7 +2679,7 @@ interface ServerFunctionSl {
   transaction(ops: RecordTransactionOp[], opts?: { idempotencyKey?: string }): Promise<{ results: any[]; replayed: boolean }>;
   history: {
   log(type: string, data?: Record<string, any>, opts?: { entityId?: string }): Promise<{ id: string }>;
-  query(params?: AppHistoryQuery): Promise<AppHistoryEvent[]>;
+  query(params?: AppHistoryOptions): Promise<AppHistoryEvent[]>;
   };
   counters: ServerFunctionCounters;
   tags: {
@@ -2705,7 +2694,7 @@ interface ServerFunctionSl {
   messages: { send(input: ServerFunctionMessage): Promise<ServerFunctionMessageResult> };
   memberships: {
   plans(): Promise<Array<import('./memberships').Plan & { prices: import('./memberships').PlanPrice[] }>>;
-  list(params?: import('./memberships').SubscriptionListParams): Promise<import('./memberships').SubscriptionPage<import('./memberships').PlanSubscription>>;
+  list(params?: import('./memberships').SubscriptionListFilters): Promise<import('./memberships').SubscriptionPage<import('./memberships').PlanSubscription>>;
   get(subscriptionId: string): Promise<import('./memberships').PlanSubscription | null>;
   mine(): Promise<import('./memberships').PlanSubscription[]>;
   memberOf(who?: { contactId?: string; userId?: string }): Promise<import('./memberships').MembershipStatus>;
@@ -2765,9 +2754,9 @@ interface ServerFunctionAssets {
 }
 ```
 
-**ServerFunctionAiRequest** (interface)
+**ServerFunctionAiInput** (interface)
 ```typescript
-interface ServerFunctionAiRequest {
+interface ServerFunctionAiInput {
   prompt?: string;
   system?: string;
   files?: Array<{ assetId: string } | { base64: string; contentType: string } | { text: string; name?: string }>;
@@ -2779,7 +2768,7 @@ interface ServerFunctionAiRequest {
 **ServerFunctionAi** (interface)
 ```typescript
 interface ServerFunctionAi {
-  generate<T = any>(request: ServerFunctionAiRequest): Promise<{ text: string; data?: T; model: string; usage: { inputTokens: number; outputTokens: number } }>;
+  generate<T = any>(request: ServerFunctionAiInput): Promise<{ text: string; data?: T; model: string; usage: { inputTokens: number; outputTokens: number } }>;
 }
 ```
 
@@ -2919,9 +2908,9 @@ interface AppAdminConfig {
 }
 ```
 
-**PublicViewParams** (interface)
+**PublicViewOptions** (interface)
 ```typescript
-interface PublicViewParams {
+interface PublicViewOptions {
   required?: string[];
   optional?: string[];
 }
@@ -2934,7 +2923,7 @@ interface PublicView {
   title: string;
   route?: string;
   set?: Record<string, string>;
-  params?: PublicViewParams;
+  params?: PublicViewOptions;
 }
 ```
 
@@ -3289,9 +3278,9 @@ interface CollectionAppWidget {
 }
 ```
 
-**GetCollectionWidgetsOptions** (interface)
+**CollectionWidgetsGetOptions** (interface)
 ```typescript
-interface GetCollectionWidgetsOptions {
+interface CollectionWidgetsGetOptions {
   force?: boolean;
 }
 ```
@@ -3313,7 +3302,7 @@ type ServerFunctionFileInput = { base64: string; contentType: string }
 
 **AppDocsAudience** = `'team' | 'admin' | 'customer' | 'developer'`
 
-**CollectionWidgetsResponse** = `import('./list').ListResult<CollectionAppWidget>`
+**CollectionWidgetsResult** = `import('./list').ListResult<CollectionAppWidget>`
 
 **AppNeed** = `'signIn' | 'crm' | 'products' | 'claimableItems' | 'payments'`
 
@@ -3321,9 +3310,9 @@ type ServerFunctionFileInput = { base64: string; contentType: string }
 
 ### appObjects
 
-**PaginatedResponse<T>** (interface)
+**PaginatedResult<T>** (interface)
 ```typescript
-interface PaginatedResponse<T> {
+interface PaginatedResult<T> {
   data: T[]
   pagination: {
   total: number
@@ -3334,9 +3323,9 @@ interface PaginatedResponse<T> {
 }
 ```
 
-**AggregateRequest** (interface)
+**AggregateInput** (interface)
 ```typescript
-interface AggregateRequest {
+interface AggregateInput {
   filters?: {
   status?: string
   category?: string // cases only
@@ -3356,9 +3345,9 @@ interface AggregateRequest {
 }
 ```
 
-**AggregateResponse** (interface)
+**AggregateResult** (interface)
 ```typescript
-interface AggregateResponse {
+interface AggregateResult {
   groups?: ({ count?: number } & Record<string, unknown>)[]
   timeSeries?: ({ bucket: string; count: number } & Record<string, unknown>)[]
   count?: number
@@ -3398,9 +3387,9 @@ interface AdminAppObject {
 }
 ```
 
-**CreateCaseInput** (interface)
+**CaseInput** (interface)
 ```typescript
-interface CreateCaseInput {
+interface CaseInput {
   visibility?: Visibility // default 'owner'
   ref?: string
   status?: string // default 'open'
@@ -3417,9 +3406,9 @@ interface CreateCaseInput {
 }
 ```
 
-**UpdateCaseInput** (interface)
+**CaseUpdateInput** (interface)
 ```typescript
-interface UpdateCaseInput {
+interface CaseUpdateInput {
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
   admin?: Record<string, unknown>
@@ -3443,16 +3432,16 @@ interface AppendHistoryInput {
 }
 ```
 
-**CaseSummaryRequest** (interface)
+**CaseSummaryInput** (interface)
 ```typescript
-interface CaseSummaryRequest {
+interface CaseSummaryInput {
   period?: { from: string; to: string } // ISO 8601 date range
 }
 ```
 
-**CaseSummaryResponse** (interface)
+**CaseSummaryResult** (interface)
 ```typescript
-interface CaseSummaryResponse {
+interface CaseSummaryResult {
   total: number
   byStatus: Record<string, number>
   byPriority: Record<string, number>
@@ -3471,9 +3460,9 @@ interface ReplyEntry {
 }
 ```
 
-**CreateThreadInput** (interface)
+**ThreadInput** (interface)
 ```typescript
-interface CreateThreadInput {
+interface ThreadInput {
   visibility?: Visibility // default 'owner'
   slug?: string
   title?: string
@@ -3495,9 +3484,9 @@ interface CreateThreadInput {
 }
 ```
 
-**UpdateThreadInput** (interface)
+**ThreadUpdateInput** (interface)
 ```typescript
-interface UpdateThreadInput {
+interface ThreadUpdateInput {
   body?: Record<string, unknown>
   tags?: string[]
   data?: Record<string, unknown>
@@ -3586,9 +3575,9 @@ interface BulkDeleteResult {
 }
 ```
 
-**UpsertRecordInput** (interface)
+**RecordUpsertInput** (interface)
 ```typescript
-interface UpsertRecordInput {
+interface RecordUpsertInput {
   ref?: string
   recordType?: string
   productId?: string | null
@@ -3621,9 +3610,9 @@ interface MatchRecordsInput {
 }
 ```
 
-**CreateRecordInput** (interface)
+**RecordInput** (interface)
 ```typescript
-interface CreateRecordInput {
+interface RecordInput {
   recordType?: string
   visibility?: Visibility
   ref?: string
@@ -3653,9 +3642,9 @@ interface CreateRecordInput {
 }
 ```
 
-**UpdateRecordInput** (interface)
+**RecordUpdateInput** (interface)
 ```typescript
-interface UpdateRecordInput {
+interface RecordUpdateInput {
   data?: Record<string, unknown>
   owner?: Record<string, unknown>
   admin?: Record<string, unknown>
@@ -3679,9 +3668,9 @@ interface UpdateRecordInput {
 }
 ```
 
-**ResolveAllParams** (interface)
+**ResolveAllOptions** (interface)
 ```typescript
-interface ResolveAllParams {
+interface ResolveAllOptions {
   context: {
   productId?: string
   variantId?: string
@@ -3710,20 +3699,9 @@ interface ResolveAllEntry {
 }
 ```
 
-**ResolveAllContext** (interface)
+**PreviewRuleOptions** (interface)
 ```typescript
-interface ResolveAllContext {
-  productId?: string
-  variantId?: string
-  batchId?: string
-  proofId?: string
-  facets?: Record<string, string[]>
-}
-```
-
-**PreviewRuleParams** (interface)
-```typescript
-interface PreviewRuleParams {
+interface PreviewRuleOptions {
   facetRule: FacetRule
   recordType?: string
   limit?: number
@@ -3739,9 +3717,9 @@ interface PreviewRuleResult {
 }
 ```
 
-**RelatedResponse** (interface)
+**RelatedResult** (interface)
 ```typescript
-interface RelatedResponse {
+interface RelatedResult {
   threads: AppThread[]
   records: AppRecord[]
 }
@@ -3835,7 +3813,7 @@ interface AppOptionValueInput {
 }
 ```
 
-**AppOptionsResponse** = ``
+**AppOptionsResult** = ``
 
 **AppOptionsList** = ``
 
@@ -3913,9 +3891,9 @@ interface AssetPlace {
 }
 ```
 
-**UpdateAssetOptions** (interface)
+**AssetUpdateOptions** (interface)
 ```typescript
-interface UpdateAssetOptions {
+interface AssetUpdateOptions {
   collectionId: string
   name?: string
   appId?: string
@@ -3934,9 +3912,9 @@ interface ReplaceAssetFileOptions {
 }
 ```
 
-**DeleteAssetOptions** (interface)
+**AssetDeleteOptions** (interface)
 ```typescript
-interface DeleteAssetOptions {
+interface AssetDeleteOptions {
   collectionId: string
   graceDays?: number
 }
@@ -3988,9 +3966,9 @@ interface UploadTokenPolicy {
 }
 ```
 
-**UploadTokenResponse** (interface)
+**UploadTokenResult** (interface)
 ```typescript
-interface UploadTokenResponse {
+interface UploadTokenResult {
   tokenId: string
   expiresAt: string
   policy: UploadTokenPolicy
@@ -4246,9 +4224,9 @@ interface ChainVerifyResult {
 }
 ```
 
-**CreateAttestationInput** (interface)
+**AttestationInput** (interface)
 ```typescript
-interface CreateAttestationInput {
+interface AttestationInput {
   subjectType: AttestationSubjectType
   subjectId: string
   attestationType: string
@@ -4288,87 +4266,87 @@ interface ModerateAttestationInput {
 }
 ```
 
-**ModerateAttestationResponse** (interface)
+**ModerateAttestationResult** (interface)
 ```typescript
-interface ModerateAttestationResponse {
+interface ModerateAttestationResult {
   attestation: Attestation
 }
 ```
 
-**CreateOwnerAttestationResponse** (interface)
+**OwnerAttestationCreateResult** (interface)
 ```typescript
-interface CreateOwnerAttestationResponse {
+interface OwnerAttestationCreateResult {
   attestation: Attestation
 }
 ```
 
-**AttestationSummaryResponse** (interface)
+**AttestationSummaryResult** (interface)
 ```typescript
-interface AttestationSummaryResponse {
+interface AttestationSummaryResult {
   summary: AttestationSummaryBucket[]
 }
 ```
 
-**PublicAttestationSummaryResponse** (interface)
+**PublicAttestationSummaryResult** (interface)
 ```typescript
-interface PublicAttestationSummaryResponse {
+interface PublicAttestationSummaryResult {
   summary: AttestationSummaryBucket[]
   audience: 'public'
 }
 ```
 
-**AttestationLatestResponse** (interface)
+**AttestationLatestResult** (interface)
 ```typescript
-interface AttestationLatestResponse {
+interface AttestationLatestResult {
   latest: LatestAttestation[]
 }
 ```
 
-**PublicAttestationLatestResponse** (interface)
+**PublicAttestationLatestResult** (interface)
 ```typescript
-interface PublicAttestationLatestResponse {
+interface PublicAttestationLatestResult {
   latest: LatestAttestation[]
   audience: AttestationAudience
 }
 ```
 
-**AttestationTreeSummaryResponse** (interface)
+**AttestationTreeSummaryResult** (interface)
 ```typescript
-interface AttestationTreeSummaryResponse {
+interface AttestationTreeSummaryResult {
   summary: AttestationSummaryBucket[]
   subjectCount: number
 }
 ```
 
-**PublicAttestationTreeSummaryResponse** (interface)
+**PublicAttestationTreeSummaryResult** (interface)
 ```typescript
-interface PublicAttestationTreeSummaryResponse {
+interface PublicAttestationTreeSummaryResult {
   summary: AttestationSummaryBucket[]
   audience: 'public'
   subjectCount: number
 }
 ```
 
-**AttestationTreeLatestResponse** (interface)
+**AttestationTreeLatestResult** (interface)
 ```typescript
-interface AttestationTreeLatestResponse {
+interface AttestationTreeLatestResult {
   latest: LatestAttestation[]
   subjectCount: number
 }
 ```
 
-**PublicAttestationTreeLatestResponse** (interface)
+**PublicAttestationTreeLatestResult** (interface)
 ```typescript
-interface PublicAttestationTreeLatestResponse {
+interface PublicAttestationTreeLatestResult {
   latest: LatestAttestation[]
   audience: 'public'
   subjectCount: number
 }
 ```
 
-**AttestationSummaryParams** (interface)
+**AttestationSummaryOptions** (interface)
 ```typescript
-interface AttestationSummaryParams {
+interface AttestationSummaryOptions {
   subjectType: AttestationSubjectType
   subjectId: string
   attestationType: string
@@ -4379,26 +4357,26 @@ interface AttestationSummaryParams {
 }
 ```
 
-**AttestationLatestParams** (interface)
+**AttestationLatestOptions** (interface)
 ```typescript
-interface AttestationLatestParams {
+interface AttestationLatestOptions {
   subjectType: AttestationSubjectType
   subjectId: string
 }
 ```
 
-**AttestationVerifyParams** (interface)
+**AttestationVerifyOptions** (interface)
 ```typescript
-interface AttestationVerifyParams {
+interface AttestationVerifyOptions {
   subjectType: AttestationSubjectType
   subjectId: string
   attestationType: string
 }
 ```
 
-**AttestationTreeSummaryParams** (interface)
+**AttestationTreeSummaryOptions** (interface)
 ```typescript
-interface AttestationTreeSummaryParams {
+interface AttestationTreeSummaryOptions {
   subjectId: string
   attestationType: string
   valueField?: string
@@ -4409,9 +4387,9 @@ interface AttestationTreeSummaryParams {
 }
 ```
 
-**AttestationTreeLatestParams** (interface)
+**AttestationTreeLatestOptions** (interface)
 ```typescript
-interface AttestationTreeLatestParams {
+interface AttestationTreeLatestOptions {
   subjectId: string
   includeItems?: boolean
 }
@@ -4427,13 +4405,13 @@ interface AttestationTreeLatestParams {
 
 **AttestationGroupBy** = `'hour' | 'day' | 'week' | 'month'`
 
-**ListAttestationsResponse** = `ListResult<Attestation>`
+**AttestationListResult** = `ListResult<Attestation>`
 
 ### auth
 
-**UserAccountRegistrationRequest** (interface)
+**UserAccountRegistrationInput** (interface)
 ```typescript
-interface UserAccountRegistrationRequest {
+interface UserAccountRegistrationInput {
   name: string
   email?: string
   phone?: string
@@ -4444,9 +4422,9 @@ interface UserAccountRegistrationRequest {
 }
 ```
 
-**AuthLocation** (interface)
+**GeoLocation** (interface)
 ```typescript
-interface AuthLocation {
+interface GeoLocation {
   latitude?: number
   longitude?: number
   area?: number
@@ -4500,9 +4478,9 @@ interface AccountFeatureFlags {
 }
 ```
 
-**AccountInfoResponse** (interface)
+**AccountInfoResult** (interface)
 ```typescript
-interface AccountInfoResponse {
+interface AccountInfoResult {
   id: string
   uid: string
   userId: string
@@ -4530,7 +4508,7 @@ interface AccountInfoResponse {
   clients?: Record<string, AccountClientInfo>
   sites?: Record<string, boolean>
   whitelabel?: Record<string, any>
-  location?: AuthLocation | null
+  location?: GeoLocation | null
   prefs?: Record<string, any>
   [key: string]: any
 }
@@ -4551,19 +4529,6 @@ interface AuthKitUser {
 }
 ```
 
-**UserProfile** (interface)
-```typescript
-interface UserProfile {
-  uid: string
-  email?: string
-  displayName?: string | null
-  phoneNumber?: string | null
-  photoURL?: string | null
-  emailVerified?: boolean
-  accountData?: Record<string, any>
-}
-```
-
 **ProfileUpdateData** (interface)
 ```typescript
 interface ProfileUpdateData {
@@ -4573,18 +4538,18 @@ interface ProfileUpdateData {
 }
 ```
 
-**SuccessResponse** (interface)
+**SuccessResult** (interface)
 ```typescript
-interface SuccessResponse {
+interface SuccessResult {
   success: boolean
   message?: string
   token?: string // some flows may return a refreshed token
 }
 ```
 
-**AuthLoginResponse** (interface)
+**AuthLoginResult** (interface)
 ```typescript
-interface AuthLoginResponse {
+interface AuthLoginResult {
   token?: string
   user: AuthKitUser
   accountData?: Record<string, any>
@@ -4599,9 +4564,9 @@ interface AuthLoginResponse {
 }
 ```
 
-**RefreshResponse** (interface)
+**RefreshResult** (interface)
 ```typescript
-interface RefreshResponse {
+interface RefreshResult {
   token: string
   refreshToken: string
   refreshTokenExpiresAt: number
@@ -4611,9 +4576,9 @@ interface RefreshResponse {
 }
 ```
 
-**LogoutResponse** (interface)
+**LogoutResult** (interface)
 ```typescript
-interface LogoutResponse {
+interface LogoutResult {
   success: true
 }
 ```
@@ -4656,9 +4621,9 @@ interface MfaRequiredDetails {
 }
 ```
 
-**MfaChallengeSendResponse** (interface)
+**MfaChallengeSendResult** (interface)
 ```typescript
-interface MfaChallengeSendResponse {
+interface MfaChallengeSendResult {
   success: true
   factor: MfaFactor
   destination: string
@@ -4666,18 +4631,18 @@ interface MfaChallengeSendResponse {
 }
 ```
 
-**MfaEnrollSendResponse** (interface)
+**MfaEnrollSendResult** (interface)
 ```typescript
-interface MfaEnrollSendResponse {
+interface MfaEnrollSendResult {
   mfaSessionToken: string
   destination: string
   expiresAt: string
 }
 ```
 
-**MfaTotpEnrollResponse** (interface)
+**MfaTotpEnrollResult** (interface)
 ```typescript
-interface MfaTotpEnrollResponse {
+interface MfaTotpEnrollResult {
   mfaSessionToken: string
   secret: string
   otpauthUri: string
@@ -4687,17 +4652,17 @@ interface MfaTotpEnrollResponse {
 }
 ```
 
-**MfaEnrolledResponse** (interface)
+**MfaEnrolledResult** (interface)
 ```typescript
-interface MfaEnrolledResponse {
+interface MfaEnrolledResult {
   enrolled: true
   factor: MfaFactor
 }
 ```
 
-**MfaFactorsResponse** (interface)
+**MfaFactorsResult** (interface)
 ```typescript
-interface MfaFactorsResponse {
+interface MfaFactorsResult {
   enrolledFactors: {
   email?: { enrolledAt: string; destination: string }
   sms?: { enrolledAt: string; destination: string }
@@ -4719,41 +4684,33 @@ interface TrustedDevice {
 }
 ```
 
-**MagicLinkSendResponse** (interface)
+**AuthKitActionResult** (interface)
 ```typescript
-interface MagicLinkSendResponse {
+interface AuthKitActionResult {
   success: boolean
   message: string
 }
 ```
 
-**PhoneSendCodeResponse** (interface)
+**PhoneSendCodeResult** (interface)
 ```typescript
-interface PhoneSendCodeResponse {
+interface PhoneSendCodeResult {
   verificationId: string
   message: string
 }
 ```
 
-**PhoneVerifyResponse** (interface)
+**PhoneVerifyResult** (interface)
 ```typescript
-interface PhoneVerifyResponse {
+interface PhoneVerifyResult {
   token: string
   user: AuthKitUser
 }
 ```
 
-**PasswordResetRequestResponse** (interface)
+**VerifyResetTokenResult** (interface)
 ```typescript
-interface PasswordResetRequestResponse {
-  success: boolean
-  message: string
-}
-```
-
-**VerifyResetTokenResponse** (interface)
-```typescript
-interface VerifyResetTokenResponse {
+interface VerifyResetTokenResult {
   valid: boolean
   email?: string
   expiresAt?: number
@@ -4761,9 +4718,9 @@ interface VerifyResetTokenResponse {
 }
 ```
 
-**PasswordResetCompleteResponse** (interface)
+**PasswordResetCompleteResult** (interface)
 ```typescript
-interface PasswordResetCompleteResponse {
+interface PasswordResetCompleteResult {
   success: boolean
   message: string
   token?: string
@@ -4776,17 +4733,9 @@ interface PasswordResetCompleteResponse {
 }
 ```
 
-**EmailVerificationActionResponse** (interface)
+**EmailVerifyTokenResult** (interface)
 ```typescript
-interface EmailVerificationActionResponse {
-  success: boolean
-  message: string
-}
-```
-
-**EmailVerifyTokenResponse** (interface)
-```typescript
-interface EmailVerifyTokenResponse {
+interface EmailVerifyTokenResult {
   success: boolean
   message: string
   token?: string
@@ -4830,9 +4779,9 @@ interface WhatsAppContactData {
 }
 ```
 
-**SendWhatsAppRequest** (interface)
+**SendWhatsAppInput** (interface)
 ```typescript
-interface SendWhatsAppRequest {
+interface SendWhatsAppInput {
   redirectUrl?: string
   prefillMessage?: string
   reply?: WhatsAppReplyOptions
@@ -4840,9 +4789,9 @@ interface SendWhatsAppRequest {
 }
 ```
 
-**SendWhatsAppResponse** (interface)
+**SendWhatsAppResult** (interface)
 ```typescript
-interface SendWhatsAppResponse {
+interface SendWhatsAppResult {
   waLink: string
   code: string
   token: string
@@ -4851,9 +4800,9 @@ interface SendWhatsAppResponse {
 }
 ```
 
-**ExchangeWhatsAppSessionResponse** (interface)
+**ExchangeWhatsAppSessionResult** (interface)
 ```typescript
-interface ExchangeWhatsAppSessionResponse {
+interface ExchangeWhatsAppSessionResult {
   success: boolean
   token: string
   user: AuthKitUser
@@ -4861,18 +4810,18 @@ interface ExchangeWhatsAppSessionResponse {
 }
 ```
 
-**VerifyWhatsAppResponse** (interface)
+**VerifyWhatsAppResult** (interface)
 ```typescript
-interface VerifyWhatsAppResponse {
+interface VerifyWhatsAppResult {
   success: boolean
   verified: boolean
   redirectUrl?: string | null
 }
 ```
 
-**WhatsAppStatusResponse** (interface)
+**WhatsAppStatusResult** (interface)
 ```typescript
-interface WhatsAppStatusResponse {
+interface WhatsAppStatusResult {
   ok: boolean
   status: VerifyStatus
   verified: boolean
@@ -4882,35 +4831,35 @@ interface WhatsAppStatusResponse {
 }
 ```
 
-**SendSmsVerifyRequest** (interface)
+**SendSmsVerifyInput** (interface)
 ```typescript
-interface SendSmsVerifyRequest {
+interface SendSmsVerifyInput {
   phoneNumber: string
   redirectUrl: string
   ctaText?: string
 }
 ```
 
-**SendSmsVerifyResponse** (interface)
+**SendSmsVerifyResult** (interface)
 ```typescript
-interface SendSmsVerifyResponse {
+interface SendSmsVerifyResult {
   success: boolean
   expiresAt: string
 }
 ```
 
-**VerifySmsResponse** (interface)
+**VerifySmsResult** (interface)
 ```typescript
-interface VerifySmsResponse {
+interface VerifySmsResult {
   verified: boolean
   redirectUrl?: string | null
   phoneNumber?: string | null
 }
 ```
 
-**UpsertContactRequest** (interface)
+**ContactUpsertInput** (interface)
 ```typescript
-interface UpsertContactRequest {
+interface ContactUpsertInput {
   collectionId?: string
   phone?: string
   email?: string
@@ -4924,9 +4873,9 @@ interface UpsertContactRequest {
 }
 ```
 
-**UpsertContactResponse** (interface)
+**ContactUpsertResult** (interface)
 ```typescript
-interface UpsertContactResponse {
+interface ContactUpsertResult {
   ok: boolean
   collectionId: string
   contactId: string
@@ -5028,9 +4977,9 @@ interface AuthKitConfig {
 }
 ```
 
-**AuthKitInviteRequest** (interface)
+**AuthKitInviteInput** (interface)
 ```typescript
-interface AuthKitInviteRequest {
+interface AuthKitInviteInput {
   email: string
   firstName?: string
   lastName?: string
@@ -5040,9 +4989,9 @@ interface AuthKitInviteRequest {
 }
 ```
 
-**AuthKitInviteResponse** (interface)
+**AuthKitInviteResult** (interface)
 ```typescript
-interface AuthKitInviteResponse {
+interface AuthKitInviteResult {
   ok: true
   userId: string
   contactId: string
@@ -5060,9 +5009,9 @@ interface AuthKitIdentity {
 }
 ```
 
-**AuthKitSetIdentityResponse** (interface)
+**AuthKitSetIdentityResult** (interface)
 ```typescript
-interface AuthKitSetIdentityResponse {
+interface AuthKitSetIdentityResult {
   identity: AuthKitIdentity
   message: string
 }
@@ -5091,9 +5040,9 @@ interface AuthKitCheck {
 }
 ```
 
-**AuthKitSettingsResponse** (interface)
+**AuthKitSettingsResult** (interface)
 ```typescript
-interface AuthKitSettingsResponse {
+interface AuthKitSettingsResult {
   authKitId: string
   ownLogins: 'own' | 'shared'
   config: AuthKitConfig
@@ -5112,9 +5061,9 @@ interface AuthKitRedirectDomain {
 }
 ```
 
-**AuthKitRedirectDomainsResponse** (interface)
+**AuthKitRedirectDomainsResult** (interface)
 ```typescript
-interface AuthKitRedirectDomainsResponse {
+interface AuthKitRedirectDomainsResult {
   automatic: AuthKitRedirectDomain[]
   allowed: string[]
   suggested: AuthKitRedirectDomain[]
@@ -5122,18 +5071,18 @@ interface AuthKitRedirectDomainsResponse {
 }
 ```
 
-**AuthKitSetupRequest** (interface)
+**AuthKitSetupInput** (interface)
 ```typescript
-interface AuthKitSetupRequest {
+interface AuthKitSetupInput {
   name?: string
   ownLogins?: boolean
   settings?: AuthKitConfigInput
 }
 ```
 
-**AuthKitSetupResponse** (interface)
+**AuthKitSetupResult** (interface)
 ```typescript
-interface AuthKitSetupResponse {
+interface AuthKitSetupResult {
   authKit: AuthKitConfig
   created: boolean
   ownLogins: 'own' | 'shared'
@@ -5262,9 +5211,9 @@ interface BadgeListOptions {
 }
 ```
 
-**OperativeCreateInput** (interface)
+**OperativeInput** (interface)
 ```typescript
-interface OperativeCreateInput {
+interface OperativeInput {
   displayName?: string
   firstName?: string
   lastName?: string
@@ -5318,9 +5267,9 @@ interface Device {
 }
 ```
 
-**DeviceCreateInput** (interface)
+**DeviceInput** (interface)
 ```typescript
-interface DeviceCreateInput {
+interface DeviceInput {
   name: string
   placeId?: string
   userGroups?: string[]
@@ -5368,9 +5317,9 @@ interface DeviceListOptions {
 
 ### batch
 
-**BatchResponse** (interface)
+**Batch** (interface)
 ```typescript
-interface BatchResponse {
+interface Batch {
   id: string                      // Batch ID
   name?: string | null            // Batch name
   expiryDate?: string | null
@@ -5380,23 +5329,13 @@ interface BatchResponse {
   updatedAt?: string              // ISO 8601
   deleted?: boolean
   deletedAt?: string              // ISO 8601
-  admin?: Record<string, any>
   [key: string]: any              // Additional (schemaless) batch fields
 }
 ```
 
-**BatchCreateRequest** (interface)
+**BatchInput** (interface)
 ```typescript
-interface BatchCreateRequest {
-  name?: string
-  expiryDate?: string | Date
-  [key: string]: any              // Additional batch fields
-}
-```
-
-**BatchUpdateRequest** (interface)
-```typescript
-interface BatchUpdateRequest {
+interface BatchInput {
   name?: string
   expiryDate?: string | Date
   [key: string]: any              // Additional batch fields
@@ -5504,9 +5443,9 @@ interface BookingSlot {
 }
 ```
 
-**CreateBookingInput** (interface)
+**BookingInput** (interface)
 ```typescript
-interface CreateBookingInput {
+interface BookingInput {
   slotId?: string
   quantity?: number
   resourceType?: string
@@ -5538,9 +5477,9 @@ interface CreateBookingInput {
 }
 ```
 
-**UpdateBookingInput** (interface)
+**BookingUpdateInput** (interface)
 ```typescript
-interface UpdateBookingInput {
+interface BookingUpdateInput {
   data?: Record<string, any>
   owner?: Record<string, any>
   admin?: Record<string, any>
@@ -5572,9 +5511,9 @@ interface MoveBookingInput {
 }
 ```
 
-**BookingListQueryParams** (interface)
+**BookingListFilters** (interface)
 ```typescript
-interface BookingListQueryParams {
+interface BookingListFilters {
   status?: string
   contactId?: string
   companyId?: string
@@ -5594,9 +5533,9 @@ interface BookingListQueryParams {
 }
 ```
 
-**CreateSlotInput** (interface)
+**SlotInput** (interface)
 ```typescript
-interface CreateSlotInput {
+interface SlotInput {
   startsAt: string | Date
   endsAt: string | Date
   capacity: number
@@ -5636,9 +5575,9 @@ interface CancelSlotResult {
 }
 ```
 
-**SlotListQueryParams** (interface)
+**SlotListFilters** (interface)
 ```typescript
-interface SlotListQueryParams {
+interface SlotListFilters {
   status?: string
   available?: boolean
   from?: string | Date
@@ -5655,9 +5594,9 @@ interface SlotListQueryParams {
 }
 ```
 
-**CreateBlockInput** (interface)
+**BlockInput** (interface)
 ```typescript
-interface CreateBlockInput {
+interface BlockInput {
   resourceType: string
   resourceId: string
   startsAt: string | Date
@@ -5667,9 +5606,9 @@ interface CreateBlockInput {
 }
 ```
 
-**BlockListQueryParams** (interface)
+**BlockListFilters** (interface)
 ```typescript
-interface BlockListQueryParams {
+interface BlockListFilters {
   resourceType?: string
   resourceId?: string
   from?: string | Date
@@ -5679,9 +5618,9 @@ interface BlockListQueryParams {
 }
 ```
 
-**FreeBusyQuery** (interface)
+**FreeBusyOptions** (interface)
 ```typescript
-interface FreeBusyQuery {
+interface FreeBusyOptions {
   resources: BookingResourceRef[]
   from: string | Date
   to: string | Date
@@ -5696,9 +5635,9 @@ interface FreeBusyInterval {
 }
 ```
 
-**FreeBusyResponse** (interface)
+**FreeBusyResult** (interface)
 ```typescript
-interface FreeBusyResponse {
+interface FreeBusyResult {
   from: string
   to: string
   resources: Array<{ resourceType: string; resourceId: string; busy: FreeBusyInterval[] }>
@@ -5874,7 +5813,7 @@ interface BookingPayLinkResult {
 
 **BookingClaimInput** = ``
 
-**UpdateSlotInput** = `Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {`
+**SlotUpdateInput** = `Partial<Omit<SlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {`
 
 **BookingResourceRef** (type)
 ```typescript
@@ -5931,9 +5870,9 @@ interface BroadcastRecord {
 }
 ```
 
-**BroadcastPreviewRequest** (interface)
+**BroadcastPreviewInput** (interface)
 ```typescript
-interface BroadcastPreviewRequest {
+interface BroadcastPreviewInput {
   contactId?: string
   email?: string
   phone?: string
@@ -5944,29 +5883,16 @@ interface BroadcastPreviewRequest {
 }
 ```
 
-**BroadcastSendTestRequest** (interface)
+**BroadcastSendTestResult** (interface)
 ```typescript
-interface BroadcastSendTestRequest {
-  contactId?: string
-  email?: string
-  phone?: string
-  props?: Record<string, any>
-  channelOverride?: BroadcastChannel
-  hydrate?: boolean
-  include?: { product?: boolean; proof?: boolean; user?: boolean; [k: string]: boolean | undefined }
-}
-```
-
-**BroadcastSendTestResponse** (interface)
-```typescript
-interface BroadcastSendTestResponse {
+interface BroadcastSendTestResult {
   ok: boolean; id?: string; channel?: BroadcastChannel
 }
 ```
 
-**BroadcastSendManualRequest** (interface)
+**BroadcastSendManualInput** (interface)
 ```typescript
-interface BroadcastSendManualRequest {
+interface BroadcastSendManualInput {
   limit?: number
   offset?: number
   dryRun?: boolean
@@ -5974,9 +5900,9 @@ interface BroadcastSendManualRequest {
 }
 ```
 
-**BroadcastSendManualResponse** (interface)
+**BroadcastSendManualResult** (interface)
 ```typescript
-interface BroadcastSendManualResponse {
+interface BroadcastSendManualResult {
   ok: boolean
   counts: { sent: number; failed: number; skipped: number }
   page: { limit: number; offset: number; total: number }
@@ -5990,9 +5916,9 @@ interface BroadcastSendManualResponse {
 }
 ```
 
-**BroadcastSendRequest** (interface)
+**BroadcastSendInput** (interface)
 ```typescript
-interface BroadcastSendRequest {
+interface BroadcastSendInput {
   pageSize?: number
   maxPages?: number
   sharedContext?: Record<string, any>
@@ -6002,9 +5928,9 @@ interface BroadcastSendRequest {
 }
 ```
 
-**BroadcastAppendEventBody** (interface)
+**BroadcastAppendEventInput** (interface)
 ```typescript
-interface BroadcastAppendEventBody {
+interface BroadcastAppendEventInput {
   broadcastId: string
   contactId?: string
   channel?: BroadcastChannel
@@ -6016,9 +5942,9 @@ interface BroadcastAppendEventBody {
 }
 ```
 
-**BroadcastAppendBulkBody** (interface)
+**BroadcastAppendBulkInput** (interface)
 ```typescript
-interface BroadcastAppendBulkBody {
+interface BroadcastAppendBulkInput {
   ids: string[]
   idField?: string
   params: Record<string, any> // merged with collectionId server-side
@@ -6027,7 +5953,7 @@ interface BroadcastAppendBulkBody {
 
 **BroadcastChannel** = `'email' | 'push' | 'sms'`
 
-**BroadcastPreviewResponse** = ``
+**BroadcastPreviewResult** = ``
 
 ### claimSet
 
@@ -6039,17 +5965,17 @@ interface ClaimCodeRef {
 }
 ```
 
-**UpdateClaimDataRequest** (interface)
+**ClaimDataUpdateInput** (interface)
 ```typescript
-interface UpdateClaimDataRequest {
+interface ClaimDataUpdateInput {
   data: Record<string, any>
   codes: ClaimCodeRef[]
 }
 ```
 
-**AssignClaimsRequest** (interface)
+**AssignClaimsInput** (interface)
 ```typescript
-interface AssignClaimsRequest {
+interface AssignClaimsInput {
   id: string
   collectionId?: string
   productId?: string
@@ -6063,9 +5989,9 @@ interface AssignClaimsRequest {
 }
 ```
 
-**CreateClaimSetTagRequest** (interface)
+**ClaimSetTagInput** (interface)
 ```typescript
-interface CreateClaimSetTagRequest {
+interface ClaimSetTagInput {
   id?: string
   tagId?: string
   productId?: string
@@ -6076,9 +6002,9 @@ interface CreateClaimSetTagRequest {
 }
 ```
 
-**CreateClaimSetRequest** (interface)
+**ClaimSetInput** (interface)
 ```typescript
-interface CreateClaimSetRequest {
+interface ClaimSetInput {
   name: string
   claimMode: string
   allocationMode: string
@@ -6089,9 +6015,9 @@ interface CreateClaimSetRequest {
 }
 ```
 
-**UpdateClaimSetRequest** (interface)
+**ClaimSetUpdateInput** (interface)
 ```typescript
-interface UpdateClaimSetRequest {
+interface ClaimSetUpdateInput {
   name?: string
   claimMode?: string
   allocationMode?: string
@@ -6177,24 +6103,24 @@ interface ImportClaimSetTagItem {
 }
 ```
 
-**ImportClaimSetTagsRequest** (interface)
+**ImportClaimSetTagsInput** (interface)
 ```typescript
-interface ImportClaimSetTagsRequest {
+interface ImportClaimSetTagsInput {
   tags: ImportClaimSetTagItem[]
   mode?: 'upsert' | 'replace'
 }
 ```
 
-**ImportClaimSetTagsResponse** (interface)
+**ImportClaimSetTagsResult** (interface)
 ```typescript
-interface ImportClaimSetTagsResponse {
+interface ImportClaimSetTagsResult {
   written: number
 }
 ```
 
-**CreateClaimSetTagResponse** (interface)
+**ClaimSetTagCreateResult** (interface)
 ```typescript
-interface CreateClaimSetTagResponse {
+interface ClaimSetTagCreateResult {
   id: string
   claimSetId: string
   createdAt: string
@@ -6237,9 +6163,9 @@ interface ClaimSetRange {
 }
 ```
 
-**CreateClaimSetRangeRequest** (interface)
+**ClaimSetRangeInput** (interface)
 ```typescript
-interface CreateClaimSetRangeRequest {
+interface ClaimSetRangeInput {
   kind?: ClaimSetRangeKind
   name: string
   quantity?: number
@@ -6253,9 +6179,9 @@ interface CreateClaimSetRangeRequest {
 }
 ```
 
-**UpdateClaimSetRangeRequest** (interface)
+**ClaimSetRangeUpdateInput** (interface)
 ```typescript
-interface UpdateClaimSetRangeRequest {
+interface ClaimSetRangeUpdateInput {
   name?: string
   notes?: string | null
   manufacturer?: string | null
@@ -6284,9 +6210,9 @@ interface ClaimSetRangeTag {
 }
 ```
 
-**AddClaimSetRangeMemberRequest** (interface)
+**AddClaimSetRangeMemberInput** (interface)
 ```typescript
-interface AddClaimSetRangeMemberRequest {
+interface AddClaimSetRangeMemberInput {
   code?: string
   uid?: string
   collectionId?: string
@@ -6297,9 +6223,9 @@ interface AddClaimSetRangeMemberRequest {
 }
 ```
 
-**AddClaimSetRangeMemberResponse** (interface)
+**AddClaimSetRangeMemberResult** (interface)
 ```typescript
-interface AddClaimSetRangeMemberResponse {
+interface AddClaimSetRangeMemberResult {
   tag: ClaimSetRangeTag
   range: ClaimSetRange
   assigned: { changed: number; skipped: Array<{ code: string; index: number | null; reason: 'other_range' | 'has_proof' | 'assigned_elsewhere'; collectionId?: string }> }
@@ -6307,27 +6233,27 @@ interface AddClaimSetRangeMemberResponse {
 }
 ```
 
-**ImportClaimSetRangeUidsRequest** (interface)
+**ImportClaimSetRangeUidsInput** (interface)
 ```typescript
-interface ImportClaimSetRangeUidsRequest {
+interface ImportClaimSetRangeUidsInput {
   csv?: string
   rows?: Array<Record<string, string | number>>
   commit?: boolean
 }
 ```
 
-**ImportClaimSetRangeUidsResponse** (interface)
+**ImportClaimSetRangeUidsResult** (interface)
 ```typescript
-interface ImportClaimSetRangeUidsResponse {
+interface ImportClaimSetRangeUidsResult {
   summary: { rows: number; ok: number; unchanged: number; problems: number; notInFile: number; committed: boolean }
   rows: Array<{ line: number; code: string; index: number | null; uid: string; result: ClaimSetImportResult; message?: string }>
   range: ClaimSetRange
 }
 ```
 
-**AssignClaimSetRangeRequest** (interface)
+**AssignClaimSetRangeInput** (interface)
 ```typescript
-interface AssignClaimSetRangeRequest {
+interface AssignClaimSetRangeInput {
   collectionId?: string
   productId?: string
   batchId?: string
@@ -6338,9 +6264,9 @@ interface AssignClaimSetRangeRequest {
 }
 ```
 
-**AssignClaimSetRangeResponse** (interface)
+**AssignClaimSetRangeResult** (interface)
 ```typescript
-interface AssignClaimSetRangeResponse {
+interface AssignClaimSetRangeResult {
   changed: number
   wholeRange?: boolean
   skipped: Array<{ code: string; index: number; reason: 'other_range' | 'has_proof' | 'assigned_elsewhere'; collectionId?: string }>
@@ -6405,9 +6331,9 @@ interface PartnerTagHit {
 }
 ```
 
-**CreatePartnerClaimSetRequest** (interface)
+**PartnerClaimSetInput** (interface)
 ```typescript
-interface CreatePartnerClaimSetRequest {
+interface PartnerClaimSetInput {
   name: string
   tagType: ClaimSetTagType
   tapDomain?: string
@@ -6457,9 +6383,9 @@ interface PlaceMoveResult {
 
 **ClaimSetReport** = `Record<string, number>`
 
-**AssignClaimsResponse** = `Array<ClaimSetCode | null>`
+**AssignClaimsResult** = `Array<ClaimSetCode | null>`
 
-**UpdateClaimDataResponse** = `Array<ClaimSetCode | null>`
+**ClaimDataUpdateResult** = `Array<ClaimSetCode | null>`
 
 **ClaimSetScope** (type)
 ```typescript
@@ -6474,7 +6400,7 @@ type ClaimSetScope = { collectionId: string }
 
 **ClaimSetRangeStatus** = `'minting' | 'minted' | 'sent' | 'received' | 'assigned' | 'open' | 'group'`
 
-**CloseClaimSetRangeResponse** = `ClaimSetRange | { id: string`
+**CloseClaimSetRangeResult** = `ClaimSetRange | { id: string`
 
 **ClaimSetImportResult** = ``
 
@@ -6586,9 +6512,9 @@ interface CollectionRedirectConfig {
 }
 ```
 
-**HubAvailabilityResponse** (interface)
+**HubAvailabilityResult** (interface)
 ```typescript
-interface HubAvailabilityResponse {
+interface HubAvailabilityResult {
   available: boolean
   domain: string
 }
@@ -6697,15 +6623,15 @@ interface GoogleManagedCertificate {
 }
 ```
 
-**CollectionCreateRequest** = `Omit<Collection, 'id' | 'shortId'>`
+**CollectionInput** = `Omit<Collection, 'id' | 'shortId'>`
 
-**CollectionUpdateRequest** = `Partial<Omit<Collection, 'id' | 'shortId'>>`
+**CollectionUpdateInput** = `Partial<Omit<Collection, 'id' | 'shortId'>>`
 
 **DomainTarget** = `"links" | "site"`
 
 **CollectionAccessLevel** = `'Owner' | 'Admin' | 'Assigner' | 'Reporter' | 'User' | 'None'`
 
-**RegisterDomainResponse** = `Partial<CustomHostnameStatus> & { other?: DomainOtherHalf }`
+**RegisterDomainResult** = `Partial<CustomHostnameStatus> & { other?: DomainOtherHalf }`
 
 **DomainStatus** = `CustomHostnameStatus | GoogleManagedCertificate`
 
@@ -6757,9 +6683,9 @@ interface RecipientWithOutcome {
 }
 ```
 
-**CommsRecipientsWithoutInteractionQuery** (interface)
+**CommsRecipientsWithoutInteractionOptions** (interface)
 ```typescript
-interface CommsRecipientsWithoutInteractionQuery {
+interface CommsRecipientsWithoutInteractionOptions {
   broadcastId?: string
   journeyId?: string
   interactionId?: string
@@ -6772,9 +6698,9 @@ interface CommsRecipientsWithoutInteractionQuery {
 }
 ```
 
-**CommsRecipientsWithInteractionQuery** (interface)
+**CommsRecipientsWithInteractionOptions** (interface)
 ```typescript
-interface CommsRecipientsWithInteractionQuery {
+interface CommsRecipientsWithInteractionOptions {
   broadcastId?: string
   journeyId?: string
   interactionId?: string
@@ -6789,9 +6715,9 @@ interface CommsRecipientsWithInteractionQuery {
 }
 ```
 
-**LogCommunicationEventBody** (interface)
+**LogCommunicationEventInput** (interface)
 ```typescript
-interface LogCommunicationEventBody {
+interface LogCommunicationEventInput {
   broadcastId?: string
   journeyId?: string
   userId?: string
@@ -6805,9 +6731,9 @@ interface LogCommunicationEventBody {
 }
 ```
 
-**LogBulkCommunicationEventsBody** (interface)
+**LogBulkCommunicationEventsInput** (interface)
 ```typescript
-interface LogBulkCommunicationEventsBody {
+interface LogBulkCommunicationEventsInput {
   params: { broadcastId?: string; journeyId?: string; [k: string]: any }
   ids: string[]
   idField?: IdField
@@ -6828,17 +6754,6 @@ interface AppendBulkResult {
 }
 ```
 
-**RecipientsPage** (interface)
-```typescript
-interface RecipientsPage {
-  items: Recipient[]
-  total: number
-  limit: number
-  offset: number
-  note?: string
-}
-```
-
 **PushSubscriptionJSON** (interface)
 ```typescript
 interface PushSubscriptionJSON {
@@ -6850,23 +6765,23 @@ interface PushSubscriptionJSON {
 }
 ```
 
-**PushVapidResponse** (interface)
+**PushVapidResult** (interface)
 ```typescript
-interface PushVapidResponse {
+interface PushVapidResult {
   publicKey: string
 }
 ```
 
-**PushSubscribeResponse** (interface)
+**PushSubscribeResult** (interface)
 ```typescript
-interface PushSubscribeResponse {
+interface PushSubscribeResult {
   ok: true; id: string
 }
 ```
 
-**RegisterPushMethodRequest** (interface)
+**RegisterPushMethodInput** (interface)
 ```typescript
-interface RegisterPushMethodRequest {
+interface RegisterPushMethodInput {
   contactId?: string
   endpoint: string
   keys: { p256dh: string; auth: string }
@@ -6909,24 +6824,24 @@ interface TopicConfig {
 }
 ```
 
-**CommsSettingsGetResponse** (interface)
+**CommsSettingsGetResult** (interface)
 ```typescript
-interface CommsSettingsGetResponse {
+interface CommsSettingsGetResult {
   ok: true
   settings: CommsSettings
 }
 ```
 
-**CommsPublicTopicsResponse** (interface)
+**CommsPublicTopicsResult** (interface)
 ```typescript
-interface CommsPublicTopicsResponse {
+interface CommsPublicTopicsResult {
   ok: true; topics: Record<string, TopicConfig>
 }
 ```
 
-**UnsubscribeQuery** (interface)
+**UnsubscribeOptions** (interface)
 ```typescript
-interface UnsubscribeQuery {
+interface UnsubscribeOptions {
   contactId?: string
   topic?: string
   channel?: BroadcastChannel
@@ -6934,16 +6849,16 @@ interface UnsubscribeQuery {
 }
 ```
 
-**UnsubscribeResponse** (interface)
+**UnsubscribeResult** (interface)
 ```typescript
-interface UnsubscribeResponse {
+interface UnsubscribeResult {
   ok: true; applied?: { channels?: Record<string, boolean>; topics?: Record<string, boolean> }
 }
 ```
 
-**CommsSignupRequest** (interface)
+**CommsSignupInput** (interface)
 ```typescript
-interface CommsSignupRequest {
+interface CommsSignupInput {
   email: string
   templateId: string
   topics?: string[]
@@ -6953,16 +6868,16 @@ interface CommsSignupRequest {
 }
 ```
 
-**CommsSignupResponse** (interface)
+**CommsSignupResult** (interface)
 ```typescript
-interface CommsSignupResponse {
+interface CommsSignupResult {
   ok: true; pending: true
 }
 ```
 
-**CommsConsentUpsertRequest** (interface)
+**CommsConsentUpsertInput** (interface)
 ```typescript
-interface CommsConsentUpsertRequest {
+interface CommsConsentUpsertInput {
   contactId?: string
   channels?: ConsentChannels
   topics?: Record<string, boolean>
@@ -6970,9 +6885,9 @@ interface CommsConsentUpsertRequest {
 }
 ```
 
-**CommsPreferencesUpsertRequest** (interface)
+**CommsPreferencesUpsertInput** (interface)
 ```typescript
-interface CommsPreferencesUpsertRequest {
+interface CommsPreferencesUpsertInput {
   contactId?: string
   subject?: { type: SubjectType; id: string; productId?: string }
   channels?: ConsentChannels
@@ -6981,9 +6896,9 @@ interface CommsPreferencesUpsertRequest {
 }
 ```
 
-**CommsSubscribeRequest** (interface)
+**CommsSubscribeInput** (interface)
 ```typescript
-interface CommsSubscribeRequest {
+interface CommsSubscribeInput {
   contactId?: string
   subject: { type: SubjectType; id: string; productId?: string }
   subscribe: boolean
@@ -6991,16 +6906,16 @@ interface CommsSubscribeRequest {
 }
 ```
 
-**CommsSubscribeResponse** (interface)
+**CommsSubscribeResult** (interface)
 ```typescript
-interface CommsSubscribeResponse {
+interface CommsSubscribeResult {
   ok: true; subscriptionId: string
 }
 ```
 
-**CommsSubscriptionCheckQuery** (interface)
+**CommsSubscriptionCheckOptions** (interface)
 ```typescript
-interface CommsSubscriptionCheckQuery {
+interface CommsSubscriptionCheckOptions {
   contactId?: string
   subjectType: SubjectType
   subjectId: string
@@ -7008,53 +6923,53 @@ interface CommsSubscriptionCheckQuery {
 }
 ```
 
-**CommsSubscriptionCheckResponse** (interface)
+**CommsSubscriptionCheckResult** (interface)
 ```typescript
-interface CommsSubscriptionCheckResponse {
+interface CommsSubscriptionCheckResult {
   ok: true; subscribed: boolean
 }
 ```
 
-**CommsListMethodsQuery** (interface)
+**CommsListMethodsOptions** (interface)
 ```typescript
-interface CommsListMethodsQuery {
+interface CommsListMethodsOptions {
   contactId?: string
   type?: BroadcastChannel
 }
 ```
 
-**RegisterEmailMethodRequest** (interface)
+**RegisterEmailMethodInput** (interface)
 ```typescript
-interface RegisterEmailMethodRequest {
+interface RegisterEmailMethodInput {
   contactId?: string; email?: string; userId?: string
 }
 ```
 
-**RegisterSmsMethodRequest** (interface)
+**RegisterSmsMethodInput** (interface)
 ```typescript
-interface RegisterSmsMethodRequest {
+interface RegisterSmsMethodInput {
   contactId?: string; phone?: string; userId?: string
 }
 ```
 
-**RegisterMethodResponse** (interface)
+**RegisterMethodResult** (interface)
 ```typescript
-interface RegisterMethodResponse {
+interface RegisterMethodResult {
   ok: true; contactId: string
 }
 ```
 
-**SubscriptionsResolveRequest** (interface)
+**SubscriptionsResolveInput** (interface)
 ```typescript
-interface SubscriptionsResolveRequest {
+interface SubscriptionsResolveInput {
   subject: { type: SubjectType; id: string; productId?: string }
   hints: { userId?: string; pushEndpoint?: string; email?: string }
 }
 ```
 
-**SubscriptionsResolveResponse** (interface)
+**SubscriptionsResolveResult** (interface)
 ```typescript
-interface SubscriptionsResolveResponse {
+interface SubscriptionsResolveResult {
   ok: true
   subject: { type: SubjectType; id: string; productId?: string }
   contacts: Array<{
@@ -7067,9 +6982,9 @@ interface SubscriptionsResolveResponse {
 }
 ```
 
-**TransactionalSendRequest** (interface)
+**TransactionalSendInput** (interface)
 ```typescript
-interface TransactionalSendRequest {
+interface TransactionalSendInput {
   contactId: string
   templateId?: string
   message?: TypedMessage
@@ -7086,15 +7001,15 @@ interface TransactionalSendRequest {
   }
   ref?: string
   appId?: string
-  about?: MessageAbout
+  about?: AboutTarget
   category?: 'service'
   attach?: EmailAttachmentSpec[]
 }
 ```
 
-**TransactionalSendResponse** (interface)
+**TransactionalSendSuccess** (interface)
 ```typescript
-interface TransactionalSendResponse {
+interface TransactionalSendSuccess {
   ok: true
   channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet'
   messageId?: string
@@ -7111,9 +7026,9 @@ interface TypedMessage {
 }
 ```
 
-**MessageAbout** (interface)
+**AboutTarget** (interface)
 ```typescript
-interface MessageAbout {
+interface AboutTarget {
   appId?: string
   type: string
   id: string
@@ -7133,13 +7048,9 @@ interface TransactionalSendError {
 
 **RecipientId** = `string`
 
-**Recipient** = `import('./contact').Contact`
-
-**CommsSettingsPatchBody** = `Partial<CommsSettings>`
-
 **ConsentChannels** = `Partial<Record<BroadcastChannel, boolean>>`
 
-**CommsListMethodsResponse** = `ListResult<import('./contact').CommMethod>`
+**CommsListMethodsResult** = `ListResult<import('./contact').CommMethod>`
 
 **EmailAttachmentSpec** = ``
 
@@ -7188,7 +7099,7 @@ export type RecipientId = string
 export interface RecipientWithOutcome { id: string; outcome: string }
 
 /** `comms.admin.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
-export interface CommsRecipientIdsQuery extends ListOptions {
+export interface CommsRecipientIdsOptions extends ListOptions {
   broadcastId?: string
   journeyId?: string
   idField?: IdField
@@ -7197,7 +7108,7 @@ export interface CommsRecipientIdsQuery extends ListOptions {
 }
 
 /** Who a broadcast or journey reached that did NOT then do an interaction. */
-export interface CommsRecipientsWithoutInteractionQuery {
+export interface CommsRecipientsWithoutInteractionOptions {
   broadcastId?: string
   journeyId?: string
   /** The interaction to look for (its id). */
@@ -7212,7 +7123,7 @@ export interface CommsRecipientsWithoutInteractionQuery {
 }
 
 /** Who a broadcast or journey reached that then did an interaction. */
-export interface CommsRecipientsWithInteractionQuery {
+export interface CommsRecipientsWithInteractionOptions {
   broadcastId?: string
   journeyId?: string
   /** The interaction to look for (its id). */
@@ -7228,7 +7139,7 @@ export interface CommsRecipientsWithInteractionQuery {
   cursor?: string
 }
 
-export interface LogCommunicationEventBody {
+export interface LogCommunicationEventInput {
   broadcastId?: string
   journeyId?: string
   userId?: string
@@ -7241,7 +7152,7 @@ export interface LogCommunicationEventBody {
   [k: string]: any
 }
 
-export interface LogBulkCommunicationEventsBody {
+export interface LogBulkCommunicationEventsInput {
   params: { broadcastId?: string; journeyId?: string; [k: string]: any }
   ids: string[]
   idField?: IdField
@@ -7249,18 +7160,6 @@ export interface LogBulkCommunicationEventsBody {
 
 export interface AppendResult { success: true }
 export interface AppendBulkResult { success: true; count: number }
-
-// Common recipient type used by segments and broadcasts
-export type Recipient = import('./contact').Contact
-
-// Shared page response shape for recipient listings
-export interface RecipientsPage {
-  items: Recipient[]
-  total: number
-  limit: number
-  offset: number
-  note?: string
-}
 
 // Web Push (public client registration)
 
@@ -7272,11 +7171,11 @@ export interface PushSubscriptionJSON {
   }
 }
 
-export interface PushVapidResponse { publicKey: string }
-export interface PushSubscribeResponse { ok: true; id: string }
+export interface PushVapidResult { publicKey: string }
+export interface PushSubscribeResult { ok: true; id: string }
 
 // Public: register a push contact method
-export interface RegisterPushMethodRequest {
+export interface RegisterPushMethodInput {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   endpoint: string
@@ -7322,17 +7221,15 @@ export interface TopicConfig {
   [k: string]: any
 }
 
-export interface CommsSettingsGetResponse {
+export interface CommsSettingsGetResult {
   ok: true
   settings: CommsSettings
 }
 
-export type CommsSettingsPatchBody = Partial<CommsSettings>
-
 // Public types listing (array form for public API)
-export interface CommsPublicTopicsResponse { ok: true; topics: Record<string, TopicConfig> }
+export interface CommsPublicTopicsResult { ok: true; topics: Record<string, TopicConfig> }
 
-export interface UnsubscribeQuery {
+export interface UnsubscribeOptions {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   topic?: string
@@ -7340,10 +7237,10 @@ export interface UnsubscribeQuery {
   token?: string
 }
 
-export interface UnsubscribeResponse { ok: true; applied?: { channels?: Record<string, boolean>; topics?: Record<string, boolean> } }
+export interface UnsubscribeResult { ok: true; applied?: { channels?: Record<string, boolean>; topics?: Record<string, boolean> } }
 
 // Public sign-up (double opt-in)
-export interface CommsSignupRequest {
+export interface CommsSignupInput {
   email: string
   /**
    * Required: YOUR app's confirmation email — a template in this collection (SL.template) whose body
@@ -7363,13 +7260,13 @@ export interface CommsSignupRequest {
   /** Your app id, recorded with the sent email. */
   appId?: string
 }
-export interface CommsSignupResponse { ok: true; pending: true }
+export interface CommsSignupResult { ok: true; pending: true }
 
 // Public consent/preferences/subscribe
 export type ConsentChannels = Partial<Record<BroadcastChannel, boolean>>
 type SubjectType = import('./contact').SubjectType
 
-export interface CommsConsentUpsertRequest {
+export interface CommsConsentUpsertInput {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   channels?: ConsentChannels
@@ -7377,7 +7274,7 @@ export interface CommsConsentUpsertRequest {
   topicsByChannel?: Partial<Record<BroadcastChannel, Record<string, boolean>>>
 }
 
-export interface CommsPreferencesUpsertRequest {
+export interface CommsPreferencesUpsertInput {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   subject?: { type: SubjectType; id: string; productId?: string }
@@ -7386,41 +7283,41 @@ export interface CommsPreferencesUpsertRequest {
   topicsByChannel?: Partial<Record<BroadcastChannel, Record<string, boolean>>>
 }
 
-export interface CommsSubscribeRequest {
+export interface CommsSubscribeInput {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   subject: { type: SubjectType; id: string; productId?: string }
   subscribe: boolean
   source?: string
 }
-export interface CommsSubscribeResponse { ok: true; subscriptionId: string }
+export interface CommsSubscribeResult { ok: true; subscriptionId: string }
 
-export interface CommsSubscriptionCheckQuery {
+export interface CommsSubscriptionCheckOptions {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   subjectType: SubjectType
   subjectId: string
   productId?: string
 }
-export interface CommsSubscriptionCheckResponse { ok: true; subscribed: boolean }
+export interface CommsSubscriptionCheckResult { ok: true; subscribed: boolean }
 
-export interface CommsListMethodsQuery {
+export interface CommsListMethodsOptions {
   /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
   contactId?: string
   type?: BroadcastChannel
 }
 /** What `comms.listMethods` returns: the contact's registered methods in `items` (all of them; `nextCursor` is always null). */
-export type CommsListMethodsResponse = ListResult<import('./contact').CommMethod>
+export type CommsListMethodsResult = ListResult<import('./contact').CommMethod>
 
-export interface RegisterEmailMethodRequest { contactId?: string; email?: string; userId?: string }
-export interface RegisterSmsMethodRequest { contactId?: string; phone?: string; userId?: string }
-export interface RegisterMethodResponse { ok: true; contactId: string }
+export interface RegisterEmailMethodInput { contactId?: string; email?: string; userId?: string }
+export interface RegisterSmsMethodInput { contactId?: string; phone?: string; userId?: string }
+export interface RegisterMethodResult { ok: true; contactId: string }
 
-export interface SubscriptionsResolveRequest {
+export interface SubscriptionsResolveInput {
   subject: { type: SubjectType; id: string; productId?: string }
   hints: { userId?: string; pushEndpoint?: string; email?: string }
 }
-export interface SubscriptionsResolveResponse {
+export interface SubscriptionsResolveResult {
   ok: true
   subject: { type: SubjectType; id: string; productId?: string }
   contacts: Array<{
@@ -7441,7 +7338,7 @@ export interface SubscriptionsResolveResponse {
  *
  * POST /admin/collection/:collectionId/comm/send
  */
-export interface TransactionalSendRequest {
+export interface TransactionalSendInput {
   /** CRM contact UUID */
   contactId: string
   /** A saved template's id. Give this or `message`. */
@@ -7485,7 +7382,7 @@ export interface TransactionalSendRequest {
    * link in Messages, on the contact's Activity, and on the conversation a reply opens. `appId` defaults
    * to the sending app.
    */
-  about?: MessageAbout
+  about?: AboutTarget
   /**
    * `'service'` (a confirmation, a reminder, an update): an asked-for channel the person turned off, or a
    * suppressed email, is refused (`transactional.opted_out`). Marketing goes out as a campaign.
@@ -7513,7 +7410,7 @@ export type EmailAttachmentSpec =
   | { filename: string; contentType: string; content: string }
   | { filename: string; contentType?: string; file: string }
 
-export interface TransactionalSendResponse {
+export interface TransactionalSendSuccess {
   ok: true
   /** The channel the message was actually sent on */
   channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet'
@@ -7535,7 +7432,7 @@ export interface TypedMessage {
  * What a message is about (docs/comms.md, "What a message is about"). Ids only, never content.
  * `view` and `params` name one of the app's admin views (manifest `adminViews`, docs/admin-views.md).
  */
-export interface MessageAbout {
+export interface AboutTarget {
   appId?: string
   /** What kind of record: `'booking'`, `'entry'`, `'case'`. */
   type: string
@@ -7802,9 +7699,9 @@ interface ContactDuplicatePair {
 }
 ```
 
-**ContactMergeResponse** (interface)
+**ContactMergeResult** (interface)
 ```typescript
-interface ContactMergeResponse {
+interface ContactMergeResult {
   contactId: string
   mergedFrom: string
   moved: {
@@ -7825,9 +7722,9 @@ interface ContactMergeResponse {
 }
 ```
 
-**ContactLinkLoginResponse** (interface)
+**ContactLinkLoginResult** (interface)
 ```typescript
-interface ContactLinkLoginResponse {
+interface ContactLinkLoginResult {
   contactId: string
   linked: boolean
   contact: Contact
@@ -7844,17 +7741,17 @@ interface ContactsSettings {
 }
 ```
 
-**PublicContactUpsertResponse** (interface)
+**PublicContactUpsertResult** (interface)
 ```typescript
-interface PublicContactUpsertResponse {
+interface PublicContactUpsertResult {
   ok: boolean
   contactId: string
 }
 ```
 
-**UserSearchResponse** (interface)
+**UserSearchResult** (interface)
 ```typescript
-interface UserSearchResponse {
+interface UserSearchResult {
   user: {
   uid: string,
   displayName: string | null,
@@ -7862,7 +7759,7 @@ interface UserSearchResponse {
   phoneNumber: string | null,
   photoURL: string | null
   },
-  contact: ContactResponse | null
+  contact: Contact | null
   existsAsContact: boolean
 }
 ```
@@ -7885,16 +7782,16 @@ interface ContactPublic {
 }
 ```
 
-**PublicGetMyContactResponse** (interface)
+**PublicGetMyContactResult** (interface)
 ```typescript
-interface PublicGetMyContactResponse {
+interface PublicGetMyContactResult {
   ok: boolean; contact: ContactPublic | null
 }
 ```
 
-**PublicUpdateMyContactResponse** (interface)
+**PublicUpdateMyContactResult** (interface)
 ```typescript
-interface PublicUpdateMyContactResponse {
+interface PublicUpdateMyContactResult {
   ok: boolean; contact: ContactPublic
 }
 ```
@@ -8006,9 +7903,9 @@ interface ContactUiSchemaEntry {
 }
 ```
 
-**ContactSchemaResponse** (interface)
+**ContactSchemaResult** (interface)
 ```typescript
-interface ContactSchemaResponse {
+interface ContactSchemaResult {
   schema: {
   type: 'object'
   required?: string[]
@@ -8023,15 +7920,11 @@ interface ContactSchemaResponse {
 
 **ContactCustomFields** = `Record<string, any>`
 
-**ContactResponse** = `Contact`
-
-**ContactCreateRequest** = `Partial<Omit<`
-
-**ContactUpdateRequest** = `Partial<ContactCreateRequest>`
+**ContactInput** = `Partial<Omit<`
 
 **ContactMergeErrorCode** = ``
 
-**PublicContactUpsertRequest** = `Partial<`
+**PublicContactUpsertInput** = `Partial<`
 
 **ContactPatch** = `Partial<`
 
@@ -8047,7 +7940,6 @@ interface ContactSchemaResponse {
 ```typescript
 interface Container {
   id: string
-  orgId: string
   collectionId: string
   containerType: string
   ref?: string
@@ -8061,7 +7953,6 @@ interface Container {
   items?: ContainerItem[]
   createdAt: string
   updatedAt: string
-  deletedAt?: string
 }
 ```
 
@@ -8069,7 +7960,6 @@ interface Container {
 ```typescript
 interface ContainerItem {
   id: string
-  orgId: string
   containerId: string
   collectionId?: string
   itemType: ContainerItemType
@@ -8083,9 +7973,9 @@ interface ContainerItem {
 }
 ```
 
-**CreateContainerInput** (interface)
+**ContainerInput** (interface)
 ```typescript
-interface CreateContainerInput {
+interface ContainerInput {
   containerType: string
   ref?: string
   name?: string
@@ -8097,9 +7987,9 @@ interface CreateContainerInput {
 }
 ```
 
-**UpdateContainerInput** (interface)
+**ContainerUpdateInput** (interface)
 ```typescript
-interface UpdateContainerInput {
+interface ContainerUpdateInput {
   containerType?: string
   ref?: string
   name?: string
@@ -8131,24 +8021,24 @@ interface RemoveContainerItemsInput {
 }
 ```
 
-**AddContainerItemsResponse** (interface)
+**AddContainerItemsResult** (interface)
 ```typescript
-interface AddContainerItemsResponse {
-  items: ContainerItem[]
+interface AddContainerItemsResult {
+  items: AdminContainerItem[]
 }
 ```
 
-**RemoveContainerItemsResponse** (interface)
+**RemoveContainerItemsResult** (interface)
 ```typescript
-interface RemoveContainerItemsResponse {
+interface RemoveContainerItemsResult {
   success: true
   removedCount: number
 }
 ```
 
-**GetContainerParams** (interface)
+**ContainerGetOptions** (interface)
 ```typescript
-interface GetContainerParams {
+interface ContainerGetOptions {
   tree?: boolean
   treeDepth?: number
   includeContents?: boolean
@@ -8159,7 +8049,7 @@ interface GetContainerParams {
 
 **ContainerItemType** = `'tag' | 'proof'`
 
-**PublicListContainersParams** = `Omit<ListContainersParams, 'status' | 'ref'>`
+**PublicListContainersOptions** = `Omit<ContainerListOptions, 'status' | 'ref'>`
 
 ### conversationExtensions
 
@@ -8194,9 +8084,9 @@ interface ConversationActionDeclaration {
 }
 ```
 
-**ConversationActionParams** (interface)
+**ConversationActionOptions** (interface)
 ```typescript
-interface ConversationActionParams {
+interface ConversationActionOptions {
   conversationId: string
   contactId?: string
   aboutType?: string
@@ -8237,9 +8127,9 @@ interface ConversationForApp {
 }
 ```
 
-**ConversationPanelRequest** (interface)
+**ConversationPanelInput** (interface)
 ```typescript
-interface ConversationPanelRequest {
+interface ConversationPanelInput {
   panel: string
   conversation: ConversationForApp
 }
@@ -8257,9 +8147,9 @@ interface ConversationTurn {
 }
 ```
 
-**ConversationSuggestRequest** (interface)
+**ConversationSuggestInput** (interface)
 ```typescript
-interface ConversationSuggestRequest {
+interface ConversationSuggestInput {
   conversation: ConversationForApp
   thread: ConversationTurn[]
 }
@@ -8304,17 +8194,17 @@ interface Crate {
 }
 ```
 
-**CreateCrateRequest** (interface)
+**CrateInput** (interface)
 ```typescript
-interface CreateCrateRequest {
+interface CrateInput {
   items?: CrateItem[]             // Initial items for the crate
   [key: string]: any              // Additional fields
 }
 ```
 
-**UpdateCrateRequest** (interface)
+**CrateUpdateInput** (interface)
 ```typescript
-interface UpdateCrateRequest {
+interface CrateUpdateInput {
   items?: CrateItem[]             // Updated items
   [key: string]: any              // Additional fields
 }
@@ -8661,17 +8551,17 @@ interface FacetValueWriteInput {
 }
 ```
 
-**FacetValueResponse** (interface)
+**FacetValueResult** (interface)
 ```typescript
-interface FacetValueResponse {
+interface FacetValueResult {
   facet: FacetDefinition
   item: FacetValue
 }
 ```
 
-**FacetCountsRequest** (interface)
+**FacetCountsInput** (interface)
 ```typescript
-interface FacetCountsRequest {
+interface FacetCountsInput {
   facetKeys?: string[]
   includeEmpty?: boolean
   includeDeleted?: boolean
@@ -8679,7 +8569,7 @@ interface FacetCountsRequest {
   q?: string
   createdAt?: DateRange
   updatedAt?: DateRange
-  filter?: ProductSearchRequest["filter"] & {
+  filter?: ProductSearchOptions["filter"] & {
   facetEquals?: Record<string, JsonValue | JsonValue[]>
   }
 }
@@ -8695,9 +8585,9 @@ interface FacetBucket {
 }
 ```
 
-**FacetListParams** (interface)
+**FacetListOptions** (interface)
 ```typescript
-interface FacetListParams {
+interface FacetListOptions {
   includeDeleted?: boolean
   kind?: "system" | "custom"
   reserved?: boolean
@@ -8705,39 +8595,37 @@ interface FacetListParams {
 }
 ```
 
-**PublicFacetListParams** (interface)
+**PublicFacetListOptions** (interface)
 ```typescript
-interface PublicFacetListParams {
+interface PublicFacetListOptions {
   namespace?: string
 }
 ```
 
-**FacetGetParams** (interface)
+**FacetGetOptions** (interface)
 ```typescript
-interface FacetGetParams {
+interface FacetGetOptions {
   includeValues?: boolean
   includeDeleted?: boolean
 }
 ```
 
-**FacetValueGetParams** (interface)
+**FacetValueGetOptions** (interface)
 ```typescript
-interface FacetValueGetParams {
+interface FacetValueGetOptions {
   includeDeleted?: boolean
 }
 ```
 
-**FacetListResponse** = `ListResult<FacetDefinition>`
+**FacetListResult** = `ListResult<FacetDefinition>`
 
-**FacetNamespaceListResponse** = `ListResult<string>`
-
-**FacetValueDefinition** = `FacetValue`
+**FacetNamespaceListResult** = `ListResult<string>`
 
 ### files
 
-**PutFileRequest** (interface)
+**PutFileInput** (interface)
 ```typescript
-interface PutFileRequest {
+interface PutFileInput {
   name: string
   text?: string
   base64?: string
@@ -8748,9 +8636,9 @@ interface PutFileRequest {
 }
 ```
 
-**FetchFileRequest** (interface)
+**FetchFileInput** (interface)
 ```typescript
-interface FetchFileRequest {
+interface FetchFileInput {
   url: string
   ttl?: FileTtl
   maxAge?: FileTtl
@@ -8759,9 +8647,9 @@ interface FetchFileRequest {
 }
 ```
 
-**ExtractFileRequest** (interface)
+**ExtractFileInput** (interface)
 ```typescript
-interface ExtractFileRequest {
+interface ExtractFileInput {
   variant: FileExtractVariant
   schema?: Record<string, any>
   prompt?: string
@@ -8769,9 +8657,9 @@ interface ExtractFileRequest {
 }
 ```
 
-**ExtractFileResponse** (interface)
+**ExtractFileResult** (interface)
 ```typescript
-interface ExtractFileResponse {
+interface ExtractFileResult {
   ok: true
   file: AdminAsset
   text?: string
@@ -8780,9 +8668,9 @@ interface ExtractFileResponse {
 }
 ```
 
-**ReadFileResponse** (interface)
+**ReadFileResult** (interface)
 ```typescript
-interface ReadFileResponse {
+interface ReadFileResult {
   ok: true
   text?: string
   base64?: string
@@ -8791,9 +8679,9 @@ interface ReadFileResponse {
 }
 ```
 
-**FileLinkResponse** (interface)
+**FileLinkResult** (interface)
 ```typescript
-interface FileLinkResponse {
+interface FileLinkResult {
   ok: true
   url: string
   expiresAt?: string
@@ -9291,9 +9179,9 @@ interface ProductLineage {
 }
 ```
 
-**CreateFlowInput** (interface)
+**FlowInput** (interface)
 ```typescript
-interface CreateFlowInput {
+interface FlowInput {
   appId: string
   direction: FlowDirection
   name: string
@@ -9629,9 +9517,9 @@ interface SetSecretResult {
 }
 ```
 
-**ListSecretsQuery** (interface)
+**SecretListOptions** (interface)
 ```typescript
-interface ListSecretsQuery {
+interface SecretListOptions {
   purpose?: string
 }
 ```
@@ -9661,7 +9549,7 @@ interface RecordTypeInfo {
 
 **FlowTargetEntity** = `'product' | 'contact'`
 
-**UpdateFlowInput** = `Partial<Omit<CreateFlowInput, 'direction'>> & {`
+**FlowUpdateInput** = `Partial<Omit<FlowInput, 'direction'>> & {`
 
 **LibrarySignIn** = `'oauth2' | 'key' | 'login' | 'form' | 'none'`
 
@@ -9681,9 +9569,9 @@ interface RecordTypeInfo {
 
 ### interaction
 
-**AdminInteractionsCountsByOutcomeRequest** (interface)
+**AdminInteractionsCountsByOutcomeInput** (interface)
 ```typescript
-interface AdminInteractionsCountsByOutcomeRequest {
+interface AdminInteractionsCountsByOutcomeInput {
   appId?: string
   interactionId?: string
   scope?: string
@@ -9695,9 +9583,9 @@ interface AdminInteractionsCountsByOutcomeRequest {
 }
 ```
 
-**AdminInteractionsAggregateRequest** (interface)
+**AdminInteractionsAggregateInput** (interface)
 ```typescript
-interface AdminInteractionsAggregateRequest {
+interface AdminInteractionsAggregateInput {
   appId?: string
   interactionId?: string
   interactionIds?: string[]
@@ -9715,9 +9603,9 @@ interface AdminInteractionsAggregateRequest {
 }
 ```
 
-**AdminInteractionsAggregateResponse** (interface)
+**AdminInteractionsAggregateResult** (interface)
 ```typescript
-interface AdminInteractionsAggregateResponse {
+interface AdminInteractionsAggregateResult {
   groupBy: string
   aggregate: {
   field: string
@@ -9741,9 +9629,9 @@ interface AdminInteractionsAggregateRow {
 }
 ```
 
-**PublicInteractionsCountsByOutcomeRequest** (interface)
+**PublicInteractionsCountsByOutcomeInput** (interface)
 ```typescript
-interface PublicInteractionsCountsByOutcomeRequest {
+interface PublicInteractionsCountsByOutcomeInput {
   appId: string
   interactionId: string
   scope?: string
@@ -9834,27 +9722,25 @@ interface InteractionDisplay {
 }
 ```
 
-**InteractionTypeRecord** (interface)
+**InteractionType** (interface)
 ```typescript
-interface InteractionTypeRecord {
+interface InteractionType {
   id?: string
   collectionId: string
   appId: string
-  permissions?: InteractionPermissions
+  permissions?: PublicInteractionPermissions
   data?: {
   display?: InteractionDisplay
   scopes?: Record<string, InteractionDisplay>
   interactionType?: string
-  effects?: InteractionEffect[]
-  [key: string]: unknown
   }
   createdAt: string
 }
 ```
 
-**CreateInteractionTypeBody** (interface)
+**InteractionTypeInput** (interface)
 ```typescript
-interface CreateInteractionTypeBody {
+interface InteractionTypeInput {
   id?: string
   appId: string
   permissions?: InteractionPermissions
@@ -9873,18 +9759,18 @@ interface EnsureInteractionTypeInput {
 }
 ```
 
-**UpdateInteractionTypeBody** (interface)
+**InteractionTypeUpdateInput** (interface)
 ```typescript
-interface UpdateInteractionTypeBody {
+interface InteractionTypeUpdateInput {
   appId?: string
   permissions?: InteractionPermissions
   data?: Record<string, unknown>
 }
 ```
 
-**SubmitInteractionResponse** (interface)
+**SubmitInteractionResult** (interface)
 ```typescript
-interface SubmitInteractionResponse {
+interface SubmitInteractionResult {
   success: true
   eventId: string
 }
@@ -10006,6 +9892,8 @@ interface InteractionEventContext {
 }
 ```
 
+**PublicInteractionPermissions** = `Pick<InteractionPermissions,`
+
 **EffectType** = ``
 
 **EffectConfig** = ``
@@ -10047,9 +9935,9 @@ interface Job {
 }
 ```
 
-**EnqueueAsyncJobRequest** (interface)
+**EnqueueAsyncJobInput** (interface)
 ```typescript
-interface EnqueueAsyncJobRequest {
+interface EnqueueAsyncJobInput {
   task: string
   payload?: Record<string, any>
   runAt?: string | Date
@@ -10059,9 +9947,9 @@ interface EnqueueAsyncJobRequest {
 }
 ```
 
-**EnqueueAsyncJobResponse** (interface)
+**EnqueueAsyncJobResult** (interface)
 ```typescript
-interface EnqueueAsyncJobResponse {
+interface EnqueueAsyncJobResult {
   id: number
   task: string
   runAt?: string
@@ -10101,9 +9989,9 @@ interface JourneyRecord {
 }
 ```
 
-**CreateJourneyBody** (interface)
+**JourneyInput** (interface)
 ```typescript
-interface CreateJourneyBody {
+interface JourneyInput {
   appId?: string
   name: string
   active?: boolean
@@ -10112,9 +10000,9 @@ interface CreateJourneyBody {
 }
 ```
 
-**UpdateJourneyBody** (interface)
+**JourneyUpdateInput** (interface)
 ```typescript
-interface UpdateJourneyBody {
+interface JourneyUpdateInput {
   appId?: string
   name?: string
   active?: boolean
@@ -10125,9 +10013,9 @@ interface UpdateJourneyBody {
 
 ### journeysAnalytics
 
-**JourneyStatsRequest** (interface)
+**JourneyStatsInput** (interface)
 ```typescript
-interface JourneyStatsRequest {
+interface JourneyStatsInput {
   idField?: IdField // 'userId' | 'contactId'
   from?: string
   to?: string
@@ -10136,9 +10024,9 @@ interface JourneyStatsRequest {
 }
 ```
 
-**JourneyStatsResponse** (interface)
+**JourneyStatsResult** (interface)
 ```typescript
-interface JourneyStatsResponse {
+interface JourneyStatsResult {
   journeyId: string
   totalEntered: number
   currentlyActive?: number
@@ -10149,9 +10037,9 @@ interface JourneyStatsResponse {
 }
 ```
 
-**JourneyFunnelReportRequest** (interface)
+**JourneyFunnelReportInput** (interface)
 ```typescript
-interface JourneyFunnelReportRequest {
+interface JourneyFunnelReportInput {
   idField?: IdField
   periodStart?: string
   periodEnd?: string
@@ -10159,9 +10047,9 @@ interface JourneyFunnelReportRequest {
 }
 ```
 
-**JourneyFunnelReportResponse** (interface)
+**JourneyFunnelReportResult** (interface)
 ```typescript
-interface JourneyFunnelReportResponse {
+interface JourneyFunnelReportResult {
   journeyId: string
   periodStart: string | null
   periodEnd: string | null
@@ -10194,9 +10082,9 @@ interface KnowledgeSet {
 }
 ```
 
-**SaveKnowledgeSetRequest** (interface)
+**SaveKnowledgeSetInput** (interface)
 ```typescript
-interface SaveKnowledgeSetRequest {
+interface SaveKnowledgeSetInput {
   key: string
   name: string
   description?: string | null
@@ -10204,9 +10092,9 @@ interface SaveKnowledgeSetRequest {
 }
 ```
 
-**UpdateKnowledgeSetRequest** (interface)
+**KnowledgeSetUpdateInput** (interface)
 ```typescript
-interface UpdateKnowledgeSetRequest {
+interface KnowledgeSetUpdateInput {
   name?: string
   description?: string | null
   visibility?: KnowledgeVisibility
@@ -10231,9 +10119,9 @@ interface KnowledgeSource {
 }
 ```
 
-**AddKnowledgeSourceRequest** (interface)
+**AddKnowledgeSourceInput** (interface)
 ```typescript
-interface AddKnowledgeSourceRequest {
+interface AddKnowledgeSourceInput {
   kind: KnowledgeSourceKind
   config?: { url?: string; [key: string]: any }
   name?: string
@@ -10241,9 +10129,9 @@ interface AddKnowledgeSourceRequest {
 }
 ```
 
-**UpdateKnowledgeSourceRequest** (interface)
+**KnowledgeSourceUpdateInput** (interface)
 ```typescript
-interface UpdateKnowledgeSourceRequest {
+interface KnowledgeSourceUpdateInput {
   config?: { url?: string; [key: string]: any }
   name?: string
   refreshHours?: number | null
@@ -10345,13 +10233,13 @@ interface Location {
 
 **Geofence** = ``
 
-**LocationPayload** = `Omit<`
+**LocationInput** = `Omit<`
 
 ### lots
 
-**LotPayload** (interface)
+**LotData** (interface)
 ```typescript
-interface LotPayload {
+interface LotData {
   manufacturedAt?: string | null
   expiresAt?: string | null
   location?: string | null
@@ -10369,28 +10257,24 @@ interface Lot {
   name?: string | null
   description?: string | null
   status: LotStatus
-  selector: LotSelector
-  payload?: LotPayload
+  payload?: LotData
   destination?: Record<string, any> | null
   productCount: number
   productIds?: string[]
   resolvedAt?: string | null
-  createdBy?: string | null
-  updatedBy?: string | null
   createdAt: string
   updatedAt: string
-  deletedAt?: string | null
 }
 ```
 
-**LotCreateInput** (interface)
+**LotInput** (interface)
 ```typescript
-interface LotCreateInput {
+interface LotInput {
   lotNumber: string
   name?: string
   description?: string
   selector?: LotSelector
-  payload?: LotPayload
+  payload?: LotData
   destination?: Record<string, any> | null
   status?: LotStatus
   id?: string
@@ -10404,9 +10288,9 @@ interface LotMemberDiff {
 }
 ```
 
-**ResolveLotResponse** (interface)
+**ResolveLotResult** (interface)
 ```typescript
-interface ResolveLotResponse {
+interface ResolveLotResult {
   lot: Lot; diff: LotMemberDiff
 }
 ```
@@ -10434,7 +10318,7 @@ interface LotResolutionResult {
 
 **LotSelector** = ``
 
-**LotUpdateInput** = `Partial<LotCreateInput>`
+**LotUpdateInput** = `Partial<LotInput>`
 
 ### loyalty
 
@@ -10451,8 +10335,6 @@ interface LoyaltyScheme {
   updatedAt: string // ISO
   deletedAt: string | null // ISO
   data: DataBlock
-  owner?: DataBlock
-  admin?: DataBlock
 }
 ```
 
@@ -10506,7 +10388,6 @@ interface LoyaltyEarningRule {
   active: boolean
   createdAt: string // ISO
   updatedAt: string // ISO
-  data: DataBlock
 }
 ```
 
@@ -10518,9 +10399,9 @@ interface LoyaltyTransactionResult {
 }
 ```
 
-**CreateLoyaltySchemeBody** (interface)
+**LoyaltySchemeInput** (interface)
 ```typescript
-interface CreateLoyaltySchemeBody {
+interface LoyaltySchemeInput {
   name: string
   type: string
   active?: boolean
@@ -10530,9 +10411,9 @@ interface CreateLoyaltySchemeBody {
 }
 ```
 
-**UpdateLoyaltySchemeBody** (interface)
+**LoyaltySchemeUpdateInput** (interface)
 ```typescript
-interface UpdateLoyaltySchemeBody {
+interface LoyaltySchemeUpdateInput {
   name?: string
   type?: string
   active?: boolean
@@ -10542,9 +10423,9 @@ interface UpdateLoyaltySchemeBody {
 }
 ```
 
-**CreateLoyaltyEarningRuleBody** (interface)
+**LoyaltyEarningRuleInput** (interface)
 ```typescript
-interface CreateLoyaltyEarningRuleBody {
+interface LoyaltyEarningRuleInput {
   interactionId: string
   points: number
   conditions?: Record<string, string>
@@ -10555,9 +10436,9 @@ interface CreateLoyaltyEarningRuleBody {
 }
 ```
 
-**UpdateLoyaltyEarningRuleBody** (interface)
+**LoyaltyEarningRuleUpdateInput** (interface)
 ```typescript
-interface UpdateLoyaltyEarningRuleBody {
+interface LoyaltyEarningRuleUpdateInput {
   points?: number
   conditions?: Record<string, string>
   maxPerContact?: number | null
@@ -10567,9 +10448,9 @@ interface UpdateLoyaltyEarningRuleBody {
 }
 ```
 
-**RecordLoyaltyTransactionBody** (interface)
+**RecordLoyaltyTransactionInput** (interface)
 ```typescript
-interface RecordLoyaltyTransactionBody {
+interface RecordLoyaltyTransactionInput {
   points: number
   reason?: string
   idempotencyKey?: string
@@ -10808,9 +10689,9 @@ interface SubscriptionStartResult {
 }
 ```
 
-**SubscriptionListParams** (interface)
+**SubscriptionListFilters** (interface)
 ```typescript
-interface SubscriptionListParams {
+interface SubscriptionListFilters {
   status?: SubscriptionStatus
   live?: boolean
   planId?: string
@@ -10917,9 +10798,9 @@ interface NfcTagInfo {
 }
 ```
 
-**NfcValidateRequest** (interface)
+**NfcValidateInput** (interface)
 ```typescript
-interface NfcValidateRequest {
+interface NfcValidateInput {
   claimSetId: string
   codeId: string
   mirror?: string
@@ -10929,9 +10810,9 @@ interface NfcValidateRequest {
 }
 ```
 
-**NfcValidateResponse** (interface)
+**NfcValidateResult** (interface)
 ```typescript
-interface NfcValidateResponse {
+interface NfcValidateResult {
   claimSetId: string
   codeId: string
   tagId: string
@@ -10951,9 +10832,9 @@ interface NfcValidateResponse {
 }
 ```
 
-**NfcClaimTagRequest** (interface)
+**NfcClaimTagInput** (interface)
 ```typescript
-interface NfcClaimTagRequest {
+interface NfcClaimTagInput {
   claimSetId: string
   codeId: string
   data: Record<string, any>
@@ -11027,9 +10908,9 @@ interface WorkOrder {
 }
 ```
 
-**CreateWorkOrderInput** (interface)
+**WorkOrderInput** (interface)
 ```typescript
-interface CreateWorkOrderInput {
+interface WorkOrderInput {
   ref: string
   kind?: string
   productId?: string
@@ -11047,9 +10928,9 @@ interface CreateWorkOrderInput {
 }
 ```
 
-**WorkOrderListParams** (interface)
+**WorkOrderListOptions** (interface)
 ```typescript
-interface WorkOrderListParams {
+interface WorkOrderListOptions {
   status?: WorkOrderStatus | WorkOrderStatus[]
   appId?: string
   productId?: string
@@ -11070,9 +10951,9 @@ interface WorkOrderListParams {
 ```typescript
 interface WorkOrdersApi {
   get(idOrRef: string): Promise<WorkOrder | null>
-  list(params?: WorkOrderListParams): Promise<{ items: WorkOrder[]; total: number; limit: number; offset: number }>
-  create(input: CreateWorkOrderInput): Promise<WorkOrder>
-  update(idOrRef: string, patch: UpdateWorkOrderInput, opts?: { reason?: string }): Promise<WorkOrder>
+  list(params?: WorkOrderListOptions): Promise<{ items: WorkOrder[]; total: number; limit: number; offset: number }>
+  create(input: WorkOrderInput): Promise<WorkOrder>
+  update(idOrRef: string, patch: WorkOrderUpdateInput, opts?: { reason?: string }): Promise<WorkOrder>
   setStatus(idOrRef: string, status: WorkOrderStatus, opts?: { reason?: string }): Promise<WorkOrder>
   remove(idOrRef: string): Promise<{ id: string; deleted: true }>
   startStage(idOrRef: string, stage: string): Promise<WorkOrder>
@@ -11324,7 +11205,7 @@ interface OperationsAdmin {
 
 **WorkOrderStageInput** = `string | { key: string`
 
-**UpdateWorkOrderInput** = `Partial<Omit<CreateWorkOrderInput, 'ref' | 'stages' | 'parentId'>>`
+**WorkOrderUpdateInput** = `Partial<Omit<WorkOrderInput, 'ref' | 'stages' | 'parentId'>>`
 
 **StockState** = `'available' | 'allocated' | 'held' | 'quarantine'`
 
@@ -11423,9 +11304,9 @@ interface Order {
 }
 ```
 
-**CreateOrderRequest** (interface)
+**OrderInput** (interface)
 ```typescript
-interface CreateOrderRequest {
+interface OrderInput {
   items: Array<OrderItemInput | OrderQuantityLineInput>
   direction?: OrderDirection              // Optional: 'sales' (default) or 'purchase'
   partyId?: string                        // Optional: The supplier, on a purchase order
@@ -11438,16 +11319,16 @@ interface CreateOrderRequest {
 }
 ```
 
-**GetOrderParams** (interface)
+**OrderGetOptions** (interface)
 ```typescript
-interface GetOrderParams {
+interface OrderGetOptions {
   includeItems?: boolean            // Optional: Include items array (default: false)
 }
 ```
 
-**UpdateOrderRequest** (interface)
+**OrderUpdateInput** (interface)
 ```typescript
-interface UpdateOrderRequest {
+interface OrderUpdateInput {
   direction?: OrderDirection        // Optional: 'sales' or 'purchase'
   partyId?: string | null           // Optional: The supplier
   companyId?: string | null         // Optional: The company it is for (a company's id), or null for none
@@ -11459,9 +11340,9 @@ interface UpdateOrderRequest {
 }
 ```
 
-**AddItemsRequest** (interface)
+**AddItemsInput** (interface)
 ```typescript
-interface AddItemsRequest {
+interface AddItemsInput {
   items: Array<{
   itemType: 'tag' | 'proof' | 'serial' // Required: Type of item
   itemId: string                        // Required: Item identifier
@@ -11470,16 +11351,16 @@ interface AddItemsRequest {
 }
 ```
 
-**RemoveItemsRequest** (interface)
+**RemoveItemsInput** (interface)
 ```typescript
-interface RemoveItemsRequest {
+interface RemoveItemsInput {
   itemIds: string[]                 // Array of OrderItem IDs to remove
 }
 ```
 
-**ReportsParams** (interface)
+**ReportsOptions** (interface)
 ```typescript
-interface ReportsParams {
+interface ReportsOptions {
   groupByStatus?: boolean
   groupByCollection?: boolean
   groupByCustomer?: boolean
@@ -11495,9 +11376,9 @@ interface ReportsParams {
 }
 ```
 
-**ReportsResponse** (interface)
+**ReportsResult** (interface)
 ```typescript
-interface ReportsResponse {
+interface ReportsResult {
   totalOrders?: number
   ordersByStatus?: Record<string, number>
   ordersByCollection?: Record<string, number>
@@ -11526,9 +11407,9 @@ interface TagScanSummary {
 }
 ```
 
-**OrderAnalyticsResponse** (interface)
+**OrderAnalyticsResult** (interface)
 ```typescript
-interface OrderAnalyticsResponse {
+interface OrderAnalyticsResult {
   orderRef: string
   orderId: string
   itemCount: number
@@ -11576,9 +11457,9 @@ interface TagScanEvent {
 }
 ```
 
-**BulkAnalyticsRequest** (interface)
+**BulkAnalyticsInput** (interface)
 ```typescript
-interface BulkAnalyticsRequest {
+interface BulkAnalyticsInput {
   orderIds: string[]                    // Array of order IDs
   from?: string                         // ISO 8601 start date filter
   to?: string                           // ISO 8601 end date filter
@@ -11603,9 +11484,9 @@ interface OrderAnalyticsSummary {
 }
 ```
 
-**BulkAnalyticsResponse** (interface)
+**BulkAnalyticsResult** (interface)
 ```typescript
-interface BulkAnalyticsResponse {
+interface BulkAnalyticsResult {
   results: OrderAnalyticsSummary[]
 }
 ```
@@ -11627,17 +11508,17 @@ interface AdminActivityEvent {
 }
 ```
 
-**SummaryRequest** (interface)
+**SummaryInput** (interface)
 ```typescript
-interface SummaryRequest {
+interface SummaryInput {
   from?: string                         // ISO 8601 start date filter
   to?: string                           // ISO 8601 end date filter
 }
 ```
 
-**CollectionSummaryResponse** (interface)
+**CollectionSummaryResult** (interface)
 ```typescript
-interface CollectionSummaryResponse {
+interface CollectionSummaryResult {
   adminActivity: {
   count: number
   recent: AdminActivityEvent[]        // Last 100 events
@@ -11702,7 +11583,7 @@ interface PaymentsStatus {
   publishableKeySet: boolean
   fees: Array<{ appId: string; bps: number; percent: number }>
   apps?: PaymentsApp[]
-  setupRequest?: PaymentSetupRequest | null
+  setupRequest?: PaymentSetupInput | null
   wallets?: { applePay: PaymentWalletSetting | null; googlePay: PaymentWalletSetting | null; link: PaymentWalletSetting | null } | null
   methods?: PaymentMethodSetting[] | null
   walletDomains?: PaymentWalletDomain[]
@@ -11762,9 +11643,9 @@ interface PaymentWalletDomain {
 }
 ```
 
-**PaymentSetupRequest** (interface)
+**PaymentSetupInput** (interface)
 ```typescript
-interface PaymentSetupRequest {
+interface PaymentSetupInput {
   id: string
   email: string
   name: string | null
@@ -11900,9 +11781,9 @@ interface ProductFacetValue {
 }
 ```
 
-**ProductWriteInput** (interface)
+**ProductInput** (interface)
 ```typescript
-interface ProductWriteInput {
+interface ProductInput {
   id?: string
   name: string
   description?: string | null
@@ -11937,14 +11818,6 @@ interface ProductSearchMeta {
 }
 ```
 
-**ScopedFieldOption** (interface)
-```typescript
-interface ScopedFieldOption {
-  value: string
-  label: string
-}
-```
-
 **ScopedFieldDef** (interface)
 ```typescript
 interface ScopedFieldDef {
@@ -11954,7 +11827,7 @@ interface ScopedFieldDef {
   required?: boolean
   placeholder?: string
   help?: string
-  options?: ScopedFieldOption[]
+  options?: FieldOption[]
   defaultValue?: JsonValue
   showInTable?: boolean
   showInDetail?: boolean
@@ -11976,11 +11849,9 @@ interface ProductFieldsConfig {
 
 **ProductFacetMap** = `Record<string, string[]>`
 
-**ProductClaimCreateRequestBody** = `Omit<ProductClaimCreateInput, 'collectionId' | 'id'>`
+**ProductClaimDetails** = `Omit<ProductClaimInput, 'collectionId' | 'id'>`
 
-**ProductCreateRequest** = `ProductWriteInput`
-
-**ProductUpdateRequest** = `Partial<Omit<ProductWriteInput, 'id'>>`
+**ProductUpdateInput** = `Partial<Omit<ProductInput, 'id'>>`
 
 **ScopedFieldType** = ``
 
@@ -12033,9 +11904,9 @@ interface ProofWrite {
 }
 ```
 
-**ProofCreateRequest** (interface)
+**ProofInput** (interface)
 ```typescript
-interface ProofCreateRequest {
+interface ProofInput {
   proof?: ProofWrite
   values?: ProofValues
   claimable?: boolean
@@ -12045,18 +11916,18 @@ interface ProofCreateRequest {
 }
 ```
 
-**ProofValuesUpdateRequest** (interface)
+**ProofValuesUpdateInput** (interface)
 ```typescript
-interface ProofValuesUpdateRequest {
+interface ProofValuesUpdateInput {
   [key: string]: JsonValue | Record<string, JsonValue> | undefined
   owner?: Record<string, JsonValue>
   personal?: Record<string, JsonValue>
 }
 ```
 
-**ProofClaimRequest** (interface)
+**ProofClaimInput** (interface)
 ```typescript
-interface ProofClaimRequest {
+interface ProofClaimInput {
   data?: Record<string, any>
   comms?: CommsTriggerMap
 }
@@ -12098,9 +11969,9 @@ interface ProofGrant {
 }
 ```
 
-**CreateGrantOptions** (interface)
+**GrantCreateOptions** (interface)
 ```typescript
-interface CreateGrantOptions {
+interface GrantCreateOptions {
   scope: GrantScope[]
   audience?: GrantAudience
   expiresAt?: Date | string
@@ -12170,23 +12041,15 @@ interface TransferProofResult {
 }
 ```
 
-**AcceptTransferOptions** (interface)
+**TransferOptions** (interface)
 ```typescript
-interface AcceptTransferOptions {
+interface TransferOptions {
   comms?: CommsTriggerMap
   notify?: boolean
 }
 ```
 
-**CancelTransferOptions** (interface)
-```typescript
-interface CancelTransferOptions {
-  comms?: CommsTriggerMap
-  notify?: boolean
-}
-```
-
-**ProofUpdateRequest** = `Partial<ProofWrite> & { proof?: ProofWrite }`
+**ProofUpdateInput** = `Partial<ProofWrite> & { proof?: ProofWrite }`
 
 **ProofFieldScope** = `'public' | 'owner' | 'personal' | 'admin'`
 
@@ -12204,9 +12067,9 @@ interface CancelTransferOptions {
 
 ### qr
 
-**QrShortCodeLookupResponse** (interface)
+**QrShortCodeLookupResult** (interface)
 ```typescript
-interface QrShortCodeLookupResponse {
+interface QrShortCodeLookupResult {
   collectionId?: string
   productId?: string
   proofId?: string
@@ -12341,9 +12204,9 @@ interface RealtimeChannelDeclaration {
 
 ### research
 
-**ResearchFetchRequest** (interface)
+**ResearchFetchInput** (interface)
 ```typescript
-interface ResearchFetchRequest {
+interface ResearchFetchInput {
   url: string
   type?: string
   schemaType?: string
@@ -12465,25 +12328,25 @@ interface ServiceAccountCollection {
 }
 ```
 
-**CreateServiceAccountInput** (interface)
+**ServiceAccountInput** (interface)
 ```typescript
-interface CreateServiceAccountInput {
+interface ServiceAccountInput {
   name: string
   access: ServiceAccountAccess
 }
 ```
 
-**UpdateServiceAccountInput** (interface)
+**ServiceAccountUpdateInput** (interface)
 ```typescript
-interface UpdateServiceAccountInput {
+interface ServiceAccountUpdateInput {
   name?: string
   access?: ServiceAccountAccess
 }
 ```
 
-**CreateServiceAccountResult** (interface)
+**ServiceAccountCreateResult** (interface)
 ```typescript
-interface CreateServiceAccountResult {
+interface ServiceAccountCreateResult {
   serviceAccount: ServiceAccount
   key: string
 }
@@ -12980,9 +12843,9 @@ interface ShopReceiptDetailsInput {
 }
 ```
 
-**ShopOrderExportParams** (interface)
+**ShopOrderExportOptions** (interface)
 ```typescript
-interface ShopOrderExportParams {
+interface ShopOrderExportOptions {
   from?: string
   to?: string
   status?: string
@@ -13158,9 +13021,9 @@ interface ShortLink {
 }
 ```
 
-**ShortLinkCreateInput** (interface)
+**ShortLinkInput** (interface)
 ```typescript
-interface ShortLinkCreateInput {
+interface ShortLinkInput {
   target: ShortLinkTarget
   host?: string
   code?: string
@@ -13333,9 +13196,9 @@ interface TagEmbedded {
 }
 ```
 
-**CreateTagRequest** (interface)
+**TagInput** (interface)
 ```typescript
-interface CreateTagRequest {
+interface TagInput {
   tagId:            string           // Required
   productId?:       string
   variantId?:       string
@@ -13350,17 +13213,17 @@ interface CreateTagRequest {
 }
 ```
 
-**BatchCreateTagRequest** (interface)
+**BatchCreateTagInput** (interface)
 ```typescript
-interface BatchCreateTagRequest {
-  tags:  Omit<CreateTagRequest, 'force'>[]
+interface BatchCreateTagInput {
+  tags:  Omit<TagInput, 'force'>[]
   force?: boolean
 }
 ```
 
-**UpdateTagRequest** (interface)
+**TagUpdateInput** (interface)
 ```typescript
-interface UpdateTagRequest {
+interface TagUpdateInput {
   productId?:  string
   variantId?:  string
   batchId?:    string
@@ -13391,17 +13254,17 @@ interface BatchCreateResult {
 }
 ```
 
-**LookupTagsRequest** (interface)
+**LookupTagsInput** (interface)
 ```typescript
-interface LookupTagsRequest {
+interface LookupTagsInput {
   tagIds: string[]
   embed?: string
 }
 ```
 
-**PublicGetTagResponse** (interface)
+**PublicGetTagResult** (interface)
 ```typescript
-interface PublicGetTagResponse {
+interface PublicGetTagResult {
   tag:      Tag
   embedded: TagEmbedded
 }
@@ -13441,23 +13304,23 @@ interface TemplateBase {
 }
 ```
 
-**TemplateRenderRequest** (interface)
+**TemplateRenderInput** (interface)
 ```typescript
-interface TemplateRenderRequest {
+interface TemplateRenderInput {
   props: Record<string, any>
 }
 ```
 
-**TemplateRenderResponse** (interface)
+**TemplateRenderResult** (interface)
 ```typescript
-interface TemplateRenderResponse {
+interface TemplateRenderResult {
   ok: boolean; html: string
 }
 ```
 
-**TemplateRenderSourceRequest** (interface)
+**TemplateRenderSourceInput** (interface)
 ```typescript
-interface TemplateRenderSourceRequest {
+interface TemplateRenderSourceInput {
   engine: 'liquid'
   source: string
   props?: Record<string, any>
@@ -13465,18 +13328,9 @@ interface TemplateRenderSourceRequest {
 }
 ```
 
-**TemplateRenderSourceResponse** (interface)
-```typescript
-interface TemplateRenderSourceResponse {
-  ok: boolean; html: string
-}
-```
-
 **TemplateInput** = `Omit<TemplateBase, 'id' | 'collectionId'>`
 
 **TemplateUpdate** = `Partial<Omit<TemplateBase, 'id' | 'collectionId'>>`
-
-**TemplatePublic** = `TemplateBase`
 
 ### translations
 
@@ -13518,9 +13372,9 @@ interface TranslationLookupItem {
 }
 ```
 
-**ResolvedTranslationResponse** (interface)
+**ResolvedTranslationResult** (interface)
 ```typescript
-interface ResolvedTranslationResponse {
+interface ResolvedTranslationResult {
   targetLanguage: string
   sourceLanguage?: string
   mode?: TranslationLookupMode
@@ -13569,9 +13423,9 @@ interface TranslationRecord {
 }
 ```
 
-**TranslationUpdateRequest** (interface)
+**TranslationUpdateInput** (interface)
 ```typescript
-interface TranslationUpdateRequest {
+interface TranslationUpdateInput {
   translatedText?: string
   isOverride?: boolean
   quality?: TranslationQuality
@@ -13611,7 +13465,7 @@ interface TranslationRules {
 
 **TranslationContextValue** = `string | number | boolean | null`
 
-**TranslationLookupRequest** = `TranslationLookupSingleRequest | TranslationLookupBatchRequest`
+**TranslationLookupInput** = `TranslationLookupSingleInput | TranslationLookupBatchInput`
 
 ### userGroups
 
@@ -13632,9 +13486,9 @@ interface UserGroup {
 }
 ```
 
-**CreateUserGroupRequest** (interface)
+**UserGroupInput** (interface)
 ```typescript
-interface CreateUserGroupRequest {
+interface UserGroupInput {
   name: string
   key?: string
   description?: string
@@ -13643,9 +13497,9 @@ interface CreateUserGroupRequest {
 }
 ```
 
-**UpdateUserGroupRequest** (interface)
+**UserGroupUpdateInput** (interface)
 ```typescript
-interface UpdateUserGroupRequest {
+interface UserGroupUpdateInput {
   name?: string
   description?: string
   members?: string[]
@@ -13699,15 +13553,15 @@ interface UserGroupChange {
 }
 ```
 
-**AddUserGroupMemberRequest** = ``
+**AddUserGroupMemberInput** = ``
 
 **UserGroupChangeType** = ``
 
 ### variant
 
-**VariantResponse** (interface)
+**Variant** (interface)
 ```typescript
-interface VariantResponse {
+interface Variant {
   id: string
   name?: string | null
   productId?: string
@@ -13716,22 +13570,21 @@ interface VariantResponse {
   updatedAt?: string              // ISO 8601
   deleted?: boolean
   deletedAt?: string              // ISO 8601
-  admin?: Record<string, any>
   [key: string]: any              // Additional (schemaless) variant fields
 }
 ```
 
-**VariantCreateRequest** (interface)
+**VariantInput** (interface)
 ```typescript
-interface VariantCreateRequest {
+interface VariantInput {
   name?: string
   [key: string]: any
 }
 ```
 
-**VariantUpdateRequest** (interface)
+**VariantUpdateInput** (interface)
 ```typescript
-interface VariantUpdateRequest {
+interface VariantUpdateInput {
   name?: string
   [key: string]: any
 }
@@ -13821,9 +13674,9 @@ interface WalletPass {
 }
 ```
 
-**IssueWalletPassRequest** (interface)
+**IssueWalletPassInput** (interface)
 ```typescript
-interface IssueWalletPassRequest {
+interface IssueWalletPassInput {
   ref: WalletPassRef
   contactId?: string
   appId?: string
@@ -14067,9 +13920,9 @@ type AppConfigOptions = {
 
 ### auth (api)
 
-**LoginResponse** (type)
+**LoginResult** (type)
 ```typescript
-type LoginResponse = {
+type LoginResult = {
   id: string
   name: string
   email: string
@@ -14078,9 +13931,9 @@ type LoginResponse = {
 }
 ```
 
-**VerifyTokenResponse** (type)
+**VerifyTokenResult** (type)
 ```typescript
-type VerifyTokenResponse = {
+type VerifyTokenResult = {
   valid: boolean
   id?: string
   name?: string
@@ -14091,7 +13944,7 @@ type VerifyTokenResponse = {
 
 ### conditions (api)
 
-**SaveConditionRequest** = `Omit<SavedCondition, "id" | "deleted">`
+**SaveConditionInput** = `Omit<SavedCondition, "id" | "deleted">`
 
 ### functions (api)
 
@@ -14122,7 +13975,7 @@ interface FunctionSiteUrlOptions {
 
 **FunctionCallResult** = `any`
 
-**FunctionListResponse** = `ListResult<FunctionListEntry>`
+**FunctionListResult** = `ListResult<FunctionListEntry>`
 
 ### secrets (api)
 
@@ -14218,9 +14071,9 @@ interface CollectionInfo {
 }
 ```
 
-**ConditionParams** (interface)
+**ConditionOptions** (interface)
 ```typescript
-interface ConditionParams {
+interface ConditionOptions {
   condition?: ConditionSet
   conditionId?: string
   conditionStack?: string[]
@@ -14289,13 +14142,13 @@ interface FreeTimeSlot {
 
 ### paths (utils)
 
-**PortalPathParams** (interface)
+**PortalPathOptions** (interface)
 ```typescript
-interface PortalPathParams {
+interface PortalPathOptions {
   collection: Collection | { shortId: string; portalUrl?: string; shortCodeUrl?: string }
   product?: Product
   productId?: string
-  batch?: BatchResponse
+  batch?: Batch
   batchId?: string
   variant?: { id: string } | string
   lot?: Pick<Lot, 'lotNumber'> | string
@@ -14307,9 +14160,9 @@ interface PortalPathParams {
 }
 ```
 
-**Gs1DigitalLinkParams** (interface)
+**Gs1DigitalLinkOptions** (interface)
 ```typescript
-interface Gs1DigitalLinkParams {
+interface Gs1DigitalLinkOptions {
   collection?: Collection | { shortId?: string; portalUrl?: string; shortCodeUrl?: string; redirectUrl?: string }
   domain?: string
   gtin?: string
@@ -14318,7 +14171,7 @@ interface Gs1DigitalLinkParams {
   cpv?: string | { id: string }
   variant?: string | { id: string }
   lot?: string | { id: string }
-  batch?: BatchResponse | string
+  batch?: Batch | string
   serial?: string | { id?: string; serialNumber?: string }
   expiry?: string | Date
   ais?: Record<string, string | number | Date>
@@ -14339,7 +14192,7 @@ Where an app's public page is, on the business's own address. Public: use it fro
 
 ### address.admin
 
-**get**(params: { collectionId: string }) → `Promise<AddressResponse>`
+**get**(params: { collectionId: string }) → `Promise<AddressResult>`
 Everything about the business's address: name, own domain, front page, websites that can take it, app pages.
 
 **checkName**(params: { collectionId: string; name: string }) → `Promise<AddressNameAvailability>`
@@ -14356,7 +14209,7 @@ Rename an app's page (old names keep redirecting) and/or show it on the holding 
 
 ### adminCards.admin
 
-**list**(params: { collectionId: string }) → `Promise<AdminCardsResponse>`
+**list**(params: { collectionId: string }) → `Promise<AdminCardsResult>`
 The collection's dashboard: every card, in display order, with its cached payload and how fresh it is (`state`). Never waits on slow cards — those come back `stale` / `pending` and arrive later as a realtime `cards` change. Returns `{ items, nextCursor, hidden, layout }`: the cards to show are in `items`; `hidden` are the cards the layout hides. The dashboard is not paged, so `nextCursor` is always `null`. ```typescript const { items: cards, hidden, layout } = await adminCards.admin.list({ collectionId }) ```
 
 **refresh**(cardId: string, params: { collectionId: string; appId: string }) → `Promise<AdminCard>`
@@ -14367,63 +14220,63 @@ Save the collection's dashboard layout (order, sizes, hidden cards) — every ad
 
 ### agent
 
-**run**(params: { collectionId: string } & AgentRunRequest) → `Promise<AgentRunResult>`
+**run**(params: { collectionId: string } & AgentRunInput) → `Promise<AgentRunResult>`
 Run the server-side AI agent loop once: assembles the tool set, runs the model, executes tool calls, and returns the final text + the tool trace. POST /admin/collection/:collectionId/ai/agent/run
 
-**listTools**(params: { collectionId: string } & AgentToolsQuery) → `Promise<ListResult<AgentToolDefinition>>`
+**listTools**(params: { collectionId: string } & AgentToolsOptions) → `Promise<ListResult<AgentToolDefinition>>`
 List the tools the agent can use (optionally scoped by capability / name). Returns `{ items, nextCursor }`: the tools are in `items`. The list is not paged, so `nextCursor` is always `null`. GET /admin/collection/:collectionId/ai/agent/tools ```typescript const { items: tools } = await ai.agent.admin.listTools({ collectionId: 'coll_123', allowCapabilities: 'read' }) ```
 
 ### analytics.admin
 
-**summary**(params: { collectionId: string } & AnalyticsSummaryRequest) → `Promise<AnalyticsSummaryResponse>`
+**summary**(params: { collectionId: string } & AnalyticsSummaryInput) → `Promise<AnalyticsSummaryResult>`
 Totals for a period, with the filters given (admin only).
 
-**timeseries**(params: { collectionId: string } & AnalyticsTimeseriesRequest) → `Promise<AnalyticsTimeseriesResponse>`
+**timeseries**(params: { collectionId: string } & AnalyticsTimeseriesInput) → `Promise<AnalyticsTimeseriesResult>`
 A count for each day, week or month of a period (admin only).
 
-**breakdown**(params: { collectionId: string } & AnalyticsBreakdownRequest) → `Promise<AnalyticsBreakdownResponse>`
+**breakdown**(params: { collectionId: string } & AnalyticsBreakdownInput) → `Promise<AnalyticsBreakdownResult>`
 A count for each value of one field, such as page, country or device (admin only).
 
-**events**(params: { collectionId: string } & AnalyticsEventsRequest) → `Promise<AnalyticsEventsResponse>`
+**events**(params: { collectionId: string } & AnalyticsEventsInput) → `Promise<AnalyticsEventsResult>`
 The raw events behind the reports, newest first unless `orderBy` says otherwise. Returns `{ items, nextCursor, source, sort }`: the event rows are in `items`; `nextCursor` is `null` on the last page. Page with `limit` and `cursor`; the time window is `from` / `to`. ```typescript const query = { source: 'events' as const, eventType: 'page_view', from: '2026-11-01T00:00:00Z', limit: 100 } let page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }] }) while (page.nextCursor) { page = await analytics.admin.events({ collectionId, ...query, orderBy: [{ timestamp: 'asc' }], cursor: page.nextCursor }) } ```
 
-**web**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsDashboardResponse>`
+**web**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsDashboardResult>`
 The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
 
-**clicks**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsDashboardResponse>`
+**clicks**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsDashboardResult>`
 The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
 
-**tagScans**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsDashboardResponse>`
+**tagScans**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsDashboardResult>`
 The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`.
 
-**products**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsProductsResponse>`
+**products**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsProductsResult>`
 The older per-product report (admin only).
 
-**qrCodes**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsQrCodesResponse>`
+**qrCodes**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsQrCodesResult>`
 The older per-QR-code report (admin only).
 
-**tags**(params: { collectionId: string } & LegacyAnalyticsRequest) → `Promise<AnalyticsTagsResponse>`
+**tags**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsTagsResult>`
 The older per-tag report (admin only).
 
-**weekly**(params: { collectionId: string } & AnalyticsWeeklyRequest) → `Promise<AnalyticsTimeseriesResponse>`
+**weekly**(params: { collectionId: string } & AnalyticsWeeklyInput) → `Promise<AnalyticsTimeseriesResult>`
 A count for each week of a period (admin only).
 
-**country**(params: { collectionId: string } & AnalyticsCountryRequest) → `Promise<AnalyticsBreakdownResponse>`
+**country**(params: { collectionId: string } & LegacyAnalyticsInput) → `Promise<AnalyticsBreakdownResult>`
 A count for each country (admin only).
 
-**topPages**(params: { collectionId: string } & AnalyticsClassicReportRequest) → `Promise<AnalyticsBreakdownResponse>`
+**topPages**(params: { collectionId: string } & AnalyticsClassicReportInput) → `Promise<AnalyticsBreakdownResult>`
 The most-viewed pages in a period (admin only).
 
-**topReferrers**(params: { collectionId: string } & AnalyticsClassicReportRequest) → `Promise<AnalyticsBreakdownResponse>`
+**topReferrers**(params: { collectionId: string } & AnalyticsClassicReportInput) → `Promise<AnalyticsBreakdownResult>`
 The sites that sent the most visitors in a period (admin only).
 
-**topCampaigns**(params: { collectionId: string } & AnalyticsClassicReportRequest) → `Promise<AnalyticsBreakdownResponse>`
+**topCampaigns**(params: { collectionId: string } & AnalyticsClassicReportInput) → `Promise<AnalyticsBreakdownResult>`
 The campaigns that brought the most visitors in a period (admin only).
 
-**topSources**(params: { collectionId: string } & AnalyticsClassicReportRequest) → `Promise<AnalyticsBreakdownResponse>`
+**topSources**(params: { collectionId: string } & AnalyticsClassicReportInput) → `Promise<AnalyticsBreakdownResult>`
 The campaign sources that brought the most visitors in a period (admin only).
 
-**topDestinations**(params: { collectionId: string } & AnalyticsClassicReportRequest) → `Promise<AnalyticsBreakdownResponse>`
+**topDestinations**(params: { collectionId: string } & AnalyticsClassicReportInput) → `Promise<AnalyticsBreakdownResult>`
 The outside sites visitors clicked through to most in a period (admin only).
 
 ### analytics.browser
@@ -14497,16 +14350,16 @@ Fire-and-forget tag analytics event. Uses `navigator.sendBeacon()` when availabl
 
 Workflow-oriented app objects for issues, requests, claims, and tasks that move through statuses and often need assignment or history.
 
-**create**(params: { collectionId: string; appId: string } & CreateCaseInput & BotCheckOptions) → `Promise<AppCase>`
+**create**(params: { collectionId: string; appId: string } & CaseInput & BotCheckOptions) → `Promise<AppCase>`
 Create a new case POST /cases
 
-**list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AppCase>>`
+**list**(named: { collectionId: string; appId: string } & CaseListOptions) → `Promise<ListResult<AppCase>>`
 List cases with optional query parameters GET /cases Returns `{ items, nextCursor, count }`: the cases are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `closedAt`) takes a range: `{ gte, lte }`. `includeDeleted`, `contactId`, `companyId` and `assignedTo` are for admin calls (`app.cases.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.cases.list({ collectionId, appId, status: 'open', limit: 50, cursor: page.nextCursor }) } // This month's cases, most urgent first await app.cases.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }], }) ```
 
 **get**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<AppCase>`
 Get a single case by ID GET /cases/:caseId
 
-**update**(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput) → `Promise<AppCase>`
+**update**(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput) → `Promise<AppCase>`
 Update a case PATCH /cases/:caseId Admin can update any field, public (owner) can only update data and owner zones
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14517,16 +14370,16 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ap
 
 ### app.cases.admin
 
-**create**(params: { collectionId: string; appId: string } & CreateCaseInput) → `Promise<AdminAppCase>`
+**create**(params: { collectionId: string; appId: string } & CaseInput) → `Promise<AdminAppCase>`
 {@link cases.create} through the admin route.
 
-**list**(named: { collectionId: string; appId: string } & CaseListQueryParams) → `Promise<ListResult<AdminAppCase>>`
+**list**(named: { collectionId: string; appId: string } & CaseListOptions) → `Promise<ListResult<AdminAppCase>>`
 {@link cases.list} through the admin route.
 
 **get**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppCase>`
 {@link cases.get} through the admin route.
 
-**update**(caseId: string, params: { collectionId: string; appId: string } & UpdateCaseInput) → `Promise<AdminAppCase>`
+**update**(caseId: string, params: { collectionId: string; appId: string } & CaseUpdateInput) → `Promise<AdminAppCase>`
 {@link cases.update} through the admin route.
 
 **query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
@@ -14538,16 +14391,16 @@ What a cases query can use: its fields, what each can filter, sort, group or tot
 **remove**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a case DELETE /cases/:caseId
 
-**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateInput) → `Promise<AggregateResult>`
 Get aggregate statistics for cases POST /cases/aggregate
 
-**summary**(params: { collectionId: string; appId: string } & CaseSummaryRequest) → `Promise<CaseSummaryResponse>`
+**summary**(params: { collectionId: string; appId: string } & CaseSummaryInput) → `Promise<CaseSummaryResult>`
 Get case summary (admin only) POST /cases/summary
 
 **appendHistory**(caseId: string, params: { collectionId: string; appId: string } & AppendHistoryInput) → `Promise<AppCase>`
 Append an entry to case history (admin only) POST /cases/:caseId/history
 
-**related**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<RelatedResponse>`
+**related**(caseId: string, params: { collectionId: string; appId: string }) → `Promise<RelatedResult>`
 Get related threads and records for a case (admin only), both whole in one answer. For a page of either: `threads.list` or `records.list` with `parentType: 'case'` and `parentId`. GET /cases/:caseId/related
 
 ### app.options
@@ -14573,16 +14426,16 @@ Save a value list's values, in order (admins). Codes never change and are never 
 
 General-purpose structured app objects. Use these when a simple scoped data item grows into something queryable, lifecycle-aware, or access-controlled.
 
-**create**(params: { collectionId: string; appId: string } & CreateRecordInput & BotCheckOptions) → `Promise<CreateRecordResponse>`
+**create**(params: { collectionId: string; appId: string } & RecordInput & BotCheckOptions) → `Promise<RecordCreateResult>`
 Create a new record POST /records When called on the public endpoint (not `app.records.admin.create`) with an anonymous caller, and the app's `publicCreate.records.anonymous.edit.editToken` policy is enabled, the response includes a one-time `editToken` string. Store it immediately — it is never returned again.
 
-**list**(named: { collectionId: string; appId: string } & RecordListQueryParams) → `Promise<ListResult<AppRecord>>`
+**list**(named: { collectionId: string; appId: string } & RecordListOptions) → `Promise<ListResult<AppRecord>>`
 List records with optional query parameters GET /records Returns `{ items, nextCursor, count }`: the records are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Search with `q`, sort with `orderBy`. A date field (`createdAt`, `updatedAt`, `startsAt`, `expiresAt`) takes a range: `{ gte, lte }`. Public/owner callers only receive records with `status: "active"`. Admin callers can query all statuses (for example `draft`/`archived`). `qFields`, `dataFilter`, `contactId`, `companyId` and `includeDeleted` are for admin calls (`app.records.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.records.list({ collectionId, appId, recordType: 'tip', limit: 100, cursor: page.nextCursor }) } // Tips about watering, changed this month, newest change first await app.records.list({ collectionId, appId, recordType: 'tip', q: 'watering', updatedAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ updatedAt: 'desc' }], }) ```
 
 **get**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AppRecord>`
 Get a single record by ID GET /records/:recordId
 
-**update**(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput) → `Promise<AppRecord>`
+**update**(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput) → `Promise<AppRecord>`
 Change a record: only the top-level fields given. `data` is one field, so giving `data` REPLACES the whole document: to change one key, read the record and send all of `data` back. This is the route a record's owner uses, and they may change only `data` and `owner`; `app.records.admin.update` may change any field. PATCH /records/:recordId
 
 **updateWithToken**(recordId: string, params: { collectionId: string; appId: string; data: Record<string, unknown>; editToken: string }) → `Promise<AppRecord>`
@@ -14591,7 +14444,7 @@ Amend the `data` zone of a record using an anonymous edit token. PATCH /records/
 **match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<MatchResult>`
 Match records against a runtime target scope. Returns `{ items, nextCursor, count, strategy }`: `items` are the records whose scope is satisfied by the target, most specific first, and `count` is how many matched. Without a `limit` it answers up to 100. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/match ```ts const { items } = await app.records.admin.match({ collectionId, appId, target: { productId: 'prod_abc', facets: { tier: ['gold'] } }, strategy: 'best', recordType: 'nutrition', }); const best = items[0] // the single highest-specificity nutrition record // 50 at a time const target = { productId: 'prod_abc' } let page = await app.records.match({ collectionId, appId, target, limit: 50 }) while (page.nextCursor) { page = await app.records.match({ collectionId, appId, target, limit: 50, cursor: page.nextCursor }) } ```
 
-**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllParams) → `Promise<ResolveAllResult>`
+**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllOptions) → `Promise<ResolveAllResult>`
 Resolve every applicable record for a product context in one call. Returns `{ items, nextCursor, count, context, truncated }`: `items` are the records across all tiers, deduplicated and in the order proof, batch, variant, product, rule, collection (within one tier, highest `specificity` first), each as `{ record, matchedAt, specificity }`. Without a `limit` it answers up to 500. Give a `limit` (in `input`) to page: when there are more, pass `nextCursor` back as `cursor`. POST /records/resolve-all ```ts const { items } = await app.records.resolveAll({ collectionId, appId, context: { productId: 'prod_abc' }, recordType: 'nutrition', }) for (const { record, matchedAt } of items) console.log(matchedAt, record.data) // 100 at a time const context = { productId: 'prod_abc' } let page = await app.records.resolveAll({ collectionId, appId, context, limit: 100 }) while (page.nextCursor) { page = await app.records.resolveAll({ collectionId, appId, context, limit: 100, cursor: page.nextCursor }) } ```
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14602,22 +14455,22 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ap
 
 ### app.records.admin
 
-**create**(params: { collectionId: string; appId: string } & CreateRecordInput) → `Promise<AdminAppRecord>`
+**create**(params: { collectionId: string; appId: string } & RecordInput) → `Promise<AdminAppRecord>`
 {@link records.create} through the admin route.
 
-**list**(named: { collectionId: string; appId: string } & RecordListQueryParams) → `Promise<ListResult<AdminAppRecord>>`
+**list**(named: { collectionId: string; appId: string } & RecordListOptions) → `Promise<ListResult<AdminAppRecord>>`
 {@link records.list} through the admin route.
 
 **get**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppRecord>`
 {@link records.get} through the admin route.
 
-**update**(recordId: string, params: { collectionId: string; appId: string } & UpdateRecordInput) → `Promise<AdminAppRecord>`
+**update**(recordId: string, params: { collectionId: string; appId: string } & RecordUpdateInput) → `Promise<AdminAppRecord>`
 `records.update` through the admin route: any field may change. `data`, if given, replaces the whole document.
 
 **match**(params: { collectionId: string; appId: string } & MatchRecordsInput) → `Promise<AdminMatchResult>`
 {@link records.match} through the admin route.
 
-**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllParams) → `Promise<AdminResolveAllResult>`
+**resolveAll**(params: { collectionId: string; appId: string } & ResolveAllOptions) → `Promise<AdminResolveAllResult>`
 {@link records.resolveAll} through the admin route.
 
 **query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
@@ -14629,13 +14482,13 @@ What a records query can use: its fields, what each can filter, sort, group or t
 **remove**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a record DELETE /records/:recordId
 
-**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateInput) → `Promise<AggregateResult>`
 Get aggregate statistics for records POST /records/aggregate
 
 **restore**(recordId: string, params: { collectionId: string; appId: string }) → `Promise<AppRecord>`
 Restore a soft-deleted record. POST /records/:recordId/restore (admin only)
 
-**upsert**(params: { collectionId: string; appId: string } & UpsertRecordInput) → `Promise<UpsertRecordResponse>`
+**upsert**(params: { collectionId: string; appId: string } & RecordUpsertInput) → `Promise<RecordUpsertResult>`
 Upsert a record: updates the one already there, otherwise creates it. The one already there is found by `ref` (within its `recordType`), or, when `singletonPer` is given, by that: the one record of this `recordType` for the collection, product, variant, batch or proof named. The answer's `created` says which happened. Scope, specificity, and ref are canonicalized on write. POST /records/upsert (admin only) ```ts // One settings record per product, whatever its ref await app.records.admin.upsert({ collectionId, appId, recordType: 'care', singletonPer: 'product', productId, data: { wash: '30' }, }) ```
 
 **bulkUpsert**(params: { collectionId: string; appId: string; records: BulkUpsertItem[] }) → `Promise<BulkUpsertResult>`
@@ -14644,23 +14497,23 @@ Upsert up to 500 records in a single transaction. Each row is individually error
 **bulkDelete**(params: { collectionId: string; appId: string } & BulkDeleteInput) → `Promise<BulkDeleteResult>`
 Soft-delete records in bulk. Supports two modes: - **refs mode**: explicit list of refs (max 1000) - **scope mode**: delete by scope anchor (productId / variantId / etc.) POST /records/bulk-delete (admin only) ```ts // Refs mode await app.records.admin.bulkDelete({ collectionId, appId, refs: ['product:prod_abc', 'product:prod_xyz'], recordType: 'nutrition', }); // Scope mode await app.records.admin.bulkDelete({ collectionId, appId, scope: { productId: 'prod_abc' }, }); ```
 
-**previewRule**(params: { collectionId: string; appId: string } & PreviewRuleParams) → `Promise<PreviewRuleResult>`
+**previewRule**(params: { collectionId: string; appId: string } & PreviewRuleOptions) → `Promise<PreviewRuleResult>`
 Preview which products in the collection match a given facetRule. Admin only. Use for live "matches N products" feedback while authoring a rule. POST /records/preview-rule
 
 ### app.threads
 
 Conversation-oriented app objects for comments, discussions, Q&A, and reply-driven experiences.
 
-**create**(params: { collectionId: string; appId: string } & CreateThreadInput & BotCheckOptions) → `Promise<AppThread>`
+**create**(params: { collectionId: string; appId: string } & ThreadInput & BotCheckOptions) → `Promise<AppThread>`
 Create a new thread POST /threads
 
-**list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AppThread>>`
+**list**(named: { collectionId: string; appId: string } & ThreadListOptions) → `Promise<ListResult<AppThread>>`
 List threads with optional query parameters GET /threads Returns `{ items, nextCursor, count }`: the threads are in `items`, `count` is how many match in all, and `nextCursor` is `null` on the last page. Page with `limit` and `cursor`. Sort with `orderBy`. A date field (`createdAt`, `updatedAt`) takes a range: `{ gte, lte }`. `includeDeleted`, `contactId` and `companyId` are for admin calls (`app.threads.admin.list`) only: the public list refuses a parameter it does not read. ```typescript let page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50 }) console.log(page.items, page.count) while (page.nextCursor) { page = await app.threads.list({ collectionId, appId, parentType: 'case', parentId: caseId, limit: 50, cursor: page.nextCursor }) } // The threads with the newest replies, started this month await app.threads.list({ collectionId, appId, createdAt: { gte: '2026-11-01T00:00:00Z' }, orderBy: [{ lastReplyAt: 'desc' }], }) ```
 
 **get**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<AppThread>`
 Get a single thread by ID GET /threads/:threadId
 
-**update**(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput) → `Promise<AppThread>`
+**update**(threadId: string, params: { collectionId: string; appId: string } & ThreadUpdateInput) → `Promise<AppThread>`
 Update a thread PATCH /threads/:threadId Admin can update any field, public (owner) can only update body, tags, data, owner
 
 **reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput & BotCheckOptions) → `Promise<AppThread>`
@@ -14677,16 +14530,16 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ap
 
 ### app.threads.admin
 
-**create**(params: { collectionId: string; appId: string } & CreateThreadInput) → `Promise<AdminAppThread>`
+**create**(params: { collectionId: string; appId: string } & ThreadInput) → `Promise<AdminAppThread>`
 {@link threads.create} through the admin route.
 
-**list**(named: { collectionId: string; appId: string } & ThreadListQueryParams) → `Promise<ListResult<AdminAppThread>>`
+**list**(named: { collectionId: string; appId: string } & ThreadListOptions) → `Promise<ListResult<AdminAppThread>>`
 {@link threads.list} through the admin route.
 
 **get**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<AdminAppThread>`
 {@link threads.get} through the admin route.
 
-**update**(threadId: string, params: { collectionId: string; appId: string } & UpdateThreadInput) → `Promise<AdminAppThread>`
+**update**(threadId: string, params: { collectionId: string; appId: string } & ThreadUpdateInput) → `Promise<AdminAppThread>`
 {@link threads.update} through the admin route.
 
 **reply**(threadId: string, params: { collectionId: string; appId: string } & ReplyInput) → `Promise<AdminAppThread>`
@@ -14701,7 +14554,7 @@ What a threads query can use: its fields, what each can filter, sort, group or t
 **remove**(threadId: string, params: { collectionId: string; appId: string }) → `Promise<Deleted>`
 Soft delete a thread DELETE /threads/:threadId
 
-**aggregate**(params: { collectionId: string; appId: string } & AggregateRequest) → `Promise<AggregateResponse>`
+**aggregate**(params: { collectionId: string; appId: string } & AggregateInput) → `Promise<AggregateResult>`
 Get aggregate statistics for threads POST /threads/aggregate
 
 ### appConfiguration
@@ -14711,10 +14564,10 @@ Scoped config and keyed data items for collections, products, variants, or batch
 **getConfig**(opts: AppConfigOptions) → `Promise<Public<T>>`
 An app's saved config for a collection (or a product, variant or batch), as a visitor may see it (public): `{}` when nothing was ever saved, never an error. The config's top-level `admin` and `owner` blocks are left out; `appConfiguration.admin.getConfig` returns them. ```typescript const config = await appConfiguration.getConfig({ appId: 'warranty-portal', collectionId: 'my-collection' }); ```
 
-**getWidgetInstance**(opts: GetWidgetInstanceOptions) → `Promise<WidgetInstance<TWidget>>`
+**getWidgetInstance**(opts: WidgetInstanceGetOptions) → `Promise<WidgetInstance<TWidget>>`
 Resolve a configured widget instance by ID from an app's stored config. This is a thin convenience wrapper over `getConfig()` that reads `config.widgets[widgetId]`. ```typescript const widget = await appConfiguration.getWidgetInstance({ collectionId: 'my-collection', appId: 'widget-toolkit', widgetId: 'launch-countdown' }) ```
 
-**listWidgetInstances**(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>) → `Promise<WidgetInstanceSummary[]>`
+**listWidgetInstances**(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>) → `Promise<WidgetInstanceSummary[]>`
 List configured widget instances for an app. Useful for picker UIs, setup schemas, and widget-to-widget references. ```typescript const widgets = await appConfiguration.listWidgetInstances({ collectionId: 'my-collection', appId: 'widget-toolkit' }) ```
 
 **listData**(opts: AppConfigOptions & ListOptions) → `Promise<ListResult<any>>`
@@ -14729,13 +14582,13 @@ Get a single keyed data item by ID within a scope. This is ideal when you alread
   export function adminIf(isAdmin: boolean): typeof admin | typeof appConfiguration`
 The admin functions or the public ones, by the `isAdmin` the host passed in: `appConfiguration.adminIf(isAdmin).get(…)`. Always admin is `appConfiguration.admin.get(…)`; always public is `appConfiguration.get(…)`. Only functions both have can be called through it. It makes no request.
 
-**listWidgets**(params: { collectionId: string } & GetCollectionWidgetsOptions) → `Promise<CollectionWidgetsResponse>`
+**listWidgets**(params: { collectionId: string } & CollectionWidgetsGetOptions) → `Promise<CollectionWidgetsResult>`
 Fetches ALL widget data (manifests + bundle files) for a collection in one call. Returns everything needed to render widgets with zero additional requests. This solves N+1 query problems by fetching manifests, JavaScript bundles, and CSS files in parallel on the server. and bundle files. It always comes back whole: there is no `limit` or `cursor`, and `nextCursor` is always `null`. ```typescript // Fetch all widget data for a collection const { items: apps } = await appConfiguration.listWidgets({ collectionId }); // apps: [{ appId, manifest, widget, container, admin }, ...] //   widget / container: { js: { umd?, esm? }, css?, source?, styles? } //     source / styles - the bundle inlined (when small enough); js / css - URLs otherwise. //   admin - URL of the app's app.admin.json (setup / tunable options), or null. // Bundles don't ship React: they resolve shared libraries from the HOST's globals // (host-dependency-contract.md), so loading one is a host's job. // // Inside a host (Portal / Hub), an app showing ANOTHER app's widget should not load // bundles itself - use the host-provided EmbeddedWidget prop: //   <EmbeddedWidget appId="raffle" size="standard" />   (docs/widgets.md) // Force refresh all widgets const { items: fresh } = await appConfiguration.listWidgets({ collectionId, force: true }); ```
 
 **resolveFeature**(system: SystemBlock | undefined, flag: string) → `boolean`
 Resolve whether a feature flag is on, applying the `accountType` default: `enterprise` accounts default every flag to **on** unless `features[flag]` is explicitly `false`; `standard` accounts (or missing `accountType`) default every flag to **off** unless `features[flag]` is explicitly `true`. An explicit value always wins over the default either way. This is the same logic `isFeatureEnabled()` / `isFeatureEnabledSync()` use internally — call those instead in normal code. `system.features` and `accountType` are public data (no admin-only feature-check path exists), so there's no reason to fetch differently for an admin surface. This is exposed separately only for the rare case where you already have a `system` block in hand from somewhere other than `getAppConfig()` (e.g. server-rendered props) and want to resolve a flag from it directly. ```typescript const enabled = appConfiguration.resolveFeature(someSystemBlock, 'custom_domain'); ```
 
-**getAppConfig**(params: { collectionId: string } & { force?: boolean }) → `Promise<AppsConfigResponse>`
+**getAppConfig**(params: { collectionId: string } & { force?: boolean }) → `Promise<AppsConfigResult>`
 Fetch the collection's app catalog + `appConfig` entitlements data in one call — installed modules (`apps`), resolved entitlements (`system.features`, `system.meters`, etc.), and item-handling settings. This is `/public/collection/:id/app/config` (`collections.getAppsConfig()`), which now carries both; there's no need to separately read the `appConfig` settings group (`collections.getSettings(collectionId, { settingGroup: 'appConfig' })`) for public reads. Cached in-memory (and sessionStorage) for `ttl` so repeated calls across a page/session are cheap; pass `force` to bypass the cache after a mutation (e.g. after `entitlements-reconcile`). For admin-only data (`systemPrivate`), read the settings group as the business: `collections.admin.getSettings(collectionId, { settingGroup: 'appConfig' })`. It is a settings group, not an app's config, so `appConfiguration.admin.getConfig` does not hold it; and this endpoint is public-only and never returns it. See docs/appConfig.md for the full contract. ```typescript const cfg = await appConfiguration.getAppConfig({ collectionId }); console.log(cfg.system?.features); ```
 
 **isFeatureEnabled**(flag: string, params: { collectionId: string } & { force?: boolean }) → `Promise<boolean>`
@@ -14758,10 +14611,10 @@ Cache-only `isEnabled` — `undefined` until `getAppConfig()` has been read this
 **getConfig**(opts: AppConfigOptions) → `Promise<T>`
 The config as the business sees it, `admin` block included. Takes what {@link getConfig} takes. Where nothing has been saved yet the answer is `{}`, as it is for the public read.
 
-**getWidgetInstance**(opts: GetWidgetInstanceOptions) → `Promise<WidgetInstance<TWidget>>`
+**getWidgetInstance**(opts: WidgetInstanceGetOptions) → `Promise<WidgetInstance<TWidget>>`
 One widget instance from the business's view of the config. Takes what the public call takes.
 
-**listWidgetInstances**(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>) → `Promise<WidgetInstanceSummary[]>`
+**listWidgetInstances**(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>) → `Promise<WidgetInstanceSummary[]>`
 Every widget instance in the business's view of the config.
 
 **listData**(opts: AppConfigOptions & ListOptions) → `Promise<ListResult<any>>`
@@ -14811,19 +14664,19 @@ One of a proof's assets, as a visitor sees it (public).
 **listForProof**(params: { collectionId: string; productId: string; proofId: string; appId?: string } & ListOptions) → `Promise<ListResult<Asset>>`
 A proof's assets (public), optionally only one app's. Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await assets.listForProof({ collectionId: 'my-collection', productId: 'wine-bottle', proofId, appId: 'gallery', limit: 100 }) ```
 
-**list**(options: ListAssetsOptions) → `Promise<ListResult<Asset>>`
+**list**(options: AssetListOptions) → `Promise<ListResult<Asset>>`
 List assets for a given scope (a collection, a product or a proof). Returns `{ items, nextCursor, count }`: the assets are in `items`, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const scope = { type: 'product', collectionId: 'my-collection', productId: 'wine-bottle' } as const let page = await assets.list({ scope, appId: 'gallery', limit: 100 }) while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor }) ```
 
 **get**(assetId: string, params: AssetPlace) → `Promise<Asset>`
 One asset of a collection, a product or a proof (public).
 
-**requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResponse>`
+**requestUploadToken**(options: RequestUploadTokenOptions) → `Promise<UploadTokenResult>`
 Request a single-use upload token for a public (unauthenticated) upload. The token encodes the upload policy (allowed types, max size, review requirement). The policy is the `uploadPolicy` key of the app's config for this collection (`appConfiguration.setConfig({ collectionId, appId, config: { uploadPolicy } })`, see `UploadPolicyConfig`). Config saved on a product, and the app's own defaults, are not read. ```typescript const { tokenId, policy } = await assets.requestUploadToken({ collectionId: 'my-collection', appId: 'user-gallery', // an app that needs a contact uses the signed-in person's own }) const uploaded = await assets.uploadWithToken({ collectionId: 'my-collection', tokenId, file: selectedFile, }) ```
 
 **uploadWithToken**(options: PublicTokenUploadOptions) → `Promise<Asset>`
 Upload a file using a single-use upload token (no admin auth required). Assets are created with `status: 'pending_review'` when the token policy has `reviewRequired: true`.
 
-**createResumableUpload**(options: CreateResumableUploadOptions) → `Promise<ResumableUploadHandle>`
+**createResumableUpload**(options: ResumableUploadCreateOptions) → `Promise<ResumableUploadHandle>`
 Open a resumable upload for a large file (e.g. video). The bytes are chunked directly to storage and can be paused/resumed — including after a page reload or app restart, by persisting `handle.id` and calling {@link resumeUpload}. ```ts const handle = await assets.createResumableUpload({ file, scope, appId }) localStorage.setItem('pendingUpload', handle.id)   // survives reload const uploaded = await handle.start({ onProgress: p => setPct(p) }) ```
 
 **resumeUpload**(handleId: string, file: File) → `Promise<ResumableUploadHandle>`
@@ -14843,7 +14696,7 @@ Upload a file as the business (the admin route). Takes what {@link upload} takes
 **uploadFromUrl**(options: UploadFromUrlOptions) → `Promise<AdminAsset>`
 Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes.
 
-**createResumableUpload**(options: CreateResumableUploadOptions) → `Promise<ResumableUploadHandle>`
+**createResumableUpload**(options: ResumableUploadCreateOptions) → `Promise<ResumableUploadHandle>`
 Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes.
 
 **list**(options: AdminListAssetsOptions) → `Promise<ListResult<AdminAsset>>`
@@ -14852,10 +14705,10 @@ List assets for a collection with full filtering options (admin). Returns `{ ite
 **get**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
 Get a single asset by ID (admin).
 
-**update**(assetId: string, params: UpdateAssetOptions) → `Promise<AdminAsset>`
+**update**(assetId: string, params: AssetUpdateOptions) → `Promise<AdminAsset>`
 Update asset metadata (admin). Use `replaceFile` to swap the file.
 
-**remove**(assetId: string, options: DeleteAssetOptions) → `Promise<Deleted>`
+**remove**(assetId: string, options: AssetDeleteOptions) → `Promise<Deleted>`
 Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30). Recoverable via `assets.admin.restore` until purge runs.
 
 **approve**(assetId: string, params: { collectionId: string }) → `Promise<AdminAsset>`
@@ -14946,40 +14799,40 @@ Delete an attestation. Use `attestations.admin.create()` to append a corrective/
 
 ### attestations
 
-**list**(named: { collectionId: string } & ListAttestationsParams) → `Promise<PublicListAttestationsResponse>`
+**list**(named: { collectionId: string } & AttestationListOptions) → `Promise<PublicListAttestationsResult>`
 List attestations for a subject (public). Records with `visibility='admin'` are always excluded. Records with `visibility='owner'` are included only when the caller provides a valid Firebase ID token that resolves to the subject owner. The `audience` field in the response indicates the tier that was served. `limit` and `cursor`; filter by when it was recorded with `recordedAt: { gte, lte }` `null` on the last page ```typescript const { items: records, nextCursor, audience } = await attestations.list({ collectionId: 'coll_123', subjectType: 'proof', subjectId:   'proof-uuid', recordedAt:  { gte: '2025-01-01T00:00:00Z', lte: '2025-12-31T23:59:59Z' }, limit: 50, }) ```
 
-**create**(params: { collectionId: string } & OwnerAttestationInput) → `Promise<CreateOwnerAttestationResponse>`
+**create**(params: { collectionId: string } & OwnerAttestationInput) → `Promise<OwnerAttestationCreateResult>`
 Create a public attestation — the counterpart to the admin {@link create}. Authorised two ways, same call (the server decides from the request): 1. the proof OWNER (identity, via `Authorization: Bearer <Firebase ID token>`) adds an attestation to their own item; or 2. a holder of a `contribute`-scope grant adds one — call {@link setGrantToken} with the grant token first; for a public-link (anonymous) grant, pass `guestName` for attribution. Guardrails (server-enforced): `value` + `ownerData` only (`adminData` dropped), `visibility` clamped to `'public' | 'owner'`, `authorId`/`grantId` server-stamped. If the contribute grant was issued with `moderate: true`, the returned record has `moderationStatus: 'pending'` — held to the owner until {@link moderate}. The record joins the same tamper-evident hash chain. POST /public/collection/:collectionId/attestations ```ts // Owner: await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', attestationType: 'condition-report', value: { grade: 'excellent' }, visibility: 'public', }) // Contributor on a shared link: setGrantToken(shareToken) await attestations.create({ collectionId: 'coll_123', subjectType: 'proof', subjectId: 'proof_1', attestationType: 'photo', value: { url }, visibility: 'public', guestName: 'Sam', }) ```
 
-**moderate**(attestationId: string, params: { collectionId: string } & ModerateAttestationInput) → `Promise<ModerateAttestationResponse>`
+**moderate**(attestationId: string, params: { collectionId: string } & ModerateAttestationInput) → `Promise<ModerateAttestationResult>`
 Moderate a contributed attestation (proof OWNER by identity, or collection admin). `'approve'` releases it to its declared visibility; `'reject'` keeps it author + admin only. Only the `moderationStatus` changes — the hashed fact and its chain are untouched. Find pending items with {@link publicList} + `moderationStatus: 'pending'`. POST /public/collection/:collectionId/attestations/:attestationId/moderate ```ts await attestations.moderate('att_uuid', { collectionId: 'coll_123', decision: 'approve' }) ```
 
-**summary**(named: { collectionId: string } & AttestationSummaryParams) → `Promise<PublicAttestationSummaryResponse>`
+**summary**(named: { collectionId: string } & AttestationSummaryOptions) → `Promise<PublicAttestationSummaryResult>`
 Time-series summary (public). Always served at `audience='public'`.  Same parameters as the admin version. `attestationType` are required
 
-**latest**(named: { collectionId: string } & AttestationLatestParams) → `Promise<PublicAttestationLatestResponse>`
+**latest**(named: { collectionId: string } & AttestationLatestOptions) → `Promise<PublicAttestationLatestResult>`
 Latest snapshot per `attestationType` (public). Owner elevation applies — provide a Firebase ID token for owner-tier data.
 
-**treeSummary**(named: { collectionId: string } & AttestationTreeSummaryParams) → `Promise<PublicAttestationTreeSummaryResponse>`
+**treeSummary**(named: { collectionId: string } & AttestationTreeSummaryOptions) → `Promise<PublicAttestationTreeSummaryResult>`
 Tree time-series summary (public). Always served at `audience='public'`.  Performs the same BFS traversal as the admin version but only includes publicly visible attestations.
 
-**treeLatest**(named: { collectionId: string } & AttestationTreeLatestParams) → `Promise<PublicAttestationTreeLatestResponse>`
+**treeLatest**(named: { collectionId: string } & AttestationTreeLatestOptions) → `Promise<PublicAttestationTreeLatestResult>`
 Tree latest snapshot (public).
 
-**containerList**(named: { collectionId: string; containerId: string } & (Omit<ListAttestationsParams, 'subjectType' | 'subjectId'>) → `void`
+**containerList**(named: { collectionId: string; containerId: string } & (Omit<AttestationListOptions, 'subjectType' | 'subjectId'>) → `void`
 List attestations for a specific container (public shortcut). Equivalent to `publicList` with `subjectType='container'` and `subjectId=containerId` pre-filled. ```typescript const { items: records, nextCursor } = await attestations.containerList({ collectionId: 'coll_123', containerId, attestationType: 'temperature', recordedAt: { gte: '2025-01-01T00:00:00Z' }, limit: 50, }) ```
 
-**containerSummary**(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryParams, 'subjectType' | 'subjectId'>) → `void`
+**containerSummary**(containerId: string, named: { collectionId: string } & (Omit<AttestationSummaryOptions, 'subjectType' | 'subjectId'>) → `void`
 Time-series summary for a specific container (public shortcut).
 
-**containerLatest**(containerId: string, params: { collectionId: string }) → `Promise<PublicAttestationLatestResponse>`
+**containerLatest**(containerId: string, params: { collectionId: string }) → `Promise<PublicAttestationLatestResult>`
 Latest snapshot for a specific container (public shortcut).
 
-**containerTreeSummary**(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryParams, 'subjectId'>) → `Promise<PublicAttestationTreeSummaryResponse>`
+**containerTreeSummary**(containerId: string, named: { collectionId: string } & Omit<AttestationTreeSummaryOptions, 'subjectId'>) → `Promise<PublicAttestationTreeSummaryResult>`
 Tree time-series summary rooted at a specific container (public shortcut).
 
-**containerTreeLatest**(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestParams, 'includeItems'>) → `Promise<PublicAttestationTreeLatestResponse>`
+**containerTreeLatest**(containerId: string, named: { collectionId: string } & Pick<AttestationTreeLatestOptions, 'includeItems'>) → `Promise<PublicAttestationTreeLatestResult>`
 Tree latest snapshot rooted at a specific container (public shortcut).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -14990,54 +14843,54 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `at
 
 ### attestations.admin
 
-**create**(params: { collectionId: string } & CreateAttestationInput) → `Promise<Attestation>`
+**create**(params: { collectionId: string } & AttestationInput) → `Promise<Attestation>`
 Create a single attestation (admin). `attestationType` are required ```typescript const a = await attestations.admin.create({ collectionId: 'coll_123', subjectType:     'container', subjectId:       'uuid-of-cask', attestationType: 'temperature', recordedAt:      '2025-04-15T14:30:00Z', value:           { celsius: 12.4 }, ownerData:       { sensorId: 'TEMP-7' }, unit:            '°C', visibility:      'public', }) ```
 
-**createBatch**(params: { collectionId: string; items: CreateAttestationInput[] }) → `Promise<Attestation[]>`
-Batch-create attestations (admin). Sends an array of `CreateAttestationInput` objects in a single request. The server processes them atomically and returns the created records. ```typescript const records = await attestations.admin.createBatch({ collectionId: 'coll_123', items: [ { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } }, { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } }, ], }) ```
+**createBatch**(params: { collectionId: string; items: AttestationInput[] }) → `Promise<Attestation[]>`
+Batch-create attestations (admin). Sends an array of `AttestationInput` objects in a single request. The server processes them atomically and returns the created records. ```typescript const records = await attestations.admin.createBatch({ collectionId: 'coll_123', items: [ { subjectType: 'container', subjectId: 'uuid1', attestationType: 'temperature', value: { celsius: 12.4 } }, { subjectType: 'container', subjectId: 'uuid1', attestationType: 'humidity',    value: { rh: 68 } }, ], }) ```
 
-**list**(named: { collectionId: string } & ListAttestationsParams) → `Promise<ListAttestationsResponse>`
+**list**(named: { collectionId: string } & AttestationListOptions) → `Promise<AttestationListResult>`
 List attestations for a subject (admin). Returns all three data zones. Supports filtering by type and by when it was recorded (`recordedAt: { gte, lte }`). `limit` and `cursor` ```typescript const filters = { subjectType: 'container', subjectId:   'uuid-of-cask', attestationType: 'temperature', recordedAt:  { gte: '2025-01-01T00:00:00Z' }, } as const let page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50 }) const records = page.items // next page: pass the cursor back with the same filters if (page.nextCursor) page = await attestations.admin.list({ collectionId: 'coll_123', ...filters, limit: 50, cursor: page.nextCursor }) ```
 
-**summary**(named: { collectionId: string } & AttestationSummaryParams) → `Promise<AttestationSummaryResponse>`
+**summary**(named: { collectionId: string } & AttestationSummaryOptions) → `Promise<AttestationSummaryResult>`
 Time-series summary of attestations (admin). Aggregates attestation counts (and optionally a numeric `value` field) into time buckets.  Useful for charting trends. `attestationType` are required ```typescript const { summary } = await attestations.admin.summary({ collectionId: 'coll_123', subjectType:     'container', subjectId:       'uuid-of-cask', attestationType: 'temperature', valueField:      'celsius', groupBy:         'day', recordedAt:      { gte: '2025-01-01T00:00:00Z' }, }) ```
 
-**latest**(named: { collectionId: string } & AttestationLatestParams) → `Promise<AttestationLatestResponse>`
+**latest**(named: { collectionId: string } & AttestationLatestOptions) → `Promise<AttestationLatestResult>`
 Latest snapshot — one record per `attestationType` (admin). Returns the most-recent attestation for each type recorded against this subject.  Ideal for dashboards that show the current state of a container. ```typescript const { latest } = await attestations.admin.latest({ collectionId: 'coll_123', subjectType: 'container', subjectId:   'uuid-of-fridge', }) // latest[0].attestationType === 'temperature' // latest[0].latest.value === { celsius: 4.1 } ```
 
-**verify**(named: { collectionId: string } & AttestationVerifyParams) → `Promise<ChainVerifyResult>`
+**verify**(named: { collectionId: string } & AttestationVerifyOptions) → `Promise<ChainVerifyResult>`
 Verify the hash chain for a `(subjectType, subjectId, attestationType)` tuple (admin). Re-computes each `contentHash` and confirms it matches the stored value and correctly references the previous record's hash.  A `valid: false` result with `failedAt` indicates the first broken link. ```typescript const result = await attestations.admin.verify({ collectionId: 'coll_123', subjectType:     'container', subjectId:       'uuid-of-cask', attestationType: 'temperature', }) if (!result.valid) { console.warn('Chain broken at', result.failedAt) } ```
 
-**treeSummary**(named: { collectionId: string } & AttestationTreeSummaryParams) → `Promise<AttestationTreeSummaryResponse>`
+**treeSummary**(named: { collectionId: string } & AttestationTreeSummaryOptions) → `Promise<AttestationTreeSummaryResult>`
 Tree time-series summary — aggregates across an entire container subtree (admin). Performs a BFS traversal of the container hierarchy rooted at `subjectId`, collects all descendant container IDs (and optionally their items), then aggregates attestations across all of them. `subjectType` is implicitly `'container'` ```typescript const { summary, subjectCount } = await attestations.admin.treeSummary({ collectionId: 'coll_123', subjectId:       'root-warehouse-uuid', attestationType: 'temperature', valueField:      'celsius', groupBy:         'hour', includeItems:    true, }) console.log(`Aggregated over ${subjectCount} subjects`) ```
 
-**treeLatest**(named: { collectionId: string } & AttestationTreeLatestParams) → `Promise<AttestationTreeLatestResponse>`
+**treeLatest**(named: { collectionId: string } & AttestationTreeLatestOptions) → `Promise<AttestationTreeLatestResult>`
 Tree latest snapshot — most-recent record per type across a container subtree (admin). Same BFS traversal as `treeSummary`, but returns the most-recent record per `attestationType` aggregated across the entire subtree.
 
 ### auth
 
-**login**(params: { email: string; password: string }) → `Promise<LoginResponse>`
+**login**(params: { email: string; password: string }) → `Promise<LoginResult>`
 Login with email and password. Sets the bearerToken for subsequent API calls.
 
 **logout**() → `void`
 Logout (clears bearerToken for future API calls).
 
-**verifyToken**(token?: string) → `Promise<VerifyTokenResponse>`
+**verifyToken**(token?: string) → `Promise<VerifyTokenResult>`
 Verifies the current bearerToken (or a provided token). Returns user/account info if valid.
 
 **requestPublicJWT**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<string>`
 Requests a JWT for the current user and a specific collection/product/proof Validates if the user has access to the resource, and returns a JWT
 
-**registerUser**(user: UserAccountRegistrationRequest) → `Promise<LoginResponse>`
+**registerUser**(user: UserAccountRegistrationInput) → `Promise<LoginResult>`
 Tries to register a new user account. Can return a bearer token, or a Firebase token
 
-**getLocation**(options: AuthLocationCacheOptions = {}) → `Promise<AuthLocation>`
+**getLocation**(options: AuthLocationCacheOptions = {}) → `Promise<GeoLocation>`
 Gets a best-effort coarse location for the current anonymous caller. This endpoint is typically IP-derived and is useful when the user is not logged in but you still want country/location context for content rules, analytics enrichment, or regional defaults. Returns fields such as `country`, `latitude`, `longitude`, and `area` when available. By default the result is cached in session storage for 30 minutes so apps can reuse coarse location context without repeatedly hitting the endpoint.
 
 **clearCachedLocation**(storageKey: string = DEFAULT_AUTH_LOCATION_CACHE_KEY) → `void`
 Clears the cached anonymous auth location, if present.
 
-**getAccount**() → `Promise<AccountInfoResponse>`
+**getAccount**() → `Promise<AccountInfoResult>`
 Gets current account information for the logged in user. Returns user, owner, account, and location objects. When the caller is authenticated, prefer `account.location` from this response. For anonymous callers, use `auth.getLocation()` instead. Short-circuits immediately (no network request) when the SDK has no bearer token or API key set — the server would return 401 anyway. Throws a `SmartlinksApiError` with `statusCode 401` and `details.local = true` so callers can distinguish "never authenticated" from an actual server-side token rejection. This short-circuit is skipped when proxy mode is enabled, because in that case credentials are held by the parent frame and the local SDK may have no token set yet — the request must be forwarded to the parent to determine whether the user is authenticated.
 
 ### auth.admin
@@ -15055,133 +14908,133 @@ Admin: Get a user bearer token (impersonation/automation). POST /admin/auth/user
 
 ### authKit
 
-**login**(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
+**login**(clientId: string, params: { email: string; password: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
 Login with email + password (public). When the client's MFA policy requires a step-up, the server returns **403 `MFA_REQUIRED`** instead of a session — `login()` throws a `SmartlinksApiError` with `err.errorResponse?.errorCode === 'MFA_REQUIRED'` and the challenge details in `err.details` (see {@link MfaRequiredDetails}). Route the caller to {@link mfaChallengeSend} on that error; this method's return type is unchanged. returned one (via {@link mfaChallengeVerify}/{@link mfaRecoveryCode} with `trustDevice: true`), pass it here to skip the challenge entirely as long as it's still valid. If it's revoked/expired, the server silently falls back to requiring a fresh challenge — `login()` just returns `MFA_REQUIRED` again, no special handling. Security errors (thrown as `SmartlinksApiError`, see {@link LoginSecurityErrorCode}): - `ACCOUNT_TEMPORARILY_LOCKED` (429) — `err.details.retryAfterSeconds` says how long to wait. - `PASSWORD_EXPIRED` (403) — `err.details.resetToken` is short-lived; route into {@link completePasswordReset} to change the password in place.
 
-**register**(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }) → `Promise<AuthLoginResponse>`
+**register**(clientId: string, data: { email: string; password: string; displayName?: string; accountData?: Record<string, any> }) → `Promise<AuthLoginResult>`
 Register a new user (public). Not gated by step-up MFA — a brand-new user has no enrolled factors yet, so there's nothing to challenge against. The new password is validated against the collection's `passwordPolicy` — may throw a {@link PasswordPolicyErrorCode} (400). The same validation applies to {@link completePasswordReset} and {@link changePassword}. Read the policy for a live checklist from `authKit.get(clientId)` → `config.security.passwordPolicy`.
 
-**googleLogin**(clientId: string, params: { idToken: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
+**googleLogin**(clientId: string, params: { idToken: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
 Google OAuth login via ID token (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. {@link mfaChallengeVerify}/{@link mfaRecoveryCode} (with `trustDevice: true`) to skip the challenge on this device, same as {@link login}.
 
-**googleCodeLogin**(clientId: string, params: { code: string; redirectUri: string }) → `Promise<AuthLoginResponse>`
+**googleCodeLogin**(clientId: string, params: { code: string; redirectUri: string }) → `Promise<AuthLoginResult>`
 Google OAuth login via server-side authorization code (public).
 
-**linkedInLogin**(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResponse>`
+**linkedInLogin**(clientId: string, params: { code: string; redirectUri: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
 Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public). LinkedIn has no client-side ID-token SDK, so this is always the authorization-code flow: redirect the browser to LinkedIn's authorize endpoint, then pass the returned one-time `code` (and the exact `redirectUri` used) here — the server exchanges it (with the app's client secret) and verifies the id_token. Mirrors {@link googleCodeLogin}: on success the bearer token is stored and the cache invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_LINKEDIN_CODE` (400), `LINKEDIN_AUTH_NOT_CONFIGURED` (400), `INVALID_LINKEDIN_TOKEN` (400), `LINKEDIN_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — same shared verified-to-verified linking policy as {@link googleLogin}/{@link appleLogin}. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
-**appleLogin**(clientId: string, params: { identityToken: string } & AppleLoginOptions) → `Promise<AuthLoginResponse>`
+**appleLogin**(clientId: string, params: { identityToken: string } & AppleLoginOptions) → `Promise<AuthLoginResult>`
 Sign in with Apple via an Apple identity token (public). Mirrors {@link googleLogin}. On success the returned bearer token is stored automatically and the cache is invalidated. Notable error codes (thrown as `SmartlinksApiError`, read via `err.errorCode`): - `MISSING_APPLE_TOKEN` (400), `APPLE_AUTH_NOT_CONFIGURED` (400), `INVALID_APPLE_TOKEN` (401), `APPLE_AUTH_FAILED` (500) - `ACCOUNT_EXISTS_UNVERIFIED` (409) — an unverified account already owns this email; the server refuses to silently link. `err.details.requiresEmailVerification` is `true`. Recoverable: the user should sign in with their password (or reset it), then link Apple from settings. **The same 409 can now come back from {@link googleLogin}** under the shared verified-to-verified linking policy. Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. Pass `opts.trustedDeviceToken` to skip the challenge on a recognized device.
 
-**microsoftLogin**(clientId: string, params: { idToken: string } & MicrosoftLoginOptions) → `Promise<AuthLoginResponse>`
+**microsoftLogin**(clientId: string, params: { idToken: string } & MicrosoftLoginOptions) → `Promise<AuthLoginResult>`
 Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft accounts — via a Microsoft ID token (public). Mirrors {@link appleLogin}: on success the bearer token is stored and the cache invalidated. Get the ID token from Microsoft's sign-in (response_type `id_token`, scope `openid profile email`) against the app in the public config's `microsoftClientId`. A site on its own domain can't be a registered address of that app, so the SmartLinks sign-in UI opens SmartLinks' Microsoft sign-in page in a popup, which calls this with `opts.returnOrigin` and hands the result back. Notable error codes: `MISSING_MICROSOFT_TOKEN` (400), `MICROSOFT_AUTH_NOT_CONFIGURED` (400), `INVALID_MICROSOFT_TOKEN` (401), `MICROSOFT_ORIGIN_NOT_ALLOWED` (403), `NOT_IN_ORGANISATION` (403 — the login setup's {@link AuthKitAccess} rule), `ACCOUNT_EXISTS_UNVERIFIED` (409), `MICROSOFT_AUTH_FAILED` (500). Gated by step-up MFA like every sign-in.
 
-**refreshToken**(clientId: string, params: { refreshToken: string }) → `Promise<RefreshResponse>`
+**refreshToken**(clientId: string, params: { refreshToken: string }) → `Promise<RefreshResult>`
 Exchange a refresh token for a fresh access token (public — the refresh token IS the credential). **Native sessions only**; refresh tokens are issued only when the host opted in via `initializeApi({ platform: 'native' })`. On success the new access token is stored automatically (`setBearerToken`). The returned `refreshToken` is **rotated** — the caller must persist it and discard the old one before refreshing again. ⚠️ **Single-use, no retry, serialize calls.** This method issues exactly one request and never retries: replaying a consumed refresh token triggers `REFRESH_TOKEN_REUSE_DETECTED` (the whole session family is revoked). The caller is responsible for ensuring only one refresh is in flight at a time (e.g. across tabs or resume events). Errors (thrown as `SmartlinksApiError`, read via `err.errorCode`): `MISSING_REFRESH_TOKEN` (400), `INVALID_REFRESH_TOKEN` (401), `REFRESH_TOKEN_REUSE_DETECTED` (401) — the last two mean a hard logout.
 
-**logout**(clientId: string, params: { refreshToken: string }) → `Promise<LogoutResponse>`
+**logout**(clientId: string, params: { refreshToken: string }) → `Promise<LogoutResult>`
 Revoke a refresh token's entire family server-side (that device's whole rotation chain) and clear the in-memory bearer token. Idempotent — always resolves to `{ success: true }`, never revealing whether the token existed. Call on explicit sign-out. Persisted tokens in the host's own storage must be cleared separately.
 
-**sendMagicLink**(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }) → `Promise<MagicLinkSendResponse>`
+**sendMagicLink**(clientId: string, data: { email: string; redirectUrl: string; accountData?: Record<string, any> }) → `Promise<AuthKitActionResult>`
 Send a magic link email to the user (public).
 
-**verifyMagicLink**(clientId: string, params: { token: string; trustedDeviceToken?: string }) → `Promise<MagicLinkVerifyResponse>`
+**verifyMagicLink**(clientId: string, params: { token: string; trustedDeviceToken?: string }) → `Promise<AuthLoginResult>`
 Verify a magic link token and authenticate/create the user (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
-**sendPhoneCode**(clientId: string, params: { phoneNumber: string }) → `Promise<PhoneSendCodeResponse>`
+**sendPhoneCode**(clientId: string, params: { phoneNumber: string }) → `Promise<PhoneSendCodeResult>`
 Send phone verification code (public).
 
-**verifyPhoneCode**(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }) → `Promise<PhoneVerifyResponse>`
+**verifyPhoneCode**(clientId: string, params: { phoneNumber: string; code: string; trustedDeviceToken?: string }) → `Promise<PhoneVerifyResult>`
 Verify phone verification code (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape.
 
-**sendWhatsApp**(clientId: string, body: SendWhatsAppRequest = {}) → `Promise<SendWhatsAppResponse>`
+**sendWhatsApp**(clientId: string, body: SendWhatsAppInput = {}) → `Promise<SendWhatsAppResult>`
 Send a WhatsApp verification deep-link (public).
 
-**verifyWhatsApp**(clientId: string, params: { token: string; phoneNumber: string }) → `Promise<VerifyWhatsAppResponse>`
+**verifyWhatsApp**(clientId: string, params: { token: string; phoneNumber: string }) → `Promise<VerifyWhatsAppResult>`
 Manually verify WhatsApp token if inbound webhook path is unavailable (legacy/public fallback). Not gated by step-up MFA — this endpoint only confirms the code, it never issues a session/bearer token, so there is nothing to challenge. {@link exchangeWhatsAppSession} is the WhatsApp method that's gated.
 
-**getWhatsAppStatus**(clientId: string, params: { token: string }) → `Promise<WhatsAppStatusResponse>`
+**getWhatsAppStatus**(clientId: string, params: { token: string }) → `Promise<WhatsAppStatusResult>`
 Poll WhatsApp verification status for a token (public).
 
-**exchangeWhatsAppSession**(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }) → `Promise<ExchangeWhatsAppSessionResponse>`
+**exchangeWhatsAppSession**(clientId: string, params: { token: string; sessionKey: string; trustedDeviceToken?: string }) → `Promise<ExchangeWhatsAppSessionResult>`
 Exchange a verified WhatsApp token for an Auth Kit session (public). Gated by step-up MFA — see {@link login} for the `MFA_REQUIRED` error shape. This is the WhatsApp method that needs `trustedDeviceToken`, not {@link verifyWhatsApp} (which never issues a session).
 
-**sendSmsVerify**(clientId: string, body: SendSmsVerifyRequest) → `Promise<SendSmsVerifyResponse>`
+**sendSmsVerify**(clientId: string, body: SendSmsVerifyInput) → `Promise<SendSmsVerifyResult>`
 Send an SMS click-to-verify link (public).
 
-**verifySms**(clientId: string, params: { token: string; phoneNumber?: string }) → `Promise<VerifySmsResponse>`
+**verifySms**(clientId: string, params: { token: string; phoneNumber?: string }) → `Promise<VerifySmsResult>`
 Verify an SMS click-to-verify token via API (public).
 
-**upsertContact**(params: { clientId: string } & UpsertContactRequest) → `Promise<UpsertContactResponse>`
+**upsertContact**(params: { clientId: string } & ContactUpsertInput) → `Promise<ContactUpsertResult>`
 Upsert contact identity after lightweight verification (public).
 
-**requestPasswordReset**(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }) → `Promise<PasswordResetRequestResponse>`
+**requestPasswordReset**(clientId: string, data: { email: string; redirectUrl?: string; clientName?: string }) → `Promise<AuthKitActionResult>`
 Email a password-reset link to a person who signs in with this kit.
 
-**verifyResetToken**(clientId: string, params: { token: string }) → `Promise<VerifyResetTokenResponse>`
+**verifyResetToken**(clientId: string, params: { token: string }) → `Promise<VerifyResetTokenResult>`
 Check that a password-reset token is still good, before asking for the new password.
 
-**completePasswordReset**(clientId: string, params: { token: string; newPassword: string }) → `Promise<PasswordResetCompleteResponse>`
+**completePasswordReset**(clientId: string, params: { token: string; newPassword: string }) → `Promise<PasswordResetCompleteResult>`
 Complete a password reset / invite acceptance. On invite acceptance under `verify-auto-login` the server returns a session — adopt it so the caller is logged straight in (plain resets return no token and leave the bearer untouched).
 
-**sendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<EmailVerificationActionResponse>`
+**sendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<AuthKitActionResult>`
 Email a person the link that verifies their address.
 
-**verifyEmail**(clientId: string, params: { token: string }) → `Promise<EmailVerifyTokenResponse>`
+**verifyEmail**(clientId: string, params: { token: string }) → `Promise<EmailVerifyTokenResult>`
 Verify an email token; under `verify-auto-login` the server returns a session — adopt it.
 
-**resendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<EmailVerificationActionResponse>`
+**resendEmailVerification**(clientId: string, data: { userId: string; email: string; redirectUrl?: string; clientName?: string }) → `Promise<AuthKitActionResult>`
 Send the address-verification email again.
 
-**getProfile**(clientId: string) → `Promise<UserProfile>`
+**getProfile**(clientId: string) → `Promise<AuthKitUser>`
 The signed-in person's own profile on this kit.
 
-**updateProfile**(clientId: string, data: ProfileUpdateData) → `Promise<UpdateProfileResponse>`
+**updateProfile**(clientId: string, data: ProfileUpdateData) → `Promise<ProfileUpdateResult>`
 Update the authenticated user's profile and replace the bearer token when refreshed claims are returned.
 
-**changePassword**(clientId: string, params: { currentPassword: string; newPassword: string }) → `Promise<SuccessResponse>`
+**changePassword**(clientId: string, params: { currentPassword: string; newPassword: string }) → `Promise<SuccessResult>`
 Change the signed-in person's password; they give the current one.
 
-**changeEmail**(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }) → `Promise<SuccessResponse>`
+**changeEmail**(clientId: string, params: { newEmail: string; password: string; redirectUrl: string }) → `Promise<SuccessResult>`
 Start changing the signed-in person's email address: a link is sent to the new address, and `verifyEmailChange` completes it.
 
-**verifyEmailChange**(clientId: string, params: { token: string }) → `Promise<SuccessResponse>`
+**verifyEmailChange**(clientId: string, params: { token: string }) → `Promise<SuccessResult>`
 Complete an email-address change with the token from the link.
 
-**updatePhone**(clientId: string, params: { phoneNumber: string; verificationCode: string }) → `Promise<SuccessResponse>`
+**updatePhone**(clientId: string, params: { phoneNumber: string; verificationCode: string }) → `Promise<SuccessResult>`
 Set the signed-in person's phone number, with the code that was sent to it.
 
 **removeAccount**(clientId: string, params: { password: string; confirmText: string }) → `Promise<Deleted>`
 Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
 
-**mfaChallengeSend**(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }) → `Promise<MfaChallengeSendResponse>`
+**mfaChallengeSend**(clientId: string, params: { mfaSessionToken: string; factor: MfaFactor }) → `Promise<MfaChallengeSendResult>`
 Send (or resend) an MFA challenge code to the given factor (public). For `totp` nothing is sent — it tells the server the code will come from their authenticator app; then {@link mfaChallengeVerify}.
 
-**mfaChallengeVerify**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResponse>`
+**mfaChallengeVerify**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResult>`
 Verify an MFA challenge code and finalize the login (public). On success this behaves like {@link login} — the bearer token is adopted and the cache invalidated. it and pass it to future {@link login} calls to skip the challenge on this device.
 
-**mfaRecoveryCode**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResponse>`
+**mfaRecoveryCode**(clientId: string, params: { mfaSessionToken: string; code: string; trustDevice?: boolean; deviceLabel?: string }) → `Promise<MfaFinalizeResult>`
 Finalize a challenged login using a single-use recovery code instead of a sent code (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
 
-**getMfaFactors**(clientId: string) → `Promise<MfaFactorsResponse>`
+**getMfaFactors**(clientId: string) → `Promise<MfaFactorsResult>`
 List enrolled factors and recovery-code count for the current user (authenticated).
 
-**enrollEmailMfa**(clientId: string) → `Promise<MfaEnrollSendResponse>`
+**enrollEmailMfa**(clientId: string) → `Promise<MfaEnrollSendResult>`
 Begin email-factor enrollment; sends a code to the account's existing email (authenticated).
 
-**confirmEmailMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
+**confirmEmailMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResult>`
 Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated).
 
-**enrollSmsMfa**(clientId: string, params: { phoneNumber: string }) → `Promise<MfaEnrollSendResponse>`
+**enrollSmsMfa**(clientId: string, params: { phoneNumber: string }) → `Promise<MfaEnrollSendResult>`
 Begin SMS-factor enrollment; sends a code to the given phone number (authenticated).
 
-**confirmSmsMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
+**confirmSmsMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResult>`
 Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated).
 
-**enrollTotpMfa**(clientId: string) → `Promise<MfaTotpEnrollResponse>`
+**enrollTotpMfa**(clientId: string) → `Promise<MfaTotpEnrollResult>`
 Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator, Microsoft Authenticator, 1Password and the like. Show `otpauthUri` as a QR code (and `secret` for typing in), then {@link confirmTotpMfa} with the code the app shows. Nothing is kept until then; setting up again replaces the previous app once confirmed.
 
-**confirmTotpMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResponse>`
+**confirmTotpMfa**(clientId: string, params: { mfaSessionToken: string; code: string }) → `Promise<MfaEnrolledResult>`
 Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated).
 
 **generateMfaRecoveryCodes**(clientId: string, params: { password: string }) → `Promise<`
@@ -15219,22 +15072,22 @@ Create an AuthKit client config (admin). Accepts the account `security` policy �
 **update**(authKitId: string, params: { collectionId: string } & AuthKitConfigInput) → `Promise<AuthKitConfig>`
 Update an AuthKit client config (admin). This is how the account **security policy** is written — pass a `security` block ({@link AuthKitSecurityConfig}). The server validates it and enforces it; the login UI reads the public subset back via {@link publicGet}.
 
-**setIdentity**(authKitId: string, params: { collectionId: string } & { mode: 'own' }) → `Promise<AuthKitSetIdentityResponse>`
+**setIdentity**(authKitId: string, params: { collectionId: string } & { mode: 'own' }) → `Promise<AuthKitSetIdentityResult>`
 Give this AuthKit its **own logins** (admin): its members become accounts of this site only — the same email can be a separate account, with its own password, on another site — rather than SmartLinks accounts shared across sites. One way: a site with its own members can't go back to the shared pool. Members who signed up before keep their SmartLinks account until moved across. Errors: `MEMBER_POOL_CONFLICT` (409) when another AuthKit already gives one of its collections its own logins (one per collection); `PERMISSION_DENIED` (403) unless you administer every collection it serves.
 
-**invite**(authKitId: string, params: { collectionId: string } & AuthKitInviteRequest) → `Promise<AuthKitInviteResponse>`
+**invite**(authKitId: string, params: { collectionId: string } & AuthKitInviteInput) → `Promise<AuthKitInviteResult>`
 Invite someone to be a member of a site with its own logins (admin). Makes their account if they have none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their contact in this collection with the `customFields` you pass (their level), links the two, and emails them a sign-in link to the site (`redirectUrl`, default the kit's) that works once for 7 days. The page it opens handles it like any magic link: `mode=magicLink&token=…` → {@link verifyMagicLink}. Inviting someone again sends a fresh link. Errors: `OWN_LOGINS_REQUIRED` (409), `INVALID_EMAIL` (400), `INVALID_REDIRECT_URL` (400, not one of this site's addresses), `TOO_MANY_INVITES` (429, 5 an hour per address).
 
 **schema**(params: { collectionId: string }) → `Promise<AuthKitSchema>`
 Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words.
 
-**setup**(params: { collectionId: string } & AuthKitSetupRequest) → `Promise<AuthKitSetupResponse>`
+**setup**(params: { collectionId: string } & AuthKitSetupInput) → `Promise<AuthKitSetupResult>`
 Set up the collection's sign-in in one call, safe to repeat: finds its sign-in (or makes one, with email + Google and confirm-then-signed-in, and makes it the collection's default), optionally gives it its own logins (ONE WAY — members of this site only; needed for invite-only) and saves a first settings patch. Errors: `INVALID_CONFIG` (400, `problems`), `OWN_LOGINS_REQUIRED` (409), `MEMBER_POOL_CONFLICT` (409), `SECRET_IN_SETTINGS` (400).
 
-**settings**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitSettingsResponse>`
+**settings**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitSettingsResult>`
 What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks.
 
-**redirectDomains**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitRedirectDomainsResponse>`
+**redirectDomains**(authKitId: string, params: { collectionId: string }) → `Promise<AuthKitRedirectDomainsResult>`
 Where this sign-in may send emailed links (password reset, magic link, verification): the domains that are automatic (connected to its own collections), the extra ones in its settings, and the connected domains of the caller's other collections it could also allow (offered only to an Owner of both). A page on a domain that isn't allowed still gets its link, via the same page on smartlinks.app.
 
 **secretEntryLink**(authKitId: string, params: { collectionId: string; name: string } & { label?: string }) → `Promise<AuthKitSecretLink>`
@@ -15279,7 +15132,7 @@ End a badge (admin): lost, returned or revoked. The person's step-ins end with i
 
 ### badges.operatives.admin
 
-**create**(params: { collectionId: string } & OperativeCreateInput) → `Promise<Operative>`
+**create**(params: { collectionId: string } & OperativeInput) → `Promise<Operative>`
 Add someone who only steps in (admin): a user with no way to sign in, their contact, their user groups. ```typescript const jane = await badges.operatives.admin.create({ collectionId, firstName: 'Jane', lastName: 'Smith', userGroups: ['pickers'] }) await badges.admin.issue({ collectionId, userId: jane.userId, kind: 'qr' }) ```
 
 **disable**(userId: string, params: { collectionId: string }) → `Promise<`
@@ -15290,7 +15143,7 @@ Switch someone back on (admin).
 
 ### batches
 
-**get**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<BatchResponse>`
+**get**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<Batch>`
 Get a single batch by ID for a collection and product (public endpoint).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -15301,16 +15154,16 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ba
 
 ### batches.admin
 
-**get**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<BatchResponse>`
+**get**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<AdminBatch>`
 Get a single batch by ID for a collection and product (admin only).
 
-**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<BatchResponse>>`
+**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminBatch>>`
 List the batches for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await batches.admin.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100 }) console.log(`${page.count} batches`) while (page.nextCursor) page = await batches.admin.list({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100, cursor: page.nextCursor }) ```
 
-**create**(params: { collectionId: string; productId: string } & BatchCreateRequest) → `Promise<BatchResponse>`
+**create**(params: { collectionId: string; productId: string } & BatchInput) → `Promise<AdminBatch>`
 Create a new batch for a collection and product (admin only).
 
-**update**(batchId: string, params: { collectionId: string; productId: string } & BatchUpdateRequest) → `Promise<BatchResponse>`
+**update**(batchId: string, params: { collectionId: string; productId: string } & BatchInput) → `Promise<AdminBatch>`
 Update a batch for a collection and product (admin only).
 
 **remove**(batchId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
@@ -15322,10 +15175,10 @@ Get serial numbers for a batch (admin only).
 **getBySerial**(codeId: string, params: { collectionId: string; productId: string; batchId: string }) → `Promise<number | null>`
 Look up a serial number by code for a batch (admin only). null when it is not one of this batch's codes
 
-**searchInCollection**(named: { collectionId: string } & SearchBatchesRequest) → `Promise<ListResult<BatchResponse>>`
+**searchInCollection**(named: { collectionId: string } & BatchesSearchOptions) → `Promise<ListResult<AdminBatch>>`
 Search for batches across all products in a collection. Allows searching by batch ID or name (`q`), with optional product filtering. `limit` is how many it returns (100 unless you say). When there are more, pass `nextCursor` back as `cursor` for the next ones; `null` means there are no more. ```typescript // Search for batches containing "2024", 50 at a time let page = await batches.admin.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50 }) const batches = [...page.items] while (page.nextCursor) { page = await batches.admin.searchInCollection({ collectionId: 'coll_123', q: 'BATCH-2024', limit: 50, cursor: page.nextCursor }) batches.push(...page.items) } // Filter batches for a specific product const productBatches = await batches.admin.searchInCollection({ collectionId: 'coll_123', productId: 'prod_abc', limit: 100 }) // The first batches in the collection const firstBatches = await batches.admin.searchInCollection({ collectionId: 'coll_123' }) // Check for expired batches (expiryDate is an ISO 8601 string) batches.forEach(batch => { if (batch.expiryDate && new Date(batch.expiryDate) < new Date()) { console.log(`Batch ${batch.id} is expired`) } }) ```
 
-**resolve**(params: { collectionId: string; batchId: string }) → `Promise<BatchResponse>`
+**resolve**(params: { collectionId: string; batchId: string }) → `Promise<AdminBatch>`
 Find a specific batch by ID across all products in a collection. Returns the batch along with the productId it belongs to. ```typescript // Find which product contains a specific batch const batch = await batches.admin.resolve({ collectionId: 'coll_123', batchId: 'BATCH-2024-001' }) console.log(`Batch found in product: ${batch.productId}`) console.log(`Expires: ${batch.expiryDate}`) ```
 
 **listTags**(params: { collectionId: string; batchId: string; claimSetId?: string } & ListOptions) → `Promise<ListResult<BatchTag>>`
@@ -15333,7 +15186,7 @@ Get all tags/codes assigned to a specific batch. Shows which claim set codes hav
 
 ### bookings
 
-**create**(params: { collectionId: string; appId: string } & CreateBookingInput & BotCheckOptions) → `Promise<Booking>`
+**create**(params: { collectionId: string; appId: string } & BookingInput & BotCheckOptions) → `Promise<Booking>`
 Book. All claims succeed together or nothing is written; a clash fails with 409 (`SLOT_FULL`, `RESOURCE_TAKEN`, `PER_CONTACT_LIMIT`, …). Pass `idempotencyKey` so a retry never books twice. Public (`bookings.create`; `bookings.admin.create` books as the business): the app's `publicCreate.bookings` rules decide the status and limits; an anonymous guest may get `editToken` back (once) to manage the booking later. POST /bookings
 
 **mine**(named: { collectionId: string; appId: string } & Omit<BookingListOptions, 'contactId' | 'companyId'>) → `Promise<ListResult<Booking>>`
@@ -15360,7 +15213,7 @@ An approved request's pay link, for an app with its own pay page (the link in th
 **move**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput) → `Promise<Booking>`
 Move to a new slot / time, all-or-nothing (a failed move leaves the booking as it was). Public: per `ownerActions.bookings.move`; the create rules are re-checked for the new time. POST /bookings/:bookingId/move
 
-**freebusy**(params: { collectionId: string; appId: string } & FreeBusyQuery) → `Promise<FreeBusyResponse>`
+**freebusy**(params: { collectionId: string; appId: string } & FreeBusyOptions) → `Promise<FreeBusyResult>`
 Busy intervals per resource (bookings, blocks, slots' own blocks) — never booking details. Public only when the app sets `publicRead.bookings.freebusy: true`. GET /bookings/freebusy
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -15371,7 +15224,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `bo
 
 ### bookings.admin
 
-**create**(params: { collectionId: string; appId: string } & CreateBookingInput) → `Promise<AdminBooking>`
+**create**(params: { collectionId: string; appId: string } & BookingInput) → `Promise<AdminBooking>`
 {@link bookings.create} through the admin route.
 
 **get**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions) → `Promise<AdminBooking>`
@@ -15386,7 +15239,7 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `bo
 **move**(bookingId: string, params: { collectionId: string; appId: string } & BookingAccessOptions & MoveBookingInput) → `Promise<AdminBooking>`
 {@link bookings.move} through the admin route.
 
-**freebusy**(params: { collectionId: string; appId: string } & FreeBusyQuery) → `Promise<FreeBusyResponse>`
+**freebusy**(params: { collectionId: string; appId: string } & FreeBusyOptions) → `Promise<FreeBusyResult>`
 {@link bookings.freebusy} through the admin route.
 
 **query**(params: { collectionId: string; appId: string } & StandardQuery) → `Promise<QueryResult>`
@@ -15398,7 +15251,7 @@ What a bookings query can use: its fields, what each can filter, sort, group or 
 **list**(named: { collectionId: string; appId: string } & BookingListOptions) → `Promise<ListResult<Booking>>`
 List bookings (admin), a page at a time. `count` is how many match in all. `from` / `to` pick the bookings overlapping that time; `orderBy` sorts (earliest start first unless you say). There is no public list: a signed-in booker uses {@link mine}. GET /bookings ```typescript const from = new Date() let page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50 }) page.items      // Booking[] page.count      // how many match in all while (page.nextCursor) { page = await bookings.admin.list({ collectionId, appId, status: 'confirmed', from, orderBy: [{ startsAt: 'desc' }], limit: 50, cursor: page.nextCursor }) } ```
 
-**update**(bookingId: string, params: { collectionId: string; appId: string } & UpdateBookingInput) → `Promise<Booking>`
+**update**(bookingId: string, params: { collectionId: string; appId: string } & BookingUpdateInput) → `Promise<Booking>`
 Update zones and descriptive fields (admin). PATCH /bookings/:bookingId
 
 **refund**(bookingId: string, params: { collectionId: string; appId: string } & { amount?: number; reason?: string }) → `Promise<BookingRefundResult>`
@@ -15418,7 +15271,7 @@ Message the people booked (admin): a template to everyone on a slot, or everyone
 
 ### bookings.blocks.admin
 
-**create**(params: { collectionId: string; appId: string } & CreateBlockInput) → `Promise<BookingAllocation>`
+**create**(params: { collectionId: string; appId: string } & BlockInput) → `Promise<BookingAllocation>`
 Block out time on a resource so nobody can book it: a holiday or maintenance, for example (admin only).
 
 **list**(named: { collectionId: string; appId: string } & BlockListOptions) → `Promise<ListResult<BookingAllocation>>`
@@ -15449,13 +15302,13 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `bo
 **get**(slotId: string, params: { collectionId: string; appId: string }) → `Promise<BookingSlot>`
 {@link slots.get} through the admin route.
 
-**create**(params: { collectionId: string; appId: string } & CreateSlotInput) → `Promise<BookingSlot>`
+**create**(params: { collectionId: string; appId: string } & SlotInput) → `Promise<BookingSlot>`
 Create a slot (admin). POST /bookings/slots
 
-**createMany**(params: { collectionId: string; appId: string; slots: CreateSlotInput[] } & { seriesId?: string }) → `Promise<`
+**createMany**(params: { collectionId: string; appId: string; slots: SlotInput[] } & { seriesId?: string }) → `Promise<`
 Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch
 
-**update**(slotId: string, params: { collectionId: string; appId: string } & UpdateSlotInput) → `Promise<BookingSlot>`
+**update**(slotId: string, params: { collectionId: string; appId: string } & SlotUpdateInput) → `Promise<BookingSlot>`
 Update a slot (admin). Capacity can't drop below what's booked (SLOT_OVERBOOKED); times can't change once anything is booked (SLOT_HAS_BOOKINGS) unless `moveBookings: true` moves the bookings with it.
 
 **cancel**(slotId: string, params: { collectionId: string; appId: string } & CancelSlotInput) → `Promise<CancelSlotResult>`
@@ -15469,7 +15322,7 @@ Delete a slot (admin; refused while places are booked).
 **create**(params: { collectionId: string } & (Omit<BroadcastRecord, 'id' | 'collectionId' | 'createdAt'>) → `void`
 Create a broadcast: a message to send to many contacts (admin only).
 
-**list**(params: { collectionId: string } & ListBroadcastsQuery) → `Promise<ListResult<BroadcastRecord>>`
+**list**(params: { collectionId: string } & BroadcastListOptions) → `Promise<ListResult<BroadcastRecord>>`
 The collection's broadcasts, a page at a time. Filter by the app that owns them (`appId`). ```typescript let page = await broadcasts.admin.list({ collectionId: 'coll_123', appId: 'newsletter', limit: 50 }) page.items // BroadcastRecord[] while (page.nextCursor) page = await broadcasts.admin.list({ collectionId: 'coll_123', appId: 'newsletter', limit: 50, cursor: page.nextCursor }) ```
 
 **get**(id: string, params: { collectionId: string }) → `Promise<BroadcastRecord>`
@@ -15481,25 +15334,25 @@ Change a broadcast: only the fields given (admin only).
 **remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a broadcast (admin only).
 
-**recipients**(params: { collectionId: string; id: string } & ListOptions) → `Promise<BroadcastRecipientsResponse>`
-The contacts a broadcast goes to (its segment), a page at a time. `count` is how many there are in all. A broadcast with no segment answers an empty page with a `note`. ```typescript const page = await broadcasts.admin.recipients({ collectionId: 'coll_123', id: 'broadcast_1', limit: 50 }) page.items      // Recipient[] page.count      // how many in all page.nextCursor // pass back as `cursor` for the next page; null on the last ```
+**recipients**(params: { collectionId: string; id: string } & ListOptions) → `Promise<RecipientsResult>`
+The contacts a broadcast goes to (its segment), a page at a time. `count` is how many there are in all. A broadcast with no segment answers an empty page with a `note`. ```typescript const page = await broadcasts.admin.recipients({ collectionId: 'coll_123', id: 'broadcast_1', limit: 50 }) page.items      // Contact[] page.count      // how many in all page.nextCursor // pass back as `cursor` for the next page; null on the last ```
 
-**preview**(id: string, params: { collectionId: string } & BroadcastPreviewRequest) → `Promise<BroadcastPreviewResponse>`
+**preview**(id: string, params: { collectionId: string } & BroadcastPreviewInput) → `Promise<BroadcastPreviewResult>`
 Render a broadcast as one recipient would get it, without sending (admin only).
 
-**send**(id: string, params: { collectionId: string } & BroadcastSendRequest) → `Promise<`
+**send**(id: string, params: { collectionId: string } & BroadcastSendInput) → `Promise<`
 Queue a broadcast to be sent to its recipients (admin only).
 
-**sendTest**(id: string, params: { collectionId: string } & BroadcastSendTestRequest) → `Promise<BroadcastSendTestResponse>`
+**sendTest**(id: string, params: { collectionId: string } & BroadcastPreviewInput) → `Promise<BroadcastSendTestResult>`
 Send a broadcast to a test address only (admin only).
 
-**sendManual**(id: string, params: { collectionId: string } & BroadcastSendManualRequest) → `Promise<BroadcastSendManualResponse>`
+**sendManual**(id: string, params: { collectionId: string } & BroadcastSendManualInput) → `Promise<BroadcastSendManualResult>`
 Send a broadcast in this request instead of queueing it, a slice of its recipients at a time (`limit`, `offset`); `dryRun` sends nothing (admin only).
 
-**append**(params: { collectionId: string } & BroadcastAppendEventBody) → `Promise<AppendResult>`
+**append**(params: { collectionId: string } & BroadcastAppendEventInput) → `Promise<AppendResult>`
 Record one broadcast event (admin only).
 
-**appendBulk**(params: { collectionId: string } & BroadcastAppendBulkBody) → `Promise<AppendBulkResult>`
+**appendBulk**(params: { collectionId: string } & BroadcastAppendBulkInput) → `Promise<AppendBulkResult>`
 Record many broadcast events in one call (admin only).
 
 ### chat.completions
@@ -15528,10 +15381,10 @@ Get all claim sets, a page at a time. Returns `{ items, nextCursor }`: the claim
 **get**(claimSetId: string, params: { collectionId?: string } = {}) → `Promise<ClaimSet>`
 Get a specific claim set by ID. A removed set is still returned, with `deleted: true`.
 
-**create**(named: { collectionId?: string } & CreateClaimSetRequest) → `Promise<ClaimSet>`
+**create**(named: { collectionId?: string } & ClaimSetInput) → `Promise<ClaimSet>`
 Create a new claim set. When collectionId is provided, creates it scoped to that collection. When omitted, creates a global user-owned claim set.
 
-**update**(claimSetId: string, named: { collectionId?: string } & UpdateClaimSetRequest = {}) → `Promise<ClaimSet>`
+**update**(claimSetId: string, named: { collectionId?: string } & ClaimSetUpdateInput = {}) → `Promise<ClaimSet>`
 Update a claim set. Send `written` back unchanged when you are not adding codes: the server works the new count out from the one you send.
 
 **remove**(claimSetId: string, params: { collectionId?: string } = {}) → `Promise<Deleted>`
@@ -15543,10 +15396,10 @@ A claim set's tags: the tags are in `items`, with the claim set's own fields bes
 **listAssignedTags**(params: { claimSetId: string; collectionId?: string } & ListOptions) → `Promise<ListResult<any> & Record<string, any>>`
 Get assigned tags for a claim set — tags soft-assigned to a collection or product. Returns `{ items, nextCursor }` with the claim set's own fields (`id`, `name`, …) beside them: the tags are in `items`, a page at a time. Pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.admin.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50 }) console.log(`Assigned tags of ${page.name}:`, page.items) while (page.nextCursor) { page = await claimSets.admin.listAssignedTags({ claimSetId: '12', collectionId: 'coll_123', limit: 50, cursor: page.nextCursor }) } ```
 
-**createTag**(params: { claimSetId: string; collectionId?: string } & CreateClaimSetTagRequest) → `Promise<CreateClaimSetTagResponse>`
+**createTag**(params: { claimSetId: string; collectionId?: string } & ClaimSetTagInput) → `Promise<ClaimSetTagCreateResult>`
 Create a single tag inside a claim set.
 
-**importTags**(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsRequest) → `Promise<ImportClaimSetTagsResponse>`
+**importTags**(claimSetId: string, params: { collectionId?: string } & ImportClaimSetTagsInput) → `Promise<ImportClaimSetTagsResult>`
 Bulk import tags into a claim set.
 
 **getReport**(claimSetId: string, params: { collectionId: string }) → `Promise<ClaimSetReport>`
@@ -15558,10 +15411,10 @@ The claim sets a collection uses, and for each how many of its codes are assigne
 **getTagSummaryForProduct**(params: { collectionId: string } & { productId: string }) → `Promise<ClaimSetTagSummary>`
 The tag summary (as `getTagSummary`), with the codes assigned to one product added as `tags` on each set that has some. For a secure set those codes include each tag's key.
 
-**assignClaims**(params: { collectionId: string } & AssignClaimsRequest) → `Promise<AssignClaimsResponse>`
+**assignClaims**(params: { collectionId: string } & AssignClaimsInput) → `Promise<AssignClaimsResult>`
 Assign a claim set's codes to a product (or clear them, with `clearClaim`): one code (`codeId`) or a run of them (`start` to `end`). Answers the codes as they are afterwards; for one code, a single item, which is null when there is no such code.
 
-**updateClaimData**(params: { collectionId: string } & UpdateClaimDataRequest) → `Promise<UpdateClaimDataResponse>`
+**updateClaimData**(params: { collectionId: string } & ClaimDataUpdateInput) → `Promise<ClaimDataUpdateResult>`
 Save values on codes (collection-scoped). Answers one item per code asked for, in the same order; null where there is no such code.
 
 ### claimSets.ranges.admin
@@ -15569,22 +15422,22 @@ Save values on codes (collection-scoped). Answers one item per code asked for, i
 **list**(params: ClaimSetRangeScope & ListOptions) → `Promise<ListResult<ClaimSetRange>>`
 The ranges in a set, lowest index first, a page at a time (50 unless you give a `limit`). Returns `{ items, nextCursor }`: the ranges are in `items`; pass `nextCursor` back as `cursor` for the next page (`null` means that was the last one). ```typescript let page = await claimSets.ranges.admin.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50 }) while (page.nextCursor) { page = await claimSets.ranges.admin.list({ collectionId: 'coll_123', claimSetId: '12', limit: 50, cursor: page.nextCursor }) } ```
 
-**create**(params: ClaimSetRangeScope & CreateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
+**create**(params: ClaimSetRangeScope & ClaimSetRangeInput) → `Promise<ClaimSetRange>`
 Reserve the set's next indexes and mint a code (and, for NTAG 424, a key) for each.
 
 **get**(rangeId: string, params: ClaimSetRangeScope) → `Promise<ClaimSetRange>`
 One range, with its counts refreshed.
 
-**update**(rangeId: string, params: ClaimSetRangeScope & UpdateClaimSetRangeRequest) → `Promise<ClaimSetRange>`
+**update**(rangeId: string, params: ClaimSetRangeScope & ClaimSetRangeUpdateInput) → `Promise<ClaimSetRange>`
 Name, notes, order details, or a stage move (sent to the printer, received).
 
 **resume**(rangeId: string, params: ClaimSetRangeScope) → `Promise<ClaimSetRange>`
 Finish minting a range that was interrupted.
 
-**close**(rangeId: string, params: ClaimSetRangeScope) → `Promise<CloseClaimSetRangeResponse>`
+**close**(rangeId: string, params: ClaimSetRangeScope) → `Promise<CloseClaimSetRangeResult>`
 Close an open range: it becomes a range with the quantity it reached (removed if nothing was minted).
 
-**addMember**(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberRequest, 'collectionId'>) → `Promise<AddClaimSetRangeMemberResponse>`
+**addMember**(params: ClaimSetRangeScope & { groupId: string; toCollectionId?: string } & Omit<AddClaimSetRangeMemberInput, 'collectionId'>) → `Promise<AddClaimSetRangeMemberResult>`
 Put an existing tag of the set into a group (by code or chip UID), assigning it if a collection is given. `toCollectionId` is the collection the tag is assigned to; `collectionId` (or `partnerId`) says whose set it is.
 
 **removeMember**(code: string, params: ClaimSetRangeScope & { groupId: string }) → `Promise<`
@@ -15617,7 +15470,7 @@ Resolve the collection for an explicit Hub domain (public endpoint). Unlike {@li
 **getSettings**(collectionId: string, params: { settingGroup: string }) → `Promise<SettingsGroup<T> | null>`
 Retrieve a specific settings group for a collection. Public reads return the public view of the settings group. If the stored payload contains a top-level `admin` object, that block is omitted from public responses and included when `admin === true`. holds for typed fields: `collections.getSettings<MyGroup>(…)`. A group that does not exist answers `null` (the server answers nothing for it, and so does it for a group only the business may read), so allow for that where the group may be missing: `(await collections.getSettings(…)) ?? defaults`.
 
-**getAppsConfig**(collectionId: string) → `Promise<AppsConfigResponse>`
+**getAppsConfig**(collectionId: string) → `Promise<AppsConfigResult>`
 Retrieve all configured app module definitions for a collection (public endpoint), plus the collection's `appConfig` entitlements data (`system.features`, `system.meters`, `entitledAppGroups`, `itemRecordMode`, etc.) in the same response. See docs/appConfig.md. Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads — they call this endpoint under the hood and cache the result.
 
 **inviteUser**(collectionId: string,
@@ -15644,13 +15497,13 @@ What the collection's installed apps need and whether it's there (sign-in, custo
 **list**(options: ListOptions = {}) → `Promise<ListResult<AdminCollection>>`
 The collections the signed-in user can work on (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. There is no public list of collections: read one with `collections.get`. ```typescript let page = await collections.admin.list({ limit: 50 }) page.items.forEach(c => console.log(c.id, c.title)) while (page.nextCursor) page = await collections.admin.list({ limit: 50, cursor: page.nextCursor }) ```
 
-**checkHubAvailability**(collectionId: string, params: { name: string }) → `Promise<HubAvailabilityResponse>`
+**checkHubAvailability**(collectionId: string, params: { name: string }) → `Promise<HubAvailabilityResult>`
 Check whether a Hub subdomain name is available to claim (admin only).
 
 **claimHub**(collectionId: string, params: { hubName: string }) → `Promise<AdminCollection>`
 Claim or rename the Hub subdomain for a collection (admin only). Maps `{hubName}.smartlinks.host` to the collection. If the collection already had a different hub name, the previous subdomain is released automatically.
 
-**registerDomain**(collectionId: string, params: { domain: string; target?: DomainTarget }) → `Promise<RegisterDomainResponse>`
+**registerDomain**(collectionId: string, params: { domain: string; target?: DomainTarget }) → `Promise<RegisterDomainResult>`
 Connect one of the collection's own domains and start its certificate (admin only). or `"site"` for the collection's Hub domain. `other` when the domain's other half (www.x.com and x.com) was connected with it; `{}` for a links domain
 
 **getDomainStatus**(collectionId: string, params: { target?: DomainTarget } = {}) → `Promise<DomainStatus>`
@@ -15662,10 +15515,10 @@ Remove the collection's links domain (admin only). It stops working straight awa
 **updateSettings**(collectionId: string, params: { settingGroup: string; settings: Partial<T> }) → `Promise<AdminSettingsGroup<T>>`
 Update a specific settings group for a collection (admin endpoint). This writes through the admin endpoint, but root-level fields are still part of the public settings payload. Put confidential values under `settings.admin` if they should only be returned on admin reads. and plain values replace)
 
-**create**(data: CollectionCreateRequest) → `Promise<AdminCollection>`
+**create**(data: CollectionInput) → `Promise<AdminCollection>`
 Create a new collection (admin only).
 
-**update**(collectionId: string, data: CollectionUpdateRequest) → `Promise<AdminCollection>`
+**update**(collectionId: string, data: CollectionUpdateInput) → `Promise<AdminCollection>`
 Update a collection (admin only).
 
 **remove**(collectionId: string) → `Promise<Deleted>`
@@ -15688,13 +15541,13 @@ Grant, change, or remove a user's access level on a collection (admin only). Pas
 
 ### comms
 
-**getPushVapidPublicKey**(params: { collectionId: string }) → `Promise<import("../types/comms").PushVapidResponse>`
+**getPushVapidPublicKey**(params: { collectionId: string }) → `Promise<import("../types/comms").PushVapidResult>`
 Public: Get VAPID public key used for Web Push subscriptions. GET /public/collection/:collectionId/comm/push/vapidPublicKey Note: Key may be global; path is collection-scoped for consistency.
 
 **registerPush**(params: { collectionId: string } & import("../types/comms") → `void`
 Public: Register a Web Push subscription under unified comms. POST /public/collection/:collectionId/comm/push/register
 
-**getPublicTopics**(params: { collectionId: string }) → `Promise<import("../types/comms").CommsPublicTopicsResponse>`
+**getPublicTopics**(params: { collectionId: string }) → `Promise<import("../types/comms").CommsPublicTopicsResult>`
 Public: Fetch configured topics for a collection. GET /public/collection/:collectionId/comm/topics
 
 **unsubscribe**(params: { collectionId: string } & import("../types/comms") → `void`
@@ -15729,31 +15582,31 @@ Public: Resolve contacts for a subject with identity hints. POST /public/collect
 
 ### comms.admin
 
-**getSettings**(params: { collectionId: string } & { includeSecret?: boolean }) → `Promise<import("../types/comms").CommsSettingsGetResponse>`
+**getSettings**(params: { collectionId: string } & { includeSecret?: boolean }) → `Promise<import("../types/comms").CommsSettingsGetResult>`
 Admin: Get current comms settings for a collection. GET /admin/collection/:collectionId/comm.settings Optional query: includeSecret=true to include unsub.secret in response.
 
-**updateSettings**(params: { collectionId: string } & import("../types/comms") → `void`
+**updateSettings**(params: { collectionId: string } & Partial<import("../types/comms") → `void`
 Admin: Patch comms settings for a collection. PATCH /admin/collection/:collectionId/comm.settings
 
 **listByUser**(params: { collectionId: string } & CommsQueryByUser) → `Promise<ListResult<CommunicationEvent>>`
 Analytics: Query communication events by user or contact, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/by-user ```typescript const query = { contactId, from: '2026-01-01T00:00:00Z', limit: 200 } let page = await comms.admin.listByUser({ ...query, collectionId }) page.items // CommunicationEvent[] while (page.nextCursor) page = await comms.admin.listByUser({ collectionId, ...query, cursor: page.nextCursor }) ```
 
-**listRecipientIds**(params: { collectionId: string } & CommsRecipientIdsQuery) → `Promise<ListResult<RecipientId>>`
+**listRecipientIds**(params: { collectionId: string } & CommsRecipientIdsOptions) → `Promise<ListResult<RecipientId>>`
 Analytics: Recipient IDs for a communication source, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /admin/collection/:collectionId/comm/query/recipient-ids ```typescript const query = { broadcastId, idField: 'contactId' as const, limit: 500 } let page = await comms.admin.listRecipientIds({ ...query, collectionId }) page.items // the ids while (page.nextCursor) page = await comms.admin.listRecipientIds({ collectionId, ...query, cursor: page.nextCursor }) ```
 
-**listRecipientsWithoutInteraction**(params: { collectionId: string } & CommsRecipientsWithoutInteractionQuery) → `Promise<ListResult<RecipientId>>`
+**listRecipientsWithoutInteraction**(params: { collectionId: string } & CommsRecipientsWithoutInteractionOptions) → `Promise<ListResult<RecipientId>>`
 Analytics: the recipients of a broadcast or journey who did NOT then do an interaction. The ids come back in one answer (`nextCursor` is always null); `limit` is the most it returns. POST /admin/collection/:collectionId/comm/query/recipients/without-interaction ```typescript const { items: ids } = await comms.admin.listRecipientsWithoutInteraction({ collectionId, broadcastId, interactionId: 'survey-done' }) ```
 
-**listRecipientsWithInteraction**(params: { collectionId: string } & CommsRecipientsWithInteractionQuery) → `Promise<ListResult<RecipientId | RecipientWithOutcome>>`
+**listRecipientsWithInteraction**(params: { collectionId: string } & CommsRecipientsWithInteractionOptions) → `Promise<ListResult<RecipientId | RecipientWithOutcome>>`
 Analytics: the recipients of a broadcast or journey who then did an interaction. With `includeOutcome: true` each item is `{ id, outcome }` instead of an id. One answer, no pages. POST /admin/collection/:collectionId/comm/query/recipients/with-interaction ```typescript const { items } = await comms.admin.listRecipientsWithInteraction({ collectionId, broadcastId, interactionId: 'survey-done', includeOutcome: true }) ```
 
-**sendTransactional**(params: { collectionId: string } & TransactionalSendRequest) → `Promise<TransactionalSendResult>`
+**sendTransactional**(params: { collectionId: string } & TransactionalSendInput) → `Promise<TransactionalSendResult>`
 Send a single transactional message to one contact using a template. No broadcast record is created. The send is logged to the contact's communication history with sourceType: 'transactional'. POST /admin/collection/:collectionId/comm/send ```typescript const result = await comms.admin.sendTransactional({ collectionId, contactId:  'e4f2a1b0-...', templateId: 'warranty-update', channel:    'preferred', props:      { claimRef: 'CLM-0042', decision: 'approved' }, include:    { productId: 'prod-abc123', appCase: 'c9d1e2f3-...' }, ref:        'warranty-decision-notification', appId:      'warrantyApp', }) if (result.ok) { console.log(`Sent via ${result.channel}`, result.messageId) } else { console.error('Send failed:', result.error) } ```
 
-**logCommunicationEvent**(params: { collectionId: string } & LogCommunicationEventBody) → `Promise<AppendResult>`
+**logCommunicationEvent**(params: { collectionId: string } & LogCommunicationEventInput) → `Promise<AppendResult>`
 Logging: Append a single communication event. POST /admin/collection/:collectionId/comm/log
 
-**logBulkCommunicationEvents**(params: { collectionId: string } & (LogBulkCommunicationEventsBody | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }) → `void`
+**logBulkCommunicationEvents**(params: { collectionId: string } & (LogBulkCommunicationEventsInput | ({ sourceId: string; ids: string[]; idField?: 'userId'|'contactId'; [k: string]: any }) → `void`
 Logging: Append many communication events for a list of IDs. POST /admin/collection/:collectionId/comm/log/bulk
 
 ### companies.admin
@@ -15826,10 +15679,10 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 **get**(conditionId: string, params: { collectionId: string }) → `Promise<SavedCondition>`
 {@link conditions.get} through the admin route.
 
-**create**(params: { collectionId: string } & SaveConditionRequest) → `Promise<SavedCondition>`
+**create**(params: { collectionId: string } & SaveConditionInput) → `Promise<SavedCondition>`
 Save a new condition (admin). ```typescript const c = await conditions.admin.create({ collectionId: 'coll_123', title: 'UK only', type: 'and', conditions: [{ type: 'country', countries: ['GB'], contains: true }], }) ```
 
-**update**(conditionId: string, params: { collectionId: string } & Partial<SaveConditionRequest>) → `Promise<SavedCondition>`
+**update**(conditionId: string, params: { collectionId: string } & Partial<SaveConditionInput>) → `Promise<SavedCondition>`
 Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole.
 
 **remove**(conditionId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -15845,17 +15698,17 @@ Returns all proof type definitions. Proof types are templates that specify which
 
 ### contacts
 
-**upsert**(params: { collectionId: string } & PublicContactUpsertRequest) → `Promise<PublicContactUpsertResponse>`
+**upsert**(params: { collectionId: string } & PublicContactUpsertInput) → `Promise<PublicContactUpsertResult>`
 Create or find the visitor's own contact from what they typed (public).
 
-**getMine**(params: { collectionId: string }) → `Promise<PublicGetMyContactResponse>`
+**getMine**(params: { collectionId: string }) → `Promise<PublicGetMyContactResult>`
 The signed-in person's own contact (public).
 
-**updateMine**(params: { collectionId: string } & ContactPatch) → `Promise<PublicUpdateMyContactResponse>`
+**updateMine**(params: { collectionId: string } & ContactPatch) → `Promise<PublicUpdateMyContactResult>`
 Change the signed-in person's own contact: only the fields given (public).
 
-**getSchema**(params: { collectionId: string }) → `Promise<ContactSchemaResponse>`
-Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResponse describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contacts, evaluateConditions } from '@proveanything/smartlinks' const schema = await contacts.getSchema({ collectionId }) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
+**getSchema**(params: { collectionId: string }) → `Promise<ContactSchemaResult>`
+Public: Get the contact schema for a collection. GET /public/collection/:collectionId/contact/schema Returns a ContactSchemaResult describing all publicly visible contact fields. Core fields and collection-defined custom fields are merged into a single flat schema. Fields not in `publicVisibleFields` are stripped entirely from the response. Fields visible but not in `publicEditableFields` have `ui:disabled: true` in `uiSchema`. Use `fieldOrder` to render fields in the correct sequence, and `evaluateConditions` from the types package to handle conditional field visibility. ```typescript import { contacts, evaluateConditions } from '@proveanything/smartlinks' const schema = await contacts.getSchema({ collectionId }) for (const fieldId of schema.fieldOrder) { const property = schema.schema.properties[fieldId] const ui       = schema.uiSchema[fieldId] || {} const visible  = evaluateConditions(property.conditions, property.showWhen, formValues) const disabled = ui['ui:disabled'] === true if (visible) renderField({ fieldId, property, ui, disabled }) } ```
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof contacts
@@ -15871,7 +15724,7 @@ The standard query on contacts (admin only): filter, sort, page, count and total
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a contacts query can use: its fields and what each can filter, sort, group or total. GET /admin/collection/:collectionId/contacts/query
 
-**create**(params: { collectionId: string } & ContactCreateRequest) → `Promise<ContactResponse>`
+**create**(params: { collectionId: string } & ContactInput) → `Promise<Contact>`
 Create a contact (admin only). Every field is optional; a contact normally has an email or a phone. To avoid a duplicate when the person may already be there, use `contacts.admin.upsert`.
 
 **list**(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean }) → `void`
@@ -15882,37 +15735,37 @@ The collection's contacts, a page at a time (admin only). Pass `includeDeleted: 
       tags,
       tagsAll,
       ...rest
-    }: ContactSearchParams) → `Promise<ListResult<ContactResponse>>`
+    }: ContactSearchOptions) → `Promise<ListResult<Contact>>`
 Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead` for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by when the contact was created with a range: `createdAt: { gte, lte }`. GET /admin/collection/:collectionId/contacts/search ```typescript let page = await contacts.admin.search({ collectionId, q: 'joh', typeahead: true, limit: 20 }) page.items // Contact[] if (page.nextCursor) page = await contacts.admin.search({ collectionId, q: 'joh', typeahead: true, limit: 20, cursor: page.nextCursor }) // Contacts created in November await contacts.admin.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } }) ```
 
-**get**(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<ContactResponse>`
+**get**(contactId: string, named: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<Contact>`
 One contact by id (admin only). `includeDeleted` also finds a deleted one.
 
-**update**(contactId: string, params: { collectionId: string } & ContactUpdateRequest) → `Promise<ContactResponse>`
+**update**(contactId: string, params: { collectionId: string } & ContactInput) → `Promise<Contact>`
 Change a contact: only the fields given (admin only).
 
 **remove**(contactId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a contact (admin only).
 
-**resolve**(named: { collectionId: string } & { email?: string; phone?: string }) → `Promise<ContactResponse>`
+**resolve**(named: { collectionId: string } & { email?: string; phone?: string }) → `Promise<Contact>`
 The contact with exactly this email; or, when no email is given, with this phone (admin only). Throws a 404 `NOT_FOUND` when nobody has it, and a 400 when neither is given. A deleted contact is found too: check its `deletedAt`. For a partial match use `contacts.admin.search`.
 
-**upsert**(params: { collectionId: string } & ContactCreateRequest) → `Promise<ContactResponse>`
+**upsert**(params: { collectionId: string } & ContactInput) → `Promise<Contact>`
 Find the contact with this email (or, failing that, this phone), or create one from what is given (admin only). A contact that is already there comes back unchanged: nothing given overwrites it.
 
-**erase**(contactId: string, params: { collectionId: string }) → `Promise<ContactResponse>`
+**erase**(contactId: string, params: { collectionId: string }) → `Promise<Contact>`
 Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike `remove`, this can't be undone.
 
-**listDuplicates**(named: { collectionId: string } & ListOptions) → `Promise<ContactDuplicatesResponse>`
+**listDuplicates**(named: { collectionId: string } & ListOptions) → `Promise<ContactDuplicatesResult>`
 Admin: pairs of contacts that look like one person. GET /admin/collection/:collectionId/contacts/duplicates The pattern it finds: someone the collection knew by email first (an import, a list, a form) who later signed in. Their sign-in got a second contact, which could not take the email the first one already held — so one contact has the email and no sign-in, the other the sign-in (and everything they did) and no email. The match is made on the server, on verified addresses only. Checks a window of contacts per call and returns the pairs found in it (`items`); `scanned` is how many contacts it checked. While `nextCursor` is not null, call again with it as `cursor` to check the next window. ```typescript const { items: pairs } = await contacts.admin.listDuplicates({ collectionId }) for (const pair of pairs) { await contacts.admin.merge(pair.keep.id, { collectionId, fromContactId: pair.merge.id }) } ```
 
-**merge**(keepContactId: string, params: { collectionId: string; fromContactId: string }) → `Promise<ContactMergeResponse>`
+**merge**(keepContactId: string, params: { collectionId: string; fromContactId: string }) → `Promise<ContactMergeResult>`
 Admin: fold contact `fromContactId` INTO contact `keepContactId`. POST /admin/collection/:collectionId/contacts/:keepContactId/merge The kept contact gains the other's sign-in, emails and phones, and anything it had no value for; its own values win. Everything recorded against the other contact moves to the kept one. Consent is never loosened: an opt-out on either contact stays an opt-out. The other contact is soft-deleted and marked with `customFields.mergedInto`. Refused (HTTP 409, `error` = a `ContactMergeErrorCode`) when the two have different sign-ins (`LOGIN_CONFLICT`) or are both members of the same loyalty scheme (`LOYALTY_CONFLICT`).
 
-**linkLogin**(userId: string, params: { collectionId: string }) → `Promise<ContactLinkLoginResponse>`
+**linkLogin**(userId: string, params: { collectionId: string }) → `Promise<ContactLinkLoginResult>`
 Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already holds its verified email or phone. POST /admin/collection/:collectionId/contacts/link-login For a service about to create a contact for a `userId`: call this first and only create when it throws 404 (`NOTHING_TO_LINK`), so a person the collection already knows by email stays one contact. The address is read from the sign-in itself and must be verified; nothing the caller says about an email is used. Never creates a contact. ```typescript let contactId: string try { contactId = (await contacts.admin.linkLogin(userId, { collectionId })).contactId } catch (err) { if (err.statusCode !== 404) throw err contactId = (await contacts.admin.create({ collectionId, userId, source: 'my-service' })).contactId } ```
 
-**getUser**(userId: string, params: { collectionId: string }) → `Promise<UserSearchResponse>`
+**getUser**(userId: string, params: { collectionId: string }) → `Promise<UserSearchResult>`
 The user account behind a user id, as far as the business may see it (admin only).
 
 **listCompanies**(named: { collectionId: string; contactId: string; includeEnded?: boolean }) → `Promise<ListResult<ContactCompany>>`
@@ -15920,10 +15773,10 @@ The companies a person is at, their primary one first (admin only). All of them 
 
 ### containers
 
-**list**(named: { collectionId: string } & PublicListContainersParams) → `Promise<ListResult<Container>>`
+**list**(named: { collectionId: string } & PublicListContainersOptions) → `Promise<ListResult<Container>>`
 List containers (public), a page at a time. Only active containers are listed; soft-deleted containers and containers with `metadata.publicListing === false` are excluded from results. ```typescript const { items, nextCursor } = await containers.list({ collectionId: 'coll_123', containerType: 'cask', limit: 50 }) ```
 
-**get**(containerId: string, named: { collectionId: string } & GetContainerParams) → `Promise<Container>`
+**get**(containerId: string, named: { collectionId: string } & ContainerGetOptions) → `Promise<Container>`
 Get a single container (public). Soft-deleted containers return a 404.  Same `?tree` and `?includeContents` options as the admin version.
 
 **listItems**(params: { collectionId: string; containerId: string } & ListOptions) → `Promise<ListResult<ContainerItem>>`
@@ -15937,32 +15790,32 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `co
 
 ### containers.admin
 
-**create**(params: { collectionId: string } & CreateContainerInput) → `Promise<Container>`
+**create**(params: { collectionId: string } & ContainerInput) → `Promise<AdminContainer>`
 Create a new container (admin). ```typescript const cask = await containers.admin.create({ collectionId: 'coll_123', containerType: 'cask', ref:           'CASK-0042', name:          'Cask 42 — Single Malt', metadata:      { distilleryYear: 2019, capacity: 200 }, }) ```
 
-**list**(named: { collectionId: string } & ListContainersParams) → `Promise<ListResult<Container>>`
+**list**(named: { collectionId: string } & ContainerListOptions) → `Promise<ListResult<AdminContainer>>`
 List containers (admin), a page at a time. Supports filtering by type, status, ref, parent, and top-level flag. ```typescript // All active pallets let page = await containers.admin.list({ collectionId: 'coll_123', containerType: 'pallet', status:        'active', limit:         50, }) const pallets = page.items while (page.nextCursor) { page = await containers.admin.list({ collectionId: 'coll_123', containerType: 'pallet', status: 'active', limit: 50, cursor: page.nextCursor }) pallets.push(...page.items) } // Top-level containers only const { items: roots } = await containers.admin.list({ collectionId: 'coll_123', topLevel: true }) ```
 
-**listForItem**(named: { collectionId: string } & FindContainersForItemParams) → `Promise<FindContainersForItemResponse>`
+**listForItem**(named: { collectionId: string } & FindContainersForItemOptions) → `Promise<FindContainersForItemResult>`
 Reverse lookup — find all containers currently holding a specific item (admin). containers, a page at a time. Pass `nextCursor` back as `cursor` for the next page. ```typescript const { containers: holding, nextCursor } = await containers.admin.listForItem({ collectionId: 'coll_123', itemType: 'proof', itemId:   'unit-0007', productId: 'drill', limit:    50, }) ```
 
-**get**(containerId: string, named: { collectionId: string } & GetContainerParams) → `Promise<Container>`
+**get**(containerId: string, named: { collectionId: string } & ContainerGetOptions) → `Promise<AdminContainer>`
 Get a single container by ID (admin). Pass `?tree=true` to recursively embed children, and/or `?includeContents=true` to embed the current item list. ```typescript // Flat const cask = await containers.admin.get('cask-uuid', { collectionId: 'coll_123' }) // Full tree with contents const tree = await containers.admin.get('warehouse-uuid', { collectionId: 'coll_123', tree:            true, treeDepth:       3, includeContents: true, }) ```
 
-**update**(containerId: string, params: { collectionId: string } & UpdateContainerInput) → `Promise<Container>`
+**update**(containerId: string, params: { collectionId: string } & ContainerUpdateInput) → `Promise<AdminContainer>`
 Partially update a container (admin). Only fields present in the request body are modified. Pass `parentContainerId: null` to promote a container to top-level. ```typescript const updated = await containers.admin.update('cask-uuid', { collectionId: 'coll_123', status:   'archived', metadata: { bottledAt: '2025-04-01' }, }) ```
 
 **remove**(containerId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Soft-delete a container (admin). Sets `deletedAt`; the record and its full item history remain queryable by admins.  Public API responses automatically exclude deleted containers.
 
-**listItems**(named: { collectionId: string; containerId: string } & ListContainerItemsParams) → `Promise<ListResult<ContainerItem>>`
+**listItems**(named: { collectionId: string; containerId: string } & ContainerItemListOptions) → `Promise<ListResult<AdminContainerItem>>`
 List items currently (or historically) inside a container (admin). Pass `history: true` to include removed items and see the full membership log, a page at a time (`limit`, `cursor`). The current contents come back whole. ```typescript // Current contents const { items } = await containers.admin.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid' }) // Full history including removed items const { items: history, nextCursor } = await containers.admin.listItems({ collectionId: 'coll_123', containerId: 'cask-uuid', history: true, limit: 200 }) ```
 
-**addItems**(containerId: string, params: { collectionId: string } & AddContainerItemsInput) → `Promise<AddContainerItemsResponse>`
+**addItems**(containerId: string, params: { collectionId: string } & AddContainerItemsInput) → `Promise<AddContainerItemsResult>`
 Add one or more items to a container (admin). Each item requires `itemType` and `itemId`.  Pass `productId` / `proofId` for denormalisation convenience. ```typescript const { items } = await containers.admin.addItems('pallet-uuid', { collectionId: 'coll_123', items: [ { itemType: 'tag',   itemId: 'NFC-00AABBCC' }, { itemType: 'proof', itemId: 'proof-uuid', productId: 'product-id' }, ], }) ```
 
-**removeItems**(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput) → `Promise<RemoveContainerItemsResponse>`
-Soft-remove items from a container (admin). Sets `removedAt` on the specified `ContainerItem` records.  The records are retained in the history log and can be queried with `history: true`. ```typescript const result = await containers.admin.removeItems('pallet-uuid', { collectionId: 'coll_123', ids: ['container-item-uuid-1', 'container-item-uuid-2'], }) console.log(`Removed ${result.removedCount} items`) ```
+**removeItems**(containerId: string, params: { collectionId: string } & RemoveContainerItemsInput) → `Promise<RemoveContainerItemsResult>`
+Soft-remove items from a container (admin). Sets `removedAt` on the specified `AdminContainerItem` records.  The records are retained in the history log and can be queried with `history: true`. ```typescript const result = await containers.admin.removeItems('pallet-uuid', { collectionId: 'coll_123', ids: ['container-item-uuid-1', 'container-item-uuid-2'], }) console.log(`Removed ${result.removedCount} items`) ```
 
 ### content
 
@@ -15982,16 +15835,16 @@ What a conversations query can use: its fields, what each can filter, sort, grou
 
 ### crates.admin
 
-**list**(named: { collectionId: string } & ListCratesRequest) → `Promise<ListResult<Crate>>`
+**list**(named: { collectionId: string } & CrateListOptions) → `Promise<ListResult<Crate>>`
 List crates for a collection, a page at a time. Soft-deleted crates are left out unless `includeDeleted` is set. ```typescript // Get first page const page1 = await crates.admin.list({ collectionId: 'coll_123', limit: 100 }) console.log(`Found ${page1.items.length} crates`) // Get next page if (page1.nextCursor) { const page2 = await crates.admin.list({ collectionId: 'coll_123', limit: 100, cursor: page1.nextCursor }) } // Include soft-deleted crates const withDeleted = await crates.admin.list({ collectionId: 'coll_123', includeDeleted: true }) ```
 
-**get**(crateId: string, params: { collectionId: string }) → `Promise<GetCrateResponse>`
+**get**(crateId: string, params: { collectionId: string }) → `Promise<Crate>`
 Get a single crate by ID for a collection (admin only). ```typescript const crate = await crates.admin.get('crate_abc123', { collectionId: 'coll_123' }) console.log(`Crate has ${crate.items?.length ?? 0} items`) ```
 
-**create**(params: { collectionId: string } & CreateCrateRequest) → `Promise<CreateCrateResponse>`
+**create**(params: { collectionId: string } & CrateInput) → `Promise<Crate>`
 Create a new crate for a collection (admin only). ```typescript const newCrate = await crates.admin.create({ collectionId: 'coll_123', items: [ { id: 'tag_001', codeId: 'ABC123', productId: 'prod_1', productName: 'Product Name' } ] }) console.log(`Created crate ${newCrate.id}`) ```
 
-**update**(crateId: string, params: { collectionId: string } & UpdateCrateRequest) → `Promise<UpdateCrateResponse>`
+**update**(crateId: string, params: { collectionId: string } & CrateUpdateInput) → `Promise<Crate>`
 Update a crate for a collection (admin only). ```typescript const updated = await crates.admin.update('crate_abc123', { collectionId: 'coll_123', items: [ { id: 'tag_002', codeId: 'XYZ789', productId: 'prod_2' } ] }) ```
 
 **remove**(crateId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16010,7 +15863,7 @@ The business's devices (admin), a page at a time.
 **get**(deviceId: string, params: { collectionId: string }) → `Promise<Device>`
 One device (admin).
 
-**create**(params: { collectionId: string } & DeviceCreateInput) → `Promise<DeviceCreated>`
+**create**(params: { collectionId: string } & DeviceInput) → `Promise<DeviceCreated>`
 Add a device (admin). Answers its pairing code: six digits, ten minutes, works once. ```typescript const { device, code } = await devices.admin.create({ collectionId, name: 'Kitchen tablet', userGroups: ['floor-devices'] }) ```
 
 **renewCode**(deviceId: string, params: { collectionId: string }) → `Promise<DevicePairingCode>`
@@ -16034,7 +15887,7 @@ Send passports to the EU registry. They're grouped by product group and sent up 
 
 ### dpp.passports.admin
 
-**list**(params: { collectionId: string } & DppPassportListQuery) → `Promise<ListResult<DppPassport>>`
+**list**(params: { collectionId: string } & DppPassportListOptions) → `Promise<ListResult<DppPassport>>`
 The collection's passports, a page at a time: all of them, or those of one product, batch or item, or with one status. GET /dpp/passports ```typescript let page = await dpp.passports.admin.list({ collectionId, productId, status: 'active', limit: 100 }) page.items // DppPassport[] while (page.nextCursor) { page = await dpp.passports.admin.list({ collectionId, productId, status: 'active', limit: 100, cursor: page.nextCursor }) } ```
 
 **get**(passportId: string, params: { collectionId: string }) → `Promise<DppPassport>`
@@ -16096,22 +15949,22 @@ Send an error your app caught to the platform's log. This is not how to read an 
 
 ### facets
 
-**list**(named: { collectionId: string } & PublicFacetListParams) → `Promise<FacetListResponse>`
+**list**(named: { collectionId: string } & PublicFacetListOptions) → `Promise<FacetListResult>`
 The collection's facets (public). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.list({ collectionId: 'coll_123', namespace: 'catalog' }) ```
 
-**get**(facetKey: string, named: { collectionId: string } & PublicFacetListParams) → `Promise<FacetDefinition>`
+**get**(facetKey: string, named: { collectionId: string } & PublicFacetListOptions) → `Promise<FacetDefinition>`
 One facet definition by its key, as a visitor sees it (public).
 
-**listValues**(params: { collectionId: string; facetKey: string } & ListOptions) → `Promise<FacetValueListResponse>`
+**listValues**(params: { collectionId: string; facetKey: string } & ListOptions) → `Promise<FacetValueListResult>`
 One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript const { facet, items, nextCursor } = await facets.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 }) ```
 
-**getValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<FacetValueResponse>`
+**getValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<FacetValueResult>`
 One value of a facet, as a visitor sees it (public).
 
-**counts**(params: { collectionId: string } & FacetCountsRequest) → `Promise<FacetCountsResponse>`
+**counts**(params: { collectionId: string } & FacetCountsInput) → `Promise<FacetCountsResult>`
 Facet counts for a set of products (public): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets } = await facets.counts({ collectionId: 'coll_123', facetKeys: ['brand'], q: 'oak' }) ```
 
-**namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResponse>`
+**namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResult>`
 The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.namespaces({ collectionId: 'coll_123' }) // items: string[] ```
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -16122,13 +15975,13 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `fa
 
 ### facets.admin
 
-**list**(named: { collectionId: string } & FacetListParams) → `Promise<FacetListResponse>`
+**list**(named: { collectionId: string } & FacetListOptions) → `Promise<FacetListResult>`
 The collection's facets (admin). A small fixed set: all of them come back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. ```typescript const { items } = await facets.admin.list({ collectionId: 'coll_123', kind: 'custom' }) items.map(f => f.key) // ["brand", "material", …] ```
 
 **create**(params: { collectionId: string } & FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
 Create a facet definition (admin only).
 
-**get**(facetKey: string, named: { collectionId: string } & FacetGetParams) → `Promise<FacetDefinition>`
+**get**(facetKey: string, named: { collectionId: string } & FacetGetOptions) → `Promise<FacetDefinition>`
 One facet definition by its key, as the business sees it (admin only). A visitor's view is `facets.get`.
 
 **update**(facetKey: string, params: { collectionId: string } & FacetDefinitionWriteInput) → `Promise<FacetDefinition>`
@@ -16137,48 +15990,48 @@ Change a facet definition (admin only).
 **remove**(facetKey: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a facet definition (admin only).
 
-**listValues**(named: { collectionId: string; facetKey: string } & FacetValueListParams) → `Promise<FacetValueListResponse>`
+**listValues**(named: { collectionId: string; facetKey: string } & FacetValueListOptions) → `Promise<FacetValueListResult>`
 One facet and its values (admin), a page at a time. The values are in `items`; pass `nextCursor` back as `cursor` for the next page (null means that was the last one). ```typescript let page = await facets.admin.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50 }) const names = page.items.map(v => v.name) while (page.nextCursor) { page = await facets.admin.listValues({ collectionId: 'coll_123', facetKey: 'brand', limit: 50, cursor: page.nextCursor }) names.push(...page.items.map(v => v.name)) } ```
 
-**createValue**(params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResponse>`
+**createValue**(params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResult>`
 Add a value to a facet (admin only).
 
-**getValue**(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetParams) → `Promise<FacetValueResponse>`
+**getValue**(valueKey: string, named: { collectionId: string; facetKey: string } & FacetValueGetOptions) → `Promise<FacetValueResult>`
 One value of a facet, as the business sees it (admin only). A visitor's view is `facets.getValue`.
 
-**updateValue**(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResponse>`
+**updateValue**(valueKey: string, params: { collectionId: string; facetKey: string } & FacetValueWriteInput) → `Promise<FacetValueResult>`
 Change a value of a facet (admin only).
 
 **removeValue**(valueKey: string, params: { collectionId: string; facetKey: string }) → `Promise<Deleted &`
 Delete a value of a facet (admin only).
 
-**counts**(params: { collectionId: string } & FacetCountsRequest) → `Promise<FacetCountsResponse>`
+**counts**(params: { collectionId: string } & FacetCountsInput) → `Promise<FacetCountsResult>`
 Facet counts for a set of products (admin): each facet with its values in `items`, and the count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or `cursor` and `nextCursor` is always null. Which products are counted: `q` (search text), `createdAt` / `updatedAt` (date ranges) and the filters in `query`, the same as `products.search`. ```typescript const { items, buckets, meta } = await facets.admin.counts({ collectionId: 'coll_123', facetKeys: ['brand', 'material'], q: 'oak', createdAt: { gte: '2026-11-01T00:00:00Z' }, filter: { facetEquals: { brand: 'acme' } }, }) ```
 
-**namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResponse>`
+**namespaces**(params: { collectionId: string }) → `Promise<FacetNamespaceListResult>`
 The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no `limit` or `cursor`, and `nextCursor` is always null. ```typescript const { items } = await facets.admin.namespaces({ collectionId: 'coll_123' }) // items: string[] ```
 
 ### files.admin
 
-**list**(params: { collectionId: string } & ListFilesQuery) → `Promise<ListResult<AdminAsset>>`
+**list**(params: { collectionId: string } & FileListOptions) → `Promise<ListResult<AdminAsset>>`
 Files on this site that aren't ordinary uploads: temporary, fetched, derived or generated (admin). A page at a time: `limit` says how many, `cursor` is the previous page's `nextCursor`. ```typescript let page = await files.admin.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50 }) while (page.nextCursor) { page = await files.admin.list({ collectionId: 'coll_123', appId: 'my-app', origin: 'fetched', limit: 50, cursor: page.nextCursor }) } ```
 
-**create**(params: { collectionId: string } & PutFileRequest) → `Promise<`
+**create**(params: { collectionId: string } & PutFileInput) → `Promise<`
 A new file from text, base64 or JSON. Temporary (default 1 day) and private.
 
-**fetch**(params: { collectionId: string } & FetchFileRequest) → `Promise<`
+**fetch**(params: { collectionId: string } & FetchFileInput) → `Promise<`
 A web address's contents as a file, cached by address.
 
 **get**(fileId: string, params: { collectionId: string }) → `Promise<`
 One file. @throws `NOT_FOUND`, `EXPIRED`
 
-**read**(fileId: string, params: { collectionId: string; as?: "text" | "base64" }) → `Promise<ReadFileResponse>`
+**read**(fileId: string, params: { collectionId: string; as?: "text" | "base64" }) → `Promise<ReadFileResult>`
 A file's contents, as text (default) or base64 (up to 25 MB).
 
-**link**(fileId: string, params: { collectionId: string; minutes?: number }) → `Promise<FileLinkResponse>`
+**link**(fileId: string, params: { collectionId: string; minutes?: number }) → `Promise<FileLinkResult>`
 A signed link to a private file (default 15 minutes), or a kept file's permanent address.
 
-**extract**(fileId: string, params: { collectionId: string } & ExtractFileRequest) → `Promise<ExtractFileResponse>`
+**extract**(fileId: string, params: { collectionId: string } & ExtractFileInput) → `Promise<ExtractFileResult>`
 What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
 
 **keep**(fileId: string, params: { collectionId: string; private?: boolean }) → `Promise<`
@@ -16233,7 +16086,7 @@ The PUBLIC address of an app function on the collection's own site — what you 
 **call**(name: string, params: { collectionId: string; body?: Record<string, any> } & FunctionCallOptions) → `Promise<T>`
 Call a PUBLIC app server function inline (surface `'public'`). App-scoped: `POST /fn/public/collection/:c/app/:appId/functions/:name`. // App calling its own function (appId from initializeApi({ appId })): const { value } = await SL.functions.call<{ value: number }>(collectionId, 'pressCounter') // Or address another app explicitly: await SL.functions.call('pressCounter', { collectionId, appId: 'my-counter-app' })
 
-**list**(params: { collectionId: string } & FunctionCallOptions) → `Promise<FunctionListResponse>`
+**list**(params: { collectionId: string } & FunctionCallOptions) → `Promise<FunctionListResult>`
 List the public functions available for a collection (discovery). Scoped to one app when an appId is given (or set as the SDK app context): `GET /public/collection/:c[/app/:appId]/functions`. Always whole: it takes no `limit` or `cursor`.
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -16291,19 +16144,19 @@ PUBLIC (the Hub, a site): invoke a connector action — e.g. redeem a reward for
 
 ### integrations.admin
 
-**listFlows**(params: { collectionId: string } & ListFlowsQuery) → `Promise<ListResult<IntegrationFlow>>`
+**listFlows**(params: { collectionId: string } & FlowListOptions) → `Promise<ListResult<IntegrationFlow>>`
 List flows in a collection, a page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /integrations/flows ```typescript let page = await integrations.admin.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active' }) while (page.nextCursor) { page = await integrations.admin.listFlows({ collectionId: 'coll_123', direction: 'outbound', status: 'active', cursor: page.nextCursor }) } ```
 
 **listRecordTypes**(params: { collectionId: string }) → `Promise<ListResult<RecordTypeInfo>>`
 Discover the app-record types present in a collection + which app owns each (introspected), for picking a sub-record source/trigger. A fixed set: always all of them in one answer, so it takes no `limit` or `cursor`. GET /integrations/record-types ```typescript const { items } = await integrations.admin.listRecordTypes({ collectionId: 'coll_123' }) // items: [{ appId: 'warranty', recordType: 'claim', count: 42 }, …] ```
 
-**createFlow**(params: { collectionId: string } & CreateFlowInput) → `Promise<IntegrationFlow>`
+**createFlow**(params: { collectionId: string } & FlowInput) → `Promise<IntegrationFlow>`
 Create a flow. POST /integrations/flows
 
 **getFlow**(id: string, params: { collectionId: string }) → `Promise<IntegrationFlow>`
 Get one flow. GET /integrations/flows/:id
 
-**updateFlow**(id: string, params: { collectionId: string } & UpdateFlowInput) → `Promise<IntegrationFlow>`
+**updateFlow**(id: string, params: { collectionId: string } & FlowUpdateInput) → `Promise<IntegrationFlow>`
 Update whitelisted fields. PUT /integrations/flows/:id
 
 **removeFlow**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16312,13 +16165,13 @@ Soft-delete a flow. DELETE /integrations/flows/:id
 **runFlow**(id: string, params: { collectionId: string } & (RunFlowInput & { async?: boolean }) → `void`
 Run a flow now. POST /integrations/flows/:id/run - inline (default): resolves and returns the run summary. - options.async: enqueue on the worker, returns { enqueued: true }. Pass options.entityId to run for a single source entity.
 
-**listRuns**(params: { collectionId: string; flowId: string } & ListRunsQuery) → `Promise<ListResult<FlowRun>>`
+**listRuns**(params: { collectionId: string; flowId: string } & RunListOptions) → `Promise<ListResult<FlowRun>>`
 List a flow's runs, newest first. GET /integrations/flows/:id/runs ```typescript let page = await integrations.admin.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50 }) while (page.nextCursor) { page = await integrations.admin.listRuns({ collectionId: 'coll_123', flowId, status: 'failed', limit: 50, cursor: page.nextCursor }) } ```
 
 **getRun**(runId: string, params: { collectionId: string; flowId: string }) → `Promise<FlowRun>`
 Get one run's summary. GET /integrations/flows/:id/runs/:runId
 
-**listRunItems**(params: { collectionId: string; flowId: string; runId: string } & ListRunItemsQuery) → `Promise<ListResult<FlowRunItem>>`
+**listRunItems**(params: { collectionId: string; flowId: string; runId: string } & RunItemListOptions) → `Promise<ListResult<FlowRunItem>>`
 List a run's per-record items. GET /integrations/flows/:id/runs/:runId/items `request`/`response` are populated only for items captured while enhanced logging was active (and before the 24h body purge). ```typescript const { items, nextCursor } = await integrations.admin.listRunItems({ collectionId: 'coll_123', flowId, runId, status: 'failed', limit: 100 }) ```
 
 **listEntityRuns**(params: { collectionId: string; entityId: string } & ListOptions) → `Promise<ListResult<FlowRun>>`
@@ -16398,19 +16251,19 @@ Invoke a connector ACTION from the console (any visibility): redeem, enrol, adju
 
 ### interactions
 
-**submitPublicEvent**(params: { collectionId: string } & AppendInteractionBody) → `Promise<SubmitInteractionResponse | SubmitInteractionError>`
+**submitPublicEvent**(params: { collectionId: string } & InteractionEventBase) → `Promise<SubmitInteractionResult | SubmitInteractionError>`
 POST /api/v1/public/collection/:collectionId/interactions/submit Submits an interaction event from a public/client-side context. `interactionId` must reference an existing interaction type definition. This endpoint does not create interaction definitions. When the interaction has `allowAnonymousSubmit: true`, neither `userId` nor `contactId` is required. Pass `anonId` inside `metadata` to enable device-level deduplication via `uniquePerAnonId`.
 
-**countsByOutcome**(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeRequest; authToken?: string }) → `Promise<OutcomeCount[]>`
+**countsByOutcome**(params: { collectionId: string; body: PublicInteractionsCountsByOutcomeInput; authToken?: string }) → `Promise<OutcomeCount[]>`
 How many events an interaction has had, by outcome: the votes for each option, for example (public).
 
-**myInteractions**(params: { collectionId: string; body: PublicInteractionsByUserRequest; authToken?: string }) → `Promise<ListResult<InteractionEventRow>>`
+**myInteractions**(params: { collectionId: string; body: PublicInteractionsByUserInput; authToken?: string }) → `Promise<ListResult<InteractionEventRow>>`
 The signed-in person's own interaction events (where the type allows it), a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. POST /public/collection/:collectionId/interactions/by-user ```typescript const query = { appId: 'my-app', interactionId: voteTypeId, limit: 50 } let page = await interactions.myInteractions({ collectionId: 'coll_123', body: query }) while (page.nextCursor) page = await interactions.myInteractions({ collectionId: 'coll_123', body: { ...query, cursor: page.nextCursor } }) ```
 
-**list**(params: { collectionId: string } & ListInteractionTypesQuery) → `Promise<ListResult<InteractionTypeRecord>>`
+**list**(params: { collectionId: string } & InteractionTypeListOptions) → `Promise<ListResult<InteractionType>>`
 Public: list the collection's interaction types, optionally only one app's. GET /public/collection/:collectionId/interactions ```typescript const { items, nextCursor } = await interactions.list({ collectionId: 'coll_123', appId: 'my-app', limit: 50 }) ```
 
-**get**(id: string, params: { collectionId: string }) → `Promise<InteractionTypeRecord>`
+**get**(id: string, params: { collectionId: string }) → `Promise<InteractionType>`
 One interaction type by id, as a visitor sees it (public).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -16421,37 +16274,37 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `in
 
 ### interactions.admin
 
-**listEvents**(params: { collectionId: string } & ListInteractionEventsRequest) → `Promise<ListResult<InteractionEventRow>>`
+**listEvents**(params: { collectionId: string } & InteractionEventListOptions) → `Promise<ListResult<InteractionEventRow>>`
 POST /admin/collection/:collectionId/interactions/query Flexible query for interaction events, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]`; bring each event's interaction type along with `expand: ['interaction']`. ```typescript const query = { appId: 'my-app', interactionId: voteTypeId, from: '2026-11-01T00:00:00Z', limit: 500 } let page = await interactions.admin.listEvents({ collectionId: 'coll_123', ...query, orderBy: [{ timestamp: 'desc' }], expand: ['interaction'] }) while (page.nextCursor) page = await interactions.admin.listEvents({ collectionId: 'coll_123', ...query, cursor: page.nextCursor }) ```
 
-**countsByOutcome**(params: { collectionId: string } & AdminInteractionsCountsByOutcomeRequest) → `Promise<OutcomeCount[]>`
+**countsByOutcome**(params: { collectionId: string } & AdminInteractionsCountsByOutcomeInput) → `Promise<OutcomeCount[]>`
 POST /admin/collection/:collectionId/interactions/counts-by-outcome Returns array of { outcome, count }.
 
-**aggregate**(params: { collectionId: string } & AdminInteractionsAggregateRequest) → `Promise<AdminInteractionsAggregateResponse>`
+**aggregate**(params: { collectionId: string } & AdminInteractionsAggregateInput) → `Promise<AdminInteractionsAggregateResult>`
 POST /admin/collection/:collectionId/interactions/aggregate Returns grouped numeric aggregates (sum, avg, min, max, count).
 
-**aggregateByOutcome**(params: { collectionId: string } & AdminInteractionsAggregateRequest) → `Promise<AdminInteractionsAggregateResponse>`
+**aggregateByOutcome**(params: { collectionId: string } & AdminInteractionsAggregateInput) → `Promise<AdminInteractionsAggregateResult>`
 Legacy-friendly alias for aggregate().
 
-**appendEvent**(params: { collectionId: string } & AppendInteractionBody) → `Promise<`
+**appendEvent**(params: { collectionId: string } & InteractionEventBase) → `Promise<`
 POST /admin/collection/:collectionId/interactions/append Appends one interaction event. `interactionId` must reference an existing interaction type definition. This endpoint does not create interaction definitions.
 
-**updateEvent**(params: { collectionId: string } & UpdateInteractionBody) → `Promise<`
+**updateEvent**(params: { collectionId: string } & InteractionUpdateInput) → `Promise<`
 Change an interaction event that was already recorded (admin only).
 
-**create**(params: { collectionId: string } & CreateInteractionTypeBody) → `Promise<InteractionTypeRecord>`
+**create**(params: { collectionId: string } & InteractionTypeInput) → `Promise<AdminInteractionType>`
 Create an interaction type (admin only).
 
-**list**(params: { collectionId: string } & ListInteractionTypesQuery) → `Promise<ListResult<InteractionTypeRecord>>`
+**list**(params: { collectionId: string } & InteractionTypeListOptions) → `Promise<ListResult<AdminInteractionType>>`
 List the collection's interaction types (admin), optionally only one app's. GET /admin/collection/:collectionId/interactions ```typescript let page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100 }) while (page.nextCursor) page = await interactions.admin.list({ collectionId: 'coll_123', appId: 'my-app', limit: 100, cursor: page.nextCursor }) ```
 
-**ensureType**(params: { collectionId: string } & EnsureInteractionTypeInput) → `Promise<InteractionTypeRecord>`
+**ensureType**(params: { collectionId: string } & EnsureInteractionTypeInput) → `Promise<AdminInteractionType>`
 Find this app's interaction type by its readable `key` (data.interactionType), or create it. Returns the type record — its `id` is the server-minted UUID every event must use. ADMIN only (run it in your admin/setup screen), then store the id in your app config so public code can read it: `interactionIds: { vote: type.id }`. Safe to run on every setup. const vote = await SL.interactions.ensureType({ collectionId, appId: 'my-app', key: 'vote', permissions: { allowPublicSubmit: true, uniquePerUser: true }, display: { title: 'Cast a vote', description: 'Someone voted in the poll' }, }) // vote.id → '52bab6fa-…' — store it in config; never hardcode 'vote' as an interactionId // Always give display.title: it's the name staff see in the CRM, on activity and when choosing // "everyone who voted" for a segment. (Without one the platform names it from the key.)
 
-**get**(id: string, params: { collectionId: string }) → `Promise<InteractionTypeRecord>`
+**get**(id: string, params: { collectionId: string }) → `Promise<AdminInteractionType>`
 One interaction type by id, as the business sees it (admin only). A visitor's view is `interactions.get`.
 
-**update**(id: string, params: { collectionId: string } & UpdateInteractionTypeBody) → `Promise<InteractionTypeRecord>`
+**update**(id: string, params: { collectionId: string } & InteractionTypeUpdateInput) → `Promise<AdminInteractionType>`
 Change an interaction type: only the fields given (admin only).
 
 **remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16459,13 +16312,13 @@ Delete an interaction type (admin only).
 
 ### jobs.admin
 
-**list**(params: { collectionId: string } & ListJobsQuery) → `Promise<ListResult<Job>>`
+**list**(params: { collectionId: string } & JobListOptions) → `Promise<ListResult<Job>>`
 List visible jobs for a collection, newest first. GET /admin/collection/:collectionId/jobs ```typescript let page = await jobs.admin.list({ collectionId: 'coll_123', state: 'errored', limit: 50 }) while (page.nextCursor) page = await jobs.admin.list({ collectionId: 'coll_123', state: 'errored', limit: 50, cursor: page.nextCursor }) ```
 
 **get**(jobId: string, params: { collectionId: string }) → `Promise<Job>`
 Get a single job GET /admin/collection/:collectionId/jobs/:jobId
 
-**enqueue**(named: { collectionId: string } & EnqueueAsyncJobRequest) → `Promise<EnqueueAsyncJobResponse>`
+**enqueue**(named: { collectionId: string } & EnqueueAsyncJobInput) → `Promise<EnqueueAsyncJobResult>`
 Start a background job for a collection. POST /admin/collection/:collectionId/async/jobs (202)
 
 **status**(jobId: string, params: { collectionId: string }) → `Promise<Job>`
@@ -16473,16 +16326,16 @@ How a job you started is getting on (may answer 404 once it has finished and bee
 
 ### journeys.admin
 
-**create**(params: { collectionId: string } & CreateJourneyBody) → `Promise<JourneyRecord>`
+**create**(params: { collectionId: string } & JourneyInput) → `Promise<JourneyRecord>`
 Create a journey: a sequence of messages and steps a contact is taken through (admin only).
 
-**list**(params: { collectionId: string } & ListJourneysQuery) → `Promise<ListResult<JourneyRecord>>`
+**list**(params: { collectionId: string } & JourneyListOptions) → `Promise<ListResult<JourneyRecord>>`
 List the collection's journeys (admin). GET /admin/collection/:collectionId/journeys ```typescript let page = await journeys.admin.list({ collectionId: 'coll_123', active: true, limit: 50 }) while (page.nextCursor) page = await journeys.admin.list({ collectionId: 'coll_123', active: true, limit: 50, cursor: page.nextCursor }) ```
 
 **get**(id: string, params: { collectionId: string }) → `Promise<JourneyRecord>`
 One journey by id (admin only).
 
-**update**(id: string, params: { collectionId: string } & UpdateJourneyBody) → `Promise<JourneyRecord>`
+**update**(id: string, params: { collectionId: string } & JourneyUpdateInput) → `Promise<JourneyRecord>`
 Change a journey: only the fields given (admin only).
 
 **remove**(id: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16490,18 +16343,18 @@ Delete a journey (admin only).
 
 ### journeysAnalytics.admin
 
-**stats**(journeyId: string, params: { collectionId: string } & JourneyStatsRequest) → `Promise<JourneyStatsResponse>`
+**stats**(journeyId: string, params: { collectionId: string } & JourneyStatsInput) → `Promise<JourneyStatsResult>`
 POST /admin/collection/:collectionId/journeys.analytics/:journeyId/stats Computes journey stats over a time window; outcome defaults to 'success'. If `finalStepId` is provided, includes `currentlyActive` and `completed` fields.
 
-**recipients**(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsRequest) → `Promise<ListResult<string>>`
+**recipients**(params: { collectionId: string; journeyId: string; stepId: string } & JourneyStepRecipientsInput) → `Promise<ListResult<string>>`
 POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the body). The time window is `from` / `to`. For completed/pending, `interactionId` is required; outcome defaults to 'success'. ```typescript const query = { status: 'completed' as const, interactionId, idField: 'contactId' as const, limit: 1000 } let page = await journeysAnalytics.admin.recipients({ ...query, collectionId: 'coll_123', journeyId, stepId }) page.items // contact ids while (page.nextCursor) { page = await journeysAnalytics.admin.recipients({ collectionId: 'coll_123', journeyId, stepId, ...query, cursor: page.nextCursor }) } ```
 
-**funnelReport**(journeyId: string, params: { collectionId: string } & JourneyFunnelReportRequest) → `Promise<JourneyFunnelReportResponse>`
+**funnelReport**(journeyId: string, params: { collectionId: string } & JourneyFunnelReportInput) → `Promise<JourneyFunnelReportResult>`
 POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report Computes conversion, counts, and avg time across mapped steps in a period.
 
 ### knowledge
 
-**search**(params: { collectionId: string } & KnowledgeSearchRequest) → `Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+**search**(params: { collectionId: string } & KnowledgeSearchOptions) → `Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
 Search from a website, Portal or Hub: public sets, plus customer sets for a signed-in person. The options and the answer are the same as the admin `search`: `q` is what to look for, and the matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`. ```typescript const { items } = await knowledge.search({ collectionId: 'coll_123', q: 'how do I descale', limit: 5 }) for (const r of items) console.log(r.title, r.heading, r.url, r.snippet) ```
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -16515,13 +16368,13 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `kn
 **listSets**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<KnowledgeSet>>`
 The collection's sets, with their source and passage counts (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await knowledge.admin.listSets({ collectionId: 'coll_123' }) while (page.nextCursor) page = await knowledge.admin.listSets({ collectionId: 'coll_123', cursor: page.nextCursor }) ```
 
-**upsertSet**(params: { collectionId: string } & SaveKnowledgeSetRequest) → `Promise<KnowledgeSet>`
+**upsertSet**(params: { collectionId: string } & SaveKnowledgeSetInput) → `Promise<KnowledgeSet>`
 Create a set, or update the one with this key (admin).
 
 **getSet**(set: string, params: { collectionId: string }) → `Promise<KnowledgeSet>`
 One set, by id or key (admin).
 
-**updateSet**(set: string, params: { collectionId: string } & UpdateKnowledgeSetRequest) → `Promise<KnowledgeSet>`
+**updateSet**(set: string, params: { collectionId: string } & KnowledgeSetUpdateInput) → `Promise<KnowledgeSet>`
 Change a knowledge set: only the fields given (admin only).
 
 **removeSet**(set: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16530,10 +16383,10 @@ Delete a set with its sources and passages (admin).
 **listSources**(params: { collectionId: string; set: string } & ListOptions) → `Promise<ListResult<KnowledgeSource>>`
 A set's sources, with their status (admin). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). ```typescript let page = await knowledge.admin.listSources({ collectionId: 'coll_123', set: 'manuals' }) while (page.nextCursor) page = await knowledge.admin.listSources({ collectionId: 'coll_123', set: 'manuals', cursor: page.nextCursor }) ```
 
-**addSource**(set: string, params: { collectionId: string } & AddKnowledgeSourceRequest) → `Promise<KnowledgeSource>`
+**addSource**(set: string, params: { collectionId: string } & AddKnowledgeSourceInput) → `Promise<KnowledgeSource>`
 Add a source; feeds and pages are read in the background (admin).
 
-**updateSource**(sourceId: string, params: { collectionId: string } & UpdateKnowledgeSourceRequest) → `Promise<KnowledgeSource>`
+**updateSource**(sourceId: string, params: { collectionId: string } & KnowledgeSourceUpdateInput) → `Promise<KnowledgeSource>`
 Change a knowledge source: only the fields given (admin only).
 
 **removeSource**(sourceId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16548,7 +16401,7 @@ Push documents into a `documents` source; the same `ref` replaces its earlier ve
 **removeDocuments**(sourceId: string, params: { collectionId: string; refs: string[] }) → `Promise<`
 Remove pushed documents by `ref` (admin).
 
-**search**(params: { collectionId: string } & KnowledgeSearchRequest) → `Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
+**search**(params: { collectionId: string } & KnowledgeSearchOptions) → `Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>`
 Search every set, staff ones included (admin). `q` is what to look for. The matches come back as `items`, best first, with the `query` and the search `mode` beside them. `limit` says how many matches to return (default 8, at most 25); `cursor` is the previous page's `nextCursor`. ```typescript const { items, mode } = await knowledge.admin.search({ collectionId: 'coll_123', q: 'how do I descale', limit: 5 }) ```
 
 ### locations
@@ -16561,18 +16414,18 @@ Public: Fetch a location for a collection; returns either a collection-owned or 
 
 ### locations.admin
 
-**createGlobal**(params: LocationPayload) → `Promise<Location>`
+**createGlobal**(params: LocationInput) → `Promise<Location>`
 Platform: Create a global location (super admin; requires features.adminApps) POST /platform/location
 
-**create**(named: { collectionId: string } & LocationPayload) → `Promise<Location>`
+**create**(named: { collectionId: string } & LocationInput) → `Promise<Location>`
 Admin: Create a collection-scoped location POST /admin/collection/:collectionId/location
 
-**search**(params: { collectionId: string } & LocationSearchQuery) → `Promise<ListResult<Location>>`
+**search**(params: { collectionId: string } & LocationSearchOptions) → `Promise<ListResult<Location>>`
 Admin: Search locations to pick during setup (combines collection + global). `q` is the search text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's `nextCursor`. `orderBy` sorts by one field: `name` (the default), `countryCode` or `countryName`. GET /admin/collection/:collectionId/location/search ```typescript const { items, nextCursor } = await locations.admin.search({ collectionId: 'coll_123', q: 'distillery', countryCode: 'GB', limit: 10, orderBy: [{ countryName: 'asc' }], }) ```
 
 ### lots
 
-**list**(named: { collectionId: string } & Omit<ListLotsParams, 'includeDeleted'>) → `Promise<ListResult<Lot>>`
+**list**(named: { collectionId: string } & Omit<LotListOptions, 'includeDeleted'>) → `Promise<ListResult<Lot>>`
 List lots from a public context (summary rows), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`. ```typescript const { items, nextCursor } = await lots.list({ collectionId: 'coll_123', productId: 'prod_789', limit: 50 }) ```
 
 **get**(lotId: string, params: { collectionId: string }) → `Promise<Lot>`
@@ -16592,19 +16445,19 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `lo
 
 ### lots.admin
 
-**create**(params: { collectionId: string } & LotCreateInput) → `Promise<Lot>`
+**create**(params: { collectionId: string } & LotInput) → `Promise<AdminLot>`
 Create a lot (resolves its selector into members).
 
-**list**(named: { collectionId: string } & ListLotsParams) → `Promise<ListResult<Lot>>`
+**list**(named: { collectionId: string } & LotListOptions) → `Promise<ListResult<AdminLot>>`
 List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`. ```typescript let page = await lots.admin.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50 }) while (page.nextCursor) { page = await lots.admin.list({ collectionId: 'coll_123', status: 'open', q: 'spring', limit: 50, cursor: page.nextCursor }) } ```
 
-**get**(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<Lot>`
+**get**(lotId: string, params: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<AdminLot>`
 Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one.
 
-**getByNumber**(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<Lot>`
+**getByNumber**(lotNumber: string, params: { collectionId: string } & { includeDeleted?: boolean }) → `Promise<AdminLot>`
 Look up a lot by its number (case-insensitive) — used by scan/resolver flows.
 
-**update**(lotId: string, params: { collectionId: string } & LotUpdateInput) → `Promise<Lot>`
+**update**(lotId: string, params: { collectionId: string } & LotUpdateInput) → `Promise<AdminLot>`
 Update a lot. Re-resolves members if the selector changed (response then carries `diff`).
 
 **remove**(lotId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -16613,10 +16466,10 @@ Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct
 **archive**(lotId: string, params: { collectionId: string }) → `Promise<`
 Archive a lot — a live lifecycle state (stays visible, keeps its number). Not a delete.
 
-**restore**(lotId: string, params: { collectionId: string }) → `Promise<Lot>`
+**restore**(lotId: string, params: { collectionId: string }) → `Promise<AdminLot>`
 Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number.
 
-**resolve**(params: { collectionId: string; lotId: string }) → `Promise<ResolveLotResponse>`
+**resolve**(params: { collectionId: string; lotId: string }) → `Promise<ResolveLotResult>`
 Re-resolve members from the current selector; returns the lot + a member diff.
 
 **listProducts**(params: { collectionId: string; lotId: string } & ListOptions) → `Promise<ListResult<LotProductSummary>>`
@@ -16655,28 +16508,28 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `lo
 **list**(named: { collectionId: string } & (ListOptions & { includeDeleted?: boolean }) → `void`
 The collection's loyalty schemes (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. Pass `includeDeleted: true` to include deleted schemes. ```typescript let page = await loyalty.admin.list({ collectionId: 'coll_123', limit: 50 }) while (page.nextCursor) page = await loyalty.admin.list({ collectionId: 'coll_123', limit: 50, cursor: page.nextCursor }) ```
 
-**get**(schemeId: string, params: { collectionId: string }) → `Promise<LoyaltyScheme>`
+**get**(schemeId: string, params: { collectionId: string }) → `Promise<AdminLoyaltyScheme>`
 One loyalty scheme by id (admin only).
 
-**create**(params: { collectionId: string } & CreateLoyaltySchemeBody) → `Promise<LoyaltyScheme>`
+**create**(params: { collectionId: string } & LoyaltySchemeInput) → `Promise<AdminLoyaltyScheme>`
 Create a loyalty scheme (admin only).
 
-**update**(schemeId: string, params: { collectionId: string } & UpdateLoyaltySchemeBody) → `Promise<LoyaltyScheme>`
+**update**(schemeId: string, params: { collectionId: string } & LoyaltySchemeUpdateInput) → `Promise<AdminLoyaltyScheme>`
 Change a loyalty scheme: only the fields given (admin only).
 
 **remove**(schemeId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a loyalty scheme (admin only).
 
-**listEarningRules**(params: { collectionId: string; schemeId: string } & ListOptions) → `Promise<ListResult<LoyaltyEarningRule>>`
+**listEarningRules**(params: { collectionId: string; schemeId: string } & ListOptions) → `Promise<ListResult<AdminLoyaltyEarningRule>>`
 A scheme's earning rules (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await loyalty.admin.listEarningRules({ collectionId: 'coll_123', schemeId, limit: 50 }) while (page.nextCursor) page = await loyalty.admin.listEarningRules({ collectionId: 'coll_123', schemeId, limit: 50, cursor: page.nextCursor }) ```
 
-**getEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string }) → `Promise<LoyaltyEarningRule>`
+**getEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string }) → `Promise<AdminLoyaltyEarningRule>`
 One of a scheme's earning rules (admin only).
 
-**createEarningRule**(params: { collectionId: string; schemeId: string } & CreateLoyaltyEarningRuleBody) → `Promise<LoyaltyEarningRule>`
+**createEarningRule**(params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleInput) → `Promise<AdminLoyaltyEarningRule>`
 Add an earning rule to a scheme (admin only).
 
-**updateEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string } & UpdateLoyaltyEarningRuleBody) → `Promise<LoyaltyEarningRule>`
+**updateEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string } & LoyaltyEarningRuleUpdateInput) → `Promise<AdminLoyaltyEarningRule>`
 Change an earning rule: only the fields given (admin only).
 
 **removeEarningRule**(ruleId: string, params: { collectionId: string; schemeId: string }) → `Promise<Deleted>`
@@ -16688,7 +16541,7 @@ A scheme's members (admin), a page at a time (default 50, at most 200). ```types
 **getMember**(contactId: string, params: { collectionId: string; schemeId: string }) → `Promise<LoyaltyMember>`
 One contact's membership of a scheme, with their balance (admin only).
 
-**recordTransaction**(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionBody) → `Promise<LoyaltyTransactionResult>`
+**recordTransaction**(contactId: string, params: { collectionId: string; schemeId: string } & RecordLoyaltyTransactionInput) → `Promise<LoyaltyTransactionResult>`
 Manually award or deduct points for a contact. - `points` must be a non-zero integer - Positive = award, negative = deduct - Deducting below zero returns HTTP 422 `INSUFFICIENT_BALANCE` - Supply `idempotencyKey` to safely retry without double-crediting Points earned via interaction events are awarded automatically by the server — this endpoint is for manual adjustments and admin overrides.
 
 **listMemberHistory**(named: { collectionId: string; schemeId: string; contactId: string } & ListOptions) → `Promise<ListResult<LoyaltyTransaction>>`
@@ -16796,10 +16649,10 @@ Re-apply what the plan grants now (after the plan's grants were changed).
 
 ### models
 
-**list**(named: { collectionId: string } & AIModelListParams) → `Promise<AIModelListResponse>`
+**list**(named: { collectionId: string } & AiModelListOptions) → `Promise<AiModelListResult>`
 List available AI models
 
-**get**(modelId: string, params: { collectionId: string }) → `Promise<AIModel>`
+**get**(modelId: string, params: { collectionId: string }) → `Promise<AiModel>`
 Get specific model information
 
 ### navigation
@@ -16809,10 +16662,10 @@ Resolve a stored `LinkTarget` into an executable navigation action. The resolver
 
 ### nfc
 
-**claimTag**(data: NfcClaimTagRequest) → `Promise<NfcTagInfo>`
+**claimTag**(data: NfcClaimTagInput) → `Promise<NfcTagInfo>`
 Claim an NFC tag (public). POST /public/nfc/claimTag
 
-**validate**(data: NfcValidateRequest) → `Promise<NfcValidateResponse>`
+**validate**(data: NfcValidateInput) → `Promise<NfcValidateResult>`
 Validate an NFC tag payload (public). POST /public/nfc/validate
 
 **resolveTag**(params: { tagId: string }) → `Promise<ListResult<NfcTagInfo>>`
@@ -16828,34 +16681,34 @@ What the server offers, by group: `{ workOrders: [...], stock: [...], boms: [...
 
 ### orders.admin
 
-**create**(params: { collectionId: string } & CreateOrderRequest) → `Promise<CreateOrderResponse>`
+**create**(params: { collectionId: string } & OrderInput) → `Promise<Order>`
 Create a new order with items. ```typescript const order = await orders.admin.create({ collectionId: 'coll_123', orderRef: 'ORD-12345', customerId: 'CUST-789', items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'tag', itemId: 'TAG002' }, { itemType: 'serial', itemId: 'SN12345' } ], status: 'pending', metadata: { shipmentId: 'SHIP-789', destination: 'Warehouse B' } }) ```
 
-**get**(orderId: string, named: { collectionId: string } & GetOrderParams) → `Promise<GetOrderResponse>`
+**get**(orderId: string, named: { collectionId: string } & OrderGetOptions) → `Promise<Order>`
 Get a single order by ID. ```typescript // Get order without items (faster) const order = await orders.admin.get('order_abc123', { collectionId: 'coll_123' }) console.log(`Order has ${order.itemCount} items`) // Get order with items const orderWithItems = await orders.admin.get('order_abc123', { collectionId: 'coll_123', includeItems: true }) console.log(orderWithItems.items) // Items array available ```
 
-**update**(orderId: string, params: { collectionId: string } & UpdateOrderRequest) → `Promise<UpdateOrderResponse>`
+**update**(orderId: string, params: { collectionId: string } & OrderUpdateInput) → `Promise<Order>`
 Update order status or metadata. Items are managed separately via addItems/removeItems. ```typescript const updated = await orders.admin.update('order_abc123', { collectionId: 'coll_123', status: 'shipped', metadata: { trackingNumber: '1Z999AA10123456784', shippedAt: '2026-02-02T14:30:00Z' } }) ```
 
 **remove**(orderId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete an order and all its items (cascade delete). ```typescript await orders.admin.remove('order_abc123', { collectionId: 'coll_123' }) ```
 
-**list**(named: { collectionId: string } & ListOrdersRequest) → `Promise<ListResult<Order>>`
+**list**(named: { collectionId: string } & OrderListOptions) → `Promise<ListResult<Order>>`
 List orders for a collection with optional filters, a page at a time (default 100). Orders are returned in descending order by createdAt (newest first). ```typescript // The first page of orders (without items for better performance) const { items } = await orders.admin.list({ collectionId: 'coll_123' }) // List with filters, page by page let page = await orders.admin.list({ collectionId: 'coll_123', status: 'pending', limit: 50 }) while (page.nextCursor) { page = await orders.admin.list({ collectionId: 'coll_123', status: 'pending', limit: 50, cursor: page.nextCursor }) } // Filter by customer with items const customerOrders = await orders.admin.list({ collectionId: 'coll_123', customerId: 'CUST-789', expand: ['items'] }) // Purchase orders from one supplier const purchases = await orders.admin.list({ collectionId: 'coll_123', direction: 'purchase', partyId: supplierId }) ```
 
-**listItems**(named: { collectionId: string; orderId: string } & GetOrderItemsParams) → `Promise<ListResult<OrderItem>>`
+**listItems**(named: { collectionId: string; orderId: string } & ListOptions) → `Promise<ListResult<OrderItem>>`
 Get items from an order with pagination support. Use this for orders with many items instead of `expand: ['items']`. ```typescript // Get first page of items const page1 = await orders.admin.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100 }) // Get next page if (page1.nextCursor) { const page2 = await orders.admin.listItems({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: page1.nextCursor }) } ```
 
-**addItems**(orderId: string, params: { collectionId: string } & AddItemsRequest) → `Promise<AddItemsResponse>`
+**addItems**(orderId: string, params: { collectionId: string } & AddItemsInput) → `Promise<Order>`
 Add additional items to an existing order. ```typescript const updated = await orders.admin.addItems('order_abc123', { collectionId: 'coll_123', items: [ { itemType: 'tag', itemId: 'TAG003' }, { itemType: 'proof', itemId: 'proof_xyz' } ] }) console.log(`Order now has ${updated.itemCount} items`) ```
 
 **lineDone**(itemId: string, params: { collectionId: string; orderId: string; by: number }) → `Promise<OrderItem>`
 Add to (or take from) how much of a line has been shipped or received. Atomic, so two receipts at once both count; it can't go below zero. ```typescript // 20 more caps arrived against a purchase order line await orders.admin.lineDone(lineId, { collectionId: 'coll_123', orderId, by: 20 }) ```
 
-**removeItems**(orderId: string, params: { collectionId: string } & RemoveItemsRequest) → `Promise<RemoveItemsResponse>`
+**removeItems**(orderId: string, params: { collectionId: string } & RemoveItemsInput) → `Promise<Order>`
 Take lines off an order (admin only).
 
-**search**(params: { collectionId: string } & OrderSearchRequest) → `Promise<ListResult<Order>>`
+**search**(params: { collectionId: string } & OrderSearchOptions) → `Promise<ListResult<Order>>`
 Advanced query for orders with order-level and item-level filtering. More powerful than the basic list() function. `expand: ['items']`, and `limit` and `cursor` for paging. These all sit beside `filter`, not inside it. ```typescript // Find pending orders created in January 2026, newest first const result = await orders.admin.search({ collectionId: 'coll_123', filter: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50 }) console.log(result.items.length) // The next page: the same query with the cursor if (result.nextCursor) { const next = await orders.admin.search({ collectionId: 'coll_123', query: { status: 'pending' }, createdAt: { gte: '2026-01-01T00:00:00Z', lte: '2026-02-01T00:00:00Z' }, orderBy: [{ createdAt: 'desc' }], limit: 50, cursor: result.nextCursor }) } // Find orders with specific metadata and item count, with their items const highPriority = await orders.admin.search({ collectionId: 'coll_123', filter: { metadata: { priority: 'high' }, minItemCount: 10, maxItemCount: 100 }, expand: ['items'] }) // Find orders containing a specific product batch const batchOrders = await orders.admin.search({ collectionId: 'coll_123', filter: { productId: 'prod_789', batchId: 'BATCH-2024-001' }, expand: ['items'] }) // Find an order containing one of several specific items const matched = await orders.admin.search({ collectionId: 'coll_123', filter: { items: [ { itemType: 'tag', itemId: 'TAG001' }, { itemType: 'serial', itemId: 'SN12345' } ] }, expand: ['items'] }) ```
 
 **query**(params: { collectionId: string } & StandardQuery) → `Promise<QueryResult>`
@@ -16864,22 +16717,22 @@ The standard query on orders (admin only): filter, sort, page, count and total i
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What an orders query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/orders/query
 
-**reports**(named: { collectionId: string } & ReportsParams) → `Promise<ReportsResponse>`
+**reports**(named: { collectionId: string } & ReportsOptions) → `Promise<ReportsResult>`
 Get reports and aggregations for orders. Provides analytics grouped by status, customer, product, date, etc. ```typescript // Get order counts by status const statusReport = await orders.admin.reports({ collectionId: 'coll_123', groupByStatus: true }) console.log(statusReport.ordersByStatus) // { pending: 45, shipped: 123, completed: 789 } // Get comprehensive analytics const fullReport = await orders.admin.reports({ collectionId: 'coll_123', groupByStatus: true, groupByProduct: true, includeItemStats: true, createdAfter: '2026-01-01T00:00:00Z' }) console.log(fullReport.itemStats?.avgItemsPerOrder) // Get top 10 customers by order count const topCustomers = await orders.admin.reports({ collectionId: 'coll_123', groupByCustomer: true, topN: 10 }) ```
 
-**getAnalytics**(orderId: string, params: { collectionId: string }) → `Promise<OrderAnalyticsResponse>`
+**getAnalytics**(orderId: string, params: { collectionId: string }) → `Promise<OrderAnalyticsResult>`
 Get comprehensive scan analytics for all tags in an order. Returns scan counts, timestamps, locations, devices, and per-tag summaries. ```typescript const analytics = await orders.admin.getAnalytics('order_abc123', { collectionId: 'coll_123' }) if (analytics.analytics) { console.log(`Total scans: ${analytics.analytics.totalScans}`) console.log(`Admin scans: ${analytics.analytics.adminScans}`) console.log(`Created at: ${analytics.analytics.estimatedCreatedAt}`) console.log(`Unique locations: ${analytics.analytics.uniqueLocations}`) analytics.analytics.tagSummaries.forEach(tag => { console.log(`Tag ${tag.tagId}: ${tag.totalScans} scans`) }) } ```
 
-**listTimeline**(named: { collectionId: string; orderId: string } & TimelineRequest) → `Promise<ListResult<TagScanEvent> &`
+**listTimeline**(named: { collectionId: string; orderId: string } & TimelineInput) → `Promise<ListResult<TagScanEvent> &`
 Get chronological timeline of all scan events for an order's tags. Supports filtering by date range and admin/customer scans. time (`limit` says how many, default 1000), with the order they belong to ```typescript // The first page of scan events let timeline = await orders.admin.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123' }) timeline.items.forEach(event => { console.log(`${event.timestamp}: ${event.eventType} by ${event.isAdmin ? 'admin' : 'customer'}`) }) // The next page if (timeline.nextCursor) timeline = await orders.admin.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123', cursor: timeline.nextCursor }) // Get admin scans only from last week const adminScans = await orders.admin.listTimeline({ collectionId: 'coll_123', orderId: 'order_abc123', isAdmin: true, from: '2026-02-01T00:00:00Z', limit: 500 }) ```
 
-**listLocationHistory**(named: { collectionId: string; orderId: string } & LocationRequest) → `Promise<ListResult<LocationScan> &`
+**listLocationHistory**(named: { collectionId: string; orderId: string } & ListOptions) → `Promise<ListResult<TagScanEvent> &`
 Get location-based scan history for an order's tags. Shows where the order's tags have been scanned. a page at a time (`limit` says how many, default 1000), with the order they belong to ```typescript let locations = await orders.admin.listLocationHistory({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100 }) locations.items.forEach(scan => { console.log(`${scan.location} at ${scan.timestamp}`) }) // The next page if (locations.nextCursor) { locations = await orders.admin.listLocationHistory({ collectionId: 'coll_123', orderId: 'order_abc123', limit: 100, cursor: locations.nextCursor }) } ```
 
-**getBulkAnalytics**(params: { collectionId: string } & BulkAnalyticsRequest) → `Promise<BulkAnalyticsResponse>`
+**getBulkAnalytics**(params: { collectionId: string } & BulkAnalyticsInput) → `Promise<BulkAnalyticsResult>`
 Get analytics summary for multiple orders at once. Efficient way to retrieve scan data for many orders. ```typescript const bulk = await orders.admin.getBulkAnalytics({ collectionId: 'coll_123', orderIds: ['order_1', 'order_2', 'order_3'], from: '2026-01-01T00:00:00Z' }) bulk.results.forEach(result => { if (result.analytics) { console.log(`${result.orderRef}: ${result.analytics.totalScans} scans`) } }) ```
 
-**getCollectionSummary**(named: { collectionId: string } & SummaryRequest) → `Promise<CollectionSummaryResponse>`
+**getCollectionSummary**(named: { collectionId: string } & SummaryInput) → `Promise<CollectionSummaryResult>`
 Get collection-wide analytics summary across all orders. Returns daily scan counts and admin activity overview. ```typescript // Get all-time collection summary const summary = await orders.admin.getCollectionSummary({ collectionId: 'coll_123' }) console.log(`Admin activity count: ${summary.adminActivity.count}`) console.log('Scans by day:') summary.scansByDay.forEach(day => { console.log(`  ${day.date}: ${day.scanCount} scans`) }) // Get summary for last 30 days const recentSummary = await orders.admin.getCollectionSummary({ collectionId: 'coll_123', from: '2026-01-08T00:00:00Z', to: '2026-02-08T00:00:00Z' }) ```
 
 ### orders.items.admin
@@ -16904,7 +16757,7 @@ The partner's claim sets. Returns `{ items, nextCursor }`: the sets are in `item
 **getClaimSet**(claimSetId: string, params: { partnerId: string }) → `Promise<PartnerClaimSet>`
 One of the partner's claim sets.
 
-**createClaimSet**(named: { partnerId: string } & CreatePartnerClaimSetRequest) → `Promise<PartnerClaimSet>`
+**createClaimSet**(named: { partnerId: string } & PartnerClaimSetInput) → `Promise<PartnerClaimSet>`
 A new claim set for the partner, on one of its tap domains (owners and admins).
 
 **resolveTags**(params: { partnerId: string } & { uid?: string; code?: string }) → `Promise<ListResult<PartnerTagHit>>`
@@ -16932,13 +16785,13 @@ Stripe's page to connect (or finish connecting) the business's Stripe account. S
 **disconnect**(params: { collectionId: string }) → `Promise<`
 Stop using the business's Stripe account. SmartLinks forgets it (apps can no longer take payments until one is connected again); the Stripe account itself stays the business's own, with the payments already in it. Connecting again makes a new account.
 
-**requestSetup**(params: { collectionId: string } & PaymentSetupRequestInput) → `Promise<PaymentSetupRequest>`
+**requestSetup**(params: { collectionId: string } & PaymentSetupRequestInput) → `Promise<PaymentSetupInput>`
 Ask someone outside Studio (the finance team, the client a business was built for) to connect the business's Stripe account. SmartLinks emails them a link to a page that starts Stripe's set-up: no SmartLinks login, nothing else in reach. The link works for 7 days; a new request replaces it. The admin who sent it is emailed when it's done (naming the Stripe account) or if the person wasn't expecting it. Refused (409 ALREADY_CONNECTED) once payments are set up: disconnect first. ```typescript await payments.admin.requestSetup({ collectionId, email: 'finance@example.org', name: 'Sam' }) ```
 
-**cancelSetupRequest**(params: { collectionId: string }) → `Promise<PaymentSetupRequest | null>`
+**cancelSetupRequest**(params: { collectionId: string }) → `Promise<PaymentSetupInput | null>`
 Cancel the waiting set-up request: its link stops working. → the request, or null when there was none.
 
-**intents**(named: { collectionId: string } & PaymentListParams) → `Promise<ListResult<PaymentRecord>>`
+**intents**(named: { collectionId: string } & PaymentListOptions) → `Promise<ListResult<PaymentRecord>>`
 An app's in-page payments on the business's account, newest first (for reconciling): 100 a page unless you say, at most 500. Follow `nextCursor` for the rest.
 
 **sync**(params: { collectionId: string } & PaymentSyncInput) → `Promise<PaymentSyncResult>`
@@ -16960,7 +16813,7 @@ Move items (by membership), chips without an item (by membership) or containers 
 
 ### podcast
 
-**generate**(params: { collectionId: string } & GeneratePodcastRequest) → `Promise<GeneratePodcastResponse>`
+**generate**(params: { collectionId: string } & GeneratePodcastInput) → `Promise<GeneratePodcastResult>`
 Generate a NotebookLM-style conversational podcast from product documents
 
 **getStatus**(podcastId: string, params: { collectionId: string }) → `Promise<PodcastStatus>`
@@ -16974,7 +16827,7 @@ One product, as a visitor sees it (public). The business's own view, with the fi
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
 The products in a collection, a page at a time. For searching, filtering and sorting use `products.search`. as full values instead of their keys ```typescript let page = await products.list({ collectionId, limit: 50 }) while (page.nextCursor) { page = await products.list({ collectionId, limit: 50, cursor: page.nextCursor }) } // Admin, with full facet values const { items } = await products.admin.list({ collectionId, expand: ['facets'] }) ```
 
-**search**(params: { collectionId: string } & ProductSearchRequest) → `Promise<ListResult<Product> &`
+**search**(params: { collectionId: string } & ProductSearchOptions) → `Promise<ListResult<Product> &`
 Search products in a collection: free text, the product filters, sorting and paging. Public by default; `products.admin.search` is the same call as the business. POST /public/collection/:collectionId/products/search and the other filters in `filter`, plus `limit` (default 50) and `cursor` for paging authenticated admin context). Defaults to `false`, which targets the `/public` endpoint — consistent with `get`, `list`, and `listAssets`. for the next page (null on the last), how many match in all where the server counted, and `meta` (how the query was run) ```typescript // Public search (default) const { items, nextCursor, count } = await products.search({ collectionId, q: 'cabernet', limit: 20 }) // The next page: the same search with the cursor if (nextCursor) { await products.search({ collectionId, q: 'cabernet', limit: 20, cursor: nextCursor }) } // Newest first, created this month, active only, with full facet values await products.search({ collectionId, orderBy: [{ createdAt: 'desc' }], createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' }, filter: { status: ['active'] }, expand: ['facets'], }) // As the business await products.admin.search({ collectionId, q: 'cabernet' }) ```
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<Asset>>`
@@ -16983,7 +16836,7 @@ A product's assets (images, documents), a page at a time. ```typescript let page
 **getByClaim**(claimId: string, params: { collectionId: string; productId: string }) → `Promise<unknown>`
 Look up a claim on a product by the claim's id (public).
 
-**createClaim**(params: { collectionId: string; productId: string } & ProductClaimCreateRequestBody) → `Promise<unknown>`
+**createClaim**(params: { collectionId: string; productId: string } & ProductClaimDetails) → `Promise<unknown>`
 Create a claim on a product (public).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -17000,16 +16853,16 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `pr
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'facets'> }) → `void`
 {@link products.list} through the admin route.
 
-**search**(params: { collectionId: string } & ProductSearchRequest) → `Promise<ListResult<AdminProduct> &`
+**search**(params: { collectionId: string } & ProductSearchOptions) → `Promise<ListResult<AdminProduct> &`
 {@link products.search} through the admin route.
 
 **listAssets**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminAsset>>`
 {@link products.listAssets} through the admin route.
 
-**create**(params: { collectionId: string } & ProductCreateRequest) → `Promise<AdminProduct>`
+**create**(params: { collectionId: string } & ProductInput) → `Promise<AdminProduct>`
 Create a product (admin only).
 
-**update**(productId: string, params: { collectionId: string } & ProductUpdateRequest) → `Promise<AdminProduct>`
+**update**(productId: string, params: { collectionId: string } & ProductUpdateInput) → `Promise<AdminProduct>`
 Change a product (admin only).
 
 **remove**(productId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -17047,16 +16900,16 @@ Retrieves a single Proof by Collection ID, Product ID, and Proof ID. Both public
 **list**(params: { collectionId: string } & (ListOptions & { expand?: Array<'product'> }) → `void`
 List all Proofs for a Collection, a page at a time. GET /public/collection/:collectionId/proof ```typescript let page = await proofs.list({ collectionId, limit: 50, expand: ['product'] }) while (page.nextCursor) { page = await proofs.list({ collectionId, limit: 50, expand: ['product'], cursor: page.nextCursor }) } ```
 
-**updateValues**(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateRequest }) → `Promise<Proof>`
-Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateRequest}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
+**updateValues**(proofId: string, params: { collectionId: string; productId: string; values: ProofValuesUpdateInput }) → `Promise<Proof>`
+Owner self-service update of a proof's owner-writable data. PUT /public/collection/:collectionId/product/:productId/proof/:proofId/values The public counterpart to admin `update` — the current OWNER (or a collection admin) editing their own proof, no admin credentials required. Only owner-writable zones are honoured (see {@link ProofValuesUpdateInput}): ```ts proofs.updateValues(proofId, { collectionId, productId, values: { colour:   'blue',            // → proof.values.colour   (public) owner:    { warranty: '2y' }, // → proof.values.owner    (owner-scoped) personal: { nickname: 'Bo' }, // → proof.values.personal[callerUid] (private, own slot only) }, }) ``` `personal` always targets the caller's OWN slot — you cannot write another user's personal data, even as an admin. Object zones deep-merge (owner/personal merge field-by-field), so you can change one field without wiping the rest. Business-only zones (`data`/`admin`/`private`) are not writable here — use the admin `update` for those.
 
-**claim**(proofId: string, params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
+**claim**(proofId: string, params: { collectionId: string; productId: string } & ProofClaimInput) → `Promise<Proof>`
 Claim a proof for a product using a proof ID (serial number, NFC tag, etc.). PUT /public/collection/:collectionId/product/:productId/proof/:proofId/claim What the claimer fills in goes under `data`; a field beside it is not stored. A `proofs.get` of the same proof afterwards asks the server again, so it shows the new owner. ```typescript await proofs.claim(proofId, { collectionId, productId, data: { purchaseDate: '2026-02-17' } }) ```
 
-**claimProduct**(params: { collectionId: string; productId: string } & ProofClaimRequest) → `Promise<Proof>`
+**claimProduct**(params: { collectionId: string; productId: string } & ProofClaimInput) → `Promise<Proof>`
 Claim a product without providing a proof ID. System auto-generates a unique serial number on-demand. Requires allowAutoGenerateClaims to be enabled on the collection or product. PUT /public/collection/:collectionId/product/:productId/proof/claim ```typescript const proof = await proofs.claimProduct({ collectionId: 'beauty-brand', productId: 'moisturizer-pro', data: { purchaseDate: '2026-02-17', store: 'Target' }, // what the claimer filled in: under `data` }); console.log('Auto-generated ID:', proof.id); ```
 
-**createGrant**(params: { collectionId: string; productId: string; proofId: string } & CreateGrantOptions) → `Promise<ProofGrant>`
+**createGrant**(params: { collectionId: string; productId: string; proofId: string } & GrantCreateOptions) → `Promise<ProofGrant>`
 Create a share grant on a proof (owner / collection admin only). The returned grant includes `token` — the opaque bearer secret, available ONLY on this response. Embed it in a share link and hand recipients {@link redeemGrant} / {@link setGrantToken}.
 
 **listGrants**(params: { collectionId: string; productId: string; proofId: string } & ListOptions) → `Promise<ListResult<ProofGrant>>`
@@ -17071,10 +16924,10 @@ Redeem a grant token (anonymous or signed-in). Records the redemption and return
 **transfer**(proofId: string, params: { collectionId: string; productId: string } & TransferProofOptions) → `Promise<TransferProofResult>`
 Start a push transfer of a proof (current owner / collection admin only). Directed — hand it to a named recipient who then calls {@link acceptTransfer}: ```ts await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com' }) ``` Open release — make the proof claimable by anyone: ```ts await proofs.transfer(proofId, { collectionId, productId, release: true }) ``` Send comms by naming templates per role (server decides who receives each): ```ts await proofs.transfer(proofId, { collectionId, productId, toEmail: 'buyer@example.com', comms: { recipient: { templateId: 'transfer-incoming', props: { note: 'Enjoy!' } }, sender:    { templateId: 'transfer-sent' }, }, }) ``` Direct to an SMS recipient by phone (E.164) and notify them by text: ```ts await proofs.transfer(proofId, { collectionId, productId, toPhone: '+14155551234', comms: { recipient: { templateId: 'transfer-incoming', channel: 'sms' } }, }) ```
 
-**acceptTransfer**(proofId: string, params: { collectionId: string; productId: string } & AcceptTransferOptions) → `Promise<`
+**acceptTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Accept a directed transfer (the named recipient only). Completes the ownership move — the proof's `userId` becomes the caller and the previous owner's private data and share grants are cleared/voided.
 
-**cancelTransfer**(proofId: string, params: { collectionId: string; productId: string } & CancelTransferOptions) → `Promise<`
+**cancelTransfer**(proofId: string, params: { collectionId: string; productId: string } & TransferOptions) → `Promise<`
 Cancel a pending push transfer (current owner / collection admin only).
 
 **getTransfer**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<`
@@ -17097,10 +16950,10 @@ The standard query on proofs (admin only): filter, sort, page, count and total a
 **queryFields**(params: { collectionId: string }) → `Promise<QueryDescription>`
 What a proofs query can use: its fields, what each can filter, sort, group or total, and its links. GET /admin/collection/:collectionId/proof/query
 
-**create**(params: { collectionId: string; productId: string } & ProofCreateRequest) → `Promise<AdminProof>`
+**create**(params: { collectionId: string; productId: string } & ProofInput) → `Promise<AdminProof>`
 Create a proof for a product (admin only). POST /admin/collection/:collectionId/product/:productId/proof Pass the proof's content in a `proof` block, keyed by zone (see {@link ProofWrite}): ```ts proofs.admin.create({ collectionId, productId, proof: { values: { colour: 'red' },   // public + owner readable, owner + admin writable data:   { serialNo: 1001 },  // public + owner readable, ADMIN-only writable admin:  { costPrice: 4.20 }, // admin-only }, claimable: true, }) ``` Note: a top-level `data`/`admin` on the request body is legacy — top-level `data` gets folded into the values bag, so use `proof.data` for `proof.data`.
 
-**update**(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateRequest) → `Promise<AdminProof>`
+**update**(proofId: string, params: { collectionId: string; productId: string } & ProofUpdateInput) → `Promise<AdminProof>`
 Update a proof for a product (admin only). PUT /admin/collection/:collectionId/product/:productId/proof/:proofId Pass the fields to change **at the root**, keyed by zone (see {@link ProofWrite}): ```ts proofs.admin.update(proofId, { collectionId, productId, data:   { serialNo: 1002 },   // → proof.data (admin-only writable) values: { colour: 'blue' },   // → proof.values }) ``` Object zones deep-merge, so you can change one field without wiping the rest.
 
 **remove**(proofId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
@@ -17112,7 +16965,7 @@ Get proofs for a user in a collection (admin only), a page at a time. GET /admin
 **listByProduct**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminProof>>`
 Get proofs for a product (admin only), a page at a time. GET /admin/collection/:collectionId/product/:productId/proof ```typescript let page = await proofs.admin.listByProduct({ collectionId, productId, limit: 50 }) while (page.nextCursor) page = await proofs.admin.listByProduct({ collectionId, productId, limit: 50, cursor: page.nextCursor }) ```
 
-**listForProduct**(params: { collectionId: string; productId: string } & ProofFindQuery) → `Promise<ListResult<AdminProof>>`
+**listForProduct**(params: { collectionId: string; productId: string } & ProofFindOptions) → `Promise<ListResult<AdminProof>>`
 Find proofs for a product (admin only): the newest ones, `limit` at a time (default 100), or the proofs matching `filterBy`. `expand: ['assets']` attaches each proof's assets. Pass `nextCursor` back as `cursor` for the next page. For counting and sorting a collection's proofs use `proofs.admin.query`. POST /admin/collection/:collectionId/product/:productId/proof/find ```typescript const { items, nextCursor } = await proofs.admin.listForProduct({ collectionId, productId, limit: 50, expand: ['assets'] }) const red = await proofs.admin.listForProduct({ collectionId, productId, filterBy: [{ field: 'values.colour', value: 'red' }] }) ```
 
 **listByBatch**(params: { collectionId: string; productId: string; batchId: string } & ListOptions) → `Promise<ListResult<AdminProof>>`
@@ -17123,7 +16976,7 @@ Migrate a proof to a different product within the same collection (admin only). 
 
 ### publicClient
 
-**agentRun**(params: { collectionId: string } & PublicAgentRunRequest) → `Promise<AgentRunResult>`
+**agentRun**(params: { collectionId: string } & PublicAgentRunInput) → `Promise<AgentRunResult>`
 Public agent loop — run the orchestration-neutral tool loop on the consumer surface. Exposes an app's PUBLIC server functions (`agent.tool:true`, `visibility:'public'`) to a consumer assistant; built-in tools are opt-in by explicit `server_tools[]` allowlist only. The caller runs as the signed-in consumer ('owner', send the authKit bearer) or anonymous ('public'). POST /public/collection/:collectionId/ai/agent/run
 
 **getSession**(sessionId: string, params: { collectionId: string }) → `Promise<Session>`
@@ -17154,7 +17007,7 @@ Archive one of the visitor's own sessions. An `owner` session needs that person'
 
 ### qr
 
-**resolveShortCode**(params: { shortId: string; code: string }) → `Promise<QrShortCodeLookupResponse>`
+**resolveShortCode**(params: { shortId: string; code: string }) → `Promise<QrShortCodeLookupResult>`
 Resolve a short code to related resource identifiers.
 
 ### rateLimit
@@ -17178,7 +17031,7 @@ Messages for the signed-in person only (e.g. "scan" — a tag they just scanned 
 
 ### research.admin
 
-**fetch**(params: { collectionId: string } & ResearchFetchRequest) → `Promise<ResearchFetchResult>`
+**fetch**(params: { collectionId: string } & ResearchFetchInput) → `Promise<ResearchFetchResult>`
 Fetch + extract a web page: clean markdown, page metadata, and any schema.org JSON-LD (filtered by `type` when given). Firecrawl-primary, cached per collection. POST /admin/collection/:collectionId/research/fetch
 
 ### secrets.admin
@@ -17192,7 +17045,7 @@ This app's secrets on the collection: names + masked hints (never values). Retur
 **removeOwn**(name: string, params: { collectionId: string } & AppSecretOptions) → `Promise<Deleted>`
 Delete this app's secret `name`. DELETE /app/:appId/secrets/:name
 
-**list**(params: { collectionId: string } & ListSecretsQuery) → `Promise<ListResult<SecretMeta>>`
+**list**(params: { collectionId: string } & SecretListOptions) → `Promise<ListResult<SecretMeta>>`
 List secrets as refs + masked hints + metadata (never values). Returns `{ items, nextCursor }`: the secrets are in `items`, newest first. The list is not paged, so `nextCursor` is always `null`. `purpose` narrows it to one purpose. GET /secrets ```typescript const { items } = await secrets.admin.list({ collectionId: 'coll_123', purpose: 'integration' }) ```
 
 **create**(params: { collectionId: string } & SetSecretInput) → `Promise<SetSecretResult>`
@@ -17212,7 +17065,7 @@ Soft-delete a secret. DELETE /secrets/:ref
 **create**(params: { collectionId: string } & (Omit<SegmentRecord, 'id' | 'collectionId' | 'createdAt'>) → `void`
 Create a segment: a saved rule that picks out contacts (admin only).
 
-**list**(params: { collectionId: string } & ListSegmentsQuery) → `Promise<ListResult<SegmentRecord>>`
+**list**(params: { collectionId: string } & SegmentListOptions) → `Promise<ListResult<SegmentRecord>>`
 The collection's segments, a page at a time. Filter by the app that owns them (`appId`) or by `filterType`. ```typescript let page = await segments.admin.list({ collectionId: 'coll_123', filterType: 'dynamic', limit: 50 }) page.items // SegmentRecord[] while (page.nextCursor) page = await segments.admin.list({ collectionId: 'coll_123', filterType: 'dynamic', limit: 50, cursor: page.nextCursor }) ```
 
 **get**(id: string, params: { collectionId: string }) → `Promise<SegmentRecord>`
@@ -17227,18 +17080,18 @@ Delete a segment (admin only).
 **calculate**(id: string, params: { collectionId: string }) → `Promise<SegmentCalculateResult>`
 Work out afresh which contacts a segment matches (admin only).
 
-**recipients**(params: { collectionId: string; id: string } & ListOptions) → `Promise<SegmentRecipientsResponse>`
-The contacts in a segment, a page at a time. `count` is how many there are in all. ```typescript const page = await segments.admin.recipients({ collectionId: 'coll_123', id: 'seg_1', limit: 100 }) page.items      // Recipient[] page.count      // total in the segment page.nextCursor // pass back as `cursor` for the next page; null on the last ```
+**recipients**(params: { collectionId: string; id: string } & ListOptions) → `Promise<RecipientsResult>`
+The contacts in a segment, a page at a time. `count` is how many there are in all. ```typescript const page = await segments.admin.recipients({ collectionId: 'coll_123', id: 'seg_1', limit: 100 }) page.items      // Contact[] page.count      // total in the segment page.nextCursor // pass back as `cursor` for the next page; null on the last ```
 
 ### serviceAccounts.admin
 
 **list**(params: { collectionId: string } & ListOptions) → `Promise<ServiceAccountList>`
 The service accounts that work on this collection — its own (`home: true`, with `alsoOn`) and other collections' (`home: false`, with `homeCollection`) — never their keys, and the access levels that can be given (`access`). A page at a time (`limit` and `cursor`; 50 unless you say otherwise). GET /service-accounts ```typescript let page = await serviceAccounts.admin.list({ collectionId: 'coll_123' }) page.items  // ServiceAccount[] page.access // ["User", "Reporter", "Assigner", "Admin"] while (page.nextCursor) page = await serviceAccounts.admin.list({ collectionId: 'coll_123', cursor: page.nextCursor }) ```
 
-**create**(params: { collectionId: string } & CreateServiceAccountInput) → `Promise<CreateServiceAccountResult>`
+**create**(params: { collectionId: string } & ServiceAccountInput) → `Promise<ServiceAccountCreateResult>`
 Make a service account → `{ serviceAccount, key }`. Show the key once — it can't be read again. You can't give it more access than you have. POST /service-accounts
 
-**update**(id: string, params: { collectionId: string } & UpdateServiceAccountInput) → `Promise<ServiceAccount>`
+**update**(id: string, params: { collectionId: string } & ServiceAccountUpdateInput) → `Promise<ServiceAccount>`
 Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id
 
 **newKey**(id: string, params: { collectionId: string }) → `Promise<ServiceAccountKeyResult>`
@@ -17278,7 +17131,7 @@ Admin. Archive a session. It no longer appears in `list`, and `get` answers not 
 **config**(params: { collectionId: string }) → `Promise<ShopPublicConfig>`
 What a shop front shows: currency, the seller's details (UK law: shown before paying), shipping rates, policies, and `ready` (false until the shop can take payments).
 
-**products**(named: { collectionId: string } & ShopProductsParams) → `Promise<ShopProductList>`
+**products**(named: { collectionId: string } & ShopProductsOptions) → `Promise<ShopProductList>`
 What is for sale, in the shop's currency, with stock (`inStock`, `available`) and whether the buyer must sign in first (`needsSignIn`: a proof or access goes to an account). A page at a time: page with `limit` (50 unless you say) and `cursor`. The shop's `currency` and its `categories` (with how many products each has) come beside the list. Pass `productIds` for just those products. Browsing: filter with `category`, search with `q`, order with `orderBy` (`amount`, `createdAt` or `name`; the seller's own order when left out). ```typescript let page = await shop.products({ collectionId, category: 'gifts', q: 'lavender', orderBy: [{ amount: 'asc' }], limit: 50 }) page.items.map((p) => `${p.name}: ${formatMoney(p.amount, p.currency)}${p.inStock ? '' : ' (sold out)'}`) while (page.nextCursor) page = await shop.products({ collectionId, limit: 50, cursor: page.nextCursor }) ```
 
 **product**(productId: string, params: { collectionId: string }) → `Promise<ShopProductPage>`
@@ -17346,7 +17199,7 @@ Connect the seller's Stripe account (a new one, set up on Stripe's own pages). S
 **connectStatus**(params: { collectionId: string }) → `Promise<ShopConnectStatus>`
 Whether Stripe is connected, and whether it can take payments and pay out yet.
 
-**listPrices**(named: { collectionId: string } & ShopPriceListParams) → `Promise<ListResult<ShopPrice>>`
+**listPrices**(named: { collectionId: string } & ShopPriceListOptions) → `Promise<ListResult<ShopPrice>>`
 The shop's prices, a page at a time. Filter by product, currency, app, or whether it is on sale (`active`). `count` is how many match in all. ```typescript const { items, nextCursor, count } = await shop.admin.listPrices({ collectionId, productId: 'soap', active: true }) ```
 
 **setPrice**(params: { collectionId: string } & ShopPriceInput) → `Promise<ShopPrice>`
@@ -17358,7 +17211,7 @@ Change a price: only the fields given (admin only).
 **removePrice**(priceId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Take it off sale for good (or set `active: false` to pause).
 
-**listDiscounts**(named: { collectionId: string } & ShopDiscountListParams) → `Promise<ListResult<ShopDiscountCode>>`
+**listDiscounts**(named: { collectionId: string } & ShopDiscountListOptions) → `Promise<ListResult<ShopDiscountCode>>`
 Discount codes, a page at a time, with how many orders used each (`uses`) and how many checkouts are paying with it now (`paying`). Filter with `active`, search the code with `q`.
 
 **getDiscount**(discountId: string, params: { collectionId: string }) → `Promise<ShopDiscountCode>`
@@ -17373,7 +17226,7 @@ Change a code; `{ active: false }` switches it off at once. @throws `INVALID_INP
 **removeDiscount**(discountId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a code no order has used. @throws `DISCOUNT_IN_USE` (switch it off instead)
 
-**exportOrders**(params: { collectionId: string } & ShopOrderExportParams) → `Promise<ShopOrderExport>`
+**exportOrders**(params: { collectionId: string } & ShopOrderExportOptions) → `Promise<ShopOrderExport>`
 Orders as a spreadsheet: one row per order (reference, date paid, customer, items, totals in pounds and pence, discount, VAT, refunds, delivery address). Save `csv` as `filename`. ```typescript const file = await shop.admin.exportOrders({ collectionId, from: '2026-10-01', to: '2026-12-31' }) const url = URL.createObjectURL(new Blob([file.csv], { type: file.contentType })) ```
 
 **summary**(params: { collectionId: string; from?: string; to?: string }) → `Promise<ShopSummary>`
@@ -17382,7 +17235,7 @@ Sales at a glance: orders, sales, refunds, average order, items sold, every day'
 **listStockLevels**(named: { collectionId: string } & ListOptions) → `Promise<ListResult<ShopStockLevel>>`
 How many are left to sell of every product that tracks stock, with its low-stock level and how many buyers are `waiting` for it to come back. A page at a time (`limit`, `cursor`).
 
-**listOrders**(named: { collectionId: string } & ShopOrderListParams) → `Promise<ListResult<ShopAdminOrder>>`
+**listOrders**(named: { collectionId: string } & ShopOrderListOptions) → `Promise<ListResult<ShopAdminOrder>>`
 Shop orders, newest first, a page at a time. Unpaid and expired checkouts are left out unless asked for. `count` is how many match in all. ```typescript let page = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50 }) page.items // ShopAdminOrder[] while (page.nextCursor) page = await shop.admin.listOrders({ collectionId, status: 'paid', limit: 50, cursor: page.nextCursor }) ```
 
 **getOrder**(orderId: string, params: { collectionId: string }) → `Promise<ShopAdminOrder>`
@@ -17417,7 +17270,7 @@ The business's links, newest first (or most opened, `sort: 'opens'`), a page at 
 **get**(linkId: string, params: { collectionId: string }) → `Promise<ShortLink>`
 One link.
 
-**create**(params: { collectionId: string } & ShortLinkCreateInput) → `Promise<ShortLink>`
+**create**(params: { collectionId: string } & ShortLinkInput) → `Promise<ShortLink>`
 Make a link. A web address is checked with Google Web Risk first. `shortLinks.daily_cap` (429: 500 new links a business a day), `shortLinks.target_invalid` (400)
 
 **update**(linkId: string, params: { collectionId: string } & ShortLinkUpdateInput) → `Promise<ShortLink>`
@@ -17440,18 +17293,18 @@ The short domains the business can make links on. A small fixed set: it always c
 
 ### signInHistory
 
-**mine**(named: { clientId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+**mine**(named: { clientId: string } & SignInHistoryOptions) → `Promise<ListResult<SignInEntry>>`
 Your own recent sign-ins, newest first, a page at a time: on every site that uses your login (the shared SmartLinks login), or on this site when it has its own logins. Needs you signed in. ```typescript const { items, nextCursor } = await signInHistory.mine({ clientId, limit: 20 }) items.map((s) => `${s.at} ${s.methodLabel} ${s.outcome}${s.newDevice ? ' (new device)' : ''}`) ```
 
 ### signInHistory.admin
 
-**listForContact**(named: { collectionId: string; contactId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+**listForContact**(named: { collectionId: string; contactId: string } & SignInHistoryOptions) → `Promise<ListResult<SignInEntry>>`
 A contact's sign-ins on this business's own sign-ins (by their login, and failed attempts typed with their email or phone), newest first, a page at a time. Admin.
 
-**listStaff**(named: { collectionId: string } & StaffSignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+**listStaff**(named: { collectionId: string } & StaffSignInHistoryOptions) → `Promise<ListResult<SignInEntry>>`
 The business's staff sign-ins (on its own sign-ins and on SmartLinks Studio), each with `person`, newest first, a page at a time. An audit view: owners and admins only, people only (not agents or service accounts).
 
-**listForUser**(named: { userId: string } & SignInHistoryParams) → `Promise<ListResult<SignInEntry>>`
+**listForUser**(named: { userId: string } & SignInHistoryOptions) → `Promise<ListResult<SignInEntry>>`
 Platform admins: any person's sign-ins on the shared SmartLinks login, newest first, a page at a time.
 
 ### skills
@@ -17467,7 +17320,7 @@ Invoke a skill by name with structured input — the app-facing verb; no prompt-
 **resolve**(params: { collectionId: string } & TagCodeRef) → `Promise<TagCodeState>`
 What a tag is, as far as this collection may know: free, attached here (to what), or elsewhere.
 
-**attach**(named: { collectionId: string } & TagCodeAttachRequest) → `Promise<TagCodeState>`
+**attach**(named: { collectionId: string } & TagCodeAttachInput) → `Promise<TagCodeState>`
 Put a tag on an asset: its asset type (productId) and the asset itself (proofId). Refused when the tag belongs to another organisation, or is already on another asset (detach it first).
 
 **detach**(params: { collectionId: string } & TagCodeRef) → `Promise<TagCodeState>`
@@ -17478,16 +17331,16 @@ Take a tag off its asset. It stays this collection's, free to go on another.
 **resolveTag**(params: { tagId: string }) → `Promise<TagIndexEntry>`
 Global tag resolve — returns `{ tagId, collectionId }` only. Use this **only** when you have a raw `tagId` and do not yet know which collection it belongs to.  Queries the shared `tag_index` shard. Once `collectionId` is resolved, call `publicGetByCollection` for full data. > The global `/public/tags/by-ref` endpoint has been removed. > Use the collection-scoped `publicByRef` instead. ```typescript // Step 1: resolve collection const { collectionId } = await tags.resolveTag({ tagId: 'NFC-001' }) // Step 2: full lookup with embedded data const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId, embed: 'product,proof' } ) ```
 
-**getByCollection**(tagId: string, params: { collectionId: string; embed?: string }) → `Promise<PublicGetTagResponse>`
+**getByCollection**(tagId: string, params: { collectionId: string; embed?: string }) → `Promise<PublicGetTagResult>`
 Single tag lookup with optional embedded data (public). `GET /public/collection/:collectionId/tags/:tagId?embed=product,proof,container,ref` Supported `embed` values: `'product'`, `'proof'`, `'container'`, `'ref'` (`'collection'` is not supported — the collection is already known from the URL). ```typescript const { tag, embedded } = await tags.getByCollection( 'NFC-001', { collectionId: 'coll_123', embed: 'product,proof' } ) const product = embedded.products?.[tag.productId!] const proof   = embedded.proofs?.[tag.proofId!] ```
 
-**resolve**(params: { collectionId: string } & LookupTagsRequest) → `Promise<TagLookupResponse>`
+**resolve**(params: { collectionId: string } & LookupTagsInput) → `Promise<TagLookupResult>`
 Batch tag lookup via POST (public). `POST /public/collection/:collectionId/tags/lookup` Tags not belonging to this collection are filtered out silently. Returns deduplicated embedded objects alongside the tag array. the tags found, a page at a time ```typescript const tagIds = ['NFC-001', 'NFC-002', 'NFC-003'] // Every tag found comes back in the one answer: a look-up is never paged. const { items, embedded } = await tags.resolve({ collectionId: 'coll_123', tagIds, embed: 'product,proof' }) ```
 
-**byRef**(named: { collectionId: string } & ReverseTagLookupParams) → `Promise<ByRefResponse>`
+**byRef**(named: { collectionId: string } & ByRefOptions) → `Promise<ByRefResult>`
 Reverse lookup by ref via GET (public). `GET /public/collection/:collectionId/tags/by-ref?refType=container&refId=<uuid>&embed=ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRef({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) const container = embedded.containers?.[containerId] ```
 
-**byRefPost**(params: { collectionId: string } & ByRefRequest) → `Promise<ByRefResponse>`
+**byRefPost**(params: { collectionId: string } & ByRefOptions) → `Promise<ByRefResult>`
 Reverse lookup by ref via POST (public). `POST /public/collection/:collectionId/tags/by-ref` ```typescript const { items: linked, embedded, nextCursor } = await tags.byRefPost({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', embed:   'container', limit:   50, }) ```
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -17498,40 +17351,40 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `ta
 
 ### tags.admin
 
-**create**(params: { collectionId: string } & CreateTagRequest) → `Promise<CreateTagResponse>`
+**create**(params: { collectionId: string } & TagInput) → `Promise<TagCreateResult>`
 Create a single tag mapping (admin). If `productId` is set without `proofId`, a serial number is auto-generated unless `useSerialNumber: true` is explicitly passed. `refType` and `refId` can be set independently of or alongside product/proof. ```typescript // Auto-generate serial number const tag = await tags.admin.create({ collectionId: 'coll_123', tagId:     'NFC-001', productId: 'prod_456', batchId:   'batch_2026_01', }) // Explicit proof + polymorphic ref const tag2 = await tags.admin.create({ collectionId: 'coll_123', tagId:   'NFC-002', refType: 'container', refId:   'container-uuid', }) ```
 
-**createBatch**(params: { collectionId: string } & BatchCreateTagRequest) → `Promise<BatchCreateResult>`
+**createBatch**(params: { collectionId: string } & BatchCreateTagInput) → `Promise<BatchCreateResult>`
 Batch-create tags (admin). Tags with `productId` but no `proofId` automatically get serial numbers. Serial number generation is grouped by `(productId, variantId, batchId)` for efficiency.  Partial success is possible — check `results` for individual outcomes. ```typescript const result = await tags.admin.createBatch({ collectionId: 'coll_123', tags: [ { tagId: 'NFC-001', productId: 'prod_456', batchId: 'batch_2026_01' }, { tagId: 'NFC-002', productId: 'prod_456', batchId: 'batch_2026_01' }, ], }) console.log(`Created: ${result.summary.created}, Conflicts: ${result.summary.conflicts}`) ```
 
-**get**(tagId: string, params: { collectionId: string }) → `Promise<GetTagResponse>`
+**get**(tagId: string, params: { collectionId: string }) → `Promise<Tag>`
 Get a single tag by `tagId` (admin).
 
-**update**(tagId: string, params: { collectionId: string } & UpdateTagRequest) → `Promise<UpdateTagResponse>`
+**update**(tagId: string, params: { collectionId: string } & TagUpdateInput) → `Promise<Tag>`
 Update a tag (admin). Partial update — only provided fields are changed.  `metadata` is deep-merged with the existing value.  Pass `refType: null, refId: null` to clear the polymorphic ref. ```typescript const updated = await tags.admin.update('NFC-001', { collectionId: 'coll_123', variantId: 'var_premium', metadata:  { notes: 'Updated to premium variant' }, }) // Clear polymorphic ref await tags.admin.update('NFC-001', { collectionId: 'coll_123', refType: null, refId: null }) ```
 
 **remove**(tagId: string, params: { collectionId: string }) → `Promise<Deleted>`
 Delete a tag (admin). Permanently removes the tag from the per-org shard and the shared index.
 
-**list**(named: { collectionId: string } & ListTagsRequest) → `Promise<ListResult<Tag>>`
+**list**(named: { collectionId: string } & TagListOptions) → `Promise<ListResult<Tag>>`
 List tags with optional filters, a page at a time (admin). ```typescript // Tags for a product, page by page let page = await tags.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 }) while (page.nextCursor) { page = await tags.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor }) } // Tags linked to a container const { items: linked } = await tags.admin.list({ collectionId: 'coll_123', refType: 'container', refId:   'container-uuid', }) ```
 
-**byRef**(named: { collectionId: string } & ReverseTagLookupParams) → `Promise<ListResult<Tag>>`
+**byRef**(named: { collectionId: string } & ByRefOptions) → `Promise<ListResult<Tag>>`
 Reverse lookup — find all tags linked to a given object (admin). Uses a compound index on `(orgId, refType, refId)` on the per-org shard. No embed support on the admin side. ```typescript let page = await tags.admin.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50 }) while (page.nextCursor) { page = await tags.admin.byRef({ collectionId: 'coll_123', refType: 'container', refId: 'container-uuid', limit: 50, cursor: page.nextCursor }) } ```
 
 ### templates
 
-**listAllowed**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<TemplatePublic>>`
-The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowed({ collectionId: 'coll_123', limit: 100 }) items // TemplatePublic[] ```
+**listAllowed**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<TemplateBase>>`
+The collection's templates that may be used publicly, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowed({ collectionId: 'coll_123', limit: 100 }) items // TemplateBase[] ```
 
-**get**(templateId: string, params: { collectionId: string }) → `Promise<TemplatePublic>`
+**get**(templateId: string, params: { collectionId: string }) → `Promise<TemplateBase>`
 One of a collection's templates, as a visitor sees it (public).
 
-**getGlobal**(templateId: string) → `Promise<TemplatePublic>`
+**getGlobal**(templateId: string) → `Promise<TemplateBase>`
 One of the platform's own templates, shared by every collection (public).
 
-**listAllowedGlobal**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<TemplatePublic>>`
-The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowedGlobal({ collectionId: 'coll_123', limit: 100 }) items // TemplatePublic[] ```
+**listAllowedGlobal**(params: { collectionId: string } & ListOptions) → `Promise<ListResult<TemplateBase>>`
+The global templates this collection may use, 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript const { items, nextCursor } = await templates.listAllowedGlobal({ collectionId: 'coll_123', limit: 100 }) items // TemplateBase[] ```
 
 **adminIf**(isAdmin: true) → `typeof admin
   export function adminIf(isAdmin: false): typeof templates
@@ -17559,10 +17412,10 @@ Delete a template (admin only).
 **uploadAsset**(templateId: string, params: { collectionId: string; file: File | Blob }) → `Promise<`
 Upload a file for a template to use, and get its URL (admin only).
 
-**render**(templateId: string, params: { collectionId: string } & TemplateRenderRequest) → `Promise<TemplateRenderResponse>`
+**render**(templateId: string, params: { collectionId: string } & TemplateRenderInput) → `Promise<TemplateRenderResult>`
 Render a saved template with the data given (admin only).
 
-**renderSource**(params: { collectionId: string } & TemplateRenderSourceRequest) → `Promise<TemplateRenderSourceResponse>`
+**renderSource**(params: { collectionId: string } & TemplateRenderSourceInput) → `Promise<TemplateRenderResult>`
 Render template source that hasn't been saved, with the data given (admin only).
 
 ### tools
@@ -17586,7 +17439,7 @@ The key a text is stored under: a hash of the text after `normalizeText`. Used b
 **normalizeText**(text: string, options?: TranslationHashOptions) → `string`
 A text as it is compared for translation, so copies that differ only in ways that don't matter (see `TranslationHashOptions`) share one translation.
 
-**lookup**(params: { collectionId: string } & TranslationLookupRequest) → `Promise<TranslationLookupResponse>`
+**lookup**(params: { collectionId: string } & TranslationLookupInput) → `Promise<TranslationLookupResult>`
 Ask the server for the translations of these texts into `targetLanguage`: one item per text sent, in the order sent (public). From a page prefer `translations.resolve`, which asks only for what it hasn't already got.
 
 **onActivity**(cb: (activity: TranslationActivity) → `void`
@@ -17598,7 +17451,7 @@ The "translating this page" line, in the language being translated into (for a h
 **activity**() → `TranslationActivity`
 Whether a first-time translation is under way right now (see onActivity).
 
-**resolve**(params: { collectionId: string } & TranslationLookupRequest & TranslationResolveOptions) → `Promise<ResolvedTranslationResponse>`
+**resolve**(params: { collectionId: string } & TranslationLookupInput & TranslationResolveOptions) → `Promise<ResolvedTranslationResult>`
 Translate these texts into `targetLanguage`, using the business's saved translations: answers come from this browser's saved copies first, and only the rest are asked of the server (public). One item per text, in the order given; each carries its `index` in `texts`. `useLocalCache: false` always asks the server.
 
 **clearLocalCache**(collectionId?: string) → `Promise<void>`
@@ -17606,13 +17459,13 @@ Forget this browser's saved translations, for one collection or for all.
 
 ### translations.admin
 
-**list**(named: { collectionId: string } & TranslationListParams) → `Promise<ListResult<TranslationRecord>>`
+**list**(named: { collectionId: string } & TranslationListOptions) → `Promise<ListResult<TranslationRecord>>`
 Admin: the collection's stored translations, a page at a time. Filter by language, content type, where the text appears (`contextKey`), a search (`q`), whether a person edited it (`isOverride`), or whether it misses the site's required wording (`termIssues`). `count` is how many match in all. ```typescript let page = await translations.admin.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50 }) page.items // TranslationRecord[] while (page.nextCursor) { page = await translations.admin.list({ collectionId: 'coll_123', targetLanguage: 'de', limit: 50, cursor: page.nextCursor }) } ```
 
 **get**(translationId: string, params: { collectionId: string }) → `Promise<TranslationRecord>`
 One saved translation by id (admin only).
 
-**update**(translationId: string, params: { collectionId: string } & TranslationUpdateRequest) → `Promise<TranslationRecord>`
+**update**(translationId: string, params: { collectionId: string } & TranslationUpdateInput) → `Promise<TranslationRecord>`
 Change a saved translation, for example to correct its wording (admin only).
 
 **summary**(params: { collectionId: string }) → `Promise<`
@@ -17632,7 +17485,7 @@ Admin: replace the site's translation rules. They apply to new translations from
 
 ### tts
 
-**generate**(params: { collectionId: string } & TTSRequest) → `Promise<Blob>`
+**generate**(params: { collectionId: string } & TtsInput) → `Promise<Blob>`
 Generate text-to-speech audio
 
 ### userAppData
@@ -17673,10 +17526,10 @@ The collection's user groups (admin), a page at a time. Page with `limit` (50 un
 **get**(userGroupId: string, params: { collectionId: string }) → `Promise<UserGroup>`
 One user group (admin).
 
-**create**(params: { collectionId: string } & CreateUserGroupRequest) → `Promise<UserGroup>`
+**create**(params: { collectionId: string } & UserGroupInput) → `Promise<UserGroup>`
 Create a user group (admin). Its key is made from the name unless you give one. ```typescript const qc = await userGroups.admin.create({ collectionId: 'coll_123', name: 'QC Controllers' }) qc.key // 'qc-controllers' ```
 
-**update**(userGroupId: string, params: { collectionId: string } & UpdateUserGroupRequest) → `Promise<UserGroup>`
+**update**(userGroupId: string, params: { collectionId: string } & UserGroupUpdateInput) → `Promise<UserGroup>`
 Change a user group (admin): its name, description, or anything else you keep on it. The key stays. To change who is in it, prefer `addMember` / `removeMember`: saving a whole `members` list here can overwrite a change someone else made at the same moment.
 
 **remove**(userGroupId: string, params: { collectionId: string }) → `Promise<Deleted>`
@@ -17685,13 +17538,13 @@ Delete a user group (admin). Its members lose whatever it allowed.
 **members**(params: { collectionId: string; userGroupId: string } & ListOptions) → `Promise<ListResult<UserGroupMember>>`
 The people in a user group, with name and email (admin), a page at a time. Page with `limit` (50 unless you say) and `cursor`. ```typescript let page = await userGroups.admin.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50 }) page.items // [{ uid, name, email }] while (page.nextCursor) page = await userGroups.admin.members({ collectionId: 'coll_123', userGroupId: qc.id, limit: 50, cursor: page.nextCursor }) ```
 
-**addMember**(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberRequest) → `Promise<UserGroup>`
+**addMember**(userGroupId: string, params: { collectionId: string } & AddUserGroupMemberInput) → `Promise<UserGroup>`
 Add one person (admin), by user id or by email. By email, the person is found in the collection's logins or added to them (no welcome email is sent). Adding someone who is already in changes nothing. ```typescript await userGroups.admin.addMember(qc.id, { collectionId: 'coll_123', email: 'sam@example.com', name: 'Sam' }) ```
 
 **removeMember**(userGroupId: string, params: { collectionId: string; userId: string }) → `Promise<UserGroup>`
 Remove one person (admin).
 
-**history**(named: { collectionId: string } & UserGroupHistoryParams) → `Promise<ListResult<UserGroupChange>>`
+**history**(named: { collectionId: string } & UserGroupHistoryOptions) → `Promise<ListResult<UserGroupChange>>`
 What changed, newest first (admin): user groups created, renamed and deleted, and every person added or removed, each with the admin who did it (`actorId`) and when (`at`). Give `userGroupId` for one user group, `userId` for everything about one person, or neither for the whole collection. Covers the last 30 days unless you give `from` / `to` (at most 400 days). Takes about a second. A page at a time: `limit` says how many (default 100, at most 1000); pass `nextCursor` back as `cursor` for the next page. ```typescript let page = await userGroups.admin.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z' }) // page.items: [{ at, type: 'usergroup.member-added', actorId: 'uid_admin', data: { key: 'qc-controllers', userId: 'uid_1', … } }] while (page.nextCursor) { page = await userGroups.admin.history({ collectionId: 'coll_123', userId: 'uid_1', from: '2026-11-01T00:00:00Z', cursor: page.nextCursor }) } ```
 
 **ofUser**(params: { collectionId: string; userId: string } & ListOptions) → `Promise<ListResult<UserGroupRef>>`
@@ -17699,7 +17552,7 @@ The user groups one person is in (admin), a page at a time. Page with `limit` (5
 
 ### variants
 
-**get**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<VariantResponse>`
+**get**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<Variant>`
 Get a single variant by ID for a collection and product (public endpoint).
 
 **adminIf**(isAdmin: true) → `typeof admin
@@ -17710,16 +17563,16 @@ The admin functions or the public ones, by the `isAdmin` the host passed in: `va
 
 ### variants.admin
 
-**get**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<VariantResponse>`
+**get**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<AdminVariant>`
 Get a single variant by ID for a collection and product (admin only).
 
-**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<VariantResponse>>`
+**list**(params: { collectionId: string; productId: string } & ListOptions) → `Promise<ListResult<AdminVariant>>`
 List the variants for a collection and product (admin only), 50 at a time unless you give a `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that was the last one. ```typescript let page = await variants.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100 }) page.items.map((v) => v.name) while (page.nextCursor) page = await variants.admin.list({ collectionId: 'coll_123', productId: 'prod_456', limit: 100, cursor: page.nextCursor }) ```
 
-**create**(params: { collectionId: string; productId: string } & VariantCreateRequest) → `Promise<VariantResponse>`
+**create**(params: { collectionId: string; productId: string } & VariantInput) → `Promise<AdminVariant>`
 Create a new variant for a collection and product (admin only).
 
-**update**(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateRequest) → `Promise<VariantResponse>`
+**update**(variantId: string, params: { collectionId: string; productId: string } & VariantUpdateInput) → `Promise<AdminVariant>`
 Update a variant for a collection and product (admin only).
 
 **remove**(variantId: string, params: { collectionId: string; productId: string }) → `Promise<Deleted>`
@@ -17764,7 +17617,7 @@ One pass, with its links (admin).
 **byCode**(code: string, params: { collectionId: string }) → `Promise<`
 The pass whose QR this is, for checking a ticket at the door (admin). `valid` is false for a voided pass. ```typescript const { pass, valid } = await walletPasses.admin.byCode(scannedValue, { collectionId: 'coll_123' }) ```
 
-**issue**(params: { collectionId: string } & IssueWalletPassRequest) → `Promise<`
+**issue**(params: { collectionId: string } & IssueWalletPassInput) → `Promise<`
 Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass.
 
 **update**(passId: string, params: { collectionId: string } & Partial<Omit<WalletPassContent, "kind">>) → `Promise<`

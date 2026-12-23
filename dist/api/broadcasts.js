@@ -9,7 +9,6 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-// src/api/broadcasts.ts
 import { checkArgs } from "../args.js";
 import { request, post, patch, del } from "../http.js";
 import { listQuery } from "../list.js";
@@ -82,7 +81,7 @@ export var broadcasts;
          * @example
          * ```typescript
          * const page = await broadcasts.admin.recipients({ collectionId: 'coll_123', id: 'broadcast_1', limit: 50 })
-         * page.items      // Recipient[]
+         * page.items      // Contact[]
          * page.count      // how many in all
          * page.nextCursor // pass back as `cursor` for the next page; null on the last
          * ```

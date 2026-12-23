@@ -91,7 +91,7 @@ export var segments;
          * @example
          * ```typescript
          * const page = await segments.admin.recipients({ collectionId: 'coll_123', id: 'seg_1', limit: 100 })
-         * page.items      // Recipient[]
+         * page.items      // Contact[]
          * page.count      // total in the segment
          * page.nextCursor // pass back as `cursor` for the next page; null on the last
          * ```

@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CreateCaseInput, UpdateCaseInput, AppendHistoryInput, CaseSummaryRequest, CaseSummaryResponse, CaseListQueryParams, AppThread, CreateThreadInput, UpdateThreadInput, ReplyInput, ThreadListQueryParams, AppRecord, CreateRecordInput, CreateRecordResponse, UpdateRecordInput, UpsertRecordInput, UpsertRecordResponse, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListQueryParams, ResolveAllParams, ResolveAllResult, PreviewRuleParams, PreviewRuleResult, AggregateRequest, AggregateResponse, RelatedResponse, BotCheckOptions } from '../types/appObjects.js';
+import type { AppCase, AdminAppCase, AdminAppThread, AdminAppRecord, AdminMatchResult, AdminResolveAllResult, CaseInput, CaseUpdateInput, AppendHistoryInput, CaseSummaryInput, CaseSummaryResult, CaseListOptions, AppThread, ThreadInput, ThreadUpdateInput, ReplyInput, ThreadListOptions, AppRecord, RecordInput, RecordCreateResult, RecordUpdateInput, RecordUpsertInput, RecordUpsertResult, MatchRecordsInput, MatchResult, BulkUpsertItem, BulkUpsertResult, BulkDeleteResult, BulkDeleteInput, RecordListOptions, ResolveAllOptions, ResolveAllResult, PreviewRuleOptions, PreviewRuleResult, AggregateInput, AggregateResult, RelatedResult, BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
 /** An app's own data in a collection: records, cases, threads and option lists. */
 export declare namespace app {
@@ -54,7 +54,7 @@ export declare namespace app {
                 collectionId: string;
                 appId: string;
                 values: import('../types/appOptions.js').AppOptionValueInput[];
-            }): Promise<import('../types/appOptions.js').AppOptionsResponse>;
+            }): Promise<import('../types/appOptions.js').AppOptionsResult>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -74,7 +74,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateCaseInput & BotCheckOptions): Promise<AppCase>;
+        } & CaseInput & BotCheckOptions): Promise<AppCase>;
         /**
          * List cases with optional query parameters
          * GET /cases
@@ -105,7 +105,7 @@ export declare namespace app {
         function list(named: {
             collectionId: string;
             appId: string;
-        } & CaseListQueryParams): Promise<ListResult<AppCase>>;
+        } & CaseListOptions): Promise<ListResult<AppCase>>;
         /**
          * Get a single case by ID
          * GET /cases/:caseId
@@ -122,7 +122,7 @@ export declare namespace app {
         function update(caseId: string, params: {
             collectionId: string;
             appId: string;
-        } & UpdateCaseInput): Promise<AppCase>;
+        } & CaseUpdateInput): Promise<AppCase>;
         /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -132,12 +132,12 @@ export declare namespace app {
             function create(params: {
                 collectionId: string;
                 appId: string;
-            } & CreateCaseInput): Promise<AdminAppCase>;
+            } & CaseInput): Promise<AdminAppCase>;
             /** {@link cases.list} through the admin route. */
             function list(named: {
                 collectionId: string;
                 appId: string;
-            } & CaseListQueryParams): Promise<ListResult<AdminAppCase>>;
+            } & CaseListOptions): Promise<ListResult<AdminAppCase>>;
             /** {@link cases.get} through the admin route. */
             function get(caseId: string, params: {
                 collectionId: string;
@@ -147,7 +147,7 @@ export declare namespace app {
             function update(caseId: string, params: {
                 collectionId: string;
                 appId: string;
-            } & UpdateCaseInput): Promise<AdminAppCase>;
+            } & CaseUpdateInput): Promise<AdminAppCase>;
             /**
              * The standard query on an app's cases (admin only): filter, sort, page, count and total in one
              * call, reaching into a case's own fields by path (docs/standard-query.md).
@@ -201,7 +201,7 @@ export declare namespace app {
             function aggregate(params: {
                 collectionId: string;
                 appId: string;
-            } & AggregateRequest): Promise<AggregateResponse>;
+            } & AggregateInput): Promise<AggregateResult>;
             /**
              * Get case summary (admin only)
              * POST /cases/summary
@@ -209,7 +209,7 @@ export declare namespace app {
             function summary(params: {
                 collectionId: string;
                 appId: string;
-            } & CaseSummaryRequest): Promise<CaseSummaryResponse>;
+            } & CaseSummaryInput): Promise<CaseSummaryResult>;
             /**
              * Append an entry to case history (admin only)
              * POST /cases/:caseId/history
@@ -226,7 +226,7 @@ export declare namespace app {
             function related(caseId: string, params: {
                 collectionId: string;
                 appId: string;
-            }): Promise<RelatedResponse>;
+            }): Promise<RelatedResult>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -246,7 +246,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateThreadInput & BotCheckOptions): Promise<AppThread>;
+        } & ThreadInput & BotCheckOptions): Promise<AppThread>;
         /**
          * List threads with optional query parameters
          * GET /threads
@@ -277,7 +277,7 @@ export declare namespace app {
         function list(named: {
             collectionId: string;
             appId: string;
-        } & ThreadListQueryParams): Promise<ListResult<AppThread>>;
+        } & ThreadListOptions): Promise<ListResult<AppThread>>;
         /**
          * Get a single thread by ID
          * GET /threads/:threadId
@@ -294,7 +294,7 @@ export declare namespace app {
         function update(threadId: string, params: {
             collectionId: string;
             appId: string;
-        } & UpdateThreadInput): Promise<AppThread>;
+        } & ThreadUpdateInput): Promise<AppThread>;
         /**
          * Add a reply to a thread
          * POST /threads/:threadId/reply
@@ -323,12 +323,12 @@ export declare namespace app {
             function create(params: {
                 collectionId: string;
                 appId: string;
-            } & CreateThreadInput): Promise<AdminAppThread>;
+            } & ThreadInput): Promise<AdminAppThread>;
             /** {@link threads.list} through the admin route. */
             function list(named: {
                 collectionId: string;
                 appId: string;
-            } & ThreadListQueryParams): Promise<ListResult<AdminAppThread>>;
+            } & ThreadListOptions): Promise<ListResult<AdminAppThread>>;
             /** {@link threads.get} through the admin route. */
             function get(threadId: string, params: {
                 collectionId: string;
@@ -338,7 +338,7 @@ export declare namespace app {
             function update(threadId: string, params: {
                 collectionId: string;
                 appId: string;
-            } & UpdateThreadInput): Promise<AdminAppThread>;
+            } & ThreadUpdateInput): Promise<AdminAppThread>;
             /** {@link threads.reply} through the admin route. */
             function reply(threadId: string, params: {
                 collectionId: string;
@@ -397,7 +397,7 @@ export declare namespace app {
             function aggregate(params: {
                 collectionId: string;
                 appId: string;
-            } & AggregateRequest): Promise<AggregateResponse>;
+            } & AggregateInput): Promise<AggregateResult>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:
@@ -424,7 +424,7 @@ export declare namespace app {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateRecordInput & BotCheckOptions): Promise<CreateRecordResponse>;
+        } & RecordInput & BotCheckOptions): Promise<RecordCreateResult>;
         /**
          * List records with optional query parameters
          * GET /records
@@ -461,7 +461,7 @@ export declare namespace app {
         function list(named: {
             collectionId: string;
             appId: string;
-        } & RecordListQueryParams): Promise<ListResult<AppRecord>>;
+        } & RecordListOptions): Promise<ListResult<AppRecord>>;
         /**
          * Get a single record by ID
          * GET /records/:recordId
@@ -479,7 +479,7 @@ export declare namespace app {
         function update(recordId: string, params: {
             collectionId: string;
             appId: string;
-        } & UpdateRecordInput): Promise<AppRecord>;
+        } & RecordUpdateInput): Promise<AppRecord>;
         /**
          * Amend the `data` zone of a record using an anonymous edit token.
          * PATCH /records/:recordId  (public endpoint, no auth)
@@ -600,7 +600,7 @@ export declare namespace app {
         function resolveAll(params: {
             collectionId: string;
             appId: string;
-        } & ResolveAllParams): Promise<ResolveAllResult>;
+        } & ResolveAllOptions): Promise<ResolveAllResult>;
         /**
          * The same calls through the admin route: the business's own view and actions (Studio, an app's
          * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -610,12 +610,12 @@ export declare namespace app {
             function create(params: {
                 collectionId: string;
                 appId: string;
-            } & CreateRecordInput): Promise<AdminAppRecord>;
+            } & RecordInput): Promise<AdminAppRecord>;
             /** {@link records.list} through the admin route. */
             function list(named: {
                 collectionId: string;
                 appId: string;
-            } & RecordListQueryParams): Promise<ListResult<AdminAppRecord>>;
+            } & RecordListOptions): Promise<ListResult<AdminAppRecord>>;
             /** {@link records.get} through the admin route. */
             function get(recordId: string, params: {
                 collectionId: string;
@@ -625,7 +625,7 @@ export declare namespace app {
             function update(recordId: string, params: {
                 collectionId: string;
                 appId: string;
-            } & UpdateRecordInput): Promise<AdminAppRecord>;
+            } & RecordUpdateInput): Promise<AdminAppRecord>;
             /** {@link records.match} through the admin route. */
             function match(params: {
                 collectionId: string;
@@ -635,7 +635,7 @@ export declare namespace app {
             function resolveAll(params: {
                 collectionId: string;
                 appId: string;
-            } & ResolveAllParams): Promise<AdminResolveAllResult>;
+            } & ResolveAllOptions): Promise<AdminResolveAllResult>;
             /**
              * The standard query on an app's records (admin only): filter, sort, page, count and total in one
              * call, reaching into a record's own fields by path, and following a record to its `product` and
@@ -686,7 +686,7 @@ export declare namespace app {
             function aggregate(params: {
                 collectionId: string;
                 appId: string;
-            } & AggregateRequest): Promise<AggregateResponse>;
+            } & AggregateInput): Promise<AggregateResult>;
             /**
              * Restore a soft-deleted record.
              * POST /records/:recordId/restore (admin only)
@@ -713,7 +713,7 @@ export declare namespace app {
             function upsert(params: {
                 collectionId: string;
                 appId: string;
-            } & UpsertRecordInput): Promise<UpsertRecordResponse>;
+            } & RecordUpsertInput): Promise<RecordUpsertResult>;
             /**
              * Upsert up to 500 records in a single transaction.
              * Each row is individually error-isolated — a failure on one row does not
@@ -763,7 +763,7 @@ export declare namespace app {
             function previewRule(params: {
                 collectionId: string;
                 appId: string;
-            } & PreviewRuleParams): Promise<PreviewRuleResult>;
+            } & PreviewRuleOptions): Promise<PreviewRuleResult>;
         }
         /**
          * The admin functions or the public ones, by the `isAdmin` the host passed in:

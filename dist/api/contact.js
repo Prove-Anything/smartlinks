@@ -50,7 +50,7 @@ export var contacts;
      * Public: Get the contact schema for a collection.
      * GET /public/collection/:collectionId/contact/schema
      *
-     * Returns a ContactSchemaResponse describing all publicly visible contact fields.
+     * Returns a ContactSchemaResult describing all publicly visible contact fields.
      * Core fields and collection-defined custom fields are merged into a single flat schema.
      *
      * Fields not in `publicVisibleFields` are stripped entirely from the response.

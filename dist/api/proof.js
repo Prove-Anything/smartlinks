@@ -65,7 +65,7 @@ export var proofs;
      *
      * The public counterpart to admin `update` — the current OWNER (or a collection
      * admin) editing their own proof, no admin credentials required. Only owner-writable
-     * zones are honoured (see {@link ProofValuesUpdateRequest}):
+     * zones are honoured (see {@link ProofValuesUpdateInput}):
      * ```ts
      * proofs.updateValues(proofId, {
      *   collectionId,

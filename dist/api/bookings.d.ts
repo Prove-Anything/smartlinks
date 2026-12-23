@@ -1,5 +1,5 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
-import type { Booking, AdminBooking, BookingSlot, BookingAllocation, CreateBookingInput, UpdateBookingInput, MoveBookingInput, BookingListOptions, CreateSlotInput, UpdateSlotInput, SlotListOptions, CreateBlockInput, BlockListOptions, FreeBusyQuery, FreeBusyResponse, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
+import type { Booking, AdminBooking, BookingSlot, BookingAllocation, BookingInput, BookingUpdateInput, MoveBookingInput, BookingListOptions, SlotInput, SlotUpdateInput, SlotListOptions, BlockInput, BlockListOptions, FreeBusyOptions, FreeBusyResult, BookingAccessOptions, MessageBookersInput, CancelSlotInput, CancelSlotResult, MessageBookersResult, BookingCheckoutInput, BookingCheckoutResult, BookingPayLinkResult, BookingRefundResult } from '../types/bookings.js';
 import type { ListResult } from '../types/list.js';
 import type { BotCheckOptions } from '../types/appObjects.js';
 import type { Deleted } from "../types/common.js";
@@ -18,7 +18,7 @@ export declare namespace bookings {
     function create(params: {
         collectionId: string;
         appId: string;
-    } & CreateBookingInput & BotCheckOptions): Promise<Booking>;
+    } & BookingInput & BotCheckOptions): Promise<Booking>;
     /**
      * The signed-in caller's own bookings (public), a page at a time. Takes the same options as
      * {@link list}, except `contactId` and `companyId`. GET /bookings/mine
@@ -125,7 +125,7 @@ export declare namespace bookings {
     function freebusy(params: {
         collectionId: string;
         appId: string;
-    } & FreeBusyQuery): Promise<FreeBusyResponse>;
+    } & FreeBusyOptions): Promise<FreeBusyResult>;
     /** The times that can be booked: create them (admin), list the open ones, and book or cancel a place. */
     namespace slots {
         /**
@@ -170,12 +170,12 @@ export declare namespace bookings {
             function create(params: {
                 collectionId: string;
                 appId: string;
-            } & CreateSlotInput): Promise<BookingSlot>;
+            } & SlotInput): Promise<BookingSlot>;
             /** Create many slots at once — a series — all-or-nothing (admin, max 500). POST /bookings/slots/batch */
             function createMany(params: {
                 collectionId: string;
                 appId: string;
-                slots: CreateSlotInput[];
+                slots: SlotInput[];
             } & {
                 seriesId?: string;
             }): Promise<{
@@ -188,7 +188,7 @@ export declare namespace bookings {
             function update(slotId: string, params: {
                 collectionId: string;
                 appId: string;
-            } & UpdateSlotInput): Promise<BookingSlot>;
+            } & SlotUpdateInput): Promise<BookingSlot>;
             /**
              * Call a slot off (admin): it stops taking bookings, every booking on it is cancelled (cancelReason
              * 'slot_cancelled') and refunded per `refund` ('full' by default), and `slot.cancelled` is said once.
@@ -224,7 +224,7 @@ export declare namespace bookings {
             function create(params: {
                 collectionId: string;
                 appId: string;
-            } & CreateBlockInput): Promise<BookingAllocation>;
+            } & BlockInput): Promise<BookingAllocation>;
             /**
              * The blocks on a resource and/or in a date range (`from` / `to`), a page at a time (`limit`,
              * `cursor`). GET /bookings/blocks
@@ -258,7 +258,7 @@ export declare namespace bookings {
         function create(params: {
             collectionId: string;
             appId: string;
-        } & CreateBookingInput): Promise<AdminBooking>;
+        } & BookingInput): Promise<AdminBooking>;
         /** {@link bookings.get} through the admin route. */
         function get(bookingId: string, params: {
             collectionId: string;
@@ -288,7 +288,7 @@ export declare namespace bookings {
         function freebusy(params: {
             collectionId: string;
             appId: string;
-        } & FreeBusyQuery): Promise<FreeBusyResponse>;
+        } & FreeBusyOptions): Promise<FreeBusyResult>;
         /**
          * The standard query on an app's bookings (admin only): filter, sort, page, count and total in one
          * call, reaching into a booking's own fields by path (docs/standard-query.md). To page through
@@ -353,7 +353,7 @@ export declare namespace bookings {
         function update(bookingId: string, params: {
             collectionId: string;
             appId: string;
-        } & UpdateBookingInput): Promise<Booking>;
+        } & BookingUpdateInput): Promise<Booking>;
         /**
          * Refund a paid booking without cancelling it (admin): all that's left, or `amount` (minor units). A
          * refund Stripe can't take now is retried by the platform (`refundPending: true`).

@@ -1,4 +1,4 @@
-import type { ListJobsQuery, Job, EnqueueAsyncJobRequest, EnqueueAsyncJobResponse } from "../types/jobs.js";
+import type { JobListOptions, Job, EnqueueAsyncJobInput, EnqueueAsyncJobResult } from "../types/jobs.js";
 import type { ListResult } from "../types/list.js";
 /** Background jobs: start one, follow it, and list a collection's jobs. */
 export declare namespace jobs {
@@ -19,7 +19,7 @@ export declare namespace jobs {
          */
         function list(params: {
             collectionId: string;
-        } & ListJobsQuery): Promise<ListResult<Job>>;
+        } & JobListOptions): Promise<ListResult<Job>>;
         /**
          * Get a single job
          * GET /admin/collection/:collectionId/jobs/:jobId
@@ -33,7 +33,7 @@ export declare namespace jobs {
          */
         function enqueue(named: {
             collectionId: string;
-        } & EnqueueAsyncJobRequest): Promise<EnqueueAsyncJobResponse>;
+        } & EnqueueAsyncJobInput): Promise<EnqueueAsyncJobResult>;
         /**
          * How a job you started is getting on (may answer 404 once it has finished and been cleared away).
          * GET /admin/collection/:collectionId/async/jobs/:jobId

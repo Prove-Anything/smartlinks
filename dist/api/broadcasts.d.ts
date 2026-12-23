@@ -1,4 +1,5 @@
-import type { ListBroadcastsQuery, BroadcastRecord, BroadcastRecipientsResponse, BroadcastPreviewRequest, BroadcastPreviewResponse, BroadcastSendTestRequest, BroadcastSendTestResponse, BroadcastSendManualRequest, BroadcastSendManualResponse, BroadcastAppendEventBody, BroadcastAppendBulkBody, BroadcastSendRequest } from "../types/broadcasts.js";
+import type { RecipientsResult } from "../types/segments.js";
+import type { BroadcastListOptions, BroadcastRecord, BroadcastPreviewInput, BroadcastPreviewResult, BroadcastSendTestResult, BroadcastSendManualInput, BroadcastSendManualResult, BroadcastAppendEventInput, BroadcastAppendBulkInput, BroadcastSendInput } from "../types/broadcasts.js";
 import type { AppendResult, AppendBulkResult } from "../types/comms.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -25,7 +26,7 @@ export declare namespace broadcasts {
          */
         function list(params: {
             collectionId: string;
-        } & ListBroadcastsQuery): Promise<ListResult<BroadcastRecord>>;
+        } & BroadcastListOptions): Promise<ListResult<BroadcastRecord>>;
         /** One broadcast by id (admin only). */
         function get(id: string, params: {
             collectionId: string;
@@ -45,7 +46,7 @@ export declare namespace broadcasts {
          * @example
          * ```typescript
          * const page = await broadcasts.admin.recipients({ collectionId: 'coll_123', id: 'broadcast_1', limit: 50 })
-         * page.items      // Recipient[]
+         * page.items      // Contact[]
          * page.count      // how many in all
          * page.nextCursor // pass back as `cursor` for the next page; null on the last
          * ```
@@ -53,36 +54,36 @@ export declare namespace broadcasts {
         function recipients(params: {
             collectionId: string;
             id: string;
-        } & ListOptions): Promise<BroadcastRecipientsResponse>;
+        } & ListOptions): Promise<RecipientsResult>;
         /** Render a broadcast as one recipient would get it, without sending (admin only). */
         function preview(id: string, params: {
             collectionId: string;
-        } & BroadcastPreviewRequest): Promise<BroadcastPreviewResponse>;
+        } & BroadcastPreviewInput): Promise<BroadcastPreviewResult>;
         /** Queue a broadcast to be sent to its recipients (admin only). */
         function send(id: string, params: {
             collectionId: string;
-        } & BroadcastSendRequest): Promise<{
+        } & BroadcastSendInput): Promise<{
             ok: true;
             enqueued: true;
         }>;
         /** Send a broadcast to a test address only (admin only). */
         function sendTest(id: string, params: {
             collectionId: string;
-        } & BroadcastSendTestRequest): Promise<BroadcastSendTestResponse>;
+        } & BroadcastPreviewInput): Promise<BroadcastSendTestResult>;
         /**
          * Send a broadcast in this request instead of queueing it, a slice of its recipients at a time (`limit`,
          * `offset`); `dryRun` sends nothing (admin only).
          */
         function sendManual(id: string, params: {
             collectionId: string;
-        } & BroadcastSendManualRequest): Promise<BroadcastSendManualResponse>;
+        } & BroadcastSendManualInput): Promise<BroadcastSendManualResult>;
         /** Record one broadcast event (admin only). */
         function append(params: {
             collectionId: string;
-        } & BroadcastAppendEventBody): Promise<AppendResult>;
+        } & BroadcastAppendEventInput): Promise<AppendResult>;
         /** Record many broadcast events in one call (admin only). */
         function appendBulk(params: {
             collectionId: string;
-        } & BroadcastAppendBulkBody): Promise<AppendBulkResult>;
+        } & BroadcastAppendBulkInput): Promise<AppendBulkResult>;
     }
 }

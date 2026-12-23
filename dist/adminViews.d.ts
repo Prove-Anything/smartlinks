@@ -1,4 +1,6 @@
 import type { AdminView } from './types/appManifest.js';
+import type { AboutTarget } from './types/comms.js';
+export type { AboutTarget };
 export type { AdminView };
 /** What the host asks for. Either a declared `view` (with its params) or a raw hash `path`. */
 export interface NavigateRequest {
@@ -111,15 +113,6 @@ export interface DestinationInfo {
 export declare const DESTINATIONS: DestinationInfo[];
 /** A destination name. Any string is accepted, so a newer host's names work on an older SDK. */
 export type Destination = 'contacts' | 'contact' | 'contact.messages' | 'contact.conversations' | 'conversation' | 'segment' | 'loyalty.scheme' | 'message.compose' | 'message.log' | 'campaign.new' | 'campaign' | 'templates' | 'template' | 'product' | 'proof' | 'interaction.type' | 'batch' | 'variant' | 'lot' | 'tags' | 'print' | 'form' | 'assets' | 'asset' | 'asset.history' | 'places' | 'settings.billing' | 'settings.addons' | 'settings.modules' | 'settings.integrations' | 'settings.guide' | 'settings.translationRules' | 'settings' | 'settings.address' | 'settings.domain' | 'settings.languages' | 'settings.translations' | 'settings.email' | 'settings.team' | 'settings.userGroups' | 'settings.setupLists' | 'settings.portal' | 'settings.hub' | 'settings.signIn' | 'media' | 'app' | (string & {});
-/** What a message is about (the same shape as `comms.admin.sendTransactional`'s `about`). Ids only. */
-export interface DestinationAbout {
-    appId?: string;
-    type: string;
-    id: string;
-    view?: string;
-    params?: Record<string, string>;
-    label?: string;
-}
 /** Params for `open`: ids as strings, plus `about` (messages) and `params` (`app`). */
 export interface OpenParams {
     contactId?: string;
@@ -138,10 +131,10 @@ export interface OpenParams {
     appId?: string;
     view?: string;
     /** `message.compose` / `message.log`: the record the message is about, so it is logged against it. */
-    about?: DestinationAbout;
+    about?: AboutTarget;
     /** `app`: that app's view params. */
     params?: Record<string, string>;
-    [key: string]: string | DestinationAbout | Record<string, string> | undefined;
+    [key: string]: string | AboutTarget | Record<string, string> | undefined;
 }
 export interface OpenResult {
     ok: boolean;

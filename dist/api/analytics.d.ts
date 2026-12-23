@@ -1,5 +1,5 @@
-import type { AnalyticsTrackOptions, AnalyticsTrackResult, AnalyticsBrowserConfig, AnalyticsGeolocationCaptureOptions, AnalyticsLinkClickInput, AnalyticsLinkBindingOptions, AnalyticsPageViewBindingOptions, AnalyticsClassicReportRequest, AnalyticsVisitorIdOptions, AnalyticsSessionId, CollectionAnalyticsEvent, TagAnalyticsEvent, AnalyticsSummaryRequest, AnalyticsSummaryResponse, AnalyticsTimeseriesRequest, AnalyticsTimeseriesResponse, AnalyticsBreakdownRequest, AnalyticsBreakdownResponse, AnalyticsEventsRequest, AnalyticsEventsResponse, LegacyAnalyticsRequest, AnalyticsDashboardResponse, AnalyticsProductsResponse, AnalyticsQrCodesResponse, AnalyticsTagsResponse, AnalyticsWeeklyRequest, AnalyticsCountryRequest } from "../types/analytics.js";
-export type { AnalyticsTrackOptions, AnalyticsTrackResult, AnalyticsBrowserConfig, AnalyticsGeolocationCaptureOptions, AnalyticsLinkClickInput, AnalyticsLinkBindingOptions, AnalyticsPageViewBindingOptions, AnalyticsClassicReportRequest, AnalyticsVisitorIdOptions, AnalyticsSessionId, CollectionAnalyticsEvent, TagAnalyticsEvent, AnalyticsSummaryRequest, AnalyticsSummaryResponse, AnalyticsTimeseriesRequest, AnalyticsTimeseriesResponse, AnalyticsBreakdownRequest, AnalyticsBreakdownResponse, AnalyticsEventsRequest, AnalyticsEventsResponse, LegacyAnalyticsRequest, AnalyticsDashboardResponse, AnalyticsProductsResponse, AnalyticsQrCodesResponse, AnalyticsTagsResponse, AnalyticsWeeklyRequest, AnalyticsCountryRequest, };
+import type { AnalyticsTrackOptions, AnalyticsTrackResult, AnalyticsBrowserConfig, AnalyticsGeolocationCaptureOptions, AnalyticsLinkClickInput, AnalyticsLinkBindingOptions, AnalyticsPageViewBindingOptions, AnalyticsClassicReportInput, AnalyticsVisitorIdOptions, AnalyticsSessionId, CollectionAnalyticsEvent, TagAnalyticsEvent, AnalyticsSummaryInput, AnalyticsSummaryResult, AnalyticsTimeseriesInput, AnalyticsTimeseriesResult, AnalyticsBreakdownInput, AnalyticsBreakdownResult, AnalyticsEventsInput, AnalyticsEventsResult, LegacyAnalyticsInput, AnalyticsDashboardResult, AnalyticsProductsResult, AnalyticsQrCodesResult, AnalyticsTagsResult, AnalyticsWeeklyInput } from "../types/analytics.js";
+export type { AnalyticsTrackOptions, AnalyticsTrackResult, AnalyticsBrowserConfig, AnalyticsGeolocationCaptureOptions, AnalyticsLinkClickInput, AnalyticsLinkBindingOptions, AnalyticsPageViewBindingOptions, AnalyticsClassicReportInput, AnalyticsVisitorIdOptions, AnalyticsSessionId, CollectionAnalyticsEvent, TagAnalyticsEvent, AnalyticsSummaryInput, AnalyticsSummaryResult, AnalyticsTimeseriesInput, AnalyticsTimeseriesResult, AnalyticsBreakdownInput, AnalyticsBreakdownResult, AnalyticsEventsInput, AnalyticsEventsResult, LegacyAnalyticsInput, AnalyticsDashboardResult, AnalyticsProductsResult, AnalyticsQrCodesResult, AnalyticsTagsResult, AnalyticsWeeklyInput };
 /** Web and tag analytics: send events (page views, clicks, scans) and read the reports. */
 export declare namespace analytics {
     /**
@@ -96,15 +96,15 @@ export declare namespace analytics {
         /** Totals for a period, with the filters given (admin only). */
         function summary(params: {
             collectionId: string;
-        } & AnalyticsSummaryRequest): Promise<AnalyticsSummaryResponse>;
+        } & AnalyticsSummaryInput): Promise<AnalyticsSummaryResult>;
         /** A count for each day, week or month of a period (admin only). */
         function timeseries(params: {
             collectionId: string;
-        } & AnalyticsTimeseriesRequest): Promise<AnalyticsTimeseriesResponse>;
+        } & AnalyticsTimeseriesInput): Promise<AnalyticsTimeseriesResult>;
         /** A count for each value of one field, such as page, country or device (admin only). */
         function breakdown(params: {
             collectionId: string;
-        } & AnalyticsBreakdownRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsBreakdownInput): Promise<AnalyticsBreakdownResult>;
         /**
          * The raw events behind the reports, newest first unless `orderBy` says otherwise. Returns
          * `{ items, nextCursor, source, sort }`: the event rows are in `items`; `nextCursor` is `null` on
@@ -121,64 +121,64 @@ export declare namespace analytics {
          */
         function events(params: {
             collectionId: string;
-        } & AnalyticsEventsRequest): Promise<AnalyticsEventsResponse>;
+        } & AnalyticsEventsInput): Promise<AnalyticsEventsResult>;
         /** The older web dashboard report (admin only). New code uses `summary`, `timeseries` and `breakdown`. */
         function web(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>;
         /**
          * The older link-clicks dashboard report (admin only). New code uses `summary`, `timeseries` and
          * `breakdown`.
          */
         function clicks(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>;
         /**
          * The older tag-scans dashboard report (admin only). New code uses `summary`, `timeseries` and
          * `breakdown`.
          */
         function tagScans(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsDashboardResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsDashboardResult>;
         /** The older per-product report (admin only). */
         function products(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsProductsResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsProductsResult>;
         /** The older per-QR-code report (admin only). */
         function qrCodes(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsQrCodesResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsQrCodesResult>;
         /** The older per-tag report (admin only). */
         function tags(params: {
             collectionId: string;
-        } & LegacyAnalyticsRequest): Promise<AnalyticsTagsResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsTagsResult>;
         /** A count for each week of a period (admin only). */
         function weekly(params: {
             collectionId: string;
-        } & AnalyticsWeeklyRequest): Promise<AnalyticsTimeseriesResponse>;
+        } & AnalyticsWeeklyInput): Promise<AnalyticsTimeseriesResult>;
         /** A count for each country (admin only). */
         function country(params: {
             collectionId: string;
-        } & AnalyticsCountryRequest): Promise<AnalyticsBreakdownResponse>;
+        } & LegacyAnalyticsInput): Promise<AnalyticsBreakdownResult>;
         /** The most-viewed pages in a period (admin only). */
         function topPages(params: {
             collectionId: string;
-        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>;
         /** The sites that sent the most visitors in a period (admin only). */
         function topReferrers(params: {
             collectionId: string;
-        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>;
         /** The campaigns that brought the most visitors in a period (admin only). */
         function topCampaigns(params: {
             collectionId: string;
-        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>;
         /** The campaign sources that brought the most visitors in a period (admin only). */
         function topSources(params: {
             collectionId: string;
-        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>;
         /** The outside sites visitors clicked through to most in a period (admin only). */
         function topDestinations(params: {
             collectionId: string;
-        } & AnalyticsClassicReportRequest): Promise<AnalyticsBreakdownResponse>;
+        } & AnalyticsClassicReportInput): Promise<AnalyticsBreakdownResult>;
     }
 }

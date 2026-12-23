@@ -6,11 +6,11 @@ import type { AppDataDeclaration, AppHeadlessDeclaration } from './headless.js';
 import type { RealtimeChannelDeclaration } from './realtime.js';
 import type { AppManifestAdminCards } from './adminCards.js';
 import type { AppManifestConversations } from './conversationExtensions.js';
-import type { PaginatedResponse } from './appObjects.js';
-import type { TypedMessage, MessageAbout, EmailAttachmentSpec } from './comms.js';
+import type { PaginatedResult } from './appObjects.js';
+import type { TypedMessage, AboutTarget, EmailAttachmentSpec } from './comms.js';
 import type { WorkOrdersApi, StockApi, BomsApi, MadeFromApi, OperationsApi } from './operations.js';
 import type { CompaniesApi } from './companies.js';
-import type { Booking, BookingSlot, BookingAllocation, CreateBookingInput, BookingCheckoutInput, BookingCheckoutResult, UpdateBookingInput, MoveBookingInput, BookingListQueryParams, CreateSlotInput, UpdateSlotInput, SlotListQueryParams, CreateBlockInput, BlockListQueryParams, FreeBusyQuery, FreeBusyResponse, MessageBookersInput, MessageBookersResult } from './bookings.js';
+import type { Booking, BookingSlot, BookingAllocation, BookingInput, BookingCheckoutInput, BookingCheckoutResult, BookingUpdateInput, MoveBookingInput, BookingListFilters, SlotInput, SlotUpdateInput, SlotListFilters, BlockInput, BlockListFilters, FreeBusyOptions, FreeBusyResult, MessageBookersInput, MessageBookersResult } from './bookings.js';
 /**
  * A bundle (widget or container) as returned by the collection widgets endpoint.
  *
@@ -146,7 +146,7 @@ export interface DeepLinkEntry {
      * booking page that can start on one service: `{ optional: ['service', 'staff', 'date'] }`. `params`
      * above are the values this entry PINS; `accepts` are the ones the caller fills in.
      */
-    accepts?: PublicViewParams;
+    accepts?: PublicViewOptions;
     /**
      * When `true`, this entry is also available as a dynamic data context for widgets
      * (in addition to being a navigable page / container route).
@@ -466,14 +466,14 @@ export interface ServerFunctionInteractionEvent {
  */
 export interface ServerFunctionBookings {
     /** Book; pass `idempotencyKey` (e.g. the payment intent id) so a retry returns the first booking (`replayed: true`). */
-    create(input: CreateBookingInput): Promise<Booking & {
+    create(input: BookingInput): Promise<Booking & {
         replayed: boolean;
     }>;
     get(bookingId: string): Promise<Booking | null>;
-    query(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
+    query(params?: BookingListFilters): Promise<PaginatedResult<Booking>>;
     /** The signed-in caller's own bookings (empty when anonymous). */
-    mine(params?: BookingListQueryParams): Promise<PaginatedResponse<Booking>>;
-    update(bookingId: string, fields: UpdateBookingInput): Promise<Booking>;
+    mine(params?: BookingListFilters): Promise<PaginatedResult<Booking>>;
+    update(bookingId: string, fields: BookingUpdateInput): Promise<Booking>;
     /**
      * held / pending / waitlisted → confirmed (idempotent). A booking waiting for its payment: a request
      * becomes a hold with a pay link; `{ payment: 'waive' }` confirms without payment.
@@ -526,7 +526,7 @@ export interface ServerFunctionBookings {
     complete(bookingId: string): Promise<Booking>;
     noShow(bookingId: string): Promise<Booking>;
     /** Busy intervals per resource — feed them to `utils.freeTimes` with your schedule. */
-    freebusy(q: FreeBusyQuery): Promise<FreeBusyResponse>;
+    freebusy(q: FreeBusyOptions): Promise<FreeBusyResult>;
     /**
      * How busy: slots, capacity and places booked per app and time bucket across the collection's apps, no
      * names (covers in the restaurant, places at an event). At most 92 days. docs/workforce.md.
@@ -555,20 +555,20 @@ export interface ServerFunctionBookings {
     /** A template to everyone booked on a slot / in a range, each hydrated with their booking. */
     message(input: MessageBookersInput): Promise<MessageBookersResult>;
     slots: {
-        create(input: CreateSlotInput): Promise<BookingSlot>;
-        createMany(inputs: CreateSlotInput[], opts?: {
+        create(input: SlotInput): Promise<BookingSlot>;
+        createMany(inputs: SlotInput[], opts?: {
             seriesId?: string;
         }): Promise<BookingSlot[]>;
         get(slotId: string): Promise<BookingSlot | null>;
-        query(params?: SlotListQueryParams): Promise<PaginatedResponse<BookingSlot>>;
-        update(slotId: string, fields: UpdateSlotInput): Promise<BookingSlot>;
+        query(params?: SlotListFilters): Promise<PaginatedResult<BookingSlot>>;
+        update(slotId: string, fields: SlotUpdateInput): Promise<BookingSlot>;
         delete(slotId: string): Promise<{
             success: boolean;
         }>;
     };
     blocks: {
-        create(input: CreateBlockInput): Promise<BookingAllocation>;
-        query(params?: BlockListQueryParams): Promise<PaginatedResponse<BookingAllocation>>;
+        create(input: BlockInput): Promise<BookingAllocation>;
+        query(params?: BlockListFilters): Promise<PaginatedResult<BookingAllocation>>;
         delete(blockId: string): Promise<{
             success: boolean;
         }>;
@@ -610,7 +610,7 @@ export interface AppHistoryEvent {
     actorId: string | null;
 }
 /** Reading an app's history: its own events in this collection, newest first. */
-export interface AppHistoryQuery {
+export interface AppHistoryOptions {
     types?: string | string[];
     entityId?: string;
     /** Exact match on top-level data keys (one value or several). */
@@ -633,7 +633,7 @@ export interface ServerFunctionMessage {
     props?: Record<string, unknown>;
     /** Records to hydrate into the template (`{ booking: 'B-123' }`, `{ productId }` …), as comm/send. */
     include?: Record<string, unknown>;
-    about?: MessageAbout;
+    about?: AboutTarget;
     /** A label for the log (`'booking-cancelled'`). */
     ref?: string;
     attach?: EmailAttachmentSpec[];
@@ -693,7 +693,7 @@ export interface ServerFunctionSl {
             atMost?: Record<string, number>;
         }): Promise<any>;
         /** Totals over THIS app's records: count, sum/avg/min/max of data numbers, grouped by data keys. */
-        aggregate(params?: import('./appObjects.js').AggregateRequest): Promise<import('./appObjects.js').AggregateResponse & Record<string, unknown>>;
+        aggregate(params?: import('./appObjects.js').AggregateInput): Promise<import('./appObjects.js').AggregateResult & Record<string, unknown>>;
         /**
          * Every record of one type, with its data: a set-up list (every machine, with its rate). Up to 5,000
          * (more → `TOO_MANY`: page with `query`). Read from cache for types the manifest declares `small`,
@@ -714,7 +714,7 @@ export interface ServerFunctionSl {
         get(source: string, opts?: {
             q?: string;
             version?: string;
-        }): Promise<import('./appOptions.js').AppOptionsResponse>;
+        }): Promise<import('./appOptions.js').AppOptionsResult>;
     };
     /**
      * Who is in the collection's user groups, by key (all keyed groups when `keys` is empty): staff lists,
@@ -755,7 +755,7 @@ export interface ServerFunctionSl {
         }): Promise<{
             id: string;
         }>;
-        query(params?: AppHistoryQuery): Promise<AppHistoryEvent[]>;
+        query(params?: AppHistoryOptions): Promise<AppHistoryEvent[]>;
     };
     /** Atomic named counters for this app in this collection (`sl:data:write` / `sl:data:read`). */
     counters: ServerFunctionCounters;
@@ -824,7 +824,7 @@ export interface ServerFunctionSl {
         plans(): Promise<Array<import('./memberships.js').Plan & {
             prices: import('./memberships.js').PlanPrice[];
         }>>;
-        list(params?: import('./memberships.js').SubscriptionListParams): Promise<import('./memberships.js').SubscriptionPage<import('./memberships.js').PlanSubscription>>;
+        list(params?: import('./memberships.js').SubscriptionListFilters): Promise<import('./memberships.js').SubscriptionPage<import('./memberships.js').PlanSubscription>>;
         get(subscriptionId: string): Promise<import('./memberships.js').PlanSubscription | null>;
         mine(): Promise<import('./memberships.js').PlanSubscription[]>;
         memberOf(who?: {
@@ -1011,7 +1011,7 @@ export interface ServerFunctionAssets {
     }): Promise<ServerFunctionAsset>;
 }
 /** `ctx.sl.ai.generate` - what to ask. */
-export interface ServerFunctionAiRequest {
+export interface ServerFunctionAiInput {
     prompt?: string;
     system?: string;
     /** Up to 10, 7 MB in all: an asset (needs sl:assets:read), bytes, or text. */
@@ -1031,7 +1031,7 @@ export interface ServerFunctionAiRequest {
 }
 /** `ctx.sl.ai` - model calls from server code, metered to the collection. */
 export interface ServerFunctionAi {
-    generate<T = any>(request: ServerFunctionAiRequest): Promise<{
+    generate<T = any>(request: ServerFunctionAiInput): Promise<{
         text: string;
         data?: T;
         model: string;
@@ -1241,7 +1241,7 @@ export interface AppAdminConfig {
  * `app.admin.json` file. Use the `admin` field to locate and fetch it.
  */
 /** The caller-supplied params a public view expects. */
-export interface PublicViewParams {
+export interface PublicViewOptions {
     /** Params the view REQUIRES to render (e.g. `['collectionId','pageId']`). */
     required?: string[];
     /** Params the view can use if present (e.g. `['orientation','theme']`). */
@@ -1275,7 +1275,7 @@ export interface PublicView {
     /** Query params this view PINS (e.g. `{ tvMode: 'true' }`), merged under the caller's params. */
     set?: Record<string, string>;
     /** The params the caller supplies via the URL. */
-    params?: PublicViewParams;
+    params?: PublicViewOptions;
 }
 /**
  * One ADMIN VIEW of the app: a screen of its admin side that a host or the assistant can open by name
@@ -1946,11 +1946,11 @@ export interface CollectionAppWidget {
  * Response from GET /api/v1/public/collection/:collectionId/app/widgets: the apps are in `items`.
  * It is not paged, so `nextCursor` is always `null`.
  */
-export type CollectionWidgetsResponse = import('./list.js').ListResult<CollectionAppWidget>;
+export type CollectionWidgetsResult = import('./list.js').ListResult<CollectionAppWidget>;
 /**
  * Options for fetching collection widgets
  */
-export interface GetCollectionWidgetsOptions {
+export interface CollectionWidgetsGetOptions {
     /** Bypass server cache and fetch fresh manifests */
     force?: boolean;
 }

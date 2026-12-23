@@ -122,8 +122,8 @@ export interface CollectionRedirectConfig {
     /** Mustache template, required when mode === 'dynamic' */
     template?: string;
 }
-export type CollectionCreateRequest = Omit<Collection, 'id' | 'shortId'>;
-export type CollectionUpdateRequest = Partial<Omit<Collection, 'id' | 'shortId'>>;
+export type CollectionInput = Omit<Collection, 'id' | 'shortId'>;
+export type CollectionUpdateInput = Partial<Omit<Collection, 'id' | 'shortId'>>;
 /**
  * What a collection's own domain is for:
  * - `"links"` (default): a links domain (e.g. `id.brand.com`) — GS1 Digital Links, short links and QR
@@ -135,7 +135,7 @@ export type DomainTarget = "links" | "site";
 /**
  * Response from checking whether a Hub subdomain name is available.
  */
-export interface HubAvailabilityResponse {
+export interface HubAvailabilityResult {
     /** Whether the name can be claimed by this collection */
     available: boolean;
     /** The full domain that was checked (e.g. "acme.smartlinks.host") */
@@ -190,7 +190,7 @@ export interface AppConfig {
  * call. Admin-only overrides are never included here since this is a
  * public-only endpoint.
  */
-export interface AppsConfigResponse extends Omit<AppConfigSettings, 'id' | 'apps'> {
+export interface AppsConfigResult extends Omit<AppConfigSettings, 'id' | 'apps'> {
     /** Array of app catalog definitions for this collection. */
     apps: AppConfig[];
 }
@@ -284,7 +284,7 @@ export interface DomainOtherHalf {
  * `collections.admin.registerDomain`. A links domain, or a bare site domain (x.com): nothing but `other`, when
  * there is one. A site subdomain: its CustomHostnameStatus, with `other` when its other half exists.
  */
-export type RegisterDomainResponse = Partial<CustomHostnameStatus> & {
+export type RegisterDomainResult = Partial<CustomHostnameStatus> & {
     other?: DomainOtherHalf;
 };
 /**

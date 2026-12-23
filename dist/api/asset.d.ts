@@ -1,5 +1,5 @@
 import type { ListResult, ListOptions } from "../types/list.js";
-import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, ListAssetsOptions, AssetPlace, AdminListAssetsOptions, UpdateAssetOptions, ReplaceAssetFileOptions, DeleteAssetOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResponse, PublicTokenUploadOptions, CreateResumableUploadOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry } from "../types/asset.js";
+import { Asset, AdminAsset, UploadAssetOptions, UploadFromUrlOptions, AssetListOptions, AssetPlace, AdminListAssetsOptions, AssetUpdateOptions, ReplaceAssetFileOptions, AssetDeleteOptions, BulkDeleteAssetsOptions, RequestUploadTokenOptions, UploadTokenResult, PublicTokenUploadOptions, ResumableUploadCreateOptions, ResumableUploadHandle, AssetLink, AdminAssetLink, AssetLinkOptions, AssetManagementSettings, AssetManagementState, AssetApprovalStep, AssetField, AssetRightsInput, AssetHistoryEntry } from "../types/asset.js";
 import type { Deleted } from "../types/common.js";
 /**
  * Files: images, video and documents attached to a collection, product or proof. Upload them and read or list
@@ -146,7 +146,7 @@ export declare namespace assets {
      * while (page.nextCursor) page = await assets.list({ scope, appId: 'gallery', limit: 100, cursor: page.nextCursor })
      * ```
      */
-    function list(options: ListAssetsOptions): Promise<ListResult<Asset>>;
+    function list(options: AssetListOptions): Promise<ListResult<Asset>>;
     /**
      * One asset of a collection, a product or a proof (public).
      */
@@ -172,7 +172,7 @@ export declare namespace assets {
      * })
      * ```
      */
-    function requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResponse>;
+    function requestUploadToken(options: RequestUploadTokenOptions): Promise<UploadTokenResult>;
     /**
      * Upload a file using a single-use upload token (no admin auth required).
      * Assets are created with `status: 'pending_review'` when the token policy
@@ -195,7 +195,7 @@ export declare namespace assets {
      * const uploaded = await handle.start({ onProgress: p => setPct(p) })
      * ```
      */
-    function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>;
+    function createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle>;
     /**
      * Resume a previously-created resumable upload after a reload/app restart.
      * Pass the persisted `handle.id` and the same `File`; the transfer continues
@@ -209,7 +209,7 @@ export declare namespace assets {
         /** Fetch a file from a URL into the business's assets (the admin route). Takes what {@link uploadFromUrl} takes. */
         function uploadFromUrl(options: UploadFromUrlOptions): Promise<AdminAsset>;
         /** Open a resumable upload as the business (the admin route). Takes what {@link createResumableUpload} takes. */
-        function createResumableUpload(options: CreateResumableUploadOptions): Promise<ResumableUploadHandle>;
+        function createResumableUpload(options: ResumableUploadCreateOptions): Promise<ResumableUploadHandle>;
         /**
          * List assets for a collection with full filtering options (admin). Returns `{ items, nextCursor }`:
          * the assets are in `items`, 50 at a time unless you give a `limit` (at most 200). Pass `nextCursor`
@@ -236,12 +236,12 @@ export declare namespace assets {
         /**
          * Update asset metadata (admin). Use `replaceFile` to swap the file.
          */
-        function update(assetId: string, params: UpdateAssetOptions): Promise<AdminAsset>;
+        function update(assetId: string, params: AssetUpdateOptions): Promise<AdminAsset>;
         /**
          * Soft-delete an asset. Schedules CDN purge after `graceDays` (default 30).
          * Recoverable via `assets.admin.restore` until purge runs.
          */
-        function remove(assetId: string, options: DeleteAssetOptions): Promise<Deleted>;
+        function remove(assetId: string, options: AssetDeleteOptions): Promise<Deleted>;
         /**
          * Approve a public upload that is waiting for review: it shows in public lists from now on, and its
          * asset address works again. A decision can be changed later. An asset that was never under review

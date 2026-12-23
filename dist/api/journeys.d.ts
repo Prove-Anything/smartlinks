@@ -1,4 +1,4 @@
-import type { JourneyRecord, ListJourneysQuery, CreateJourneyBody, UpdateJourneyBody } from "../types/journeys.js";
+import type { JourneyRecord, JourneyListOptions, JourneyInput, JourneyUpdateInput } from "../types/journeys.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Automated sequences of messages and steps that contacts are taken through. */
@@ -11,7 +11,7 @@ export declare namespace journeys {
         /** Create a journey: a sequence of messages and steps a contact is taken through (admin only). */
         function create(params: {
             collectionId: string;
-        } & CreateJourneyBody): Promise<JourneyRecord>;
+        } & JourneyInput): Promise<JourneyRecord>;
         /**
          * List the collection's journeys (admin).
          * GET /admin/collection/:collectionId/journeys
@@ -24,7 +24,7 @@ export declare namespace journeys {
          */
         function list(params: {
             collectionId: string;
-        } & ListJourneysQuery): Promise<ListResult<JourneyRecord>>;
+        } & JourneyListOptions): Promise<ListResult<JourneyRecord>>;
         /** One journey by id (admin only). */
         function get(id: string, params: {
             collectionId: string;
@@ -32,7 +32,7 @@ export declare namespace journeys {
         /** Change a journey: only the fields given (admin only). */
         function update(id: string, params: {
             collectionId: string;
-        } & UpdateJourneyBody): Promise<JourneyRecord>;
+        } & JourneyUpdateInput): Promise<JourneyRecord>;
         /** Delete a journey (admin only). */
         function remove(id: string, params: {
             collectionId: string;

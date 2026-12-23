@@ -54,7 +54,7 @@ export interface AddressWebsite {
     live: boolean;
     channel: string | null;
 }
-export interface AddressResponse {
+export interface AddressResult {
     /** The business's chosen name, or null when it hasn't chosen one (it uses `defaultHost`). */
     name: string | null;
     /** Its address on smartlinks.host: the chosen name, else the automatic one. */

@@ -1,4 +1,4 @@
-import type { ShopPublicConfig, ShopProductsParams, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListParams, ShopAdminOrder, ShopOrderListParams, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListParams, ShopOrderExportParams, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopSummary } from '../types/shop.js';
+import type { ShopPublicConfig, ShopProductsOptions, ShopProductList, ShopProductPage, ShopOrderRequestInput, ShopReceipt, ShopReceiptDetailsInput, ShopCheckoutInput, ShopCheckoutResult, ShopRestoredBasket, ShopShippingRate, ShopBuyerOrder, ShopSettingsView, ShopSettingsPatch, ShopConnectStatus, ShopPrice, ShopPriceInput, ShopPriceUpdate, ShopPriceListOptions, ShopAdminOrder, ShopOrderListOptions, ShopShipInput, ShopRefundInput, ShopDiscountQuote, ShopDiscountCode, ShopDiscountCodeInput, ShopDiscountCodeUpdate, ShopDiscountListOptions, ShopOrderExportOptions, ShopOrderExport, ShopStockLevel, ShopImportSaleInput, ShopImportSaleResult, ShopNotifyResult, ShopSummary } from '../types/shop.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 import type { Deleted } from "../types/common.js";
 /**
@@ -31,7 +31,7 @@ export declare namespace shop {
      */
     function products(named: {
         collectionId: string;
-    } & ShopProductsParams): Promise<ShopProductList>;
+    } & ShopProductsOptions): Promise<ShopProductList>;
     /**
      * A product's own page: its name, full description, all its pictures, and the options a buyer chooses from
      * (each with its price and stock). Put one in the basket as `{ productId, variantId }`.
@@ -262,7 +262,7 @@ export declare namespace shop {
          */
         function listPrices(named: {
             collectionId: string;
-        } & ShopPriceListParams): Promise<ListResult<ShopPrice>>;
+        } & ShopPriceListOptions): Promise<ListResult<ShopPrice>>;
         /**
          * Put a product (or variant) on sale, or change its price in that currency (one price per product per
          * currency). @throws `INVALID_INPUT`, `APP_NOT_INSTALLED`
@@ -284,7 +284,7 @@ export declare namespace shop {
          */
         function listDiscounts(named: {
             collectionId: string;
-        } & ShopDiscountListParams): Promise<ListResult<ShopDiscountCode>>;
+        } & ShopDiscountListOptions): Promise<ListResult<ShopDiscountCode>>;
         /** One discount code by id (admin only). */
         function getDiscount(discountId: string, params: {
             collectionId: string;
@@ -324,7 +324,7 @@ export declare namespace shop {
          */
         function exportOrders(params: {
             collectionId: string;
-        } & ShopOrderExportParams): Promise<ShopOrderExport>;
+        } & ShopOrderExportOptions): Promise<ShopOrderExport>;
         /**
          * Sales at a glance: orders, sales, refunds, average order, items sold, every day's sales, the best sellers,
          * and how many orders still have something to post. The last 30 days unless `from` / `to` (days, both
@@ -362,7 +362,7 @@ export declare namespace shop {
          */
         function listOrders(named: {
             collectionId: string;
-        } & ShopOrderListParams): Promise<ListResult<ShopAdminOrder>>;
+        } & ShopOrderListOptions): Promise<ListResult<ShopAdminOrder>>;
         /** One shop order by id, as the business sees it (admin only). */
         function getOrder(orderId: string, params: {
             collectionId: string;

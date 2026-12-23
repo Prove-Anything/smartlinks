@@ -58,7 +58,7 @@ export interface BadgeListOptions {
     cursor?: string;
 }
 /** Someone who only steps in with a badge: they have no password and can't sign in anywhere. */
-export interface OperativeCreateInput {
+export interface OperativeInput {
     displayName?: string;
     firstName?: string;
     lastName?: string;
@@ -125,7 +125,7 @@ export interface Device {
     lastSeenAt: string | null;
     createdAt: string;
 }
-export interface DeviceCreateInput {
+export interface DeviceInput {
     name: string;
     placeId?: string;
     /** User group keys for the device: what may be done on it. */

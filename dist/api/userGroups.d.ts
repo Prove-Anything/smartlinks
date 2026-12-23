@@ -1,4 +1,4 @@
-import type { UserGroup, CreateUserGroupRequest, UpdateUserGroupRequest, UserGroupMember, AddUserGroupMemberRequest, UserGroupRef, MyUserGroups, UserGroupChange, UserGroupHistoryParams } from "../types/userGroups.js";
+import type { UserGroup, UserGroupInput, UserGroupUpdateInput, UserGroupMember, AddUserGroupMemberInput, UserGroupRef, MyUserGroups, UserGroupChange, UserGroupHistoryOptions } from "../types/userGroups.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -60,7 +60,7 @@ export declare namespace userGroups {
          */
         function create(params: {
             collectionId: string;
-        } & CreateUserGroupRequest): Promise<UserGroup>;
+        } & UserGroupInput): Promise<UserGroup>;
         /**
          * Change a user group (admin): its name, description, or anything else you keep on it. The key stays.
          * To change who is in it, prefer `addMember` / `removeMember`: saving a whole `members` list here can
@@ -70,7 +70,7 @@ export declare namespace userGroups {
          */
         function update(userGroupId: string, params: {
             collectionId: string;
-        } & UpdateUserGroupRequest): Promise<UserGroup>;
+        } & UserGroupUpdateInput): Promise<UserGroup>;
         /** Delete a user group (admin). Its members lose whatever it allowed. */
         function remove(userGroupId: string, params: {
             collectionId: string;
@@ -101,7 +101,7 @@ export declare namespace userGroups {
          */
         function addMember(userGroupId: string, params: {
             collectionId: string;
-        } & AddUserGroupMemberRequest): Promise<UserGroup>;
+        } & AddUserGroupMemberInput): Promise<UserGroup>;
         /** Remove one person (admin). */
         function removeMember(userGroupId: string, params: {
             collectionId: string;
@@ -126,7 +126,7 @@ export declare namespace userGroups {
          */
         function history(named: {
             collectionId: string;
-        } & UserGroupHistoryParams): Promise<ListResult<UserGroupChange>>;
+        } & UserGroupHistoryOptions): Promise<ListResult<UserGroupChange>>;
         /**
          * The user groups one person is in (admin), a page at a time. Page with `limit` (50 unless you
          * say) and `cursor`.

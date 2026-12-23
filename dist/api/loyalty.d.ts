@@ -1,4 +1,4 @@
-import type { LoyaltyScheme, LoyaltyMember, LoyaltyTransaction, LoyaltyEarningRule, LoyaltySchemeWithMembership, LoyaltyTransactionResult, CreateLoyaltySchemeBody, UpdateLoyaltySchemeBody, CreateLoyaltyEarningRuleBody, UpdateLoyaltyEarningRuleBody, RecordLoyaltyTransactionBody } from "../types/loyalty.js";
+import type { AdminLoyaltyScheme, LoyaltyScheme, LoyaltyMember, LoyaltyTransaction, AdminLoyaltyEarningRule, LoyaltyEarningRule, LoyaltySchemeWithMembership, LoyaltyTransactionResult, LoyaltySchemeInput, LoyaltySchemeUpdateInput, LoyaltyEarningRuleInput, LoyaltyEarningRuleUpdateInput, RecordLoyaltyTransactionInput } from "../types/loyalty.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Loyalty schemes: points, the rules that earn them, and members' balances. */
@@ -100,19 +100,19 @@ export declare namespace loyalty {
             collectionId: string;
         } & (ListOptions & {
             includeDeleted?: boolean;
-        })): Promise<ListResult<LoyaltyScheme>>;
+        })): Promise<ListResult<AdminLoyaltyScheme>>;
         /** One loyalty scheme by id (admin only). */
         function get(schemeId: string, params: {
             collectionId: string;
-        }): Promise<LoyaltyScheme>;
+        }): Promise<AdminLoyaltyScheme>;
         /** Create a loyalty scheme (admin only). */
         function create(params: {
             collectionId: string;
-        } & CreateLoyaltySchemeBody): Promise<LoyaltyScheme>;
+        } & LoyaltySchemeInput): Promise<AdminLoyaltyScheme>;
         /** Change a loyalty scheme: only the fields given (admin only). */
         function update(schemeId: string, params: {
             collectionId: string;
-        } & UpdateLoyaltySchemeBody): Promise<LoyaltyScheme>;
+        } & LoyaltySchemeUpdateInput): Promise<AdminLoyaltyScheme>;
         /** Delete a loyalty scheme (admin only). */
         function remove(schemeId: string, params: {
             collectionId: string;
@@ -130,22 +130,22 @@ export declare namespace loyalty {
         function listEarningRules(params: {
             collectionId: string;
             schemeId: string;
-        } & ListOptions): Promise<ListResult<LoyaltyEarningRule>>;
+        } & ListOptions): Promise<ListResult<AdminLoyaltyEarningRule>>;
         /** One of a scheme's earning rules (admin only). */
         function getEarningRule(ruleId: string, params: {
             collectionId: string;
             schemeId: string;
-        }): Promise<LoyaltyEarningRule>;
+        }): Promise<AdminLoyaltyEarningRule>;
         /** Add an earning rule to a scheme (admin only). */
         function createEarningRule(params: {
             collectionId: string;
             schemeId: string;
-        } & CreateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>;
+        } & LoyaltyEarningRuleInput): Promise<AdminLoyaltyEarningRule>;
         /** Change an earning rule: only the fields given (admin only). */
         function updateEarningRule(ruleId: string, params: {
             collectionId: string;
             schemeId: string;
-        } & UpdateLoyaltyEarningRuleBody): Promise<LoyaltyEarningRule>;
+        } & LoyaltyEarningRuleUpdateInput): Promise<AdminLoyaltyEarningRule>;
         /** Delete an earning rule (admin only). */
         function removeEarningRule(ruleId: string, params: {
             collectionId: string;
@@ -183,7 +183,7 @@ export declare namespace loyalty {
         function recordTransaction(contactId: string, params: {
             collectionId: string;
             schemeId: string;
-        } & RecordLoyaltyTransactionBody): Promise<LoyaltyTransactionResult>;
+        } & RecordLoyaltyTransactionInput): Promise<LoyaltyTransactionResult>;
         /**
          * One member's points transactions (admin), newest first, a page at a time.
          *

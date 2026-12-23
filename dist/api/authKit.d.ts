@@ -1,4 +1,4 @@
-import type { AuthLoginResponse, AppleLoginOptions, MicrosoftLoginOptions, RefreshResponse, LogoutResponse, PhoneSendCodeResponse, PhoneVerifyResponse, PasswordResetRequestResponse, VerifyResetTokenResponse, PasswordResetCompleteResponse, EmailVerificationActionResponse, EmailVerifyTokenResponse, AuthKitConfig, AuthKitConfigInput, AuthKitSetIdentityResponse, AuthKitInviteRequest, AuthKitInviteResponse, AuthKitSchema, AuthKitSettingsResponse, AuthKitRedirectDomainsResponse, AuthKitSetupRequest, AuthKitSetupResponse, AuthKitEmailKind, AuthKitEmailPreview, AuthKitSecretLink, MagicLinkSendResponse, MagicLinkVerifyResponse, UserProfile, UpdateProfileResponse, ProfileUpdateData, SuccessResponse, SendWhatsAppRequest, SendWhatsAppResponse, ExchangeWhatsAppSessionResponse, VerifyWhatsAppResponse, WhatsAppStatusResponse, SendSmsVerifyRequest, SendSmsVerifyResponse, VerifySmsResponse, UpsertContactRequest, UpsertContactResponse, MfaChallengeSendResponse, MfaFinalizeResponse, MfaEnrollSendResponse, MfaTotpEnrollResponse, MfaEnrolledResponse, MfaFactor, MfaFactorsResponse, TrustedDevice } from "../types/authKit.js";
+import type { AuthLoginResult, AppleLoginOptions, MicrosoftLoginOptions, RefreshResult, LogoutResult, PhoneSendCodeResult, PhoneVerifyResult, AuthKitActionResult, VerifyResetTokenResult, PasswordResetCompleteResult, EmailVerifyTokenResult, AuthKitConfig, AuthKitConfigInput, AuthKitSetIdentityResult, AuthKitInviteInput, AuthKitInviteResult, AuthKitSchema, AuthKitSettingsResult, AuthKitRedirectDomainsResult, AuthKitSetupInput, AuthKitSetupResult, AuthKitEmailKind, AuthKitEmailPreview, AuthKitSecretLink, AuthKitUser, ProfileUpdateResult, ProfileUpdateData, SuccessResult, SendWhatsAppInput, SendWhatsAppResult, ExchangeWhatsAppSessionResult, VerifyWhatsAppResult, WhatsAppStatusResult, SendSmsVerifyInput, SendSmsVerifyResult, VerifySmsResult, ContactUpsertInput, ContactUpsertResult, MfaChallengeSendResult, MfaFinalizeResult, MfaEnrollSendResult, MfaTotpEnrollResult, MfaEnrolledResult, MfaFactor, MfaFactorsResult, TrustedDevice } from "../types/authKit.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -30,7 +30,7 @@ export declare namespace authKit {
         email: string;
         password: string;
         trustedDeviceToken?: string;
-    }): Promise<AuthLoginResponse>;
+    }): Promise<AuthLoginResult>;
     /**
      * Register a new user (public).
      *
@@ -47,7 +47,7 @@ export declare namespace authKit {
         password: string;
         displayName?: string;
         accountData?: Record<string, any>;
-    }): Promise<AuthLoginResponse>;
+    }): Promise<AuthLoginResult>;
     /**
      * Google OAuth login via ID token (public).
      *
@@ -60,12 +60,12 @@ export declare namespace authKit {
     function googleLogin(clientId: string, params: {
         idToken: string;
         trustedDeviceToken?: string;
-    }): Promise<AuthLoginResponse>;
+    }): Promise<AuthLoginResult>;
     /** Google OAuth login via server-side authorization code (public). */
     function googleCodeLogin(clientId: string, params: {
         code: string;
         redirectUri: string;
-    }): Promise<AuthLoginResponse>;
+    }): Promise<AuthLoginResult>;
     /**
      * Sign in with LinkedIn (OpenID Connect) via a server-side authorization code (public).
      *
@@ -87,7 +87,7 @@ export declare namespace authKit {
         code: string;
         redirectUri: string;
         trustedDeviceToken?: string;
-    }): Promise<AuthLoginResponse>;
+    }): Promise<AuthLoginResult>;
     /**
      * Sign in with Apple via an Apple identity token (public).
      *
@@ -110,7 +110,7 @@ export declare namespace authKit {
      */
     function appleLogin(clientId: string, params: {
         identityToken: string;
-    } & AppleLoginOptions): Promise<AuthLoginResponse>;
+    } & AppleLoginOptions): Promise<AuthLoginResult>;
     /**
      * Sign in with Microsoft — work or school accounts from any organisation, and personal Microsoft
      * accounts — via a Microsoft ID token (public). Mirrors {@link appleLogin}: on success the bearer
@@ -128,7 +128,7 @@ export declare namespace authKit {
      */
     function microsoftLogin(clientId: string, params: {
         idToken: string;
-    } & MicrosoftLoginOptions): Promise<AuthLoginResponse>;
+    } & MicrosoftLoginOptions): Promise<AuthLoginResult>;
     /**
      * Exchange a refresh token for a fresh access token (public — the refresh token IS
      * the credential). **Native sessions only**; refresh tokens are issued only when the
@@ -152,7 +152,7 @@ export declare namespace authKit {
      */
     function refreshToken(clientId: string, params: {
         refreshToken: string;
-    }): Promise<RefreshResponse>;
+    }): Promise<RefreshResult>;
     /**
      * Revoke a refresh token's entire family server-side (that device's whole rotation
      * chain) and clear the in-memory bearer token. Idempotent — always resolves to
@@ -161,13 +161,13 @@ export declare namespace authKit {
      */
     function logout(clientId: string, params: {
         refreshToken: string;
-    }): Promise<LogoutResponse>;
+    }): Promise<LogoutResult>;
     /** Send a magic link email to the user (public). */
     function sendMagicLink(clientId: string, data: {
         email: string;
         redirectUrl: string;
         accountData?: Record<string, any>;
-    }): Promise<MagicLinkSendResponse>;
+    }): Promise<AuthKitActionResult>;
     /**
      * Verify a magic link token and authenticate/create the user (public).
      *
@@ -178,11 +178,11 @@ export declare namespace authKit {
     function verifyMagicLink(clientId: string, params: {
         token: string;
         trustedDeviceToken?: string;
-    }): Promise<MagicLinkVerifyResponse>;
+    }): Promise<AuthLoginResult>;
     /** Send phone verification code (public). */
     function sendPhoneCode(clientId: string, params: {
         phoneNumber: string;
-    }): Promise<PhoneSendCodeResponse>;
+    }): Promise<PhoneSendCodeResult>;
     /**
      * Verify phone verification code (public).
      *
@@ -194,9 +194,9 @@ export declare namespace authKit {
         phoneNumber: string;
         code: string;
         trustedDeviceToken?: string;
-    }): Promise<PhoneVerifyResponse>;
+    }): Promise<PhoneVerifyResult>;
     /** Send a WhatsApp verification deep-link (public). */
-    function sendWhatsApp(clientId: string, body?: SendWhatsAppRequest): Promise<SendWhatsAppResponse>;
+    function sendWhatsApp(clientId: string, body?: SendWhatsAppInput): Promise<SendWhatsAppResult>;
     /**
      * Manually verify WhatsApp token if inbound webhook path is unavailable (legacy/public fallback).
      *
@@ -207,11 +207,11 @@ export declare namespace authKit {
     function verifyWhatsApp(clientId: string, params: {
         token: string;
         phoneNumber: string;
-    }): Promise<VerifyWhatsAppResponse>;
+    }): Promise<VerifyWhatsAppResult>;
     /** Poll WhatsApp verification status for a token (public). */
     function getWhatsAppStatus(clientId: string, params: {
         token: string;
-    }): Promise<WhatsAppStatusResponse>;
+    }): Promise<WhatsAppStatusResult>;
     /**
      * Exchange a verified WhatsApp token for an Auth Kit session (public).
      *
@@ -225,28 +225,28 @@ export declare namespace authKit {
         token: string;
         sessionKey: string;
         trustedDeviceToken?: string;
-    }): Promise<ExchangeWhatsAppSessionResponse>;
+    }): Promise<ExchangeWhatsAppSessionResult>;
     /** Send an SMS click-to-verify link (public). */
-    function sendSmsVerify(clientId: string, body: SendSmsVerifyRequest): Promise<SendSmsVerifyResponse>;
+    function sendSmsVerify(clientId: string, body: SendSmsVerifyInput): Promise<SendSmsVerifyResult>;
     /** Verify an SMS click-to-verify token via API (public). */
     function verifySms(clientId: string, params: {
         token: string;
         phoneNumber?: string;
-    }): Promise<VerifySmsResponse>;
+    }): Promise<VerifySmsResult>;
     /** Upsert contact identity after lightweight verification (public). */
     function upsertContact(params: {
         clientId: string;
-    } & UpsertContactRequest): Promise<UpsertContactResponse>;
+    } & ContactUpsertInput): Promise<ContactUpsertResult>;
     /** Email a password-reset link to a person who signs in with this kit. */
     function requestPasswordReset(clientId: string, data: {
         email: string;
         redirectUrl?: string;
         clientName?: string;
-    }): Promise<PasswordResetRequestResponse>;
+    }): Promise<AuthKitActionResult>;
     /** Check that a password-reset token is still good, before asking for the new password. */
     function verifyResetToken(clientId: string, params: {
         token: string;
-    }): Promise<VerifyResetTokenResponse>;
+    }): Promise<VerifyResetTokenResult>;
     /**
      * Complete a password reset / invite acceptance. On invite acceptance under
      * `verify-auto-login` the server returns a session — adopt it so the caller is logged
@@ -255,34 +255,34 @@ export declare namespace authKit {
     function completePasswordReset(clientId: string, params: {
         token: string;
         newPassword: string;
-    }): Promise<PasswordResetCompleteResponse>;
+    }): Promise<PasswordResetCompleteResult>;
     /** Email a person the link that verifies their address. */
     function sendEmailVerification(clientId: string, data: {
         userId: string;
         email: string;
         redirectUrl?: string;
         clientName?: string;
-    }): Promise<EmailVerificationActionResponse>;
+    }): Promise<AuthKitActionResult>;
     /** Verify an email token; under `verify-auto-login` the server returns a session — adopt it. */
     function verifyEmail(clientId: string, params: {
         token: string;
-    }): Promise<EmailVerifyTokenResponse>;
+    }): Promise<EmailVerifyTokenResult>;
     /** Send the address-verification email again. */
     function resendEmailVerification(clientId: string, data: {
         userId: string;
         email: string;
         redirectUrl?: string;
         clientName?: string;
-    }): Promise<EmailVerificationActionResponse>;
+    }): Promise<AuthKitActionResult>;
     /** The signed-in person's own profile on this kit. */
-    function getProfile(clientId: string): Promise<UserProfile>;
+    function getProfile(clientId: string): Promise<AuthKitUser>;
     /** Update the authenticated user's profile and replace the bearer token when refreshed claims are returned. */
-    function updateProfile(clientId: string, data: ProfileUpdateData): Promise<UpdateProfileResponse>;
+    function updateProfile(clientId: string, data: ProfileUpdateData): Promise<ProfileUpdateResult>;
     /** Change the signed-in person's password; they give the current one. */
     function changePassword(clientId: string, params: {
         currentPassword: string;
         newPassword: string;
-    }): Promise<SuccessResponse>;
+    }): Promise<SuccessResult>;
     /**
      * Start changing the signed-in person's email address: a link is sent to the new address, and
      * `verifyEmailChange` completes it.
@@ -291,16 +291,16 @@ export declare namespace authKit {
         newEmail: string;
         password: string;
         redirectUrl: string;
-    }): Promise<SuccessResponse>;
+    }): Promise<SuccessResult>;
     /** Complete an email-address change with the token from the link. */
     function verifyEmailChange(clientId: string, params: {
         token: string;
-    }): Promise<SuccessResponse>;
+    }): Promise<SuccessResult>;
     /** Set the signed-in person's phone number, with the code that was sent to it. */
     function updatePhone(clientId: string, params: {
         phoneNumber: string;
         verificationCode: string;
-    }): Promise<SuccessResponse>;
+    }): Promise<SuccessResult>;
     /**
      * Delete the signed-in person's own account, for good. Needs their password and the word "DELETE" as
      * `confirmText`. Answers `{ id, deleted: true }`, where `id` is the account's user id.
@@ -316,7 +316,7 @@ export declare namespace authKit {
     function mfaChallengeSend(clientId: string, params: {
         mfaSessionToken: string;
         factor: MfaFactor;
-    }): Promise<MfaChallengeSendResponse>;
+    }): Promise<MfaChallengeSendResult>;
     /**
      * Verify an MFA challenge code and finalize the login (public). On success this behaves
      * like {@link login} — the bearer token is adopted and the cache invalidated.
@@ -329,7 +329,7 @@ export declare namespace authKit {
         code: string;
         trustDevice?: boolean;
         deviceLabel?: string;
-    }): Promise<MfaFinalizeResponse>;
+    }): Promise<MfaFinalizeResult>;
     /**
      * Finalize a challenged login using a single-use recovery code instead of a sent code
      * (public). Same finalize-session behaviour as {@link mfaChallengeVerify}.
@@ -339,37 +339,37 @@ export declare namespace authKit {
         code: string;
         trustDevice?: boolean;
         deviceLabel?: string;
-    }): Promise<MfaFinalizeResponse>;
+    }): Promise<MfaFinalizeResult>;
     /** List enrolled factors and recovery-code count for the current user (authenticated). */
-    function getMfaFactors(clientId: string): Promise<MfaFactorsResponse>;
+    function getMfaFactors(clientId: string): Promise<MfaFactorsResult>;
     /** Begin email-factor enrollment; sends a code to the account's existing email (authenticated). */
-    function enrollEmailMfa(clientId: string): Promise<MfaEnrollSendResponse>;
+    function enrollEmailMfa(clientId: string): Promise<MfaEnrollSendResult>;
     /** Confirm email-factor enrollment with the code sent by {@link enrollEmailMfa} (authenticated). */
     function confirmEmailMfa(clientId: string, params: {
         mfaSessionToken: string;
         code: string;
-    }): Promise<MfaEnrolledResponse>;
+    }): Promise<MfaEnrolledResult>;
     /** Begin SMS-factor enrollment; sends a code to the given phone number (authenticated). */
     function enrollSmsMfa(clientId: string, params: {
         phoneNumber: string;
-    }): Promise<MfaEnrollSendResponse>;
+    }): Promise<MfaEnrollSendResult>;
     /** Confirm SMS-factor enrollment with the code sent by {@link enrollSmsMfa} (authenticated). */
     function confirmSmsMfa(clientId: string, params: {
         mfaSessionToken: string;
         code: string;
-    }): Promise<MfaEnrolledResponse>;
+    }): Promise<MfaEnrolledResult>;
     /**
      * Begin authenticator-app enrollment (authenticated): a new secret for Google Authenticator,
      * Microsoft Authenticator, 1Password and the like. Show `otpauthUri` as a QR code (and `secret` for
      * typing in), then {@link confirmTotpMfa} with the code the app shows. Nothing is kept until then;
      * setting up again replaces the previous app once confirmed.
      */
-    function enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResponse>;
+    function enrollTotpMfa(clientId: string): Promise<MfaTotpEnrollResult>;
     /** Confirm authenticator-app enrollment with the 6-digit code the app shows (authenticated). */
     function confirmTotpMfa(clientId: string, params: {
         mfaSessionToken: string;
         code: string;
-    }): Promise<MfaEnrolledResponse>;
+    }): Promise<MfaEnrolledResult>;
     /**
      * Generate a fresh set of recovery codes, invalidating any previous set (authenticated).
      * Returned **in plaintext, exactly once** — nothing else in the API ever returns them
@@ -462,7 +462,7 @@ export declare namespace authKit {
             collectionId: string;
         } & {
             mode: 'own';
-        }): Promise<AuthKitSetIdentityResponse>;
+        }): Promise<AuthKitSetIdentityResult>;
         /**
          * Invite someone to be a member of a site with its own logins (admin). Makes their account if they have
          * none (the only way in when the site is invitation only — `signUp: 'invite'`), finds or creates their
@@ -476,7 +476,7 @@ export declare namespace authKit {
          */
         function invite(authKitId: string, params: {
             collectionId: string;
-        } & AuthKitInviteRequest): Promise<AuthKitInviteResponse>;
+        } & AuthKitInviteInput): Promise<AuthKitInviteResult>;
         /** Every sign-in setting: its path, default, what reads it (`screens` / `server` / `both`), in plain words. */
         function schema(params: {
             collectionId: string;
@@ -490,11 +490,11 @@ export declare namespace authKit {
          */
         function setup(params: {
             collectionId: string;
-        } & AuthKitSetupRequest): Promise<AuthKitSetupResponse>;
+        } & AuthKitSetupInput): Promise<AuthKitSetupResult>;
         /** What sign-in does now: the stored config, every default filled in, which secrets are set (masked), and checks. */
         function settings(authKitId: string, params: {
             collectionId: string;
-        }): Promise<AuthKitSettingsResponse>;
+        }): Promise<AuthKitSettingsResult>;
         /**
          * Where this sign-in may send emailed links (password reset, magic link, verification): the domains that
          * are automatic (connected to its own collections), the extra ones in its settings, and the connected
@@ -503,7 +503,7 @@ export declare namespace authKit {
          */
         function redirectDomains(authKitId: string, params: {
             collectionId: string;
-        }): Promise<AuthKitRedirectDomainsResponse>;
+        }): Promise<AuthKitRedirectDomainsResult>;
         /**
          * A one-time SmartLinks page where the PERSON types a secret (e.g. `linkedInClientSecret`) — so it never
          * passes through a chat or your code. Give them the `url`; it works once, for 30 minutes. Asking again

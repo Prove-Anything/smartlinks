@@ -1,4 +1,4 @@
-import type { QrShortCodeLookupResponse } from "../types/qr.js";
+import type { QrShortCodeLookupResult } from "../types/qr.js";
 /**
  * QR namespace for public short code lookups.
  */
@@ -13,5 +13,5 @@ export declare namespace qr {
     function resolveShortCode(params: {
         shortId: string;
         code: string;
-    }): Promise<QrShortCodeLookupResponse>;
+    }): Promise<QrShortCodeLookupResult>;
 }

@@ -1,4 +1,4 @@
-import { Partner, PartnerClaimSet, CreatePartnerClaimSetRequest, PartnerTagHit, ClientErrorEvent } from "../types/index.js";
+import { Partner, PartnerClaimSet, PartnerClaimSetInput, PartnerTagHit, ClientErrorEvent } from "../types/index.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 /**
  * Partners: organisations above collections (FanConnect, Zenith Coins, …) that own NFC claim sets and
@@ -44,7 +44,7 @@ export declare namespace partners {
         /** A new claim set for the partner, on one of its tap domains (owners and admins). */
         function createClaimSet(named: {
             partnerId: string;
-        } & CreatePartnerClaimSetRequest): Promise<PartnerClaimSet>;
+        } & PartnerClaimSetInput): Promise<PartnerClaimSet>;
         /**
          * Find a tag across the partner's sets by its chip UID (8 or 14 hex) or its code (printed or bare).
          * Returns `{ items, nextCursor }`: `items` has one hit for each of the partner's sets the tag is in

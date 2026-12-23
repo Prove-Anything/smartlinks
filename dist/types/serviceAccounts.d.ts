@@ -44,16 +44,16 @@ export interface ServiceAccountList extends ListResult<ServiceAccount> {
     /** The access levels that can be given. */
     access: ServiceAccountAccess[];
 }
-export interface CreateServiceAccountInput {
+export interface ServiceAccountInput {
     name: string;
     access: ServiceAccountAccess;
 }
-export interface UpdateServiceAccountInput {
+export interface ServiceAccountUpdateInput {
     name?: string;
     access?: ServiceAccountAccess;
 }
 /** A new service account and its key. Show the key once: it can't be read again (make a new one instead). */
-export interface CreateServiceAccountResult {
+export interface ServiceAccountCreateResult {
     serviceAccount: ServiceAccount;
     key: string;
 }

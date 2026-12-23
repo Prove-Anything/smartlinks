@@ -94,7 +94,7 @@ export interface WalletPass {
     createdAt?: string;
     updatedAt?: string;
 }
-export interface IssueWalletPassRequest {
+export interface IssueWalletPassInput {
     ref: WalletPassRef;
     contactId?: string;
     appId?: string;

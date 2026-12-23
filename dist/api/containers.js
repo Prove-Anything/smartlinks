@@ -133,8 +133,8 @@ export var containers;
          * Create a new container (admin).
          *
          * @param collectionId - Collection context
-         * @param data - Container definition; `containerType` is required
-         * @returns The created `Container` record
+         * @param data - AdminContainer definition; `containerType` is required
+         * @returns The created `AdminContainer` record
          *
          * @example
          * ```typescript
@@ -161,7 +161,7 @@ export var containers;
          *
          * @param collectionId - Collection context
          * @param params - Optional filters, plus `limit` and `cursor`
-         * @returns `{ items: Container[], nextCursor: string | null }`
+         * @returns `{ items: AdminContainer[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -224,9 +224,9 @@ export var containers;
          * `?includeContents=true` to embed the current item list.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param params - Optional display options
-         * @returns `Container` (with optional `children` and `items` arrays)
+         * @returns `AdminContainer` (with optional `children` and `items` arrays)
          *
          * @example
          * ```typescript
@@ -257,9 +257,9 @@ export var containers;
          * Pass `parentContainerId: null` to promote a container to top-level.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param data - Fields to update
-         * @returns Updated `Container`
+         * @returns Updated `AdminContainer`
          *
          * @example
          * ```typescript
@@ -284,7 +284,7 @@ export var containers;
          * by admins.  Public API responses automatically exclude deleted containers.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @returns `{ success: true }`
          */
         async function remove(containerId, params) {
@@ -304,9 +304,9 @@ export var containers;
          * (`limit`, `cursor`). The current contents come back whole.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param params - `history`, plus `limit` and `cursor`
-         * @returns `{ items: ContainerItem[], nextCursor: string | null }`
+         * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -332,9 +332,9 @@ export var containers;
          * for denormalisation convenience.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param data - Items to add
-         * @returns `{ items: ContainerItem[] }` — the newly created membership records
+         * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
          *
          * @example
          * ```typescript
@@ -357,12 +357,12 @@ export var containers;
         /**
          * Soft-remove items from a container (admin).
          *
-         * Sets `removedAt` on the specified `ContainerItem` records.  The records
+         * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
          * are retained in the history log and can be queried with `history: true`.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
-         * @param data - `ids` array of `ContainerItem` UUIDs to remove
+         * @param containerId - AdminContainer UUID
+         * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
          * @returns `{ success: true, removedCount: number }`
          *
          * @example

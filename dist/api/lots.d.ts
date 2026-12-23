@@ -1,4 +1,4 @@
-import { Lot, LotCreateInput, LotUpdateInput, ListLotsParams, ResolveLotResponse, LotProductSummary } from "../types/lots.js";
+import { Lot, AdminLot, LotInput, LotUpdateInput, LotListOptions, ResolveLotResult, LotProductSummary } from "../types/lots.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -19,7 +19,7 @@ export declare namespace lots {
      */
     function list(named: {
         collectionId: string;
-    } & Omit<ListLotsParams, 'includeDeleted'>): Promise<ListResult<Lot>>;
+    } & Omit<LotListOptions, 'includeDeleted'>): Promise<ListResult<Lot>>;
     /** One lot by id, as a visitor sees it (public). */
     function get(lotId: string, params: {
         collectionId: string;
@@ -48,7 +48,7 @@ export declare namespace lots {
         /** Create a lot (resolves its selector into members). */
         function create(params: {
             collectionId: string;
-        } & LotCreateInput): Promise<Lot>;
+        } & LotInput): Promise<AdminLot>;
         /**
          * List lots (summary rows; `payload`/`productIds` omitted), a page at a time. Filter by `status`, search
          * text (`q`), or containing `productId`; page with `limit` (default 50) and `cursor`.
@@ -63,23 +63,23 @@ export declare namespace lots {
          */
         function list(named: {
             collectionId: string;
-        } & ListLotsParams): Promise<ListResult<Lot>>;
+        } & LotListOptions): Promise<ListResult<AdminLot>>;
         /** Get the full lot record. Pass `{ includeDeleted: true }` to fetch a soft-deleted one. */
         function get(lotId: string, params: {
             collectionId: string;
         } & {
             includeDeleted?: boolean;
-        }): Promise<Lot>;
+        }): Promise<AdminLot>;
         /** Look up a lot by its number (case-insensitive) — used by scan/resolver flows. */
         function getByNumber(lotNumber: string, params: {
             collectionId: string;
         } & {
             includeDeleted?: boolean;
-        }): Promise<Lot>;
+        }): Promise<AdminLot>;
         /** Update a lot. Re-resolves members if the selector changed (response then carries `diff`). */
         function update(lotId: string, params: {
             collectionId: string;
-        } & LotUpdateInput): Promise<Lot>;
+        } & LotUpdateInput): Promise<AdminLot>;
         /**
          * Soft-delete a lot — recoverable, and frees its `lotNumber` for reuse. Distinct from
          * {@link archive}. Hidden from reads unless `{ includeDeleted: true }`; undo with {@link restore}.
@@ -96,12 +96,12 @@ export declare namespace lots {
         /** Restore a soft-deleted lot. Rejects (409) if a live lot now uses the same number. */
         function restore(lotId: string, params: {
             collectionId: string;
-        }): Promise<Lot>;
+        }): Promise<AdminLot>;
         /** Re-resolve members from the current selector; returns the lot + a member diff. */
         function resolve(params: {
             collectionId: string;
             lotId: string;
-        }): Promise<ResolveLotResponse>;
+        }): Promise<ResolveLotResult>;
         /**
          * A lot's member products (summaries), a page at a time. `count` is how many members there are in all.
          *

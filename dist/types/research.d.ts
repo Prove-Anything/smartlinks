@@ -1,4 +1,4 @@
-export interface ResearchFetchRequest {
+export interface ResearchFetchInput {
     /** Absolute URL to fetch (https). */
     url: string;
     /** schema.org @type filter for the returned JSON-LD, e.g. "Recipe" or "Product". */

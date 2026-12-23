@@ -25,7 +25,7 @@ export interface UserGroup {
     deletedAt?: string | null;
     [extra: string]: any;
 }
-export interface CreateUserGroupRequest {
+export interface UserGroupInput {
     name: string;
     /** Optional. Made from the name when absent ("QC Controllers" → `qc-controllers`). */
     key?: string;
@@ -34,7 +34,7 @@ export interface CreateUserGroupRequest {
     [extra: string]: any;
 }
 /** Any fields to change. `key` can't be changed once set. */
-export interface UpdateUserGroupRequest {
+export interface UserGroupUpdateInput {
     name?: string;
     description?: string;
     members?: string[];
@@ -47,7 +47,7 @@ export interface UserGroupMember {
     email?: string | null;
 }
 /** Who to add: an existing user id, or an email (found in the collection's logins, or added to them). */
-export type AddUserGroupMemberRequest = {
+export type AddUserGroupMemberInput = {
     userId: string;
 } | {
     email: string;
@@ -92,7 +92,7 @@ export interface UserGroupChange {
     actorId: string | null;
 }
 /** `userGroups.admin.history` options: the filters, the time window (`from` / `to`), plus `limit` (default 100, at most 1000) and `cursor`. */
-export interface UserGroupHistoryParams extends ListOptions {
+export interface UserGroupHistoryOptions extends ListOptions {
     /** Only this user group. */
     userGroupId?: string;
     /** Only changes about this person. */

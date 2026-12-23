@@ -251,7 +251,7 @@ export interface ProductLineage {
     }>;
     recentRuns: FlowRun[];
 }
-export interface CreateFlowInput {
+export interface FlowInput {
     appId: string;
     direction: FlowDirection;
     name: string;
@@ -262,11 +262,11 @@ export interface CreateFlowInput {
     targetEntity?: string | null;
     config?: IntegrationFlowConfig;
 }
-export type UpdateFlowInput = Partial<Omit<CreateFlowInput, 'direction'>> & {
+export type FlowUpdateInput = Partial<Omit<FlowInput, 'direction'>> & {
     status?: FlowStatus;
 };
 /** `integrations.admin.listFlows` options: the filters, plus `limit` and `cursor`. */
-export interface ListFlowsQuery extends ListOptions {
+export interface FlowListOptions extends ListOptions {
     direction?: FlowDirection;
     status?: FlowStatus;
     appId?: string;
@@ -601,12 +601,12 @@ export interface FlowRunItem {
     durationMs?: number | null;
     createdAt: string;
 }
-export interface ListRunsQuery extends ListOptions {
+export interface RunListOptions extends ListOptions {
     status?: FlowRunStatus;
     trigger?: RunTrigger;
     entityId?: string;
 }
-export interface ListRunItemsQuery extends ListOptions {
+export interface RunItemListOptions extends ListOptions {
     status?: FlowRunItemStatus;
 }
 /** A per-connection enhanced-logging window (full capture) while active. */
@@ -656,7 +656,7 @@ export interface SetSecretResult {
     ref: string;
     hint: string;
 }
-export interface ListSecretsQuery {
+export interface SecretListOptions {
     purpose?: string;
 }
 export interface RecordTypeInfo {

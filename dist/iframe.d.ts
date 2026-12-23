@@ -1,5 +1,5 @@
 export { IframeResponder, isAdminFromRoles, buildIframeSrc, } from './iframeResponder.js';
-export type { IframeResponderOptions, CachedData, CollectionApp, RouteChangeMessage, SmartlinksIframeMessage, ProxyRequest, CustomProxyRequest, UploadStartMessage, UploadChunkMessage, UploadEndMessage, } from './types/iframeResponder.js';
+export type { IframeResponderOptions, CachedData, RouteChangeMessage, SmartlinksIframeMessage, ProxyRequest, CustomProxyRequest, UploadStartMessage, UploadChunkMessage, UploadEndMessage, } from './types/iframeResponder.js';
 /**
  * For an app running inside a frame: tell the host its height, ask it to navigate or sign the person in, and
  * send it messages.

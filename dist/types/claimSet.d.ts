@@ -11,7 +11,7 @@ export interface ClaimCodeRef {
  * Request body for updating claim data on a claim set.
  * Contains arbitrary key/value pairs and a list of code+claim references to update.
  */
-export interface UpdateClaimDataRequest {
+export interface ClaimDataUpdateInput {
     /** Arbitrary key/value pairs for the claim data update */
     data: Record<string, any>;
     /** Array of code+claim references affected by this update */
@@ -20,7 +20,7 @@ export interface UpdateClaimDataRequest {
 /**
  * Request body for assigning claims to codes or ranges within a collection.
  */
-export interface AssignClaimsRequest {
+export interface AssignClaimsInput {
     /** The claim set ID (required) */
     id: string;
     /** Not read: the collection is the one in the call */
@@ -45,7 +45,7 @@ export interface AssignClaimsRequest {
 /**
  * Request body for creating a single tag/code inside an existing claim set.
  */
-export interface CreateClaimSetTagRequest {
+export interface ClaimSetTagInput {
     /** Optional explicit ID; a random 12-char hex ID is generated server-side if omitted */
     id?: string;
     /** Matching tag/NFC identifier */
@@ -64,7 +64,7 @@ export interface CreateClaimSetTagRequest {
 /**
  * Request body for creating a new claim set.
  */
-export interface CreateClaimSetRequest {
+export interface ClaimSetInput {
     /** Display name for the claim set */
     name: string;
     /** How tags are claimed (e.g. "nfc", "qr") */
@@ -85,7 +85,7 @@ export interface CreateClaimSetRequest {
  * owns (collectionId, owner, userId, global). Send `written` back unchanged when you are not adding
  * codes: the server works the new count out from the one you send.
  */
-export interface UpdateClaimSetRequest {
+export interface ClaimSetUpdateInput {
     name?: string;
     claimMode?: string;
     allocationMode?: string;
@@ -204,9 +204,9 @@ export interface ClaimSetTagSummary {
  * `claimSets.admin.assignClaims`: the codes as they are after the call. A run (start to end): each code in it.
  * One code: a single item, null when there is no such code.
  */
-export type AssignClaimsResponse = Array<ClaimSetCode | null>;
+export type AssignClaimsResult = Array<ClaimSetCode | null>;
 /** `claimSets.admin.updateClaimData`: one per code asked for, in the same order; null where there is no such code. */
-export type UpdateClaimDataResponse = Array<ClaimSetCode | null>;
+export type ClaimDataUpdateResult = Array<ClaimSetCode | null>;
 /**
  * A single tag entry within an importTags request.
  */
@@ -221,7 +221,7 @@ export interface ImportClaimSetTagItem {
 /**
  * Request body for bulk-importing tags into a claim set.
  */
-export interface ImportClaimSetTagsRequest {
+export interface ImportClaimSetTagsInput {
     /** Array of tag objects to import */
     tags: ImportClaimSetTagItem[];
     /**
@@ -234,14 +234,14 @@ export interface ImportClaimSetTagsRequest {
 /**
  * Response returned by the importTags endpoint.
  */
-export interface ImportClaimSetTagsResponse {
+export interface ImportClaimSetTagsResult {
     /** Number of tags written */
     written: number;
 }
 /**
  * Response body returned after a tag/code is created inside a claim set.
  */
-export interface CreateClaimSetTagResponse {
+export interface ClaimSetTagCreateResult {
     /** ID of the newly created tag */
     id: string;
     /** The claim set this tag belongs to */
@@ -315,7 +315,7 @@ export interface ClaimSetRange {
     createdAt: string;
     updatedAt: string;
 }
-export interface CreateClaimSetRangeRequest {
+export interface ClaimSetRangeInput {
     /** Default 'range'. Owners and admins make ranges and open ranges; assigners may make groups too. */
     kind?: ClaimSetRangeKind;
     name: string;
@@ -330,7 +330,7 @@ export interface CreateClaimSetRangeRequest {
     manufacturer?: string;
     orderRef?: string;
 }
-export interface UpdateClaimSetRangeRequest {
+export interface ClaimSetRangeUpdateInput {
     name?: string;
     notes?: string | null;
     manufacturer?: string | null;
@@ -366,7 +366,7 @@ export interface ClaimSetRangeNextTag extends ClaimSetRangeTag {
     remaining: number | null;
 }
 /** Add an existing tag of the set to a group, and (with a collection, or clear) assign it as you go. */
-export interface AddClaimSetRangeMemberRequest {
+export interface AddClaimSetRangeMemberInput {
     /** The tag's code, printed or bare… */
     code?: string;
     /** …or its chip UID (14 hex) */
@@ -377,7 +377,7 @@ export interface AddClaimSetRangeMemberRequest {
     data?: Record<string, unknown>;
     clear?: boolean;
 }
-export interface AddClaimSetRangeMemberResponse {
+export interface AddClaimSetRangeMemberResult {
     tag: ClaimSetRangeTag;
     range: ClaimSetRange;
     /** The assignment, with the same skips as assign (has_proof, assigned_elsewhere) */
@@ -394,12 +394,12 @@ export interface AddClaimSetRangeMemberResponse {
     movedFrom: string | null;
 }
 /** Closing an open range: the range it became, or that it was removed because nothing was minted. */
-export type CloseClaimSetRangeResponse = ClaimSetRange | {
+export type CloseClaimSetRangeResult = ClaimSetRange | {
     id: string;
     deleted: true;
 };
 export type ClaimSetImportResult = 'ok' | 'unchanged' | 'unknown_code' | 'duplicate_row' | 'index_mismatch' | 'no_uid' | 'bad_uid' | 'duplicate_uid' | 'uid_in_use' | 'uid_conflict';
-export interface ImportClaimSetRangeUidsRequest {
+export interface ImportClaimSetRangeUidsInput {
     /** The manufacturer's file as CSV text (the file we sent, with UID filled in) */
     csv?: string;
     /** …or already-parsed rows: [{ Code, Index?, UID }] */
@@ -407,7 +407,7 @@ export interface ImportClaimSetRangeUidsRequest {
     /** false (default) only checks; true writes the UIDs that matched */
     commit?: boolean;
 }
-export interface ImportClaimSetRangeUidsResponse {
+export interface ImportClaimSetRangeUidsResult {
     summary: {
         rows: number;
         ok: number;
@@ -426,7 +426,7 @@ export interface ImportClaimSetRangeUidsResponse {
     }>;
     range: ClaimSetRange;
 }
-export interface AssignClaimSetRangeRequest {
+export interface AssignClaimSetRangeInput {
     /** Required unless clear */
     collectionId?: string;
     productId?: string;
@@ -438,7 +438,7 @@ export interface AssignClaimSetRangeRequest {
     clear?: boolean;
     data?: Record<string, unknown>;
 }
-export interface AssignClaimSetRangeResponse {
+export interface AssignClaimSetRangeResult {
     changed: number;
     /** A whole computed run, assigned on the range itself (one write, however many tags) */
     wholeRange?: boolean;
@@ -512,7 +512,7 @@ export interface PartnerTagHit {
     /** The group the tag was added to, if any */
     group: ClaimSetRange | null;
 }
-export interface CreatePartnerClaimSetRequest {
+export interface PartnerClaimSetInput {
     name: string;
     tagType: ClaimSetTagType;
     /** One of the partner's tap domains; default smartlinks.app */
@@ -543,7 +543,7 @@ export interface TagCodeRef {
     tagId?: string;
 }
 /** Attach a tag to an item (productId + proofId), an existing container (containerId), or a new box (container). */
-export interface TagCodeAttachRequest extends TagCodeRef {
+export interface TagCodeAttachInput extends TagCodeRef {
     /** The item's type (a product) */
     productId?: string;
     /** The item (a proof) */

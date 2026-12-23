@@ -1,4 +1,4 @@
-import type { ResearchFetchRequest, ResearchFetchResult } from "../types/research.js";
+import type { ResearchFetchInput, ResearchFetchResult } from "../types/research.js";
 /**
  * Fetch a web page on the server and pull out its content or structured data, without going through the
  * assistant.
@@ -16,6 +16,6 @@ export declare namespace research {
          */
         function fetch(params: {
             collectionId: string;
-        } & ResearchFetchRequest): Promise<ResearchFetchResult>;
+        } & ResearchFetchInput): Promise<ResearchFetchResult>;
     }
 }

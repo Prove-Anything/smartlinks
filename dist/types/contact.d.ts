@@ -36,14 +36,11 @@ export interface Contact {
     deletedAt: string | null;
     erasedAt: string | null;
 }
-export type ContactResponse = Contact;
 /**
  * What you send to create a contact. Every field is optional: send the ones you have (normally an email
  * or a phone, and a name) and leave the rest out.
  */
-export type ContactCreateRequest = Partial<Omit<Contact, "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
-/** What you send to change a contact: only the fields to change. */
-export type ContactUpdateRequest = Partial<ContactCreateRequest>;
+export type ContactInput = Partial<Omit<Contact, "id" | "orgId" | "companyId" | "createdAt" | "updatedAt" | "deletedAt" | "erasedAt">>;
 /**
  * Two contacts that look like one person (`contacts.admin.listDuplicates`): `keep` has a sign-in but no email
  * (or phone); `merge` has no sign-in and holds that sign-in's verified email (or phone).
@@ -57,12 +54,12 @@ export interface ContactDuplicatePair {
     matchedOn: "email" | "phone";
 }
 /** What `contacts.admin.listDuplicates` returns: the pairs found in this call (`items`), and how far it looked. */
-export interface ContactDuplicatesResponse extends ListResult<ContactDuplicatePair> {
+export interface ContactDuplicatesResult extends ListResult<ContactDuplicatePair> {
     /** How many contacts with a sign-in were checked in this call. */
     scanned: number;
 }
 /** What `contacts.admin.merge` did. */
-export interface ContactMergeResponse {
+export interface ContactMergeResult {
     /** The contact that was kept. */
     contactId: string;
     /** The contact that was retired (soft-deleted, marked `customFields.mergedInto`). */
@@ -88,7 +85,7 @@ export interface ContactMergeResponse {
     contact: Contact;
 }
 /** What `contacts.admin.linkLogin` found. */
-export interface ContactLinkLoginResponse {
+export interface ContactLinkLoginResult {
     /** The contact that carries the sign-in. */
     contactId: string;
     /** True when this call attached the sign-in to that contact (or merged a duplicate into it). */
@@ -101,7 +98,7 @@ export type ContactMergeErrorCode = "INVALID_CONTACT" | "SAME_CONTACT" | "NOT_FO
  * `contacts.admin.search` options: the collection, the filters, plus `limit` and `cursor`. Free text is `q`;
  * the creation date is a range, `createdAt: { gte, lte }`.
  */
-export interface ContactSearchParams extends ListOptions {
+export interface ContactSearchOptions extends ListOptions {
     collectionId: string;
     q?: string;
     typeahead?: boolean;
@@ -147,14 +144,14 @@ export interface ContactsSettings {
  * the contact doesn't have yet. `customFields` keys count only where the contacts settings let the public
  * edit them. Limited by address and email; a bot check when the contacts settings ask for one.
  */
-export type PublicContactUpsertRequest = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
+export type PublicContactUpsertInput = Partial<Pick<Contact, "email" | "phone" | "firstName" | "lastName" | "displayName" | "company" | "locale" | "timezone">> & {
     customFields?: ContactCustomFields;
 } & BotCheckOptions;
-export interface PublicContactUpsertResponse {
+export interface PublicContactUpsertResult {
     ok: boolean;
     contactId: string;
 }
-export interface UserSearchResponse {
+export interface UserSearchResult {
     user: {
         uid: string;
         displayName: string | null;
@@ -162,7 +159,7 @@ export interface UserSearchResponse {
         phoneNumber: string | null;
         photoURL: string | null;
     };
-    contact: ContactResponse | null;
+    contact: Contact | null;
     existsAsContact: boolean;
 }
 export interface ContactPublic {
@@ -183,11 +180,11 @@ export interface ContactPublic {
 export type ContactPatch = Partial<Pick<Contact, "firstName" | "lastName" | "displayName" | "company" | "avatarUrl" | "locale" | "timezone" | "email" | "phone" | "externalIds">> & {
     customFields?: ContactCustomFields;
 };
-export interface PublicGetMyContactResponse {
+export interface PublicGetMyContactResult {
     ok: boolean;
     contact: ContactPublic | null;
 }
-export interface PublicUpdateMyContactResponse {
+export interface PublicUpdateMyContactResult {
     ok: boolean;
     contact: ContactPublic;
 }
@@ -328,7 +325,7 @@ export interface ContactUiSchemaEntry {
  * Fields visible but not in `publicEditableFields` have `ui:disabled: true`
  * in `uiSchema`.
  */
-export interface ContactSchemaResponse {
+export interface ContactSchemaResult {
     schema: {
         type: 'object';
         required?: string[];

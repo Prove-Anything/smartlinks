@@ -1,4 +1,4 @@
-import type { KnowledgeSet, SaveKnowledgeSetRequest, UpdateKnowledgeSetRequest, KnowledgeSource, AddKnowledgeSourceRequest, UpdateKnowledgeSourceRequest, KnowledgeDocument, KnowledgeSearchRequest, KnowledgeSearchResponse, KnowledgeSearchResult } from "../types/knowledge.js";
+import type { KnowledgeSet, SaveKnowledgeSetInput, KnowledgeSetUpdateInput, KnowledgeSource, AddKnowledgeSourceInput, KnowledgeSourceUpdateInput, KnowledgeDocument, KnowledgeSearchOptions, KnowledgeSearchResponse, KnowledgeSearchResult } from "../types/knowledge.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -45,7 +45,7 @@ export declare namespace knowledge {
      */
     function search(params: {
         collectionId: string;
-    } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>;
+    } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -67,7 +67,7 @@ export declare namespace knowledge {
         /** Create a set, or update the one with this key (admin). */
         function upsertSet(params: {
             collectionId: string;
-        } & SaveKnowledgeSetRequest): Promise<KnowledgeSet>;
+        } & SaveKnowledgeSetInput): Promise<KnowledgeSet>;
         /** One set, by id or key (admin). */
         function getSet(set: string, params: {
             collectionId: string;
@@ -75,7 +75,7 @@ export declare namespace knowledge {
         /** Change a knowledge set: only the fields given (admin only). */
         function updateSet(set: string, params: {
             collectionId: string;
-        } & UpdateKnowledgeSetRequest): Promise<KnowledgeSet>;
+        } & KnowledgeSetUpdateInput): Promise<KnowledgeSet>;
         /** Delete a set with its sources and passages (admin). */
         function removeSet(set: string, params: {
             collectionId: string;
@@ -97,11 +97,11 @@ export declare namespace knowledge {
         /** Add a source; feeds and pages are read in the background (admin). */
         function addSource(set: string, params: {
             collectionId: string;
-        } & AddKnowledgeSourceRequest): Promise<KnowledgeSource>;
+        } & AddKnowledgeSourceInput): Promise<KnowledgeSource>;
         /** Change a knowledge source: only the fields given (admin only). */
         function updateSource(sourceId: string, params: {
             collectionId: string;
-        } & UpdateKnowledgeSourceRequest): Promise<KnowledgeSource>;
+        } & KnowledgeSourceUpdateInput): Promise<KnowledgeSource>;
         /** Delete a knowledge source (admin only). */
         function removeSource(sourceId: string, params: {
             collectionId: string;
@@ -142,7 +142,7 @@ export declare namespace knowledge {
          */
         function search(params: {
             collectionId: string;
-        } & KnowledgeSearchRequest): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>;
+        } & KnowledgeSearchOptions): Promise<ListResult<KnowledgeSearchResult> & Pick<KnowledgeSearchResponse, 'query' | 'mode'>>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

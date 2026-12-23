@@ -1,6 +1,6 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
-import { Order, OrderItem, CreateOrderRequest, CreateOrderResponse, GetOrderParams, GetOrderResponse, UpdateOrderRequest, UpdateOrderResponse, ListOrdersRequest, GetOrderItemsParams, AddItemsRequest, AddItemsResponse, RemoveItemsRequest, RemoveItemsResponse, OrderSearchRequest, ReportsParams, ReportsResponse, OrderAnalyticsResponse, TimelineRequest, TagScanEvent, LocationRequest, LocationScan, BulkAnalyticsRequest, BulkAnalyticsResponse, SummaryRequest, CollectionSummaryResponse } from "../types/order.js";
-import type { ListResult } from "../types/list.js";
+import { Order, OrderItem, OrderInput, OrderGetOptions, OrderUpdateInput, OrderListOptions, AddItemsInput, RemoveItemsInput, OrderSearchOptions, ReportsOptions, ReportsResult, OrderAnalyticsResult, TimelineInput, TagScanEvent, BulkAnalyticsInput, BulkAnalyticsResult, SummaryInput, CollectionSummaryResult } from "../types/order.js";
+import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Orders: what was bought, by whom, and the tags or items handed over for each line. */
 export declare namespace orders {
@@ -54,7 +54,7 @@ export declare namespace orders {
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Order creation data including items
-         * @returns Promise resolving to a CreateOrderResponse object
+         * @returns Promise resolving to a Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -78,14 +78,14 @@ export declare namespace orders {
          */
         function create(params: {
             collectionId: string;
-        } & CreateOrderRequest): Promise<CreateOrderResponse>;
+        } & OrderInput): Promise<Order>;
         /**
          * Get a single order by ID.
          *
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param params - Optional parameters (includeItems)
-         * @returns Promise resolving to a GetOrderResponse object
+         * @returns Promise resolving to a Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -101,7 +101,7 @@ export declare namespace orders {
          */
         function get(orderId: string, named: {
             collectionId: string;
-        } & GetOrderParams): Promise<GetOrderResponse>;
+        } & OrderGetOptions): Promise<Order>;
         /**
          * Update order status or metadata.
          * Items are managed separately via addItems/removeItems.
@@ -109,7 +109,7 @@ export declare namespace orders {
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Update data (only include fields to update)
-         * @returns Promise resolving to an UpdateOrderResponse object
+         * @returns Promise resolving to an Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -126,7 +126,7 @@ export declare namespace orders {
          */
         function update(orderId: string, params: {
             collectionId: string;
-        } & UpdateOrderRequest): Promise<UpdateOrderResponse>;
+        } & OrderUpdateInput): Promise<Order>;
         /**
          * Delete an order and all its items (cascade delete).
          *
@@ -176,7 +176,7 @@ export declare namespace orders {
          */
         function list(named: {
             collectionId: string;
-        } & ListOrdersRequest): Promise<ListResult<Order>>;
+        } & OrderListOptions): Promise<ListResult<Order>>;
         /**
          * Get items from an order with pagination support.
          * Use this for orders with many items instead of `expand: ['items']`.
@@ -201,14 +201,14 @@ export declare namespace orders {
         function listItems(named: {
             collectionId: string;
             orderId: string;
-        } & GetOrderItemsParams): Promise<ListResult<OrderItem>>;
+        } & ListOptions): Promise<ListResult<OrderItem>>;
         /**
          * Add additional items to an existing order.
          *
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Items to add
-         * @returns Promise resolving to an AddItemsResponse object (updated order)
+         * @returns Promise resolving to an Order object (updated order)
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -225,14 +225,14 @@ export declare namespace orders {
          */
         function addItems(orderId: string, params: {
             collectionId: string;
-        } & AddItemsRequest): Promise<AddItemsResponse>;
+        } & AddItemsInput): Promise<Order>;
         /**
          * Remove specific items from an order.
          *
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Item IDs to remove
-         * @returns Promise resolving to a RemoveItemsResponse object (updated order)
+         * @returns Promise resolving to a Order object (updated order)
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -261,7 +261,7 @@ export declare namespace orders {
         /** Take lines off an order (admin only). */
         function removeItems(orderId: string, params: {
             collectionId: string;
-        } & RemoveItemsRequest): Promise<RemoveItemsResponse>;
+        } & RemoveItemsInput): Promise<Order>;
         /**
          * Advanced query for orders with order-level and item-level filtering.
          * More powerful than the basic list() function.
@@ -332,7 +332,7 @@ export declare namespace orders {
          */
         function search(params: {
             collectionId: string;
-        } & OrderSearchRequest): Promise<ListResult<Order>>;
+        } & OrderSearchOptions): Promise<ListResult<Order>>;
         /**
          * The standard query on orders (admin only): filter, sort, page, count and total in one call, the
          * same as on every resource that has `query` (docs/standard-query.md). For the order search (an order
@@ -380,7 +380,7 @@ export declare namespace orders {
          *
          * @param collectionId - Identifier of the parent collection
          * @param params - Report parameters specifying grouping and filters
-         * @returns Promise resolving to a ReportsResponse with aggregated data
+         * @returns Promise resolving to a ReportsResult with aggregated data
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -413,14 +413,14 @@ export declare namespace orders {
          */
         function reports(named: {
             collectionId: string;
-        } & ReportsParams): Promise<ReportsResponse>;
+        } & ReportsOptions): Promise<ReportsResult>;
         /**
          * Get comprehensive scan analytics for all tags in an order.
          * Returns scan counts, timestamps, locations, devices, and per-tag summaries.
          *
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
-         * @returns Promise resolving to an OrderAnalyticsResponse with scan analytics
+         * @returns Promise resolving to an OrderAnalyticsResult with scan analytics
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -441,7 +441,7 @@ export declare namespace orders {
          */
         function getAnalytics(orderId: string, params: {
             collectionId: string;
-        }): Promise<OrderAnalyticsResponse>;
+        }): Promise<OrderAnalyticsResult>;
         /**
          * Get chronological timeline of all scan events for an order's tags.
          * Supports filtering by date range and admin/customer scans.
@@ -478,7 +478,7 @@ export declare namespace orders {
         function listTimeline(named: {
             collectionId: string;
             orderId: string;
-        } & TimelineRequest): Promise<ListResult<TagScanEvent> & {
+        } & TimelineInput): Promise<ListResult<TagScanEvent> & {
             orderRef: string;
             orderId: string;
         }>;
@@ -514,7 +514,7 @@ export declare namespace orders {
         function listLocationHistory(named: {
             collectionId: string;
             orderId: string;
-        } & LocationRequest): Promise<ListResult<LocationScan> & {
+        } & ListOptions): Promise<ListResult<TagScanEvent> & {
             orderRef: string;
             orderId: string;
         }>;
@@ -524,7 +524,7 @@ export declare namespace orders {
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Request with array of order IDs and optional date filters
-         * @returns Promise resolving to a BulkAnalyticsResponse with summaries
+         * @returns Promise resolving to a BulkAnalyticsResult with summaries
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -544,14 +544,14 @@ export declare namespace orders {
          */
         function getBulkAnalytics(params: {
             collectionId: string;
-        } & BulkAnalyticsRequest): Promise<BulkAnalyticsResponse>;
+        } & BulkAnalyticsInput): Promise<BulkAnalyticsResult>;
         /**
          * Get collection-wide analytics summary across all orders.
          * Returns daily scan counts and admin activity overview.
          *
          * @param collectionId - Identifier of the parent collection
          * @param params - Optional date range filters
-         * @returns Promise resolving to a CollectionSummaryResponse
+         * @returns Promise resolving to a CollectionSummaryResult
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -575,6 +575,6 @@ export declare namespace orders {
          */
         function getCollectionSummary(named: {
             collectionId: string;
-        } & SummaryRequest): Promise<CollectionSummaryResponse>;
+        } & SummaryInput): Promise<CollectionSummaryResult>;
     }
 }

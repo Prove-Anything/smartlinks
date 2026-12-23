@@ -36,7 +36,7 @@ export interface RecipientWithOutcome {
     outcome: string;
 }
 /** `comms.admin.listRecipientIds` options: the source, the time window (`from` / `to`), plus `limit` and `cursor`. */
-export interface CommsRecipientIdsQuery extends ListOptions {
+export interface CommsRecipientIdsOptions extends ListOptions {
     broadcastId?: string;
     journeyId?: string;
     idField?: IdField;
@@ -44,7 +44,7 @@ export interface CommsRecipientIdsQuery extends ListOptions {
     to?: string;
 }
 /** Who a broadcast or journey reached that did NOT then do an interaction. */
-export interface CommsRecipientsWithoutInteractionQuery {
+export interface CommsRecipientsWithoutInteractionOptions {
     broadcastId?: string;
     journeyId?: string;
     /** The interaction to look for (its id). */
@@ -58,7 +58,7 @@ export interface CommsRecipientsWithoutInteractionQuery {
     cursor?: string;
 }
 /** Who a broadcast or journey reached that then did an interaction. */
-export interface CommsRecipientsWithInteractionQuery {
+export interface CommsRecipientsWithInteractionOptions {
     broadcastId?: string;
     journeyId?: string;
     /** The interaction to look for (its id). */
@@ -73,7 +73,7 @@ export interface CommsRecipientsWithInteractionQuery {
     /** A `nextCursor` from the previous page. */
     cursor?: string;
 }
-export interface LogCommunicationEventBody {
+export interface LogCommunicationEventInput {
     broadcastId?: string;
     journeyId?: string;
     userId?: string;
@@ -85,7 +85,7 @@ export interface LogCommunicationEventBody {
     timestamp?: string;
     [k: string]: any;
 }
-export interface LogBulkCommunicationEventsBody {
+export interface LogBulkCommunicationEventsInput {
     params: {
         broadcastId?: string;
         journeyId?: string;
@@ -101,14 +101,6 @@ export interface AppendBulkResult {
     success: true;
     count: number;
 }
-export type Recipient = import('./contact.js').Contact;
-export interface RecipientsPage {
-    items: Recipient[];
-    total: number;
-    limit: number;
-    offset: number;
-    note?: string;
-}
 export interface PushSubscriptionJSON {
     endpoint: string;
     keys?: {
@@ -116,14 +108,14 @@ export interface PushSubscriptionJSON {
         auth?: string;
     };
 }
-export interface PushVapidResponse {
+export interface PushVapidResult {
     publicKey: string;
 }
-export interface PushSubscribeResponse {
+export interface PushSubscribeResult {
     ok: true;
     id: string;
 }
-export interface RegisterPushMethodRequest {
+export interface RegisterPushMethodInput {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     endpoint: string;
@@ -167,30 +159,29 @@ export interface TopicConfig {
     };
     [k: string]: any;
 }
-export interface CommsSettingsGetResponse {
+export interface CommsSettingsGetResult {
     ok: true;
     settings: CommsSettings;
 }
-export type CommsSettingsPatchBody = Partial<CommsSettings>;
-export interface CommsPublicTopicsResponse {
+export interface CommsPublicTopicsResult {
     ok: true;
     topics: Record<string, TopicConfig>;
 }
-export interface UnsubscribeQuery {
+export interface UnsubscribeOptions {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     topic?: string;
     channel?: BroadcastChannel;
     token?: string;
 }
-export interface UnsubscribeResponse {
+export interface UnsubscribeResult {
     ok: true;
     applied?: {
         channels?: Record<string, boolean>;
         topics?: Record<string, boolean>;
     };
 }
-export interface CommsSignupRequest {
+export interface CommsSignupInput {
     email: string;
     /**
      * Required: YOUR app's confirmation email — a template in this collection (SL.template) whose body
@@ -218,20 +209,20 @@ export interface CommsSignupRequest {
     /** Your app id, recorded with the sent email. */
     appId?: string;
 }
-export interface CommsSignupResponse {
+export interface CommsSignupResult {
     ok: true;
     pending: true;
 }
 export type ConsentChannels = Partial<Record<BroadcastChannel, boolean>>;
 type SubjectType = import('./contact.js').SubjectType;
-export interface CommsConsentUpsertRequest {
+export interface CommsConsentUpsertInput {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     channels?: ConsentChannels;
     topics?: Record<string, boolean>;
     topicsByChannel?: Partial<Record<BroadcastChannel, Record<string, boolean>>>;
 }
-export interface CommsPreferencesUpsertRequest {
+export interface CommsPreferencesUpsertInput {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     subject?: {
@@ -243,7 +234,7 @@ export interface CommsPreferencesUpsertRequest {
     topics?: Record<string, boolean>;
     topicsByChannel?: Partial<Record<BroadcastChannel, Record<string, boolean>>>;
 }
-export interface CommsSubscribeRequest {
+export interface CommsSubscribeInput {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     subject: {
@@ -254,43 +245,43 @@ export interface CommsSubscribeRequest {
     subscribe: boolean;
     source?: string;
 }
-export interface CommsSubscribeResponse {
+export interface CommsSubscribeResult {
     ok: true;
     subscriptionId: string;
 }
-export interface CommsSubscriptionCheckQuery {
+export interface CommsSubscriptionCheckOptions {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     subjectType: SubjectType;
     subjectId: string;
     productId?: string;
 }
-export interface CommsSubscriptionCheckResponse {
+export interface CommsSubscriptionCheckResult {
     ok: true;
     subscribed: boolean;
 }
-export interface CommsListMethodsQuery {
+export interface CommsListMethodsOptions {
     /** Optional: defaults to the signed-in user's own contact. Only collection admins may name another contact. */
     contactId?: string;
     type?: BroadcastChannel;
 }
 /** What `comms.listMethods` returns: the contact's registered methods in `items` (all of them; `nextCursor` is always null). */
-export type CommsListMethodsResponse = ListResult<import('./contact.js').CommMethod>;
-export interface RegisterEmailMethodRequest {
+export type CommsListMethodsResult = ListResult<import('./contact.js').CommMethod>;
+export interface RegisterEmailMethodInput {
     contactId?: string;
     email?: string;
     userId?: string;
 }
-export interface RegisterSmsMethodRequest {
+export interface RegisterSmsMethodInput {
     contactId?: string;
     phone?: string;
     userId?: string;
 }
-export interface RegisterMethodResponse {
+export interface RegisterMethodResult {
     ok: true;
     contactId: string;
 }
-export interface SubscriptionsResolveRequest {
+export interface SubscriptionsResolveInput {
     subject: {
         type: SubjectType;
         id: string;
@@ -302,7 +293,7 @@ export interface SubscriptionsResolveRequest {
         email?: string;
     };
 }
-export interface SubscriptionsResolveResponse {
+export interface SubscriptionsResolveResult {
     ok: true;
     subject: {
         type: SubjectType;
@@ -324,7 +315,7 @@ export interface SubscriptionsResolveResponse {
  *
  * POST /admin/collection/:collectionId/comm/send
  */
-export interface TransactionalSendRequest {
+export interface TransactionalSendInput {
     /** CRM contact UUID */
     contactId: string;
     /** A saved template's id. Give this or `message`. */
@@ -368,7 +359,7 @@ export interface TransactionalSendRequest {
      * link in Messages, on the contact's Activity, and on the conversation a reply opens. `appId` defaults
      * to the sending app.
      */
-    about?: MessageAbout;
+    about?: AboutTarget;
     /**
      * `'service'` (a confirmation, a reminder, an update): an asked-for channel the person turned off, or a
      * suppressed email, is refused (`transactional.opted_out`). Marketing goes out as a campaign.
@@ -401,7 +392,7 @@ export type EmailAttachmentSpec = 'calendar' | {
     contentType?: string;
     file: string;
 };
-export interface TransactionalSendResponse {
+export interface TransactionalSendSuccess {
     ok: true;
     /** The channel the message was actually sent on */
     channel: 'email' | 'sms' | 'whatsapp' | 'push' | 'wallet';
@@ -421,7 +412,7 @@ export interface TypedMessage {
  * What a message is about (docs/comms.md, "What a message is about"). Ids only, never content.
  * `view` and `params` name one of the app's admin views (manifest `adminViews`, docs/admin-views.md).
  */
-export interface MessageAbout {
+export interface AboutTarget {
     appId?: string;
     /** What kind of record: `'booking'`, `'entry'`, `'case'`. */
     type: string;
@@ -448,5 +439,5 @@ export interface TransactionalSendError {
      */
     error: string;
 }
-export type TransactionalSendResult = TransactionalSendResponse | TransactionalSendError;
+export type TransactionalSendResult = TransactionalSendSuccess | TransactionalSendError;
 export {};

@@ -11,7 +11,7 @@ export interface AppOption {
     /** Its place, when the type or list has one; entries come sorted already. */
     order: number | null;
 }
-export type AppOptionsResponse = 
+export type AppOptionsResult = 
 /** `all`: every entry. `search`: the type is too large to send whole; these match `q`. */
 {
     items: AppOption[];

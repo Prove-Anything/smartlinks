@@ -1,4 +1,4 @@
-import { VariantResponse, VariantCreateRequest, VariantUpdateRequest } from "../types/variant.js";
+import { AdminVariant, Variant, VariantInput, VariantUpdateInput } from "../types/variant.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Variants of a product: a size or colour, with its own data and serial codes. */
@@ -8,13 +8,13 @@ export declare namespace variants {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param variantId - Identifier of the variant
-     * @returns Promise resolving to a VariantResponse object
+     * @returns Promise resolving to a Variant object
      * @throws ErrorResponse if the request fails
      */
     function get(variantId: string, params: {
         collectionId: string;
         productId: string;
-    }): Promise<VariantResponse>;
+    }): Promise<Variant>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -25,13 +25,13 @@ export declare namespace variants {
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param variantId - Identifier of the variant
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         function get(variantId: string, params: {
             collectionId: string;
             productId: string;
-        }): Promise<VariantResponse>;
+        }): Promise<AdminVariant>;
         /**
          * List the variants for a collection and product (admin only), 50 at a time unless you give a
          * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -39,7 +39,7 @@ export declare namespace variants {
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param options - Paging: `limit` and `cursor`
-         * @returns Promise resolving to `{ items: VariantResponse[], nextCursor, count }`
+         * @returns Promise resolving to `{ items: AdminVariant[], nextCursor, count }`
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -52,32 +52,32 @@ export declare namespace variants {
         function list(params: {
             collectionId: string;
             productId: string;
-        } & ListOptions): Promise<ListResult<VariantResponse>>;
+        } & ListOptions): Promise<ListResult<AdminVariant>>;
         /**
          * Create a new variant for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param data - Variant creation data
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         function create(params: {
             collectionId: string;
             productId: string;
-        } & VariantCreateRequest): Promise<VariantResponse>;
+        } & VariantInput): Promise<AdminVariant>;
         /**
          * Update a variant for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param variantId - Identifier of the variant
          * @param data - Variant update data
-         * @returns Promise resolving to a VariantResponse object
+         * @returns Promise resolving to a AdminVariant object
          * @throws ErrorResponse if the request fails
          */
         function update(variantId: string, params: {
             collectionId: string;
             productId: string;
-        } & VariantUpdateRequest): Promise<VariantResponse>;
+        } & VariantUpdateInput): Promise<AdminVariant>;
         /**
          * Delete a variant for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection

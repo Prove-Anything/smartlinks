@@ -235,7 +235,7 @@ export interface ChatCompletionChunk {
     }>;
 }
 /** AI Model information */
-export interface AIModel {
+export interface AiModel {
     id: string;
     provider: 'gemini' | 'openai';
     modelId: string;
@@ -252,14 +252,14 @@ export interface AIModel {
     recommended?: string;
 }
 /** Filter parameters when listing models. */
-export interface AIModelListParams {
+export interface AiModelListOptions {
     provider?: 'gemini' | 'openai';
     capability?: 'text' | 'vision' | 'audio' | 'code';
 }
 /** Model list response. */
-export interface AIModelListResponse {
+export interface AiModelListResult {
     object: 'list';
-    data: AIModel[];
+    data: AiModel[];
 }
 /** Session information */
 export interface Session {
@@ -341,7 +341,7 @@ export interface AiUsageTotals {
     images: number;
 }
 /** Voice session request */
-export interface VoiceSessionRequest {
+export interface VoiceSessionInput {
     productId: string;
     userId: string;
     collectionId: string;
@@ -352,14 +352,14 @@ export interface VoiceSessionRequest {
     };
 }
 /** Voice session response */
-export interface VoiceSessionResponse {
+export interface VoiceSessionResult {
     token: string;
     systemInstruction: string;
     expiresAt: string;
     productName: string;
 }
 /** Ephemeral token request */
-export interface EphemeralTokenRequest {
+export interface EphemeralTokenInput {
     settings?: {
         ttl?: number;
         voice?: string;
@@ -368,23 +368,23 @@ export interface EphemeralTokenRequest {
     };
 }
 /** Ephemeral token response */
-export interface EphemeralTokenResponse {
+export interface EphemeralTokenResult {
     token: string;
     expiresAt: string;
 }
 /** Transcription response */
-export interface TranscriptionResponse {
+export interface TranscriptionResult {
     text: string;
 }
 /** TTS request */
-export interface TTSRequest {
+export interface TtsInput {
     text: string;
     voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
     speed?: number;
     format?: 'mp3' | 'opus' | 'aac' | 'flac';
 }
 /** Podcast generation request */
-export interface GeneratePodcastRequest {
+export interface GeneratePodcastInput {
     productId: string;
     documentText?: string;
     duration?: number;
@@ -409,7 +409,7 @@ export interface PodcastScript {
     }>;
 }
 /** Podcast generation response */
-export interface GeneratePodcastResponse {
+export interface GeneratePodcastResult {
     success: boolean;
     podcastId: string;
     script: PodcastScript;
@@ -431,10 +431,10 @@ export interface PodcastStatus {
     progress: number;
     estimatedTimeRemaining?: number;
     error?: string;
-    result?: GeneratePodcastResponse;
+    result?: GeneratePodcastResult;
 }
 /** Request shape for AI generateContent calls */
-export interface AIGenerateContentRequest {
+export interface AiGenerateContentInput {
     /** The prompt or message contents sent to the AI */
     contents: string | any;
     /** Desired MIME type of the response payload (e.g. 'application/json', 'text/plain') */
@@ -449,7 +449,7 @@ export interface AIGenerateContentRequest {
     [key: string]: any;
 }
 /** Request shape for AI generateImage calls (admin) */
-export interface AIGenerateImageRequest {
+export interface AiGenerateImageInput {
     /** Text prompt describing the desired image */
     prompt: string;
     /** AI provider identifier (e.g. 'openai', 'google', 'stability') */
@@ -466,7 +466,7 @@ export interface AIGenerateImageRequest {
     [key: string]: any;
 }
 /** Request shape for AI searchPhotos calls (admin -> Unsplash proxy) */
-export interface AISearchPhotosRequest {
+export interface AiSearchPhotosInput {
     /** Search query keyword(s) */
     query: string;
     /** Number of results to return per page (e.g. 1) */
@@ -477,7 +477,7 @@ export interface AISearchPhotosRequest {
     [key: string]: any;
 }
 /** Single photo item returned by searchPhotos */
-export interface AISearchPhotosPhoto {
+export interface AiSearchPhotosPhoto {
     /** Provider photo id */
     id?: string;
     /** Direct image URL */
@@ -500,11 +500,11 @@ export interface AISearchPhotosPhoto {
  * Response from `searchPhotos`. The API returns an **envelope** — the photos are in
  * `results`, not the top-level array. (`searchPhotos` returns this object, not `Photo[]`.)
  */
-export interface AISearchPhotosResponse {
+export interface AiSearchPhotosResult {
     /** Source provider, e.g. `'unsplash'`. */
     provider: string;
     /** The matched photos. */
-    results: AISearchPhotosPhoto[];
+    results: AiSearchPhotosPhoto[];
     /** Total matches available. */
     total?: number;
     /** Total pages available. */
@@ -512,7 +512,7 @@ export interface AISearchPhotosResponse {
     [key: string]: any;
 }
 /** A single generated image from `generateImage`. */
-export interface AIGeneratedImage {
+export interface AiGeneratedImage {
     /** Image URL, or a `data:` URI when the provider returns base64; `null` if neither. */
     url: string | null;
     /** Base64 image payload when the model returns it, else `null`. */
@@ -525,17 +525,17 @@ export interface AIGeneratedImage {
  * Response from `generateImage`. The API returns an **envelope** — the image(s) are in
  * `images`, with `provider`/`model` metadata. (Not a bare URL or a bare array.)
  */
-export interface AIGenerateImageResponse {
+export interface AiGenerateImageResult {
     /** Provider used, e.g. `'openai'` | `'gemini'`. */
     provider: string;
     /** Model used, when reported. */
     model?: string;
     /** The generated image(s). */
-    images: AIGeneratedImage[];
+    images: AiGeneratedImage[];
     [key: string]: any;
 }
 /** One candidate in a `generateContent` response (Gemini-normalised shape). */
-export interface AIGenerateContentCandidate {
+export interface AiGenerateContentCandidate {
     content?: {
         parts?: Array<{
             text?: string;
@@ -551,10 +551,10 @@ export interface AIGenerateContentCandidate {
  * Response from `generateContent`. The API returns a **normalised envelope** (both providers
  * are mapped to this shape) — text lives at `candidates[0].content.parts[0].text`.
  */
-export interface AIGenerateContentResponse {
+export interface AiGenerateContentResult {
     provider?: string;
     model?: string;
-    candidates?: AIGenerateContentCandidate[];
+    candidates?: AiGenerateContentCandidate[];
     usageMetadata?: {
         promptTokenCount?: number;
         candidatesTokenCount?: number;
@@ -565,7 +565,7 @@ export interface AIGenerateContentResponse {
     [key: string]: any;
 }
 /** A file uploaded for AI use (`uploadFile`) — a provider file reference. */
-export interface AIUploadedFile {
+export interface AiUploadedFile {
     /** Provider file id / resource name. */
     name?: string;
     /** URI to reference the file in later calls. */
@@ -577,14 +577,14 @@ export interface AIUploadedFile {
     [key: string]: any;
 }
 /** A cache reference returned by `createCache` — a provider cache resource. */
-export interface AICacheRef {
+export interface AiCacheRef {
     /** Cache resource name / id. */
     name?: string;
     model?: string;
     expireTime?: string;
     [key: string]: any;
 }
-export interface AgentRunRequest {
+export interface AgentRunInput {
     /** User prompt (either input or prompt). */
     input?: string;
     prompt?: string;
@@ -683,12 +683,12 @@ export interface RunWithClientToolsOptions {
 }
 /**
  * Body for the PUBLIC agent loop (`ai.publicClient.agentRun`). The consumer-surface equivalent of
- * AgentRunRequest: the caller is the signed-in consumer (authKit bearer → 'owner') or anonymous
+ * AgentRunInput: the caller is the signed-in consumer (authKit bearer → 'owner') or anonymous
  * ('public'), and tools run at that authority. Its main use is exposing an app's PUBLIC functions.
  * SAFETY: built-in tools are opt-in by EXPLICIT allowlist only — `server_tools` here is an array, not
  * a boolean (there is no "all built-ins" on the public surface).
  */
-export interface PublicAgentRunRequest {
+export interface PublicAgentRunInput {
     input?: string;
     prompt?: string;
     instructions?: string;
@@ -737,7 +737,7 @@ export interface AgentToolDefinition {
     capabilities: string[];
     parameters: any;
 }
-export interface AgentToolsQuery {
+export interface AgentToolsOptions {
     allowCapabilities?: string;
     only?: string;
     exclude?: string;
@@ -749,7 +749,7 @@ export interface SkillDescriptor {
     outputSchema: any;
     capabilities: string[];
 }
-export interface CatalogResponse {
+export interface CatalogResult {
     tools: AgentToolDefinition[];
     skills: SkillDescriptor[];
 }

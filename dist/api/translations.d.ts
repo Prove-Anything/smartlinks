@@ -1,5 +1,5 @@
 import type { TranslationActivity } from '../translationActivity.js';
-import type { ResolvedTranslationResponse, TranslationHashOptions, TranslationListParams, TranslationLookupRequest, TranslationLookupResponse, TranslationRecord, TranslationResolveOptions, TranslationRules, TranslationUpdateRequest } from '../types/translations.js';
+import type { ResolvedTranslationResult, TranslationHashOptions, TranslationListOptions, TranslationLookupInput, TranslationLookupResult, TranslationRecord, TranslationResolveOptions, TranslationRules, TranslationUpdateInput } from '../types/translations.js';
 import type { ListResult, ListOptions } from '../types/list.js';
 /** @internal tests only */
 export declare function _resetRevisionChecks(): void;
@@ -21,7 +21,7 @@ export declare namespace translations {
      */
     function lookup(params: {
         collectionId: string;
-    } & TranslationLookupRequest): Promise<TranslationLookupResponse>;
+    } & TranslationLookupInput): Promise<TranslationLookupResult>;
     /**
      * Hear when content is being translated for the first time, in this window or in any app frame
      * it embeds. Hosts use it to show a "translating this page" notice; apps never have to.
@@ -43,7 +43,7 @@ export declare namespace translations {
      */
     function resolve(params: {
         collectionId: string;
-    } & TranslationLookupRequest & TranslationResolveOptions): Promise<ResolvedTranslationResponse>;
+    } & TranslationLookupInput & TranslationResolveOptions): Promise<ResolvedTranslationResult>;
     /** Forget this browser's saved translations, for one collection or for all. */
     function clearLocalCache(collectionId?: string): Promise<void>;
     /**
@@ -67,7 +67,7 @@ export declare namespace translations {
          */
         function list(named: {
             collectionId: string;
-        } & TranslationListParams): Promise<ListResult<TranslationRecord>>;
+        } & TranslationListOptions): Promise<ListResult<TranslationRecord>>;
         /** One saved translation by id (admin only). */
         function get(translationId: string, params: {
             collectionId: string;
@@ -75,7 +75,7 @@ export declare namespace translations {
         /** Change a saved translation, for example to correct its wording (admin only). */
         function update(translationId: string, params: {
             collectionId: string;
-        } & TranslationUpdateRequest): Promise<TranslationRecord>;
+        } & TranslationUpdateInput): Promise<TranslationRecord>;
         /** Admin: how many translations exist per language, and how many a person has edited. */
         function summary(params: {
             collectionId: string;

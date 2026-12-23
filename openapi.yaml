@@ -155,7 +155,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CollectionCreateRequest"
+              $ref: "#/components/schemas/CollectionInput"
   /admin/collection/asset:
     get:
       tags:
@@ -402,7 +402,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchResponse"
+                $ref: "#/components/schemas/AdminBatch"
         400:
           description: Bad request
         401:
@@ -428,7 +428,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchResponse"
+                $ref: "#/components/schemas/AdminBatch"
         400:
           description: Bad request
         401:
@@ -440,7 +440,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BatchUpdateRequest"
+              $ref: "#/components/schemas/BatchInput"
     delete:
       tags:
         - admin
@@ -487,7 +487,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VariantResponse"
+                $ref: "#/components/schemas/AdminVariant"
         400:
           description: Bad request
         401:
@@ -513,7 +513,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VariantResponse"
+                $ref: "#/components/schemas/AdminVariant"
         400:
           description: Bad request
         401:
@@ -525,7 +525,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VariantUpdateRequest"
+              $ref: "#/components/schemas/VariantUpdateInput"
     delete:
       tags:
         - admin
@@ -599,7 +599,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchResponse"
+                $ref: "#/components/schemas/AdminBatch"
         400:
           description: Bad request
         401:
@@ -611,7 +611,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BatchCreateRequest"
+              $ref: "#/components/schemas/BatchInput"
   /admin/collection/product/{productId}/variant:
     get:
       tags:
@@ -659,7 +659,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VariantResponse"
+                $ref: "#/components/schemas/AdminVariant"
         400:
           description: Bad request
         401:
@@ -671,7 +671,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VariantCreateRequest"
+              $ref: "#/components/schemas/VariantInput"
   /admin/collection/{collectionId}:
     put:
       tags:
@@ -704,7 +704,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CollectionUpdateRequest"
+              $ref: "#/components/schemas/CollectionUpdateInput"
     delete:
       tags:
         - admin
@@ -763,7 +763,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AgentRunRequest"
+              $ref: "#/components/schemas/AgentRunInput"
   /admin/collection/{collectionId}/ai/agent/tools:
     get:
       tags:
@@ -827,7 +827,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogResponse"
+                $ref: "#/components/schemas/CatalogResult"
         400:
           description: Bad request
         401:
@@ -854,7 +854,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AICacheRef"
+                $ref: "#/components/schemas/AiCacheRef"
         400:
           description: Bad request
         401:
@@ -888,7 +888,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AIGenerateImageResponse"
+                $ref: "#/components/schemas/AiGenerateImageResult"
         400:
           description: Bad request
         401:
@@ -900,7 +900,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AIGenerateImageRequest"
+              $ref: "#/components/schemas/AiGenerateImageInput"
   /admin/collection/{collectionId}/ai/generatePodcast:
     post:
       tags:
@@ -921,7 +921,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GeneratePodcastResponse"
+                $ref: "#/components/schemas/GeneratePodcastResult"
         400:
           description: Bad request
         401:
@@ -933,7 +933,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/GeneratePodcastRequest"
+              $ref: "#/components/schemas/GeneratePodcastInput"
   /admin/collection/{collectionId}/ai/models:
     get:
       tags:
@@ -954,7 +954,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AIModelListResponse"
+                $ref: "#/components/schemas/AiModelListResult"
         400:
           description: Bad request
         401:
@@ -986,7 +986,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AIModel"
+                $ref: "#/components/schemas/AiModel"
         400:
           description: Bad request
         401:
@@ -1045,7 +1045,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AISearchPhotosResponse"
+                $ref: "#/components/schemas/AiSearchPhotosResult"
         400:
           description: Bad request
         401:
@@ -1057,7 +1057,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AISearchPhotosRequest"
+              $ref: "#/components/schemas/AiSearchPhotosInput"
   /admin/collection/{collectionId}/ai/sessions:
     get:
       tags:
@@ -1318,7 +1318,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TTSRequest"
+              $ref: "#/components/schemas/TtsInput"
   /admin/collection/{collectionId}/ai/uploadFile:
     post:
       tags:
@@ -1339,7 +1339,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AIUploadedFile"
+                $ref: "#/components/schemas/AiUploadedFile"
         400:
           description: Bad request
         401:
@@ -1514,7 +1514,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateAssetOptions"
+              $ref: "#/components/schemas/AssetUpdateOptions"
   /admin/collection/{collectionId}/asset/{assetId}/asset-url:
     post:
       tags:
@@ -1698,7 +1698,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EnqueueAsyncJobResponse"
+                $ref: "#/components/schemas/EnqueueAsyncJobResult"
         400:
           description: Bad request
         401:
@@ -1710,7 +1710,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EnqueueAsyncJobRequest"
+              $ref: "#/components/schemas/EnqueueAsyncJobInput"
   /admin/collection/{collectionId}/async/jobs/{jobId}:
     get:
       tags:
@@ -1763,7 +1763,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListAttestationsResponse"
+                $ref: "#/components/schemas/AttestationListResult"
         400:
           description: Bad request
         401:
@@ -1801,7 +1801,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateAttestationInput"
+              $ref: "#/components/schemas/AttestationInput"
   /admin/collection/{collectionId}/attestations/latest:
     get:
       tags:
@@ -1822,7 +1822,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AttestationLatestResponse"
+                $ref: "#/components/schemas/AttestationLatestResult"
         400:
           description: Bad request
         401:
@@ -1849,7 +1849,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AttestationSummaryResponse"
+                $ref: "#/components/schemas/AttestationSummaryResult"
         400:
           description: Bad request
         401:
@@ -1876,7 +1876,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AttestationTreeLatestResponse"
+                $ref: "#/components/schemas/AttestationTreeLatestResult"
         400:
           description: Bad request
         401:
@@ -1903,7 +1903,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AttestationTreeSummaryResponse"
+                $ref: "#/components/schemas/AttestationTreeSummaryResult"
         400:
           description: Bad request
         401:
@@ -2044,7 +2044,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthKitSetupResponse"
+                $ref: "#/components/schemas/AuthKitSetupResult"
         400:
           description: Bad request
         401:
@@ -2056,7 +2056,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AuthKitSetupRequest"
+              $ref: "#/components/schemas/AuthKitSetupInput"
   /admin/collection/{collectionId}/authKit/{authKitId}:
     get:
       tags:
@@ -2226,7 +2226,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthKitSetIdentityResponse"
+                $ref: "#/components/schemas/AuthKitSetIdentityResult"
         400:
           description: Bad request
         401:
@@ -2265,7 +2265,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthKitInviteResponse"
+                $ref: "#/components/schemas/AuthKitInviteResult"
         400:
           description: Bad request
         401:
@@ -2277,7 +2277,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AuthKitInviteRequest"
+              $ref: "#/components/schemas/AuthKitInviteInput"
   /admin/collection/{collectionId}/authKit/{authKitId}/redirect-domains:
     get:
       tags:
@@ -2303,7 +2303,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthKitRedirectDomainsResponse"
+                $ref: "#/components/schemas/AuthKitRedirectDomainsResult"
         400:
           description: Bad request
         401:
@@ -2416,7 +2416,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthKitSettingsResponse"
+                $ref: "#/components/schemas/AuthKitSettingsResult"
         400:
           description: Bad request
         401:
@@ -2476,7 +2476,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchResponse"
+                $ref: "#/components/schemas/AdminBatch"
         400:
           description: Bad request
         401:
@@ -2623,7 +2623,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BroadcastAppendEventBody"
+              $ref: "#/components/schemas/BroadcastAppendEventInput"
   /admin/collection/{collectionId}/broadcasts/append/bulk:
     post:
       tags:
@@ -2656,7 +2656,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BroadcastAppendBulkBody"
+              $ref: "#/components/schemas/BroadcastAppendBulkInput"
   /admin/collection/{collectionId}/broadcasts/{id}:
     get:
       tags:
@@ -2782,7 +2782,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BroadcastPreviewResponse"
+                $ref: "#/components/schemas/BroadcastPreviewResult"
         400:
           description: Bad request
         401:
@@ -2794,7 +2794,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BroadcastPreviewRequest"
+              $ref: "#/components/schemas/BroadcastPreviewInput"
   /admin/collection/{collectionId}/broadcasts/{id}/recipients:
     get:
       tags:
@@ -2830,7 +2830,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BroadcastRecipientsResponse"
+                $ref: "#/components/schemas/RecipientsResult"
         400:
           description: Bad request
         401:
@@ -2862,7 +2862,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BroadcastSendManualResponse"
+                $ref: "#/components/schemas/BroadcastSendManualResult"
         400:
           description: Bad request
         401:
@@ -2874,7 +2874,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BroadcastSendManualRequest"
+              $ref: "#/components/schemas/BroadcastSendManualInput"
   /admin/collection/{collectionId}/broadcasts/{id}/send/test:
     post:
       tags:
@@ -2900,7 +2900,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BroadcastSendTestResponse"
+                $ref: "#/components/schemas/BroadcastSendTestResult"
         400:
           description: Bad request
         401:
@@ -2912,7 +2912,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BroadcastSendTestRequest"
+              $ref: "#/components/schemas/BroadcastPreviewInput"
   /admin/collection/{collectionId}/comm.settings:
     get:
       tags:
@@ -2978,7 +2978,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsSettingsPatchBody"
+              $ref: "#/components/schemas/CommsSettings"
   /admin/collection/{collectionId}/comm/log:
     post:
       tags:
@@ -3011,7 +3011,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LogCommunicationEventBody"
+              $ref: "#/components/schemas/LogCommunicationEventInput"
   /admin/collection/{collectionId}/comm/log/bulk:
     post:
       tags:
@@ -3044,7 +3044,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LogBulkCommunicationEventsBody"
+              $ref: "#/components/schemas/LogBulkCommunicationEventsInput"
   /admin/collection/{collectionId}/comm/query/by-user:
     post:
       tags:
@@ -3112,7 +3112,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsRecipientIdsQuery"
+              $ref: "#/components/schemas/CommsRecipientIdsOptions"
   /admin/collection/{collectionId}/comm/query/recipients/with-interaction:
     post:
       tags:
@@ -3146,7 +3146,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsRecipientsWithInteractionQuery"
+              $ref: "#/components/schemas/CommsRecipientsWithInteractionOptions"
   /admin/collection/{collectionId}/comm/query/recipients/without-interaction:
     post:
       tags:
@@ -3180,7 +3180,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsRecipientsWithoutInteractionQuery"
+              $ref: "#/components/schemas/CommsRecipientsWithoutInteractionOptions"
   /admin/collection/{collectionId}/contacts:
     get:
       tags:
@@ -3228,7 +3228,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3240,7 +3240,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContactCreateRequest"
+              $ref: "#/components/schemas/ContactInput"
   /admin/collection/{collectionId}/contacts/duplicates:
     get:
       tags:
@@ -3261,7 +3261,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactDuplicatesResponse"
+                $ref: "#/components/schemas/ContactDuplicatesResult"
         400:
           description: Bad request
         401:
@@ -3288,7 +3288,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactLinkLoginResponse"
+                $ref: "#/components/schemas/ContactLinkLoginResult"
         400:
           description: Bad request
         401:
@@ -3332,7 +3332,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3446,7 +3446,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3458,7 +3458,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContactCreateRequest"
+              $ref: "#/components/schemas/ContactInput"
   /admin/collection/{collectionId}/contacts/{contactId}:
     get:
       tags:
@@ -3489,7 +3489,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3520,7 +3520,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3532,7 +3532,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ContactUpdateRequest"
+              $ref: "#/components/schemas/ContactInput"
     delete:
       tags:
         - admin
@@ -3622,7 +3622,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactResponse"
+                $ref: "#/components/schemas/Contact"
         400:
           description: Bad request
         401:
@@ -3661,7 +3661,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactMergeResponse"
+                $ref: "#/components/schemas/ContactMergeResult"
         400:
           description: Bad request
         401:
@@ -3722,7 +3722,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Container"
+                $ref: "#/components/schemas/AdminContainer"
         400:
           description: Bad request
         401:
@@ -3734,7 +3734,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateContainerInput"
+              $ref: "#/components/schemas/ContainerInput"
   /admin/collection/{collectionId}/containers/find-for-item:
     get:
       tags:
@@ -3755,7 +3755,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FindContainersForItemResponse"
+                $ref: "#/components/schemas/FindContainersForItemResult"
         400:
           description: Bad request
         401:
@@ -3787,7 +3787,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Container"
+                $ref: "#/components/schemas/AdminContainer"
         400:
           description: Bad request
         401:
@@ -3818,7 +3818,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Container"
+                $ref: "#/components/schemas/AdminContainer"
         400:
           description: Bad request
         401:
@@ -3830,7 +3830,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateContainerInput"
+              $ref: "#/components/schemas/ContainerUpdateInput"
     delete:
       tags:
         - admin
@@ -3919,7 +3919,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AddContainerItemsResponse"
+                $ref: "#/components/schemas/AddContainerItemsResult"
         400:
           description: Bad request
         401:
@@ -4038,7 +4038,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateCrateResponse"
+                $ref: "#/components/schemas/Crate"
         400:
           description: Bad request
         401:
@@ -4050,7 +4050,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateCrateRequest"
+              $ref: "#/components/schemas/CrateInput"
   /admin/collection/{collectionId}/crate/{crateId}:
     get:
       tags:
@@ -4076,7 +4076,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GetCrateResponse"
+                $ref: "#/components/schemas/Crate"
         400:
           description: Bad request
         401:
@@ -4107,7 +4107,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpdateCrateResponse"
+                $ref: "#/components/schemas/Crate"
         400:
           description: Bad request
         401:
@@ -4119,7 +4119,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateCrateRequest"
+              $ref: "#/components/schemas/CrateUpdateInput"
     delete:
       tags:
         - admin
@@ -4197,7 +4197,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RegisterDomainResponse"
+                $ref: "#/components/schemas/RegisterDomainResult"
         400:
           description: Bad request
         401:
@@ -4231,7 +4231,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetListResponse"
+                $ref: "#/components/schemas/FacetListResult"
         400:
           description: Bad request
         401:
@@ -4290,7 +4290,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetNamespaceListResponse"
+                $ref: "#/components/schemas/FacetNamespaceListResult"
         400:
           description: Bad request
         401:
@@ -4317,7 +4317,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetCountsResponse"
+                $ref: "#/components/schemas/FacetCountsResult"
         400:
           description: Bad request
         401:
@@ -4329,7 +4329,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/FacetCountsRequest"
+              $ref: "#/components/schemas/FacetCountsInput"
   /admin/collection/{collectionId}/facets/{facetKey}:
     get:
       tags:
@@ -4455,7 +4455,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueListResponse"
+                $ref: "#/components/schemas/FacetValueListResult"
         400:
           description: Bad request
         401:
@@ -4486,7 +4486,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueResponse"
+                $ref: "#/components/schemas/FacetValueResult"
         400:
           description: Bad request
         401:
@@ -4529,7 +4529,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueResponse"
+                $ref: "#/components/schemas/FacetValueResult"
         400:
           description: Bad request
         401:
@@ -4565,7 +4565,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueResponse"
+                $ref: "#/components/schemas/FacetValueResult"
         400:
           description: Bad request
         401:
@@ -4693,7 +4693,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HubAvailabilityResponse"
+                $ref: "#/components/schemas/HubAvailabilityResult"
         400:
           description: Bad request
         401:
@@ -4811,7 +4811,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/InteractionTypeRecord"
+                $ref: "#/components/schemas/AdminInteractionType"
         400:
           description: Bad request
         401:
@@ -4823,7 +4823,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateInteractionTypeBody"
+              $ref: "#/components/schemas/InteractionTypeInput"
   /admin/collection/{collectionId}/interactions/aggregate:
     post:
       tags:
@@ -4844,7 +4844,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminInteractionsAggregateResponse"
+                $ref: "#/components/schemas/AdminInteractionsAggregateResult"
         400:
           description: Bad request
         401:
@@ -4856,7 +4856,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminInteractionsAggregateRequest"
+              $ref: "#/components/schemas/AdminInteractionsAggregateInput"
   /admin/collection/{collectionId}/interactions/counts-by-outcome:
     post:
       tags:
@@ -4891,7 +4891,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AdminInteractionsCountsByOutcomeRequest"
+              $ref: "#/components/schemas/AdminInteractionsCountsByOutcomeInput"
   /admin/collection/{collectionId}/interactions/query:
     post:
       tags:
@@ -4925,7 +4925,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ListInteractionEventsRequest"
+              $ref: "#/components/schemas/InteractionEventListOptions"
   /admin/collection/{collectionId}/interactions/{id}:
     get:
       tags:
@@ -4951,7 +4951,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/InteractionTypeRecord"
+                $ref: "#/components/schemas/AdminInteractionType"
         400:
           description: Bad request
         401:
@@ -4982,7 +4982,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/InteractionTypeRecord"
+                $ref: "#/components/schemas/AdminInteractionType"
         400:
           description: Bad request
         401:
@@ -4994,7 +4994,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateInteractionTypeBody"
+              $ref: "#/components/schemas/InteractionTypeUpdateInput"
     delete:
       tags:
         - admin
@@ -5183,7 +5183,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateJourneyBody"
+              $ref: "#/components/schemas/JourneyInput"
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/funnel-report:
     post:
       tags:
@@ -5209,7 +5209,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/JourneyFunnelReportResponse"
+                $ref: "#/components/schemas/JourneyFunnelReportResult"
         400:
           description: Bad request
         401:
@@ -5221,7 +5221,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JourneyFunnelReportRequest"
+              $ref: "#/components/schemas/JourneyFunnelReportInput"
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/stats:
     post:
       tags:
@@ -5247,7 +5247,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/JourneyStatsResponse"
+                $ref: "#/components/schemas/JourneyStatsResult"
         400:
           description: Bad request
         401:
@@ -5259,7 +5259,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JourneyStatsRequest"
+              $ref: "#/components/schemas/JourneyStatsInput"
   /admin/collection/{collectionId}/journeys.analytics/{journeyId}/steps/{stepId}/recipients:
     post:
       tags:
@@ -5303,7 +5303,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/JourneyStepRecipientsRequest"
+              $ref: "#/components/schemas/JourneyStepRecipientsInput"
   /admin/collection/{collectionId}/journeys/{id}:
     get:
       tags:
@@ -5372,7 +5372,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateJourneyBody"
+              $ref: "#/components/schemas/JourneyUpdateInput"
     delete:
       tags:
         - admin
@@ -5436,7 +5436,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LocationPayload"
+              $ref: "#/components/schemas/LocationInput"
   /admin/collection/{collectionId}/location/search:
     get:
       tags:
@@ -5551,7 +5551,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyScheme"
+                $ref: "#/components/schemas/AdminLoyaltyScheme"
         400:
           description: Bad request
         401:
@@ -5563,7 +5563,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateLoyaltySchemeBody"
+              $ref: "#/components/schemas/LoyaltySchemeInput"
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}:
     get:
       tags:
@@ -5589,7 +5589,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyScheme"
+                $ref: "#/components/schemas/AdminLoyaltyScheme"
         400:
           description: Bad request
         401:
@@ -5620,7 +5620,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyScheme"
+                $ref: "#/components/schemas/AdminLoyaltyScheme"
         400:
           description: Bad request
         401:
@@ -5632,7 +5632,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateLoyaltySchemeBody"
+              $ref: "#/components/schemas/LoyaltySchemeUpdateInput"
     delete:
       tags:
         - admin
@@ -5689,7 +5689,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyEarningRule"
+                $ref: "#/components/schemas/AdminLoyaltyEarningRule"
         400:
           description: Bad request
         401:
@@ -5701,7 +5701,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateLoyaltyEarningRuleBody"
+              $ref: "#/components/schemas/LoyaltyEarningRuleInput"
   /admin/collection/{collectionId}/loyaltyScheme/{schemeId}/earningRule/{ruleId}:
     get:
       tags:
@@ -5732,7 +5732,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyEarningRule"
+                $ref: "#/components/schemas/AdminLoyaltyEarningRule"
         400:
           description: Bad request
         401:
@@ -5768,7 +5768,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoyaltyEarningRule"
+                $ref: "#/components/schemas/AdminLoyaltyEarningRule"
         400:
           description: Bad request
         401:
@@ -5780,7 +5780,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateLoyaltyEarningRuleBody"
+              $ref: "#/components/schemas/LoyaltyEarningRuleUpdateInput"
     delete:
       tags:
         - admin
@@ -5896,7 +5896,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RecordLoyaltyTransactionBody"
+              $ref: "#/components/schemas/RecordLoyaltyTransactionInput"
   /admin/collection/{collectionId}/orders:
     get:
       tags:
@@ -5944,7 +5944,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateOrderResponse"
+                $ref: "#/components/schemas/Order"
         400:
           description: Bad request
         401:
@@ -5956,7 +5956,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateOrderRequest"
+              $ref: "#/components/schemas/OrderInput"
   /admin/collection/{collectionId}/orders/analytics/bulk:
     post:
       tags:
@@ -5977,7 +5977,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BulkAnalyticsResponse"
+                $ref: "#/components/schemas/BulkAnalyticsResult"
         400:
           description: Bad request
         401:
@@ -5989,7 +5989,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BulkAnalyticsRequest"
+              $ref: "#/components/schemas/BulkAnalyticsInput"
   /admin/collection/{collectionId}/orders/analytics/summary:
     post:
       tags:
@@ -6010,7 +6010,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CollectionSummaryResponse"
+                $ref: "#/components/schemas/CollectionSummaryResult"
         400:
           description: Bad request
         401:
@@ -6022,7 +6022,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SummaryRequest"
+              $ref: "#/components/schemas/SummaryInput"
   /admin/collection/{collectionId}/orders/analytics/{orderId}:
     post:
       tags:
@@ -6048,7 +6048,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrderAnalyticsResponse"
+                $ref: "#/components/schemas/OrderAnalyticsResult"
         400:
           description: Bad request
         401:
@@ -6200,7 +6200,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReportsResponse"
+                $ref: "#/components/schemas/ReportsResult"
         400:
           description: Bad request
         401:
@@ -6240,7 +6240,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OrderSearchRequest"
+              $ref: "#/components/schemas/OrderSearchOptions"
   /admin/collection/{collectionId}/orders/{orderId}:
     get:
       tags:
@@ -6266,7 +6266,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GetOrderResponse"
+                $ref: "#/components/schemas/Order"
         400:
           description: Bad request
         401:
@@ -6297,7 +6297,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpdateOrderResponse"
+                $ref: "#/components/schemas/Order"
         400:
           description: Bad request
         401:
@@ -6309,7 +6309,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateOrderRequest"
+              $ref: "#/components/schemas/OrderUpdateInput"
     delete:
       tags:
         - admin
@@ -6398,7 +6398,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AddItemsResponse"
+                $ref: "#/components/schemas/Order"
         400:
           description: Bad request
         401:
@@ -6410,7 +6410,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AddItemsRequest"
+              $ref: "#/components/schemas/AddItemsInput"
   /admin/collection/{collectionId}/orders/{orderId}/items/{itemId}/done:
     post:
       tags:
@@ -6480,7 +6480,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UserSearchResponse"
+                $ref: "#/components/schemas/UserSearchResult"
         400:
           description: Bad request
         401:
@@ -6708,7 +6708,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProofCreateRequest"
+              $ref: "#/components/schemas/ProofInput"
   /admin/collection/{collectionId}/product/{productId}/proof/find:
     post:
       tags:
@@ -6747,7 +6747,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProofFindQuery"
+              $ref: "#/components/schemas/ProofFindOptions"
   /admin/collection/{collectionId}/product/{productId}/proof/{proofId}:
     put:
       tags:
@@ -6790,7 +6790,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProofUpdateRequest"
+              $ref: "#/components/schemas/ProofUpdateInput"
     delete:
       tags:
         - admin
@@ -6940,7 +6940,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProductCreateRequest"
+              $ref: "#/components/schemas/ProductInput"
   /admin/collection/{collectionId}/products/query:
     get:
       tags:
@@ -7037,7 +7037,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProductUpdateRequest"
+              $ref: "#/components/schemas/ProductUpdateInput"
     delete:
       tags:
         - admin
@@ -7455,7 +7455,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ResearchFetchRequest"
+              $ref: "#/components/schemas/ResearchFetchInput"
   /admin/collection/{collectionId}/segments:
     get:
       tags:
@@ -7703,7 +7703,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SegmentRecipientsResponse"
+                $ref: "#/components/schemas/RecipientsResult"
         400:
           description: Bad request
         401:
@@ -7757,7 +7757,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateTagResponse"
+                $ref: "#/components/schemas/TagCreateResult"
         400:
           description: Bad request
         401:
@@ -7769,7 +7769,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateTagRequest"
+              $ref: "#/components/schemas/TagInput"
   /admin/collection/{collectionId}/tags/batch:
     post:
       tags:
@@ -7802,7 +7802,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BatchCreateTagRequest"
+              $ref: "#/components/schemas/BatchCreateTagInput"
   /admin/collection/{collectionId}/tags/by-ref:
     get:
       tags:
@@ -7856,7 +7856,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GetTagResponse"
+                $ref: "#/components/schemas/Tag"
         400:
           description: Bad request
         401:
@@ -7887,7 +7887,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpdateTagResponse"
+                $ref: "#/components/schemas/Tag"
         400:
           description: Bad request
         401:
@@ -7899,7 +7899,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateTagRequest"
+              $ref: "#/components/schemas/TagUpdateInput"
     delete:
       tags:
         - admin
@@ -8011,7 +8011,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TemplateRenderSourceResponse"
+                $ref: "#/components/schemas/TemplateRenderResult"
         400:
           description: Bad request
         401:
@@ -8023,7 +8023,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TemplateRenderSourceRequest"
+              $ref: "#/components/schemas/TemplateRenderSourceInput"
   /admin/collection/{collectionId}/template/{templateId}:
     get:
       tags:
@@ -8118,7 +8118,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TemplateRenderResponse"
+                $ref: "#/components/schemas/TemplateRenderResult"
         400:
           description: Bad request
         401:
@@ -8130,7 +8130,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TemplateRenderRequest"
+              $ref: "#/components/schemas/TemplateRenderInput"
   /admin/collection/{collectionId}/translations:
     get:
       tags:
@@ -8286,7 +8286,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TranslationUpdateRequest"
+              $ref: "#/components/schemas/TranslationUpdateInput"
   /admin/collection/{collectionId}/translations/{translationId}/reset:
     post:
       tags:
@@ -8391,7 +8391,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TransactionalSendRequest"
+              $ref: "#/components/schemas/TransactionalSendInput"
   /admin/partner/{partnerId}:
     get:
       tags:
@@ -8451,7 +8451,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreatePartnerClaimSetRequest"
+              $ref: "#/components/schemas/PartnerClaimSetInput"
   /admin/partner/{partnerId}/claimSet/{claimSetId}:
     get:
       tags:
@@ -8497,7 +8497,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AggregateResponse"
+                $ref: "#/components/schemas/AggregateResult"
         400:
           description: Bad request
         401:
@@ -8509,7 +8509,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AggregateRequest"
+              $ref: "#/components/schemas/AggregateInput"
   /assign:
     post:
       tags:
@@ -8523,7 +8523,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AssignClaimSetRangeResponse"
+                $ref: "#/components/schemas/AssignClaimSetRangeResult"
         400:
           description: Bad request
         401:
@@ -8581,7 +8581,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/SuccessResult"
         400:
           description: Bad request
         401:
@@ -8614,7 +8614,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/SuccessResult"
         400:
           description: Bad request
         401:
@@ -8673,7 +8673,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UserProfile"
+                $ref: "#/components/schemas/AuthKitUser"
         400:
           description: Bad request
         401:
@@ -8699,7 +8699,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/SuccessResult"
         400:
           description: Bad request
         401:
@@ -8732,7 +8732,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpdateProfileResponse"
+                $ref: "#/components/schemas/ProfileUpdateResult"
         400:
           description: Bad request
         401:
@@ -8764,7 +8764,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuccessResponse"
+                $ref: "#/components/schemas/SuccessResult"
         400:
           description: Bad request
         401:
@@ -8797,7 +8797,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -8829,7 +8829,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PasswordResetCompleteResponse"
+                $ref: "#/components/schemas/PasswordResetCompleteResult"
         400:
           description: Bad request
         401:
@@ -8862,7 +8862,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -8895,7 +8895,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -8928,7 +8928,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -8961,7 +8961,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -8994,7 +8994,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LogoutResponse"
+                $ref: "#/components/schemas/LogoutResult"
         400:
           description: Bad request
         401:
@@ -9027,7 +9027,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MagicLinkSendResponse"
+                $ref: "#/components/schemas/AuthKitActionResult"
         400:
           description: Bad request
         401:
@@ -9060,7 +9060,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MagicLinkVerifyResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -9093,7 +9093,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -9125,7 +9125,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PhoneSendCodeResponse"
+                $ref: "#/components/schemas/PhoneSendCodeResult"
         400:
           description: Bad request
         401:
@@ -9158,7 +9158,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PhoneVerifyResponse"
+                $ref: "#/components/schemas/PhoneVerifyResult"
         400:
           description: Bad request
         401:
@@ -9191,7 +9191,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RefreshResponse"
+                $ref: "#/components/schemas/RefreshResult"
         400:
           description: Bad request
         401:
@@ -9224,7 +9224,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLoginResponse"
+                $ref: "#/components/schemas/AuthLoginResult"
         400:
           description: Bad request
         401:
@@ -9257,7 +9257,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EmailVerificationActionResponse"
+                $ref: "#/components/schemas/AuthKitActionResult"
         400:
           description: Bad request
         401:
@@ -9290,7 +9290,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PasswordResetRequestResponse"
+                $ref: "#/components/schemas/AuthKitActionResult"
         400:
           description: Bad request
         401:
@@ -9323,7 +9323,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EmailVerificationActionResponse"
+                $ref: "#/components/schemas/AuthKitActionResult"
         400:
           description: Bad request
         401:
@@ -9356,7 +9356,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SendSmsVerifyResponse"
+                $ref: "#/components/schemas/SendSmsVerifyResult"
         400:
           description: Bad request
         401:
@@ -9368,7 +9368,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SendSmsVerifyRequest"
+              $ref: "#/components/schemas/SendSmsVerifyInput"
   /authkit/{clientId}/auth/sms/verify:
     post:
       tags:
@@ -9388,7 +9388,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VerifySmsResponse"
+                $ref: "#/components/schemas/VerifySmsResult"
         400:
           description: Bad request
         401:
@@ -9421,7 +9421,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/EmailVerifyTokenResponse"
+                $ref: "#/components/schemas/EmailVerifyTokenResult"
         400:
           description: Bad request
         401:
@@ -9454,7 +9454,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VerifyResetTokenResponse"
+                $ref: "#/components/schemas/VerifyResetTokenResult"
         400:
           description: Bad request
         401:
@@ -9487,7 +9487,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ExchangeWhatsAppSessionResponse"
+                $ref: "#/components/schemas/ExchangeWhatsAppSessionResult"
         400:
           description: Bad request
         401:
@@ -9520,7 +9520,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SendWhatsAppResponse"
+                $ref: "#/components/schemas/SendWhatsAppResult"
         400:
           description: Bad request
         401:
@@ -9532,7 +9532,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SendWhatsAppRequest"
+              $ref: "#/components/schemas/SendWhatsAppInput"
   /authkit/{clientId}/auth/whatsapp/status:
     get:
       tags:
@@ -9552,7 +9552,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WhatsAppStatusResponse"
+                $ref: "#/components/schemas/WhatsAppStatusResult"
         400:
           description: Bad request
         401:
@@ -9578,7 +9578,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VerifyWhatsAppResponse"
+                $ref: "#/components/schemas/VerifyWhatsAppResult"
         400:
           description: Bad request
         401:
@@ -9611,7 +9611,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpsertContactResponse"
+                $ref: "#/components/schemas/ContactUpsertResult"
         400:
           description: Bad request
         401:
@@ -9623,7 +9623,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpsertContactRequest"
+              $ref: "#/components/schemas/ContactUpsertInput"
   /authkit/{clientId}/mfa/challenge/recovery-code:
     post:
       tags:
@@ -9643,7 +9643,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaFinalizeResponse"
+                $ref: "#/components/schemas/MfaFinalizeResult"
         400:
           description: Bad request
         401:
@@ -9676,7 +9676,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaChallengeSendResponse"
+                $ref: "#/components/schemas/MfaChallengeSendResult"
         400:
           description: Bad request
         401:
@@ -9709,7 +9709,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaFinalizeResponse"
+                $ref: "#/components/schemas/MfaFinalizeResult"
         400:
           description: Bad request
         401:
@@ -9742,7 +9742,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaFactorsResponse"
+                $ref: "#/components/schemas/MfaFactorsResult"
         400:
           description: Bad request
         401:
@@ -9768,7 +9768,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrolledResponse"
+                $ref: "#/components/schemas/MfaEnrolledResult"
         400:
           description: Bad request
         401:
@@ -9801,7 +9801,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrollSendResponse"
+                $ref: "#/components/schemas/MfaEnrollSendResult"
         400:
           description: Bad request
         401:
@@ -9827,7 +9827,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrolledResponse"
+                $ref: "#/components/schemas/MfaEnrolledResult"
         400:
           description: Bad request
         401:
@@ -9860,7 +9860,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrollSendResponse"
+                $ref: "#/components/schemas/MfaEnrollSendResult"
         400:
           description: Bad request
         401:
@@ -9893,7 +9893,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaEnrolledResponse"
+                $ref: "#/components/schemas/MfaEnrolledResult"
         400:
           description: Bad request
         401:
@@ -9926,7 +9926,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MfaTotpEnrollResponse"
+                $ref: "#/components/schemas/MfaTotpEnrollResult"
         400:
           description: Bad request
         401:
@@ -10020,7 +10020,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateBlockInput"
+              $ref: "#/components/schemas/BlockInput"
   /blocks/{blockId}:
     delete:
       tags:
@@ -10139,7 +10139,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CloseClaimSetRangeResponse"
+                $ref: "#/components/schemas/CloseClaimSetRangeResult"
         400:
           description: Bad request
         401:
@@ -10250,7 +10250,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ImportClaimSetRangeUidsResponse"
+                $ref: "#/components/schemas/ImportClaimSetRangeUidsResult"
         400:
           description: Bad request
         401:
@@ -10296,7 +10296,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AddClaimSetRangeMemberResponse"
+                $ref: "#/components/schemas/AddClaimSetRangeMemberResult"
         400:
           description: Bad request
         401:
@@ -10380,7 +10380,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LocationPayload"
+              $ref: "#/components/schemas/LocationInput"
   /preview-rule:
     post:
       tags:
@@ -10406,7 +10406,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PreviewRuleParams"
+              $ref: "#/components/schemas/PreviewRuleOptions"
   /public/auth/account:
     get:
       tags:
@@ -10421,7 +10421,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AccountInfoResponse"
+                $ref: "#/components/schemas/AccountInfoResult"
         400:
           description: Bad request
         401:
@@ -10529,7 +10529,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthLocation"
+                $ref: "#/components/schemas/GeoLocation"
         400:
           description: Bad request
         401:
@@ -10550,7 +10550,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoginResponse"
+                $ref: "#/components/schemas/LoginResult"
         400:
           description: Bad request
         401:
@@ -10578,7 +10578,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoginResponse"
+                $ref: "#/components/schemas/LoginResult"
         400:
           description: Bad request
         401:
@@ -10590,7 +10590,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserAccountRegistrationRequest"
+              $ref: "#/components/schemas/UserAccountRegistrationInput"
   /public/auth/requestJWT:
     post:
       tags:
@@ -10633,7 +10633,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VerifyTokenResponse"
+                $ref: "#/components/schemas/VerifyTokenResult"
         400:
           description: Bad request
         401:
@@ -10653,7 +10653,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UploadTokenResponse"
+                $ref: "#/components/schemas/UploadTokenResult"
         400:
           description: Bad request
         401:
@@ -10784,7 +10784,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BatchResponse"
+                $ref: "#/components/schemas/Batch"
         400:
           description: Bad request
         401:
@@ -10810,7 +10810,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VariantResponse"
+                $ref: "#/components/schemas/Variant"
         400:
           description: Bad request
         401:
@@ -10848,7 +10848,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PublicAgentRunRequest"
+              $ref: "#/components/schemas/PublicAgentRunInput"
   /public/collection/{collectionId}/ai/rate-limit/{userId}:
     get:
       tags:
@@ -11116,7 +11116,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AppsConfigResponse"
+                $ref: "#/components/schemas/AppsConfigResult"
         400:
           description: Bad request
         401:
@@ -11275,7 +11275,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicListAttestationsResponse"
+                $ref: "#/components/schemas/PublicListAttestationsResult"
         400:
           description: Bad request
         401:
@@ -11300,7 +11300,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateOwnerAttestationResponse"
+                $ref: "#/components/schemas/OwnerAttestationCreateResult"
         400:
           description: Bad request
         401:
@@ -11332,7 +11332,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationLatestResponse"
+                $ref: "#/components/schemas/PublicAttestationLatestResult"
         400:
           description: Bad request
         401:
@@ -11358,7 +11358,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationSummaryResponse"
+                $ref: "#/components/schemas/PublicAttestationSummaryResult"
         400:
           description: Bad request
         401:
@@ -11384,7 +11384,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationTreeLatestResponse"
+                $ref: "#/components/schemas/PublicAttestationTreeLatestResult"
         400:
           description: Bad request
         401:
@@ -11410,7 +11410,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationTreeSummaryResponse"
+                $ref: "#/components/schemas/PublicAttestationTreeSummaryResult"
         400:
           description: Bad request
         401:
@@ -11441,7 +11441,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ModerateAttestationResponse"
+                $ref: "#/components/schemas/ModerateAttestationResult"
         400:
           description: Bad request
         401:
@@ -11486,7 +11486,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RegisterEmailMethodRequest"
+              $ref: "#/components/schemas/RegisterEmailMethodInput"
   /public/collection/{collectionId}/comm/methods:
     get:
       tags:
@@ -11556,7 +11556,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RegisterPushMethodRequest"
+              $ref: "#/components/schemas/RegisterPushMethodInput"
   /public/collection/{collectionId}/comm/push/vapidPublicKey:
     get:
       tags:
@@ -11616,7 +11616,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsSignupRequest"
+              $ref: "#/components/schemas/CommsSignupInput"
   /public/collection/{collectionId}/comm/sms/register:
     post:
       tags:
@@ -11649,7 +11649,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RegisterSmsMethodRequest"
+              $ref: "#/components/schemas/RegisterSmsMethodInput"
   /public/collection/{collectionId}/comm/subscribe:
     post:
       tags:
@@ -11682,7 +11682,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CommsSubscribeRequest"
+              $ref: "#/components/schemas/CommsSubscribeInput"
   /public/collection/{collectionId}/comm/subscription/check:
     get:
       tags:
@@ -11762,7 +11762,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SubscriptionsResolveRequest"
+              $ref: "#/components/schemas/SubscriptionsResolveInput"
   /public/collection/{collectionId}/comm/topics:
     get:
       tags:
@@ -11856,7 +11856,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicContactUpsertResponse"
+                $ref: "#/components/schemas/PublicContactUpsertResult"
         400:
           description: Bad request
         401:
@@ -11868,7 +11868,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PublicContactUpsertRequest"
+              $ref: "#/components/schemas/PublicContactUpsertInput"
   /public/collection/{collectionId}/contact/me:
     get:
       tags:
@@ -11888,7 +11888,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicGetMyContactResponse"
+                $ref: "#/components/schemas/PublicGetMyContactResult"
         400:
           description: Bad request
         401:
@@ -11913,7 +11913,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicUpdateMyContactResponse"
+                $ref: "#/components/schemas/PublicUpdateMyContactResult"
         400:
           description: Bad request
         401:
@@ -11945,7 +11945,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContactSchemaResponse"
+                $ref: "#/components/schemas/ContactSchemaResult"
         400:
           description: Bad request
         401:
@@ -12034,7 +12034,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicListAttestationsResponse"
+                $ref: "#/components/schemas/PublicListAttestationsResult"
         400:
           description: Bad request
         401:
@@ -12065,7 +12065,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationLatestResponse"
+                $ref: "#/components/schemas/PublicAttestationLatestResult"
         400:
           description: Bad request
         401:
@@ -12096,7 +12096,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationSummaryResponse"
+                $ref: "#/components/schemas/PublicAttestationSummaryResult"
         400:
           description: Bad request
         401:
@@ -12127,7 +12127,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationTreeLatestResponse"
+                $ref: "#/components/schemas/PublicAttestationTreeLatestResult"
         400:
           description: Bad request
         401:
@@ -12158,7 +12158,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicAttestationTreeSummaryResponse"
+                $ref: "#/components/schemas/PublicAttestationTreeSummaryResult"
         400:
           description: Bad request
         401:
@@ -12216,7 +12216,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetListResponse"
+                $ref: "#/components/schemas/FacetListResult"
         400:
           description: Bad request
         401:
@@ -12242,7 +12242,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetNamespaceListResponse"
+                $ref: "#/components/schemas/FacetNamespaceListResult"
         400:
           description: Bad request
         401:
@@ -12268,7 +12268,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetCountsResponse"
+                $ref: "#/components/schemas/FacetCountsResult"
         400:
           description: Bad request
         401:
@@ -12280,7 +12280,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/FacetCountsRequest"
+              $ref: "#/components/schemas/FacetCountsInput"
   /public/collection/{collectionId}/facets/{facetKey}:
     get:
       tags:
@@ -12336,7 +12336,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueListResponse"
+                $ref: "#/components/schemas/FacetValueListResult"
         400:
           description: Bad request
         401:
@@ -12372,7 +12372,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/FacetValueResponse"
+                $ref: "#/components/schemas/FacetValueResult"
         400:
           description: Bad request
         401:
@@ -12500,7 +12500,7 @@ paths:
             application/json:
               schema:
                 anyOf:
-                  - $ref: "#/components/schemas/SubmitInteractionResponse"
+                  - $ref: "#/components/schemas/SubmitInteractionResult"
                   - $ref: "#/components/schemas/SubmitInteractionError"
         400:
           description: Bad request
@@ -12513,7 +12513,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AppendInteractionBody"
+              $ref: "#/components/schemas/InteractionEventBase"
   /public/collection/{collectionId}/interactions/{id}:
     get:
       tags:
@@ -12538,7 +12538,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/InteractionTypeRecord"
+                $ref: "#/components/schemas/InteractionType"
         400:
           description: Bad request
         401:
@@ -12804,7 +12804,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProofClaimRequest"
+              $ref: "#/components/schemas/ProofClaimInput"
   /public/collection/{collectionId}/product/{productId}/proof/{proofId}/asset:
     get:
       tags:
@@ -13207,7 +13207,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProductClaimCreateRequestBody"
+              $ref: "#/components/schemas/ProductClaimDetails"
   /public/collection/{collectionId}/products/{productId}/lookupClaim/{claimId}:
     get:
       tags:
@@ -13289,7 +13289,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ByRefResponse"
+                $ref: "#/components/schemas/ByRefResult"
         400:
           description: Bad request
         401:
@@ -13314,7 +13314,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ByRefResponse"
+                $ref: "#/components/schemas/ByRefResult"
         400:
           description: Bad request
         401:
@@ -13326,7 +13326,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ByRefRequest"
+              $ref: "#/components/schemas/ByRefOptions"
   /public/collection/{collectionId}/tags/lookup:
     post:
       tags:
@@ -13346,7 +13346,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TagLookupResponse"
+                $ref: "#/components/schemas/TagLookupResult"
         400:
           description: Bad request
         401:
@@ -13358,7 +13358,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LookupTagsRequest"
+              $ref: "#/components/schemas/LookupTagsInput"
   /public/collection/{collectionId}/tags/{tagId}:
     get:
       tags:
@@ -13383,7 +13383,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PublicGetTagResponse"
+                $ref: "#/components/schemas/PublicGetTagResult"
         400:
           description: Bad request
         401:
@@ -13441,7 +13441,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TemplatePublic"
+                $ref: "#/components/schemas/TemplateBase"
         400:
           description: Bad request
         401:
@@ -13467,7 +13467,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranslationLookupResponse"
+                $ref: "#/components/schemas/TranslationLookupResult"
         400:
           description: Bad request
         401:
@@ -13479,7 +13479,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TranslationLookupRequest"
+              $ref: "#/components/schemas/TranslationLookupInput"
   /public/collection/{collectionId}/userGroups/mine:
     get:
       tags:
@@ -13588,7 +13588,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NfcClaimTagRequest"
+              $ref: "#/components/schemas/NfcClaimTagInput"
   /public/nfc/validate:
     post:
       tags:
@@ -13602,7 +13602,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NfcValidateResponse"
+                $ref: "#/components/schemas/NfcValidateResult"
         400:
           description: Bad request
         401:
@@ -13614,7 +13614,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NfcValidateRequest"
+              $ref: "#/components/schemas/NfcValidateInput"
   /public/qr/lookupShortCode/{shortId}/{code}:
     get:
       tags:
@@ -13639,7 +13639,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/QrShortCodeLookupResponse"
+                $ref: "#/components/schemas/QrShortCodeLookupResult"
         400:
           description: Bad request
         401:
@@ -13745,7 +13745,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TemplatePublic"
+                $ref: "#/components/schemas/TemplateBase"
         400:
           description: Bad request
         401:
@@ -13901,7 +13901,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateSlotInput"
+              $ref: "#/components/schemas/SlotInput"
   /slots/{slotId}:
     patch:
       tags:
@@ -13933,7 +13933,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateSlotInput"
+              $ref: "#/components/schemas/SlotUpdateInput"
     delete:
       tags:
         - admin
@@ -14031,7 +14031,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CaseSummaryResponse"
+                $ref: "#/components/schemas/CaseSummaryResult"
         400:
           description: Bad request
         401:
@@ -14043,7 +14043,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CaseSummaryRequest"
+              $ref: "#/components/schemas/CaseSummaryInput"
   /upsert:
     post:
       tags:
@@ -14057,7 +14057,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UpsertRecordResponse"
+                $ref: "#/components/schemas/RecordUpsertResult"
         400:
           description: Bad request
         401:
@@ -14069,7 +14069,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpsertRecordInput"
+              $ref: "#/components/schemas/RecordUpsertInput"
   /withdraw:
     post:
       tags:
@@ -14187,7 +14187,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateBookingInput"
+              $ref: "#/components/schemas/BookingUpdateInput"
   /{bookingId}/complete:
     post:
       tags:
@@ -14430,7 +14430,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RelatedResponse"
+                $ref: "#/components/schemas/RelatedResult"
         400:
           description: Bad request
         401:
@@ -14839,7 +14839,7 @@ components:
         - title
         - live
         - channel
-    AddressResponse:
+    AddressResult:
       type: object
       properties:
         name:
@@ -15082,7 +15082,7 @@ components:
       required:
         - version
         - cards
-    AdminCardsResponse:
+    AdminCardsResult:
       type: object
       properties:
         hidden:
@@ -15573,7 +15573,7 @@ components:
         - index
         - delta
         - finish_reason
-    AIModel:
+    AiModel:
       type: object
       properties:
         id:
@@ -15627,7 +15627,7 @@ components:
         - input
         - output
         - features
-    AIModelListParams:
+    AiModelListOptions:
       type: object
       properties:
         provider:
@@ -15642,7 +15642,7 @@ components:
             - vision
             - audio
             - code
-    AIModelListResponse:
+    AiModelListResult:
       type: object
       properties:
         object:
@@ -15652,7 +15652,7 @@ components:
         data:
           type: array
           items:
-            $ref: "#/components/schemas/AIModel"
+            $ref: "#/components/schemas/AiModel"
       required:
         - object
         - data
@@ -15828,7 +15828,7 @@ components:
         - totalTokens
         - requests
         - images
-    VoiceSessionRequest:
+    VoiceSessionInput:
       type: object
       properties:
         productId:
@@ -15850,7 +15850,7 @@ components:
         - productId
         - userId
         - collectionId
-    VoiceSessionResponse:
+    VoiceSessionResult:
       type: object
       properties:
         token:
@@ -15866,7 +15866,7 @@ components:
         - systemInstruction
         - expiresAt
         - productName
-    EphemeralTokenRequest:
+    EphemeralTokenInput:
       type: object
       properties:
         settings:
@@ -15880,7 +15880,7 @@ components:
           type: string
         model:
           type: string
-    EphemeralTokenResponse:
+    EphemeralTokenResult:
       type: object
       properties:
         token:
@@ -15890,14 +15890,14 @@ components:
       required:
         - token
         - expiresAt
-    TranscriptionResponse:
+    TranscriptionResult:
       type: object
       properties:
         text:
           type: string
       required:
         - text
-    TTSRequest:
+    TtsInput:
       type: object
       properties:
         text:
@@ -15922,7 +15922,7 @@ components:
             - flac
       required:
         - text
-    GeneratePodcastRequest:
+    GeneratePodcastInput:
       type: object
       properties:
         productId:
@@ -15980,7 +15980,7 @@ components:
         - segments
         - speaker
         - text
-    GeneratePodcastResponse:
+    GeneratePodcastResult:
       type: object
       properties:
         success:
@@ -16035,12 +16035,12 @@ components:
         error:
           type: string
         result:
-          $ref: "#/components/schemas/GeneratePodcastResponse"
+          $ref: "#/components/schemas/GeneratePodcastResult"
       required:
         - podcastId
         - status
         - progress
-    AIGenerateContentRequest:
+    AiGenerateContentInput:
       type: object
       properties:
         contents:
@@ -16056,7 +16056,7 @@ components:
           type: string
       required:
         - contents
-    AIGenerateImageRequest:
+    AiGenerateImageInput:
       type: object
       properties:
         prompt:
@@ -16069,7 +16069,7 @@ components:
           type: string
       required:
         - prompt
-    AISearchPhotosRequest:
+    AiSearchPhotosInput:
       type: object
       properties:
         query:
@@ -16084,7 +16084,7 @@ components:
             - squarish
       required:
         - query
-    AISearchPhotosPhoto:
+    AiSearchPhotosPhoto:
       type: object
       properties:
         id:
@@ -16105,7 +16105,7 @@ components:
           type: string
       required:
         - url
-    AISearchPhotosResponse:
+    AiSearchPhotosResult:
       type: object
       properties:
         provider:
@@ -16113,7 +16113,7 @@ components:
         results:
           type: array
           items:
-            $ref: "#/components/schemas/AISearchPhotosPhoto"
+            $ref: "#/components/schemas/AiSearchPhotosPhoto"
         total:
           type: number
         total_pages:
@@ -16121,7 +16121,7 @@ components:
       required:
         - provider
         - results
-    AIGeneratedImage:
+    AiGeneratedImage:
       type: object
       properties:
         url:
@@ -16133,7 +16133,7 @@ components:
       required:
         - url
         - b64_json
-    AIGenerateImageResponse:
+    AiGenerateImageResult:
       type: object
       properties:
         provider:
@@ -16143,11 +16143,11 @@ components:
         images:
           type: array
           items:
-            $ref: "#/components/schemas/AIGeneratedImage"
+            $ref: "#/components/schemas/AiGeneratedImage"
       required:
         - provider
         - images
-    AIGenerateContentCandidate:
+    AiGenerateContentCandidate:
       type: object
       properties:
         content:
@@ -16155,7 +16155,7 @@ components:
           additionalProperties: true
         finishReason:
           type: string
-    AIGenerateContentResponse:
+    AiGenerateContentResult:
       type: object
       properties:
         provider:
@@ -16165,7 +16165,7 @@ components:
         candidates:
           type: array
           items:
-            $ref: "#/components/schemas/AIGenerateContentCandidate"
+            $ref: "#/components/schemas/AiGenerateContentCandidate"
         usageMetadata:
           type: object
           additionalProperties: true
@@ -16177,7 +16177,7 @@ components:
           type: number
         responseTime:
           type: number
-    AIUploadedFile:
+    AiUploadedFile:
       type: object
       properties:
         name:
@@ -16193,7 +16193,7 @@ components:
           additionalProperties: true
         state:
           type: string
-    AICacheRef:
+    AiCacheRef:
       type: object
       properties:
         name:
@@ -16202,7 +16202,7 @@ components:
           type: string
         expireTime:
           type: string
-    AgentRunRequest:
+    AgentRunInput:
       type: object
       properties:
         input:
@@ -16353,7 +16353,7 @@ components:
       required:
         - input
         - tools
-    PublicAgentRunRequest:
+    PublicAgentRunInput:
       type: object
       properties:
         input:
@@ -16454,7 +16454,7 @@ components:
         - description
         - capabilities
         - parameters
-    AgentToolsQuery:
+    AgentToolsOptions:
       type: object
       properties:
         allowCapabilities:
@@ -16482,7 +16482,7 @@ components:
         - inputSchema
         - outputSchema
         - capabilities
-    CatalogResponse:
+    CatalogResult:
       type: object
       properties:
         tools:
@@ -17467,17 +17467,6 @@ components:
     AgentStreamEvent:
       type: object
       additionalProperties: true
-    AnalyticsLocation:
-      type: object
-      properties:
-        country:
-          type: string
-        latitude:
-          type: number
-        longitude:
-          type: number
-        area:
-          type: number
     AnalyticsStandardEventFields:
       type: object
       properties:
@@ -17558,7 +17547,7 @@ components:
         isExternal:
           type: boolean
         location:
-          $ref: "#/components/schemas/AnalyticsLocation"
+          $ref: "#/components/schemas/GeoLocation"
         source:
           type: string
         metadata:
@@ -17593,7 +17582,7 @@ components:
         path:
           type: string
         location:
-          $ref: "#/components/schemas/AnalyticsLocation"
+          $ref: "#/components/schemas/GeoLocation"
         isAdmin:
           type: boolean
         redirectMode:
@@ -17686,7 +17675,7 @@ components:
           $ref: "#/components/schemas/CollectionAnalyticsEvent"
         trackOptions:
           $ref: "#/components/schemas/AnalyticsTrackOptions"
-    AnalyticsClassicReportRequest:
+    AnalyticsClassicReportInput:
       type: object
       properties:
         metric:
@@ -17707,7 +17696,7 @@ components:
       required:
         - queued
         - transport
-    AnalyticsFilterRequest:
+    AnalyticsFilterOptions:
       type: object
       properties:
         source:
@@ -17815,7 +17804,7 @@ components:
           type: array
           items:
             type: string
-    AnalyticsSummaryRequest:
+    AnalyticsSummaryInput:
       type: object
       properties:
         source:
@@ -17853,7 +17842,7 @@ components:
           type: number
         locationEvents:
           type: number
-    AnalyticsSummaryResponse:
+    AnalyticsSummaryResult:
       type: object
       properties:
         source:
@@ -17863,7 +17852,7 @@ components:
       required:
         - source
         - summary
-    AnalyticsTimeseriesRequest:
+    AnalyticsTimeseriesInput:
       type: object
       properties:
         source:
@@ -17893,7 +17882,7 @@ components:
         - period
         - count
         - value
-    AnalyticsTimeseriesResponse:
+    AnalyticsTimeseriesResult:
       type: object
       properties:
         source:
@@ -17911,7 +17900,7 @@ components:
         - granularity
         - metric
         - rows
-    AnalyticsBreakdownRequest:
+    AnalyticsBreakdownInput:
       type: object
       properties:
         source:
@@ -17947,7 +17936,7 @@ components:
         - dimensionValue
         - count
         - value
-    AnalyticsBreakdownResponse:
+    AnalyticsBreakdownResult:
       type: object
       properties:
         source:
@@ -17965,7 +17954,7 @@ components:
         - dimension
         - metric
         - rows
-    AnalyticsEventsRequest:
+    AnalyticsEventsInput:
       type: object
       properties:
         source:
@@ -17974,7 +17963,7 @@ components:
           $ref: "#/components/schemas/OrderBy"
       required:
         - source
-    AnalyticsEventsResponse:
+    AnalyticsEventsResult:
       type: object
       properties:
         source:
@@ -17987,7 +17976,7 @@ components:
       required:
         - source
         - sort
-    LegacyAnalyticsRequest:
+    LegacyAnalyticsInput:
       type: object
       properties:
         collection:
@@ -18014,7 +18003,7 @@ components:
     AnalyticsDashboardCharts:
       type: object
       properties: {}
-    AnalyticsDashboardResponse:
+    AnalyticsDashboardResult:
       type: object
       properties:
         metrics:
@@ -18038,7 +18027,7 @@ components:
       required:
         - productId
         - totalEvents
-    AnalyticsProductsResponse:
+    AnalyticsProductsResult:
       type: object
       properties:
         products:
@@ -18090,7 +18079,7 @@ components:
         - displayName
         - scans
         - activeDays
-    AnalyticsTagsResponse:
+    AnalyticsTagsResult:
       type: object
       properties:
         tags:
@@ -18099,7 +18088,7 @@ components:
             $ref: "#/components/schemas/AnalyticsTagRow"
       required:
         - tags
-    AnalyticsWeeklyRequest:
+    AnalyticsWeeklyInput:
       type: object
       properties:
         group:
@@ -18107,9 +18096,6 @@ components:
           enum:
             - count
             - unique
-    AnalyticsCountryRequest:
-      type: object
-      properties: {}
     AnalyticsSource:
       type: string
       enum:
@@ -18185,11 +18171,11 @@ components:
         - location
         - metadata
         - redirectMode
-    AnalyticsQrCodesResponse:
+    AnalyticsQrCodesResult:
       type: array
       items:
         $ref: "#/components/schemas/AnalyticsQrCodeRow"
-    AppConfigurationResponse:
+    AppConfigurationResult:
       type: object
       properties:
         id:
@@ -18202,7 +18188,7 @@ components:
       required:
         - id
         - name
-    GetWidgetInstanceOptions:
+    WidgetInstanceGetOptions:
       type: object
       properties:
         appId:
@@ -18517,7 +18503,7 @@ components:
           additionalProperties:
             type: string
         accepts:
-          $ref: "#/components/schemas/PublicViewParams"
+          $ref: "#/components/schemas/PublicViewOptions"
         widget:
           type: object
           additionalProperties: true
@@ -18917,7 +18903,7 @@ components:
         - data
         - actorType
         - actorId
-    AppHistoryQuery:
+    AppHistoryOptions:
       type: object
       properties:
         types:
@@ -18967,7 +18953,7 @@ components:
           type: object
           additionalProperties: true
         about:
-          $ref: "#/components/schemas/MessageAbout"
+          $ref: "#/components/schemas/AboutTarget"
         ref:
           type: string
         attach:
@@ -19123,7 +19109,7 @@ components:
     ServerFunctionAssets:
       type: object
       properties: {}
-    ServerFunctionAiRequest:
+    ServerFunctionAiInput:
       type: object
       properties:
         prompt:
@@ -19361,7 +19347,7 @@ components:
         - scope
         - name
         - type
-    PublicViewParams:
+    PublicViewOptions:
       type: object
       properties:
         required:
@@ -19386,7 +19372,7 @@ components:
           additionalProperties:
             type: string
         params:
-          $ref: "#/components/schemas/PublicViewParams"
+          $ref: "#/components/schemas/PublicViewOptions"
       required:
         - id
         - title
@@ -20052,7 +20038,7 @@ components:
         - widget
         - container
         - admin
-    GetCollectionWidgetsOptions:
+    CollectionWidgetsGetOptions:
       type: object
       properties:
         force:
@@ -20094,7 +20080,7 @@ components:
         - admin
         - customer
         - developer
-    CollectionWidgetsResponse:
+    CollectionWidgetsResult:
       type: object
       additionalProperties: true
     AppNeed:
@@ -20108,7 +20094,7 @@ components:
     AppRequirement:
       type: object
       additionalProperties: true
-    PaginatedResponse:
+    PaginatedResult:
       type: object
       properties:
         data:
@@ -20134,7 +20120,7 @@ components:
         - limit
         - offset
         - hasMore
-    AggregateRequest:
+    AggregateInput:
       type: object
       properties:
         filters:
@@ -20189,7 +20175,7 @@ components:
             - month
             - quarter
             - year
-    AggregateResponse:
+    AggregateResult:
       type: object
       properties:
         groups:
@@ -20214,7 +20200,7 @@ components:
           type: number
         avg_replies:
           type: number
-    ListQueryParams:
+    AppObjectListOptions:
       type: object
       properties:
         includeDeleted:
@@ -20306,7 +20292,7 @@ components:
           type: string
       required:
         - assignedTo
-    CreateCaseInput:
+    CaseInput:
       type: object
       properties:
         visibility:
@@ -20338,7 +20324,7 @@ components:
         admin:
           type: object
           additionalProperties: true
-    UpdateCaseInput:
+    CaseUpdateInput:
       type: object
       properties:
         data:
@@ -20379,13 +20365,13 @@ components:
           type: number
         assignedTo:
           type: string
-    CaseSummaryRequest:
+    CaseSummaryInput:
       type: object
       properties:
         period:
           type: object
           additionalProperties: true
-    CaseSummaryResponse:
+    CaseSummaryResult:
       type: object
       properties:
         total:
@@ -20408,7 +20394,7 @@ components:
         - byStatus
         - byPriority
         - trend
-    CaseListQueryParams:
+    CaseListOptions:
       type: object
       properties:
         category:
@@ -20499,7 +20485,7 @@ components:
     AdminAppThread:
       type: object
       properties: {}
-    CreateThreadInput:
+    ThreadInput:
       type: object
       properties:
         visibility:
@@ -20544,7 +20530,7 @@ components:
           additionalProperties: true
         firstReply:
           $ref: "#/components/schemas/ReplyInput"
-    UpdateThreadInput:
+    ThreadUpdateInput:
       type: object
       properties:
         body:
@@ -20580,7 +20566,7 @@ components:
           type: string
         authorType:
           type: string
-    ThreadListQueryParams:
+    ThreadListOptions:
       type: object
       properties:
         slug:
@@ -20740,7 +20726,7 @@ components:
             $ref: "#/components/schemas/AdminMatchEntry"
       required:
         - items
-    UpsertRecordInput:
+    RecordUpsertInput:
       type: object
       properties:
         ref:
@@ -20781,7 +20767,7 @@ components:
             - variant
             - batch
             - proof
-    UpsertRecordResponse:
+    RecordUpsertResult:
       type: object
       properties:
         created:
@@ -20880,7 +20866,7 @@ components:
     AdminAppRecord:
       type: object
       properties: {}
-    CreateRecordInput:
+    RecordInput:
       type: object
       properties:
         recordType:
@@ -20939,7 +20925,7 @@ components:
           additionalProperties: true
         facetRule:
           $ref: "#/components/schemas/FacetRule"
-    UpdateRecordInput:
+    RecordUpdateInput:
       type: object
       properties:
         data:
@@ -20986,7 +20972,7 @@ components:
           additionalProperties: true
         facetRule:
           $ref: "#/components/schemas/FacetRule"
-    RecordListQueryParams:
+    RecordListOptions:
       type: object
       properties:
         status:
@@ -21043,7 +21029,7 @@ components:
           type: string
         includeDeleted:
           type: boolean
-    ResolveAllParams:
+    ResolveAllOptions:
       type: object
       properties:
         context:
@@ -21086,7 +21072,7 @@ components:
       type: object
       properties:
         context:
-          $ref: "#/components/schemas/ResolveAllContext"
+          $ref: "#/components/schemas/RecordTarget"
         truncated:
           type: boolean
       required:
@@ -21125,24 +21111,7 @@ components:
         - record
         - matchedAt
         - specificity
-    ResolveAllContext:
-      type: object
-      properties:
-        productId:
-          type: string
-        variantId:
-          type: string
-        batchId:
-          type: string
-        proofId:
-          type: string
-        facets:
-          type: object
-          additionalProperties:
-            type: array
-            items:
-              type: string
-    PreviewRuleParams:
+    PreviewRuleOptions:
       type: object
       properties:
         facetRule:
@@ -21169,7 +21138,7 @@ components:
         - matchingProducts
         - total
         - rule
-    RelatedResponse:
+    RelatedResult:
       type: object
       properties:
         threads:
@@ -21255,7 +21224,7 @@ components:
       required:
         - allow
         - editToken
-    CreateRecordResponse:
+    RecordCreateResult:
       type: object
       properties:
         editToken:
@@ -21313,7 +21282,7 @@ components:
           type: boolean
       required:
         - code
-    AppOptionsResponse:
+    AppOptionsResult:
       type: object
       additionalProperties: true
     AppOptionsList:
@@ -21553,7 +21522,7 @@ components:
           type: string
       required:
         - url
-    ListAssetsOptions:
+    AssetListOptions:
       type: object
       properties:
         appId:
@@ -21603,7 +21572,7 @@ components:
             $ref: "#/components/schemas/AssetReviewState"
       required:
         - collectionId
-    UpdateAssetOptions:
+    AssetUpdateOptions:
       type: object
       properties:
         collectionId:
@@ -21634,7 +21603,7 @@ components:
       required:
         - collectionId
         - file
-    DeleteAssetOptions:
+    AssetDeleteOptions:
       type: object
       properties:
         collectionId:
@@ -21729,7 +21698,7 @@ components:
         - reviewRequired
         - productId
         - proofId
-    UploadTokenResponse:
+    UploadTokenResult:
       type: object
       properties:
         tokenId:
@@ -21761,7 +21730,7 @@ components:
         - collectionId
         - tokenId
         - file
-    CreateResumableUploadOptions:
+    ResumableUploadCreateOptions:
       type: object
       properties:
         file:
@@ -22162,7 +22131,7 @@ components:
         - valid
         - checkedCount
         - message
-    CreateAttestationInput:
+    AttestationInput:
       type: object
       properties:
         subjectType:
@@ -22242,28 +22211,28 @@ components:
             - reject
       required:
         - decision
-    ModerateAttestationResponse:
+    ModerateAttestationResult:
       type: object
       properties:
         attestation:
           $ref: "#/components/schemas/Attestation"
       required:
         - attestation
-    CreateOwnerAttestationResponse:
+    OwnerAttestationCreateResult:
       type: object
       properties:
         attestation:
           $ref: "#/components/schemas/Attestation"
       required:
         - attestation
-    PublicListAttestationsResponse:
+    PublicListAttestationsResult:
       type: object
       properties:
         audience:
           $ref: "#/components/schemas/AttestationAudience"
       required:
         - audience
-    AttestationSummaryResponse:
+    AttestationSummaryResult:
       type: object
       properties:
         summary:
@@ -22272,7 +22241,7 @@ components:
             $ref: "#/components/schemas/AttestationSummaryBucket"
       required:
         - summary
-    PublicAttestationSummaryResponse:
+    PublicAttestationSummaryResult:
       type: object
       properties:
         summary:
@@ -22286,7 +22255,7 @@ components:
       required:
         - summary
         - audience
-    AttestationLatestResponse:
+    AttestationLatestResult:
       type: object
       properties:
         latest:
@@ -22295,7 +22264,7 @@ components:
             $ref: "#/components/schemas/LatestAttestation"
       required:
         - latest
-    PublicAttestationLatestResponse:
+    PublicAttestationLatestResult:
       type: object
       properties:
         latest:
@@ -22307,7 +22276,7 @@ components:
       required:
         - latest
         - audience
-    AttestationTreeSummaryResponse:
+    AttestationTreeSummaryResult:
       type: object
       properties:
         summary:
@@ -22319,7 +22288,7 @@ components:
       required:
         - summary
         - subjectCount
-    PublicAttestationTreeSummaryResponse:
+    PublicAttestationTreeSummaryResult:
       type: object
       properties:
         summary:
@@ -22336,7 +22305,7 @@ components:
         - summary
         - audience
         - subjectCount
-    AttestationTreeLatestResponse:
+    AttestationTreeLatestResult:
       type: object
       properties:
         latest:
@@ -22348,7 +22317,7 @@ components:
       required:
         - latest
         - subjectCount
-    PublicAttestationTreeLatestResponse:
+    PublicAttestationTreeLatestResult:
       type: object
       properties:
         latest:
@@ -22365,7 +22334,7 @@ components:
         - latest
         - audience
         - subjectCount
-    ListAttestationsParams:
+    AttestationListOptions:
       type: object
       properties:
         subjectType:
@@ -22381,7 +22350,7 @@ components:
       required:
         - subjectType
         - subjectId
-    AttestationSummaryParams:
+    AttestationSummaryOptions:
       type: object
       properties:
         subjectType:
@@ -22402,7 +22371,7 @@ components:
         - subjectType
         - subjectId
         - attestationType
-    AttestationLatestParams:
+    AttestationLatestOptions:
       type: object
       properties:
         subjectType:
@@ -22412,7 +22381,7 @@ components:
       required:
         - subjectType
         - subjectId
-    AttestationVerifyParams:
+    AttestationVerifyOptions:
       type: object
       properties:
         subjectType:
@@ -22425,7 +22394,7 @@ components:
         - subjectType
         - subjectId
         - attestationType
-    AttestationTreeSummaryParams:
+    AttestationTreeSummaryOptions:
       type: object
       properties:
         subjectId:
@@ -22445,7 +22414,7 @@ components:
       required:
         - subjectId
         - attestationType
-    AttestationTreeLatestParams:
+    AttestationTreeLatestOptions:
       type: object
       properties:
         subjectId:
@@ -22488,9 +22457,9 @@ components:
         - day
         - week
         - month
-    ListAttestationsResponse:
+    AttestationListResult:
       $ref: "#/components/schemas/ListResult"
-    UserAccountRegistrationRequest:
+    UserAccountRegistrationInput:
       type: object
       properties:
         name:
@@ -22512,7 +22481,7 @@ components:
             - firebase
       required:
         - name
-    AuthLocation:
+    GeoLocation:
       type: object
       properties:
         latitude:
@@ -22577,7 +22546,7 @@ components:
           type: boolean
         appScanner:
           type: boolean
-    AccountInfoResponse:
+    AccountInfoResult:
       type: object
       properties:
         id:
@@ -22642,7 +22611,7 @@ components:
           type: object
           additionalProperties: true
         location:
-          $ref: "#/components/schemas/AuthLocation"
+          $ref: "#/components/schemas/GeoLocation"
         prefs:
           type: object
           additionalProperties: true
@@ -22678,26 +22647,6 @@ components:
           additionalProperties: true
       required:
         - uid
-    UserProfile:
-      type: object
-      properties:
-        uid:
-          type: string
-        email:
-          type: string
-        displayName:
-          type: string
-        phoneNumber:
-          type: string
-        photoURL:
-          type: string
-        emailVerified:
-          type: boolean
-        accountData:
-          type: object
-          additionalProperties: true
-      required:
-        - uid
     ProfileUpdateData:
       type: object
       properties:
@@ -22708,14 +22657,14 @@ components:
         accountData:
           type: object
           additionalProperties: true
-    UpdateProfileResponse:
+    ProfileUpdateResult:
       type: object
       properties:
         token:
           type: string
       required:
         - token
-    SuccessResponse:
+    SuccessResult:
       type: object
       properties:
         success:
@@ -22726,7 +22675,7 @@ components:
           type: string
       required:
         - success
-    AuthLoginResponse:
+    AuthLoginResult:
       type: object
       properties:
         token:
@@ -22758,7 +22707,7 @@ components:
           type: number
       required:
         - user
-    RefreshResponse:
+    RefreshResult:
       type: object
       properties:
         token:
@@ -22780,7 +22729,7 @@ components:
         - refreshTokenExpiresAt
         - expiresAt
         - user
-    LogoutResponse:
+    LogoutResult:
       type: object
       properties:
         success:
@@ -22848,7 +22797,7 @@ components:
         - availableFactors
         - preferredFactor
         - maskedDestinations
-    MfaChallengeSendResponse:
+    MfaChallengeSendResult:
       type: object
       properties:
         success:
@@ -22865,14 +22814,14 @@ components:
         - factor
         - destination
         - expiresAt
-    MfaFinalizeResponse:
+    MfaFinalizeResult:
       type: object
       properties:
         trustedDeviceToken:
           type: string
         trustedDeviceExpiresAt:
           type: string
-    MfaEnrollSendResponse:
+    MfaEnrollSendResult:
       type: object
       properties:
         mfaSessionToken:
@@ -22885,7 +22834,7 @@ components:
         - mfaSessionToken
         - destination
         - expiresAt
-    MfaTotpEnrollResponse:
+    MfaTotpEnrollResult:
       type: object
       properties:
         mfaSessionToken:
@@ -22907,7 +22856,7 @@ components:
         - issuer
         - account
         - expiresAt
-    MfaEnrolledResponse:
+    MfaEnrolledResult:
       type: object
       properties:
         enrolled:
@@ -22918,7 +22867,7 @@ components:
       required:
         - enrolled
         - factor
-    MfaFactorsResponse:
+    MfaFactorsResult:
       type: object
       properties:
         enrolledFactors:
@@ -22960,7 +22909,7 @@ components:
         - createdAtMs
         - lastUsedAtMs
         - expiresAtMs
-    MagicLinkSendResponse:
+    AuthKitActionResult:
       type: object
       properties:
         success:
@@ -22970,10 +22919,7 @@ components:
       required:
         - success
         - message
-    MagicLinkVerifyResponse:
-      type: object
-      properties: {}
-    PhoneSendCodeResponse:
+    PhoneSendCodeResult:
       type: object
       properties:
         verificationId:
@@ -22983,7 +22929,7 @@ components:
       required:
         - verificationId
         - message
-    PhoneVerifyResponse:
+    PhoneVerifyResult:
       type: object
       properties:
         token:
@@ -22993,17 +22939,7 @@ components:
       required:
         - token
         - user
-    PasswordResetRequestResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-      required:
-        - success
-        - message
-    VerifyResetTokenResponse:
+    VerifyResetTokenResult:
       type: object
       properties:
         valid:
@@ -23016,7 +22952,7 @@ components:
           type: string
       required:
         - valid
-    PasswordResetCompleteResponse:
+    PasswordResetCompleteResult:
       type: object
       properties:
         success:
@@ -23045,17 +22981,7 @@ components:
       required:
         - success
         - message
-    EmailVerificationActionResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-      required:
-        - success
-        - message
-    EmailVerifyTokenResponse:
+    EmailVerifyTokenResult:
       type: object
       properties:
         success:
@@ -23126,7 +23052,7 @@ components:
         externalIds:
           type: object
           additionalProperties: true
-    SendWhatsAppRequest:
+    SendWhatsAppInput:
       type: object
       properties:
         redirectUrl:
@@ -23137,7 +23063,7 @@ components:
           $ref: "#/components/schemas/WhatsAppReplyOptions"
         contactData:
           $ref: "#/components/schemas/WhatsAppContactData"
-    SendWhatsAppResponse:
+    SendWhatsAppResult:
       type: object
       properties:
         waLink:
@@ -23155,7 +23081,7 @@ components:
         - code
         - token
         - expiresAt
-    ExchangeWhatsAppSessionResponse:
+    ExchangeWhatsAppSessionResult:
       type: object
       properties:
         success:
@@ -23171,7 +23097,7 @@ components:
         - success
         - token
         - user
-    VerifyWhatsAppResponse:
+    VerifyWhatsAppResult:
       type: object
       properties:
         success:
@@ -23183,7 +23109,7 @@ components:
       required:
         - success
         - verified
-    WhatsAppStatusResponse:
+    WhatsAppStatusResult:
       type: object
       properties:
         ok:
@@ -23201,7 +23127,7 @@ components:
         - ok
         - status
         - verified
-    SendSmsVerifyRequest:
+    SendSmsVerifyInput:
       type: object
       properties:
         phoneNumber:
@@ -23213,7 +23139,7 @@ components:
       required:
         - phoneNumber
         - redirectUrl
-    SendSmsVerifyResponse:
+    SendSmsVerifyResult:
       type: object
       properties:
         success:
@@ -23223,7 +23149,7 @@ components:
       required:
         - success
         - expiresAt
-    VerifySmsResponse:
+    VerifySmsResult:
       type: object
       properties:
         verified:
@@ -23234,7 +23160,7 @@ components:
           type: string
       required:
         - verified
-    UpsertContactRequest:
+    ContactUpsertInput:
       type: object
       properties:
         collectionId:
@@ -23259,7 +23185,7 @@ components:
         externalIds:
           type: object
           additionalProperties: true
-    UpsertContactResponse:
+    ContactUpsertResult:
       type: object
       properties:
         ok:
@@ -23483,7 +23409,7 @@ components:
           type: string
       required:
         - id
-    AuthKitInviteRequest:
+    AuthKitInviteInput:
       type: object
       properties:
         email:
@@ -23501,7 +23427,7 @@ components:
           type: string
       required:
         - email
-    AuthKitInviteResponse:
+    AuthKitInviteResult:
       type: object
       properties:
         ok:
@@ -23535,7 +23461,7 @@ components:
           type: string
       required:
         - mode
-    AuthKitSetIdentityResponse:
+    AuthKitSetIdentityResult:
       type: object
       properties:
         identity:
@@ -23605,7 +23531,7 @@ components:
         - level
         - code
         - message
-    AuthKitSettingsResponse:
+    AuthKitSettingsResult:
       type: object
       properties:
         authKitId:
@@ -23648,7 +23574,7 @@ components:
         - domain
         - collectionId
         - title
-    AuthKitRedirectDomainsResponse:
+    AuthKitRedirectDomainsResult:
       type: object
       properties:
         automatic:
@@ -23670,7 +23596,7 @@ components:
         - allowed
         - suggested
         - canSuggest
-    AuthKitSetupRequest:
+    AuthKitSetupInput:
       type: object
       properties:
         name:
@@ -23679,7 +23605,7 @@ components:
           type: boolean
         settings:
           $ref: "#/components/schemas/AuthKitConfigInput"
-    AuthKitSetupResponse:
+    AuthKitSetupResult:
       type: object
       properties:
         authKit:
@@ -23939,7 +23865,7 @@ components:
           type: number
         cursor:
           type: string
-    OperativeCreateInput:
+    OperativeInput:
       type: object
       properties:
         displayName:
@@ -24044,7 +23970,7 @@ components:
         - unpairedAt
         - lastSeenAt
         - createdAt
-    DeviceCreateInput:
+    DeviceInput:
       type: object
       properties:
         name:
@@ -24135,7 +24061,7 @@ components:
         - pairing
         - paired
         - unpaired
-    BatchResponse:
+    Batch:
       type: object
       properties:
         id:
@@ -24156,12 +24082,15 @@ components:
           type: boolean
         deletedAt:
           type: string
+      required:
+        - id
+    AdminBatch:
+      type: object
+      properties:
         admin:
           type: object
           additionalProperties: true
-      required:
-        - id
-    BatchCreateRequest:
+    BatchInput:
       type: object
       properties:
         name:
@@ -24169,15 +24098,7 @@ components:
         expiryDate:
           type: object
           additionalProperties: true
-    BatchUpdateRequest:
-      type: object
-      properties:
-        name:
-          type: string
-        expiryDate:
-          type: object
-          additionalProperties: true
-    SearchBatchesRequest:
+    BatchesSearchOptions:
       type: object
       properties:
         q:
@@ -24412,7 +24333,7 @@ components:
         - createdAt
         - updatedAt
         - data
-    CreateBookingInput:
+    BookingInput:
       type: object
       properties:
         slotId:
@@ -24484,7 +24405,7 @@ components:
         admin:
           type: object
           additionalProperties: true
-    UpdateBookingInput:
+    BookingUpdateInput:
       type: object
       properties:
         data:
@@ -24544,7 +24465,7 @@ components:
           type: number
         bufferAfter:
           type: number
-    BookingListQueryParams:
+    BookingListFilters:
       type: object
       properties:
         status:
@@ -24595,7 +24516,7 @@ components:
             - ref
             - customId
             - sourceSystem
-    CreateSlotInput:
+    SlotInput:
       type: object
       properties:
         startsAt:
@@ -24676,7 +24597,7 @@ components:
         - cancelled
         - refunded
         - failed
-    SlotListQueryParams:
+    SlotListFilters:
       type: object
       properties:
         status:
@@ -24721,7 +24642,7 @@ components:
             - capacity
             - ref
             - customId
-    CreateBlockInput:
+    BlockInput:
       type: object
       properties:
         resourceType:
@@ -24744,7 +24665,7 @@ components:
         - resourceId
         - startsAt
         - endsAt
-    BlockListQueryParams:
+    BlockListFilters:
       type: object
       properties:
         resourceType:
@@ -24764,7 +24685,7 @@ components:
     BlockListOptions:
       type: object
       properties: {}
-    FreeBusyQuery:
+    FreeBusyOptions:
       type: object
       properties:
         resources:
@@ -24791,7 +24712,7 @@ components:
       required:
         - start
         - end
-    FreeBusyResponse:
+    FreeBusyResult:
       type: object
       properties:
         from:
@@ -25121,8 +25042,8 @@ components:
     BookingClaimInput:
       type: object
       additionalProperties: true
-    UpdateSlotInput:
-      $ref: "#/components/schemas/CreateSlotInput"
+    SlotUpdateInput:
+      $ref: "#/components/schemas/SlotInput"
     BookingList:
       $ref: "#/components/schemas/ListResult"
     SlotList:
@@ -25164,7 +25085,7 @@ components:
         - sun
     BookingRefundResult:
       $ref: "#/components/schemas/Booking"
-    ListBroadcastsQuery:
+    BroadcastListOptions:
       type: object
       properties:
         appId:
@@ -25241,12 +25162,7 @@ components:
         - topic
         - channel
         - createdAt
-    BroadcastRecipientsResponse:
-      type: object
-      properties:
-        note:
-          type: string
-    BroadcastPreviewRequest:
+    BroadcastPreviewInput:
       type: object
       properties:
         contactId:
@@ -25265,26 +25181,7 @@ components:
         include:
           type: object
           additionalProperties: true
-    BroadcastSendTestRequest:
-      type: object
-      properties:
-        contactId:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-        props:
-          type: object
-          additionalProperties: true
-        channelOverride:
-          $ref: "#/components/schemas/BroadcastChannel"
-        hydrate:
-          type: boolean
-        include:
-          type: object
-          additionalProperties: true
-    BroadcastSendTestResponse:
+    BroadcastSendTestResult:
       type: object
       properties:
         ok:
@@ -25292,7 +25189,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    BroadcastSendManualRequest:
+    BroadcastSendManualInput:
       type: object
       properties:
         limit:
@@ -25304,7 +25201,7 @@ components:
         sharedContext:
           type: object
           additionalProperties: true
-    BroadcastSendManualResponse:
+    BroadcastSendManualResult:
       type: object
       properties:
         ok:
@@ -25340,7 +25237,7 @@ components:
         - results
         - contactId
         - status
-    BroadcastSendRequest:
+    BroadcastSendInput:
       type: object
       properties:
         pageSize:
@@ -25357,7 +25254,7 @@ components:
         include:
           type: object
           additionalProperties: true
-    BroadcastAppendEventBody:
+    BroadcastAppendEventInput:
       type: object
       properties:
         broadcastId:
@@ -25383,7 +25280,7 @@ components:
       required:
         - broadcastId
         - eventType
-    BroadcastAppendBulkBody:
+    BroadcastAppendBulkInput:
       type: object
       properties:
         ids:
@@ -25404,7 +25301,7 @@ components:
         - email
         - push
         - sms
-    BroadcastPreviewResponse:
+    BroadcastPreviewResult:
       type: object
       additionalProperties: true
     ClaimCodeRef:
@@ -25417,7 +25314,7 @@ components:
       required:
         - codeId
         - claimId
-    UpdateClaimDataRequest:
+    ClaimDataUpdateInput:
       type: object
       properties:
         data:
@@ -25430,7 +25327,7 @@ components:
       required:
         - data
         - codes
-    AssignClaimsRequest:
+    AssignClaimsInput:
       type: object
       properties:
         id:
@@ -25456,7 +25353,7 @@ components:
           additionalProperties: true
       required:
         - id
-    CreateClaimSetTagRequest:
+    ClaimSetTagInput:
       type: object
       properties:
         id:
@@ -25474,7 +25371,7 @@ components:
         data:
           type: object
           additionalProperties: true
-    CreateClaimSetRequest:
+    ClaimSetInput:
       type: object
       properties:
         name:
@@ -25497,7 +25394,7 @@ components:
         - name
         - claimMode
         - allocationMode
-    UpdateClaimSetRequest:
+    ClaimSetUpdateInput:
       type: object
       properties:
         name:
@@ -25650,7 +25547,7 @@ components:
           type: number
       required:
         - id
-    ImportClaimSetTagsRequest:
+    ImportClaimSetTagsInput:
       type: object
       properties:
         tags:
@@ -25664,14 +25561,14 @@ components:
             - replace
       required:
         - tags
-    ImportClaimSetTagsResponse:
+    ImportClaimSetTagsResult:
       type: object
       properties:
         written:
           type: number
       required:
         - written
-    CreateClaimSetTagResponse:
+    ClaimSetTagCreateResult:
       type: object
       properties:
         id:
@@ -25782,7 +25679,7 @@ components:
         - createdBy
         - createdAt
         - updatedAt
-    CreateClaimSetRangeRequest:
+    ClaimSetRangeInput:
       type: object
       properties:
         kind:
@@ -25810,7 +25707,7 @@ components:
           type: string
       required:
         - name
-    UpdateClaimSetRangeRequest:
+    ClaimSetRangeUpdateInput:
       type: object
       properties:
         name:
@@ -25888,7 +25785,7 @@ components:
       required:
         - url
         - remaining
-    AddClaimSetRangeMemberRequest:
+    AddClaimSetRangeMemberInput:
       type: object
       properties:
         code:
@@ -25906,7 +25803,7 @@ components:
           additionalProperties: true
         clear:
           type: boolean
-    AddClaimSetRangeMemberResponse:
+    AddClaimSetRangeMemberResult:
       type: object
       properties:
         tag:
@@ -25923,7 +25820,7 @@ components:
         - range
         - assigned
         - movedFrom
-    ImportClaimSetRangeUidsRequest:
+    ImportClaimSetRangeUidsInput:
       type: object
       properties:
         csv:
@@ -25937,7 +25834,7 @@ components:
               additionalProperties: true
         commit:
           type: boolean
-    ImportClaimSetRangeUidsResponse:
+    ImportClaimSetRangeUidsResult:
       type: object
       properties:
         summary:
@@ -25954,7 +25851,7 @@ components:
         - summary
         - rows
         - range
-    AssignClaimSetRangeRequest:
+    AssignClaimSetRangeInput:
       type: object
       properties:
         collectionId:
@@ -25972,7 +25869,7 @@ components:
         data:
           type: object
           additionalProperties: true
-    AssignClaimSetRangeResponse:
+    AssignClaimSetRangeResult:
       type: object
       properties:
         changed:
@@ -26114,7 +26011,7 @@ components:
         - tag
         - range
         - group
-    CreatePartnerClaimSetRequest:
+    PartnerClaimSetInput:
       type: object
       properties:
         name:
@@ -26150,7 +26047,7 @@ components:
           type: string
         tagId:
           type: string
-    TagCodeAttachRequest:
+    TagCodeAttachInput:
       type: object
       properties:
         productId:
@@ -26240,11 +26137,11 @@ components:
       type: object
       additionalProperties:
         type: number
-    AssignClaimsResponse:
+    AssignClaimsResult:
       type: array
       items:
         $ref: "#/components/schemas/ClaimSetCode"
-    UpdateClaimDataResponse:
+    ClaimDataUpdateResult:
       type: array
       items:
         $ref: "#/components/schemas/ClaimSetCode"
@@ -26272,7 +26169,7 @@ components:
         - assigned
         - open
         - group
-    CloseClaimSetRangeResponse:
+    CloseClaimSetRangeResult:
       type: object
       additionalProperties: true
     ClaimSetImportResult:
@@ -26498,7 +26395,7 @@ components:
           type: string
       required:
         - mode
-    HubAvailabilityResponse:
+    HubAvailabilityResult:
       type: object
       properties:
         available:
@@ -26560,7 +26457,7 @@ components:
         - proof
         - widget
         - directComponent
-    AppsConfigResponse:
+    AppsConfigResult:
       type: object
       properties:
         apps:
@@ -26706,9 +26603,9 @@ components:
           type: string
       required:
         - name
-    CollectionCreateRequest:
+    CollectionInput:
       $ref: "#/components/schemas/Collection"
-    CollectionUpdateRequest:
+    CollectionUpdateInput:
       $ref: "#/components/schemas/Collection"
     DomainTarget:
       type: object
@@ -26722,7 +26619,7 @@ components:
         - Reporter
         - User
         - None
-    RegisterDomainResponse:
+    RegisterDomainResult:
       $ref: "#/components/schemas/CustomHostnameStatus"
     DomainStatus:
       anyOf:
@@ -26818,7 +26715,7 @@ components:
           additionalProperties: true
       required:
         - id
-    CommsRecipientIdsQuery:
+    CommsRecipientIdsOptions:
       type: object
       properties:
         broadcastId:
@@ -26831,7 +26728,7 @@ components:
           type: string
         to:
           type: string
-    CommsRecipientsWithoutInteractionQuery:
+    CommsRecipientsWithoutInteractionOptions:
       type: object
       properties:
         broadcastId:
@@ -26852,7 +26749,7 @@ components:
           type: number
         cursor:
           type: string
-    CommsRecipientsWithInteractionQuery:
+    CommsRecipientsWithInteractionOptions:
       type: object
       properties:
         broadcastId:
@@ -26877,7 +26774,7 @@ components:
           type: number
         cursor:
           type: string
-    LogCommunicationEventBody:
+    LogCommunicationEventInput:
       type: object
       properties:
         broadcastId:
@@ -26900,7 +26797,7 @@ components:
           type: string
       required:
         - eventType
-    LogBulkCommunicationEventsBody:
+    LogBulkCommunicationEventsInput:
       type: object
       properties:
         params:
@@ -26931,26 +26828,6 @@ components:
           additionalProperties: true
       required:
         - success
-    RecipientsPage:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/Recipient"
-        total:
-          type: number
-        limit:
-          type: number
-        offset:
-          type: number
-        note:
-          type: string
-      required:
-        - items
-        - total
-        - limit
-        - offset
     PushSubscriptionJSON:
       type: object
       properties:
@@ -26965,14 +26842,14 @@ components:
           type: string
       required:
         - endpoint
-    PushVapidResponse:
+    PushVapidResult:
       type: object
       properties:
         publicKey:
           type: string
       required:
         - publicKey
-    PushSubscribeResponse:
+    PushSubscribeResult:
       type: object
       properties:
         ok:
@@ -26980,7 +26857,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    RegisterPushMethodRequest:
+    RegisterPushMethodInput:
       type: object
       properties:
         contactId:
@@ -27055,7 +26932,7 @@ components:
           type: boolean
         required:
           type: boolean
-    CommsSettingsGetResponse:
+    CommsSettingsGetResult:
       type: object
       properties:
         ok:
@@ -27066,7 +26943,7 @@ components:
       required:
         - ok
         - settings
-    CommsPublicTopicsResponse:
+    CommsPublicTopicsResult:
       type: object
       properties:
         ok:
@@ -27074,7 +26951,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    UnsubscribeQuery:
+    UnsubscribeOptions:
       type: object
       properties:
         contactId:
@@ -27085,7 +26962,7 @@ components:
           $ref: "#/components/schemas/BroadcastChannel"
         token:
           type: string
-    UnsubscribeResponse:
+    UnsubscribeResult:
       type: object
       properties:
         ok:
@@ -27093,7 +26970,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    CommsSignupRequest:
+    CommsSignupInput:
       type: object
       properties:
         email:
@@ -27114,7 +26991,7 @@ components:
       required:
         - email
         - templateId
-    CommsSignupResponse:
+    CommsSignupResult:
       type: object
       properties:
         ok:
@@ -27122,7 +26999,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    CommsConsentUpsertRequest:
+    CommsConsentUpsertInput:
       type: object
       properties:
         contactId:
@@ -27135,7 +27012,7 @@ components:
             type: boolean
         topicsByChannel:
           $ref: "#/components/schemas/BroadcastChannel"
-    CommsPreferencesUpsertRequest:
+    CommsPreferencesUpsertInput:
       type: object
       properties:
         contactId:
@@ -27151,7 +27028,7 @@ components:
             type: boolean
         topicsByChannel:
           $ref: "#/components/schemas/BroadcastChannel"
-    CommsSubscribeRequest:
+    CommsSubscribeInput:
       type: object
       properties:
         contactId:
@@ -27166,7 +27043,7 @@ components:
       required:
         - subject
         - subscribe
-    CommsSubscribeResponse:
+    CommsSubscribeResult:
       type: object
       properties:
         ok:
@@ -27174,7 +27051,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    CommsSubscriptionCheckQuery:
+    CommsSubscriptionCheckOptions:
       type: object
       properties:
         contactId:
@@ -27188,7 +27065,7 @@ components:
       required:
         - subjectType
         - subjectId
-    CommsSubscriptionCheckResponse:
+    CommsSubscriptionCheckResult:
       type: object
       properties:
         ok:
@@ -27196,26 +27073,26 @@ components:
           additionalProperties: true
       required:
         - ok
-    CommsListMethodsQuery:
+    CommsListMethodsOptions:
       type: object
       properties:
         contactId:
           type: string
         type:
           $ref: "#/components/schemas/BroadcastChannel"
-    RegisterEmailMethodRequest:
+    RegisterEmailMethodInput:
       type: object
       properties:
         contactId:
           type: object
           additionalProperties: true
-    RegisterSmsMethodRequest:
+    RegisterSmsMethodInput:
       type: object
       properties:
         contactId:
           type: object
           additionalProperties: true
-    RegisterMethodResponse:
+    RegisterMethodResult:
       type: object
       properties:
         ok:
@@ -27223,7 +27100,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    SubscriptionsResolveRequest:
+    SubscriptionsResolveInput:
       type: object
       properties:
         subject:
@@ -27235,7 +27112,7 @@ components:
       required:
         - subject
         - hints
-    SubscriptionsResolveResponse:
+    SubscriptionsResolveResult:
       type: object
       properties:
         ok:
@@ -27265,7 +27142,7 @@ components:
         - subscribed
         - anySubscribed
         - anyMethods
-    TransactionalSendRequest:
+    TransactionalSendInput:
       type: object
       properties:
         contactId:
@@ -27308,7 +27185,7 @@ components:
         appId:
           type: string
         about:
-          $ref: "#/components/schemas/MessageAbout"
+          $ref: "#/components/schemas/AboutTarget"
         category:
           type: string
           enum:
@@ -27319,7 +27196,7 @@ components:
             $ref: "#/components/schemas/EmailAttachmentSpec"
       required:
         - contactId
-    TransactionalSendResponse:
+    TransactionalSendSuccess:
       type: object
       properties:
         ok:
@@ -27353,7 +27230,7 @@ components:
           type: string
       required:
         - body
-    MessageAbout:
+    AboutTarget:
       type: object
       properties:
         appId:
@@ -27386,21 +27263,16 @@ components:
         - error
     RecipientId:
       type: string
-    Recipient:
-      type: object
-      additionalProperties: true
-    CommsSettingsPatchBody:
-      $ref: "#/components/schemas/CommsSettings"
     ConsentChannels:
       $ref: "#/components/schemas/BroadcastChannel"
-    CommsListMethodsResponse:
+    CommsListMethodsResult:
       $ref: "#/components/schemas/ListResult"
     EmailAttachmentSpec:
       type: object
       additionalProperties: true
     TransactionalSendResult:
       anyOf:
-        - $ref: "#/components/schemas/TransactionalSendResponse"
+        - $ref: "#/components/schemas/TransactionalSendSuccess"
         - $ref: "#/components/schemas/TransactionalSendError"
     CompanyInput:
       type: object
@@ -27890,14 +27762,14 @@ components:
         - keep
         - merge
         - matchedOn
-    ContactDuplicatesResponse:
+    ContactDuplicatesResult:
       type: object
       properties:
         scanned:
           type: number
       required:
         - scanned
-    ContactMergeResponse:
+    ContactMergeResult:
       type: object
       properties:
         contactId:
@@ -27940,7 +27812,7 @@ components:
         - login
         - identities
         - contact
-    ContactLinkLoginResponse:
+    ContactLinkLoginResult:
       type: object
       properties:
         contactId:
@@ -27953,7 +27825,7 @@ components:
         - contactId
         - linked
         - contact
-    ContactSearchParams:
+    ContactSearchOptions:
       type: object
       properties:
         collectionId:
@@ -28010,7 +27882,7 @@ components:
         publicCreate:
           type: object
           additionalProperties: true
-    PublicContactUpsertResponse:
+    PublicContactUpsertResult:
       type: object
       properties:
         ok:
@@ -28020,7 +27892,7 @@ components:
       required:
         - ok
         - contactId
-    UserSearchResponse:
+    UserSearchResult:
       type: object
       properties:
         user:
@@ -28037,7 +27909,7 @@ components:
         photoURL:
           type: string
         contact:
-          $ref: "#/components/schemas/ContactResponse"
+          $ref: "#/components/schemas/Contact"
         existsAsContact:
           type: boolean
       required:
@@ -28079,7 +27951,7 @@ components:
           $ref: "#/components/schemas/ContactCustomFields"
       required:
         - id
-    PublicGetMyContactResponse:
+    PublicGetMyContactResult:
       type: object
       properties:
         ok:
@@ -28087,7 +27959,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    PublicUpdateMyContactResponse:
+    PublicUpdateMyContactResult:
       type: object
       properties:
         ok:
@@ -28262,7 +28134,7 @@ components:
         - ui
         - ui
         - ui
-    ContactSchemaResponse:
+    ContactSchemaResult:
       type: object
       properties:
         schema:
@@ -28305,16 +28177,12 @@ components:
     ContactCustomFields:
       type: object
       additionalProperties: true
-    ContactResponse:
+    ContactInput:
       $ref: "#/components/schemas/Contact"
-    ContactCreateRequest:
-      $ref: "#/components/schemas/Contact"
-    ContactUpdateRequest:
-      $ref: "#/components/schemas/ContactCreateRequest"
     ContactMergeErrorCode:
       type: object
       additionalProperties: true
-    PublicContactUpsertRequest:
+    PublicContactUpsertInput:
       $ref: "#/components/schemas/Contact"
     ContactPatch:
       $ref: "#/components/schemas/Contact"
@@ -28344,8 +28212,6 @@ components:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         collectionId:
           type: string
@@ -28378,22 +28244,34 @@ components:
           type: string
         updatedAt:
           type: string
-        deletedAt:
-          type: string
       required:
         - id
-        - orgId
         - collectionId
         - containerType
         - status
         - createdAt
         - updatedAt
+    AdminContainer:
+      type: object
+      properties:
+        orgId:
+          type: string
+        deletedAt:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminContainer"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminContainerItem"
+      required:
+        - orgId
     ContainerItem:
       type: object
       properties:
         id:
-          type: string
-        orgId:
           type: string
         containerId:
           type: string
@@ -28418,12 +28296,18 @@ components:
           additionalProperties: true
       required:
         - id
-        - orgId
         - containerId
         - itemType
         - itemId
         - addedAt
-    CreateContainerInput:
+    AdminContainerItem:
+      type: object
+      properties:
+        orgId:
+          type: string
+      required:
+        - orgId
+    ContainerInput:
       type: object
       properties:
         containerType:
@@ -28445,7 +28329,7 @@ components:
           type: boolean
       required:
         - containerType
-    UpdateContainerInput:
+    ContainerUpdateInput:
       type: object
       properties:
         containerType:
@@ -28495,25 +28379,25 @@ components:
             type: string
       required:
         - ids
-    FindContainersForItemResponse:
+    FindContainersForItemResult:
       type: object
       properties:
         containers:
           type: array
           items:
-            $ref: "#/components/schemas/Container"
+            $ref: "#/components/schemas/AdminContainer"
       required:
         - containers
-    AddContainerItemsResponse:
+    AddContainerItemsResult:
       type: object
       properties:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/ContainerItem"
+            $ref: "#/components/schemas/AdminContainerItem"
       required:
         - items
-    RemoveContainerItemsResponse:
+    RemoveContainerItemsResult:
       type: object
       properties:
         success:
@@ -28524,7 +28408,7 @@ components:
       required:
         - success
         - removedCount
-    ListContainersParams:
+    ContainerListOptions:
       type: object
       properties:
         containerType:
@@ -28537,7 +28421,7 @@ components:
           type: string
         topLevel:
           type: boolean
-    GetContainerParams:
+    ContainerGetOptions:
       type: object
       properties:
         tree:
@@ -28546,12 +28430,12 @@ components:
           type: number
         includeContents:
           type: boolean
-    ListContainerItemsParams:
+    ContainerItemListOptions:
       type: object
       properties:
         history:
           type: boolean
-    FindContainersForItemParams:
+    FindContainersForItemOptions:
       type: object
       properties:
         itemType:
@@ -28573,8 +28457,8 @@ components:
       enum:
         - tag
         - proof
-    PublicListContainersParams:
-      $ref: "#/components/schemas/ListContainersParams"
+    PublicListContainersOptions:
+      $ref: "#/components/schemas/ContainerListOptions"
     ConversationExtensionWhen:
       type: object
       properties:
@@ -28621,7 +28505,7 @@ components:
       required:
         - id
         - label
-    ConversationActionParams:
+    ConversationActionOptions:
       type: object
       properties:
         conversationId:
@@ -28698,7 +28582,7 @@ components:
         - status
         - about
         - links
-    ConversationPanelRequest:
+    ConversationPanelInput:
       type: object
       properties:
         panel:
@@ -28736,7 +28620,7 @@ components:
         - channel
         - text
         - at
-    ConversationSuggestRequest:
+    ConversationSuggestInput:
       type: object
       properties:
         conversation:
@@ -28811,34 +28695,25 @@ components:
           type: string
       required:
         - id
-    ListCratesRequest:
+    CrateListOptions:
       type: object
       properties:
         includeDeleted:
           type: boolean
-    GetCrateResponse:
-      type: object
-      properties: {}
-    CreateCrateRequest:
+    CrateInput:
       type: object
       properties:
         items:
           type: array
           items:
             $ref: "#/components/schemas/CrateItem"
-    CreateCrateResponse:
-      type: object
-      properties: {}
-    UpdateCrateRequest:
+    CrateUpdateInput:
       type: object
       properties:
         items:
           type: array
           items:
             $ref: "#/components/schemas/CrateItem"
-    UpdateCrateResponse:
-      type: object
-      properties: {}
     DppRegistry:
       type: object
       properties:
@@ -29158,7 +29033,7 @@ components:
         - version
         - savedAt
         - savedBy
-    DppPassportListQuery:
+    DppPassportListOptions:
       type: object
       properties:
         productId:
@@ -29490,14 +29365,14 @@ components:
           type: boolean
       required:
         - name
-    FacetValueListResponse:
+    FacetValueListResult:
       type: object
       properties:
         facet:
           $ref: "#/components/schemas/FacetDefinition"
       required:
         - facet
-    FacetValueResponse:
+    FacetValueResult:
       type: object
       properties:
         facet:
@@ -29507,7 +29382,7 @@ components:
       required:
         - facet
         - item
-    FacetCountsRequest:
+    FacetCountsInput:
       type: object
       properties:
         facetKeys:
@@ -29527,7 +29402,7 @@ components:
         updatedAt:
           $ref: "#/components/schemas/DateRange"
         filter:
-          $ref: "#/components/schemas/ProductSearchRequest"
+          $ref: "#/components/schemas/ProductSearchOptions"
         facetEquals:
           type: object
           additionalProperties:
@@ -29549,7 +29424,7 @@ components:
         - facetKey
         - valueKey
         - count
-    FacetCountsResponse:
+    FacetCountsResult:
       type: object
       properties:
         facet:
@@ -29561,7 +29436,7 @@ components:
       required:
         - facet
         - values
-    FacetListParams:
+    FacetListOptions:
       type: object
       properties:
         includeDeleted:
@@ -29573,35 +29448,33 @@ components:
           type: boolean
         namespace:
           type: string
-    PublicFacetListParams:
+    PublicFacetListOptions:
       type: object
       properties:
         namespace:
           type: string
-    FacetGetParams:
+    FacetGetOptions:
       type: object
       properties:
         includeValues:
           type: boolean
         includeDeleted:
           type: boolean
-    FacetValueListParams:
+    FacetValueListOptions:
       type: object
       properties:
         includeDeleted:
           type: boolean
-    FacetValueGetParams:
+    FacetValueGetOptions:
       type: object
       properties:
         includeDeleted:
           type: boolean
-    FacetListResponse:
+    FacetListResult:
       $ref: "#/components/schemas/ListResult"
-    FacetNamespaceListResponse:
+    FacetNamespaceListResult:
       $ref: "#/components/schemas/ListResult"
-    FacetValueDefinition:
-      $ref: "#/components/schemas/FacetValue"
-    PutFileRequest:
+    PutFileInput:
       type: object
       properties:
         name:
@@ -29619,7 +29492,7 @@ components:
           type: string
       required:
         - name
-    FetchFileRequest:
+    FetchFileInput:
       type: object
       properties:
         url:
@@ -29643,7 +29516,7 @@ components:
           type: boolean
       required:
         - cached
-    ListFilesQuery:
+    FileListOptions:
       type: object
       properties:
         origin:
@@ -29656,7 +29529,7 @@ components:
           type: string
         derivedFromId:
           type: string
-    ExtractFileRequest:
+    ExtractFileInput:
       type: object
       properties:
         variant:
@@ -29670,7 +29543,7 @@ components:
           type: boolean
       required:
         - variant
-    ExtractFileResponse:
+    ExtractFileResult:
       type: object
       properties:
         ok:
@@ -29687,7 +29560,7 @@ components:
         - ok
         - file
         - cached
-    ReadFileResponse:
+    ReadFileResult:
       type: object
       properties:
         ok:
@@ -29705,7 +29578,7 @@ components:
         - ok
         - contentType
         - size
-    FileLinkResponse:
+    FileLinkResult:
       type: object
       properties:
         ok:
@@ -30679,7 +30552,7 @@ components:
         - lastError
         - lastRunId
         - recentRuns
-    CreateFlowInput:
+    FlowInput:
       type: object
       properties:
         appId:
@@ -30706,7 +30579,7 @@ components:
         - appId
         - direction
         - name
-    ListFlowsQuery:
+    FlowListOptions:
       type: object
       properties:
         direction:
@@ -31247,7 +31120,7 @@ components:
         - status
         - attempt
         - createdAt
-    ListRunsQuery:
+    RunListOptions:
       type: object
       properties:
         status:
@@ -31256,7 +31129,7 @@ components:
           $ref: "#/components/schemas/RunTrigger"
         entityId:
           type: string
-    ListRunItemsQuery:
+    RunItemListOptions:
       type: object
       properties:
         status:
@@ -31358,7 +31231,7 @@ components:
       required:
         - ref
         - hint
-    ListSecretsQuery:
+    SecretListOptions:
       type: object
       properties:
         purpose:
@@ -31429,8 +31302,8 @@ components:
       enum:
         - product
         - contact
-    UpdateFlowInput:
-      $ref: "#/components/schemas/CreateFlowInput"
+    FlowUpdateInput:
+      $ref: "#/components/schemas/FlowInput"
     LibrarySignIn:
       type: string
       enum:
@@ -31483,7 +31356,7 @@ components:
       anyOf:
         - $ref: "#/components/schemas/RunFlowSummary"
         - $ref: "#/components/schemas/RunFlowEnqueued"
-    ListInteractionEventsRequest:
+    InteractionEventListOptions:
       type: object
       properties:
         userId:
@@ -31520,7 +31393,7 @@ components:
             type: string
             enum:
               - interaction
-    AdminInteractionsCountsByOutcomeRequest:
+    AdminInteractionsCountsByOutcomeInput:
       type: object
       properties:
         appId:
@@ -31539,7 +31412,7 @@ components:
           type: boolean
         idField:
           $ref: "#/components/schemas/IdField"
-    AdminInteractionsAggregateRequest:
+    AdminInteractionsAggregateInput:
       type: object
       properties:
         appId:
@@ -31584,7 +31457,7 @@ components:
         - aggregate
         - field
         - ops
-    AdminInteractionsAggregateResponse:
+    AdminInteractionsAggregateResult:
       type: object
       properties:
         groupBy:
@@ -31636,7 +31509,7 @@ components:
       required:
         - groupValue
         - eventCount
-    PublicInteractionsCountsByOutcomeRequest:
+    PublicInteractionsCountsByOutcomeInput:
       type: object
       properties:
         appId:
@@ -31654,7 +31527,7 @@ components:
       required:
         - appId
         - interactionId
-    PublicInteractionsByUserRequest:
+    PublicInteractionsByUserInput:
       type: object
       properties:
         appId:
@@ -31746,10 +31619,7 @@ components:
       required:
         - collectionId
         - interactionId
-    AppendInteractionBody:
-      type: object
-      properties: {}
-    UpdateInteractionBody:
+    InteractionUpdateInput:
       type: object
       properties:
         eventId:
@@ -31807,7 +31677,7 @@ components:
           type: string
         color:
           type: string
-    InteractionTypeRecord:
+    InteractionType:
       type: object
       properties:
         id:
@@ -31816,6 +31686,28 @@ components:
           type: string
         appId:
           type: string
+        permissions:
+          $ref: "#/components/schemas/PublicInteractionPermissions"
+        data:
+          type: object
+          additionalProperties: true
+        display:
+          $ref: "#/components/schemas/InteractionDisplay"
+        scopes:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/InteractionDisplay"
+        interactionType:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - collectionId
+        - appId
+        - createdAt
+    AdminInteractionType:
+      type: object
+      properties:
         permissions:
           $ref: "#/components/schemas/InteractionPermissions"
         data:
@@ -31833,13 +31725,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/InteractionEffect"
-        createdAt:
-          type: string
-      required:
-        - collectionId
-        - appId
-        - createdAt
-    CreateInteractionTypeBody:
+    InteractionTypeInput:
       type: object
       properties:
         id:
@@ -31870,7 +31756,7 @@ components:
       required:
         - appId
         - key
-    UpdateInteractionTypeBody:
+    InteractionTypeUpdateInput:
       type: object
       properties:
         appId:
@@ -31880,12 +31766,12 @@ components:
         data:
           type: object
           additionalProperties: true
-    ListInteractionTypesQuery:
+    InteractionTypeListOptions:
       type: object
       properties:
         appId:
           type: string
-    SubmitInteractionResponse:
+    SubmitInteractionResult:
       type: object
       properties:
         success:
@@ -32086,6 +31972,8 @@ components:
         - metadata
         - broadcastId
         - journeyId
+    PublicInteractionPermissions:
+      $ref: "#/components/schemas/InteractionPermissions"
     EffectType:
       type: string
       enum:
@@ -32170,7 +32058,7 @@ components:
         - key
         - queueName
         - status
-    ListJobsQuery:
+    JobListOptions:
       type: object
       properties:
         state:
@@ -32181,7 +32069,7 @@ components:
           type: string
         to:
           type: string
-    EnqueueAsyncJobRequest:
+    EnqueueAsyncJobInput:
       type: object
       properties:
         task:
@@ -32200,7 +32088,7 @@ components:
           type: string
       required:
         - task
-    EnqueueAsyncJobResponse:
+    EnqueueAsyncJobResult:
       type: object
       properties:
         id:
@@ -32283,7 +32171,7 @@ components:
         - journeyType
         - createdAt
         - updatedAt
-    ListJourneysQuery:
+    JourneyListOptions:
       type: object
       properties:
         appId:
@@ -32295,7 +32183,7 @@ components:
           enum:
             - event_triggered
             - scheduled
-    CreateJourneyBody:
+    JourneyInput:
       type: object
       properties:
         appId:
@@ -32315,7 +32203,7 @@ components:
       required:
         - name
         - journeyType
-    UpdateJourneyBody:
+    JourneyUpdateInput:
       type: object
       properties:
         appId:
@@ -32332,7 +32220,7 @@ components:
         data:
           type: object
           additionalProperties: true
-    JourneyStatsRequest:
+    JourneyStatsInput:
       type: object
       properties:
         idField:
@@ -32348,7 +32236,7 @@ components:
           items:
             type: object
             additionalProperties: true
-    JourneyStatsResponse:
+    JourneyStatsResult:
       type: object
       properties:
         journeyId:
@@ -32373,7 +32261,7 @@ components:
         - totalEntered
         - lastUpdated
         - stepStats
-    JourneyStepRecipientsRequest:
+    JourneyStepRecipientsInput:
       type: object
       properties:
         status:
@@ -32392,7 +32280,7 @@ components:
           type: string
         to:
           type: string
-    JourneyFunnelReportRequest:
+    JourneyFunnelReportInput:
       type: object
       properties:
         idField:
@@ -32408,7 +32296,7 @@ components:
             additionalProperties: true
       required:
         - stepMappings
-    JourneyFunnelReportResponse:
+    JourneyFunnelReportResult:
       type: object
       properties:
         journeyId:
@@ -32475,7 +32363,7 @@ components:
         - embedModel
         - createdAt
         - updatedAt
-    SaveKnowledgeSetRequest:
+    SaveKnowledgeSetInput:
       type: object
       properties:
         key:
@@ -32489,7 +32377,7 @@ components:
       required:
         - key
         - name
-    UpdateKnowledgeSetRequest:
+    KnowledgeSetUpdateInput:
       type: object
       properties:
         name:
@@ -32544,7 +32432,7 @@ components:
         - lastIndexedAt
         - createdAt
         - updatedAt
-    AddKnowledgeSourceRequest:
+    AddKnowledgeSourceInput:
       type: object
       properties:
         kind:
@@ -32558,7 +32446,7 @@ components:
           type: number
       required:
         - kind
-    UpdateKnowledgeSourceRequest:
+    KnowledgeSourceUpdateInput:
       type: object
       properties:
         config:
@@ -32586,7 +32474,7 @@ components:
         - ref
         - title
         - body
-    KnowledgeSearchRequest:
+    KnowledgeSearchOptions:
       type: object
       properties:
         q:
@@ -32754,7 +32642,7 @@ components:
         - name
         - createdAt
         - updatedAt
-    LocationSearchQuery:
+    LocationSearchOptions:
       type: object
       properties:
         q:
@@ -32776,9 +32664,9 @@ components:
     Geofence:
       type: object
       additionalProperties: true
-    LocationPayload:
+    LocationInput:
       $ref: "#/components/schemas/Location"
-    LotPayload:
+    LotData:
       type: object
       properties:
         manufacturedAt:
@@ -32805,10 +32693,8 @@ components:
           type: string
         status:
           $ref: "#/components/schemas/LotStatus"
-        selector:
-          $ref: "#/components/schemas/LotSelector"
         payload:
-          $ref: "#/components/schemas/LotPayload"
+          $ref: "#/components/schemas/LotData"
         destination:
           type: object
           additionalProperties: true
@@ -32820,26 +32706,32 @@ components:
             type: string
         resolvedAt:
           type: string
-        createdBy:
-          type: string
-        updatedBy:
-          type: string
         createdAt:
           type: string
         updatedAt:
-          type: string
-        deletedAt:
           type: string
       required:
         - id
         - collectionId
         - lotNumber
         - status
-        - selector
         - productCount
         - createdAt
         - updatedAt
-    LotCreateInput:
+    AdminLot:
+      type: object
+      properties:
+        selector:
+          $ref: "#/components/schemas/LotSelector"
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
+        deletedAt:
+          type: string
+      required:
+        - selector
+    LotInput:
       type: object
       properties:
         lotNumber:
@@ -32851,7 +32743,7 @@ components:
         selector:
           $ref: "#/components/schemas/LotSelector"
         payload:
-          $ref: "#/components/schemas/LotPayload"
+          $ref: "#/components/schemas/LotData"
         destination:
           type: object
           additionalProperties: true
@@ -32861,7 +32753,7 @@ components:
           type: string
       required:
         - lotNumber
-    ListLotsParams:
+    LotListOptions:
       type: object
       properties:
         status:
@@ -32882,7 +32774,7 @@ components:
             additionalProperties: true
       required:
         - added
-    ResolveLotResponse:
+    ResolveLotResult:
       type: object
       properties:
         lot:
@@ -32934,7 +32826,7 @@ components:
       type: object
       additionalProperties: true
     LotUpdateInput:
-      $ref: "#/components/schemas/LotCreateInput"
+      $ref: "#/components/schemas/LotInput"
     LoyaltyScheme:
       type: object
       properties:
@@ -32958,10 +32850,6 @@ components:
           type: string
         data:
           $ref: "#/components/schemas/DataBlock"
-        owner:
-          $ref: "#/components/schemas/DataBlock"
-        admin:
-          $ref: "#/components/schemas/DataBlock"
       required:
         - id
         - orgId
@@ -32973,6 +32861,13 @@ components:
         - updatedAt
         - deletedAt
         - data
+    AdminLoyaltyScheme:
+      type: object
+      properties:
+        owner:
+          $ref: "#/components/schemas/DataBlock"
+        admin:
+          $ref: "#/components/schemas/DataBlock"
     LoyaltyMember:
       type: object
       properties:
@@ -33077,8 +32972,6 @@ components:
           type: string
         updatedAt:
           type: string
-        data:
-          $ref: "#/components/schemas/DataBlock"
       required:
         - id
         - orgId
@@ -33092,6 +32985,12 @@ components:
         - active
         - createdAt
         - updatedAt
+    AdminLoyaltyEarningRule:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/DataBlock"
+      required:
         - data
     LoyaltySchemeWithMembership:
       type: object
@@ -33110,7 +33009,7 @@ components:
       required:
         - member
         - transaction
-    CreateLoyaltySchemeBody:
+    LoyaltySchemeInput:
       type: object
       properties:
         name:
@@ -33128,7 +33027,7 @@ components:
       required:
         - name
         - type
-    UpdateLoyaltySchemeBody:
+    LoyaltySchemeUpdateInput:
       type: object
       properties:
         name:
@@ -33143,7 +33042,7 @@ components:
           $ref: "#/components/schemas/DataBlock"
         admin:
           $ref: "#/components/schemas/DataBlock"
-    CreateLoyaltyEarningRuleBody:
+    LoyaltyEarningRuleInput:
       type: object
       properties:
         interactionId:
@@ -33165,7 +33064,7 @@ components:
       required:
         - interactionId
         - points
-    UpdateLoyaltyEarningRuleBody:
+    LoyaltyEarningRuleUpdateInput:
       type: object
       properties:
         points:
@@ -33182,7 +33081,7 @@ components:
           type: boolean
         data:
           $ref: "#/components/schemas/DataBlock"
-    RecordLoyaltyTransactionBody:
+    RecordLoyaltyTransactionInput:
       type: object
       properties:
         points:
@@ -33634,26 +33533,7 @@ components:
       required:
         - checkoutUrl
         - sessionId
-    SubscriptionListOptions:
-      type: object
-      properties:
-        status:
-          $ref: "#/components/schemas/SubscriptionStatus"
-        live:
-          type: boolean
-        planId:
-          type: string
-        contactId:
-          type: string
-        companyId:
-          type: string
-        userId:
-          type: string
-        endsAfter:
-          type: string
-        endsBefore:
-          type: string
-    SubscriptionListParams:
+    SubscriptionListFilters:
       type: object
       properties:
         status:
@@ -33676,6 +33556,25 @@ components:
           type: number
         offset:
           type: number
+    SubscriptionListOptions:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/SubscriptionStatus"
+        live:
+          type: boolean
+        planId:
+          type: string
+        contactId:
+          type: string
+        companyId:
+          type: string
+        userId:
+          type: string
+        endsAfter:
+          type: string
+        endsBefore:
+          type: string
     SubscriptionUpdate:
       type: object
       properties:
@@ -33810,7 +33709,7 @@ components:
         - id
         - tagId
         - claimSetId
-    NfcValidateRequest:
+    NfcValidateInput:
       type: object
       properties:
         claimSetId:
@@ -33828,7 +33727,7 @@ components:
       required:
         - claimSetId
         - codeId
-    NfcValidateResponse:
+    NfcValidateResult:
       type: object
       properties:
         claimSetId:
@@ -33873,7 +33772,7 @@ components:
         - isAdmin
         - count
         - previousCount
-    NfcClaimTagRequest:
+    NfcClaimTagInput:
       type: object
       properties:
         claimSetId:
@@ -34044,7 +33943,7 @@ components:
         - createdAt
         - updatedAt
         - closedAt
-    CreateWorkOrderInput:
+    WorkOrderInput:
       type: object
       properties:
         ref:
@@ -34080,7 +33979,7 @@ components:
             $ref: "#/components/schemas/WorkOrderStageInput"
       required:
         - ref
-    WorkOrderListParams:
+    WorkOrderListOptions:
       type: object
       properties:
         status:
@@ -34510,8 +34409,8 @@ components:
     WorkOrderStageInput:
       type: object
       additionalProperties: true
-    UpdateWorkOrderInput:
-      $ref: "#/components/schemas/CreateWorkOrderInput"
+    WorkOrderUpdateInput:
+      $ref: "#/components/schemas/WorkOrderInput"
     StockState:
       type: string
       enum:
@@ -34704,7 +34603,7 @@ components:
         - metadata
         - createdAt
         - updatedAt
-    CreateOrderRequest:
+    OrderInput:
       type: object
       properties:
         items:
@@ -34732,18 +34631,12 @@ components:
           additionalProperties: true
       required:
         - items
-    CreateOrderResponse:
-      type: object
-      properties: {}
-    GetOrderParams:
+    OrderGetOptions:
       type: object
       properties:
         includeItems:
           type: boolean
-    GetOrderResponse:
-      type: object
-      properties: {}
-    UpdateOrderRequest:
+    OrderUpdateInput:
       type: object
       properties:
         direction:
@@ -34763,10 +34656,7 @@ components:
         metadata:
           type: object
           additionalProperties: true
-    UpdateOrderResponse:
-      type: object
-      properties: {}
-    ListOrdersRequest:
+    OrderListOptions:
       type: object
       properties:
         status:
@@ -34787,7 +34677,7 @@ components:
             type: string
             enum:
               - items
-    AddItemsRequest:
+    AddItemsInput:
       type: object
       properties:
         items:
@@ -34808,10 +34698,7 @@ components:
         - items
         - itemType
         - itemId
-    AddItemsResponse:
-      type: object
-      properties: {}
-    RemoveItemsRequest:
+    RemoveItemsInput:
       type: object
       properties:
         itemIds:
@@ -34820,13 +34707,7 @@ components:
             type: string
       required:
         - itemIds
-    RemoveItemsResponse:
-      type: object
-      properties: {}
-    GetOrderItemsParams:
-      type: object
-      properties: {}
-    OrderSearchRequest:
+    OrderSearchOptions:
       type: object
       properties:
         orderBy:
@@ -34891,7 +34772,7 @@ components:
       required:
         - itemType
         - itemId
-    ReportsParams:
+    ReportsOptions:
       type: object
       properties:
         groupByStatus:
@@ -34918,7 +34799,7 @@ components:
           type: string
         createdBefore:
           type: string
-    ReportsResponse:
+    ReportsResult:
       type: object
       properties:
         totalOrders:
@@ -34985,7 +34866,7 @@ components:
         - customerScans
         - earliestScanAt
         - earliestAdminScanAt
-    OrderAnalyticsResponse:
+    OrderAnalyticsResult:
       type: object
       properties:
         orderRef:
@@ -35113,7 +34994,7 @@ components:
         - country
         - sessionId
         - metadata
-    TimelineRequest:
+    TimelineInput:
       type: object
       properties:
         from:
@@ -35122,13 +35003,7 @@ components:
           type: string
         isAdmin:
           type: boolean
-    LocationScan:
-      type: object
-      properties: {}
-    LocationRequest:
-      type: object
-      properties: {}
-    BulkAnalyticsRequest:
+    BulkAnalyticsInput:
       type: object
       properties:
         orderIds:
@@ -35181,7 +35056,7 @@ components:
         - estimatedCreatedAt
         - tagCount
         - tagSummaries
-    BulkAnalyticsResponse:
+    BulkAnalyticsResult:
       type: object
       properties:
         results:
@@ -35213,14 +35088,14 @@ components:
         - timestamp
         - eventType
         - codeId
-    SummaryRequest:
+    SummaryInput:
       type: object
       properties:
         from:
           type: string
         to:
           type: string
-    CollectionSummaryResponse:
+    CollectionSummaryResult:
       type: object
       properties:
         adminActivity:
@@ -35351,7 +35226,7 @@ components:
           items:
             $ref: "#/components/schemas/PaymentsApp"
         setupRequest:
-          $ref: "#/components/schemas/PaymentSetupRequest"
+          $ref: "#/components/schemas/PaymentSetupInput"
         wallets:
           type: object
           additionalProperties: true
@@ -35478,7 +35353,7 @@ components:
         - applePay
         - googlePay
         - at
-    PaymentSetupRequest:
+    PaymentSetupInput:
       type: object
       properties:
         id:
@@ -35577,7 +35452,7 @@ components:
         - created
         - email
         - metadata
-    PaymentListParams:
+    PaymentListOptions:
       type: object
       properties:
         appId:
@@ -35726,7 +35601,7 @@ components:
       required:
         - key
         - name
-    ProductSearchRequest:
+    ProductSearchOptions:
       type: object
       properties:
         q:
@@ -35844,7 +35719,7 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/JsonValue"
-    ProductWriteInput:
+    ProductInput:
       type: object
       properties:
         id:
@@ -35941,7 +35816,7 @@ components:
           type: string
       required:
         - claimId
-    ProductClaimCreateInput:
+    ProductClaimInput:
       type: object
       properties:
         claimId:
@@ -35962,16 +35837,6 @@ components:
             $ref: "#/components/schemas/JsonValue"
       required:
         - claimId
-    ScopedFieldOption:
-      type: object
-      properties:
-        value:
-          type: string
-        label:
-          type: string
-      required:
-        - value
-        - label
     ScopedFieldDef:
       type: object
       properties:
@@ -35990,7 +35855,7 @@ components:
         options:
           type: array
           items:
-            $ref: "#/components/schemas/ScopedFieldOption"
+            $ref: "#/components/schemas/FieldOption"
         defaultValue:
           $ref: "#/components/schemas/JsonValue"
         showInTable:
@@ -36024,12 +35889,10 @@ components:
         type: array
         items:
           type: string
-    ProductClaimCreateRequestBody:
-      $ref: "#/components/schemas/ProductClaimCreateInput"
-    ProductCreateRequest:
-      $ref: "#/components/schemas/ProductWriteInput"
-    ProductUpdateRequest:
-      $ref: "#/components/schemas/ProductWriteInput"
+    ProductClaimDetails:
+      $ref: "#/components/schemas/ProductClaimInput"
+    ProductUpdateInput:
+      $ref: "#/components/schemas/ProductInput"
     ScopedFieldType:
       type: string
       enum:
@@ -36127,7 +35990,7 @@ components:
             $ref: "#/components/schemas/JsonValue"
         claimable:
           type: boolean
-    ProofCreateRequest:
+    ProofInput:
       type: object
       properties:
         proof:
@@ -36146,7 +36009,7 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/JsonValue"
-    ProofFindQuery:
+    ProofFindOptions:
       type: object
       properties:
         filterBy:
@@ -36160,7 +36023,7 @@ components:
             type: string
             enum:
               - assets
-    ProofValuesUpdateRequest:
+    ProofValuesUpdateInput:
       type: object
       properties:
         owner:
@@ -36171,7 +36034,7 @@ components:
           type: object
           additionalProperties:
             $ref: "#/components/schemas/JsonValue"
-    ProofClaimRequest:
+    ProofClaimInput:
       type: object
       properties:
         data:
@@ -36245,7 +36108,7 @@ components:
         - redeemCount
         - createdAt
         - updatedAt
-    CreateGrantOptions:
+    GrantCreateOptions:
       type: object
       properties:
         scope:
@@ -36368,21 +36231,14 @@ components:
         - ok
         - mode
         - transfer
-    AcceptTransferOptions:
+    TransferOptions:
       type: object
       properties:
         comms:
           $ref: "#/components/schemas/CommsTriggerMap"
         notify:
           type: boolean
-    CancelTransferOptions:
-      type: object
-      properties:
-        comms:
-          $ref: "#/components/schemas/CommsTriggerMap"
-        notify:
-          type: boolean
-    ProofUpdateRequest:
+    ProofUpdateInput:
       $ref: "#/components/schemas/ProofWrite"
     ProofFieldScope:
       type: string
@@ -36424,7 +36280,7 @@ components:
       type: object
       additionalProperties:
         $ref: "#/components/schemas/CommsTrigger"
-    QrShortCodeLookupResponse:
+    QrShortCodeLookupResult:
       type: object
       properties:
         collectionId:
@@ -36646,7 +36502,7 @@ components:
         - name
     RealtimeChannelPattern:
       type: string
-    ResearchFetchRequest:
+    ResearchFetchInput:
       type: object
       properties:
         url:
@@ -36774,7 +36630,7 @@ components:
         - filterType
         - createdAt
         - filterRules
-    ListSegmentsQuery:
+    SegmentListOptions:
       type: object
       properties:
         appId:
@@ -36797,7 +36653,7 @@ components:
           type: string
       required:
         - scheduled
-    SegmentRecipientsResponse:
+    RecipientsResult:
       type: object
       properties:
         note:
@@ -36890,7 +36746,7 @@ components:
             $ref: "#/components/schemas/ServiceAccountAccess"
       required:
         - access
-    CreateServiceAccountInput:
+    ServiceAccountInput:
       type: object
       properties:
         name:
@@ -36900,14 +36756,14 @@ components:
       required:
         - name
         - access
-    UpdateServiceAccountInput:
+    ServiceAccountUpdateInput:
       type: object
       properties:
         name:
           type: string
         access:
           $ref: "#/components/schemas/ServiceAccountAccess"
-    CreateServiceAccountResult:
+    ServiceAccountCreateResult:
       type: object
       properties:
         serviceAccount:
@@ -37017,7 +36873,7 @@ components:
       required:
         - productId
         - amount
-    ShopPriceListParams:
+    ShopPriceListOptions:
       type: object
       properties:
         productId:
@@ -37334,7 +37190,7 @@ components:
         - key
         - name
         - count
-    ShopProductsParams:
+    ShopProductsOptions:
       type: object
       properties:
         productIds:
@@ -37636,7 +37492,7 @@ components:
           type: boolean
       required:
         - code
-    ShopDiscountListParams:
+    ShopDiscountListOptions:
       type: object
       properties:
         active:
@@ -38039,7 +37895,7 @@ components:
       required:
         - name
         - address
-    ShopOrderListParams:
+    ShopOrderListOptions:
       type: object
       properties:
         status:
@@ -38052,7 +37908,7 @@ components:
           type: boolean
         toSend:
           type: boolean
-    ShopOrderExportParams:
+    ShopOrderExportOptions:
       type: object
       properties:
         from:
@@ -38372,7 +38228,7 @@ components:
         - moved
         - createdAt
         - updatedAt
-    ShortLinkCreateInput:
+    ShortLinkInput:
       type: object
       properties:
         target:
@@ -38611,12 +38467,12 @@ components:
         - name
         - email
         - access
-    SignInHistoryParams:
+    SignInHistoryOptions:
       type: object
       properties:
         outcome:
           $ref: "#/components/schemas/SignInOutcome"
-    StaffSignInHistoryParams:
+    StaffSignInHistoryOptions:
       type: object
       properties:
         userId:
@@ -38704,7 +38560,7 @@ components:
         refs:
           type: object
           additionalProperties: true
-    CreateTagRequest:
+    TagInput:
       type: object
       properties:
         tagId:
@@ -38732,18 +38588,18 @@ components:
           type: boolean
       required:
         - tagId
-    BatchCreateTagRequest:
+    BatchCreateTagInput:
       type: object
       properties:
         tags:
           type: array
           items:
-            $ref: "#/components/schemas/CreateTagRequest"
+            $ref: "#/components/schemas/TagInput"
         force:
           type: boolean
       required:
         - tags
-    UpdateTagRequest:
+    TagUpdateInput:
       type: object
       properties:
         productId:
@@ -38763,7 +38619,7 @@ components:
         metadata:
           type: object
           additionalProperties: true
-    CreateTagResponse:
+    TagCreateResult:
       type: object
       properties:
         wasUpdated:
@@ -38809,13 +38665,7 @@ components:
         - updated
         - failed
         - conflicts
-    UpdateTagResponse:
-      type: object
-      properties: {}
-    GetTagResponse:
-      type: object
-      properties: {}
-    ListTagsRequest:
+    TagListOptions:
       type: object
       properties:
         productId:
@@ -38828,7 +38678,7 @@ components:
           type: string
         refId:
           type: string
-    LookupTagsRequest:
+    LookupTagsInput:
       type: object
       properties:
         tagIds:
@@ -38839,7 +38689,7 @@ components:
           type: string
       required:
         - tagIds
-    ByRefRequest:
+    ByRefOptions:
       type: object
       properties:
         refType:
@@ -38851,19 +38701,7 @@ components:
       required:
         - refType
         - refId
-    ReverseTagLookupParams:
-      type: object
-      properties:
-        refType:
-          type: string
-        refId:
-          type: string
-        embed:
-          type: string
-      required:
-        - refType
-        - refId
-    PublicGetTagResponse:
+    PublicGetTagResult:
       type: object
       properties:
         tag:
@@ -38873,7 +38711,7 @@ components:
       required:
         - tag
         - embedded
-    TagLookupResponse:
+    TagLookupResult:
       type: object
       properties:
         count:
@@ -38883,7 +38721,7 @@ components:
       required:
         - count
         - embedded
-    ByRefResponse:
+    ByRefResult:
       type: object
       properties:
         embedded:
@@ -38976,7 +38814,7 @@ components:
           type: boolean
         deletedAt:
           type: string
-    TemplateRenderRequest:
+    TemplateRenderInput:
       type: object
       properties:
         props:
@@ -38984,7 +38822,7 @@ components:
           additionalProperties: true
       required:
         - props
-    TemplateRenderResponse:
+    TemplateRenderResult:
       type: object
       properties:
         ok:
@@ -38992,7 +38830,7 @@ components:
           additionalProperties: true
       required:
         - ok
-    TemplateRenderSourceRequest:
+    TemplateRenderSourceInput:
       type: object
       properties:
         engine:
@@ -39009,19 +38847,9 @@ components:
       required:
         - engine
         - source
-    TemplateRenderSourceResponse:
-      type: object
-      properties:
-        ok:
-          type: object
-          additionalProperties: true
-      required:
-        - ok
     TemplateInput:
       $ref: "#/components/schemas/TemplateBase"
     TemplateUpdate:
-      $ref: "#/components/schemas/TemplateBase"
-    TemplatePublic:
       $ref: "#/components/schemas/TemplateBase"
     TranslationContext:
       type: object
@@ -39047,7 +38875,7 @@ components:
           type: boolean
       required:
         - targetLanguage
-    TranslationLookupSingleRequest:
+    TranslationLookupSingleInput:
       type: object
       properties:
         text:
@@ -39055,7 +38883,7 @@ components:
         texts: {}
       required:
         - text
-    TranslationLookupBatchRequest:
+    TranslationLookupBatchInput:
       type: object
       properties:
         text: {}
@@ -39094,7 +38922,7 @@ components:
         - index
         - hash
         - sourceText
-    TranslationLookupResponse:
+    TranslationLookupResult:
       type: object
       properties:
         targetLanguage:
@@ -39115,7 +38943,7 @@ components:
             - remote
         expiresAt:
           type: number
-    ResolvedTranslationResponse:
+    ResolvedTranslationResult:
       type: object
       properties:
         targetLanguage:
@@ -39202,7 +39030,7 @@ components:
         - isOverride
         - createdAt
         - updatedAt
-    TranslationListParams:
+    TranslationListOptions:
       type: object
       properties:
         targetLanguage:
@@ -39219,7 +39047,7 @@ components:
           type: boolean
         termIssues:
           type: boolean
-    TranslationUpdateRequest:
+    TranslationUpdateInput:
       type: object
       properties:
         translatedText:
@@ -39288,10 +39116,10 @@ components:
     TranslationContextValue:
       type: object
       additionalProperties: true
-    TranslationLookupRequest:
+    TranslationLookupInput:
       anyOf:
-        - $ref: "#/components/schemas/TranslationLookupSingleRequest"
-        - $ref: "#/components/schemas/TranslationLookupBatchRequest"
+        - $ref: "#/components/schemas/TranslationLookupSingleInput"
+        - $ref: "#/components/schemas/TranslationLookupBatchInput"
     UserGroup:
       type: object
       properties:
@@ -39320,7 +39148,7 @@ components:
       required:
         - id
         - name
-    CreateUserGroupRequest:
+    UserGroupInput:
       type: object
       properties:
         name:
@@ -39335,7 +39163,7 @@ components:
             type: string
       required:
         - name
-    UpdateUserGroupRequest:
+    UserGroupUpdateInput:
       type: object
       properties:
         name:
@@ -39427,7 +39255,7 @@ components:
         - name
         - actorType
         - actorId
-    UserGroupHistoryParams:
+    UserGroupHistoryOptions:
       type: object
       properties:
         userGroupId:
@@ -39438,7 +39266,7 @@ components:
           type: string
         to:
           type: string
-    AddUserGroupMemberRequest:
+    AddUserGroupMemberInput:
       type: object
       additionalProperties: true
     UserGroupChangeType:
@@ -39449,7 +39277,7 @@ components:
         - usergroup.deleted
         - usergroup.member-added
         - usergroup.member-removed
-    VariantResponse:
+    Variant:
       type: object
       properties:
         id:
@@ -39468,17 +39296,20 @@ components:
           type: boolean
         deletedAt:
           type: string
+      required:
+        - id
+    AdminVariant:
+      type: object
+      properties:
         admin:
           type: object
           additionalProperties: true
-      required:
-        - id
-    VariantCreateRequest:
+    VariantInput:
       type: object
       properties:
         name:
           type: string
-    VariantUpdateRequest:
+    VariantUpdateInput:
       type: object
       properties:
         name:
@@ -39630,7 +39461,7 @@ components:
         - model
         - code
         - version
-    IssueWalletPassRequest:
+    IssueWalletPassInput:
       type: object
       properties:
         ref:
@@ -39947,7 +39778,7 @@ components:
         data: {}
       required:
         - appId
-    LoginResponse:
+    LoginResult:
       type: object
       properties:
         id:
@@ -39967,7 +39798,7 @@ components:
         - email
         - bearerToken
         - account
-    VerifyTokenResponse:
+    VerifyTokenResult:
       type: object
       properties:
         valid:
@@ -39997,7 +39828,7 @@ components:
       required:
         - id
         - title
-    SaveConditionRequest:
+    SaveConditionInput:
       $ref: "#/components/schemas/SavedCondition"
     FunctionListEntry:
       type: object
@@ -40027,7 +39858,7 @@ components:
           type: object
           additionalProperties:
             type: string
-    FunctionListResponse:
+    FunctionListResult:
       $ref: "#/components/schemas/ListResult"
     AppSecretOptions:
       type: object

@@ -67,7 +67,7 @@ export interface PaymentsStatus {
      */
     apps?: PaymentsApp[];
     /** The latest request for someone else to set up payments (`payments.admin.requestSetup`), if any. */
-    setupRequest?: PaymentSetupRequest | null;
+    setupRequest?: PaymentSetupInput | null;
     /**
      * Whether the business's own Stripe settings show Apple Pay / Google Pay / Link at all (its default
      * payment method configuration). Null when Stripe couldn't be asked.
@@ -156,7 +156,7 @@ export interface PaymentWalletDomain {
  * `cancelled` (by an admin, a newer request, or payments set up another way), `reported` (the person said
  * they weren't expecting it).
  */
-export interface PaymentSetupRequest {
+export interface PaymentSetupInput {
     id: string;
     email: string;
     name: string | null;
@@ -200,7 +200,7 @@ export interface PaymentRecord {
     metadata: Record<string, string>;
 }
 /** `payments.admin.intents` options: the filters, plus `limit` (100 unless you say, at most 500) and `cursor`. */
-export interface PaymentListParams extends ListOptions {
+export interface PaymentListOptions extends ListOptions {
     appId?: string;
     /** Only payments made on or after this date. */
     from?: string | Date;

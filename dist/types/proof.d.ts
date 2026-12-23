@@ -100,7 +100,7 @@ export interface ProofWrite {
     /** Any other named root field. */
     [key: string]: JsonValue | Record<string, JsonValue> | ProofValues | undefined;
 }
-export interface ProofCreateRequest {
+export interface ProofInput {
     /**
      * The proof to create, by zone (mirrors the proof document). This is the clear,
      * recommended shape — `proofs.create({ collectionId, productId, proof: {...} })`.
@@ -125,14 +125,14 @@ export interface ProofCreateRequest {
  * sets `proof.data`, `{ values: {...} }` sets `proof.values`, etc. (A `proof` block is
  * also accepted and routed the same way.) Object zones deep-merge.
  */
-export type ProofUpdateRequest = Partial<ProofWrite> & {
+export type ProofUpdateInput = Partial<ProofWrite> & {
     proof?: ProofWrite;
 };
 /**
  * Body for proofs.admin.listForProduct(): the newest proofs of a product, `limit` at a time (default 100), or the
  * proofs matching `filterBy`. Pass a page's `nextCursor` back as `cursor` for the next one.
  */
-export interface ProofFindQuery extends ListOptions {
+export interface ProofFindOptions extends ListOptions {
     /** Only proofs where each field (a dot-path, e.g. 'values.colour') equals its value. */
     filterBy?: Array<{
         field: string;
@@ -156,7 +156,7 @@ export interface ProofFindQuery extends ListOptions {
  *
  * `private` / `proof` sub-keys are business-only and are ignored here.
  */
-export interface ProofValuesUpdateRequest {
+export interface ProofValuesUpdateInput {
     [key: string]: JsonValue | Record<string, JsonValue> | undefined;
     /** Owner-scoped data, merged into `proof.values.owner`. */
     owner?: Record<string, JsonValue>;
@@ -171,7 +171,7 @@ export interface ProofValuesUpdateRequest {
  *
  * A field passed beside them is not stored, so the type does not take one: put it in `data`.
  */
-export interface ProofClaimRequest {
+export interface ProofClaimInput {
     /**
      * Claim values written to the proof's `values`, when the claim is what creates the proof (a tag, a
      * serial code, or `proofs.claimProduct`). Claiming a proof that is stored already (one the business
@@ -200,7 +200,7 @@ export interface ProofFieldsConfig {
  * - `read` — see owner-tier data
  * - `comment` — post app threads/comments
  * - `contribute` — add records / attestations (temporary contribute access); pair
- *   with `moderate` on {@link CreateGrantOptions} to hold contributions for review
+ *   with `moderate` on {@link GrantCreateOptions} to hold contributions for review
  * - `admin` — owner-tier read across the proof
  * - `verify_owner` — redeem an ownership assertion (never the account)
  */
@@ -237,7 +237,7 @@ export interface ProofGrant {
     /** The opaque bearer token — present ONLY on the `createGrant` response, never on `listGrants`. */
     token?: string;
 }
-export interface CreateGrantOptions {
+export interface GrantCreateOptions {
     /** At least one scope is required. */
     scope: GrantScope[];
     /** Defaults to `{ kind: 'public_link' }`. */
@@ -374,17 +374,8 @@ export interface TransferProofResult {
  * accepting new owner) and `sender` (the previous owner) — the completion
  * confirmation for each party.
  */
-export interface AcceptTransferOptions {
+export interface TransferOptions {
     comms?: CommsTriggerMap;
     /** Set false to skip all completion comms. */
-    notify?: boolean;
-}
-/**
- * Options for cancelling a pending transfer. Comms roles: `owner` (the canceller)
- * and, for a directed transfer, `recipient` (whose earmarked transfer is withdrawn).
- */
-export interface CancelTransferOptions {
-    comms?: CommsTriggerMap;
-    /** Set false to skip all cancellation comms. */
     notify?: boolean;
 }

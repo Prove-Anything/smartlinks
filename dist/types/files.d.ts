@@ -3,7 +3,7 @@ import type { ListOptions } from "./list.js";
 /** How long a file lives: `1h` to `30d` (default `1d`). Kept files are permanent (see `files.admin.keep`). */
 export type FileTtl = `${number}h` | `${number}d` | number;
 export type FileExtractVariant = "text" | "markdown" | "ocr" | "json";
-export interface PutFileRequest {
+export interface PutFileInput {
     name: string;
     /** One of text, base64 or json. */
     text?: string;
@@ -13,7 +13,7 @@ export interface PutFileRequest {
     ttl?: FileTtl;
     appId?: string;
 }
-export interface FetchFileRequest {
+export interface FetchFileInput {
     /** A public web address (http/https). Private and internal addresses are refused. */
     url: string;
     ttl?: FileTtl;
@@ -30,14 +30,14 @@ export interface FetchedFile extends AdminAsset {
     unchanged?: boolean;
 }
 /** `files.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface ListFilesQuery extends ListOptions {
+export interface FileListOptions extends ListOptions {
     origin?: "upload" | "fetched" | "derived" | "generated";
     retention?: "temporary" | "permanent";
     appId?: string;
     /** The results extracted from one file. */
     derivedFromId?: string;
 }
-export interface ExtractFileRequest {
+export interface ExtractFileInput {
     variant: FileExtractVariant;
     /** For `json`: a JSON schema of the fields to pull out. */
     schema?: Record<string, any>;
@@ -46,7 +46,7 @@ export interface ExtractFileRequest {
     /** Read the file again even if it was already read this way. */
     force?: boolean;
 }
-export interface ExtractFileResponse {
+export interface ExtractFileResult {
     ok: true;
     /** The derived file holding the result (hidden from lists; lives as long as its source). */
     file: AdminAsset;
@@ -57,14 +57,14 @@ export interface ExtractFileResponse {
     /** True when this file had already been read this way. */
     cached: boolean;
 }
-export interface ReadFileResponse {
+export interface ReadFileResult {
     ok: true;
     text?: string;
     base64?: string;
     contentType: string | null;
     size: number;
 }
-export interface FileLinkResponse {
+export interface FileLinkResult {
     ok: true;
     url: string;
     /** When the signed link stops working (private files). */

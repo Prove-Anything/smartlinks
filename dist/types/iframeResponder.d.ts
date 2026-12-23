@@ -1,5 +1,4 @@
 export type { AuthKitUser } from './authKit.js';
-export type { AppConfig as CollectionApp } from './collection.js';
 import type { AppConfig } from './collection.js';
 export interface CachedData {
     collection?: Record<string, any>;

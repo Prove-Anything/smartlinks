@@ -1,4 +1,4 @@
-import type { DppEnvironment, DppRegistry, SetDppRegistryInput, DppRegistryCheckResult, DppGroup, DppPassport, DppPassportInput, DppPassportUpsertInput, DppPassportSaveResult, DppPassportUpsertResult, DppPassportBulkResult, DppPassportVersion, DppPassportListQuery, DppRegisterResult, DppTask, DppTaskRefreshResult, DppDocument } from "../types/dpp.js";
+import type { DppEnvironment, DppRegistry, SetDppRegistryInput, DppRegistryCheckResult, DppGroup, DppPassport, DppPassportInput, DppPassportUpsertInput, DppPassportSaveResult, DppPassportUpsertResult, DppPassportBulkResult, DppPassportVersion, DppPassportListOptions, DppRegisterResult, DppTask, DppTaskRefreshResult, DppDocument } from "../types/dpp.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 /**
  * Digital product passports: the passport for a product or item, the registry it is filed in, and the tasks
@@ -88,7 +88,7 @@ export declare namespace dpp {
              */
             function list(params: {
                 collectionId: string;
-            } & DppPassportListQuery): Promise<ListResult<DppPassport>>;
+            } & DppPassportListOptions): Promise<ListResult<DppPassport>>;
             /** One passport, with `check` (what it's still missing) and its `url`. GET /dpp/passports/:id */
             function get(passportId: string, params: {
                 collectionId: string;

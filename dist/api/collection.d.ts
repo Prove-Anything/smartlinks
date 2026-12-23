@@ -1,4 +1,4 @@
-import { Collection, AdminCollection, AdminSettingsGroup, CollectionCreateRequest, CollectionUpdateRequest, AppsConfigResponse, DomainTarget, HubAvailabilityResponse, CollectionUser, CollectionAccessLevel, InviteUserInput, CollectionReadiness, RegisterDomainResponse, DomainStatus, SettingsGroup, SerialAssignment } from "../types/collection.js";
+import { Collection, AdminCollection, AdminSettingsGroup, CollectionInput, CollectionUpdateInput, AppsConfigResult, DomainTarget, HubAvailabilityResult, CollectionUser, CollectionAccessLevel, InviteUserInput, CollectionReadiness, RegisterDomainResult, DomainStatus, SettingsGroup, SerialAssignment } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -68,10 +68,10 @@ export declare namespace collections {
      * Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads —
      * they call this endpoint under the hood and cache the result.
      * @param collectionId – Identifier of the collection
-     * @returns Promise resolving to an AppsConfigResponse containing the app catalog and entitlements
+     * @returns Promise resolving to an AppsConfigResult containing the app catalog and entitlements
      * @throws ErrorResponse if the request fails
      */
-    function getAppsConfig(collectionId: string): Promise<AppsConfigResponse>;
+    function getAppsConfig(collectionId: string): Promise<AppsConfigResult>;
     /**
      * Invite a user to a collection by email (admin only). Creates or links their account in the login /
      * auth-kit collection (`loginCollectionId`, default `'global'`) and emails them an invite (new account)
@@ -128,7 +128,7 @@ export declare namespace collections {
          */
         function checkHubAvailability(collectionId: string, params: {
             name: string;
-        }): Promise<HubAvailabilityResponse>;
+        }): Promise<HubAvailabilityResult>;
         /**
          * Claim or rename the Hub subdomain for a collection (admin only).
          *
@@ -158,7 +158,7 @@ export declare namespace collections {
         function registerDomain(collectionId: string, params: {
             domain: string;
             target?: DomainTarget;
-        }): Promise<RegisterDomainResponse>;
+        }): Promise<RegisterDomainResult>;
         /**
          * Get the certificate status of the collection's own domain (admin only).
          * @param collectionId – Identifier of the collection
@@ -206,7 +206,7 @@ export declare namespace collections {
          * @returns Promise resolving to a CollectionResponse object
          * @throws ErrorResponse if the request fails
          */
-        function create(data: CollectionCreateRequest): Promise<AdminCollection>;
+        function create(data: CollectionInput): Promise<AdminCollection>;
         /**
          * Update a collection (admin only).
          * @param collectionId – Identifier of the collection
@@ -214,7 +214,7 @@ export declare namespace collections {
          * @returns Promise resolving to a CollectionResponse object
          * @throws ErrorResponse if the request fails
          */
-        function update(collectionId: string, data: CollectionUpdateRequest): Promise<AdminCollection>;
+        function update(collectionId: string, data: CollectionUpdateInput): Promise<AdminCollection>;
         /**
          * Delete a collection (admin only).
          * @param collectionId – Identifier of the collection

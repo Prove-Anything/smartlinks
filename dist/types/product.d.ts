@@ -1,5 +1,6 @@
 import { AssetRef } from "./asset.js";
 import type { ListOptions, OrderBy, DateRange } from "./list.js";
+import type { FieldOption } from "./config.js";
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | {
     [key: string]: JsonValue;
@@ -55,7 +56,7 @@ export type ProductFacetMap = Record<string, string[]>;
  * })
  * ```
  */
-export interface ProductSearchRequest extends ListOptions {
+export interface ProductSearchOptions extends ListOptions {
     /** Text to find in the product's id, name, SKU or GTIN, ignoring case: a product matches when one of them contains it. It does not rank: results come in the collection's own product order (`sortOrder`, then `name`) unless you give `orderBy`. */
     q?: string;
     /** What to sort by, most important first. Replaces the default order (`sortOrder`, then `name`). */
@@ -120,7 +121,7 @@ export interface AdminProduct extends Product {
     /** Business-only custom data, never in public reads. See docs/proof-product-data-scoping.md. */
     admin?: Record<string, JsonValue>;
 }
-export interface ProductWriteInput {
+export interface ProductInput {
     id?: string;
     name: string;
     description?: string | null;
@@ -161,7 +162,7 @@ export interface ProductSearchMeta {
 export interface ProductClaimLookupInput extends ProductKey {
     claimId: string;
 }
-export interface ProductClaimCreateInput extends ProductKey {
+export interface ProductClaimInput extends ProductKey {
     claimId: string;
     email?: string;
     name?: string;
@@ -169,14 +170,9 @@ export interface ProductClaimCreateInput extends ProductKey {
     data?: Record<string, JsonValue>;
     options?: Record<string, JsonValue>;
 }
-export type ProductClaimCreateRequestBody = Omit<ProductClaimCreateInput, 'collectionId' | 'id'>;
-export type ProductCreateRequest = ProductWriteInput;
-export type ProductUpdateRequest = Partial<Omit<ProductWriteInput, 'id'>>;
+export type ProductClaimDetails = Omit<ProductClaimInput, 'collectionId' | 'id'>;
+export type ProductUpdateInput = Partial<Omit<ProductInput, 'id'>>;
 export type ScopedFieldType = 'text' | 'textarea' | 'number' | 'date' | 'select' | 'switch' | 'url';
-export interface ScopedFieldOption {
-    value: string;
-    label: string;
-}
 export interface ScopedFieldDef {
     /** Stable key. Written into the resolved bag at this name. */
     key: string;
@@ -187,7 +183,7 @@ export interface ScopedFieldDef {
     placeholder?: string;
     help?: string;
     /** Required when type === 'select'. */
-    options?: ScopedFieldOption[];
+    options?: FieldOption[];
     /** Default value applied when creating a new record. */
     defaultValue?: JsonValue;
     /** Show as a column in the default items table. */

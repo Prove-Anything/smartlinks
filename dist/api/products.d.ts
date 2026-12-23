@@ -1,5 +1,5 @@
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
-import { JsonValue, ProductClaimCreateRequestBody, ProductCreateRequest, ProductSearchMeta, ProductSearchRequest, Product, AdminProduct, ProductUpdateRequest } from "../types/product.js";
+import { JsonValue, ProductClaimDetails, ProductInput, ProductSearchMeta, ProductSearchOptions, Product, AdminProduct, ProductUpdateInput } from "../types/product.js";
 import type { Asset, AdminAsset } from "../types/asset.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -77,7 +77,7 @@ export declare namespace products {
      */
     function search(params: {
         collectionId: string;
-    } & ProductSearchRequest): Promise<ListResult<Product> & {
+    } & ProductSearchOptions): Promise<ListResult<Product> & {
         meta?: ProductSearchMeta;
     }>;
     /**
@@ -107,7 +107,7 @@ export declare namespace products {
     function createClaim(params: {
         collectionId: string;
         productId: string;
-    } & ProductClaimCreateRequestBody): Promise<unknown>;
+    } & ProductClaimDetails): Promise<unknown>;
     /**
      * The same calls through the admin route: the business's own view and actions (Studio, an app's
      * admin screens, server functions). Needs an admin sign-in. The plain functions above are the public ones.
@@ -126,7 +126,7 @@ export declare namespace products {
         /** {@link products.search} through the admin route. */
         function search(params: {
             collectionId: string;
-        } & ProductSearchRequest): Promise<ListResult<AdminProduct> & {
+        } & ProductSearchOptions): Promise<ListResult<AdminProduct> & {
             meta?: ProductSearchMeta;
         }>;
         /** {@link products.listAssets} through the admin route. */
@@ -137,11 +137,11 @@ export declare namespace products {
         /** Create a product (admin only). */
         function create(params: {
             collectionId: string;
-        } & ProductCreateRequest): Promise<AdminProduct>;
+        } & ProductInput): Promise<AdminProduct>;
         /** Change a product (admin only). */
         function update(productId: string, params: {
             collectionId: string;
-        } & ProductUpdateRequest): Promise<AdminProduct>;
+        } & ProductUpdateInput): Promise<AdminProduct>;
         /** Delete a product (admin only). */
         function remove(productId: string, params: {
             collectionId: string;

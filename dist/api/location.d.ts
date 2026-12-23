@@ -1,4 +1,4 @@
-import type { Location, LocationPayload, LocationSearchQuery } from "../types/location.js";
+import type { Location, LocationInput, LocationSearchOptions } from "../types/location.js";
 import type { ListResult } from "../types/list.js";
 /** Places: shops, venues and sites. Create them, search them and read one. */
 export declare namespace locations {
@@ -23,14 +23,14 @@ export declare namespace locations {
          * Platform: Create a global location (super admin; requires features.adminApps)
          * POST /platform/location
          */
-        function createGlobal(params: LocationPayload): Promise<Location>;
+        function createGlobal(params: LocationInput): Promise<Location>;
         /**
          * Admin: Create a collection-scoped location
          * POST /admin/collection/:collectionId/location
          */
         function create(named: {
             collectionId: string;
-        } & LocationPayload): Promise<Location>;
+        } & LocationInput): Promise<Location>;
         /**
          * Admin: Search locations to pick during setup (combines collection + global). `q` is the search
          * text. `limit` says how many (default 20, at most 100) and `cursor` is the previous page's
@@ -47,6 +47,6 @@ export declare namespace locations {
          */
         function search(params: {
             collectionId: string;
-        } & LocationSearchQuery): Promise<ListResult<Location>>;
+        } & LocationSearchOptions): Promise<ListResult<Location>>;
     }
 }

@@ -1,4 +1,4 @@
-import type { SecretMeta, SetSecretInput, SetSecretResult, ListSecretsQuery } from "../types/integrations.js";
+import type { SecretMeta, SetSecretInput, SetSecretResult, SecretListOptions } from "../types/integrations.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 export interface AppSecretOptions {
@@ -55,7 +55,7 @@ export declare namespace secrets {
          */
         function list(params: {
             collectionId: string;
-        } & ListSecretsQuery): Promise<ListResult<SecretMeta>>;
+        } & SecretListOptions): Promise<ListResult<SecretMeta>>;
         /**
          * Create a collection secret with a GENERATED ref. POST /secrets → { ref, hint }. Store the ref on a
          * flow. For a secret your app's server functions read by name, use `put` instead.

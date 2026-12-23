@@ -1,4 +1,4 @@
-import type { Tag, TagIndexEntry, CreateTagRequest, CreateTagResponse, BatchCreateTagRequest, BatchCreateResult, UpdateTagRequest, UpdateTagResponse, GetTagResponse, ListTagsRequest, LookupTagsRequest, TagLookupResponse, PublicGetTagResponse, ByRefRequest, ByRefResponse, ReverseTagLookupParams } from "../types/tags.js";
+import type { Tag, TagIndexEntry, TagInput, TagCreateResult, BatchCreateTagInput, BatchCreateResult, TagUpdateInput, TagListOptions, LookupTagsInput, TagLookupResult, PublicGetTagResult, ByRefOptions, ByRefResult } from "../types/tags.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -69,7 +69,7 @@ export declare namespace tags {
     function getByCollection(tagId: string, params: {
         collectionId: string;
         embed?: string;
-    }): Promise<PublicGetTagResponse>;
+    }): Promise<PublicGetTagResult>;
     /**
      * Batch tag lookup via POST (public).
      *
@@ -92,7 +92,7 @@ export declare namespace tags {
      */
     function resolve(params: {
         collectionId: string;
-    } & LookupTagsRequest): Promise<TagLookupResponse>;
+    } & LookupTagsInput): Promise<TagLookupResult>;
     /**
      * Reverse lookup by ref via GET (public).
      *
@@ -116,7 +116,7 @@ export declare namespace tags {
      */
     function byRef(named: {
         collectionId: string;
-    } & ReverseTagLookupParams): Promise<ByRefResponse>;
+    } & ByRefOptions): Promise<ByRefResult>;
     /**
      * Reverse lookup by ref via POST (public).
      *
@@ -139,7 +139,7 @@ export declare namespace tags {
      */
     function byRefPost(params: {
         collectionId: string;
-    } & ByRefRequest): Promise<ByRefResponse>;
+    } & ByRefOptions): Promise<ByRefResult>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -177,7 +177,7 @@ export declare namespace tags {
          */
         function create(params: {
             collectionId: string;
-        } & CreateTagRequest): Promise<CreateTagResponse>;
+        } & TagInput): Promise<TagCreateResult>;
         /**
          * Batch-create tags (admin).
          *
@@ -203,7 +203,7 @@ export declare namespace tags {
          */
         function createBatch(params: {
             collectionId: string;
-        } & BatchCreateTagRequest): Promise<BatchCreateResult>;
+        } & BatchCreateTagInput): Promise<BatchCreateResult>;
         /**
          * Get a single tag by `tagId` (admin).
          *
@@ -213,7 +213,7 @@ export declare namespace tags {
          */
         function get(tagId: string, params: {
             collectionId: string;
-        }): Promise<GetTagResponse>;
+        }): Promise<Tag>;
         /**
          * Update a tag (admin).
          *
@@ -240,7 +240,7 @@ export declare namespace tags {
          */
         function update(tagId: string, params: {
             collectionId: string;
-        } & UpdateTagRequest): Promise<UpdateTagResponse>;
+        } & TagUpdateInput): Promise<Tag>;
         /**
          * Delete a tag (admin).
          *
@@ -278,7 +278,7 @@ export declare namespace tags {
          */
         function list(named: {
             collectionId: string;
-        } & ListTagsRequest): Promise<ListResult<Tag>>;
+        } & TagListOptions): Promise<ListResult<Tag>>;
         /**
          * Reverse lookup — find all tags linked to a given object (admin).
          *
@@ -299,7 +299,7 @@ export declare namespace tags {
          */
         function byRef(named: {
             collectionId: string;
-        } & ReverseTagLookupParams): Promise<ListResult<Tag>>;
+        } & ByRefOptions): Promise<ListResult<Tag>>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

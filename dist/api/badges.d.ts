@@ -1,4 +1,4 @@
-import type { Badge, BadgeIssueInput, BadgeIssued, BadgeListOptions, OperativeCreateInput, Operative, StepInInput, StepIn, StepInChallenge } from "../types/badges.js";
+import type { Badge, BadgeIssueInput, BadgeIssued, BadgeListOptions, OperativeInput, Operative, StepInInput, StepIn, StepInChallenge } from "../types/badges.js";
 import type { ListResult } from "../types/list.js";
 /**
  * Badges: a person's key for stepping in on a shared device. Badges are their own tool, not tags.
@@ -63,7 +63,7 @@ export declare namespace badges {
              */
             function create(params: {
                 collectionId: string;
-            } & OperativeCreateInput): Promise<Operative>;
+            } & OperativeInput): Promise<Operative>;
             /** Switch someone off (admin): their step-ins end and no badge of theirs works. */
             function disable(userId: string, params: {
                 collectionId: string;

@@ -1,6 +1,6 @@
 import type { IdField } from './common.js';
 import type { ListOptions } from './list.js';
-export interface JourneyStatsRequest {
+export interface JourneyStatsInput {
     idField?: IdField;
     from?: string;
     to?: string;
@@ -11,7 +11,7 @@ export interface JourneyStatsRequest {
         outcome?: string;
     }>;
 }
-export interface JourneyStatsResponse {
+export interface JourneyStatsResult {
     journeyId: string;
     totalEntered: number;
     currentlyActive?: number;
@@ -26,7 +26,7 @@ export interface JourneyStatsResponse {
     }>;
 }
 /** `journeysAnalytics.admin.recipients` options: the filters, the time window (`from` / `to`), plus `limit` and `cursor`. */
-export interface JourneyStepRecipientsRequest extends ListOptions {
+export interface JourneyStepRecipientsInput extends ListOptions {
     status?: 'entered' | 'completed' | 'pending';
     idField?: IdField;
     interactionId?: string;
@@ -34,7 +34,7 @@ export interface JourneyStepRecipientsRequest extends ListOptions {
     from?: string;
     to?: string;
 }
-export interface JourneyFunnelReportRequest {
+export interface JourneyFunnelReportInput {
     idField?: IdField;
     periodStart?: string;
     periodEnd?: string;
@@ -44,7 +44,7 @@ export interface JourneyFunnelReportRequest {
         outcome?: string;
     }>;
 }
-export interface JourneyFunnelReportResponse {
+export interface JourneyFunnelReportResult {
     journeyId: string;
     periodStart: string | null;
     periodEnd: string | null;

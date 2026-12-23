@@ -1,4 +1,4 @@
-import { Crate, GetCrateResponse, CreateCrateRequest, CreateCrateResponse, UpdateCrateRequest, UpdateCrateResponse, ListCratesRequest } from "../types/crate.js";
+import { Crate, CrateInput, CrateUpdateInput, CrateListOptions } from "../types/crate.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -45,13 +45,13 @@ export declare namespace crates {
          */
         function list(named: {
             collectionId: string;
-        } & ListCratesRequest): Promise<ListResult<Crate>>;
+        } & CrateListOptions): Promise<ListResult<Crate>>;
         /**
          * Get a single crate by ID for a collection (admin only).
          *
          * @param collectionId - Identifier of the parent collection
          * @param crateId - Crate ID
-         * @returns Promise resolving to a GetCrateResponse object
+         * @returns Promise resolving to a Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -62,13 +62,13 @@ export declare namespace crates {
          */
         function get(crateId: string, params: {
             collectionId: string;
-        }): Promise<GetCrateResponse>;
+        }): Promise<Crate>;
         /**
          * Create a new crate for a collection (admin only).
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Crate creation data
-         * @returns Promise resolving to a CreateCrateResponse object
+         * @returns Promise resolving to a Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -89,14 +89,14 @@ export declare namespace crates {
          */
         function create(params: {
             collectionId: string;
-        } & CreateCrateRequest): Promise<CreateCrateResponse>;
+        } & CrateInput): Promise<Crate>;
         /**
          * Update a crate for a collection (admin only).
          *
          * @param collectionId - Identifier of the parent collection
          * @param crateId - Crate ID
          * @param data - Update data
-         * @returns Promise resolving to an UpdateCrateResponse object
+         * @returns Promise resolving to an Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -111,7 +111,7 @@ export declare namespace crates {
          */
         function update(crateId: string, params: {
             collectionId: string;
-        } & UpdateCrateRequest): Promise<UpdateCrateResponse>;
+        } & CrateUpdateInput): Promise<Crate>;
         /**
          * Delete a crate for a collection (admin only).
          * This performs a soft delete.

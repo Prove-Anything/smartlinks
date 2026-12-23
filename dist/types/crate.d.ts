@@ -31,35 +31,20 @@ export interface Crate {
  * `crates.admin.list` options: `limit` (default 100, max 100) and `cursor`, plus whether to include
  * soft-deleted crates.
  */
-export interface ListCratesRequest extends ListOptions {
+export interface CrateListOptions extends ListOptions {
     includeDeleted?: boolean;
-}
-/**
- * Response from getting a single crate.
- */
-export interface GetCrateResponse extends Crate {
 }
 /**
  * Request to create a crate.
  */
-export interface CreateCrateRequest {
+export interface CrateInput {
     items?: CrateItem[];
     [key: string]: any;
-}
-/**
- * Response from creating a crate.
- */
-export interface CreateCrateResponse extends Crate {
 }
 /**
  * Request to update a crate.
  */
-export interface UpdateCrateRequest {
+export interface CrateUpdateInput {
     items?: CrateItem[];
     [key: string]: any;
-}
-/**
- * Response from updating a crate.
- */
-export interface UpdateCrateResponse extends Crate {
 }

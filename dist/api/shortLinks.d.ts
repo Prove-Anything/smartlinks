@@ -1,4 +1,4 @@
-import type { ShortLink, ShortLinkCreateInput, ShortLinkUpdateInput, ShortLinkListOptions, ShortDomain, ShortLinkCodeCheck, ShortLinkOpens, ShortLinkOpensOptions, ShortLinkOpensDay, ShortLinkOpensRow } from "../types/shortLinks.js";
+import type { ShortLink, ShortLinkInput, ShortLinkUpdateInput, ShortLinkListOptions, ShortDomain, ShortLinkCodeCheck, ShortLinkOpens, ShortLinkOpensOptions, ShortLinkOpensDay, ShortLinkOpensRow } from "../types/shortLinks.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -35,7 +35,7 @@ export declare namespace shortLinks {
          */
         function create(params: {
             collectionId: string;
-        } & ShortLinkCreateInput): Promise<ShortLink>;
+        } & ShortLinkInput): Promise<ShortLink>;
         /**
          * Change where a link goes, its name, campaign, UTM fields or end date, or pause it (`status: 'paused'`).
          * @throws `shortLinks.blocked` (403) for a link SmartLinks switched off

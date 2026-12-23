@@ -73,7 +73,7 @@ export var crates;
          *
          * @param collectionId - Identifier of the parent collection
          * @param crateId - Crate ID
-         * @returns Promise resolving to a GetCrateResponse object
+         * @returns Promise resolving to a Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -94,7 +94,7 @@ export var crates;
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Crate creation data
-         * @returns Promise resolving to a CreateCrateResponse object
+         * @returns Promise resolving to a Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -126,7 +126,7 @@ export var crates;
          * @param collectionId - Identifier of the parent collection
          * @param crateId - Crate ID
          * @param data - Update data
-         * @returns Promise resolving to an UpdateCrateResponse object
+         * @returns Promise resolving to an Crate object
          * @throws ErrorResponse if the request fails
          *
          * @example

@@ -338,7 +338,7 @@ export var attestations;
         /**
          * Batch-create attestations (admin).
          *
-         * Sends an array of `CreateAttestationInput` objects in a single request.
+         * Sends an array of `AttestationInput` objects in a single request.
          * The server processes them atomically and returns the created records.
          *
          * @param collectionId - Collection context

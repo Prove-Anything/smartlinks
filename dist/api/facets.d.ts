@@ -1,4 +1,4 @@
-import type { FacetDefinition, FacetDefinitionWriteInput, FacetGetParams, FacetListParams, FacetListResponse, FacetNamespaceListResponse, FacetCountsRequest, FacetCountsResponse, FacetValueGetParams, FacetValueListParams, FacetValueListResponse, FacetValueResponse, FacetValueWriteInput, PublicFacetListParams } from "../types/facets.js";
+import type { FacetDefinition, FacetDefinitionWriteInput, FacetGetOptions, FacetListOptions, FacetListResult, FacetNamespaceListResult, FacetCountsInput, FacetCountsResult, FacetValueGetOptions, FacetValueListOptions, FacetValueListResult, FacetValueResult, FacetValueWriteInput, PublicFacetListOptions } from "../types/facets.js";
 import type { ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -20,11 +20,11 @@ export declare namespace facets {
      */
     function list(named: {
         collectionId: string;
-    } & PublicFacetListParams): Promise<FacetListResponse>;
+    } & PublicFacetListOptions): Promise<FacetListResult>;
     /** One facet definition by its key, as a visitor sees it (public). */
     function get(facetKey: string, named: {
         collectionId: string;
-    } & PublicFacetListParams): Promise<FacetDefinition>;
+    } & PublicFacetListOptions): Promise<FacetDefinition>;
     /**
      * One facet and its values (public), a page at a time. The values are in `items`; pass `nextCursor`
      * back as `cursor` for the next page (null means that was the last one).
@@ -39,12 +39,12 @@ export declare namespace facets {
     function listValues(params: {
         collectionId: string;
         facetKey: string;
-    } & ListOptions): Promise<FacetValueListResponse>;
+    } & ListOptions): Promise<FacetValueListResult>;
     /** One value of a facet, as a visitor sees it (public). */
     function getValue(valueKey: string, params: {
         collectionId: string;
         facetKey: string;
-    }): Promise<FacetValueResponse>;
+    }): Promise<FacetValueResult>;
     /**
      * Facet counts for a set of products (public): each facet with its values in `items`, and the
      * count for each value in `buckets`. Everything comes back in one answer, so there is no `limit` or
@@ -60,7 +60,7 @@ export declare namespace facets {
      */
     function counts(params: {
         collectionId: string;
-    } & FacetCountsRequest): Promise<FacetCountsResponse>;
+    } & FacetCountsInput): Promise<FacetCountsResult>;
     /**
      * The facet namespaces in use (public). A small fixed set: all the names are in `items`, there is no
      * `limit` or `cursor`, and `nextCursor` is always null.
@@ -72,7 +72,7 @@ export declare namespace facets {
      */
     function namespaces(params: {
         collectionId: string;
-    }): Promise<FacetNamespaceListResponse>;
+    }): Promise<FacetNamespaceListResult>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -90,7 +90,7 @@ export declare namespace facets {
          */
         function list(named: {
             collectionId: string;
-        } & FacetListParams): Promise<FacetListResponse>;
+        } & FacetListOptions): Promise<FacetListResult>;
         /** Create a facet definition (admin only). */
         function create(params: {
             collectionId: string;
@@ -101,7 +101,7 @@ export declare namespace facets {
          */
         function get(facetKey: string, named: {
             collectionId: string;
-        } & FacetGetParams): Promise<FacetDefinition>;
+        } & FacetGetOptions): Promise<FacetDefinition>;
         /** Change a facet definition (admin only). */
         function update(facetKey: string, params: {
             collectionId: string;
@@ -129,22 +129,22 @@ export declare namespace facets {
         function listValues(named: {
             collectionId: string;
             facetKey: string;
-        } & FacetValueListParams): Promise<FacetValueListResponse>;
+        } & FacetValueListOptions): Promise<FacetValueListResult>;
         /** Add a value to a facet (admin only). */
         function createValue(params: {
             collectionId: string;
             facetKey: string;
-        } & FacetValueWriteInput): Promise<FacetValueResponse>;
+        } & FacetValueWriteInput): Promise<FacetValueResult>;
         /** One value of a facet, as the business sees it (admin only). A visitor's view is `facets.getValue`. */
         function getValue(valueKey: string, named: {
             collectionId: string;
             facetKey: string;
-        } & FacetValueGetParams): Promise<FacetValueResponse>;
+        } & FacetValueGetOptions): Promise<FacetValueResult>;
         /** Change a value of a facet (admin only). */
         function updateValue(valueKey: string, params: {
             collectionId: string;
             facetKey: string;
-        } & FacetValueWriteInput): Promise<FacetValueResponse>;
+        } & FacetValueWriteInput): Promise<FacetValueResult>;
         /** Delete a value of a facet (admin only). */
         function removeValue(valueKey: string, params: {
             collectionId: string;
@@ -173,7 +173,7 @@ export declare namespace facets {
          */
         function counts(params: {
             collectionId: string;
-        } & FacetCountsRequest): Promise<FacetCountsResponse>;
+        } & FacetCountsInput): Promise<FacetCountsResult>;
         /**
          * The facet namespaces in use (admin). A small fixed set: all the names are in `items`, there is no
          * `limit` or `cursor`, and `nextCursor` is always null.
@@ -185,7 +185,7 @@ export declare namespace facets {
          */
         function namespaces(params: {
             collectionId: string;
-        }): Promise<FacetNamespaceListResponse>;
+        }): Promise<FacetNamespaceListResult>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

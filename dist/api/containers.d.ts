@@ -1,4 +1,4 @@
-import type { Container, ContainerItem, CreateContainerInput, UpdateContainerInput, AddContainerItemsInput, RemoveContainerItemsInput, ListContainersParams, PublicListContainersParams, GetContainerParams, ListContainerItemsParams, AddContainerItemsResponse, RemoveContainerItemsResponse, FindContainersForItemParams, FindContainersForItemResponse } from "../types/containers.js";
+import type { Container, AdminContainer, AdminContainerItem, ContainerItem, ContainerInput, ContainerUpdateInput, AddContainerItemsInput, RemoveContainerItemsInput, ContainerListOptions, PublicListContainersOptions, ContainerGetOptions, ContainerItemListOptions, AddContainerItemsResult, RemoveContainerItemsResult, FindContainersForItemOptions, FindContainersForItemResult } from "../types/containers.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -40,7 +40,7 @@ export declare namespace containers {
      */
     function list(named: {
         collectionId: string;
-    } & PublicListContainersParams): Promise<ListResult<Container>>;
+    } & PublicListContainersOptions): Promise<ListResult<Container>>;
     /**
      * Get a single container (public).
      *
@@ -54,7 +54,7 @@ export declare namespace containers {
      */
     function get(containerId: string, named: {
         collectionId: string;
-    } & GetContainerParams): Promise<Container>;
+    } & ContainerGetOptions): Promise<Container>;
     /**
      * List current contents of a container (public), a page at a time.
      *
@@ -87,8 +87,8 @@ export declare namespace containers {
          * Create a new container (admin).
          *
          * @param collectionId - Collection context
-         * @param data - Container definition; `containerType` is required
-         * @returns The created `Container` record
+         * @param data - AdminContainer definition; `containerType` is required
+         * @returns The created `AdminContainer` record
          *
          * @example
          * ```typescript
@@ -103,7 +103,7 @@ export declare namespace containers {
          */
         function create(params: {
             collectionId: string;
-        } & CreateContainerInput): Promise<Container>;
+        } & ContainerInput): Promise<AdminContainer>;
         /**
          * List containers (admin), a page at a time.
          *
@@ -111,7 +111,7 @@ export declare namespace containers {
          *
          * @param collectionId - Collection context
          * @param params - Optional filters, plus `limit` and `cursor`
-         * @returns `{ items: Container[], nextCursor: string | null }`
+         * @returns `{ items: AdminContainer[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -134,7 +134,7 @@ export declare namespace containers {
          */
         function list(named: {
             collectionId: string;
-        } & ListContainersParams): Promise<ListResult<Container>>;
+        } & ContainerListOptions): Promise<ListResult<AdminContainer>>;
         /**
          * Reverse lookup — find all containers currently holding a specific item (admin).
          *
@@ -156,7 +156,7 @@ export declare namespace containers {
          */
         function listForItem(named: {
             collectionId: string;
-        } & FindContainersForItemParams): Promise<FindContainersForItemResponse>;
+        } & FindContainersForItemOptions): Promise<FindContainersForItemResult>;
         /**
          * Get a single container by ID (admin).
          *
@@ -164,9 +164,9 @@ export declare namespace containers {
          * `?includeContents=true` to embed the current item list.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param params - Optional display options
-         * @returns `Container` (with optional `children` and `items` arrays)
+         * @returns `AdminContainer` (with optional `children` and `items` arrays)
          *
          * @example
          * ```typescript
@@ -184,7 +184,7 @@ export declare namespace containers {
          */
         function get(containerId: string, named: {
             collectionId: string;
-        } & GetContainerParams): Promise<Container>;
+        } & ContainerGetOptions): Promise<AdminContainer>;
         /**
          * Partially update a container (admin).
          *
@@ -192,9 +192,9 @@ export declare namespace containers {
          * Pass `parentContainerId: null` to promote a container to top-level.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param data - Fields to update
-         * @returns Updated `Container`
+         * @returns Updated `AdminContainer`
          *
          * @example
          * ```typescript
@@ -207,7 +207,7 @@ export declare namespace containers {
          */
         function update(containerId: string, params: {
             collectionId: string;
-        } & UpdateContainerInput): Promise<Container>;
+        } & ContainerUpdateInput): Promise<AdminContainer>;
         /**
          * Soft-delete a container (admin).
          *
@@ -215,7 +215,7 @@ export declare namespace containers {
          * by admins.  Public API responses automatically exclude deleted containers.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @returns `{ success: true }`
          */
         function remove(containerId: string, params: {
@@ -228,9 +228,9 @@ export declare namespace containers {
          * (`limit`, `cursor`). The current contents come back whole.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param params - `history`, plus `limit` and `cursor`
-         * @returns `{ items: ContainerItem[], nextCursor: string | null }`
+         * @returns `{ items: AdminContainerItem[], nextCursor: string | null }`
          *
          * @example
          * ```typescript
@@ -244,7 +244,7 @@ export declare namespace containers {
         function listItems(named: {
             collectionId: string;
             containerId: string;
-        } & ListContainerItemsParams): Promise<ListResult<ContainerItem>>;
+        } & ContainerItemListOptions): Promise<ListResult<AdminContainerItem>>;
         /**
          * Add one or more items to a container (admin).
          *
@@ -252,9 +252,9 @@ export declare namespace containers {
          * for denormalisation convenience.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
+         * @param containerId - AdminContainer UUID
          * @param data - Items to add
-         * @returns `{ items: ContainerItem[] }` — the newly created membership records
+         * @returns `{ items: AdminContainerItem[] }` — the newly created membership records
          *
          * @example
          * ```typescript
@@ -269,16 +269,16 @@ export declare namespace containers {
          */
         function addItems(containerId: string, params: {
             collectionId: string;
-        } & AddContainerItemsInput): Promise<AddContainerItemsResponse>;
+        } & AddContainerItemsInput): Promise<AddContainerItemsResult>;
         /**
          * Soft-remove items from a container (admin).
          *
-         * Sets `removedAt` on the specified `ContainerItem` records.  The records
+         * Sets `removedAt` on the specified `AdminContainerItem` records.  The records
          * are retained in the history log and can be queried with `history: true`.
          *
          * @param collectionId - Collection context
-         * @param containerId - Container UUID
-         * @param data - `ids` array of `ContainerItem` UUIDs to remove
+         * @param containerId - AdminContainer UUID
+         * @param data - `ids` array of `AdminContainerItem` UUIDs to remove
          * @returns `{ success: true, removedCount: number }`
          *
          * @example
@@ -292,7 +292,7 @@ export declare namespace containers {
          */
         function removeItems(containerId: string, params: {
             collectionId: string;
-        } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResponse>;
+        } & RemoveContainerItemsInput): Promise<RemoveContainerItemsResult>;
     }
     /**
      * The admin functions or the public ones, by the `isAdmin` the host passed in:

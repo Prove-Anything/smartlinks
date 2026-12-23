@@ -293,7 +293,7 @@ export interface CollectionInfo {
 /**
  * Parameters for condition validation
  */
-export interface ConditionParams {
+export interface ConditionOptions {
     /** The condition set to validate (if not using conditionId) */
     condition?: ConditionSet;
     /** ID of a condition to load and validate */
@@ -400,7 +400,7 @@ export interface ConditionDebugOptions {
  * })
  * ```
  */
-export declare function validateCondition(params: ConditionParams): Promise<boolean>;
+export declare function validateCondition(params: ConditionOptions): Promise<boolean>;
 /** The query parameter a link carries its version in: `?v=<code>`. */
 export declare const LINK_VERSION_PARAM = "v";
 /**

@@ -1,4 +1,4 @@
-export interface UserAccountRegistrationRequest {
+export interface UserAccountRegistrationInput {
     /** User's display name */
     name: string;
     /** Optional user email */
@@ -14,7 +14,7 @@ export interface UserAccountRegistrationRequest {
     /** Desired token type returned */
     tokenType?: 'bearer' | 'firebase';
 }
-export interface AuthLocation {
+export interface GeoLocation {
     latitude?: number;
     longitude?: number;
     area?: number;
@@ -50,7 +50,7 @@ export interface AccountFeatureFlags {
     appScanner?: boolean;
     [key: string]: boolean | undefined;
 }
-export interface AccountInfoResponse {
+export interface AccountInfoResult {
     id: string;
     uid: string;
     userId: string;
@@ -78,7 +78,7 @@ export interface AccountInfoResponse {
     clients?: Record<string, AccountClientInfo>;
     sites?: Record<string, boolean>;
     whitelabel?: Record<string, any>;
-    location?: AuthLocation | null;
+    location?: GeoLocation | null;
     prefs?: Record<string, any>;
     [key: string]: any;
 }

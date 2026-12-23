@@ -115,7 +115,7 @@ export type BookingClaimInput = {
     bufferBefore?: number;
     bufferAfter?: number;
 };
-export interface CreateBookingInput {
+export interface BookingInput {
     /** Seats on one slot … */
     slotId?: string;
     quantity?: number;
@@ -158,7 +158,7 @@ export interface CreateBookingInput {
     /** Admin only. */
     admin?: Record<string, any>;
 }
-export interface UpdateBookingInput {
+export interface BookingUpdateInput {
     data?: Record<string, any>;
     owner?: Record<string, any>;
     admin?: Record<string, any>;
@@ -192,7 +192,7 @@ export interface MoveBookingInput {
  * The filters and paging of `ctx.sl.bookings.query` / `mine` in a server function (which pages with
  * `limit` + `offset`). The SDK's `bookings.admin.list` / `bookings.mine` take {@link BookingListOptions}.
  */
-export interface BookingListQueryParams {
+export interface BookingListFilters {
     status?: string;
     contactId?: string;
     /** Only those booked for this company (a company's id). */
@@ -217,10 +217,10 @@ export interface BookingListQueryParams {
  * `bookings.admin.list` / `bookings.mine` options: the filters, plus `limit`, `cursor` and `orderBy`
  * (earliest start first unless you say: `[{ startsAt: 'asc' }]`).
  */
-export interface BookingListOptions extends Omit<BookingListQueryParams, 'offset' | 'sort'>, ListOptions {
+export interface BookingListOptions extends Omit<BookingListFilters, 'offset' | 'sort'>, ListOptions {
     orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'ref' | 'customId' | 'sourceSystem'>;
 }
-export interface CreateSlotInput {
+export interface SlotInput {
     startsAt: string | Date;
     endsAt: string | Date;
     capacity: number;
@@ -242,7 +242,7 @@ export interface CreateSlotInput {
     owner?: Record<string, any>;
     admin?: Record<string, any>;
 }
-export type UpdateSlotInput = Partial<Omit<CreateSlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {
+export type SlotUpdateInput = Partial<Omit<SlotInput, 'blockResource' | 'seriesId' | 'resourceType' | 'resourceId'>> & {
     /**
      * Changing a booked slot's time: true moves its bookings with it (an event put back a week). Each says
      * `booking.moved`, so its email goes and its wallet pass takes the new time. Without it: SLOT_HAS_BOOKINGS.
@@ -266,7 +266,7 @@ export interface CancelSlotResult {
     }>;
 }
 /** `ctx.sl.bookings.slots.query` in a server function (`limit` + `offset`). The SDK's `bookings.slots.list` takes {@link SlotListOptions}. */
-export interface SlotListQueryParams {
+export interface SlotListFilters {
     status?: string;
     /** Only slots with places left. */
     available?: boolean;
@@ -283,10 +283,10 @@ export interface SlotListQueryParams {
     offset?: number;
 }
 /** `bookings.slots.list` options: the filters, plus `limit`, `cursor` and `orderBy` (`[{ startsAt: 'asc' }]`). */
-export interface SlotListOptions extends Omit<SlotListQueryParams, 'offset' | 'sort'>, ListOptions {
+export interface SlotListOptions extends Omit<SlotListFilters, 'offset' | 'sort'>, ListOptions {
     orderBy?: OrderBy<'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt' | 'status' | 'capacity' | 'ref' | 'customId'>;
 }
-export interface CreateBlockInput {
+export interface BlockInput {
     resourceType: string;
     resourceId: string;
     startsAt: string | Date;
@@ -295,7 +295,7 @@ export interface CreateBlockInput {
     data?: Record<string, any>;
 }
 /** `ctx.sl.bookings.blocks.query` in a server function (`limit` + `offset`). The SDK's `bookings.blocks.admin.list` takes {@link BlockListOptions}. */
-export interface BlockListQueryParams {
+export interface BlockListFilters {
     resourceType?: string;
     resourceId?: string;
     from?: string | Date;
@@ -304,14 +304,14 @@ export interface BlockListQueryParams {
     offset?: number;
 }
 /** `bookings.blocks.admin.list` options: the filters, plus `limit` and `cursor`. */
-export interface BlockListOptions extends Omit<BlockListQueryParams, 'offset'>, ListOptions {
+export interface BlockListOptions extends Omit<BlockListFilters, 'offset'>, ListOptions {
 }
 /** A resource reference: `{ type, id }` or the string form `'record:staff-1'`. */
 export type BookingResourceRef = {
     type: string;
     id: string;
 } | string;
-export interface FreeBusyQuery {
+export interface FreeBusyOptions {
     resources: BookingResourceRef[];
     from: string | Date;
     to: string | Date;
@@ -320,7 +320,7 @@ export interface FreeBusyInterval {
     start: string;
     end: string;
 }
-export interface FreeBusyResponse {
+export interface FreeBusyResult {
     from: string;
     to: string;
     resources: Array<{
@@ -489,7 +489,7 @@ export interface BookingPriceLine {
     priceId: string;
     quantity?: number;
 }
-export interface BookingCheckoutInput extends CreateBookingInput {
+export interface BookingCheckoutInput extends BookingInput {
     /** Ticket types on a slot: the quantities add up to the places taken. */
     lines?: BookingPriceLine[];
     /** An appointment's service (from the price list), or a slot's only ticket type. */

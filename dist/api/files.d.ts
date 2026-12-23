@@ -1,4 +1,4 @@
-import type { PutFileRequest, FetchFileRequest, FetchedFile, ListFilesQuery, ExtractFileRequest, ExtractFileResponse, ReadFileResponse, FileLinkResponse } from "../types/files.js";
+import type { PutFileInput, FetchFileInput, FetchedFile, FileListOptions, ExtractFileInput, ExtractFileResult, ReadFileResult, FileLinkResult } from "../types/files.js";
 import type { AdminAsset } from "../types/asset.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -46,11 +46,11 @@ export declare namespace files {
          */
         function list(params: {
             collectionId: string;
-        } & ListFilesQuery): Promise<ListResult<AdminAsset>>;
+        } & FileListOptions): Promise<ListResult<AdminAsset>>;
         /** A new file from text, base64 or JSON. Temporary (default 1 day) and private. */
         function create(params: {
             collectionId: string;
-        } & PutFileRequest): Promise<{
+        } & PutFileInput): Promise<{
             ok: true;
             file: AdminAsset;
         }>;
@@ -60,7 +60,7 @@ export declare namespace files {
          */
         function fetch(params: {
             collectionId: string;
-        } & FetchFileRequest): Promise<{
+        } & FetchFileInput): Promise<{
             ok: true;
             file: FetchedFile;
         }>;
@@ -75,12 +75,12 @@ export declare namespace files {
         function read(fileId: string, params: {
             collectionId: string;
             as?: "text" | "base64";
-        }): Promise<ReadFileResponse>;
+        }): Promise<ReadFileResult>;
         /** A signed link to a private file (default 15 minutes), or a kept file's permanent address. */
         function link(fileId: string, params: {
             collectionId: string;
             minutes?: number;
-        }): Promise<FileLinkResponse>;
+        }): Promise<FileLinkResult>;
         /**
          * What's in a file: `text`, `markdown`, `ocr` (images) or `json` (typed fields: give a `schema` and/or a
          * `prompt`). Each file is read each way once; asking again returns the same result (`cached: true`).
@@ -88,7 +88,7 @@ export declare namespace files {
          */
         function extract(fileId: string, params: {
             collectionId: string;
-        } & ExtractFileRequest): Promise<ExtractFileResponse>;
+        } & ExtractFileInput): Promise<ExtractFileResult>;
         /**
          * Keep a file: permanent and public, with an `assetUrl`. It then shows in asset lists like any upload.
          *

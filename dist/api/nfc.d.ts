@@ -1,4 +1,4 @@
-import type { NfcValidateRequest, NfcValidateResponse, NfcTagInfo, NfcClaimTagRequest } from "../types/nfc.js";
+import type { NfcValidateInput, NfcValidateResult, NfcTagInfo, NfcClaimTagInput } from "../types/nfc.js";
 import type { ListResult } from "../types/list.js";
 /** Reading NFC tags: check that a tap is genuine, find what the tag points to, and claim it. */
 export declare namespace nfc {
@@ -6,12 +6,12 @@ export declare namespace nfc {
      * Claim an NFC tag (public).
      * POST /public/nfc/claimTag
      */
-    function claimTag(data: NfcClaimTagRequest): Promise<NfcTagInfo>;
+    function claimTag(data: NfcClaimTagInput): Promise<NfcTagInfo>;
     /**
      * Validate an NFC tag payload (public).
      * POST /public/nfc/validate
      */
-    function validate(data: NfcValidateRequest): Promise<NfcValidateResponse>;
+    function validate(data: NfcValidateInput): Promise<NfcValidateResult>;
     /**
      * Lookup a tag by its ID (public): every code that tag is known as, a page at a time.
      * GET /public/nfc/findByTag/:tagId

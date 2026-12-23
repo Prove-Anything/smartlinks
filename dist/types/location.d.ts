@@ -9,7 +9,7 @@ export type Geofence = {
     type: 'polygon';
     coordinates: Array<[lat: number, lon: number]>;
 } | Record<string, unknown>;
-export type LocationPayload = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
+export type LocationInput = Omit<Location, 'id' | 'collectionId' | 'scope' | 'createdAt' | 'updatedAt'>;
 export interface Location {
     /** The location's own id. */
     id: string;
@@ -30,7 +30,7 @@ export interface Location {
     updatedAt: string;
 }
 /** `locations.admin.search` options: the filters, plus `limit` and `cursor`. */
-export interface LocationSearchQuery extends ListOptions {
+export interface LocationSearchOptions extends ListOptions {
     /** Search text. */
     q?: string;
     category?: string;

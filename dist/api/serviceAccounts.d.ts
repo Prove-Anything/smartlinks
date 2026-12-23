@@ -1,4 +1,4 @@
-import type { ServiceAccount, ServiceAccountList, CreateServiceAccountInput, CreateServiceAccountResult, UpdateServiceAccountInput, ServiceAccountKeyResult, ServiceAccountAccess } from "../types/serviceAccounts.js";
+import type { ServiceAccount, ServiceAccountList, ServiceAccountInput, ServiceAccountCreateResult, ServiceAccountUpdateInput, ServiceAccountKeyResult, ServiceAccountAccess } from "../types/serviceAccounts.js";
 import type { ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Accounts for programs, not people: create one, give it a key, and say which collections it may reach. */
@@ -31,11 +31,11 @@ export declare namespace serviceAccounts {
          */
         function create(params: {
             collectionId: string;
-        } & CreateServiceAccountInput): Promise<CreateServiceAccountResult>;
+        } & ServiceAccountInput): Promise<ServiceAccountCreateResult>;
         /** Rename it (home collection only) and/or change its access on this collection. PUT /service-accounts/:id */
         function update(id: string, params: {
             collectionId: string;
-        } & UpdateServiceAccountInput): Promise<ServiceAccount>;
+        } & ServiceAccountUpdateInput): Promise<ServiceAccount>;
         /** Give it a new key → `{ key }` (shown once; home collection only); the old key stops working within a minute. POST /service-accounts/:id/key */
         function newKey(id: string, params: {
             collectionId: string;

@@ -10,7 +10,7 @@ export interface NfcTagInfo {
     index?: number;
     data?: Record<string, any>;
 }
-export interface NfcValidateRequest {
+export interface NfcValidateInput {
     claimSetId: string;
     codeId: string;
     mirror?: string;
@@ -20,7 +20,7 @@ export interface NfcValidateRequest {
     c?: string;
     userId?: string;
 }
-export interface NfcValidateResponse {
+export interface NfcValidateResult {
     claimSetId: string;
     codeId: string;
     tagId: string;
@@ -38,7 +38,7 @@ export interface NfcValidateResponse {
     variantId?: string;
     proofId?: string;
 }
-export interface NfcClaimTagRequest {
+export interface NfcClaimTagInput {
     claimSetId: string;
     codeId: string;
     data: Record<string, any>;

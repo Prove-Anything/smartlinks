@@ -192,7 +192,7 @@ export interface UploadFromUrlOptions extends AssetPlace {
     appId?: string;
 }
 /** `assets.list` options: the scope, an optional app, and paging (`limit`, 50 unless you say, and `cursor`). */
-export interface ListAssetsOptions extends ListOptions, AssetPlace {
+export interface AssetListOptions extends ListOptions, AssetPlace {
     /** Filter by app ID */
     appId?: string;
 }
@@ -225,7 +225,7 @@ export interface AdminListAssetsOptions extends ListOptions {
      */
     reviewState?: AssetReviewState | AssetReviewState[];
 }
-export interface UpdateAssetOptions {
+export interface AssetUpdateOptions {
     collectionId: string;
     name?: string;
     appId?: string;
@@ -239,7 +239,7 @@ export interface ReplaceAssetFileOptions {
     file: File;
     onProgress?: (percent: number) => void;
 }
-export interface DeleteAssetOptions {
+export interface AssetDeleteOptions {
     collectionId: string;
     /** Days before the file is purged from CDN (default 30) */
     graceDays?: number;
@@ -293,7 +293,7 @@ export interface UploadTokenPolicy {
     /** Present (true) when the policy makes uploads private assets. */
     private?: true;
 }
-export interface UploadTokenResponse {
+export interface UploadTokenResult {
     /** Pass as the X-Upload-Token header when uploading */
     tokenId: string;
     expiresAt: string;
@@ -313,7 +313,7 @@ export interface PublicTokenUploadOptions {
  * but the transfer is chunked directly to storage and can be paused/resumed,
  * including after a page reload or app restart.
  */
-export interface CreateResumableUploadOptions extends AssetPlace {
+export interface ResumableUploadCreateOptions extends AssetPlace {
     file: File;
     name?: string;
     metadata?: Record<string, any>;

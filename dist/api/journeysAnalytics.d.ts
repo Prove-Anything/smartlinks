@@ -1,4 +1,4 @@
-import type { JourneyStatsRequest, JourneyStatsResponse, JourneyStepRecipientsRequest, JourneyFunnelReportRequest, JourneyFunnelReportResponse } from "../types/journeysAnalytics.js";
+import type { JourneyStatsInput, JourneyStatsResult, JourneyStepRecipientsInput, JourneyFunnelReportInput, JourneyFunnelReportResult } from "../types/journeysAnalytics.js";
 import type { ListResult } from "../types/list.js";
 /** How a journey is doing: totals, who is at which step, and where people drop out. */
 export declare namespace journeysAnalytics {
@@ -14,7 +14,7 @@ export declare namespace journeysAnalytics {
          */
         function stats(journeyId: string, params: {
             collectionId: string;
-        } & JourneyStatsRequest): Promise<JourneyStatsResponse>;
+        } & JourneyStatsInput): Promise<JourneyStatsResult>;
         /**
          * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/steps/:stepId/recipients
          * Returns recipient IDs for a given journey step, a page at a time (`limit` and `cursor` in the
@@ -35,13 +35,13 @@ export declare namespace journeysAnalytics {
             collectionId: string;
             journeyId: string;
             stepId: string;
-        } & JourneyStepRecipientsRequest): Promise<ListResult<string>>;
+        } & JourneyStepRecipientsInput): Promise<ListResult<string>>;
         /**
          * POST /admin/collection/:collectionId/journeys.analytics/:journeyId/funnel-report
          * Computes conversion, counts, and avg time across mapped steps in a period.
          */
         function funnelReport(journeyId: string, params: {
             collectionId: string;
-        } & JourneyFunnelReportRequest): Promise<JourneyFunnelReportResponse>;
+        } & JourneyFunnelReportInput): Promise<JourneyFunnelReportResult>;
     }
 }

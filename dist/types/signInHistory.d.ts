@@ -47,10 +47,10 @@ export interface SignInPerson {
     access: string;
 }
 /** Filters for a sign-in history list, plus `limit` (up to 100; 25 unless you say) and `cursor`. */
-export interface SignInHistoryParams extends ListOptions {
+export interface SignInHistoryOptions extends ListOptions {
     outcome?: SignInOutcome;
 }
 /** Staff view: optionally one person. */
-export interface StaffSignInHistoryParams extends SignInHistoryParams {
+export interface StaffSignInHistoryOptions extends SignInHistoryOptions {
     userId?: string;
 }

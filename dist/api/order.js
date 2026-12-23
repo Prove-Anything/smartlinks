@@ -95,7 +95,7 @@ export var orders;
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Order creation data including items
-         * @returns Promise resolving to a CreateOrderResponse object
+         * @returns Promise resolving to a Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -130,7 +130,7 @@ export var orders;
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param params - Optional parameters (includeItems)
-         * @returns Promise resolving to a GetOrderResponse object
+         * @returns Promise resolving to a Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -162,7 +162,7 @@ export var orders;
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Update data (only include fields to update)
-         * @returns Promise resolving to an UpdateOrderResponse object
+         * @returns Promise resolving to an Order object
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -276,7 +276,7 @@ export var orders;
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Items to add
-         * @returns Promise resolving to an AddItemsResponse object (updated order)
+         * @returns Promise resolving to an Order object (updated order)
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -304,7 +304,7 @@ export var orders;
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
          * @param data - Item IDs to remove
-         * @returns Promise resolving to a RemoveItemsResponse object (updated order)
+         * @returns Promise resolving to a Order object (updated order)
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -478,7 +478,7 @@ export var orders;
          *
          * @param collectionId - Identifier of the parent collection
          * @param params - Report parameters specifying grouping and filters
-         * @returns Promise resolving to a ReportsResponse with aggregated data
+         * @returns Promise resolving to a ReportsResult with aggregated data
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -548,7 +548,7 @@ export var orders;
          *
          * @param collectionId - Identifier of the parent collection
          * @param orderId - Order ID
-         * @returns Promise resolving to an OrderAnalyticsResponse with scan analytics
+         * @returns Promise resolving to an OrderAnalyticsResult with scan analytics
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -656,7 +656,7 @@ export var orders;
          *
          * @param collectionId - Identifier of the parent collection
          * @param data - Request with array of order IDs and optional date filters
-         * @returns Promise resolving to a BulkAnalyticsResponse with summaries
+         * @returns Promise resolving to a BulkAnalyticsResult with summaries
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -687,7 +687,7 @@ export var orders;
          *
          * @param collectionId - Identifier of the parent collection
          * @param params - Optional date range filters
-         * @returns Promise resolving to a CollectionSummaryResponse
+         * @returns Promise resolving to a CollectionSummaryResult
          * @throws ErrorResponse if the request fails
          *
          * @example

@@ -1,4 +1,4 @@
-import type { WalletPass, WalletPassRef, WalletPassSummary, WalletPassContent, IssueWalletPassRequest } from "../types/wallet.js";
+import type { WalletPass, WalletPassRef, WalletPassSummary, WalletPassContent, IssueWalletPassInput } from "../types/wallet.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 /**
  * Wallet passes: an event ticket, booking, membership card or loyalty card in the person's Apple Wallet or
@@ -109,7 +109,7 @@ export declare namespace walletPasses {
         /** Issue a pass (admin). Issuing again for the same thing, person and kind changes the existing pass. */
         function issue(params: {
             collectionId: string;
-        } & IssueWalletPassRequest): Promise<{
+        } & IssueWalletPassInput): Promise<{
             ok: true;
             pass: WalletPass;
         }>;

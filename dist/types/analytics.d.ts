@@ -1,3 +1,4 @@
+import type { GeoLocation } from "./auth.js";
 /**
  * Collection analytics types.
  *
@@ -21,13 +22,6 @@ export type AnalyticsSortOrder = 'asc' | 'desc';
 export type AnalyticsDeviceType = 'mobile' | 'tablet' | 'desktop' | 'unknown';
 export type AnalyticsStorageMode = 'local' | 'session' | false;
 export type AnalyticsSessionId = number;
-export interface AnalyticsLocation {
-    country?: string;
-    latitude?: number;
-    longitude?: number;
-    area?: number;
-    [key: string]: any;
-}
 export interface AnalyticsStandardEventFields {
     visitorId?: string;
     referrer?: string;
@@ -67,7 +61,7 @@ export interface CollectionAnalyticsEvent extends AnalyticsStandardEventFields {
     href?: string;
     path?: string;
     isExternal?: boolean;
-    location?: AnalyticsLocation;
+    location?: GeoLocation;
     /**
      * Free-form identifier for which client app logged the event, e.g.
      * `'portal'`, `'hub'`. No enum/whitelist - send whatever string identifies
@@ -88,7 +82,7 @@ export interface TagAnalyticsEvent extends AnalyticsStandardEventFields {
     claimId?: string;
     deviceType?: string;
     path?: string;
-    location?: AnalyticsLocation;
+    location?: GeoLocation;
     isAdmin?: boolean;
     /**
      * Only relevant if you're logging a redirect-style event yourself. In
@@ -115,7 +109,7 @@ export interface AnalyticsBrowserConfig {
     defaultTagEvent?: Partial<TagAnalyticsEvent>;
     getCollectionDefaults?: () => Partial<CollectionAnalyticsEvent> | undefined;
     getTagDefaults?: () => Partial<TagAnalyticsEvent> | undefined;
-    getLocation?: () => AnalyticsLocation | null | undefined;
+    getLocation?: () => GeoLocation | null | undefined;
 }
 export interface AnalyticsGeolocationCaptureOptions extends PositionOptions {
     includeCoordinates?: boolean;
@@ -149,7 +143,7 @@ export interface AnalyticsLinkBindingOptions {
     trackOptions?: AnalyticsTrackOptions;
     getEvent?: (anchor: HTMLAnchorElement, event: MouseEvent) => Partial<CollectionAnalyticsEvent> | null | undefined;
 }
-export interface AnalyticsClassicReportRequest extends AnalyticsFilterRequest {
+export interface AnalyticsClassicReportInput extends AnalyticsFilterOptions {
     metric?: AnalyticsMetric;
     limit?: number;
 }
@@ -157,7 +151,7 @@ export interface AnalyticsTrackResult {
     queued: boolean;
     transport: 'beacon' | 'fetch' | 'unavailable';
 }
-export interface AnalyticsFilterRequest {
+export interface AnalyticsFilterOptions {
     source?: AnalyticsSource;
     from?: string;
     to?: string;
@@ -209,7 +203,7 @@ export interface AnalyticsFilterRequest {
     /** Filter tag-events rows by `redirectMode` (list-match). Tag-events only. */
     redirectModes?: string[];
 }
-export interface AnalyticsSummaryRequest extends AnalyticsFilterRequest {
+export interface AnalyticsSummaryInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
 }
 export interface AnalyticsSummaryData {
@@ -229,11 +223,11 @@ export interface AnalyticsSummaryData {
     locationEvents?: number;
     [key: string]: any;
 }
-export interface AnalyticsSummaryResponse {
+export interface AnalyticsSummaryResult {
     source: AnalyticsSource;
     summary: AnalyticsSummaryData;
 }
-export interface AnalyticsTimeseriesRequest extends AnalyticsFilterRequest {
+export interface AnalyticsTimeseriesInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
     granularity: AnalyticsGranularity;
     metric: AnalyticsMetric;
@@ -246,7 +240,7 @@ export interface AnalyticsTimeseriesRow {
     value: number;
     [key: string]: any;
 }
-export interface AnalyticsTimeseriesResponse {
+export interface AnalyticsTimeseriesResult {
     source: AnalyticsSource;
     granularity: AnalyticsGranularity;
     metric: AnalyticsMetric;
@@ -254,7 +248,7 @@ export interface AnalyticsTimeseriesResponse {
 }
 export type EventAnalyticsDimension = 'eventType' | 'country' | 'linkId' | 'href' | 'path' | 'appId' | 'destinationAppId' | 'deviceType' | 'isExternal' | 'productId' | 'proofId' | 'batchId' | 'variantId' | 'sessionId' | 'metadata' | 'source';
 export type TagAnalyticsDimension = 'eventType' | 'country' | 'codeId' | 'claimId' | 'proofId' | 'productId' | 'batchId' | 'variantId' | 'deviceType' | 'sessionId' | 'isAdmin' | 'location' | 'metadata' | 'redirectMode';
-export interface AnalyticsBreakdownRequest extends AnalyticsFilterRequest {
+export interface AnalyticsBreakdownInput extends AnalyticsFilterOptions {
     source: AnalyticsSource;
     dimension: EventAnalyticsDimension | TagAnalyticsDimension;
     metric?: AnalyticsMetric;
@@ -269,7 +263,7 @@ export interface AnalyticsBreakdownRow {
     value: number;
     [key: string]: any;
 }
-export interface AnalyticsBreakdownResponse {
+export interface AnalyticsBreakdownResult {
     source: AnalyticsSource;
     dimension: string;
     metric: AnalyticsMetric;
@@ -279,17 +273,17 @@ export interface AnalyticsBreakdownResponse {
  * Paging is `limit` (default 100) and `cursor`: pass the previous page's `nextCursor`.
  * The time window is `from` / `to`. Sort with `orderBy: [{ timestamp: 'asc' }]` (newest first without it).
  */
-export interface AnalyticsEventsRequest extends AnalyticsFilterRequest, ListOptions {
+export interface AnalyticsEventsInput extends AnalyticsFilterOptions, ListOptions {
     source: AnalyticsSource;
     /** Sort by the event's time: `[{ timestamp: 'asc' }]` or `[{ timestamp: 'desc' }]` (the default). */
     orderBy?: OrderBy<'timestamp'>;
 }
 /** `{ items, nextCursor, source, sort }`: the event rows are in `items`. This list does not report a total. */
-export interface AnalyticsEventsResponse extends ListResult<Record<string, any>> {
+export interface AnalyticsEventsResult extends ListResult<Record<string, any>> {
     source: AnalyticsSource;
     sort: 'ASC' | 'DESC';
 }
-export interface LegacyAnalyticsRequest {
+export interface LegacyAnalyticsInput {
     collection?: string;
     collectionId?: string;
     productId?: string;
@@ -307,7 +301,7 @@ export interface AnalyticsDashboardMetrics {
 export interface AnalyticsDashboardCharts {
     [key: string]: any[];
 }
-export interface AnalyticsDashboardResponse {
+export interface AnalyticsDashboardResult {
     metrics: AnalyticsDashboardMetrics;
     charts: AnalyticsDashboardCharts;
     locationData: any[];
@@ -316,7 +310,7 @@ export interface AnalyticsProductsRow {
     productId: string;
     totalEvents: number;
 }
-export interface AnalyticsProductsResponse {
+export interface AnalyticsProductsResult {
     products: string[];
     rows: AnalyticsProductsRow[];
 }
@@ -326,7 +320,7 @@ export interface AnalyticsQrCodeRow {
     displayName: string;
     code: string;
 }
-export type AnalyticsQrCodesResponse = AnalyticsQrCodeRow[];
+export type AnalyticsQrCodesResult = AnalyticsQrCodeRow[];
 export interface AnalyticsTagRow {
     tagId: string;
     claimId: string;
@@ -335,11 +329,9 @@ export interface AnalyticsTagRow {
     scans: number;
     activeDays: number;
 }
-export interface AnalyticsTagsResponse {
+export interface AnalyticsTagsResult {
     tags: AnalyticsTagRow[];
 }
-export interface AnalyticsWeeklyRequest extends LegacyAnalyticsRequest {
+export interface AnalyticsWeeklyInput extends LegacyAnalyticsInput {
     group?: 'count' | 'unique';
-}
-export interface AnalyticsCountryRequest extends LegacyAnalyticsRequest {
 }

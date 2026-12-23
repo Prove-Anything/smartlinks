@@ -1,7 +1,7 @@
-import { CollectionWidgetsResponse, GetCollectionWidgetsOptions } from "../types/appManifest.js";
-import type { AppsConfigResponse } from "../types/collection.js";
+import { CollectionWidgetsResult, CollectionWidgetsGetOptions } from "../types/appManifest.js";
+import type { AppsConfigResult } from "../types/collection.js";
 import type { ListResult, ListOptions } from "../types/list.js";
-import type { GetWidgetInstanceOptions, WidgetInstance, WidgetInstanceSummary, SystemBlock } from "../types/appConfiguration.js";
+import type { WidgetInstanceGetOptions, WidgetInstance, WidgetInstanceSummary, SystemBlock } from "../types/appConfiguration.js";
 import type { Deleted, Public } from "../types/common.js";
 /**
  * Options for collection/product-scoped app configuration.
@@ -237,7 +237,7 @@ export declare namespace appConfiguration {
      * })
      * ```
      */
-    function getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>;
+    function getWidgetInstance<TWidget = any>(opts: WidgetInstanceGetOptions): Promise<WidgetInstance<TWidget>>;
     /**
      * List configured widget instances for an app.
      * Useful for picker UIs, setup schemas, and widget-to-widget references.
@@ -253,7 +253,7 @@ export declare namespace appConfiguration {
      * })
      * ```
      */
-    function listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>;
+    function listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>;
     /**
       * Get all keyed data items for an app within a scope.
       * Best for a small set of standalone documents such as FAQs, menus, lookup tables,
@@ -312,9 +312,9 @@ export declare namespace appConfiguration {
          */
         function getConfig<T = any>(opts: AppConfigOptions): Promise<T>;
         /** One widget instance from the business's view of the config. Takes what the public call takes. */
-        function getWidgetInstance<TWidget = any>(opts: GetWidgetInstanceOptions): Promise<WidgetInstance<TWidget>>;
+        function getWidgetInstance<TWidget = any>(opts: WidgetInstanceGetOptions): Promise<WidgetInstance<TWidget>>;
         /** Every widget instance in the business's view of the config. */
-        function listWidgetInstances(opts: Omit<GetWidgetInstanceOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>;
+        function listWidgetInstances(opts: Omit<WidgetInstanceGetOptions, 'widgetId'>): Promise<WidgetInstanceSummary[]>;
         /** The app's data items as the business sees them. Takes what {@link listData} takes. */
         function listData(opts: AppConfigOptions & ListOptions): Promise<ListResult<any>>;
         /** One data item as the business sees it. Takes what {@link getDataItem} takes. */
@@ -438,7 +438,7 @@ export declare namespace appConfiguration {
      */
     function listWidgets(params: {
         collectionId: string;
-    } & GetCollectionWidgetsOptions): Promise<CollectionWidgetsResponse>;
+    } & CollectionWidgetsGetOptions): Promise<CollectionWidgetsResult>;
     /**
      * Resolve whether a feature flag is on, applying the `accountType` default:
      * `enterprise` accounts default every flag to **on** unless `features[flag]`
@@ -488,7 +488,7 @@ export declare namespace appConfiguration {
         collectionId: string;
     } & {
         force?: boolean;
-    }): Promise<AppsConfigResponse>;
+    }): Promise<AppsConfigResult>;
     /**
      * Check whether a feature flag is enabled for a collection, per
      * `appConfig.system.features` — applying the `accountType` default (see

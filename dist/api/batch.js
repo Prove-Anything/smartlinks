@@ -23,7 +23,7 @@ export var batches;
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @returns Promise resolving to a BatchResponse object
+     * @returns Promise resolving to a Batch object
      * @throws ErrorResponse if the request fails
      */
     async function get(batchId, params) {
@@ -45,7 +45,7 @@ export var batches;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param batchId - Identifier of the batch
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         async function get(batchId, params) {
@@ -62,7 +62,7 @@ export var batches;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param options - Paging: `limit` and `cursor`
-         * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are BatchResponse objects
+         * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are AdminBatch objects
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -84,7 +84,7 @@ export var batches;
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param data - Batch creation data
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         async function create(params) {
@@ -100,7 +100,7 @@ export var batches;
          * @param productId - Identifier of the parent product
          * @param batchId - Identifier of the batch
          * @param data - Batch update data
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         async function update(batchId, params) {
@@ -171,7 +171,7 @@ export var batches;
          *
          * @param collectionId - Identifier of the collection
          * @param params - Optional search parameters (`q`, `productId`) and paging (`limit`, `cursor`)
-         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching BatchResponse objects
+         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching AdminBatch objects
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -221,7 +221,7 @@ export var batches;
          *
          * @param collectionId - Identifier of the collection
          * @param batchId - Batch ID to find
-         * @returns Promise resolving to a BatchResponse with productId
+         * @returns Promise resolving to a AdminBatch with productId
          * @throws ErrorResponse if the request fails (404 if not found)
          *
          * @example

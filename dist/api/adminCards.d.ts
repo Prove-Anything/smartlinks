@@ -1,4 +1,4 @@
-import type { AdminCard, AdminCardsResponse, StudioHomeLayout } from "../types/adminCards.js";
+import type { AdminCard, AdminCardsResult, StudioHomeLayout } from "../types/adminCards.js";
 /**
  * A collection's admin dashboard, built from cards its apps contribute: read the cards, refresh them and set
  * the layout.
@@ -24,7 +24,7 @@ export declare namespace adminCards {
          */
         function list(params: {
             collectionId: string;
-        }): Promise<AdminCardsResponse>;
+        }): Promise<AdminCardsResult>;
         /** Recompute one card now (the card's "refresh" button). Rate-limited per card. */
         function refresh(cardId: string, params: {
             collectionId: string;

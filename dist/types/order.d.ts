@@ -113,7 +113,7 @@ export interface Order {
 /**
  * Request to create a new order with items.
  */
-export interface CreateOrderRequest {
+export interface OrderInput {
     items: Array<OrderItemInput | OrderQuantityLineInput>;
     direction?: OrderDirection;
     partyId?: string;
@@ -125,26 +125,16 @@ export interface CreateOrderRequest {
     metadata?: Record<string, any>;
 }
 /**
- * Response from creating an order.
- */
-export interface CreateOrderResponse extends Order {
-}
-/**
  * Query parameters for getting a single order.
  */
-export interface GetOrderParams {
+export interface OrderGetOptions {
     includeItems?: boolean;
-}
-/**
- * Response from getting a single order.
- */
-export interface GetOrderResponse extends Order {
 }
 /**
  * Request to update an existing order.
  * Items are managed separately via add/remove endpoints.
  */
-export interface UpdateOrderRequest {
+export interface OrderUpdateInput {
     direction?: OrderDirection;
     partyId?: string | null;
     companyId?: string | null;
@@ -155,15 +145,10 @@ export interface UpdateOrderRequest {
     metadata?: Record<string, any>;
 }
 /**
- * Response from updating an order.
- */
-export interface UpdateOrderResponse extends Order {
-}
-/**
  * Request parameters for listing orders. `limit` (default 100) and `cursor` page the list.
  * `expand: ['items']` brings each order's items along.
  */
-export interface ListOrdersRequest extends ListOptions {
+export interface OrderListOptions extends ListOptions {
     status?: string;
     orderRef?: string;
     customerId?: string;
@@ -176,7 +161,7 @@ export interface ListOrdersRequest extends ListOptions {
 /**
  * Request to add items to an existing order.
  */
-export interface AddItemsRequest {
+export interface AddItemsInput {
     items: Array<{
         itemType: 'tag' | 'proof' | 'serial';
         itemId: string;
@@ -184,32 +169,17 @@ export interface AddItemsRequest {
     }>;
 }
 /**
- * Response from adding items to an order.
- */
-export interface AddItemsResponse extends Order {
-}
-/**
  * Request to remove items from an order.
  */
-export interface RemoveItemsRequest {
+export interface RemoveItemsInput {
     itemIds: string[];
-}
-/**
- * Response from removing items from an order.
- */
-export interface RemoveItemsResponse extends Order {
-}
-/**
- * Query parameters for getting order items: `limit` (default 100) and `cursor` page the list.
- */
-export interface GetOrderItemsParams extends ListOptions {
 }
 /**
  * Request for advanced order querying. `limit` (default 100) and `cursor` page the results.
  * Sorting (`orderBy`), the date ranges (`createdAt`, `updatedAt`) and `expand` sit beside `filter`,
  * not inside it.
  */
-export interface OrderSearchRequest extends ListOptions {
+export interface OrderSearchOptions extends ListOptions {
     /**
      * What to sort by, most important first: `createdAt` (the default, newest first), `updatedAt`,
      * `status`, `orderRef`, `customerId` or `itemCount`. Example: `[{ status: 'asc' }, { createdAt: 'desc' }]`.
@@ -247,7 +217,7 @@ export interface OrderSearchRequest extends ListOptions {
 /**
  * Query parameters for order reports.
  */
-export interface ReportsParams {
+export interface ReportsOptions {
     groupByStatus?: boolean;
     groupByCollection?: boolean;
     groupByCustomer?: boolean;
@@ -264,7 +234,7 @@ export interface ReportsParams {
 /**
  * Response from order reports.
  */
-export interface ReportsResponse {
+export interface ReportsResult {
     totalOrders?: number;
     ordersByStatus?: Record<string, number>;
     ordersByCollection?: Record<string, number>;
@@ -293,7 +263,7 @@ export interface TagScanSummary {
 /**
  * Complete analytics for an order.
  */
-export interface OrderAnalyticsResponse {
+export interface OrderAnalyticsResult {
     orderRef: string;
     orderId: string;
     itemCount: number;
@@ -342,25 +312,15 @@ export interface TagScanEvent {
  * Request for timeline analytics. `limit` (default 1000) and `cursor` page the events; the time
  * window is `from` / `to`.
  */
-export interface TimelineRequest extends ListOptions {
+export interface TimelineInput extends ListOptions {
     from?: string;
     to?: string;
     isAdmin?: boolean;
 }
 /**
- * Location-based scan event.
- */
-export interface LocationScan extends TagScanEvent {
-}
-/**
- * Request for location history: `limit` (default 1000) and `cursor` page the scans.
- */
-export interface LocationRequest extends ListOptions {
-}
-/**
  * Request for bulk analytics.
  */
-export interface BulkAnalyticsRequest {
+export interface BulkAnalyticsInput {
     orderIds: string[];
     from?: string;
     to?: string;
@@ -385,7 +345,7 @@ export interface OrderAnalyticsSummary {
 /**
  * Response from bulk analytics request.
  */
-export interface BulkAnalyticsResponse {
+export interface BulkAnalyticsResult {
     results: OrderAnalyticsSummary[];
 }
 /**
@@ -406,14 +366,14 @@ export interface AdminActivityEvent {
 /**
  * Request for collection summary.
  */
-export interface SummaryRequest {
+export interface SummaryInput {
     from?: string;
     to?: string;
 }
 /**
  * Response with collection-wide analytics summary.
  */
-export interface CollectionSummaryResponse {
+export interface CollectionSummaryResult {
     adminActivity: {
         count: number;
         recent: AdminActivityEvent[];

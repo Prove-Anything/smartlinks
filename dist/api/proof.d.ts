@@ -1,4 +1,4 @@
-import { Proof, AdminProof, ProofCreateRequest, ProofUpdateRequest, ProofValuesUpdateRequest, ProofClaimRequest, ProofGrant, CreateGrantOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, AcceptTransferOptions, CancelTransferOptions, ProofFindQuery } from "../types/proof.js";
+import { Proof, AdminProof, ProofInput, ProofUpdateInput, ProofValuesUpdateInput, ProofClaimInput, ProofGrant, GrantCreateOptions, RedeemGrantOptions, RedeemGrantResult, ProofTransfer, TransferProofOptions, TransferProofResult, TransferOptions, ProofFindOptions } from "../types/proof.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { Deleted } from "../types/common.js";
@@ -42,7 +42,7 @@ export declare namespace proofs {
      *
      * The public counterpart to admin `update` — the current OWNER (or a collection
      * admin) editing their own proof, no admin credentials required. Only owner-writable
-     * zones are honoured (see {@link ProofValuesUpdateRequest}):
+     * zones are honoured (see {@link ProofValuesUpdateInput}):
      * ```ts
      * proofs.updateValues(proofId, {
      *   collectionId,
@@ -63,7 +63,7 @@ export declare namespace proofs {
     function updateValues(proofId: string, params: {
         collectionId: string;
         productId: string;
-        values: ProofValuesUpdateRequest;
+        values: ProofValuesUpdateInput;
     }): Promise<Proof>;
     /**
      * Claim a proof for a product using a proof ID (serial number, NFC tag, etc.).
@@ -80,7 +80,7 @@ export declare namespace proofs {
     function claim(proofId: string, params: {
         collectionId: string;
         productId: string;
-    } & ProofClaimRequest): Promise<Proof>;
+    } & ProofClaimInput): Promise<Proof>;
     /**
      * Claim a product without providing a proof ID.
      * System auto-generates a unique serial number on-demand.
@@ -100,7 +100,7 @@ export declare namespace proofs {
     function claimProduct(params: {
         collectionId: string;
         productId: string;
-    } & ProofClaimRequest): Promise<Proof>;
+    } & ProofClaimInput): Promise<Proof>;
     /**
      * Create a share grant on a proof (owner / collection admin only). The returned
      * grant includes `token` — the opaque bearer secret, available ONLY on this
@@ -111,7 +111,7 @@ export declare namespace proofs {
         collectionId: string;
         productId: string;
         proofId: string;
-    } & CreateGrantOptions): Promise<ProofGrant>;
+    } & GrantCreateOptions): Promise<ProofGrant>;
     /**
      * List the active + past grants on a proof (owner / collection admin only), a page at a time.
      * Tokens are never returned here.
@@ -190,7 +190,7 @@ export declare namespace proofs {
     function acceptTransfer(proofId: string, params: {
         collectionId: string;
         productId: string;
-    } & AcceptTransferOptions): Promise<{
+    } & TransferOptions): Promise<{
         ok: boolean;
         proof: Proof;
     }>;
@@ -198,7 +198,7 @@ export declare namespace proofs {
     function cancelTransfer(proofId: string, params: {
         collectionId: string;
         productId: string;
-    } & CancelTransferOptions): Promise<{
+    } & TransferOptions): Promise<{
         ok: boolean;
     }>;
     /**
@@ -280,7 +280,7 @@ export declare namespace proofs {
         function create(params: {
             collectionId: string;
             productId: string;
-        } & ProofCreateRequest): Promise<AdminProof>;
+        } & ProofInput): Promise<AdminProof>;
         /**
          * Update a proof for a product (admin only).
          * PUT /admin/collection/:collectionId/product/:productId/proof/:proofId
@@ -299,7 +299,7 @@ export declare namespace proofs {
         function update(proofId: string, params: {
             collectionId: string;
             productId: string;
-        } & ProofUpdateRequest): Promise<AdminProof>;
+        } & ProofUpdateInput): Promise<AdminProof>;
         /**
          * Delete a proof for a product (admin only).
          * DELETE /admin/collection/:collectionId/product/:productId/proof/:proofId
@@ -355,7 +355,7 @@ export declare namespace proofs {
         function listForProduct(params: {
             collectionId: string;
             productId: string;
-        } & ProofFindQuery): Promise<ListResult<AdminProof>>;
+        } & ProofFindOptions): Promise<ListResult<AdminProof>>;
         /**
          * Get proofs for a batch (admin only), a page at a time.
          * GET /admin/collection/:collectionId/product/:productId/batch/:batchId/proof

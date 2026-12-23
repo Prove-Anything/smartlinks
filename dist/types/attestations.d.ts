@@ -128,7 +128,7 @@ export interface ChainVerifyResult {
  *
  * Required: `subjectType`, `subjectId`, `attestationType`.
  */
-export interface CreateAttestationInput {
+export interface AttestationInput {
     /** Required — type of entity this attestation describes */
     subjectType: AttestationSubjectType;
     /** Required — UUID or identifier of the subject */
@@ -159,7 +159,7 @@ export interface CreateAttestationInput {
  *      `setGrantToken(token)` first; for a public-link (anonymous) grant, pass
  *      `guestName` for attribution.
  *
- * Restricted vs {@link CreateAttestationInput}: no `adminData` (business-only
+ * Restricted vs {@link AttestationInput}: no `adminData` (business-only
  * zone), `visibility` limited to `'public' | 'owner'`, and `authorId` / `grantId`
  * are server-stamped (so they're omitted here). If the contribute grant was issued
  * with `moderate: true`, the created record comes back `moderationStatus: 'pending'`.
@@ -186,54 +186,54 @@ export interface OwnerAttestationInput {
 export interface ModerateAttestationInput {
     decision: 'approve' | 'reject';
 }
-export interface ModerateAttestationResponse {
+export interface ModerateAttestationResult {
     attestation: Attestation;
 }
 /** What `attestations.admin.list` returns: `{ items, nextCursor }`. */
-export type ListAttestationsResponse = ListResult<Attestation>;
-export interface CreateOwnerAttestationResponse {
+export type AttestationListResult = ListResult<Attestation>;
+export interface OwnerAttestationCreateResult {
     attestation: Attestation;
 }
 /** What `attestations.list` and `publicContainerList` return: `{ items, nextCursor, audience }`. */
-export interface PublicListAttestationsResponse extends ListResult<Attestation> {
+export interface PublicListAttestationsResult extends ListResult<Attestation> {
     /** Resolved audience tier; governs which data zones are populated */
     audience: AttestationAudience;
 }
-export interface AttestationSummaryResponse {
+export interface AttestationSummaryResult {
     summary: AttestationSummaryBucket[];
 }
-export interface PublicAttestationSummaryResponse {
+export interface PublicAttestationSummaryResult {
     summary: AttestationSummaryBucket[];
     audience: 'public';
 }
-export interface AttestationLatestResponse {
+export interface AttestationLatestResult {
     latest: LatestAttestation[];
 }
-export interface PublicAttestationLatestResponse {
+export interface PublicAttestationLatestResult {
     latest: LatestAttestation[];
     audience: AttestationAudience;
 }
-export interface AttestationTreeSummaryResponse {
+export interface AttestationTreeSummaryResult {
     summary: AttestationSummaryBucket[];
     /** Number of distinct subjects aggregated in this response */
     subjectCount: number;
 }
-export interface PublicAttestationTreeSummaryResponse {
+export interface PublicAttestationTreeSummaryResult {
     summary: AttestationSummaryBucket[];
     audience: 'public';
     subjectCount: number;
 }
-export interface AttestationTreeLatestResponse {
+export interface AttestationTreeLatestResult {
     latest: LatestAttestation[];
     subjectCount: number;
 }
-export interface PublicAttestationTreeLatestResponse {
+export interface PublicAttestationTreeLatestResult {
     latest: LatestAttestation[];
     audience: 'public';
     subjectCount: number;
 }
 /** Paging is `limit` (default 100) and `cursor`: pass the previous page's `nextCursor`. */
-export interface ListAttestationsParams extends ListOptions {
+export interface AttestationListOptions extends ListOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -248,7 +248,7 @@ export interface ListAttestationsParams extends ListOptions {
     /** Recorded on or after `gte`, on or before `lte` (both inclusive). */
     recordedAt?: DateRange;
 }
-export interface AttestationSummaryParams {
+export interface AttestationSummaryOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -264,13 +264,13 @@ export interface AttestationSummaryParams {
     /** Max number of buckets; default 200 */
     limit?: number;
 }
-export interface AttestationLatestParams {
+export interface AttestationLatestOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
     subjectId: string;
 }
-export interface AttestationVerifyParams {
+export interface AttestationVerifyOptions {
     /** Required */
     subjectType: AttestationSubjectType;
     /** Required */
@@ -278,7 +278,7 @@ export interface AttestationVerifyParams {
     /** Required */
     attestationType: string;
 }
-export interface AttestationTreeSummaryParams {
+export interface AttestationTreeSummaryOptions {
     /** Required — root container UUID */
     subjectId: string;
     /** Required */
@@ -293,7 +293,7 @@ export interface AttestationTreeSummaryParams {
     /** Include container items in BFS traversal; default `true` */
     includeItems?: boolean;
 }
-export interface AttestationTreeLatestParams {
+export interface AttestationTreeLatestOptions {
     /** Required — root container UUID */
     subjectId: string;
     /** Include container items in BFS traversal; default `true` */

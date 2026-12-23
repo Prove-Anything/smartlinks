@@ -1,4 +1,4 @@
-import { BatchResponse, BatchCreateRequest, BatchUpdateRequest, SearchBatchesRequest, BatchTag } from "../types/batch.js";
+import { AdminBatch, Batch, BatchInput, BatchesSearchOptions, BatchTag } from "../types/batch.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Batches of a product: one production run, with its own data and serial codes. */
@@ -8,13 +8,13 @@ export declare namespace batches {
      * @param collectionId - Identifier of the parent collection
      * @param productId - Identifier of the parent product
      * @param batchId - Identifier of the batch
-     * @returns Promise resolving to a BatchResponse object
+     * @returns Promise resolving to a Batch object
      * @throws ErrorResponse if the request fails
      */
     function get(batchId: string, params: {
         collectionId: string;
         productId: string;
-    }): Promise<BatchResponse>;
+    }): Promise<Batch>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -25,13 +25,13 @@ export declare namespace batches {
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param batchId - Identifier of the batch
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         function get(batchId: string, params: {
             collectionId: string;
             productId: string;
-        }): Promise<BatchResponse>;
+        }): Promise<AdminBatch>;
         /**
          * List the batches for a collection and product (admin only), 50 at a time unless you give a
          * `limit` (at most 1000). Pass `nextCursor` back as `cursor` for the next page; `null` means that
@@ -39,7 +39,7 @@ export declare namespace batches {
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param options - Paging: `limit` and `cursor`
-         * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are BatchResponse objects
+         * @returns Promise resolving to `{ items, nextCursor, count }`, where `items` are AdminBatch objects
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -52,32 +52,32 @@ export declare namespace batches {
         function list(params: {
             collectionId: string;
             productId: string;
-        } & ListOptions): Promise<ListResult<BatchResponse>>;
+        } & ListOptions): Promise<ListResult<AdminBatch>>;
         /**
          * Create a new batch for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param data - Batch creation data
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         function create(params: {
             collectionId: string;
             productId: string;
-        } & BatchCreateRequest): Promise<BatchResponse>;
+        } & BatchInput): Promise<AdminBatch>;
         /**
          * Update a batch for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection
          * @param productId - Identifier of the parent product
          * @param batchId - Identifier of the batch
          * @param data - Batch update data
-         * @returns Promise resolving to a BatchResponse object
+         * @returns Promise resolving to a AdminBatch object
          * @throws ErrorResponse if the request fails
          */
         function update(batchId: string, params: {
             collectionId: string;
             productId: string;
-        } & BatchUpdateRequest): Promise<BatchResponse>;
+        } & BatchInput): Promise<AdminBatch>;
         /**
          * Delete a batch for a collection and product (admin only).
          * @param collectionId - Identifier of the parent collection
@@ -130,7 +130,7 @@ export declare namespace batches {
          *
          * @param collectionId - Identifier of the collection
          * @param params - Optional search parameters (`q`, `productId`) and paging (`limit`, `cursor`)
-         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching BatchResponse objects
+         * @returns Promise resolving to `{ items, nextCursor }`, where `items` are the matching AdminBatch objects
          * @throws ErrorResponse if the request fails
          *
          * @example
@@ -163,14 +163,14 @@ export declare namespace batches {
          */
         function searchInCollection(named: {
             collectionId: string;
-        } & SearchBatchesRequest): Promise<ListResult<BatchResponse>>;
+        } & BatchesSearchOptions): Promise<ListResult<AdminBatch>>;
         /**
          * Find a specific batch by ID across all products in a collection.
          * Returns the batch along with the productId it belongs to.
          *
          * @param collectionId - Identifier of the collection
          * @param batchId - Batch ID to find
-         * @returns Promise resolving to a BatchResponse with productId
+         * @returns Promise resolving to a AdminBatch with productId
          * @throws ErrorResponse if the request fails (404 if not found)
          *
          * @example
@@ -184,7 +184,7 @@ export declare namespace batches {
         function resolve(params: {
             collectionId: string;
             batchId: string;
-        }): Promise<BatchResponse>;
+        }): Promise<AdminBatch>;
         /**
          * Get all tags/codes assigned to a specific batch.
          * Shows which claim set codes have been assigned to this batch, 50 at a time unless you give a

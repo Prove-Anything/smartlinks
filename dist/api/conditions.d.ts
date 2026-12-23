@@ -12,7 +12,7 @@ export interface SavedCondition extends ConditionSet {
     deleted?: boolean;
     [key: string]: any;
 }
-export type SaveConditionRequest = Omit<SavedCondition, "id" | "deleted">;
+export type SaveConditionInput = Omit<SavedCondition, "id" | "deleted">;
 /**
  * Saved conditions: named rule sets kept per collection (e.g. "UK only", "In the stadium"), so the same rule can be
  * reused by id. They're checked on the device with `utils.validateCondition({ conditionId, collection })`, which
@@ -75,11 +75,11 @@ export declare namespace conditions {
          */
         function create(params: {
             collectionId: string;
-        } & SaveConditionRequest): Promise<SavedCondition>;
+        } & SaveConditionInput): Promise<SavedCondition>;
         /** Change a saved condition (admin). Send the fields to change; `conditions` is replaced whole. */
         function update(conditionId: string, params: {
             collectionId: string;
-        } & Partial<SaveConditionRequest>): Promise<SavedCondition>;
+        } & Partial<SaveConditionInput>): Promise<SavedCondition>;
         /** Remove a saved condition (admin). It's kept, marked deleted, and passes for everyone from then on. */
         function remove(conditionId: string, params: {
             collectionId: string;

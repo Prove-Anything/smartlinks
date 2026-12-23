@@ -25,7 +25,7 @@ export var templates;
      * @example
      * ```typescript
      * const { items, nextCursor } = await templates.listAllowed({ collectionId: 'coll_123', limit: 100 })
-     * items // TemplatePublic[]
+     * items // TemplateBase[]
      * ```
      */
     async function listAllowed(params) {
@@ -56,7 +56,7 @@ export var templates;
      * @example
      * ```typescript
      * const { items, nextCursor } = await templates.listAllowedGlobal({ collectionId: 'coll_123', limit: 100 })
-     * items // TemplatePublic[]
+     * items // TemplateBase[]
      * ```
      */
     async function listAllowedGlobal(params) {

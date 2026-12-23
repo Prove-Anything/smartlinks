@@ -1,13 +1,13 @@
 import type { Product } from '../types/product.js';
 import type { Collection } from '../types/collection.js';
-import type { BatchResponse } from '../types/batch.js';
+import type { Batch } from '../types/batch.js';
 import type { Proof } from '../types/proof.js';
 import type { Lot } from '../types/lots.js';
 /**
  * Parameters for building a portal path.
  * Pass in objects where available - the function will extract the needed properties.
  */
-export interface PortalPathParams {
+export interface PortalPathOptions {
     /**
      * Collection object (required) - provides shortId, optional portalUrl and optional shortCodeUrl
      * (the address its short links are printed on; `portalUrl` is used when it is absent)
@@ -25,7 +25,7 @@ export interface PortalPathParams {
      * Batch object (extracts id and expiryDate). GTIN product: `/10/{id}` and `?17={expiry}`.
      * No GTIN: `?batch={id}` (the expiry date is a GS1 value and is left out).
      */
-    batch?: BatchResponse;
+    batch?: Batch;
     /** Just a batch ID string (if you don't have the full batch object) */
     batchId?: string;
     /** Variant object OR just a variant ID string. GTIN product: `/22/{id}`. No GTIN: `?variant={id}`. */
@@ -140,8 +140,8 @@ export interface PortalPathParams {
  * // Returns: https://smartlinks.app/c/abc123/prod1?lot=LOT-2026-09
  * ```
  */
-export declare function buildPortalPath(params: PortalPathParams): string;
-export interface Gs1DigitalLinkParams {
+export declare function buildPortalPath(params: PortalPathOptions): string;
+export interface Gs1DigitalLinkOptions {
     /**
      * Collection — provides the base domain (`portalUrl`; `shortCodeUrl` when the link carries the
      * `/gc/{shortId}` prefix), `shortId` (for `/gc` scoping) and custom-domain detection.
@@ -179,8 +179,8 @@ export interface Gs1DigitalLinkParams {
     lot?: string | {
         id: string;
     };
-    /** Alias of `lot` (AI 10). A `BatchResponse` also contributes its expiry date (AI 17) unless `expiry` is set. */
-    batch?: BatchResponse | string;
+    /** Alias of `lot` (AI 10). A `Batch` also contributes its expiry date (AI 17) unless `expiry` is set. */
+    batch?: Batch | string;
     /** Serial (AI 21) — the specific item / proof. A string (serial / NFC / virtual id) or an object (`serialNumber` ?? `id`, e.g. a proof). */
     serial?: string | {
         id?: string;
@@ -246,4 +246,4 @@ export interface Gs1DigitalLinkParams {
  * })
  * ```
  */
-export declare function buildGs1DigitalLink(params: Gs1DigitalLinkParams): string;
+export declare function buildGs1DigitalLink(params: Gs1DigitalLinkOptions): string;

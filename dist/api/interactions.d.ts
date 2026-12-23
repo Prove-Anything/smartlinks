@@ -1,4 +1,4 @@
-import type { AdminInteractionsCountsByOutcomeRequest, ListInteractionEventsRequest, AdminInteractionsAggregateRequest, AdminInteractionsAggregateResponse, AppendInteractionBody, UpdateInteractionBody, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeRequest, PublicInteractionsByUserRequest, SubmitInteractionResponse, SubmitInteractionError, CreateInteractionTypeBody, EnsureInteractionTypeInput, UpdateInteractionTypeBody, ListInteractionTypesQuery, InteractionTypeRecord } from "../types/interaction.js";
+import type { AdminInteractionsCountsByOutcomeInput, InteractionEventListOptions, AdminInteractionsAggregateInput, AdminInteractionsAggregateResult, InteractionEventBase, InteractionUpdateInput, OutcomeCount, InteractionEventRow, PublicInteractionsCountsByOutcomeInput, PublicInteractionsByUserInput, SubmitInteractionResult, SubmitInteractionError, InteractionTypeInput, EnsureInteractionTypeInput, InteractionTypeUpdateInput, InteractionTypeListOptions, AdminInteractionType, InteractionType } from "../types/interaction.js";
 import type { ListResult } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /**
@@ -18,11 +18,11 @@ export declare namespace interactions {
      */
     function submitPublicEvent(params: {
         collectionId: string;
-    } & AppendInteractionBody): Promise<SubmitInteractionResponse | SubmitInteractionError>;
+    } & InteractionEventBase): Promise<SubmitInteractionResult | SubmitInteractionError>;
     /** How many events an interaction has had, by outcome: the votes for each option, for example (public). */
     function countsByOutcome(params: {
         collectionId: string;
-        body: PublicInteractionsCountsByOutcomeRequest;
+        body: PublicInteractionsCountsByOutcomeInput;
         authToken?: string;
     }): Promise<OutcomeCount[]>;
     /**
@@ -39,7 +39,7 @@ export declare namespace interactions {
      */
     function myInteractions(params: {
         collectionId: string;
-        body: PublicInteractionsByUserRequest;
+        body: PublicInteractionsByUserInput;
         authToken?: string;
     }): Promise<ListResult<InteractionEventRow>>;
     /**
@@ -53,11 +53,11 @@ export declare namespace interactions {
      */
     function list(params: {
         collectionId: string;
-    } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
+    } & InteractionTypeListOptions): Promise<ListResult<InteractionType>>;
     /** One interaction type by id, as a visitor sees it (public). */
     function get(id: string, params: {
         collectionId: string;
-    }): Promise<InteractionTypeRecord>;
+    }): Promise<InteractionType>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -78,27 +78,27 @@ export declare namespace interactions {
          */
         function listEvents(params: {
             collectionId: string;
-        } & ListInteractionEventsRequest): Promise<ListResult<InteractionEventRow>>;
+        } & InteractionEventListOptions): Promise<ListResult<InteractionEventRow>>;
         /**
          * POST /admin/collection/:collectionId/interactions/counts-by-outcome
          * Returns array of { outcome, count }.
          */
         function countsByOutcome(params: {
             collectionId: string;
-        } & AdminInteractionsCountsByOutcomeRequest): Promise<OutcomeCount[]>;
+        } & AdminInteractionsCountsByOutcomeInput): Promise<OutcomeCount[]>;
         /**
          * POST /admin/collection/:collectionId/interactions/aggregate
          * Returns grouped numeric aggregates (sum, avg, min, max, count).
          */
         function aggregate(params: {
             collectionId: string;
-        } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+        } & AdminInteractionsAggregateInput): Promise<AdminInteractionsAggregateResult>;
         /**
          * Legacy-friendly alias for aggregate().
          */
         function aggregateByOutcome(params: {
             collectionId: string;
-        } & AdminInteractionsAggregateRequest): Promise<AdminInteractionsAggregateResponse>;
+        } & AdminInteractionsAggregateInput): Promise<AdminInteractionsAggregateResult>;
         /**
          * POST /admin/collection/:collectionId/interactions/append
           * Appends one interaction event.
@@ -108,19 +108,19 @@ export declare namespace interactions {
          */
         function appendEvent(params: {
             collectionId: string;
-        } & AppendInteractionBody): Promise<{
+        } & InteractionEventBase): Promise<{
             success: true;
         }>;
         /** Change an interaction event that was already recorded (admin only). */
         function updateEvent(params: {
             collectionId: string;
-        } & UpdateInteractionBody): Promise<{
+        } & InteractionUpdateInput): Promise<{
             success: true;
         }>;
         /** Create an interaction type (admin only). */
         function create(params: {
             collectionId: string;
-        } & CreateInteractionTypeBody): Promise<InteractionTypeRecord>;
+        } & InteractionTypeInput): Promise<AdminInteractionType>;
         /**
          * List the collection's interaction types (admin), optionally only one app's.
          * GET /admin/collection/:collectionId/interactions
@@ -133,7 +133,7 @@ export declare namespace interactions {
          */
         function list(params: {
             collectionId: string;
-        } & ListInteractionTypesQuery): Promise<ListResult<InteractionTypeRecord>>;
+        } & InteractionTypeListOptions): Promise<ListResult<AdminInteractionType>>;
         /**
          * Find this app's interaction type by its readable `key` (data.interactionType), or create it.
          * Returns the type record — its `id` is the server-minted UUID every event must use.
@@ -151,18 +151,18 @@ export declare namespace interactions {
          */
         function ensureType(params: {
             collectionId: string;
-        } & EnsureInteractionTypeInput): Promise<InteractionTypeRecord>;
+        } & EnsureInteractionTypeInput): Promise<AdminInteractionType>;
         /**
          * One interaction type by id, as the business sees it (admin only). A visitor's view is
          * `interactions.get`.
          */
         function get(id: string, params: {
             collectionId: string;
-        }): Promise<InteractionTypeRecord>;
+        }): Promise<AdminInteractionType>;
         /** Change an interaction type: only the fields given (admin only). */
         function update(id: string, params: {
             collectionId: string;
-        } & UpdateInteractionTypeBody): Promise<InteractionTypeRecord>;
+        } & InteractionTypeUpdateInput): Promise<AdminInteractionType>;
         /** Delete an interaction type (admin only). */
         function remove(id: string, params: {
             collectionId: string;

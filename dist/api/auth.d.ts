@@ -1,13 +1,13 @@
-import type { UserAccountRegistrationRequest, AccountInfoResponse, AuthLocation, AuthLocationCacheOptions } from "../types/auth.js";
-export type { AccountInfoResponse, AuthLocation, AuthLocationCacheOptions } from "../types/auth.js";
-export type LoginResponse = {
+import type { UserAccountRegistrationInput, AccountInfoResult, GeoLocation, AuthLocationCacheOptions } from "../types/auth.js";
+export type { AccountInfoResult, GeoLocation, AuthLocationCacheOptions } from "../types/auth.js";
+export type LoginResult = {
     id: string;
     name: string;
     email: string;
     bearerToken: string;
     account: Record<string, any>;
 };
-export type VerifyTokenResponse = {
+export type VerifyTokenResult = {
     valid: boolean;
     id?: string;
     name?: string;
@@ -26,7 +26,7 @@ export declare namespace auth {
     function login(params: {
         email: string;
         password: string;
-    }): Promise<LoginResponse>;
+    }): Promise<LoginResult>;
     /**
      * Logout (clears bearerToken for future API calls).
      */
@@ -35,7 +35,7 @@ export declare namespace auth {
      * Verifies the current bearerToken (or a provided token).
      * Returns user/account info if valid.
      */
-    function verifyToken(token?: string): Promise<VerifyTokenResponse>;
+    function verifyToken(token?: string): Promise<VerifyTokenResult>;
     /**
      * Requests a JWT for the current user and a specific collection/product/proof
      * Validates if the user has access to the resource, and returns a JWT
@@ -47,7 +47,7 @@ export declare namespace auth {
     /**
      * Tries to register a new user account. Can return a bearer token, or a Firebase token
      */
-    function registerUser(user: UserAccountRegistrationRequest): Promise<LoginResponse>;
+    function registerUser(user: UserAccountRegistrationInput): Promise<LoginResult>;
     /**
      * Gets a best-effort coarse location for the current anonymous caller.
      *
@@ -61,7 +61,7 @@ export declare namespace auth {
      * By default the result is cached in session storage for 30 minutes so apps
      * can reuse coarse location context without repeatedly hitting the endpoint.
      */
-    function getLocation(options?: AuthLocationCacheOptions): Promise<AuthLocation>;
+    function getLocation(options?: AuthLocationCacheOptions): Promise<GeoLocation>;
     /**
      * Clears the cached anonymous auth location, if present.
      */
@@ -84,7 +84,7 @@ export declare namespace auth {
      * no token set yet — the request must be forwarded to the parent to determine
      * whether the user is authenticated.
      */
-    function getAccount(): Promise<AccountInfoResponse>;
+    function getAccount(): Promise<AccountInfoResult>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.

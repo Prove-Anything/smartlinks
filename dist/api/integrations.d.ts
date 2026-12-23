@@ -1,4 +1,4 @@
-import type { IntegrationFlow, CreateFlowInput, UpdateFlowInput, ListFlowsQuery, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, ListRunsQuery, ListRunItemsQuery, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, LibraryPiece, LibraryFieldOptions, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
+import type { IntegrationFlow, FlowInput, FlowUpdateInput, FlowListOptions, RunFlowInput, RunFlowResult, RunFlowSummary, RunFlowEnqueued, RecordTypeInfo, FlowRun, FlowRunItem, RunListOptions, RunItemListOptions, LoggingWindow, SetLoggingInput, InstalledConnector, SaveConnectorInstallationInput, ConnectorConsoleStep, FailedRecord, FlowDirection, ConnectorConnectSession, ConnectorOAuthApp, SaveConnectorOAuthAppInput, LibraryPiece, LibraryFieldOptions, FlowHealth, IntegrationHealth, ProductLineage } from "../types/integrations.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
 /** Flows that copy data between a collection and outside systems: define, run and watch them. */
@@ -59,7 +59,7 @@ export declare namespace integrations {
          */
         function listFlows(params: {
             collectionId: string;
-        } & ListFlowsQuery): Promise<ListResult<IntegrationFlow>>;
+        } & FlowListOptions): Promise<ListResult<IntegrationFlow>>;
         /**
          * Discover the app-record types present in a collection + which app owns each
          * (introspected), for picking a sub-record source/trigger. A fixed set: always all of them in one
@@ -78,7 +78,7 @@ export declare namespace integrations {
         /** Create a flow. POST /integrations/flows */
         function createFlow(params: {
             collectionId: string;
-        } & CreateFlowInput): Promise<IntegrationFlow>;
+        } & FlowInput): Promise<IntegrationFlow>;
         /** Get one flow. GET /integrations/flows/:id */
         function getFlow(id: string, params: {
             collectionId: string;
@@ -86,7 +86,7 @@ export declare namespace integrations {
         /** Update whitelisted fields. PUT /integrations/flows/:id */
         function updateFlow(id: string, params: {
             collectionId: string;
-        } & UpdateFlowInput): Promise<IntegrationFlow>;
+        } & FlowUpdateInput): Promise<IntegrationFlow>;
         /** Soft-delete a flow. DELETE /integrations/flows/:id */
         function removeFlow(id: string, params: {
             collectionId: string;
@@ -116,7 +116,7 @@ export declare namespace integrations {
         function listRuns(params: {
             collectionId: string;
             flowId: string;
-        } & ListRunsQuery): Promise<ListResult<FlowRun>>;
+        } & RunListOptions): Promise<ListResult<FlowRun>>;
         /** Get one run's summary. GET /integrations/flows/:id/runs/:runId */
         function getRun(runId: string, params: {
             collectionId: string;
@@ -136,7 +136,7 @@ export declare namespace integrations {
             collectionId: string;
             flowId: string;
             runId: string;
-        } & ListRunItemsQuery): Promise<ListResult<FlowRunItem>>;
+        } & RunItemListOptions): Promise<ListResult<FlowRunItem>>;
         /**
          * Every run touching an entity (e.g. a product), across flows, newest first. A page at a time:
          * `limit` says how many, `cursor` is the previous page's `nextCursor`.

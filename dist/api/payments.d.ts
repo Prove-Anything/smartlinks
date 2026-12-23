@@ -1,5 +1,5 @@
 import type { ListResult } from '../types/list.js';
-import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListParams, PaymentRecord, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentMethodsResult, PaymentMethodChoices, PaymentMethodsChangeResult, PaymentSetupRequest, PaymentSetupRequestInput } from '../types/payments.js';
+import type { PaymentsPublicConfig, PaymentIntentInput, PaymentIntentResult, PaymentsStatus, PaymentsConnectInput, PaymentListOptions, PaymentRecord, PaymentSyncInput, PaymentSyncResult, PaymentDomainResult, PaymentMethodsResult, PaymentMethodChoices, PaymentMethodsChangeResult, PaymentSetupInput, PaymentSetupRequestInput } from '../types/payments.js';
 /**
  * Taking money on the business's one connected payment account: in-page payments for apps, and the account's
  * set-up and status for admin screens.
@@ -85,18 +85,18 @@ export declare namespace payments {
          */
         function requestSetup(params: {
             collectionId: string;
-        } & PaymentSetupRequestInput): Promise<PaymentSetupRequest>;
+        } & PaymentSetupRequestInput): Promise<PaymentSetupInput>;
         /** Cancel the waiting set-up request: its link stops working. → the request, or null when there was none. */
         function cancelSetupRequest(params: {
             collectionId: string;
-        }): Promise<PaymentSetupRequest | null>;
+        }): Promise<PaymentSetupInput | null>;
         /**
          * An app's in-page payments on the business's account, newest first (for reconciling): 100 a page
          * unless you say, at most 500. Follow `nextCursor` for the rest.
          */
         function intents(named: {
             collectionId: string;
-        } & PaymentListParams): Promise<ListResult<PaymentRecord>>;
+        } & PaymentListOptions): Promise<ListResult<PaymentRecord>>;
         /**
          * Bring the app's payment records up to date from Stripe (payments made before payment records
          * existed, or whose events never arrived). One Stripe page per call; call again with `next` while

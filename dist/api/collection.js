@@ -112,7 +112,7 @@ export var collections;
      * Prefer `appConfiguration.getAppConfig()` / `isFeatureEnabled()` for entitlement reads —
      * they call this endpoint under the hood and cache the result.
      * @param collectionId – Identifier of the collection
-     * @returns Promise resolving to an AppsConfigResponse containing the app catalog and entitlements
+     * @returns Promise resolving to an AppsConfigResult containing the app catalog and entitlements
      * @throws ErrorResponse if the request fails
      */
     async function getAppsConfig(collectionId) {

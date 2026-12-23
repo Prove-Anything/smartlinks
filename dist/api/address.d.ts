@@ -1,4 +1,4 @@
-import type { AddressFront, AddressNameAvailability, AddressResponse, AppPageLink } from "../types/address.js";
+import type { AddressFront, AddressNameAvailability, AddressResult, AppPageLink } from "../types/address.js";
 /**
  * The business's address in one place (admin): its name, what its front page shows, and its apps' pages
  * under `/_apps/<name>/` (prove docs/design/business-address.md, app-page-addresses.md). Changes reach
@@ -26,7 +26,7 @@ export declare namespace address {
         /** Everything about the business's address: name, own domain, front page, websites that can take it, app pages. */
         function get(params: {
             collectionId: string;
-        }): Promise<AddressResponse>;
+        }): Promise<AddressResult>;
         /** Is this name free? (lower-case letters, numbers and hyphens) */
         function checkName(params: {
             collectionId: string;

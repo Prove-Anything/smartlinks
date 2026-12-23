@@ -1,5 +1,5 @@
 import type { ContactCompany } from "../types/companies.js";
-import { ContactResponse, ContactCreateRequest, ContactUpdateRequest, ContactSearchParams, PublicContactUpsertRequest, PublicContactUpsertResponse, UserSearchResponse, ContactPatch, PublicGetMyContactResponse, PublicUpdateMyContactResponse, ContactSchemaResponse, ContactDuplicatesResponse, ContactMergeResponse, ContactLinkLoginResponse } from "../types/index.js";
+import { Contact, ContactInput, ContactSearchOptions, PublicContactUpsertInput, PublicContactUpsertResult, UserSearchResult, ContactPatch, PublicGetMyContactResult, PublicUpdateMyContactResult, ContactSchemaResult, ContactDuplicatesResult, ContactMergeResult, ContactLinkLoginResult } from "../types/index.js";
 import type { StandardQuery, QueryResult, QueryDescription } from "../types/query.js";
 import type { ListResult, ListOptions } from "../types/list.js";
 import type { Deleted } from "../types/common.js";
@@ -11,20 +11,20 @@ export declare namespace contacts {
     /** Create or find the visitor's own contact from what they typed (public). */
     function upsert(params: {
         collectionId: string;
-    } & PublicContactUpsertRequest): Promise<PublicContactUpsertResponse>;
+    } & PublicContactUpsertInput): Promise<PublicContactUpsertResult>;
     /** The signed-in person's own contact (public). */
     function getMine(params: {
         collectionId: string;
-    }): Promise<PublicGetMyContactResponse>;
+    }): Promise<PublicGetMyContactResult>;
     /** Change the signed-in person's own contact: only the fields given (public). */
     function updateMine(params: {
         collectionId: string;
-    } & ContactPatch): Promise<PublicUpdateMyContactResponse>;
+    } & ContactPatch): Promise<PublicUpdateMyContactResult>;
     /**
      * Public: Get the contact schema for a collection.
      * GET /public/collection/:collectionId/contact/schema
      *
-     * Returns a ContactSchemaResponse describing all publicly visible contact fields.
+     * Returns a ContactSchemaResult describing all publicly visible contact fields.
      * Core fields and collection-defined custom fields are merged into a single flat schema.
      *
      * Fields not in `publicVisibleFields` are stripped entirely from the response.
@@ -50,7 +50,7 @@ export declare namespace contacts {
      */
     function getSchema(params: {
         collectionId: string;
-    }): Promise<ContactSchemaResponse>;
+    }): Promise<ContactSchemaResult>;
     /**
      * The calls that need an admin sign-in: the business's own view and actions (Studio, an app's admin
      * screens, server functions). They fail for anyone else.
@@ -91,7 +91,7 @@ export declare namespace contacts {
          */
         function create(params: {
             collectionId: string;
-        } & ContactCreateRequest): Promise<ContactResponse>;
+        } & ContactInput): Promise<Contact>;
         /**
          * The collection's contacts, a page at a time (admin only). Pass `includeDeleted: true` to include
          * deleted contacts. For filters, sorting and totals use `contacts.admin.query` or `contacts.admin.search`.
@@ -108,7 +108,7 @@ export declare namespace contacts {
             collectionId: string;
         } & (ListOptions & {
             includeDeleted?: boolean;
-        })): Promise<ListResult<ContactResponse>>;
+        })): Promise<ListResult<Contact>>;
         /**
          * Search the collection's contacts (admin only), a page at a time: free text (`q`, with `typeahead`
          * for search-as-you-type), or filters on email, phone, id, tags, source and custom fields. Filter by
@@ -125,17 +125,17 @@ export declare namespace contacts {
          * await contacts.admin.search({ collectionId, createdAt: { gte: '2026-11-01T00:00:00Z', lte: '2026-11-30T23:59:59Z' } })
          * ```
          */
-        function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchParams): Promise<ListResult<ContactResponse>>;
+        function search({ collectionId, tags, tagsAll, ...rest }: ContactSearchOptions): Promise<ListResult<Contact>>;
         /** One contact by id (admin only). `includeDeleted` also finds a deleted one. */
         function get(contactId: string, named: {
             collectionId: string;
         } & {
             includeDeleted?: boolean;
-        }): Promise<ContactResponse>;
+        }): Promise<Contact>;
         /** Change a contact: only the fields given (admin only). */
         function update(contactId: string, params: {
             collectionId: string;
-        } & ContactUpdateRequest): Promise<ContactResponse>;
+        } & ContactInput): Promise<Contact>;
         /** Delete a contact (admin only). */
         function remove(contactId: string, params: {
             collectionId: string;
@@ -150,21 +150,21 @@ export declare namespace contacts {
         } & {
             email?: string;
             phone?: string;
-        }): Promise<ContactResponse>;
+        }): Promise<Contact>;
         /**
          * Find the contact with this email (or, failing that, this phone), or create one from what is given (admin
          * only). A contact that is already there comes back unchanged: nothing given overwrites it.
          */
         function upsert(params: {
             collectionId: string;
-        } & ContactCreateRequest): Promise<ContactResponse>;
+        } & ContactInput): Promise<Contact>;
         /**
          * Erase a contact's personal details for good, as a data-protection request requires (admin only). Unlike
          * `remove`, this can't be undone.
          */
         function erase(contactId: string, params: {
             collectionId: string;
-        }): Promise<ContactResponse>;
+        }): Promise<Contact>;
         /**
          * Admin: pairs of contacts that look like one person.
          * GET /admin/collection/:collectionId/contacts/duplicates
@@ -188,7 +188,7 @@ export declare namespace contacts {
          */
         function listDuplicates(named: {
             collectionId: string;
-        } & ListOptions): Promise<ContactDuplicatesResponse>;
+        } & ListOptions): Promise<ContactDuplicatesResult>;
         /**
          * Admin: fold contact `fromContactId` INTO contact `keepContactId`.
          * POST /admin/collection/:collectionId/contacts/:keepContactId/merge
@@ -204,7 +204,7 @@ export declare namespace contacts {
         function merge(keepContactId: string, params: {
             collectionId: string;
             fromContactId: string;
-        }): Promise<ContactMergeResponse>;
+        }): Promise<ContactMergeResult>;
         /**
          * Admin: the contact that carries a sign-in, attaching the sign-in first to the contact that already
          * holds its verified email or phone.
@@ -228,11 +228,11 @@ export declare namespace contacts {
          */
         function linkLogin(userId: string, params: {
             collectionId: string;
-        }): Promise<ContactLinkLoginResponse>;
+        }): Promise<ContactLinkLoginResult>;
         /** The user account behind a user id, as far as the business may see it (admin only). */
         function getUser(userId: string, params: {
             collectionId: string;
-        }): Promise<UserSearchResponse>;
+        }): Promise<UserSearchResult>;
         /**
          * The companies a person is at, their primary one first (admin only). All of them come in one page:
          * `nextCursor` is always null. People's past companies are left out unless you pass
