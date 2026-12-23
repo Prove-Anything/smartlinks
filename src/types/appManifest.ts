@@ -1632,6 +1632,12 @@ export interface AppConnectorDeclaration {
   directions: Array<'inbound' | 'outbound'>
   /** SmartLinks entities it maps, e.g. ['product']. */
   entities: string[]
+  /**
+   * A lookup service (Icecat): records are about products the collection already has, and `recordId` is
+   * the path of their SmartLinks product id. SmartLinks fills in what's empty; it never creates a
+   * product or overwrites a value.
+   */
+  enriches?: boolean
   /** The console's "Connect" form, and how the connection signs in (`auth`; keys when absent). */
   connection?: { fields: ConnectorConnectionField[]; auth?: ConnectorAuth }
   /** Per-installation settings: a JSON Schema the console renders as a form. */

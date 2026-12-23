@@ -97,6 +97,7 @@ Types: `AppConnectorDeclaration` and friends in `@proveanything/smartlinks` (`sr
 | `panels[]` | Provider-specific screens the console mounts (an API explorer, a status page). |
 | `aiGuide` | A guide the mapping assistant reads: the provider's quirks, required fields, good defaults. |
 | `recordId` | Path of the provider's own id in a fetched record (e.g. `gtin`). Inbound records are landed and matched by it, so a re-import updates the same product instead of creating another. Default `id`; a flow can override it (`config.upsert.externalIdPath`). |
+| `enriches` | `true` for a **lookup service** (Icecat): one that answers about products the collection already has, rather than holding a list of its own. See [Lookup connectors](#lookup-connectors). |
 | `limits` | `{ requestsPerSecond }` toward the provider, enforced across every SmartLinks worker; `{ maxEvents, maxAttributes }` when the provider caps registered events — a flow's `eventMapping` is checked against them when saved. |
 | `actions[]` | Provider operations invoked on demand (redeem, enrol, issue…): name, title, function, `visibility`, input schema, and `agent` to offer one to AI agents. See [Actions](#actions-provider-operations-on-demand). |
 
@@ -129,6 +130,18 @@ declare the provider's hosts (`network:<host>`) and the secrets it reads (`secre
 - **Outbound:** gather the SmartLinks records → core maps them to the provider's fields → `serialize`
   → `send` (or a generic transport). A record identical to its last successful delivery isn't sent again.
 - Large runs are processed in short slices that resume after an interruption; there's no record cap.
+
+### Lookup connectors
+
+A provider that only answers "what do you know about this product?" starts from the collection's own
+products. Set `"enriches": true` and make `recordId` the path of the **SmartLinks product id** in your records:
+
+- `fetch` pages through `ctx.sl.products.query` (capability `sl:products:read`) and looks each product up.
+  Return a record for every product, including the ones the provider doesn't have (for example
+  `{ productId, missing: "Not on Icecat" }`): a page with no records ends the run.
+- `shape` returns `null` for those, with the reason in `skipped`, so the run says why.
+- SmartLinks fills in only what the product doesn't have yet (`data` and `facets` key by key). It never
+  creates a product and never overwrites a value. A document's `vocab` goes to the installed apps as usual.
 
 **What happens when a step is left out:**
 - **No `shape`:** core maps the provider records as they come.
